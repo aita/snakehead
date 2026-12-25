@@ -3,40 +3,40 @@ file generic_hashed.cppm generic_hashed.py
 32 8 class Key:
 51 13 class Other:
 76 18 class P:
-87 22 class Q:
-98 26 class R:
-109 46 class Repo[K, V]:
-125 47 def __init__(self) -> None:
-129 48 self.d: dict[K, V] = {}
-f 126 130 47 __init__
-133 50 def put(self, k: K, v: V) -> int:
-137 51 self.d[k] = v
-138 52 return len(self.d)
-f 134 139 50 put
-153 55 class Mid[A](Repo[A, int]):
-173 59 class Rows(Mid[Q]):
-181 63 class Keys(Repo[Other, str]):
-189 67 class Bag[E]:
-205 68 def __init__(self) -> None:
-209 69 self.xs: list[E] = []
-f 206 210 68 __init__
-213 71 def add(self, x: E) -> int:
-217 72 self.xs.append(x)
-219 73 return len({y for y in self.xs})
-f 214 224 71 add
-243 30 def uniq[T](xs: list[T]) -> int:
-247 31 s: set[T] = set()
-248 32 for x in xs:
-249 33 s.add(x)
-251 34 return len(s)
-f 244 252 30 uniq
-255 37 def inner[T](x: T, y: T) -> int:
-259 38 d = {x: 1, y: 2}
-260 39 return len(d)
-f 256 261 37 inner
-264 42 def outer[U](a: U, b: U) -> int:
-269 43 return inner(a, b)
-f 265 271 42 outer
+88 22 class Q:
+100 26 class R:
+112 46 class Repo[K, V]:
+128 47 def __init__(self) -> None:
+132 48 self.d: dict[K, V] = {}
+f 129 133 47 __init__
+136 50 def put(self, k: K, v: V) -> int:
+140 51 self.d[k] = v
+141 52 return len(self.d)
+f 137 142 50 put
+156 55 class Mid[A](Repo[A, int]):
+176 59 class Rows(Mid[Q]):
+184 63 class Keys(Repo[Other, str]):
+192 67 class Bag[E]:
+208 68 def __init__(self) -> None:
+212 69 self.xs: list[E] = []
+f 209 213 68 __init__
+216 71 def add(self, x: E) -> int:
+220 72 self.xs.append(x)
+222 73 return len({y for y in self.xs})
+f 217 227 71 add
+246 30 def uniq[T](xs: list[T]) -> int:
+250 31 s: set[T] = set()
+251 32 for x in xs:
+252 33 s.add(x)
+254 34 return len(s)
+f 247 255 30 uniq
+258 37 def inner[T](x: T, y: T) -> int:
+262 38 d = {x: 1, y: 2}
+263 39 return len(d)
+f 259 264 37 inner
+267 42 def outer[U](a: U, b: U) -> int:
+272 43 return inner(a, b)
+f 268 274 42 outer
 file generic_hashed.impl.cpp generic_hashed.py
 g 25
 g 31

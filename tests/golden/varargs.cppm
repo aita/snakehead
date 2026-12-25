@@ -180,7 +180,7 @@ template <class T> T biggest(T first, tuple_of<T> more)
 
     T best = first;
     for (T m : more) {  SNK_POLL(88);
-        if (m > best) {
+        if (py::py_gt<T>(m, best)) {
             best = m;
         }
     }

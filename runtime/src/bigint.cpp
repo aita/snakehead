@@ -116,8 +116,18 @@ word lshift(word a, word n) { return checked(snk_int_lshift(a, n)); }
 word rshift(word a, word n) { return checked(snk_int_rshift(a, n)); }
 word pow_mod(word a, word n, word m) { return checked(snk_int_pow_mod(a, n, m)); }
 
-int compare_i64(word a, std::int64_t b) { return compare(a, from_i64(b)); }
-int compare_u64(word a, std::uint64_t b) { return compare(a, from_u64(b)); }
+// (no int is made of b: a comparison allocates nothing, which the compiler counts on. One that 64 bits do not hold is
+// past every b on the side of its sign)
+int compare_i64(word a, std::int64_t b)
+{
+    std::int64_t v;
+    return to_i64(a, v) ? (v < b ? -1 : v > b) : sign(a);
+}
+int compare_u64(word a, std::uint64_t b)
+{
+    std::uint64_t v;
+    return to_u64(a, v) ? (v < b ? -1 : v > b) : sign(a);
+}
 
 // -- float -------------------------------------------------------------------------------
 

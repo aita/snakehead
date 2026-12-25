@@ -2666,10 +2666,21 @@ bool asked(const A& a, const B& b, F op)
     return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
 }
 
+// (of a number, a str or a tuple: list.hpp and dict.hpp)
+template <class T>
+SNAKEHEAD_INLINE bool py_lt(const T& a, const T& b);
+template <class T>
+SNAKEHEAD_INLINE bool py_le(const T& a, const T& b);
+template <class T>
+SNAKEHEAD_INLINE bool py_gt(const T& a, const T& b);
+template <class T>
+SNAKEHEAD_INLINE bool py_ge(const T& a, const T& b);
+template <class T>
+bool param_same(const T& a, const T& b);
 // a < b and the others of two values of a type parameter T, which a class of the program may stand for
 // (snakehead.types.Ordered): an object's by its class's method, the right one's mirrored first where its class
 // derives from the left's, as CPython asks them; any other type's as C++ compares it.
-#define SNK_PARAM_ORDER(NAME, OP, OWN, USER, MIRRORED_USER)                       \
+#define SNK_PARAM_ORDER(NAME, PLAIN, OWN, USER, MIRRORED_USER)                       \
     template <class T>                                                                      \
     bool NAME(const T& a, const T& b)                                                       \
     {                                                                                       \
@@ -2683,12 +2694,12 @@ bool asked(const A& a, const B& b, F op)
         else if constexpr (requires { a.OWN(b); })                                          \
             return a.OWN(b);                                                                \
         else                                                                                \
-            return a OP b;                                                                  \
+            return PLAIN(a, b);                                                                  \
     }
-SNK_PARAM_ORDER(param_lt, <, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
-SNK_PARAM_ORDER(param_gt, >, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
-SNK_PARAM_ORDER(param_le, <=, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
-SNK_PARAM_ORDER(param_ge, >=, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
+SNK_PARAM_ORDER(param_lt, py_lt, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
+SNK_PARAM_ORDER(param_gt, py_gt, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
+SNK_PARAM_ORDER(param_le, py_le, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
+SNK_PARAM_ORDER(param_ge, py_ge, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
 #undef SNK_PARAM_ORDER
 // == and != of them: by __eq__ (and __ne__, where the class has one), which one object beside itself is asked too
 template <class T>
@@ -2714,7 +2725,7 @@ bool param_eq(const T& a, const T& b)
     } else if constexpr (requires { a.eq_(b); })
         return a.eq_(b);
     else
-        return a == b;
+        return param_same(a, b);
 }
 template <class T>
 bool param_ne(const T& a, const T& b)
@@ -2729,7 +2740,7 @@ bool param_ne(const T& a, const T& b)
     } else if constexpr (requires { a.eq_(b); })
         return !a.eq_(b);
     else
-        return a != b;
+        return !param_same(a, b);
 }
 
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---

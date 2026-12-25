@@ -182,7 +182,7 @@ str Vec::repr_() const
 // (the __eq__ @dataclass generates)
 bool Vec::eq_(const Vec& other) const
 {
-    return x == other.x && y == other.y;
+    return py::item_eq(x, other.x) && py::item_eq(y, other.y);
 }
 
 // L67: def main() -> None:

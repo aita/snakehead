@@ -4,8 +4,8 @@ file time.impl.cpp ../../stdlib/time.py
 36 23 def perf_counter() -> float:
 file set_of_objects_hashes.cppm set_of_objects_hashes.py
 29 8 class Known:
-45 14 class Fields:
-63 18 class Hashed:
+46 14 class Fields:
+64 18 class Hashed:
 file set_of_objects_hashes.impl.cpp set_of_objects_hashes.py
 28 9 def __init__(self, n: int) -> None:
 30 10 self.n = n

@@ -1780,12 +1780,20 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       let t = fresh_temp fx "order" in
       (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
     end else (pre, r, KNone)
-  | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TTuple _; _ } as a), b) ->
+  | Compare ((Eq | NotEq) as op, ({ ty = TVar _; _ } as a), b) ->
+    (* (a type parameter may stand for a tuple, whose items are compared as items are) *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let eq = C.Call (C.Id (Printf.sprintf "snakehead::py_eq<%s>" (cty a.ty)), xs) in
+    (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
+  | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TTuple _ | TVar _; _ } as a), b) ->
     (* a tuple's order: C++'s lexicographic order of std::pair and std::tuple, which compares
-       the items with < as CPython does (a float item is a "may differ" at the checker) *)
+       the items with < as CPython does; of one that holds a float, or may, snakehead::py_lt and the others,
+       which take one nan as itself *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    (pre, C.Bin (cmp_text op, ca, cb), KNone)
+    let rec floats = function TFloat | TVar _ -> true | TTuple ts -> List.exists floats ts | _ -> false in
+    let f = match op with Lt -> "py_lt" | LtE -> "py_le" | Gt -> "py_gt" | _ -> "py_ge" in
+    (pre, (if floats a.ty then C.Call (C.Id (Printf.sprintf "snakehead::%s<%s>" f (cty a.ty)), [ ca; cb ]) else C.Bin (cmp_text op, ca, cb)), KNone)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TList _ | TTupleOf _; _ } as a), b) ->
     (* a list's order: snakehead::list's <, <=, > and >=, item by item as CPython compares *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in

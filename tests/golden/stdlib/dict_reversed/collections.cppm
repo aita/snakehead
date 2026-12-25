@@ -155,13 +155,13 @@ template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factor
         while (generator_1->next(item393_16)) {  SNK_KEEP(item393_16);
             auto held = item393_16;  SNK_KEEP(held);
             auto& [k, v] = held;
-            this->_d.set(k, v);  SNK_CHECK(394);
+            this->_d.set(k, v);
         }
                 SNK_DROP(generator_1, item393_16); SNK_CHECK(393);
     }
             SNK_DROP(iterable);
     if (_mapping != none) {
-        this->_d.update(*_mapping);  SNK_CHECK(396);
+        this->_d.update(*_mapping);
     }
 }
 
@@ -202,11 +202,7 @@ template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Z
 // L413: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
-    SNK_LIB_FRAME(bool);
-
-    // L414: return key in self._d
-    bool tmp_1 = this->_d.contains(key);  SNK_CHECK(414);
-    return tmp_1;
+    return this->_d.contains(key);
 }
 
 // L416: def __getitem__(self, key: K, /) -> V:
@@ -215,26 +211,21 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     SNK_LIB_FRAME(V);
 
     fn<V()> factory = this->default_factory;  SNK_ROOTS_IN(py::ctx(), this, key, factory);
-    // L418: if key in self._d or factory is None:
-    //           return self._d[key]
-    bool tmp_1 = this->_d.contains(key);  SNK_CHECK(418);
-    if (tmp_1 || factory == none) {
+    if (this->_d.contains(key) || factory == none) {
         // L419: return self._d[key]
         V item_1 = py::unfilled<V>();
         SNK_REQUIRE(this->_d.item(key, item_1), 419);
         return item_1;
     }
     V value = factory();
-    this->_d.set(key, value);  SNK_CHECK(421);
+    this->_d.set(key, value);
     return value;
 }
 
 // L424: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
-    SNK_LIB_FRAME(void);
-
-    this->_d.set(key, value);  SNK_CHECK(425);
+    this->_d.set(key, value);
 }
 
 // L427: def __delitem__(self, key: K, /) -> None:
@@ -319,16 +310,16 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
     SNK_ROOTS_IN(py::ctx(), this, value, (defaultdict<K, V>*) d);
 
     defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(462);
-    d->_d.update(value);  SNK_CHECK(463);
+    d->_d.update(value);
     return d;
 }
 
 // L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
-    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    this->_d.update(value);  SNK_CHECK(467);
+    this->_d.update(value);
     return this;
 }
 

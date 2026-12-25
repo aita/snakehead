@@ -25,8 +25,7 @@ import snakehead;
 namespace snk::containers_in_any_dict {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::dict, py::frozenset, py::list, py::none, py::set, py::str,
-        py::tuple_of;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::set, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "containers_in_any_dict.py";
@@ -68,8 +67,7 @@ void values()
     Optional<std::pair<list<Int>, Int>> p = containers_in_any_dict::t(1, xs);
             SNK_ROOTS(xs, p, (py::shadow::ErasedWide) held, (dict<E, list<E>>) d, (list<E>) item_1,
                     (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) e,
-                    (dict<E, dict<str, E>>) f, (set<std::pair<E, Int>>) s, (Int) snk_u_2,
-                    (frozenset<E>) tmp_1, (frozenset<E>) tmp_2);
+                    (dict<E, dict<str, E>>) f, (set<std::pair<E, Int>>) s);
     if (p != none) {
         std::get<0>(*p).append(2);  SNK_GC();
         auto held = *p;  SNK_KEEP(held); SNK_GC();
@@ -103,7 +101,7 @@ void values()
     SNK_REQUIRE(f.item(E::A, item_2), 39);
     py::print(f, snk_u_1, item_2);  SNK_DROP(f); SNK_CHECK_GC(39);
     dict<double, std::pair<E, bool>> g =
-            dict<double, std::pair<E, bool>>{{1.5, std::pair<E, bool>{E::A, true}}};  SNK_CHECK(40);
+            dict<double, std::pair<E, bool>>{{1.5, std::pair<E, bool>{E::A, true}}};
     // L41: print(g, g[1.5], [g], {"a": g})
     std::pair<E, bool> item_3{};
     SNK_REQUIRE(g.item(1.5, item_3), 41);
@@ -111,12 +109,9 @@ void values()
             dict<str, dict<double, std::pair<E, bool>>>{{"a", g}});  SNK_CHECK_GC(41);
     set<std::pair<E, Int>> s = set<std::pair<E, Int>>{std::pair<E, Int>{E::A, 1},
             std::pair<E, Int>{E::B, 2}};  SNK_KEEP(s);
-    // L43: print(len(s), (E.A, 1) in s, frozenset([E.A]) == frozenset([E.A]))
-    Int snk_u_2 = py::len(s);  SNK_KEEP(snk_u_2);
-    bool snk_u_3 = s.contains(std::pair<E, Int>{E::A, 1});  SNK_DROP(s); SNK_GC();
-    frozenset<E> tmp_1 = py::frozenset_of(list<E>{E::A});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-    frozenset<E> tmp_2 = py::frozenset_of(list<E>{E::A});  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-    py::print(snk_u_2, snk_u_3, tmp_1 == tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::print(py::len(s), s.contains(std::pair<E, Int>{E::A, 1}),
+            py::frozenset_of(list<E>{E::A}) == py::frozenset_of(list<E>{E::A}));
+            SNK_DROP(s); SNK_GC();
     dict<E, list<Int>> i = dict<E, list<Int>>{{E::A, list<Int>{1}}};
     // L45: i[E.A].append(2)
     list<Int> item_4 = py::unfilled<list<Int>>();

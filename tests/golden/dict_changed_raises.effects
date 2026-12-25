@@ -1,8 +1,8 @@
 grow: may raise RuntimeError; may allocate: line 10 makes an int that has no range (`n` has no range), which may be a big int, which allocates
-pairs: may raise RuntimeError, IndexError, KeyError, ValueError; noalloc
+pairs: may raise RuntimeError, IndexError, KeyError; noalloc
 gen: noraise; may allocate: line 21 is a generator, whose call allocates its frame
-swap: may raise RuntimeError, IndexError, KeyError, ValueError; may allocate: line 29 makes an int that has no range (`k` is an element of plain int), which may be a big int, which allocates
-comp: may raise RuntimeError, IndexError, KeyError, ValueError; may allocate: line 33 allocates a list
-main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 40 allocates a dict
-$init: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 63 calls main, which allocates a dict (line 40)
-$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 63 calls $init, which calls main, which allocates a dict (line 40)
+swap: may raise RuntimeError, IndexError, KeyError; may allocate: line 29 makes an int that has no range (`k` is an element of plain int), which may be a big int, which allocates
+comp: may raise RuntimeError, IndexError, KeyError; may allocate: line 33 allocates a list
+main: may raise IndexError, KeyError, RuntimeError; may allocate: line 40 allocates a dict
+$init: may raise IndexError, KeyError, RuntimeError; may allocate: line 63 calls main, which allocates a dict (line 40)
+$start: may raise IndexError, KeyError, RuntimeError; may allocate: line 63 calls $init, which calls main, which allocates a dict (line 40)

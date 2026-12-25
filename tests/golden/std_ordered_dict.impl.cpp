@@ -47,11 +47,7 @@ str LRU::get(Int k)
 {
     SNK_DEF("get", 38, str);
 
-    // L39: if k in self.items:
-    //          self.items.move_to_end(k)
-    //          return self.items[k]
-    bool _contains_1 = this->items->snk_u_ZuZucontains_Zu(k);  SNK_CHECK(39);
-    if (_contains_1) {
+    if (this->items->snk_u_ZuZucontains_Zu(k)) {
         this->items->move_to_end(k, true);  SNK_CHECK(40);
         // L41: return self.items[k]
         str _getitem_1 = this->items->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(41);
@@ -61,7 +57,7 @@ str LRU::get(Int k)
     // L42: v = f"v{k}"
     str value_1 = py::format("v", k);  SNK_KEEP(value_1); SNK_CHECK_GC(42);
     str v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
-    this->items->snk_u_ZuZusetitem_Zu(k, v);  SNK_CHECK(43);
+    this->items->snk_u_ZuZusetitem_Zu(k, v);
     if (this->items->snk_u_ZuZulen_Zu() > this->size) {
         this->items->popitem(false);  SNK_CHECK(45);
     }
@@ -159,13 +155,13 @@ void attempt(Int how)
             while (generator_1->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(14);
                 py::print_with(" ", " ", k);  SNK_CHECK(15);
                 if (how == 0) {
-                    o->snk_u_ZuZusetitem_Zu(k + "x", 1);  SNK_CHECK(17);
+                    o->snk_u_ZuZusetitem_Zu(k + "x", 1);
                 } else if (how == 1) {
                     o->move_to_end(k, true);  SNK_CHECK(19);
                 } else if (how == 2) {
                     o->snk_u_ZuZudelitem_Zu(k);  SNK_CHECK(21);
                 } else if (how == 3) {
-                    o->snk_u_ZuZusetitem_Zu(k, 10);  SNK_CHECK(23);
+                    o->snk_u_ZuZusetitem_Zu(k, 10);
                 } else if (how == 4) {
                     o->move_to_end("c", true);  SNK_CHECK(25);
                 } else if (how == 5) {
@@ -217,11 +213,11 @@ void main()
     o->move_to_end("a", true);  SNK_CHECK(52);
     o->move_to_end("c", false);  SNK_CHECK(53);
     std_ordered_dict::show(o);  SNK_CHECK(54);
-    o->snk_u_ZuZusetitem_Zu("d", 4);  SNK_CHECK(55);
-    o->snk_u_ZuZusetitem_Zu("b", 20);  SNK_CHECK(56);
+    o->snk_u_ZuZusetitem_Zu("d", 4);
+    o->snk_u_ZuZusetitem_Zu("b", 20);
     Int aug_item57_4 = o->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(57);
     aug_item57_4 += 1;
-    o->snk_u_ZuZusetitem_Zu("b", aug_item57_4);  SNK_CHECK(57);
+    o->snk_u_ZuZusetitem_Zu("b", aug_item57_4);
     o->snk_u_ZuZudelitem_Zu("c");  SNK_CHECK(58);
     std_ordered_dict::show(o);  SNK_CHECK(59);
     // L60: print(o.popitem(), o.popitem(last=False), o)
@@ -303,9 +299,9 @@ void main()
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(75);
     // L77: print("a" in o, "a" in o.keys(), 5 in o.values(), sorted(o.items()), bool(o), bool(c))
-    bool _contains_1 = o->snk_u_ZuZucontains_Zu("a");  SNK_CHECK(77);
-    bool _contains_2 = o->keys()->snk_u_ZuZucontains_Zu("a");  SNK_CHECK(77);
-    bool _contains_3 = o->values()->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(77);
+    bool snk_u_6 = o->snk_u_ZuZucontains_Zu("a");
+    bool snk_u_7 = o->keys()->snk_u_ZuZucontains_Zu("a");
+    bool _contains_1 = o->values()->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(77);
     list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
     std::pair<str, Int> elt;  SNK_KEEP(elt);
     Iterator<std::pair<str, Int>>* _iter_3 = o->items()->snk_u_ZuZuiter_Zu();
@@ -319,7 +315,7 @@ void main()
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, elt); SNK_CHECK(77);
     comp.sort(false);  SNK_GC();
-    py::print(_contains_1, _contains_2, _contains_3, comp, o->snk_u_ZuZulen_Zu() != 0,
+    py::print(snk_u_6, snk_u_7, _contains_1, comp, o->snk_u_ZuZulen_Zu() != 0,
             c->snk_u_ZuZulen_Zu() != 0);  SNK_DROP(comp); SNK_CHECK_GC(77);
     // L78: print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
     ::snk::collections::OrderedDict<str, Int>* print_arg0_2 =
@@ -391,7 +387,7 @@ void main()
         py::print(print_text1_6);  SNK_DROP(print_text1_6); SNK_CHECK_GC(100);
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     Iterator<std::pair<str, Int>>* it = o->items()->snk_u_ZuZuiter_Zu();  SNK_KEEP(it);
-    o->snk_u_ZuZusetitem_Zu("late", 0);  SNK_DROP(o); SNK_CHECK(102);
+    o->snk_u_ZuZusetitem_Zu("late", 0);  SNK_DROP(o);
     SNK_TRY {
         py::next_or_stop(it);  SNK_CHECK_GC(104);
     } SNK_EXCEPT(RuntimeError, e2) {

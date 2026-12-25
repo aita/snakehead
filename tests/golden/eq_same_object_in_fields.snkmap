@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file eq_same_object_in_fields.cppm eq_same_object_in_fields.py
-31 9 class Never:
-46 18 class N(NamedTuple):
-63 23 class Deep(NamedTuple):
-82 29 class F(NamedTuple):
-94 33 class M(NamedTuple):
-112 39 class D:
-129 45 class G:
-145 50 class T:
-162 56 class Maybe:
-179 61 class Declines:
-195 75 class DD:
-211 80 class ND(NamedTuple):
-228 85 class TD(TypedDict):
+32 9 class Never:
+47 18 class N(NamedTuple):
+64 23 class Deep(NamedTuple):
+83 29 class F(NamedTuple):
+97 33 class M(NamedTuple):
+115 39 class D:
+132 45 class G:
+148 50 class T:
+165 56 class Maybe:
+182 61 class Declines:
+198 75 class DD:
+214 80 class ND(NamedTuple):
+231 85 class TD(TypedDict):
 file eq_same_object_in_fields.impl.cpp eq_same_object_in_fields.py
-29 10 def __init__(self, x: int) -> None:
-31 11 self.x = x
-35 13 def __eq__(self, other: object) -> bool:
-39 14 print("asked", self.x, end="; ")
-40 15 return False
-f 36 41 13 __eq__
-g 51
-g 65
-g 72
-g 85
-g 98
-g 110
-g 123
-g 136
-142 64 def __init__(self, x: int) -> None:
-144 65 self.x = x
-148 67 def __eq__(self, other: object) -> bool:
-152 70 print("declines", self.x, end="; ")
-153 71 return False
-f 149 154 67 __eq__
-g 164
-g 177
-193 90 def more() -> None:
-206 91 a = Declines(1)
-208 92 print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
-215 93 n = Never(3)
-216 94 maybe: Declines | None = a if len("ab") == 2 else None
-218 95 print(a == maybe, a != maybe, maybe == a)
-255 96 s: TD = {"v": n, "n": 1}
-256 97 t: TD = {"v": n, "n": 1}
-258 98 print(s == t, [s] == [t])
-262 99 print({"k": n} == {"k": n}, {"k": (n, 1)} == {"k": (n, 1)})
-f 194 272 90 more
-275 102 def main() -> None:
+30 10 def __init__(self, x: int) -> None:
+32 11 self.x = x
+36 13 def __eq__(self, other: object) -> bool:
+40 14 print("asked", self.x, end="; ")
+41 15 return False
+f 37 42 13 __eq__
+g 52
+g 66
+g 73
+g 86
+g 99
+g 111
+g 124
+g 137
+143 64 def __init__(self, x: int) -> None:
+145 65 self.x = x
+149 67 def __eq__(self, other: object) -> bool:
+153 70 print("declines", self.x, end="; ")
+154 71 return False
+f 150 155 67 __eq__
+g 165
+g 178
+194 90 def more() -> None:
+207 91 a = Declines(1)
+209 92 print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
+216 93 n = Never(3)
+217 94 maybe: Declines | None = a if len("ab") == 2 else None
+219 95 print(a == maybe, a != maybe, maybe == a)
+256 96 s: TD = {"v": n, "n": 1}
+257 97 t: TD = {"v": n, "n": 1}
+259 98 print(s == t, [s] == [t])
+263 99 print({"k": n} == {"k": n}, {"k": (n, 1)} == {"k": (n, 1)})
+f 195 273 90 more
+276 102 def main() -> None:
 312 103 more()
 313 104 x = Never(9)
 315 105 print(Maybe(x, 1) == Maybe(x, 1), Maybe(None, 1) == Maybe(None, 1))
@@ -66,7 +66,7 @@ f 194 272 90 more
 384 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
 392 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
 399 120 nan = float("nan")
-401 121 print((nan,) == (float("nan"),), F(nan) == F(float("nan")), F(1.0) == F(1.0))
-f 276 406 102 main
-409 124 main()
-f 410 414 1 <module>
+400 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
+f 277 402 102 main
+405 124 main()
+f 406 410 1 <module>

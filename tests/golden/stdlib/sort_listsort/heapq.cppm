@@ -159,7 +159,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
         auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);
         for (T elem : held) {  SNK_KEEP(elem);
-            if (elem < top) {
+            if (py::py_lt<T>(elem, top)) {
                 // L118: values[h[0]] = elem
                 Int item_3{};
                 SNK_REQUIRE(h.item(0, item_3), 118);
@@ -291,7 +291,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
         auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);
         for (T elem : held) {  SNK_KEEP(elem);
-            if (top < elem) {
+            if (py::py_lt<T>(top, elem)) {
                 // L153: values[h[0]] = elem
                 Int item_3{};
                 SNK_REQUIRE(h.item(0, item_3), 153);
@@ -385,16 +385,18 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
     // L167: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e],
     //         orders[e]))
     list<Int> comp;
-    for (Int e : h) {
+            SNK_ROOTS_IN(py::ctx(), h, values, orders, comp, (Int) e, (T) item_1,
+                    (list<Int>) ranked, (list<double>) comp_2, (list<double>) rank, (Int) r_from_1,
+                    (Int) r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
+                    (list<Int>) entries);
+    for (Int e : h) {  SNK_KEEP(e);
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(values.item(e, item_1), 167);
-        if (item_1 == values[e]) {
+        SNK_REQUIRE(values.item(e, item_1), 167);  SNK_KEEP(item_1);
+        if (py::py_eq<T>(item_1, values[e])) {
             comp.append(e);
         }
+                SNK_DROP(item_1);
     }
-            SNK_ROOTS_IN(py::ctx(), h, values, orders, comp, (list<Int>) ranked,
-                    (list<double>) comp_2, (list<double>) rank, (Int) r_from_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (list<Int>) entries);
     comp.sort_by(lambda_closure_0<T>{values, orders}, false);  SNK_DROP(orders); SNK_CHECK(167);
     list<Int> ranked = comp;  SNK_KEEP(ranked); SNK_DROP(comp);
     list<double> comp_2;  SNK_KEEP(comp_2);
@@ -460,7 +462,7 @@ template <class T> bool _merge_before(list<T> values, list<Int> orders, Int a, I
     SNK_REQUIRE(values.item(x, item_1), 355);
     T item_2 = py::unfilled<T>();
     SNK_REQUIRE(values.item(y, item_2), 355);
-    if (item_1 == item_2) {
+    if (py::py_eq<T>(item_1, item_2)) {
         // L356: return orders[x] < orders[y]
         Int item_3{};
         SNK_REQUIRE(orders.item(x, item_3), 356);
@@ -473,7 +475,7 @@ template <class T> bool _merge_before(list<T> values, list<Int> orders, Int a, I
     SNK_REQUIRE(values.item(x, item_5), 357);
     T item_6 = py::unfilled<T>();
     SNK_REQUIRE(values.item(y, item_6), 357);
-    return item_5 < item_6;
+    return py::py_lt<T>(item_5, item_6);
 }
 
 // L360: def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T],

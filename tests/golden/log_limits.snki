@@ -5,7 +5,7 @@ class Out: heap
   def write(s: str) -> int: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes s
 def levels() -> None: may raise ValueError, TypeError, SystemExit, RuntimeError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
 def nested(n: int) -> list[Any]: may raise KeyboardInterrupt, RecursionError; may allocate
-def deep() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError, TypeError, SystemExit, RuntimeError, UnicodeEncodeError; may allocate
+def deep() -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError, ValueError, TypeError, SystemExit, RuntimeError, UnicodeEncodeError; may allocate
 def made(cause: ValueError, i: int) -> ValueError: may raise RecursionError; noalloc; escapes cause
 def own(r: Record) -> Record | None: may raise RecursionError; may allocate
 def keys() -> None: may raise TypeError, SystemExit, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError, KeyError, ValueError; may allocate
@@ -13,6 +13,6 @@ class Leaves: heap
   def __repr__() -> str: may raise SystemExit, RecursionError; noalloc
 def leaves() -> None: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate
 def main() -> None: may raise ValueError, SystemExit, RuntimeError, KeyboardInterrupt, RecursionError, IndexError, KeyError, UnicodeEncodeError, TypeError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, SystemExit, RuntimeError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, TypeError; may allocate
 cpp-interface 3eea148b60c60d85175494840e5b2fa3

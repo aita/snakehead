@@ -31,12 +31,10 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 7, void);
 
-    this->s = py::stored<str>(this, "a");  SNK_ROOTS(this, (frozenset<Int>) tmp_1);
+    this->s = py::stored<str>(this, "a");  SNK_ROOTS(this);
     this->b = py::stored<bytes>(this, py::bytes_literal<"x">());  SNK_GC();
     this->t = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1});
-    // L11: self.fs: frozenset[int] = frozenset({1})
-    frozenset<Int> tmp_1 = py::frozenset_of(set<Int>{1});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    this->fs = py::stored<frozenset<Int>>(this, tmp_1);  SNK_DROP(tmp_1);
+    this->fs = py::stored<frozenset<Int>>(this, py::frozenset_of(set<Int>{1}));  SNK_GC();
     this->ba = py::stored<bytearray>(this, bytearray::of_view(py::bytes_literal<"q">()));  SNK_GC();
     this->l = py::stored<list<Int>>(this, list<Int>{1});
 }
@@ -57,8 +55,7 @@ void main()
     py::Cell<str>* text = py::make<py::Cell<str>>();
     py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();
             SNK_ROOTS(text, data, (py::stack<Box>) box_obj, (Box*) box,
-                    (py::shadow::ErasedWide) held, (frozenset<Int>) tmp_1, (bytearray) alias,
-                    (fn<void()>) grow);
+                    (py::shadow::ErasedWide) held, (bytearray) alias, (fn<void()>) grow);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     Box* box = py::init_rooted(box_obj.make());  SNK_KEEP(box); SNK_CHECK_GC(21);
     auto held = std::pair<bytearray, list<Int>>{box->ba, box->l};  SNK_KEEP(held);
@@ -66,9 +63,7 @@ void main()
     box->s = py::stored<str>(box, box->s + str("b") * 2);  SNK_GC();
     box->b = py::stored<bytes>(box, box->b + py::bytes_literal<"y">());  SNK_GC();
     box->t = py::stored<tuple_of<Int>>(box, box->t + tuple_of<Int>{2, 3});  SNK_GC();
-    // L26: box.fs |= frozenset({2})
-    frozenset<Int> tmp_1 = py::frozenset_of(set<Int>{2});  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    box->fs = py::stored<frozenset<Int>>(box, box->fs | tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+    box->fs = py::stored<frozenset<Int>>(box, box->fs | py::frozenset_of(set<Int>{2}));  SNK_GC();
     box->ba += py::bytes_literal<"r">();  SNK_GC();
     box->l += list<Int>{2};  SNK_GC();
     py::print(box->s, box->b, box->t, box->fs.sorted());  SNK_DROP(box); SNK_CHECK_GC(29);

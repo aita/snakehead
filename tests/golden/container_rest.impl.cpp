@@ -83,9 +83,7 @@ void equality()
     SNK_DEF("equality", 57, void);
 
     list<Int> a{1, 2, 3};
-    list<Int> b{1, 2, 3};
-            SNK_ROOTS(a, b, (set<Int>) s, (set<Int>) t, (set<Cell>) cells, (set<double>) tmp_1,
-                    (set<double>) tmp_2);
+    list<Int> b{1, 2, 3};  SNK_ROOTS(a, b, (set<Int>) s, (set<Int>) t, (set<Cell>) cells);
     py::print(py::py_eq(a, b), !py::py_eq(a, b), py::py_eq(a, list<Int>{1, 2}),
             py::py_eq(list<list<Int>>{list<Int>{1}, list<Int>{2}},
             list<list<Int>>{list<Int>{1}, list<Int>{2}}));  SNK_GC();
@@ -102,10 +100,7 @@ void equality()
     set<Cell> cells = set<Cell>{Cell{1, 2}, Cell{3, 4}};  SNK_KEEP(cells);
     py::print(py::py_eq(cells, set<Cell>{Cell{3, 4}, Cell{1, 2}}),
             py::py_eq(list<Cell>{Cell{1, 2}}, list<Cell>{Cell{1, 2}}));  SNK_DROP(cells); SNK_GC();
-    // L68: print({0.0, 1.5} == {-0.0, 1.5})
-    set<double> tmp_1 = set<double>{0.0, 1.5};  SNK_KEEP(tmp_1); SNK_CHECK(68);
-    set<double> tmp_2 = set<double>{-0.0, 1.5};  SNK_KEEP(tmp_2); SNK_CHECK(68);
-    py::print(py::py_eq(tmp_1, tmp_2));  SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::print(py::py_eq(set<double>{0.0, 1.5}, set<double>{-0.0, 1.5}));  SNK_GC();
 }
 
 // L71: def keys() -> None:

@@ -15,42 +15,42 @@ g 36
 g 45
 g 58
 g 67
-100 36 def get(self) -> str | Any:
-104 37 return None
-f 101 105 36 get
-108 41 def get(self) -> str | Any:
-112 42 return "sub"
-f 109 113 41 get
-116 30 def setname(s: str) -> None:
-120 32 NAME = s
-f 117 121 30 setname
-124 45 def main() -> None:
-134 46 d = {K(1, None): "none", K(1, "a"): "a"}
-139 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
-147 48 n = N(1, None)
-149 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
-156 50 t: D = {"t": None, "n": 1}
-157 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
-161 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
-170 53 print(NAME)
-171 54 setname("x")
-173 55 print(NAME.upper(), len(NAME))
-178 56 b: Base = Sub()
-180 57 print(b.get().upper())
-183 58 try:
-185 59 print(Base().get().upper())
-l 184 188
-190 61 print(e)
-l 189 192
-193 62 if NAME is not None:
-195 63 print(NAME + "!")
-201 64 x: str | Any = "q"
-202 65 x = None
-203 66 if x is None:
-204 67 x = "w"
-206 68 print(x.upper())
-f 125 207 45 main
-210 27 NAME: str | Any = None
-f 211 215 1 <module>
-238 45 def main() -> None:
-243 72 main()
+101 36 def get(self) -> str | Any:
+105 37 return None
+f 102 106 36 get
+109 41 def get(self) -> str | Any:
+113 42 return "sub"
+f 110 114 41 get
+117 30 def setname(s: str) -> None:
+121 32 NAME = s
+f 118 122 30 setname
+125 45 def main() -> None:
+135 46 d = {K(1, None): "none", K(1, "a"): "a"}
+140 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
+148 48 n = N(1, None)
+150 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
+157 50 t: D = {"t": None, "n": 1}
+158 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
+162 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
+171 53 print(NAME)
+172 54 setname("x")
+174 55 print(NAME.upper(), len(NAME))
+179 56 b: Base = Sub()
+181 57 print(b.get().upper())
+184 58 try:
+186 59 print(Base().get().upper())
+l 185 189
+191 61 print(e)
+l 190 193
+194 62 if NAME is not None:
+196 63 print(NAME + "!")
+202 64 x: str | Any = "q"
+203 65 x = None
+204 66 if x is None:
+205 67 x = "w"
+207 68 print(x.upper())
+f 126 208 45 main
+211 27 NAME: str | Any = None
+f 212 216 1 <module>
+239 45 def main() -> None:
+244 72 main()

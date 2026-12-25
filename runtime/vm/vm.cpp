@@ -340,8 +340,6 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
-bool key_ok(const AnyKey& k);
-inline bool lookup_ok(const AnyKey&) { return true; }
 std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
@@ -3483,6 +3481,8 @@ void no_module_attribute(Word m, std::string_view name);
 #endif
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
+bool any_same(Word a, Word b);
+bool same_nan(Word a, Word b);
 int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
@@ -4017,7 +4017,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
     case T_INT: return iv(a) == iv(b);   // (two Bigs of one value: one form per value is the library's)
     case T_BOOL:
     case T_NONE: return a.i == b.i;
-    case T_FLOAT: return a.f == b.f;
+    case T_FLOAT: return snakehead::detail::same_float(a.f, b.f) && (!direct || a.f == a.f);   // (a container's item: one nan is itself)
     case T_STR: return as_str(a) == as_str(b);
     case T_ENUM: case T_TYPE: return a.i == b.i;
     case T_OPT:
@@ -4088,7 +4088,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         if (const std::int64_t m = any_member(a, im, d); m >= 0 && any_member(b, im, d) == m) {
             const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
             if (md.tag != T_TUPLE && md.tag != T_TUPOF)
-                return equal(a, b, im, static_cast<std::uint32_t>(m));
+                return equal(a, b, im, static_cast<std::uint32_t>(m), direct);
             const std::int64_t n = tuple_size(a.p);
             if (n != tuple_size(b.p))
                 return false;
@@ -4097,7 +4097,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
                     return false;
             return true;
         }
-        return any_equal(a, b);
+        return direct ? any_equal(a, b) : any_same(a, b);
     default: return a.p == b.p;
     }
 }
@@ -5136,6 +5136,8 @@ bool is_namedtuple_w(Word w);   // dynamic.inc
 Word as_tuple_w(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
 // (false too with an exception pending)
+// (two items of a container: any_equal, and the same nan)
+bool any_same(Word a, Word b) { return any_equal(a, b) || same_nan(a, b); }
 bool any_equal(Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer_truth(snakehead::dyn::Op::Eq, {a, b}))
@@ -5221,7 +5223,7 @@ bool any_equal(Word a, Word b)
             return false;
         const CompareDepth depth;
         for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
-            if (!any_equal(any_of_element(a.p, i), any_of_element(b.p, i)))
+            if (!any_same(any_of_element(a.p, i), any_of_element(b.p, i)))
                 return false;
         return list_size(a.p) == list_size(b.p);
     }
@@ -5231,7 +5233,7 @@ bool any_equal(Word a, Word b)
             return false;
         const CompareDepth depth;
         for (std::int64_t i = 0; i < n; i++)
-            if (!any_equal(fields_of(a.p)[i], fields_of(b.p)[i]))
+            if (!any_same(fields_of(a.p)[i], fields_of(b.p)[i]))
                 return false;
         return true;
     }
@@ -7552,9 +7554,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(GTS) R[a] = wi(as_str(R[opC(ins)]) < as_str(R[opB(ins)])); VM_NEXT;
         VM_CASE(GES) R[a] = wi(as_str(R[opC(ins)]) <= as_str(R[opB(ins)])); VM_NEXT;
         VM_CASE(EQT) {
-            // W type | (1 << 31) for !=: a class's own __ne__, else not ==
+            // W type | (1 << 31) for !=: a class's own __ne__, else not == | (1 << 30) for an item of a tuple (x in t),
+            // which is itself, a nan too, before == is asked (image version 33)
             const std::uint32_t w = *ip++;
-            const std::uint32_t t = w & 0x7fffffffu;
+            const std::uint32_t t = w & 0x3fffffffu;
             const Word x = R[opB(ins)], y = R[opC(ins)];
             bool r;
             if ((w >> 31) != 0) {
@@ -7562,7 +7565,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 const int ne = d.tag == T_CLASS && x.p != nullptr && y.p != nullptr ? user_compare(x.p, y.p, "__ne__") : -1;
                 r = ne >= 0 ? ne != 0 : !equal(x, y, im, t, true);
             } else {
-                r = equal(x, y, im, t, true);
+                r = equal(x, y, im, t, (w >> 30 & 1) == 0);
             }
             if (raised())
                 return {false, {}};

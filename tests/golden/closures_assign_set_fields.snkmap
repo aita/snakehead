@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file closures_assign_set_fields.cppm closures_assign_set_fields.py
 26 7 class K:
-41 12 class H:
-57 25 def act() -> None:
-69 36 def act() -> None:
+42 12 class H:
+58 25 def act() -> None:
+70 36 def act() -> None:
 file closures_assign_set_fields.impl.cpp closures_assign_set_fields.py
 24 8 def __init__(self, x: int) -> None:
 26 9 self.x = x

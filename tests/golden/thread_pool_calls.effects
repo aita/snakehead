@@ -294,7 +294,7 @@ _size: may raise OverflowError; noalloc
 _bad_index: noraise; may allocate: line 46 allocates a IndexError
 _deque_items: may raise RuntimeError, IndexError; may allocate: line 49 is a generator, whose call allocates its frame
 _deque_items_reversed: may raise RuntimeError, IndexError; may allocate: line 60 is a generator, whose call allocates its frame
-_move: may raise IndexError, KeyError, ValueError; may allocate: line 74 appends to a list, which can allocate
+_move: may raise IndexError, KeyError; may allocate: line 74 appends to a list, which can allocate
 deque.__init__: may raise OverflowError, ValueError, UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate: line 89 allocates a list
 deque.maxlen: noraise; noalloc
 deque._fill_left: may raise IndexError, ValueError; may allocate: line 106 appends to a list, which can allocate
@@ -312,7 +312,7 @@ deque._iter_of: may raise ValueError; may allocate: line 172 calls deque._items,
 deque.__reversed__: noraise; may allocate: line 176 creates a generator, which allocates its frame
 deque.__getitem__: may raise IndexError; may allocate: line 181 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.__setitem__: may raise IndexError; may allocate: line 191 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__delitem__: may raise IndexError, KeyError, ValueError; may allocate: line 202 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__delitem__: may raise IndexError, KeyError; may allocate: line 202 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.__contains__: may raise IndexError, RuntimeError; may allocate: line 214 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 181)
 deque.__repr__: may raise ValueError; may allocate: line 228 calls deque._items, which allocates a list (line 159)
 deque.clear: noraise; may allocate: line 239 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates

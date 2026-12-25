@@ -59,7 +59,7 @@ If an object is frozen by mistake, memory is lost until `unfreeze()`. Nothing da
 `tests/corpus_test.py --gc-mini --gc-freeze` with `SNAKEHEAD_GC_MINI_FREEZE_TEST=N` in the environment collects at every Nth safe point, ever fewer in a long loop, and freezes what is left; at every eighth time
 it gives all back. **Each mark is checked by a whole one** that knows nothing of the freeze: an object that it reaches and the first did not ends the program. `tests/cases/gc_freeze.py` changes frozen
 objects in each way there is. With the call for a new block taken out, or the one for a store, that program fails. The whole
-corpus ran so (2026-12-25). It found one store that named the wrong holder, a field assigned through a Protocol, which was a fault of programs with threads too. Six programs differ, as something
+corpus ran so (2026-12-25). It found one store that named the wrong holder, a field assigned through a Protocol, which was a fault of programs with threads too. Five programs differ, as something
 dropped and then frozen is let go of late: a generator's `finally`, a cursor's lock, a file that was never closed, a mapping's view.
 
 ## 4. What it does to `with arena(n)`

@@ -78,6 +78,9 @@ every heap class
   gives its address: even, where a number is odd. The mini collector's table is an array, with a
   hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
+  A dict's table alone places an object by its address, mixed (`detail::place_hash`): its order is that of its insertions,
+  so no program sees it, and a lookup asks no table of numbers. A set's order comes of the hash, and `hash()` prints it:
+  they keep the number, which is the same in each run. The mini collector moves objects, and has the number in dicts too.
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`

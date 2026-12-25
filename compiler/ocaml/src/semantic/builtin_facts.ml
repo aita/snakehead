@@ -77,17 +77,16 @@ let info_of (bk : bkind) (ret : ty) : info =
   | DivMod _ -> fact ~allocates:nothing ~fails:true (CFunc "snakehead::divmod_int")   (* by zero *)
   | PowMod -> fact ~allocates:nothing ~fails:true (CFunc "snakehead::pow_mod")   (* mod 0, no inverse *)
   | Hash t ->
-    (* a float's nan fails: CPython hashes the object's identity *)
-    let rec has_float = function
-      | TFloat -> true
-      | TTuple ts -> List.exists has_float ts
-      | TFrozenSet t -> has_float t
-      | TVar _ -> true   (* (or an object's __hash__, which may raise) *)
+    (* an object's __hash__ may raise *)
+    let rec has_param = function
+      | TTuple ts -> List.exists has_param ts
+      | TFrozenSet t -> has_param t
+      | TVar _ -> true
       | _ -> false in
     let name = match t with
       | TInt -> "snakehead::hash_int" | TFloat -> "snakehead::hash_float" | TBool -> "snakehead::hash_bool"
       | TStr -> "snakehead::hash_str" | TBytes -> "snakehead::hash_bytes" | TFrozenSet _ -> "snakehead::hash_frozenset" | TVar _ -> "snakehead::hash_param" | _ -> "snakehead::hash_tuple" in
-    fact ~allocates:nothing ~fails:(has_float t) (CFunc name)
+    fact ~allocates:nothing ~fails:(has_param t) (CFunc name)
   | IterOp "borrow" -> fact ~allocates:nothing (CFunc "snakehead::borrow")
   | IterOp op ->
     (* the iterator keeps its arguments (a list, a function, the sources) *)
@@ -96,7 +95,7 @@ let info_of (bk : bkind) (ret : ty) : info =
       | "filter" -> "snakehead::filter_iter" | "zip" -> "snakehead::zip_iter"
       | "enumerate" -> "snakehead::enumerate_iter" | _ -> "snakehead::filter_true" in
     fact ~allocates:(Some "allocates an iterator") (CFunc name)
-  | FrozenSetOf -> fact ~fails:true ~allocates:(Some "allocates a frozenset") (CFunc "snakehead::frozenset_of")   (* a nan element *)
+  | FrozenSetOf -> fact ~allocates:(Some "allocates a frozenset") (CFunc "snakehead::frozenset_of")
   | RangeLast -> fact ~allocates:nothing (CFunc "snakehead::range_last")
   (* the box is a value: storing a number or an object pointer in it allocates nothing (the
      escape analysis follows the object through it, Escape.flows) *)

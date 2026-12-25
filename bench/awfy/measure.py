@@ -2,7 +2,7 @@
 """are-we-fast-yet on code without type hints: Snakehead beside PyPy, CPython and other languages.
 
     python bench/awfy/measure.py [--only NAME ...] [--runs 1] [--seconds 1.5] [--json FILE]
-                                 [--engines NAME ...] [--tree DIR]
+                                 [--engines NAME ...] [--tree DIR] [--before DIR]
 
 The 14 programs are https://github.com/smarr/are-we-fast-yet at a pinned commit, fetched into a cache
 outside the repository (bench/fetch.py). Snakehead builds copies of the Python files with two
@@ -17,7 +17,7 @@ and one with a JIT 10 times at least, since it warms up there. --runs does the s
 engines taking turns. The inner counts make an iteration 50 to 300 ms under PyPy (CD and Havlak take
 longer: they check no smaller count but tiny ones), and are ones whose result the programs check. A
 program that does not build, fails or gives a wrong result has a word in the table and the reason
-below it.
+below it. --before measures a second checkout of Snakehead in the same turns.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ PROGRAMS = {
     "Queens": 600, "Sieve": 2000, "Storage": 200, "Towers": 150, "Mandelbrot": 500, "NBody": 250000,
 }
 JITS = ("PyPy", "node", "java")
-ENGINES = ["Snakehead", "PyPy", "CPython", "node", "java", "C++", "ruby"]
+ENGINES = ["Snakehead", "before", "PyPy", "CPython", "node", "java", "C++", "ruby"]
 RUNTIME = re.compile(r"^\w+: iterations=1 runtime: (\d+)us$", re.M)
 LOAD = '    module = __import__(name.lower())\n    return getattr(module, name)\n'
 TIMEOUT = 300
@@ -77,18 +77,20 @@ def run(cmd: list[str], word: str, cwd: Path | None = None) -> str:
 
 
 class Suite:
-    def __init__(self, snakehead: list[str]) -> None:
+    def __init__(self, snakehead: dict[str, list[str]]) -> None:
         self.at = fetch.checkout(URL, COMMIT) / "benchmarks"
         self.snakehead = snakehead
 
     def have(self, engine: str) -> bool:
+        if engine in ("Snakehead", "before"):
+            return engine in self.snakehead
         tools = {"node": ["node"], "java": ["java", "javac"], "C++": ["clang++"], "ruby": ["ruby"]}
         return fetch.pypy() is not None if engine == "PyPy" else all(shutil.which(t) for t in tools.get(engine, []))
 
-    def dynamic_copy(self, name: str) -> Path:
+    def dynamic_copy(self, name: str, engine: str) -> Path:
         """The Python files as Snakehead builds them, for one program."""
         source = self.at / "Python"
-        copy = OUT / "source" / name
+        copy = OUT / "source" / engine / name
         shutil.rmtree(copy, ignore_errors=True)
         for path in source.rglob("*.py"):
             text = path.read_text(encoding="utf-8")
@@ -103,9 +105,9 @@ class Suite:
 
     def build(self, engine: str, name: str) -> list[str]:
         """The command that runs the program on the engine: its iterations and inner count come after it."""
-        if engine == "Snakehead":
-            out = OUT / "snakehead" / name
-            run([*self.snakehead, str(self.dynamic_copy(name)), "-o", str(out)],
+        if engine in self.snakehead:
+            out = OUT / engine.lower() / name
+            run([*self.snakehead[engine], str(self.dynamic_copy(name, engine)), "-o", str(out)],
                 "does not build", ROOT)
             return [str(next(out.glob("*-release/harness.exe"))), name]
         if engine in ("PyPy", "CPython"):
@@ -148,8 +150,10 @@ def main() -> int:
     ap.add_argument("--seconds", type=float, default=1.5, help="of a run's iterations, after the first (default 1.5)")
     ap.add_argument("--json", type=Path, help="also write the figures here")
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
+    ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
-    snakehead = fetch.snakehead(a.tree) if "Snakehead" in a.engines else []
+    trees = {e: t for e, t in (("Snakehead", a.tree), ("before", a.before)) if t and e in a.engines}
+    snakehead = {e: fetch.snakehead(t) for e, t in trees.items()}
     suite = Suite(snakehead)
     engines = [e for e in a.engines if suite.have(e)]
     cells = [(n, e) for n in a.only for e in engines]
@@ -182,28 +186,26 @@ def main() -> int:
                 failed[c] = problem
                 best.pop(c, None)
 
-    if snakehead:
-        print(f"Snakehead {fetch.version(a.tree)}. ", end="")
+    for e, tree in trees.items():
+        print(f"{e}: {fetch.version(tree)}. ", end="")
     print(f"{fetch.machine()}. are-we-fast-yet {COMMIT[:12]}. Milliseconds an iteration, the fastest.\n")
     head = ["program", "inner", *engines]
-    both = {"Snakehead", "PyPy"} <= set(engines)
-    if both:
-        head.append("Snakehead / PyPy")
+    ratios = [("Snakehead", other) for other in ("PyPy", "before") if {"Snakehead", other} <= set(engines)]
+    head += [f"{x} / {y}" for x, y in ratios]
     print("| " + " | ".join(head) + " |\n|---" + "|---:" * (len(head) - 1) + "|")
     for n in a.only:
         row = [n, str(PROGRAMS[n]), *(f"{best[n, e]:.1f}" if (n, e) in best else failed[n, e].word for e in engines)]
-        if both:
-            row.append(f"{best[n, 'Snakehead'] / best[n, 'PyPy']:.2f}" if (n, "Snakehead") in best and (n, "PyPy") in best else "")
+        row += [f"{best[n, x] / best[n, y]:.2f}" if (n, x) in best and (n, y) in best else "" for x, y in ratios]
         print("| " + " | ".join(row) + " |")
-    if both:
-        logs = [math.log(best[n, "Snakehead"] / best[n, "PyPy"]) for n in a.only if (n, "Snakehead") in best and (n, "PyPy") in best]
+    for x, y in ratios:
+        logs = [math.log(best[n, x] / best[n, y]) for n in a.only if (n, x) in best and (n, y) in best]
         if logs:
-            print(f"\nSnakehead / PyPy, geometric mean of {len(logs)} programs: {math.exp(sum(logs) / len(logs)):.2f}")
+            print(f"\n{x} / {y}, geometric mean of {len(logs)} programs: {math.exp(sum(logs) / len(logs)):.2f}")
     for (n, e), f in failed.items():
         print(f"\n{n}, {e}: {f.word}: {f.why}")
     if a.json:
         a.json.write_text(json.dumps({
-            "machine": fetch.machine(), "snakehead": fetch.version(a.tree) if snakehead else None, "commit": COMMIT,
+            "machine": fetch.machine(), "versions": {e: fetch.version(t) for e, t in trees.items()}, "commit": COMMIT,
             "ms": {n: {e: best[n, e] for e in engines if (n, e) in best} for n in a.only},
             "failed": {n: {e: failed[n, e].why for e in engines if (n, e) in failed} for n in a.only},
         }, indent=1) + "\n")
