@@ -1043,12 +1043,15 @@ Each is tested against a mock host first (`tests/hosts`).
   2. Speed that needs no new analysis of the program: `memoryview`, `mmap` and words of bytes ([docs/design/memoryview.md](docs/design/memoryview.md)); an operation of two machine ints done in 64 bits with an overflow test, and in more only where that fails ([docs/design/program-ranges.md](docs/design/program-ranges.md)); an ordinary class whose objects are never changed after they are made, nor compared by identity, held by value as a frozen dataclass is.
   3. Loading while a program runs.
   4. The VM: its exceptions made faster, then its JIT on by default on x86-64 Linux.
-  5. The VM on the desktop's collector as well as on the mini collector, which boards keep (decided, 2026-12-25): the first step to a program compiled to C++ that holds the VM and loads bytecode. **[Proposed]** With it, before 6: whether both keep an `Any` in one form, measured, and a trial in which compiled code gives the VM a list and an object of a class.
+  5. **A program compiled to C++ holds the VM and loads bytecode** (decided, 2026-12-25; [docs/design/loading.md](docs/design/loading.md), section 1), in three steps:
+     - the VM on the desktop's collector as well as on the mini collector, which boards keep;
+     - the form of an `Any` in both, chosen by measurement, before 6 as the caches depend on it;
+     - the runtime's objects shared: compiled code and the VM use the same lists, strs and objects of classes, each calls the other's functions, and an exception passes between them. Then `importlib.import_module` in a compiled program.
   6. Inline caches for the operations on `Any` in compiled code.
   7. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
   8. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
   - Where there is room: ranges over the whole program, or `pickle`. Between them: the secret of the hashes, and the documentation for users.
-- **0.5: the compiler compiles itself** (decided, 2026-12-25): the checker, inference, the relations between values and the lowering to C++ ported to Python; and the VM's JIT on arm64 and macOS. **[Proposed]** Before that JIT: the VM and compiled code share the runtime's objects, so that a program compiled to C++ loads bytecode ([docs/design/loading.md](docs/design/loading.md)).
+- **0.5: the compiler compiles itself** (decided, 2026-12-25): the checker, inference, the relations between values and the lowering to C++ ported to Python; and the VM's JIT on arm64 and macOS.
 - **0.4 where there is room: `pickle`** (decided, 2026-12-24). CPython's `pickle.py` ported, in CPython's own format, so that each reads what the other wrote: protocol 5 written, the older ones read too.
   - `loads()` gives an `Any`, which typed code narrows; a value of another type than the field it is stored in raises `TypeError` while loading.
   - Only classes and functions that are in the program can be loaded: another name is an error, where CPython imports its module. Data from an untrusted source must not be loaded, as with CPython.
