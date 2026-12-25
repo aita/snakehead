@@ -1604,6 +1604,14 @@ void own_register_file()
 #endif
     if (snakehead::gc::add_root_tracer(trace_register_file, nullptr) != snakehead::gc::Status::ok)
         vm_fatal("the register VM could not add its registers' trace");
+#if !defined(SNAKEHEAD_GC_MINI)
+    snakehead::gc::conservative::collect_beneath = [] {
+        if (vm_loops == 0 || !may_collect())
+            return false;
+        collect_now();
+        return true;
+    };
+#endif
 #if defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_MINI)
     if (std::getenv("SNAKEHEAD_VM_GC_STEPS") != nullptr)   // (step_now: each mark checked by a second one)
         snakehead::gc::set_test_mode(true);
