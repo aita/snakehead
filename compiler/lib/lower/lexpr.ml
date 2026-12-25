@@ -432,8 +432,13 @@ let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value")
 let unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k =
   if asserted () then proven_call "proven_at" [ cl; ci ] l.loc else C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
 
+(* s of s[i] read as a str, for the shadow stack's pass (Cpp.mark_text) *)
+let text_of (l : expr) (cl : C.expr) =
+  match l.ty with TStr | TLiteral (TStr, _) when Shadow.enabled () -> C.Lined (C.mark_text, cl) | _ -> cl
+
 (* xs[i] of a list, a str or bytes *)
 let index_at (l : expr) (i : expr) (cl : C.expr) (ci : C.expr) k =
+  let cl = text_of l cl in
   if unchecked_index l i then unchecked_at l cl ci k
   else if asserted () && Semantic.Relations.index l = Semantic.Relations.Safe then proven_call "proven_wrap" [ cl; ci ] l.loc
   else C.Index (cl, ci)
@@ -475,7 +480,7 @@ let item_at fx (l : expr) (cl : C.expr) (ci : C.expr) k ~u64 (out : C.expr) =
   | Some own when (match l.ty with TDict _ -> true | _ -> false) -> runs (C.Call (C.Dot (cl, "item_asked"), [ asked_arg own; ci; out ]))
   | Some own when An.unchecked_unshared l -> C.Call (C.Dot (cl, "item_proven"), [ C.Id own; unchecked_arg ci k; out ])
   | Some own -> C.Call (C.Dot (cl, "item_asked"), [ C.Id own; ci; out ])
-  | None -> runs (C.Call (C.Dot (cl, "item"), [ ci; out ]))
+  | None -> runs (C.Call (C.Dot (text_of l cl, "item"), [ ci; out ]))
 
 (* Whether [get] (std::get<k>) of x, l[i], reads one value of a tuple in a list that no other thread
    changes, at an index that is tested (Lexpr.lexpr_k: snakehead::item_part). *)
@@ -915,6 +920,8 @@ let rec code_of_index (x : expr) (c : C.expr) =
   match (x.e, c) with
   | Index _, C.Id t when Hashtbl.mem code_temps t -> Some c   (* (tested: tested_read) *)
   | _, C.Lined (_, c) -> code_of_index x c
+  | _, C.Index (C.Lined (k, s), i) when k = C.mark_text -> code_of_index x (C.Index (s, i))
+  | _, C.Call (C.Dot (C.Lined (k, s), "unchecked"), [ i ]) when k = C.mark_text -> code_of_index x (C.Call (C.Dot (s, "unchecked"), [ i ]))
   | Index ({ ty = TStr; _ }, _), C.Index (s, i) -> Some (C.Call (C.Dot (s, "code_at"), [ i ]))
   | Index ({ ty = TStr; _ }, _), C.Call (C.Dot (s, "unchecked"), [ i ]) -> Some (C.Call (C.Dot (s, "code_unchecked"), [ i ]))
   | _ -> None

@@ -148,6 +148,22 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/isinstance_generic_below.py::Base.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Sub.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Fixed.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Lst.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Fn.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::G.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::num": FUNCTION_VALUES,
+    "tests/cases/isinstance_generic_below.py::kind": NARROWED_UNIONS,
+    "tests/cases/log_values_raise.py::Leaves.__repr__": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/log_values_raise.py::Fails.__repr__": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/iterators_after_arguments.py::It.__next__": NEXT_UNHINTED,
+    "tests/cases/values_not_read.py::f": NARROWED_UNIONS,
+    "tests/cases/element_errors.py::tup": VARIADIC_TUPLE,
+    "tests/cases/element_errors.py::one:none": NEVER_FILLED,
+    "tests/cases/generator_finally_delegates.py::Log.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_finally_delegates.py::outer": GENERATOR_KINDS,
     "tests/cases/exception_args_kinds.py::fail:d": PARTIAL_TYPES,
     "tests/cases/log_values.py::held": BY_DESIGN_ANY,
     "tests/cases/thread_pool.py::slow": THREAD_TARGETS,
@@ -1951,8 +1967,15 @@ KNOWN_GAPS: dict[str, str] = {
 PARTIAL_CALLS = {"list", "dict", "set"}
 
 
+# programs whose hints are what they test, or whose functions only the runtime calls: no inference is asked of them
+NOT_ASKED = {
+    "tests/corpus/dunder_raises.py": "special methods that raise, each called by an operator or by the runtime alone",
+}
+
+
 def programs() -> list[Path]:
-    return sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+    files = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+    return [f for f in files if f.relative_to(ROOT).as_posix() not in NOT_ASKED]
 
 
 # -- stripping ------------------------------------------------------------------------------
