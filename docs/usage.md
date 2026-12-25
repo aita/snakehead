@@ -250,6 +250,10 @@ the optimised build, the one to ship and to time:
 - **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a traceback its line numbers, in the
   release profile as in dev; it costs no instruction a program runs, but the size of the executable.
+  A release build without it is linked for size too on Linux: the symbol table is left out, and with
+  lld what nothing refers to: `print("hi")` is 324 KB instead of 460, `tests/corpus/aobench.py` 448
+  instead of 559, at the same speed. A profiler or a debugger then has no names: profile a build with
+  debug information, whose code is the same but for tail merging.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
   tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless

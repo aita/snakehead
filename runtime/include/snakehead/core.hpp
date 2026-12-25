@@ -1193,13 +1193,30 @@ SNAKEHEAD_INLINE void rearranging(const void* p) noexcept
 #endif
 }
 }  // namespace detail
+namespace detail {
+// A field of several words of an object that another thread may reach: under its lock. (Apart: in place, the lock's two
+// ends at each access keep the C++ compiler from inlining the function around them.)
+template <class T>
+SNAKEHEAD_NOINLINE T load_apart(const T& f) noexcept
+{
+    const Locked hold(&f);
+    return f;
+}
+template <class T>
+SNAKEHEAD_NOINLINE void store_apart(T& f, T v) noexcept
+{
+    const LockedWrite hold(&f);
+    f = std::move(v);
+}
+}  // namespace detail
 template <class T>
 SNAKEHEAD_INLINE T load(const T& f) noexcept
 {
     if constexpr (detail::one_word<T>) {
         return detail::load_word(f);
     } else {
-        const Locked hold(&f);
+        if (detail::shared_now(&f)) [[unlikely]]
+            return detail::load_apart(f);
         return f;
     }
 }
@@ -1216,8 +1233,10 @@ SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
     if constexpr (detail::one_word<T>) {
         detail::store_word(f, v);
     } else {
-        const LockedWrite hold(&f);
-        f = std::move(v);
+        if (detail::shared_now(&f)) [[unlikely]]
+            detail::store_apart(f, std::move(v));
+        else
+            f = std::move(v);
     }
 }
 // a member<T> field, which publishes what it is given itself

@@ -1172,6 +1172,8 @@ public:
                 return filled_ = true;
             }
             // (shared, or at its end)
+            if (!o_->type.may_be_shared())
+                return false;
             if constexpr (detail::one_word<typename Slot::type>) {
                 std::int64_t n;
                 const Read r = list(o_, detail::Adopt{}).template read_once<true>(o_->lock_word, static_cast<std::int64_t>(i_), n, at_);
