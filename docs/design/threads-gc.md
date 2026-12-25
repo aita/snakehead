@@ -756,6 +756,23 @@ runs in turn. The noise with 4 threads and writes is 10 to 20%.
 containers in each way there is, with every program of the corpus that has threads under ThreadSanitizer and, with a collection at every
 safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a read could still see.
 
+**Several threads that write one object.** Measured on 4 cores, 2 million operations shared out among the threads, nanoseconds for each by the clock:
+
+| | 1 thread | 2 | 4 |
+|---|---|---|---|
+| `xs[i] = v`, one list | 23 | 49 | 69 |
+| `d[k] = v`, one dict | 24 | 61 | 87 |
+| `xs[i] = v`, a list for each thread, all of them shared | 23 | 13 | 7 |
+| `with lock: c.n += 1` | 21 | 63 | 79, now 53 |
+| a microsecond under a `Lock` and one outside of it, a hundredth of the two | 19 | 40, now 12 | 37, now 17 |
+
+- *The containers' lock* costs what the machine asks. A model of it (a lock word, a length and a pointer in one cache line, a store under it) takes as
+  long with the waiting that is built, and longer with each of three others: looking all the time, with and without a pause, and one atomic
+  operation in place of a look and a compare and exchange. What is left is two cache lines that go from core to core for each write.
+  Fewer would take another container.
+- *A `threading.Lock`* went to sleep as soon as it found itself held. It looks again for some four microseconds first now (`detail::acquire`), also where
+  others sleep already: the one who is running takes it without the system's help. A stop asked for ends the looking.
+
 ## 11. A change of a long container while a cycle marks
 
 A shared list of a million elements, changed by one thread while another allocates: single changes took 45 to
