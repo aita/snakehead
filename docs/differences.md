@@ -123,8 +123,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
   `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
-- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits, a `__str__` or
-  `__repr__` that raises) prints nothing; CPython has written `a ` by then.
+- `print("a", x, "b")` where the `__str__` of `x`'s own class raises prints nothing; CPython has written `a ` by then
+  (as here where the text of anything else raises).
 - **At the very limit of the recursion a call of a function that calls nothing succeeds**, where CPython raises
   `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
