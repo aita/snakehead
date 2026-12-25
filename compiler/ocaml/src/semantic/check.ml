@@ -291,18 +291,22 @@ let typing : string list ref = ref []
 
 (* Whether an instance of [fkey] for [tys], about to be checked, is one of a chain with no end:
    the function is being checked ten times already, each inside the one before for a deeper type
-   (def f(x): f([x])). *)
+   (def f(x): f([x])), or a larger one: a tuple of one item more (def f(x, acc=()): f(x, acc + (1,))). *)
 let endless fkey (tys : ty list) =
   let rec depth (t : ty) =
     let d = ref 0 in
     ignore (Types.map_ty (fun u -> d := max !d (1 + depth u); u) t);
     !d in
-  let deepest tys = List.fold_left (fun d t -> max d (depth t)) 0 tys in
-  let rec chain n d = function
+  let rec size (t : ty) =
+    let n = ref 1 in
+    ignore (Types.map_ty (fun u -> n := !n + size u; u) t);
+    !n in
+  let deepest tys = List.fold_left (fun d t -> max d (depth t)) 0 tys and largest tys = List.fold_left (fun n t -> n + size t) 0 tys in
+  let rec chain measure n d = function
     | [] -> false
-    | i :: rest when i.Implicit.fkey <> fkey -> chain n d rest
-    | i :: rest -> let e = deepest (List.map snd i.Implicit.args) in e < d && (n = 1 || chain (n - 1) e rest) in
-  chain 10 (deepest tys) !Implicit.stack
+    | i :: rest when i.Implicit.fkey <> fkey -> chain measure n d rest
+    | i :: rest -> let e = measure (List.map snd i.Implicit.args) in e < d && (n = 1 || chain measure (n - 1) e rest) in
+  chain deepest 10 (deepest tys) !Implicit.stack || chain largest 10 (largest tys) !Implicit.stack
 
 (* Whether a display with nothing expected holds Anys: in a dynamic module, but not where types are
    inferred *)
@@ -10389,7 +10393,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
          | _ -> ());
         match recorded with
         | Some r -> r
-        | None -> incr Implicit.unresolved; Implicit.fresh_var "p" (Implicit.PPartial (k, "none")))
+        | None -> incr Implicit.unresolved; Implicit.partial_var k "none")
       | Some a when Implicit.is_placeholder p.pty -> (unwiden (check_expr fs a)).ty
       | Some a -> ignore (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a)); p.pty
       | None -> (
