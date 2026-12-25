@@ -124,6 +124,9 @@ likes. (Its record stayed running at first, so a stop that a worker asked for he
 - *The first thread* may make and store objects there, so it cannot count as stopped. Its state is unrooted: whoever wants a stop finds that before
   it asks, and goes on. The shared heap is then collected by the host's `collect_step()`, or while the host says by
   `snakehead::HostWaits` that it touches nothing, which is the blocked state.
+  A stop that a worker gave up put off the next attempt of every thread, the host's too, and with a worker that makes garbage all the time the
+  host's step never found its turn: 1.9 GB in 4 seconds of frames. A host's step asks whatever the workers tried before (`may_ask`), and
+  gets a cycle every two frames: 35 to 88 MB for the same, with entries of 0 to 30 ms.
 - *A thread that the host made* gets a record and a heap at its first entry or first Handle (`open_other`), and hands the heap over when it
   ends (a destructor of a thread's variable). Outside its entries it is blocked, as it may touch no object there but by a Handle: one made there
   leaves the state for the moment, and one let go of there takes the queue of T6. It takes a step of the collector when it enters.

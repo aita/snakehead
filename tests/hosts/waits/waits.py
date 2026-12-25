@@ -41,6 +41,15 @@ def setup() -> World:
     return w
 
 
+def frame(w: World, seconds: float) -> int:
+    """A frame's work of the first thread's own."""
+    until = time.perf_counter() + seconds
+    n = 0
+    while time.perf_counter() < until:
+        n += len([i for i in range(100)])
+    return n
+
+
 def finish(w: World) -> str:
     w.done = True
     THREADS.pop().join()
