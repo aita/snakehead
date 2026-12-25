@@ -1188,8 +1188,13 @@ void set_text_args(BaseException* e, const char* text, std::size_t size)
         e->args_ = nullptr;
         return;
     }
+    set_str_args(e, str(std::string_view(text, size)));
+}
+
+void set_str_args(BaseException* e, const str& text)
+{
     tuple_of<Any> args;
-    args.append(box(str(std::string_view(text, size))));
+    args.append(box(text));
     e->args_ = stored(e, static_cast<Object*>(args.object()));
 }
 
@@ -1226,6 +1231,12 @@ void raise_kind(FaultKind kind, const char* text, std::size_t size)
 void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
 void raise_store_index() { raise_kind(FaultKind::IndexError, "list assignment index out of range"); }
 void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division by zero"); }
+void raise_assertion(const str& message)
+{
+    AssertionError* const e = make<AssertionError>();
+    set_str_args(e, message);
+    raise(e);
+}
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
 // (generators.hpp)

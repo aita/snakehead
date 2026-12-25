@@ -7704,15 +7704,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 e = static_cast<BaseException*>(new_object(c.vc));
             else
                 e = c.make();
-            if (opC(ins) != 0) {
-                const std::string_view m = as_str(R[opB(ins)]).view();
-                if (m.empty()) {   // ValueError(""): args ('',), which set_text_args leaves out
-                    tuple_of<snakehead::Any> t;
-                    t.append(snakehead::box(str()));
-                    e->args_ = shaded(static_cast<Object*>(t.object()));
-                } else
-                    set_text_args(e, m.data(), m.size());
-            }
+            if (opC(ins) != 0)
+                set_str_args(e, as_str(R[opB(ins)]));
             R[a] = wp(e);
             break;
         }
@@ -7931,10 +7924,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(CHECK)
             if (R[a].i == 0) {
                 AssertionError* e = make<AssertionError>();
-                if (opC(ins) != 0) {
-                    const std::string_view m = as_str(R[opB(ins)]).view();
-                    set_text_args(e, m.data(), m.size());
-                }
+                if (opC(ins) != 0)
+                    set_str_args(e, as_str(R[opB(ins)]));   // (assert x, "": args ('',))
                 snakehead::raise(e);
                 return {false, {}};
             }

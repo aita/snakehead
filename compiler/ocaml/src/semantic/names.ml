@@ -41,7 +41,7 @@ let macros : (string, unit) Hashtbl.t =
   List.iter (fun n -> Hashtbl.replace t n ()) C_macros.names;
   t
 
-let is_cpp_keyword name = List.mem name cpp_keywords || Hashtbl.mem macros name
+let is_cpp_keyword name = List.mem name cpp_keywords || Hashtbl.mem macros name || String.starts_with ~prefix:"SNK_" name
 
 (* C++ reserves ([lex.name]) every identifier holding "__" anywhere and every one beginning
    with an underscore and a capital letter (and, at global scope, one beginning with an

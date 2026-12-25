@@ -66,7 +66,7 @@ ESCAPE_PREFIX = "snk_u_"
 
 
 def is_cpp_keyword(name: str) -> bool:
-    return name in ESCAPED
+    return name in ESCAPED or name.startswith("SNK_")
 
 
 def keyword_name(stem: str) -> bool:
