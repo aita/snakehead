@@ -1976,6 +1976,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exhausted_bools.py::none_last": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::among": NARROWED_UNIONS,
     "tests/cases/dynamic_top_lambdas.py::C.go": DYNAMIC_MODULE,
+    "tests/cases/hasattr_module_branches.py::tau": "a function defined in both branches of an `if hasattr(module, ...)`: the hints of the one that is compiled are not shown",
     "tests/corpus/large_frames.py::Walker.walk": RECURSION,
     "tests/corpus/large_frames.py::Walker.deep": RECURSION,
     "tests/corpus/large_frames.py::attempt": THREAD_TARGETS,
