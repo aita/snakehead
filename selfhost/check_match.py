@@ -783,6 +783,9 @@ class Matching:
                 # (a Protocol's value: the object's class asked)
                 if subclass(d, c) or subclass(d, generic_of(c)) or (generic_of(c).kind == "protocol" and not d.value):
                     return (tested, d)
+                # (a generic class below an instance: the object may be of one of its own instances)
+                if len(d.tparams) > 0 and derives(d, c) and len(p.patterns) + len(p.kwd_attrs) == 0:
+                    return (tested, d)
                 if derives(d, c) and (len(c.tparams) > 0 or any(types.has_type_var(u) for u in c.targs)):
                     what = f"{n}() on a {self.name(t)}, whose type arguments are type parameters, is not supported yet"
                     raise SourceError(l, what)
