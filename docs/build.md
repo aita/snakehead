@@ -151,7 +151,10 @@ and `run` build a header and a source per module unless it is given. Three chang
   `SNAKEHEAD_NO_MODULES`, the project's, shipping's), is loaded by every unit instead. The PCH
   is built with exactly the flags and include directories of the units, so the preprocessed
   state matches; the generated headers still include those headers, and `#pragma once` in the
-  PCH turns the includes into no-ops. `snakehead-pch.pch.read` beside it has the size and the
+  PCH turns the includes into no-ops. The runtime's own sources that read those headers are compiled with
+  it too (`Build.reads_headers`; not on Windows, nor with defines of the project's): with an empty cache some 25 of
+  them parsed the headers each, and `tests/corpus/aobench.py` took 44 s of processor time in dev and 76 s in release;
+  30 s and 61 s since. `snakehead-pch.pch.read` beside it has the size and the
   time of each header it read, the system's too: clang refuses it once one has changed, after a system
   update for instance, so it is then made again.
 - **Interfaces import only what their declarations name** (the module form, `--modules`): every

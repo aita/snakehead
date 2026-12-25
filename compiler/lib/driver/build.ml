@@ -584,14 +584,31 @@ let copy_file_atomic src dst =
   | data -> (try Toolchain.write_file_atomic dst data with Sys_error _ -> ())
   | exception Sys_error _ -> ()
 
+(* The job that makes the runtime's headers one precompiled header (runtime_pch, below) *)
+let pch_name = "pch (runtime) snakehead"
+
+(* Whether a source of the runtime's may be compiled with it: it reads the headers that hold most of the runtime
+   (the core's, host.h and os.hpp are small, and take less than the precompiled header does), and sets nothing for
+   them before (jobs.cpp) *)
+let reads_headers src =
+  let prefix = "#include \"snakehead/" in
+  let small l = List.exists (fun p -> String.starts_with ~prefix:(prefix ^ p) l) [ "core/"; "host.h\""; "os.hpp\"" ] in
+  let rec go = function
+    | [] -> false
+    | l :: _ when String.starts_with ~prefix:"#define SNAKEHEAD_" l -> false
+    | l :: _ when String.starts_with ~prefix l && not (small l) -> true
+    | _ :: rest -> go rest in
+  go (String.split_on_char '\n' (Syntax.Parse.read_file src))
+
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
    once, in them; and the collector's source (runtime/src/gc/gc.cpp), an ordinary translation unit
    in both forms (the module's global module fragment includes its headers). Returns each
    object with its stamp (what its <object>.key will hold: the key, and when it was built, a
    line that changes at each compile, so that the program's objects, keyed by it, are compiled
-   again against a new BMI) and the jobs that compile those not up to date. *)
-let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir =
+   again against a new BMI) and the jobs that compile those not up to date.
+   [pch]: its headers precompiled, for the sources that read them: each would parse them otherwise. *)
+let runtime_jobs ?(modules = true) ?runtime_time ?pch (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
   (* [runtime_time], when a build has it already: runtime_mtime walks the runtime's tree (the collector's and Class's
      files among them), and the build's keys and its objects want the same value *)
@@ -661,8 +678,10 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           (* the key goes first: a build stopped before the object is written leaves none *)
           if Sys.file_exists kf then Sys.remove kf;
           let stamp = Printf.sprintf "%s\nbuilt %.6f %d" key (Unix.gettimeofday ()) (Unix.getpid ()) in
+          let pch = if Option.is_some pch && reads_headers src then pch else None in
+          let waits = if Option.is_some pch then pch_name :: waits else waits in
           let steps = Toolchain.compile_steps t ~include_dir
-              ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules src obj in
+              ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ?pch src obj in
           (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
     (* after the compiles: what was built goes into the cache, atomically per file (two builds
@@ -680,7 +699,6 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
    toolchain, profile and flags in the shared cache and used by every unit of the header form:
    the units would each parse the runtime's ~9,000 lines otherwise (COMPILER.md "Build speed").
    Returns it (when one is used), and the job that compiles it into the build directory. *)
-let pch_name = "pch (runtime) snakehead"
 
 (* The time and the size of each header a precompiled header read: clang refuses it once one is another,
    and the system's headers (a package's update) are in no key. *)
@@ -1097,11 +1115,14 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* the C libraries of the standard modules the program imports (Native) *)
     let natives = List.map (Native.find t ~runtime ~mode:libs ~cache:(cache_root ()) ~dir) (Native.needed ()) in
     write_if_changed natives_file (String.concat "" (List.filter_map (fun (n : Native.found) -> if n.inside then Some (n.lib.name ^ "\n") else None) natives));
-    let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime = runtime_jobs ~modules ~runtime_time t ~runtime ~dir in
     (* the header form (the default): the runtime's headers precompiled, once per build *)
     let pch, pch_jobs =
       if modules then (None, [])
       else runtime_pch ~runtime_time t ~runtime ~defines:project.defines ~dir in
+    (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
+       project's, which the runtime is not compiled with) *)
+    let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
+      runtime_jobs ~modules ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
@@ -1357,7 +1378,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         compile ~key:(key (Summary.digest (Option.get g.register_cpp) :: root_deps)) ?pch:main_pch ~waits:all_bmis f (o (g.program ^ "_register")))
         (Option.to_list register_cpp) in
     Syntax.Timing.since "plan" plan_start;
-    Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (runtime_jobs @ pch_jobs @ native_jobs @ List.rev !jobs_rev));
+    Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (pch_jobs @ runtime_jobs @ native_jobs @ List.rev !jobs_rev));
     publish_runtime ();
     let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in
     let objs = scripts @ (main_obj :: register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ runtime_objs in
