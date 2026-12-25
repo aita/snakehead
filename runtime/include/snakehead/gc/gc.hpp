@@ -1041,6 +1041,26 @@ inline void shade(const Object *o) noexcept
         detail::log_store(heap, o);
 }
 
+/* gc.freeze() (docs/design/freeze.md), in a program that calls it (SNAKEHEAD_GC_FREEZE, the mini collector alone): what is
+ * frozen is neither traced nor freed, so an object that a store or a new block changes is remembered. `holder`: the object's
+ * address or one inside it. */
+#if defined(SNAKEHEAD_GC_FREEZE) && !defined(SNAKEHEAD_GC_MINI)
+#undef SNAKEHEAD_GC_FREEZE
+#endif
+#if defined(SNAKEHEAD_GC_FREEZE)
+namespace detail {
+inline constinit bool any_frozen = false;
+void changed_slow(const void *holder) noexcept;
+}
+SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
+{
+    if (detail::any_frozen) [[unlikely]]
+        detail::changed_slow(holder);
+}
+#else
+SNAKEHEAD_GC_INLINE void changed(const void *) noexcept {}
+#endif
+
 /* Before an object traced in pieces (Type::trace_range) moves its elements
  * without the barrier: if a time box is partway through tracing it, the rest
  * of its trace is done now. Otherwise an element moved from the part not traced

@@ -1,0 +1,18 @@
+snakehead-interface 1
+module gc_freeze (gc_freeze.py)
+imports gc collections
+class Node: heap
+  field n: int
+  field next: Node | None
+  field name: str
+  field tags: list[str]
+  field size: int
+  def __init__(n: int, next: Node | None) -> None: may raise ValueError, RecursionError; may allocate; escapes n, next
+def names(node: Node | None) -> list[str]: may raise KeyboardInterrupt, RecursionError; may allocate
+def churn() -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def numbers() -> Iterator[Node]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def counter() -> Callable[[], Node]: may raise ValueError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
+cpp-interface 38a8eb50f6e876ef52845d2729723ec4

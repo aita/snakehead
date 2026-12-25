@@ -564,10 +564,10 @@ l 313 317
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
-45 45 def collect(generation: int = 2) -> None:
-49 47 if generation < 0 or generation > 2:
-51 48 raise ValueError("invalid generation")
-54 49 _collect()
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1629 48 def check_signals() -> None:

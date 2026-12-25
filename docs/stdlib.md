@@ -150,7 +150,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     A generator it finds dropped is closed as after any collection (SPEC.md 5.2 A8), not before `collect()` returns.
   - A job (`InterpreterPoolExecutor`) may not use the module, as `random`: its heap is its own, and collects while the
     program's is held.
-  - Refused, each with its reason: `freeze`, `unfreeze`, `get_count`, `get_stats`, the thresholds, `get_objects`, `callbacks`,
+  - `gc.freeze()` collects, then keeps what is alive until `gc.unfreeze()`; `gc.get_freeze_count()` counts the collector's objects, so its number is not
+    CPython's. In a board's compiled program no collection looks at what is frozen ([design/freeze.md](design/freeze.md)); elsewhere nothing else changes.
+  - Refused, each with its reason: `get_count`, `get_stats`, the thresholds, `get_objects`, `callbacks`,
     `garbage` and the rest, which say how CPython's own collector works.
 - **The log library** (`from snakehead import log`, or names of it `from snakehead.log import Record`; `stdlib/_snakehead_log.py`, which
   that import is read as; the runtime's part `runtime/include/snakehead/log.hpp`; under CPython `cpython-compat/snakehead/log.py`, which

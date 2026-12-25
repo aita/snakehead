@@ -98,6 +98,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Threads: an owner for shared objects | dropped | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
 | A moving mini collector: mostly-copying compaction | built in part | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The mini collector in short steps: a mark and a sweep beside the program | a trial | [docs/design/mini-steps.md](docs/design/mini-steps.md) |
+| `gc.freeze()`: a scene that no collection looks at | a trial | [docs/design/freeze.md](docs/design/freeze.md) |
 | Arenas: memory given back at one moment, and what a precise collection does for a scene already | proposed | [docs/design/arenas.md](docs/design/arenas.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |

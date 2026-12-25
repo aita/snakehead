@@ -480,6 +480,11 @@ public:
     {
 #if defined(SNAKEHEAD_THREADS_RACY) || !defined(SNAKEHEAD_THREADS)
         return stored(o_, value);
+#elif defined(SNAKEHEAD_GC_FREEZE)
+        if constexpr (refers)
+            return stored(o_, value);
+        else
+            return value;
 #else
         return detail::only_shaded(value);
 #endif

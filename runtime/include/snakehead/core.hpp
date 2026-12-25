@@ -1143,8 +1143,16 @@ SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
 #endif
 #else
 template <class T, class H>
-SNAKEHEAD_INLINE const T& stored(const H*, const T& v)
+SNAKEHEAD_INLINE const T& stored([[maybe_unused]] const H* holder, const T& v)
 {
+#if defined(SNAKEHEAD_GC_FREEZE)
+#if SNAKEHEAD_BIGINT
+    if constexpr (std::is_same_v<T, Int>)
+        if (v.is_small()) [[likely]]
+            return v;
+#endif
+    snakehead::gc::changed(holder);
+#endif
     return detail::only_shaded(v);
 }
 template <class T>
@@ -1173,6 +1181,7 @@ SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& 
     if (detail::holder_shared(holder)) [[unlikely]]
         detail::new_holder_shared();
 #endif
+    snakehead::gc::changed(holder);
     return detail::only_shaded(v);
 }
 
@@ -2039,12 +2048,14 @@ private:
                 for (It x = first; x != last; ++x)
                     detail::publish(*x);
 #endif
+        snakehead::gc::changed(this);
     }
     void publish_block([[maybe_unused]] Object* block)
     {
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
         snakehead::gc::publish_at(this, block);
 #endif
+        snakehead::gc::changed(this);
     }
     void publish_all()
     {
@@ -2193,6 +2204,12 @@ bool held() noexcept;
 // A whole collection. Where a reference may be in no root (as collect_for()) it is made at the next safe
 // point where none may.
 SNAKEHEAD_RAISES void collect();
+// gc.freeze(), after a whole collection, and what it kept given back (docs/design/freeze.md). With the incremental collector, whose
+// steps are short whatever is alive, and in a build without SNAKEHEAD_GC_FREEZE they do no more than count.
+SNAKEHEAD_RAISES void freeze();
+void unfreeze() noexcept;
+Int frozen() noexcept;
+void keep_frozen() noexcept;   // (freeze() without its collection, which the VM makes itself)
 }  // namespace heap
 namespace detail {
 // While one lives, the thread runs a job: held() is false there.
