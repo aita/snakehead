@@ -79,7 +79,7 @@ class memoryview: heap
   def _packed(at: int, data: bytearray) -> None: may raise ValueError, ZeroDivisionError; may allocate; escapes at
   def _writable(size: int) -> bytearray: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate; escapes size
   def _filled_by(readinto: Callable[[bytearray], int]) -> int: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError; may allocate
-  def _fill_from(start: i64, data: bytearray, n: int) -> None: may raise ValueError; noalloc; escapes n
+  def _fill_from(start: i64, data: bytearray, n: int) -> None: may raise ValueError; may allocate; escapes n
   def release() -> None: noalloc
   def __enter__() -> memoryview: may raise ValueError; noalloc; escapes self
   def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: noalloc

@@ -570,7 +570,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - `close()` raises `BufferError` while a view is in use, as CPython's. Views that were all released (`release()`, `with`) are counted;
       for others it makes a whole collection, to know whether the program still has them.
     - Written for Windows too, and not tried there yet.
-    - Tests: `tests/cases/std_mmap.py`, `mmap_views_dropped.py`, `threads_mmap.py`.
+    - Tests: `tests/cases/std_mmap.py`, `mmap_unix.py`, `mmap_two_maps.py`, `mmap_views_dropped.py`, `threads_mmap.py`.
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
     a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
