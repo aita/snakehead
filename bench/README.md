@@ -59,6 +59,7 @@ has the figures).
 
 The other directories: `bench/collections/` and `bench/files/` time `deque` and files, to compare with CPython;
 `bench/log/` counts the instructions of a log call against stored figures (the CI's job `speed` too);
+`bench/threads/measure.py` measures a machine's threads in one command: how they scale and how long the collector stops them.
 `bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
 collector stops threads (docs/memory.md, "The pauses of threads"); `bench/vm_jit/` the VM's JIT
 (docs/design/jit.md); `bench/selfhost.py` the port of the C++ printer (docs/design/self-hosting.md).
