@@ -242,6 +242,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- The same nan object in a list or a tuple is not found there either in dynamic code (`nan in [nan]`, `index()`, `count()`,
+  `[nan] == [nan]`): a float has no identity in Snakehead, and CPython finds the object, not the value.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` in the VM (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).

@@ -2760,7 +2760,9 @@ void dyn_setitem(Word v, Word key, Word x);
 bool dyn_contains(Word c, Word x)
 {
     SNAKEHEAD_VM_DEFER(foreign(c), defer_truth(DOp::Contains, {x, c}))
-    const Word item = is_bytes_w(c) ? indexed(x) : x;
+    Word item = is_bytes_w(c) ? indexed(x) : x;
+    if (any_kind(c) == A_OBJ && c.p->type == &StrObject::gc_type)
+        (void)enum_prim(x, true, &item);   // (a StrEnum's member is a str)
     if (raised())
         return false;
     const snakehead::Any cc = to_any(c), xx = to_any(item);
@@ -2779,6 +2781,8 @@ bool dyn_contains(Word c, Word x)
         }
         return snakehead::dyn::range_holds(any_kind(x) == A_INT ? any_Int(x) : Int(index_of(x)), r->index, r->step, range_len(r));
     }
+    if (Word out; is_namedtuple_w(c) && dunder(c, "__contains__", &x, 1, &out))   // its class's own
+        return !raised() && any_truth(out);
     c = as_tuple_w(c);
     if (raised())
         return false;
@@ -2900,8 +2904,13 @@ Word dyn_getitem(Word v, Word key)
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))
     if (Word members; enum_members(v, &members))
         return dyn_getitem(members, key);
-    if (script_class(v) == nullptr && !is_dict_w(v))
-        key = indexed(key);
+    const bool of_program = script_class(v) != nullptr;
+    const auto as_index = [&key] {   // (an error names what was given, a StrEnum's member by its class)
+        if (const Word at = indexed(key); any_kind(at) == A_INT || any_kind(at) == A_BOOL)
+            key = at;
+    };
+    if (!of_program && !is_dict_w(v))
+        as_index();
     if (raised())
         return Word();
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))   // (the key's __index__ may have given it to the program)
@@ -2927,6 +2936,11 @@ Word dyn_getitem(Word v, Word key)
         if (!snakehead::dyn::range_item(any_kind(key) == A_INT ? any_Int(key) : Int(index_of(key)), r->index, r->step, range_len(r), value))
             return throw_text<IndexError>("range object index out of range"), Word();
         return box_int(value);
+    }
+    if (Word out; of_program && is_namedtuple_w(v)) {
+        if (dunder(v, "__getitem__", &key, 1, &out))   // its class's own
+            return out;
+        as_index();
     }
     v = as_tuple_w(v);
     if (raised())

@@ -4068,7 +4068,7 @@ std::int64_t index_in(const Any& at, std::int64_t n, const char* what)
     if (raised())
         return 0;
     if (!is_intlike(key))
-        return type_error(std::string(what) + " indices must be integers or slices, not " + type_name(key)), 0;
+        return type_error(std::string(what) + " indices must be integers or slices, not " + type_name(at)), 0;   // (a StrEnum's member by its class)
     std::int64_t i = index_sized(key, true);
     if (raised())
         return 0;
@@ -4126,10 +4126,14 @@ bool contains_any(const Any& c, const Any& x)
     bool in = false;
     if (Any members, m; enum_members(c, members))
         return enum_find(members, x, m);
-    const Any item = is_bytes_like(c) ? indexed(x) : x;
+    Any item = is_bytes_like(c) ? indexed(x) : x;
+    if (c.kind() == Kind::Str && x.kind() != Kind::Str)
+        (void)enum_prim(x, true, item);   // (a StrEnum's member is a str)
     if (raised() || contains(c, item, in))
         return in && !raised();
     if (is_seq(c)) {
+        if (Any r; namedtuple_table(c) != nullptr && dunder(c, "__contains__"_site, &x, 1, r))
+            return !raised() && truth_value(r);
         for (const Any& v : list_of(c).stable())
             if (item_equal(v, x) || raised())
                 return !raised();
@@ -7023,9 +7027,16 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetItem:
         if (Any members; enum_members(x[0], members))
             return eval(Op::GetItem, "", {members, x[1]});
-        if (const Any at = x[0].kind() == Kind::Str || is_bytes_like(x[0]) ? indexed(x[1]) : x[1]; raised() || getitem(x[0], at, r))
+        if (x[0].kind() == Kind::Str || is_bytes_like(x[0])) {
+            const Any at = indexed(x[1]);
+            if (raised() || getitem(x[0], is_intlike(at) ? at : x[1], r))   // (an error names what was given)
+                return r;
+        } else if (getitem(x[0], x[1], r)) {
             return r;
+        }
         if (is_seq(x[0])) {
+            if (namedtuple_table(x[0]) != nullptr && dunder(x[0], "__getitem__"_site, x + 1, 1, r))   // its class's own
+                return r;
             if (is_field_list(x[0])) {
                 const FieldList* const f = field_list(x[0]);
                 const std::int64_t at = index_in(x[1], seq_size(x[0]), "list");
@@ -7053,7 +7064,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (raised())
                 return Any();
             if (!is_intlike(at))
-                return type_error(std::string("range indices must be integers or slices, not ") + type_name(at)), Any();
+                return type_error(std::string("range indices must be integers or slices, not ") + type_name(x[1])), Any();
             Int value;
             if (!range_item(int_val(at), rg->start, rg->step, range_len(rg), value))
                 return raise_kind(FaultKind::IndexError, "range object index out of range"), Any();
@@ -7627,8 +7638,8 @@ Any getitem_other(Any a, Any key)
 Any getitem_rest(Any a, Any key)
 {
     if (a.type() == &StrObject::descriptor && two_small(key, key)) {
-        str c = unfilled<str>();
-        return str_of(a).item(key.int_value(), c) ? of_str(c) : Any();
+        str c = unfilled<str>();   // (a character past U+00FF is a new str)
+        return str_of(a).item(key.int_value(), c) ? settled(of_str(c)) : Any();
     }
     if (const AnyTable* const t = own_table(a)) {
         if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
