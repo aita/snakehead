@@ -88,9 +88,9 @@ def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib
             continue
         jit = HERE / "jit"
         sources = [jit / "stencils.cpp", jit / "abi.hpp", jit / "build_stencils.py"]
-        header = out / ("jit_stencils-" + hashlib.sha1(b"".join([version.encode(), *(f.read_bytes() for f in sources)])).hexdigest()[:10] + ".h")
+        header = out / ("jit_stencils-" + hashlib.sha1(b"".join([version.encode(), *([b"desktop"] if a.gc == "desktop" else []), *(f.read_bytes() for f in sources)])).hexdigest()[:10] + ".h")
         if not header.exists():
-            r = subprocess.run([sys.executable, str(jit / "build_stencils.py"), "-o", str(header) + ".new", "--cxx", cxx], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(jit / "build_stencils.py"), "-o", str(header) + ".new", "--cxx", cxx, "--gc", a.gc], capture_output=True, text=True)
             if r.returncode != 0:
                 why = f"{cxx} cannot compile its stencils: " + ((r.stderr.strip().splitlines() or ["?"])[0] if a.jit is None else r.stderr)
                 continue
@@ -113,6 +113,10 @@ def main() -> int:
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
     ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
                     "no symbols, the C++ library linked in")
+    ap.add_argument("--gc", choices=["mini", "desktop"], default="mini", help="the collector: the mini one, which stops the program and scans its "
+                    "stack (the boards'), or the desktop's, which marks beside the program (docs/design/vm-in-programs.md, 4)")
+    ap.add_argument("--gc-stress", action="store_true", help="tests only, with --gc desktop: a whole collection at every safe point, "
+                    "or with SNAKEHEAD_VM_GC_STEPS set a step that checks each mark; freed cells poisoned")
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
@@ -135,11 +139,14 @@ def main() -> int:
     ap.add_argument("--native-link", action="append", default=[], help="a flag or an object the libraries are linked with")
     profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
+    if a.gc == "desktop" and a.profile != "desktop":
+        ap.error("--gc desktop: a board has the mini collector")
     vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
     held = alone(out)  # noqa: F841 (closed when this ends)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
-             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}"]
+             *(["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u"] if a.gc == "mini" else ["-DSNAKEHEAD_GC_CONSERVATIVE"]),
+             *(["-DSNAKEHEAD_GC_STRESS", "-DSNAKEHEAD_GC_POISON=1"] if a.gc_stress else []), f"-I{RUNTIME / 'include'}"]
     if not a.ship:
         flags.append("-g")
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
@@ -237,7 +244,7 @@ def main() -> int:
         sources = [RUNTIME / "modules" / "snakehead_impl.cpp"]
     else:
         sources = sorted((RUNTIME / "src").glob("*.cpp"))
-    sources += [RUNTIME / "src" / "gc" / "mini.cpp"]
+    sources += [RUNTIME / "src" / "gc" / ("mini.cpp" if a.gc == "mini" else "gc.cpp")]
     if a.profile == "desktop":
         # the functions of the system that stdlib/ calls: their C unit, and the VM's natives for them
         c_unit, natives = system.write(objdir)

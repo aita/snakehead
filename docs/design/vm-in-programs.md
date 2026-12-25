@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built in part** (2026-12-25): a trial of the border on the mini collector (section 3; `runtime/vm/border.inc`,
-`tests/border_test.py`), not reachable from a program's code yet. The rest is decided and not built. The measurements are of trials
+`tests/border_test.py`), not reachable from a program's code yet; and the VM on the desktop's collector (section 4), a build option. The rest is decided and not built. The measurements are of trials
 that were not kept.
 
 A program compiled to C++ loads a module as bytecode and runs it on the VM, in one heap: a list that one
@@ -112,58 +112,71 @@ words of no known kind. Two ways:
 The first. The second stays possible, for the web or for threads, and changes nothing else.
 
 *The C stack.* A native of the VM may call the program (a sort's key, an `__eq__` in a dict): 41 places start a
-nested loop, whose safe points may collect while the C++ frames below hold references in locals. Where the stack
-can be scanned, the part between the outer loop and the nested one is, with the registers that a call saves. The question is wider there: a
-C++ frame may keep only an address inside an object (a list's block, a str's characters), so any address within a taken cell or a large
-object counts, one past its end too, and a big int's tagged word. On the web, no
-collection runs while such a call is under way, as under a host's frame today. A compiled function's frames are not in this: they
-have their shadow stack.
+nested loop, whose safe points may collect while the C++ frames below hold references in locals. The stack is then scanned from the step up to
+the outermost loop, with the registers that a call saves. The question is wider there: a C++ frame may keep only an address inside an
+object, so any address within a taken cell or a large object counts, one past its end too, and a big int's tagged word. Of a
+container's block, which only its owner traces, the elements are marked as well. With an entry of the runtime's or a host's in between, whose frames
+keep to the collector's contract and say nothing of what they hold, no collection runs, and so on the web, whose stack nobody can scan.
+
+*The rest.* The mini collector finds the VM's globals, an image's constants and the arguments of a call in a `std::vector` by scanning
+the program's data and its C heap. Here they are roots of their own (`trace_statics`, `HeldWords`).
 
 ### The barrier
 
-A reference stored into an object while a mark is under way is handed to `shade()`; one in a register or a global is not, as
+A reference stored into an object while a mark is under way is told to the collector; one in a register or a global is not, as
 the roots are traced again at the mark's end.
 
-- *C++ of the VM*: lists and dicts are the runtime's and do it already. About 80 stores into fields, closures' captures
-  and iterators do not; `shaded()` is used at 8 places. They go through one function, which on the mini collector is
-  the plain store.
-- *The interpreter*: `SETF`, `SETFS`, `LSET` and `LAPPEND` of references.
-- *The JIT*: a stencil that stores a reference tests the collector's flag, a compare with memory and a jump not taken; the
-  rest is cold code. Stores of ints and floats known as such have none. A big int is a reference: an int store tests its low bit
-  first, where the collector marks.
-- *Generators* copy their registers without the barrier: their type is traced again at the end (`rescan`), as now.
-
-A check to be written, on in the collector's debug builds: at a mark's end, before anything is freed, a second mark from the
-roots alone, which must find nothing that the first missed. It names the object whose store was not told.
+- *C++ of the VM*: lists and dicts are the runtime's and do it already. Every other store into the heap is written
+  `shade_word(slot = value)`, which is the plain store on the mini collector.
+- *The JIT*: a stencil that stores what may be a reference tests the collector's flag, a compare with memory and a jump not taken. While a mark
+  is under way the store is a call of the VM's (`STORE`). Stores of floats and bools have no test.
+- *Generators* copy their registers without the barrier: their type is traced again at the end (`rescan`), as before.
 
 ### Safe points
 
-A step is due by the same flag that an interrupt raises, which `LOOP`, the `FOR` instructions and their stencils test already.
-A return takes its step at every 64th, as now. Nothing in compiled code holds a reference only in a machine
-register there: every result is written to its VM register.
+`LOOP`, the `FOR` instructions and their stencils test whether a step is due beside the interrupt's flag, and a return at every 64th.
+Nothing in compiled code holds a reference only in a machine register there: every result is written to its VM register.
 
 ### What it gives and costs
 
-The two collectors by themselves, trees of 48-byte objects made and dropped beside a live set (one run each):
+A tree program (`Node`s with two fields) that drops 200 trees of 8,191 objects beside a live set, with the JIT:
 
 | live objects | desktop: ns an object | longest pause | mini: ns an object | longest pause |
 |---|---|---|---|---|
-| none | 4.1 | 0.03 ms | 13.2 | 0.8 ms |
-| 260,000 | 15.6 | 0.34 ms | 18.5 | 6.8 ms |
-| 1 million | 20.2 | 0.86 ms | 30.0 | 23 ms |
-| 2 million | 25.9 | 1.6 ms | 34.0 | 42 ms |
+| none | 22 to 34 | 0.1 to 0.3 ms | 22 to 23 | not measured |
+| 260,000 | 38 to 40 | 0.2 to 0.4 ms | 34 to 50 | 12 ms |
+| 1 million | 35 | 0.2 ms | 33 | 44 ms |
+| 2 million | 32 to 57 | 0.1 to 0.9 ms | 29 | 43 ms |
 
-- Expected in the VM: programs that allocate faster (`objects` takes 29 ns an object with the JIT, of which some 13 are the
-  allocation), pauses 10 to 25 times shorter, and stores of references slower by the test, 1 to 2% of a program
-  that stores much. To be measured.
-- `gc.cpp` has 118 KB of text where `mini.cpp` has 26: shvm grows by 4%. A compiled program has it already.
-- **The choice**: `runtime/vm/build.py --gc desktop|mini`, mini the default until `bench/vm_jit` and the pauses
-  say otherwise. A program that holds the VM always has the desktop's. A board's build is the same text as before, checked by its size.
+(Two runs of each; the mini collector's pauses from one, by its own report. Its arena is 64 MiB, and it collected three times in a run.)
+
+`bench/vm_jit` with the JIT, the mini collector's time over the desktop's (the fastest of 7 runs; the geometric mean of the parts):
+
+| program | | what stands out |
+|---|---|---|
+| `typed.py` | 1.02 | objects 13.9 to 11.3 ms; the other parts within 6% |
+| `dyn.py` | 0.93 | `dlist` 5.1 to 6.8 ms: a list grown once, in a heap that is still small. Run 20 times it is faster (1.2 to 0.9 ms a list) |
+| `mixed.py` | 1.18 | big ints, texts, small generators |
+| `excs.py` | 1.56 | every part |
+| `bintrees.py` | 0.92 | in 9 MB where the mini collector's program took 52 |
+| `nbody.py` | 0.99 | |
+| `aobench.py` | 1.18 | |
+
+shvm has 164 KB more of text (2.57 to 2.73 MB).
+
+**The choice**: `runtime/vm/build.py --gc desktop|mini`, mini the default until it is decided otherwise (section 7). A program that holds the
+VM will have the desktop's. With the mini collector the VM's object code is the same as before on a desktop, to the byte, with the JIT and without;
+on a Cortex-M3 it is 342 bytes smaller.
 
 ### Tests
 
-The VM's corpus on both collectors, interpreted and at JIT threshold 1; with a step at every safe point (`SNAKEHEAD_GC_STRESS`) and the
-check above; the freed cells poisoned (`SNAKEHEAD_GC_POISON`), under AddressSanitizer; `vm_jit_test.py`; pauses in `bench/vm_jit`.
+`build.py --gc desktop --gc-stress` has a whole collection at every safe point, or with `SNAKEHEAD_VM_GC_STEPS` set some small steps, and then **each mark is
+checked by a second one** from the roots alone, before anything is freed (the collector's test mode); freed cells are poisoned. `vm_test.py --gc
+checked` runs the VM's tests so.
+
+The corpus alone did not show that the barrier was needed: with it taken out, one program of 1,365 failed. `tests/vm/cases/moved_references.py` and
+`moved_references_dynamic.py` move the only reference to old objects about; they found two stores that had been missed, and fail with the VM's
+barrier taken out, and with the JIT's. Without the scan of the C stack, or with one for exact addresses alone, programs of the corpus fail.
 
 ## 5. Later: one form of an `Any`
 
@@ -208,11 +221,11 @@ less certain. The full CI and reviews are not in them.
 | part | what changes | estimate | alone it gives |
 |---|---|---|---|
 | A. the border, on the mini collector (lists, functions and objects: built) | the VM linked into a compiled program, class tables, functions, lists in place, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
-| B. the VM on the desktop's collector | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
+| B. the VM on the desktop's collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
 | C. dicts and sets of `Any`s | in place, as lists | 1 to 2 hours | nothing without A |
 | D. in the product | A on B; the loader (`verify.cpp`, modules registered by name) and the driver; tracebacks of both sides | 2 to 4 hours | the feature |
 
-The order: a short A first (done: it found the list instructions without a test, and rule 1 in place of views); then B, then the rest.
+The order: a short A first (done: it found the list instructions without a test, and rule 1 in place of views); then B (done); then the rest.
 
 - **If B slips**: A works with `--gc mini` alone, too slow and too small for a product.
 - **If C slips**: a dict at the border is a TypeError that says so.
@@ -224,4 +237,4 @@ cells over the whole corpus before D.
 
 1. A loaded class derives from a compiled one only where it is an exception, in the first version.
 2. A program with `threading` that loads modules is refused in 0.4, by an error that says so.
-3. Open: whether `shvm` itself goes to the desktop's collector by default. It then grows by 90 KB. Decided when B is measured.
+3. Open: whether `shvm` itself goes to the desktop's collector by default (section 4 has the figures). Proposed: yes.

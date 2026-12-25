@@ -113,7 +113,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
         Object* o = new_tuple(n, TREF_ANY);
         for (std::uint32_t i = 0; i < n; i++)
-            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i], member);
+            shade_word(fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i], member));
         return wp(o);
     }
     case T_TUPOF: {   // a tuple[T, ...]: a tuple of Anys, item by item
@@ -121,7 +121,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
         Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++) {
             const Word x = box_as(list_get(v.p, i), im, d.a, member);
-            fields_of(o)[i] = x;
+            shade_word(fields_of(o)[i] = x);
         }
         return wp(o);
     }
@@ -166,9 +166,9 @@ Word box_member_tuple(Word v, const Image* im, std::uint32_t t)
         if (o == nullptr) {
             o = new_tuple(n, TREF_ANY);
             for (std::uint32_t k = 0; k < i; k++)
-                fields_of(o)[k] = fields_of(v.p)[k];
+                shade_word(fields_of(o)[k] = fields_of(v.p)[k]);
         }
-        fields_of(o)[i] = y;
+        shade_word(fields_of(o)[i] = y);
     }
     return o == nullptr ? v : wp(o);
 }
@@ -192,14 +192,14 @@ Word box_dynamic(Word v, const Image* im, std::uint32_t t)
         const std::uint32_t n = static_cast<std::uint32_t>(type.items.size());
         Object* const o = new_tuple(n, TREF_ANY);
         for (std::uint32_t i = 0; i < n && !raised(); i++)
-            fields_of(o)[i] = box_dynamic(fields_of(v.p)[i], im, type.items[i]);
+            shade_word(fields_of(o)[i] = box_dynamic(fields_of(v.p)[i], im, type.items[i]));
         return wp(o);
     }
     if (tag == T_TUPOF && v.p != nullptr) {
         const std::int64_t n = list_size(v.p);
         Object* const o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n && !raised(); i++)
-            fields_of(o)[i] = box_dynamic(list_get(v.p, i), im, type.a);
+            shade_word(fields_of(o)[i] = box_dynamic(list_get(v.p, i), im, type.a));
         return wp(o);
     }
     return tag == T_LIST ? box_field(v, im, t) : box_as(v, im, t);
@@ -364,6 +364,7 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
     void* p = snakehead::allocate(sizeof(DynIter));
     const snakehead::gc::Type* t = &c.gctype;
     std::memcpy(p, &t, sizeof t);
+    adopt_new(p);
     auto* it = static_cast<DynIter*>(static_cast<Object*>(p));
     it->src = src;
     it->count = wp(nullptr);
@@ -381,8 +382,8 @@ std::uint64_t range_len(const DynIter* r) { return snakehead::dyn::range_count(r
 Word new_native_bound(Word self, std::string_view name)
 {
     Object* t = new_tuple(2, TREF_ANY);
-    fields_of(t)[0] = self;
-    fields_of(t)[1] = of_str(str(name));
+    shade_word(fields_of(t)[0] = self);
+    shade_word(fields_of(t)[1] = of_str(str(name)));
     return wp(new_dyniter_of(native_bound_class, "builtin_function_or_method", wp(t), DI_SEQ, 0));
 }
 
@@ -544,8 +545,8 @@ Word dict_a_list(Word d, int what)
             out.append(v);
         else {
             Object* t = new_tuple(2, TREF_ANY);
-            fields_of(t)[0] = k.w;
-            fields_of(t)[1] = v;
+            shade_word(fields_of(t)[0] = k.w);
+            shade_word(fields_of(t)[1] = v);
             out.append(wp(t));
         }
     }
@@ -579,7 +580,7 @@ void trace_words(snakehead::gc::Object* g, Tracer& t) noexcept
     if (o->type == &set_class.gctype || o->type == &frozenset_class.gctype)
         f[SF_TABLE].trace_fields(t);
     else if (o->type == &future_class.gctype) {
-        mark_raw(f[1]);
+        mark_raw(t, f[1]);
         f[2].trace_fields(t);
     }
     else if (o->type == &settable_class.gctype)
@@ -610,6 +611,7 @@ Object* new_words(VClass& c, const char* name, std::uint32_t n, std::uint64_t fi
     void* p = snakehead::allocate(c.field_offset + n * sizeof(Word));
     const snakehead::gc::Type* t = &c.gctype;
     std::memcpy(p, &t, sizeof t);
+    adopt_new(p);
     static_cast<VObj*>(p)->nfields = n;
     Word* f = fields_of(static_cast<Object*>(p));
     for (std::uint32_t i = 0; i < n; i++)
@@ -757,9 +759,9 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         const auto* r = static_cast<const DynIter*>(o);
         const std::uint64_t n = range_len(r);
         Object* t = new_tuple(3, TREF_ANY);
-        fields_of(t)[0] = box_int(snakehead::dyn::range_size(n));
-        fields_of(t)[1] = n == 0 ? wp(nullptr) : box_int(r->index);
-        fields_of(t)[2] = n <= 1 ? wp(nullptr) : box_int(r->step);
+        shade_word(fields_of(t)[0] = box_int(snakehead::dyn::range_size(n)));
+        shade_word(fields_of(t)[1] = n == 0 ? wp(nullptr) : box_int(r->index));
+        shade_word(fields_of(t)[2] = n <= 1 ? wp(nullptr) : box_int(r->step));
         return hash_of(wp(t), out, bad);
     }
     if (is_frozenset_object(o)) {
@@ -912,7 +914,7 @@ void set_insert_clean(Word* t, std::uint64_t mask, Word key, std::int64_t h)
     for (;;) {
         std::uint64_t e = i;
         if (t[2 * e].u == SLOT_EMPTY) {
-            t[2 * e] = key;
+            shade_word(t[2 * e] = key);
             t[2 * e + 1].i = h;
             return;
         }
@@ -920,7 +922,7 @@ void set_insert_clean(Word* t, std::uint64_t mask, Word key, std::int64_t h)
             for (std::uint64_t j = 0; j < LINEAR_PROBES; j++) {
                 e++;
                 if (t[2 * e].u == SLOT_EMPTY) {
-                    t[2 * e] = key;
+                    shade_word(t[2 * e] = key);
                     t[2 * e + 1].i = h;
                     return;
                 }
@@ -989,12 +991,12 @@ again:   // (as set_lookkey's; an equal element ends the search first, as in CPy
     if (freeslot >= 0) {   // a dummy's slot
         if (t[2 * freeslot].u != SLOT_DUMMY)   // an __eq__ took it
             goto again;
-        t[2 * freeslot] = key;
+        shade_word(t[2 * freeslot] = key);
         t[2 * freeslot + 1].i = h;
         f[SF_USED].i++;
         return;
     }
-    t[2 * at] = key;
+    shade_word(t[2 * at] = key);
     t[2 * at + 1].i = h;
     f[SF_FILL].i++;
     f[SF_USED].i++;
@@ -1074,7 +1076,7 @@ void set_merge(Object* so, Object* other)
         Word* t = st(so);   // the same size and no dummies: the slots copied
         for (std::uint64_t i = 0; i <= omask; i++)
             if (ot[2 * i].u != SLOT_EMPTY) {
-                t[2 * i] = ot[2 * i];
+                shade_word(t[2 * i] = ot[2 * i]);
                 t[2 * i + 1] = ot[2 * i + 1];
             }
         sf(so)[SF_FILL] = sf(other)[SF_FILL];
@@ -1400,7 +1402,7 @@ bool is_dview(Word w) { return any_kind(w) == A_OBJ && dview_kind(w.p) >= 0; }
 Word new_dview(Word dict, int kind)
 {
     Object* o = new_words(dview_class[kind], dview_names[kind], 1, 0);
-    fields_of(o)[0] = dict;
+    shade_word(fields_of(o)[0] = dict);
     return wp(o);
 }
 
@@ -1409,7 +1411,7 @@ VClass tview_class;
 Word tview_new(Word dict)
 {
     Object* o = new_words(tview_class, "dict_view", 1, 0);
-    fields_of(o)[0] = dict;
+    shade_word(fields_of(o)[0] = dict);
     return wp(o);
 }
 
@@ -1428,8 +1430,8 @@ Word dview_list(Object* v)
             out.append(x);
         else {
             Object* t = new_tuple(2, TREF_ANY);
-            fields_of(t)[0] = of_str(k);
-            fields_of(t)[1] = x;
+            shade_word(fields_of(t)[0] = of_str(k));
+            shade_word(fields_of(t)[1] = x);
             out.append(wp(t));
         }
     }
@@ -1864,6 +1866,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
             varkw = i;
     }
     Few<Word> out(np);
+    SNAKEHEAD_VM_HELD(out);
     Few<std::uint8_t> set(np);
     // the values of the keyword arguments, after all those by position
     const Word* named = args + npos;
@@ -1871,7 +1874,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
         const std::uint32_t taken = std::min(npos, npositional);
         Object* rest = new_tuple(npos - taken, TREF_ANY);
         for (std::uint32_t i = taken; i < npos; i++)
-            fields_of(rest)[i - taken] = args[i];
+            shade_word(fields_of(rest)[i - taken] = args[i]);
         out[varargs] = wp(rest);
         set[varargs] = true;
         npos = taken;
@@ -1992,6 +1995,8 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
     if (raised())
         return Word();
     Few<Word> all(f->nparams);
+    SNAKEHEAD_VM_HELD(bound);
+    SNAKEHEAD_VM_HELD(all);
     for (std::uint32_t i = 0; i < f->nparams; i++)
         all[i] = i < skip ? args[i] : bound[i - skip];
     for (std::uint32_t i = skip; i < f->nparams; i++) {
@@ -2017,6 +2022,7 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const Names& kws = no_
         // a closure or a bound method: its own arguments bound and converted, then call_value
         const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
         Few<Word> bound = bind_args(f, skip, args, n - static_cast<std::uint32_t>(kws.size()), kws);
+        SNAKEHEAD_VM_HELD(bound);
         if (raised())
             return Word();
         for (std::uint32_t i = 0; i < bound.size(); i++) {
@@ -2251,7 +2257,7 @@ Word as_tuple_w(Word w)
     const VClass* c = script_class(w);
     Object* t = new_tuple(static_cast<std::uint32_t>(c->eq_fields.size()), TREF_ANY);
     for (std::size_t i = 0; i < c->eq_fields.size(); i++)
-        fields_of(t)[i] = box_dynamic(field_value(w.p, c->eq_fields[i]), c->image, c->field_types[c->eq_fields[i]]);
+        shade_word(fields_of(t)[i] = box_dynamic(field_value(w.p, c->eq_fields[i]), c->image, c->field_types[c->eq_fields[i]]));
     return wp(t);
 }
 
@@ -2261,7 +2267,7 @@ Word tuple_of_list(Object* l)
     const std::int64_t n = list_size(l);
     Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
     for (std::int64_t i = 0; i < n; i++)
-        fields_of(o)[i] = any_of_element(l, i);
+        shade_word(fields_of(o)[i] = any_of_element(l, i));
     return wp(o);
 }
 
@@ -2454,9 +2460,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
         const std::int64_t n = tuple_size(a.p), m = tuple_size(b.p);
         Object* o = new_tuple(static_cast<std::uint32_t>(n + m), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++)
-            fields_of(o)[i] = fields_of(a.p)[i];
+            shade_word(fields_of(o)[i] = fields_of(a.p)[i]);
         for (std::int64_t i = 0; i < m; i++)
-            fields_of(o)[n + i] = fields_of(b.p)[i];
+            shade_word(fields_of(o)[n + i] = fields_of(b.p)[i]);
         return wp(o);
     }
     if (op == DOp::Add && ta)
@@ -3221,7 +3227,7 @@ Word field_names(const VClass* c)
 {
     Object* t = new_tuple(static_cast<std::uint32_t>(c->eq_fields.size()), TREF_ANY);
     for (std::size_t i = 0; i < c->eq_fields.size(); i++)
-        fields_of(t)[i] = of_str(str(c->fields[c->eq_fields[i]]));
+        shade_word(fields_of(t)[i] = of_str(str(c->fields[c->eq_fields[i]])));
     return wp(t);
 }
 bool type_getattr(Word v, std::string_view name, Word* out)
@@ -3538,7 +3544,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             }
             if (raised())
                 return;
-            fields_of(v.p)[i] = made;
+            shade_word(fields_of(v.p)[i] = made);
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
@@ -3556,7 +3562,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;
                 d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
-                fields_of(v.p)[a] = wp(d.object());
+                shade_word(fields_of(v.p)[a] = wp(d.object()));
             }
             dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).set(str(name), x);
             return;
@@ -3682,7 +3688,7 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     }
     if (const TypeDesc& d = c->image->types[t]; d.tag != T_ANY || !d.items.empty())
         return false;
-    fields_of(x[0].p)[i] = x[1];
+    shade_word(fields_of(x[0].p)[i] = x[1]);
     out->u = 0;
     return true;
 }
@@ -4000,6 +4006,7 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
     if (kws.size() > nargs)
         return nullptr;
     Few<Word> bound = bind_args(f, skip, x + 1, nargs - static_cast<std::uint32_t>(kws.size()), kws);
+    SNAKEHEAD_VM_HELD(bound);
     if (raised())
         return nullptr;
     for (std::uint32_t i = 0; i < bound.size(); i++) {
@@ -4354,7 +4361,7 @@ bool namedtuple_method(const VClass* c, Word* args, std::uint32_t n, std::string
             const Word made = dyn_convert(args[1 + k], c->image, c->field_types[i], where.c_str(), Given::Keep);
             if (raised())
                 return true;
-            fields_of(o)[i] = made;
+            shade_word(fields_of(o)[i] = made);
         }
         *out = wp(o);
         return true;
@@ -4554,8 +4561,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (!r.pair || raised())
             return from_any(r.value);
         Object* t = new_tuple(2, TREF_ANY);
-        fields_of(t)[0] = from_any(r.value);
-        fields_of(t)[1] = from_any(r.second);
+        shade_word(fields_of(t)[0] = from_any(r.value));
+        shade_word(fields_of(t)[1] = from_any(r.second));
         return wp(t);
     }
     if (any_kind(v) != A_OBJ)
@@ -4738,7 +4745,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             }
             if (r != so)   // its table becomes the result's (set_swap_bodies)
                 for (int f : {SF_TABLE, SF_FILL, SF_USED, SF_MASK})
-                    sf(so)[f] = sf(r)[f];
+                    shade_word(sf(so)[f] = sf(r)[f]);
             return wp(nullptr);
         }
         if (name == "difference_update") {
@@ -4789,8 +4796,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
                 return throw_text<KeyError>("popitem(): dictionary is empty"), Word();
             Object* t = new_tuple(2, TREF_ANY);   // (first: it may collect)
             const auto e = d.popitem();
-            fields_of(t)[0] = e.first.w;
-            fields_of(t)[1] = e.second;
+            shade_word(fields_of(t)[0] = e.first.w);
+            shade_word(fields_of(t)[1] = e.second);
             return wp(t);
         }
         return no_method(v, name), Word();
@@ -4830,8 +4837,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
                 return throw_text<KeyError>("popitem(): dictionary is empty"), Word();
             Object* t = new_tuple(2, TREF_ANY);   // (first: it may collect)
             const auto e = d.popitem();
-            fields_of(t)[0] = of_str(e.first);
-            fields_of(t)[1] = e.second;
+            shade_word(fields_of(t)[0] = of_str(e.first));
+            shade_word(fields_of(t)[1] = e.second);
             return wp(t);
         }
         return no_method(v, name), Word();
@@ -5009,8 +5016,8 @@ bool dict_step(DynIter* it, D* d, KeyWord key_word, Word* out)
     const auto e = t.entries[static_cast<std::size_t>(i)];
     if (it->mode == 2) {
         Object* p = new_tuple(2, TREF_ANY);
-        fields_of(p)[0] = key_word(e.key);
-        fields_of(p)[1] = e.value;
+        shade_word(fields_of(p)[0] = key_word(e.key));
+        shade_word(fields_of(p)[1] = e.value);
         *out = wp(p);
     } else
         *out = it->mode == 0 ? key_word(e.key) : e.value;
@@ -5026,7 +5033,7 @@ bool step_call(DynIter* it, Word* x, std::uint32_t n, Word* out)
         return true;
     if (!snakehead::raised_is<StopIteration>())
         return false;
-    it->count = wp(snakehead::take_raised()->args_);   // (for a next(): its StopIteration has them)
+    shade_word(it->count = wp(snakehead::take_raised()->args_));   // (for a next(): its StopIteration has them)
     return false;
 }
 
@@ -5106,7 +5113,7 @@ bool dyn_step(DynIter* it, Word* out)
         if (it->kind == DI_GETITEM)
             it->index = -1;
         else
-            it->count = wp(stop->args_);   // (as step_call's)
+            shade_word(it->count = wp(stop->args_));   // (as step_call's)
         return false;
     }
     case DI_CALL: {
@@ -5144,9 +5151,9 @@ bool dyn_step(DynIter* it, Word* out)
         if (!dyn_step(static_cast<DynIter*>(it->src.p), &x))
             return false;
         Object* t = new_tuple(2, TREF_ANY);
-        fields_of(t)[0] = it->count;
+        shade_word(fields_of(t)[0] = it->count);
         it->count = snakehead::shaded(box_int(any_Int(it->count) + Int(1)));
-        fields_of(t)[1] = x;
+        shade_word(fields_of(t)[1] = x);
         *out = wp(t);
         return true;
     }
@@ -5284,7 +5291,7 @@ Word dyn_unpack(Word v, std::string_view count)
             rest.append(any_of_element(l, i));
         Object* o = new_tuple(static_cast<std::uint32_t>(n + 1), TREF_ANY);
         for (std::int64_t i = 0; i <= n; i++)
-            fields_of(o)[i] = i < before ? any_of_element(l, i) : i == before ? wp(rest.object()) : any_of_element(l, m - n - 1 + i);
+            shade_word(fields_of(o)[i] = i < before ? any_of_element(l, i) : i == before ? wp(rest.object()) : any_of_element(l, m - n - 1 + i));
         return wp(o);
     }
     Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
@@ -5298,7 +5305,7 @@ Word dyn_unpack(Word v, std::string_view count)
                 return throw_text<ValueError>("not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(i) + ")"), Word();
             if (raised())
                 return Word();
-            fields_of(o)[i] = x;
+            shade_word(fields_of(o)[i] = x);
         }
         if (dyn_step(g, &x))
             return throw_text<ValueError>("too many values to unpack (expected " + std::to_string(n) + ")"), Word();
@@ -5313,7 +5320,7 @@ Word dyn_unpack(Word v, std::string_view count)
     if (m > n)
         return throw_text<ValueError>("too many values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"), Word();
     for (std::int64_t i = 0; i < n; i++)
-        fields_of(o)[i] = any_of_element(l, i);
+        shade_word(fields_of(o)[i] = any_of_element(l, i));
     return wp(o);
 }
 
@@ -5640,8 +5647,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             if (!(any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype()) && !has_method(x[0], "__call__"))
                 return throw_text<TypeError>("iter(v, w): v must be callable"), Word();
             Object* t = new_tuple(2, TREF_ANY);
-            fields_of(t)[0] = x[0];
-            fields_of(t)[1] = x[1];
+            shade_word(fields_of(t)[0] = x[0]);
+            shade_word(fields_of(t)[1] = x[1]);
             return new_dyniter(wp(t), DI_CALL, 0);
         }
         return dyn_iter(x[0], false);
@@ -5669,7 +5676,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("reversed expected 1 argument, got " + std::to_string(npos)), Word();
         if (Word out; dunder(x[0], "__reversed__", nullptr, 0, &out))
             return out;
-        x[0] = as_tuple_w(x[0]);
+        shade_word(x[0] = as_tuple_w(x[0]));
         if (raised())
             return Word();
         const bool seq = has_method(x[0], "__getitem__") && has_method(x[0], "__len__");
@@ -5747,10 +5754,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (Word r; dunder(x[0], "__divmod__", x + 1, 1, &r) || dunder(x[1], "__rdivmod__", x, 1, &r))
             return r;
         Object* t = new_tuple(2, TREF_ANY);
-        fields_of(t)[0] = dyn_binary(DOp::FloorDiv, x[0], x[1]);
+        shade_word(fields_of(t)[0] = dyn_binary(DOp::FloorDiv, x[0], x[1]));
         if (raised())
             return Word();
-        fields_of(t)[1] = dyn_binary(DOp::Mod, x[0], x[1]);
+        shade_word(fields_of(t)[1] = dyn_binary(DOp::Mod, x[0], x[1]));
         return wp(t);
     }
     if (name == "pow") {
@@ -5796,7 +5803,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (!only({}) || !arity(1, 1))
             return Word();
         if (Word text; enum_prim(x[0], true, &text))
-            x[0] = text;
+            shade_word(x[0] = text);
         if (is_bytes_w(x[0])) {
             const std::string_view b = bview(x[0]).view();
             if (b.size() != 1)
@@ -5843,7 +5850,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (npos < 2)
             return throw_text<TypeError>("map() must have at least two arguments."), Word();
         Object* t = new_tuple(npos, TREF_ANY);
-        fields_of(t)[0] = x[0];
+        shade_word(fields_of(t)[0] = x[0]);
         for (std::uint32_t i = 1; i < npos; i++)
             if (fields_of(t)[i] = dyn_iter(x[i], true); raised())
                 return Word();
@@ -5958,7 +5965,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (Word own; name == "dir" && !is_typebox(x[0]) && dunder(x[0], "__dir__", nullptr, 0, &own))
             return raised() ? Word() : dyn_builtin("sorted", &own, 1);   // (what its class says)
         const std::vector<std::string> names = attribute_names(x[0], name == "members");
-        x[0] = wp(new_list(K_W));   // (in the argument window: what a collection finds)
+        shade_word(x[0] = wp(new_list(K_W)));   // (in the argument window: what a collection finds)
         for (const std::string& s : names) {
             const Word w = of_str(str(std::string_view(s)));
             list_at<Word>(x[0].p).append(w);
@@ -6374,7 +6381,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 return wp(d.object());
             }
             if (name == "maketrans") {   // a static method
-                x[0] = of_str(str(""));
+                shade_word(x[0] = of_str(str("")));
                 return dyn_callmethod_kw(x, n, name, kws);
             }
             {
@@ -6393,7 +6400,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                                       + any_type_name(x[1]) + "' object"), Word();
             return dyn_callmethod_kw(x + 1, n - 1, name, kws);
         }
-        x[0] = bound[0];
+        shade_word(x[0] = bound[0]);
         return dyn_callmethod_kw(x, n, name, kws);
     }
     {
@@ -6417,7 +6424,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 return throw_text<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
             Word obj = wp(new_object(vc));
             if (const Func* init = find_method(vc, "__init__")) {
-                x[0] = obj;   // self, in the argument window (a compaction updates it there)
+                shade_word(x[0] = obj);   // self, in the argument window (a compaction updates it there)
                 dyn_call(init, x, n, 1, kws);
                 if (raised())
                     return Word();

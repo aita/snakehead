@@ -990,6 +990,99 @@ void Tracer::mark(const Object *o) noexcept
     h.records->grey.push(const_cast<Object *>(o));
 }
 
+#if defined(SNAKEHEAD_GC_CONSERVATIVE)
+/* -- words of no known kind (conservative.hpp) -- */
+namespace conservative {
+namespace {
+
+/* A word of the C stack, the space between two variables included. (Under AddressSanitizer, whose stack is then the
+ * thread's own, with the locals in it: as mini.cpp.) */
+#if defined(__clang__) || defined(__GNUC__)
+__attribute__((noinline, no_sanitize("address")))
+#endif
+std::uintptr_t word_at(std::uintptr_t a) noexcept { return *reinterpret_cast<const std::uintptr_t *>(a); }
+
+/* The taken cell of h that a, an address of any alignment, is in: the object's header and the cell's
+ * end; null: none. */
+struct Taken {
+    Object *object = nullptr;
+    std::uintptr_t end = 0;
+};
+Taken taken_at(Heap &h, std::uintptr_t a) noexcept
+{
+    if ((detail::entry_of(reinterpret_cast<const void *>(a)) & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
+        return {};
+    const Records &r = *h.records;
+    /* a large object first: only a run's first page has a header */
+    if (auto it = r.larges.upper_bound(a); it != r.larges.begin()) {
+        --it;
+        if (a - it->first < it->second.size)
+            return {reinterpret_cast<Object *>(it->first + it->second.offset), it->first + it->second.size};
+        if (it->second.size > medium_max && a - it->first < (it->second.size + page_size) / page_size * page_size)
+            return {};  /* (past its end, in its last page) */
+    }
+    const std::uintptr_t base = a & ~(page_size - 1);
+    if (a < base + page_header)
+        return {};
+    const auto *pg = reinterpret_cast<const PageHeader *>(base);
+    const std::size_t i = detail::cell_index(pg, a - base - page_header);
+    if (pg->kind != detail::PageKind::small || i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
+        return {};
+    const std::uintptr_t cell = base + page_header + i * pg->cell;
+    const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
+    return {reinterpret_cast<Object *>(cell + (shifted ? header_after_vtable : 0)), cell + pg->cell};
+}
+
+}  // namespace
+
+bool is_object(const void *p) noexcept
+{
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    const Object *const o = taken_at(*detail::current, a).object;
+    /* (a T* of a type with a vtable points before the header) */
+    return o != nullptr && (o == p || reinterpret_cast<std::uintptr_t>(o) - header_after_vtable == a);
+}
+
+const Object *object_of(std::uintptr_t word) noexcept
+{
+    /* an object's address, or one's plus 1 (a big int's word) */
+    const std::uintptr_t a = (word & 3) == 1 ? word - 1 : word;
+    if ((a & 7) != 0)
+        return nullptr;
+    const Object *const o = taken_at(*detail::current, a).object;
+    return o != nullptr && is_object(reinterpret_cast<const void *>(a)) ? o : nullptr;
+}
+
+void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept
+{
+    Heap &h = *detail::current;
+    const auto one = [&](std::uintptr_t a) {
+        const Taken k = taken_at(h, a);
+        if (k.object == nullptr || k.object->type == nullptr)   /* (a cell just taken) */
+            return;
+        t.mark(k.object);
+        if (k.object->type == block && k.object != lo)   /* (a container's elements: its owner traces them, which may be gone) */
+            for (const std::uintptr_t *w = reinterpret_cast<const std::uintptr_t *>(k.object) + 1; reinterpret_cast<std::uintptr_t>(w + 1) <= k.end; w++)
+                if (const Object *const o = object_of(*w); o != nullptr)
+                    t.mark(o);
+    };
+    std::uintptr_t before = 0;
+    for (auto a = (reinterpret_cast<std::uintptr_t>(lo) + sizeof(void *) - 1) & ~std::uintptr_t{sizeof(void *) - 1};
+         a + sizeof(void *) <= reinterpret_cast<std::uintptr_t>(hi); a += sizeof(void *)) {
+        const std::uintptr_t w = word_at(a);
+        if (w == before)
+            continue;
+        before = w;
+        if ((detail::entry_of(reinterpret_cast<const void *>(w)) & id_mask) != h.state.id)
+            continue;
+        one(w);
+        one(w - 1);   /* (one past an object's end is an address of it) */
+    }
+}
+
+}  // namespace conservative
+#endif
+
 bool contains(Heap &h, const void *p) noexcept
 {
     /* the side table names the heap of every page, the pages of a run included */
