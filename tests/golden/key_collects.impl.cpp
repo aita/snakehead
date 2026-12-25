@@ -397,7 +397,7 @@ void main()
             (Item*) tmp_6, (Int) snk_u_4, (str) tmp_7, (str) value_1, (str) value_2, (str) value_3,
             (str) tmp_8, (str) value_4, (Item*) snk_u_7, (str) value_5, (Item*) snk_u_8,
             (Item*) tmp_9, (list<Item*>) ys, (str) print_arg1, (str) print_text0, (Item*) tmp_10,
-            (str) tmp_11, (list<list<Int>>) nested);
+            (str) print_text1, (list<list<Int>>) nested);
 
     list<Item*> xs = key_collects::fresh(12);  SNK_KEEP(xs); SNK_CHECK_GC(74);
     xs.sort_by(key_collects::text_key, false);  SNK_CHECK_GC(75);
@@ -499,8 +499,9 @@ void main()
         py::print(tmp_10->name);  SNK_DROP(tmp_10); SNK_CHECK_GC(93);
     } SNK_EXCEPT(ValueError, e) {
         // L95: print("min:", e)
-        str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(95);
-        py::print("min:", tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(95);
+        py::print_with(" ", " ", "min:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(95);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(95);
     } SNK_END_GUARD  SNK_DROP(ys); SNK_PASS();
     // L96: print(adding(fresh(8)))
     list<Item*> fresh_7 = key_collects::fresh(8);  SNK_CHECK(96);

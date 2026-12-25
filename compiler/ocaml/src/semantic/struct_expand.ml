@@ -351,7 +351,9 @@ let expand h loc name (l : layout) (args : expr list) =
            match List.concat_map Option.get fit with
            | [] -> fast
            | c -> [ mk_stmt (If ((match c with [ c ] -> c | _ -> mk (And c) TBool loc), fast, slow)) loc ] in
-       let body = if view == b then body else body @ [ mk_stmt (ExprStmt (of_view "_packed" (again view) [ again o; again b ])) loc ] in
+       (* (of a mapped file: what was written before an item that raises goes there too) *)
+       let body = if view == b then body else
+           [ mk_stmt (Try (body, [], [], [ mk_stmt (ExprStmt (of_view "_packed" (again view) [ again o; again b ])) loc ])) loc ] in
        (* (a statement's: no value is read) *)
        { (whole h loc (first @ sets @ start @ body) (flag loc true)) with ty = TNone })
   | _ -> error loc "struct.%s() is not supported yet" name

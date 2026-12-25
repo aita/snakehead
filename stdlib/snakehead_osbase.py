@@ -14,7 +14,7 @@ from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_
                              taken)
 from snakehead_system import lib
 
-__all__ = ["ALLOW_MISSING", "AllowMissing", "Environ", "environ", "getcwd", "isjunction", "lstat", "on_windows", "readlink", "stat", "stat_result"]
+__all__ = ["ALLOW_MISSING", "AllowMissing", "Environ", "environ", "getcwd", "isjunction", "lstat", "on_windows", "put", "readlink", "remove", "stat", "stat_result"]
 
 on_windows: bool = lib.sys_is_windows() != 0
 

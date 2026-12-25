@@ -78,6 +78,6 @@ f 171 185 89 a7
 207 102 print(f())
 l 206 210
 212 104 print("AE", e)
-l 211 214
-f 189 217 1 <module>
-221 15 cur: N | None = None
+l 211 215
+f 189 218 1 <module>
+222 15 cur: N | None = None

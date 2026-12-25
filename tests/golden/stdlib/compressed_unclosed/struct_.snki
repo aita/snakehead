@@ -1,0 +1,6 @@
+snakehead-interface 1
+module struct_ (../../stdlib/struct.py)
+imports 
+class error(Exception): heap
+def $init() -> None: noalloc
+cpp-interface 1e89ab42169ba4f58ab50a2bf9aa42de

@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file print_before_raise.cppm print_before_raise.py
+28 6 class X:
+file print_before_raise.impl.cpp print_before_raise.py
+g 27
+33 7 def __init__(self, n: int) -> None:
+35 8 self.n = n
+39 10 def __str__(self) -> str:
+44 11 print("<", end="")
+45 12 if self.n == 0:
+47 13 raise ValueError("x")
+50 14 return f"X{self.n}"
+f 40 52 10 __str__
+55 17 def ev(n: int) -> int:
+59 18 print("ev", n)
+60 19 return n
+f 56 61 17 ev
+64 22 def out(n: int) -> object:
+68 23 print("file", n)
+69 24 return n
+f 65 70 22 out
+73 27 for args in [(1, 2), (1, 0), (0, 1)]:
+92 28 a, b = X(args[0]), X(args[1])
+101 29 for k in range(5):
+106 30 try:
+117 31 if k == 0:
+121 32 print("a", a, "b", b, "c")
+140 33 elif k == 1:
+144 34 print("a", 1, a, b, sep="-", end="!\n")
+161 35 elif k == 2:
+165 36 print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
+193 37 elif k == 3:
+197 38 print(a, b, file=sys.stdout)
+210 40 print(f"{a}{b}", b)
+l 107 225
+227 42 print("|", e)
+l 226 230
+f 74 235 1 <module>
+239 27 for args in [(1, 2), (1, 0), (0, 1)]:

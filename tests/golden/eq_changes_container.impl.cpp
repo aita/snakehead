@@ -198,8 +198,7 @@ str attempt(Int k)
 // L71: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 71, void);
-    SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (str) r, (Int) tmp_2);
+    SNK_DEF("main", 71, void);  SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (str) r);
 
     for (std::int64_t how = 0; how < 5; ) {  SNK_GC_POLL(72);
         const std::int64_t how_end_1 = py::range_block_end(how, 5, 1);
@@ -240,11 +239,13 @@ void main()
                         r = py::format("error ", tmp_1);  SNK_KEEP(r);
                     } SNK_END_TRY
                     // L82: print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-                    Int tmp_2 = py::len(eq_changes_container::W->xs);
-                            SNK_KEEP(tmp_2); SNK_CHECK(82);
-                    list<Item*> tmp_3 = eq_changes_container::W->xs.slice(0, 6);  SNK_CHECK(82);
-                    Int tmp_4 = py::len(eq_changes_container::W->d);  SNK_CHECK(82);
-                    py::print(how, k, r, tmp_2, tmp_3, tmp_4, eq_changes_container::W->calls);
+                    Int tmp_2 = py::len(eq_changes_container::W->xs);  SNK_CHECK(82);
+                    std::int64_t held82 = tmp_2.value();
+                    list<Item*> held82_2 = eq_changes_container::W->xs.slice(0, 6);  SNK_CHECK(82);
+                    Int tmp_3 = py::len(eq_changes_container::W->d);  SNK_CHECK(82);
+                    std::int64_t held82_3 = tmp_3.value();
+                    Int held82_4 = eq_changes_container::W->calls;
+                    py::print(how, k, r, held82, held82_2, held82_3, held82_4);
                             SNK_DROP(r); SNK_CHECK(82);
                 }
             }

@@ -6,10 +6,10 @@ file keyword.impl.cpp ../../stdlib/keyword.py
 38 70 def issoftkeyword(s: str, /) -> bool:
 40 72 return s in _SOFT
 44 16 kwlist: list[str] = [
-89 54 softkwlist: list[str] = [
-92 61 _KEYWORDS: Final = frozenset(kwlist)
-95 62 _SOFT: Final = frozenset(softkwlist)
-101 16 kwlist: list[str] = [
+87 54 softkwlist: list[str] = [
+89 61 _KEYWORDS: Final = frozenset(kwlist)
+90 62 _SOFT: Final = frozenset(softkwlist)
+95 16 kwlist: list[str] = [
 file std_keyword.cppm std_keyword.py
 file std_keyword.impl.cpp std_keyword.py
 23 2 import keyword

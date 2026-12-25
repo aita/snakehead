@@ -42,7 +42,8 @@ constexpr const char* snk_file_ = "dyn_compressed_files.py";
 // L13: def attempt(what, call):
 void attempt(Any what, Any call)
 {
-    SNK_DEF("attempt", 13, void);  SNK_ROOTS(what, call, (Any) tmp_1, (str) snk_u, (str) tmp_2);
+    SNK_DEF("attempt", 13, void);
+    SNK_ROOTS(what, call, (Any) tmp_1, (str) print_arg1, (str) print_text0, (str) print_text2);
 
     SNK_TRY {
         // L15: print(what, call())
@@ -50,9 +51,12 @@ void attempt(Any what, Any call)
         py::print(what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     } SNK_EXCEPT_OF(Exception, (ValueError, OSError), e) {
         // L17: print(what, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        py::print(what, snk_u, tmp_2);  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(17);
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        str print_text0 = py::format(what);  SNK_KEEP(print_text0); SNK_GC();
+        py::print_with(" ", " ", print_text0, print_arg1);
+                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(17);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(17);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 
@@ -122,7 +126,11 @@ void main()
 
     py::Cell<Any>* path = py::make<py::Cell<Any>>();
     py::Cell<Any>* open_ = py::make<py::Cell<Any>>();
-            SNK_ROOTS_GROUPS((path, open_, (py::stack<::snk::bz2::BZ2File>) bz2file_obj,
+    static constinit const py::dyn::Site site_seek_1{"seek"};
+    static constinit const py::dyn::Site site_seek_2{"seek"};
+    static constinit const py::dyn::Site site_seek_3{"seek"};
+    static constinit const py::dyn::Site site_read_1{"read"};
+            SNK_ROOTS_GROUPS((path, open_,
                     (py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
                     (Any) files, (Any) mode, (Any) folder, (Any) tmp_1, (Any) tmp_2, (Any) f,
                     (Any) name, (bytes) compress_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
@@ -148,7 +156,8 @@ void main()
                     (Any) _dyn_with_got_36_17, (Any) _dyn_with_mgr_38_17, (Any) _dyn_with_got_38_17,
                     (Any) tmp_32, (Any) what, (Any) tmp_36, (Any) what_1, (Any) tmp_37,
                     (Any) what_2, (py::shadow::ErasedWide) held_3, (str) _dyn_mode_44_8,
-                    (Any) tmp_39), ((std::variant<::snk::io::BinaryBase_*, str>) tmp_40,
+                    (Any) tmp_39, (std::variant<::snk::io::BinaryBase_*, str>) tmp_40),
+                    (
                     (
                     std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                     str>) file, (str) tmp_41,
@@ -164,11 +173,6 @@ void main()
                     (::snk::gzip::GzipFile*) gzipfile_1, (::snk::gzip::GzipFile*) _dyn_as_53_64,
                     (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (bytes) tmp_55,
                     (bytes) decompress_1));
-    py::stack<::snk::bz2::BZ2File> bz2file_obj;  SNK_KEEP(bz2file_obj);
-    static constinit const py::dyn::Site site_seek_1{"seek"};
-    static constinit const py::dyn::Site site_seek_2{"seek"};
-    static constinit const py::dyn::Site site_seek_3{"seek"};
-    static constinit const py::dyn::Site site_read_1{"read"};
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
@@ -220,7 +224,7 @@ void main()
             py::dyn::to_union<std::variant<::snk::io::BinaryBase_*, str>>(tmp_5,
             "_BinaryBase | str");  SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
     ::snk::bz2::BZ2File* bz2file_1 =
-            py::init_rooted(bz2file_obj.make(),
+            py::init_rooted(py::make<::snk::bz2::BZ2File>(),
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_6), "r", 9);

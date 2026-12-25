@@ -262,25 +262,25 @@ file threads_reads_dicts.cppm threads_reads_dicts.py
 97 42 if k < 4:
 99 43 d[key] = more[key]
 102 44 elif k == 4:
-105 45 if key in d:
-107 46 del d[key]
-109 47 elif k == 5:
-111 48 d.pop(key, more[key])
-114 49 elif k == 6:
-115 50 if len(d) > 0:
-116 51 d.popitem()
-118 52 elif k == 7:
-119 53 d.update(more)
-120 54 elif k == 8:
-122 55 d.setdefault(key, more[key])
-134 56 elif k == 9 and r.below(4) == 0:
-140 57 d.clear()
-141 58 elif k == 10:
-142 59 d |= more
-144 61 for other in keys[:20]:
-149 62 if other in d:
-151 63 d.pop(other)
-f 86 157 38 change
+103 45 if key in d:
+104 46 del d[key]
+107 47 elif k == 5:
+109 48 d.pop(key, more[key])
+112 49 elif k == 6:
+113 50 if len(d) > 0:
+114 51 d.popitem()
+116 52 elif k == 7:
+117 53 d.update(more)
+118 54 elif k == 8:
+120 55 d.setdefault(key, more[key])
+132 56 elif k == 9 and r.below(4) == 0:
+138 57 d.clear()
+139 58 elif k == 10:
+140 59 d |= more
+142 61 for other in keys[:20]:
+145 62 if other in d:
+146 63 d.pop(other)
+f 86 152 38 change
 file threads_reads_dicts.impl.cpp threads_reads_dicts.py
 0 150 main()
 30 8 def __init__(self, v: int) -> None:

@@ -13,7 +13,7 @@ class Queue: heap
   field all_tasks_done: Condition
   field unfinished_tasks: int
   field is_shutdown: bool
-  def __init__(maxsize: int) -> None: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxsize
+  def __init__(maxsize: int) -> None: may raise OverflowError, ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxsize
   def _qsize() -> int: noalloc
   def _put(item: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes item
   def _get() -> T: may raise IndexError, ValueError, KeyError; may allocate

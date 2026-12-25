@@ -53,7 +53,7 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_2, (Int) bad_item_1,
                     (py::shadow::ErasedWide) held_3, (fn<double(double)>) f_item_1,
                     (fn<double(double)>) f_1, (fn<double(double)>) f_2, (fn<double(double)>) item_1,
-                    (str) tmp_6);
+                    (str) tmp_3);
 
     {
         auto&& held = list<Int>{1, 7, std::int64_t{9007199254740993},
@@ -203,8 +203,9 @@ void snk_h_top()
                 py::print(log_4);
             } SNK_EXCEPT(ValueError, e) {
                 // L14: print("log", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(14);
-                py::print("log", tmp_1);  SNK_CHECK(14);
+                py::print_with(" ", " ", "log");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(14);
+                py::print(print_text1);  SNK_CHECK(14);
             } SNK_END_TRY
             SNK_TRY {
                 // L16: print(math.log2(bad))
@@ -214,8 +215,9 @@ void snk_h_top()
                 py::print(log2_4);
             } SNK_EXCEPT(ValueError, e) {
                 // L18: print("log2", e)
-                str tmp_2 = py::exception_str(e);  SNK_CHECK(18);
-                py::print("log2", tmp_2);  SNK_CHECK(18);
+                py::print_with(" ", " ", "log2");
+                str print_text1_2 = py::exception_str(e);  SNK_CHECK(18);
+                py::print(print_text1_2);  SNK_CHECK(18);
             } SNK_END_TRY
             SNK_TRY {
                 // L20: print(math.log10(bad))
@@ -225,16 +227,17 @@ void snk_h_top()
                 py::print(log10_3);
             } SNK_EXCEPT(ValueError, e) {
                 // L22: print("log10", e)
-                str tmp_3 = py::exception_str(e);  SNK_CHECK(22);
-                py::print("log10", tmp_3);  SNK_CHECK(22);
+                py::print_with(" ", " ", "log10");
+                str print_text1_3 = py::exception_str(e);  SNK_CHECK(22);
+                py::print(print_text1_3);  SNK_CHECK(22);
             } SNK_END_TRY
         }
     }
     // L23: logs: list[Callable[[float], float]] = [math.log2, log10]
-    fn<double(double)> tmp_4 = lambda_closure_0{};
-    fn<double(double)> tmp_5 = lambda_closure_1{};
+    fn<double(double)> tmp_1 = lambda_closure_0{};
+    fn<double(double)> tmp_2 = lambda_closure_1{};
     math_log_bigint::logs = py::stored_global<list<fn<double(double)>>>(
-            list<fn<double(double)>>{tmp_4, tmp_5});
+            list<fn<double(double)>>{tmp_1, tmp_2});
     {
         auto&& held_3 = math_log_bigint::logs;  SNK_KEEP(held_3);
         for (fn<double(double)> f_item_1 : held_3) {  SNK_KEEP(f_item_1); SNK_GC();
@@ -256,8 +259,8 @@ void snk_h_top()
         py::print(result_3);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L29: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(29);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(29);
     } SNK_END_TRY
 }
 

@@ -10,6 +10,7 @@
 // are the same object first, a NamedTuple is a tuple, and a dataclass asks for itself alone.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -89,6 +90,8 @@ struct F {
     void trace_fields(py::Tracer& t) const;
 };
 inline std::tuple<double> as_tuple_(const F& o) { return {o.f}; }
+inline std::uint64_t hash_key(const F& o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const F& a, const F& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L33: class M(NamedTuple):
 struct M : Object {

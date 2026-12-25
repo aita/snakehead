@@ -254,7 +254,8 @@ namespace snk::dynamic_typed_list_changes {
 void tries(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tries", 18, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) snk_u, (str) tmp_4);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0,
+            (str) print_text1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
@@ -268,9 +269,10 @@ void tries(Any f, tuple_of<Any> _dyn_a)
         py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(20);
     } SNK_EXCEPT(Exception, e) {
         // L22: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-        py::print(snk_u, tmp_4);  SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(22);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(22);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(22);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(22);
     } SNK_END_TRY
 }
 

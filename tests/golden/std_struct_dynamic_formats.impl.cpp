@@ -163,7 +163,7 @@ void main()
             SNK_ROOTS(g, (py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_g_15_8, (str) tmp_9, (Any) tmp_10,
-                    (str) tmp_12, (str) snk_u);
+                    (str) print_arg0);
     {
         auto&& held = list<Any>{py::box(py::bytes_literal<"<i">()),
                 py::box(str(std::string_view("<i\000", 3))),
@@ -254,16 +254,18 @@ void main()
                         py::print(tmp_9, tmp_11);  SNK_DROP(tmp_9); SNK_CHECK(18);
                     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, UnicodeEncodeError), e) {
                         // L20: print(repr(f), type(e).__name__, e)
-                        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
-                                SNK_KEEP(tmp_12); SNK_CHECK(20);
-                        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                        str tmp_13 = py::exception_str(e);  SNK_CHECK(20);
-                        py::print(tmp_12, snk_u, tmp_13);  SNK_DROP(snk_u, tmp_12); SNK_CHECK(20);
+                        str print_arg0 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
+                                SNK_KEEP(print_arg0); SNK_CHECK(20);
+                        str print_arg1 = py::type_attr_name(py::type_of(e));
+                        py::print_with(" ", " ", print_arg0, print_arg1);
+                                SNK_DROP(print_arg0); SNK_CHECK(20);
+                        str print_text2 = py::exception_str(e);  SNK_CHECK(20);
+                        py::print(print_text2);  SNK_CHECK(20);
                     } SNK_EXCEPT(TypeError) {
                         // L22: print(repr(f), "TypeError")
-                        str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
+                        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
                                 SNK_CHECK(22);
-                        py::print(tmp_14, "TypeError");  SNK_CHECK(22);
+                        py::print(tmp_12, "TypeError");  SNK_CHECK(22);
                     } SNK_END_TRY
                 }
             }

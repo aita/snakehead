@@ -363,21 +363,21 @@ void Handler::handleError(Any record, Exception* error)
 
     static constinit const py::dyn::Site site_msg_1{"msg"};
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS_IN(py::ctx(), record, error, (Any) snk_u, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), this, record, error, (str) tmp_1, (str) tmp_2, (Any) tmp_3,
+                    (str) tmp_4, (Any) tmp_5, (str) tmp_6);
     py::print_stderr("--- Logging error ---");
     // L168: print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-    Any tmp_1 = py::dyn::mod(py::box(str("%s: %s")),
-            py::box(std::pair<Any, Any>{py::box(py::type_attr_name(py::type_of(error))),
-            py::box(error)}));  SNK_DROP(error); SNK_CHECK(168);
-    py::print_stderr(tmp_1);
+    str tmp_1 = py::type_attr_name(py::type_of(error));  SNK_KEEP(tmp_1);
+    str tmp_2 = py::exception_own_str(error);  SNK_KEEP(tmp_2); SNK_CHECK(168);
+    py::print_stderr(py::format(tmp_1, ": ", tmp_2));
     // L169: print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-    Any snk_u = py::box(str("Message: %r\nArguments: %s"));  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::getattr(site_msg_1, record);  SNK_KEEP(tmp_2); SNK_CHECK(169);
-    Any tmp_3 = py::dyn::getattr(site_args_1, record);
-            SNK_KEEP(tmp_3); SNK_DROP(record); SNK_CHECK(169);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_2, tmp_3});  SNK_DROP(tmp_2, tmp_3);
-    Any tmp_4 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(169);
-    py::print_stderr(tmp_4);
+    Any tmp_3 = py::dyn::getattr(site_msg_1, record);  SNK_KEEP(tmp_3); SNK_CHECK(169);
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_3}));
+            SNK_KEEP(tmp_4); SNK_CHECK(169);
+    Any tmp_5 = py::dyn::getattr(site_args_1, record);  SNK_KEEP(tmp_5); SNK_CHECK(169);
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
+            SNK_KEEP(tmp_6); SNK_DROP(error, record, tmp_1, tmp_2, tmp_3, tmp_5); SNK_CHECK(169);
+    py::print_stderr(py::format("Message: ", tmp_4, "\nArguments: ", tmp_6));
 }
 
 // L175: def __init__(self, stream: Any = None) -> None:
@@ -949,7 +949,7 @@ namespace snk::logging {
 // L61: def _checkLevel(level: Any) -> int:
 Int _checkLevel(Any level)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), level);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), level, (str) tmp_6);
 
     if (py::any_is_int(level)) {
         // L63: return level
@@ -972,9 +972,10 @@ Int _checkLevel(Any level)
         return tmp_5;
     }
     // L68: raise TypeError("Level not an integer or a valid string: %r" % (level,))
-    Any tmp_6 = py::dyn::mod(py::box(str("Level not an integer or a valid string: %r")),
-            py::box(std::tuple<Any>{level}));  SNK_DROP(level); SNK_CHECK(68);
-    SNK_RAISE(py::exception_with<TypeError>(tmp_6), 68);
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {level}));
+            SNK_KEEP(tmp_6); SNK_DROP(level); SNK_CHECK(68);
+    SNK_RAISE(py::exception_with<TypeError>(
+            py::box(py::format("Level not an integer or a valid string: ", tmp_6))), 68);
 }
 
 }  // namespace snk::logging

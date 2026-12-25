@@ -166,11 +166,11 @@ void snk_h_top()
     ::snk::collections::defaultdict<str, Int>* object24_0 = dict_reversed::c;  SNK_KEEP(object24_0);
     Int aug_item24_0 = object24_0->snk_u_ZuZugetitem_Zu("x");  SNK_CHECK(24);
     aug_item24_0 += 1;
-    object24_0->snk_u_ZuZusetitem_Zu("x", aug_item24_0);  SNK_DROP(object24_0); SNK_CHECK(24);
+    object24_0->snk_u_ZuZusetitem_Zu("x", aug_item24_0);  SNK_DROP(object24_0);
     ::snk::collections::defaultdict<str, Int>* object25_0 = dict_reversed::c;  SNK_KEEP(object25_0);
     Int aug_item25_0 = object25_0->snk_u_ZuZugetitem_Zu("y");  SNK_CHECK(25);
     aug_item25_0 += 1;
-    object25_0->snk_u_ZuZusetitem_Zu("y", aug_item25_0);  SNK_DROP(object25_0); SNK_CHECK(25);
+    object25_0->snk_u_ZuZusetitem_Zu("y", aug_item25_0);  SNK_DROP(object25_0);
     // L26: print(list(reversed(c)))
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_3;  SNK_KEEP(elt_3);

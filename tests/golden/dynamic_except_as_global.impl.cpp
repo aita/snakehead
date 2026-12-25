@@ -31,7 +31,7 @@ SNK_SMALL void set_e(Any x)
 // L22: def show():
 void show()
 {
-    SNK_DEF("show", 22, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("show", 22, void);  SNK_ROOTS((str) print_text1);
 
     SNK_TRY {
         // L24: print("still", e)
@@ -40,8 +40,9 @@ void show()
         py::print("still", dynamic_except_as_global::e);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(NameError, n) {
         // L26: print("gone", n)
-        str tmp_1 = py::exception_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print("gone", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        py::print_with(" ", " ", "gone");  SNK_GC();
+        str print_text1 = py::exception_str(n);  SNK_KEEP(print_text1); SNK_CHECK_GC(26);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 

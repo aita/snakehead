@@ -39,6 +39,7 @@ struct Known : Object {
 inline std::uint64_t hash_key(Known* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Known* a, Known* b) { return a == b; }
+inline void hashes_by_identity(Known*) {}
 
 // L13: @dataclass(frozen=True)
 // L14: class Fields:

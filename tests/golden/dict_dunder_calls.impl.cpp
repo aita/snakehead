@@ -275,7 +275,7 @@ void raises()
             {py::init(py::make<V>(), 13, 2), 2}};  SNK_CHECK(59);
             SNK_ROOTS(d, (V*) bad, (V*) late, (Int) item_1, (Optional<Int>) tmp_1, (Int) item_2,
                     (Int) item_3, (Optional<Int>) tmp_7, (dict<V*, Int>) comp,
-                    (py::shadow::ErasedWide) held, (V*) k, (str) print_arg1);
+                    (py::shadow::ErasedWide) held, (V*) k);
     py::print(d);  SNK_CHECK_GC(60);
     V* bad = py::init(py::make<V>(), -1, 0);  SNK_KEEP(bad);
     V* late = py::init(py::make<V>(), 3, 2);  SNK_KEEP(late);
@@ -371,13 +371,13 @@ void raises()
                 py::print("done", i);
             } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
                 // L107: print(i, type(e).__name__, e, len(d))
-                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
                 // L107: print(i, type(e).__name__, e, len(d))
                 Int tmp_13 = py::len(d);  SNK_CHECK(107);
                 std::int64_t print_arg3 = tmp_13.value();
+                py::print_with(" ", " ", i, print_arg1);  SNK_CHECK(107);
                 str print_text2 = py::exception_str(e);  SNK_CHECK(107);
-                py::print(i, print_arg1, print_text2, print_arg3);
-                        SNK_DROP(print_arg1); SNK_CHECK(107);
+                py::print(print_text2, print_arg3);  SNK_CHECK(107);
             } SNK_END_TRY
         }
     }

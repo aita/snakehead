@@ -401,8 +401,9 @@ void values()
                 py::print(tmp_22);  SNK_CHECK(54);
             } SNK_EXCEPT(TypeError, e) {
                 // L56: print("TE", e)
-                str tmp_23 = py::exception_str(e);  SNK_CHECK(56);
-                py::print("TE", tmp_23);  SNK_CHECK(56);
+                py::print_with(" ", " ", "TE");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(56);
+                py::print(print_text1);  SNK_CHECK(56);
             } SNK_END_TRY
         }
     }
@@ -526,9 +527,10 @@ void generators()
                     (Any) tmp_4, (list<Int>) comp, (Int) elt,
                     (dynamic_cpp_functions::evens*) evens_1, (Int) sum_of_comp, (Int) elt_2,
                     (dynamic_cpp_functions::evens*) evens_2, (Iterator<Int>*) g,
-                    (std::tuple<Any, Any, Any>) held, (py::shadow::ErasedWide) held_2, (str) tmp_5,
-                    (Iterator<Int>*) it, (Int) tmp_6, (Int) tmp_7, (std::variant<Int, str>) tmp_8,
-                    (Any) tmp_11, (list<Int>) seen, (dynamic_cpp_functions::counter*) counter_1);
+                    (std::tuple<Any, Any, Any>) held, (py::shadow::ErasedWide) held_2,
+                    (str) print_text1, (Iterator<Int>*) it, (Int) tmp_5, (Int) tmp_6,
+                    (std::variant<Int, str>) tmp_7, (Any) tmp_10, (list<Int>) seen,
+                    (dynamic_cpp_functions::counter*) counter_1);
     // L72: print(next(c), next(c))
     Int tmp_1 = py::next_or_stop(c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     Int tmp_2 = py::next_or_stop(c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
@@ -591,27 +593,28 @@ void generators()
         auto& [x, y] = held_2;  SNK_CHECK(82);
     } SNK_EXCEPT(ValueError, e) {
         // L84: print("VE", e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(84);
-        py::print("VE", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(84);
+        py::print_with(" ", " ", "VE");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(84);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(84);
     } SNK_END_TRY
     Iterator<Int>* it = py::make<dynamic_cpp_functions::evens>(4);  SNK_KEEP(it);
     // L86: print(next(it), next(it), next(it, "end"))
+    Int tmp_5 = py::next_or_stop(it);  SNK_KEEP(tmp_5); SNK_CHECK_GC(86);
     Int tmp_6 = py::next_or_stop(it);  SNK_KEEP(tmp_6); SNK_CHECK_GC(86);
-    Int tmp_7 = py::next_or_stop(it);  SNK_KEEP(tmp_7); SNK_CHECK_GC(86);
-    std::variant<Int, str> tmp_8 = py::next_or(it,
+    std::variant<Int, str> tmp_7 = py::next_or(it,
             std::variant<Int, str>{std::in_place_index<1>, "end"});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(86);
-    py::print(tmp_6, tmp_7, dynamic_cpp_functions::union_text_(tmp_8));  SNK_CHECK_GC(86);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(86);
+    py::print(tmp_5, tmp_6, dynamic_cpp_functions::union_text_(tmp_7));  SNK_CHECK_GC(86);
     ev = py::dyn::from_iterator(py::make<dynamic_cpp_functions::evens>(9));  SNK_KEEP(ev); SNK_GC();
     // L88: print(2 in ev, 3 in ev, next(ev, "none"))
-    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), ev}));
+    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), ev}));
             SNK_CHECK_GC(88);
-    bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(3)), ev}));
+    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(3)), ev}));
             SNK_CHECK_GC(88);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(42), "", {ev, py::box(str("none"))});
-            SNK_KEEP(tmp_11); SNK_DROP(c, ev, evens_1, evens_2, g, generator_1, it, comp);
-            SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_8); SNK_CHECK_GC(88);
-    py::print(tmp_9, tmp_10, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(88);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(42), "", {ev, py::box(str("none"))});
+            SNK_KEEP(tmp_10); SNK_DROP(c, ev, evens_1, evens_2, g, generator_1, it, comp);
+            SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_7); SNK_CHECK_GC(88);
+    py::print(tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(88);
     list<Int> seen;  SNK_KEEP(seen);
     dynamic_cpp_functions::counter* counter_1 = py::make<dynamic_cpp_functions::counter>(1);
             SNK_KEEP(counter_1);

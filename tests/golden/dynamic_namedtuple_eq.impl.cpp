@@ -88,7 +88,7 @@ SNK_SMALL bool U::eq_(Any o)
 // L28: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (Any) result_1, (str) snk_u, (str) tmp_1);
+    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0, (str) print_text1);
 
     SNK_TRY {
         // L30: print(f())
@@ -96,9 +96,10 @@ void show(fn<Any()> f)
         py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L32: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(32);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(32);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 

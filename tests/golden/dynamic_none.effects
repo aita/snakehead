@@ -37,7 +37,7 @@ Box.e24: may raise TypeError; may allocate: line 142 allocates a str
 Box.e25: may raise TypeError; may allocate: line 145 allocates a str
 Box.e26: may raise MemoryError, OverflowError, TypeError; may allocate: line 148 allocates a str
 Box.e27: may raise MemoryError, OverflowError, TypeError; may allocate: line 151 allocates a str
-Box.e28: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 154 makes an object of what it stores as Any, which allocates
+Box.e28: noraise; may allocate: line 154 allocates a str
 Box.e29: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 157 runs a dynamic operation, which may do anything
 Box.e30: may raise TypeError; may allocate: line 160 allocates a bytes
 Box.e31: may raise TypeError; may allocate: line 163 allocates a bytes
@@ -84,10 +84,10 @@ Box.s10: may raise TypeError, ValueError; may allocate: line 293 allocates a lis
 Box.s11: may raise TypeError; may allocate: line 297 stores into a dict, which can allocate
 Box.s12: may raise TypeError; may allocate: line 301 stores into a dict, which can allocate
 Box.s13: may raise TypeError, KeyError; may allocate: line 305 makes an int that has no range (an element of plain int), which may be a big int, which allocates
-Box.s14: may raise TypeError, IndexError, KeyError, ValueError; noalloc
-Box.s15: may raise TypeError, IndexError, KeyError, ValueError; noalloc
+Box.s14: may raise TypeError, IndexError, KeyError; noalloc
+Box.s15: may raise TypeError, IndexError, KeyError; noalloc
 Box.s16: may raise TypeError, ValueError; noalloc
-Box.s17: may raise TypeError, IndexError, KeyError, ValueError; noalloc
+Box.s17: may raise TypeError, IndexError, KeyError; noalloc
 Box.s18: may raise AttributeError, TypeError; may allocate: line 325 appends to a list, which can allocate
 Box.s19: may raise AttributeError; noalloc
 Box.s20: may raise AttributeError; may allocate: line 333 makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates
@@ -128,7 +128,7 @@ lambda (line 401): may raise TypeError; may allocate: line 401 calls Box.e24, wh
 lambda (line 402): may raise TypeError; may allocate: line 402 calls Box.e25, which allocates a str (line 145)
 lambda (line 403): may raise MemoryError, OverflowError, TypeError; may allocate: line 403 calls Box.e26, which allocates a str (line 148)
 lambda (line 404): may raise MemoryError, OverflowError, TypeError; may allocate: line 404 calls Box.e27, which allocates a str (line 151)
-lambda (line 405): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 405 calls Box.e28, which makes an object of what it stores as Any, which allocates (line 154)
+lambda (line 405): noraise; may allocate: line 405 calls Box.e28, which allocates a str (line 154)
 lambda (line 406): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 406 calls Box.e29, which runs a dynamic operation, which may do anything (line 157)
 lambda (line 407): may raise TypeError; may allocate: line 407 calls Box.e30, which allocates a bytes (line 160)
 lambda (line 408): may raise TypeError; may allocate: line 408 calls Box.e31, which allocates a bytes (line 163)
@@ -175,10 +175,10 @@ lambda (line 448): may raise TypeError, ValueError; may allocate: line 448 calls
 lambda (line 449): may raise TypeError; may allocate: line 449 calls Box.s11, which stores into a dict, which can allocate (line 297)
 lambda (line 450): may raise TypeError; may allocate: line 450 calls Box.s12, which stores into a dict, which can allocate (line 301)
 lambda (line 451): may raise TypeError, KeyError; may allocate: line 451 calls Box.s13, which makes an int that has no range (an element of plain int), which may be a big int, which allocates (line 305)
-lambda (line 452): may raise TypeError, IndexError, KeyError, ValueError; noalloc
-lambda (line 453): may raise TypeError, IndexError, KeyError, ValueError; noalloc
+lambda (line 452): may raise TypeError, IndexError, KeyError; noalloc
+lambda (line 453): may raise TypeError, IndexError, KeyError; noalloc
 lambda (line 454): may raise TypeError, ValueError; noalloc
-lambda (line 455): may raise TypeError, IndexError, KeyError, ValueError; noalloc
+lambda (line 455): may raise TypeError, IndexError, KeyError; noalloc
 lambda (line 456): may raise AttributeError, TypeError; may allocate: line 456 calls Box.s18, which appends to a list, which can allocate (line 325)
 lambda (line 457): may raise AttributeError; noalloc
 lambda (line 458): may raise AttributeError; may allocate: line 458 calls Box.s20, which makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates (line 333)

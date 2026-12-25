@@ -1,9 +1,10 @@
 [../../stdlib/itertools.py]
-count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-islice: may raise TypeError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
-_islice: may raise ValueError, IndexError, KeyError; may allocate: line 335 is a generator, whose call allocates its frame
-_advance: may raise ValueError, IndexError, KeyError; may allocate: line 359 resumes a generator, which may do anything
-_take: may raise ValueError, IndexError, KeyError; may allocate: line 365 resumes a generator, which may do anything
+_fits: noraise; noalloc
+count: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
+_islice: may raise ValueError, IndexError, KeyError; may allocate: line 347 is a generator, whose call allocates its frame
+_advance: may raise ValueError, IndexError, KeyError; may allocate: line 371 resumes a generator, which may do anything
+_take: may raise ValueError, IndexError, KeyError; may allocate: line 377 resumes a generator, which may do anything
 [iterator_classes.py]
 Count.__init__: noraise; noalloc
 Count.__iter__: noraise; noalloc
@@ -13,7 +14,7 @@ Doubled.__next__: may raise StopIteration; may allocate: line 24 calls Count.__n
 Doubled._snk_iterate: noraise; may allocate: line 23 creates a generator, which allocates its frame
 Lines.__init__: may raise ValueError; may allocate: line 31 allocates a list
 Lines.__iter__: noraise; may allocate: line 34 calls Lines._snk_iterate, which creates a generator, which allocates its frame (line 36)
-Lines.__next__: may raise StopIteration, IndexError, KeyError, ValueError; noalloc
+Lines.__next__: may raise StopIteration, IndexError, KeyError; noalloc
 Lines._snk_iterate: noraise; may allocate: line 36 creates a generator, which allocates its frame
 Bag.__init__: noraise; noalloc
 Bag.__iter__: noraise; may allocate: line 49 allocates a Count object (it escapes: returned at line 49)
@@ -23,7 +24,7 @@ Broken._snk_iterate: noraise; may allocate: line 56 creates a generator, which a
 main: may raise StopIteration, ValueError, IndexError, KeyError, TypeError; may allocate: line 61 allocates a Count object (it escapes: passed to Count._snk_iterate, which keeps it at line 62)
 Count__snk_iterate: noraise; may allocate: line 15 is a generator, whose call allocates its frame
 Doubled__snk_iterate: noraise; may allocate: line 23 is a generator, whose call allocates its frame
-Lines__snk_iterate: may raise IndexError, KeyError, ValueError; may allocate: line 36 is a generator, whose call allocates its frame
+Lines__snk_iterate: may raise IndexError, KeyError; may allocate: line 36 is a generator, whose call allocates its frame
 Broken__snk_iterate: may raise ValueError; may allocate: line 56 is a generator, whose call allocates its frame
 $init: may raise StopIteration, ValueError, IndexError, KeyError, TypeError; may allocate: line 93 calls main, which allocates a Count object (it escapes: passed to Count._snk_iterate, which keeps it at line 62) (line 61)
 $start: may raise StopIteration, ValueError, IndexError, KeyError, TypeError; may allocate: line 3 calls $init, which calls main, which allocates a Count object (it escapes: passed to Count._snk_iterate, which keeps it at line 62) (line 61)

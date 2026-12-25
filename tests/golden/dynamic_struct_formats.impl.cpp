@@ -366,8 +366,8 @@ void snk_h_top()
                     (tuple_of<Any>) unpack_from_1, (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5,
                     (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_2,
                     (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (str) snk_u, (bytes) join_1,
-                    (Any) packed_1, (Any) packed_2, (bytes) join_2, (str) tmp_14);
+                    (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (bytes) join_1,
+                    (Any) packed_1, (Any) packed_2, (bytes) join_2, (str) tmp_13);
     // L7: HEAD = struct.Struct("<4sHH")
 
     ::snk::struct_::Struct* struct_1 =
@@ -518,9 +518,10 @@ void snk_h_top()
                 py::print(tmp_12);  SNK_CHECK(61);
             } SNK_EXCEPT(::snk::struct_::error, e) {
                 // L63: print(type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_13 = py::exception_str(e);  SNK_CHECK(63);
-                py::print(snk_u, tmp_13);  SNK_DROP(snk_u); SNK_CHECK(63);
+                str print_arg0 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", print_arg0);  SNK_CHECK(63);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(63);
+                py::print(print_text1);  SNK_CHECK(63);
             } SNK_END_TRY
         }
     }
@@ -544,8 +545,8 @@ void snk_h_top()
         py::print(join_2);  SNK_DROP(join_2); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L80: print(e)
-        str tmp_14 = py::exception_str(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(80);
-        py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(80);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(80);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 

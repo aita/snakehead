@@ -561,13 +561,12 @@ SNK_SMALL void Box::e27()
 // L153: def e28(self):
 SNK_SMALL void Box::e28()
 {
-    SNK_DEF("e28", 153, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("e28", 153, void);  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
 
     // L154: print("%s %s" % (self.s, self.n))
-    Any tmp_1 = py::dyn::mod(py::box(str("%s %s")),
-            py::box(std::pair<Optional<str>, Optional<Int>>{this->s, this->n}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(154);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(154);
+    str tmp_1 = str(dynamic_none::union_text_(this->s));  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_2 = str(dynamic_none::union_text_(this->n));  SNK_KEEP(tmp_2); SNK_CHECK_GC(154);
+    py::print(py::format(tmp_1, " ", tmp_2));  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(154);
 }
 
 // L156: def e29(self):
@@ -1540,16 +1539,17 @@ SNK_SMALL str said(str text)
 // L368: def tried(name, f):
 void tried(str name, fn<Any()> f)
 {
-    SNK_DEF("tried", 368, void);  SNK_ROOTS(name, f, (str) snk_u, (str) tmp_1);
+    SNK_DEF("tried", 368, void);  SNK_ROOTS(name, f, (str) print_arg0, (str) print_text1);
 
     SNK_TRY {
         py::print_with(" ", " ", name);  SNK_CHECK_GC(370);
         f();  SNK_CHECK_GC(371);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         // L373: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(373);
-        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(373);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(373);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(373);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(373);
     } SNK_END_TRY
 }
 

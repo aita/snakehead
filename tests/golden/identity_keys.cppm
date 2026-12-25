@@ -64,6 +64,7 @@ struct Repo : Object {
 inline std::uint64_t hash_key(Repo* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Repo* a, Repo* b) { return a == b; }
+inline void hashes_by_identity(Repo*) {}
 
 // L29: class Sub(Repo):
 struct Sub : Repo {
@@ -83,6 +84,7 @@ struct Node : Object {
 inline std::uint64_t hash_key(Node* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Node* a, Node* b) { return a == b; }
+inline void hashes_by_identity(Node*) {}
 
 // L37: class Box[T]:
 template <class T>
@@ -116,6 +118,7 @@ template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<
 template <class T> inline std::uint64_t hash_key(Box<T>* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return a == b; }
+template <class T> inline void hashes_by_identity(Box<T>*) {}
 
 inline dict<std::tuple<Int, Repo*, Int>, str> snk_h_cache_RepoZd_load =
         dict<std::tuple<Int, Repo*, Int>, str>::of_object(nullptr);

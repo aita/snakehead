@@ -262,7 +262,7 @@ void parameters(::snk::sqlite3::Connection* con)
 {
     SNK_DEF("parameters", 46, void);
     SNK_ROOTS(con, (::snk::sqlite3::Cursor*) execute_1, (::snk::sqlite3::Cursor*) execute_2,
-            (list<Any>) nested, (list<Any>) wrong, (str) snk_u, (str) rows_4,
+            (list<Any>) nested, (list<Any>) wrong, (str) rows_4,
             (::snk::sqlite3::Cursor*) execute_5, (Any) fetchone_1);
 
     // L47: print(rows(con.execute("select :a + :b, :a", {"a": 3, "b": 4, "unused": 5})))
@@ -319,9 +319,10 @@ void parameters(::snk::sqlite3::Connection* con)
                 py::print(turn, "no error");
             } SNK_EXCEPT_OF(Exception, (::snk::sqlite3::Error, OverflowError), e) {
                 // L73: print(turn, type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(73);
-                py::print(turn, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(73);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", turn, print_arg1);  SNK_CHECK(73);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(73);
+                py::print(print_text2);  SNK_CHECK(73);
             } SNK_END_TRY
         }
     }
@@ -483,10 +484,10 @@ void cursors(::snk::sqlite3::Connection* con)
 void errors(::snk::sqlite3::Connection* con)
 {
     SNK_DEF("errors", 121, void);
-    SNK_ROOTS(con, (py::shadow::ErasedWide) held, (str) sql, (str) print_arg0, (Int) print_arg2,
-            (str) print_arg3, (::snk::sqlite3::Cursor*) cur, (Int) got, (Any) row,
-            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (str) tmp_1, (str) tmp_2,
-            (str) tmp_3);
+    SNK_ROOTS(con, (py::shadow::ErasedWide) held, (str) sql, (Int) print_arg2, (str) print_arg3,
+            (::snk::sqlite3::Cursor*) cur, (Int) got, (Any) row,
+            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (str) print_text1_2, (str) tmp_1,
+            (str) tmp_2);
 
     {
         auto&& held = list<str>{"insert into t (id) values (1)",
@@ -501,13 +502,13 @@ void errors(::snk::sqlite3::Connection* con)
             } SNK_EXCEPT(::snk::sqlite3::Error, e) {
                 // L128: print(type(e).__name__, e, e.sqlite_errorcode, e.sqlite_errorname,
                 //         isinstance(e, sqlite3.DatabaseError))
-                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                str print_arg0 = py::type_attr_name(py::type_of(e));
                 Int print_arg2 = e->sqlite_errorcode;  SNK_KEEP(print_arg2);
                 str print_arg3 = e->sqlite_errorname;  SNK_KEEP(print_arg3);
                 bool print_arg4 = py::is<::snk::sqlite3::DatabaseError>(e);
+                py::print_with(" ", " ", print_arg0);  SNK_CHECK(128);
                 str print_text1 = py::exception_str(e);  SNK_CHECK(128);
-                py::print(print_arg0, print_text1, print_arg2, print_arg3, print_arg4);
-                        SNK_CHECK(128);
+                py::print(print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK(128);
             } SNK_END_TRY
         }
     }
@@ -526,8 +527,9 @@ void errors(::snk::sqlite3::Connection* con)
                 SNK_KEEP(row); SNK_CHECK(133);
     } SNK_EXCEPT(::snk::sqlite3::OperationalError, e) {
         // L136: print(got, e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(136);
-        py::print(got, tmp_1);  SNK_CHECK_GC(136);
+        py::print_with(" ", " ", got);  SNK_CHECK_GC(136);
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(136);
+        py::print(print_text1_2);  SNK_CHECK_GC(136);
     } SNK_END_TRY
     cur = con->execute("select cast(x'61ff62' as text) as c",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -536,16 +538,16 @@ void errors(::snk::sqlite3::Connection* con)
         cur->fetchone();  SNK_CHECK(139);
     } SNK_EXCEPT(::snk::sqlite3::OperationalError, e) {
         // L141: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(141);
-        py::print(tmp_2);  SNK_CHECK_GC(141);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(141);
+        py::print(tmp_1);  SNK_CHECK_GC(141);
     } SNK_END_TRY
     SNK_TRY {
         con->executemany("select ?", py::box(list<Any>{py::box(std::tuple<Int>{1})}));
                 SNK_CHECK_GC(143);
     } SNK_EXCEPT(::snk::sqlite3::ProgrammingError, e) {
         // L145: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(145);
-        py::print(tmp_3);  SNK_CHECK_GC(145);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(145);
+        py::print(tmp_2);  SNK_CHECK_GC(145);
     } SNK_END_TRY
     con->rollback();  SNK_CHECK(146);
 }

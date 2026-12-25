@@ -427,7 +427,7 @@ void snk_h_top()
     decorators_wrappers::snk_u_Zudecorated_parseZd_times = 2;
             SNK_ROOTS((Int) parse_1, (Int) total_1, (Int) total_2, (list<Int>) comp,
                     (py::shadow::ErasedWide) held, (Int) x, (list<Int>) comp_2, (Int) elt,
-                    (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1, (str) tmp_2,
+                    (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1, (str) print_text1,
                     (str) clash_1);
     // L63: print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
 
@@ -461,8 +461,9 @@ void snk_h_top()
         decorators_wrappers::parse("x");  SNK_CHECK(66);
     } SNK_EXCEPT(RuntimeError, e) {
         // L68: print("gave up", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
-        py::print("gave up", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(68);
+        py::print_with(" ", " ", "gave up");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
     } SNK_END_TRY
 
     // L76: print(clash([1], "n"), clash(names="m", args=[2], f=5))

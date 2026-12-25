@@ -395,9 +395,9 @@ void snk_h_top()
                 Int print_arg0 = k_4;  SNK_KEEP(print_arg0);
                 str print_arg3 = py::type_attr_name(py::type_of(py::exception_cause(e)));
                         SNK_KEEP(print_arg3);
+                py::print_with(" ", " ", print_arg0, "runtime");  SNK_CHECK(75);
                 str print_text2 = py::exception_str(e);  SNK_CHECK(75);
-                py::print(print_arg0, "runtime", print_text2, print_arg3);
-                        SNK_DROP(print_arg3); SNK_CHECK(75);
+                py::print(print_text2, print_arg3);  SNK_DROP(print_arg3); SNK_CHECK(75);
             } SNK_END_TRY
         }
     }

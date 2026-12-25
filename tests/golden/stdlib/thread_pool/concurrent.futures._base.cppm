@@ -216,6 +216,7 @@ template <class T> const py::Descriptor Future<T>::descriptor{"concurrent.future
 template <class T> inline std::uint64_t hash_key(Future<T>* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 template <class T> inline bool key_equal(Future<T>* a, Future<T>* b) { return a == b; }
+template <class T> inline void hashes_by_identity(Future<T>*) {}
 
 // L337: class DoneAndNotDoneFutures[T]:
 // What wait() gives. (CPython's is a named tuple; a generic one is not supported yet: this one is

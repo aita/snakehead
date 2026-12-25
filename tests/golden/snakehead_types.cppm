@@ -49,7 +49,7 @@ template <class T> T largest(list<T> xs)
     SNK_REQUIRE(xs.item(0, item_1), 21);
     T best = item_1;
     for (T x : xs) {  SNK_POLL(22);
-        if (best < x) {
+        if (py::py_lt<T>(best, x)) {
             best = x;
         }
     }

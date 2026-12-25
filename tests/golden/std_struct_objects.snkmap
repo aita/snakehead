@@ -398,87 +398,87 @@ f 74 91 79 __index__
 105 33 print(f(*a, **k))
 l 104 112
 114 35 print(type(e).__name__, e)
-l 113 117
-f 95 118 31 t
-122 38 def native(c, v):
-131 40 try:
-133 41 return len(struct.pack(c, v)) // struct.calcsize(c)
-l 132 154
-157 43 raise struct.error(str(e).partition(" requires ")[0]) from None
-l 155 163
-164 40 try:
-f 123 167 38 native
-170 46 def main():
-175 47 b = bytes(range(16))
-195 48 for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
-226 49 t(struct.unpack_from, "<i", b, off)
-g 237
-238 49 t(struct.unpack_from, "<i", b, off)
-247 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
-g 258
-259 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
-268 51 t(struct.Struct("<i").unpack_from, b, offset=off)
-279 52 for c in "bBhHiIlLqQnN":
-283 53 for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
-297 54 if c in "lLnN":   # (of another size on WebAssembly)
-299 55 t(native, c, v)
-g 308
-309 55 t(native, c, v)
-314 57 t(struct.pack, c, v)
-g 325
-326 57 t(struct.pack, c, v)
-333 58 if c not in "nN":
-335 59 t(struct.pack, ">" + c, v)
-g 346
-347 59 t(struct.pack, ">" + c, v)
-358 60 for c in "efd":
-362 61 for v in (I(5), F(), I(2**2000), Raises(), True, 1, "1", None, 10**400):
-390 62 t(struct.pack, "<" + c, v)
-g 401
-402 62 t(struct.pack, "<" + c, v)
-414 63 for v in (I(0), B(), F(), [], [0], "", "x", None, 0.0, Raises()):
-426 64 t(struct.pack, "?", v)
-g 435
-436 64 t(struct.pack, "?", v)
-444 65 for v in (I(65), 65, "a", b"ab", b"a", bytearray(b"a")):
-452 66 t(struct.pack, "c", v)
-g 461
-462 66 t(struct.pack, "c", v)
-469 67 t(struct.pack, "3s", v)
-g 478
-479 67 t(struct.pack, "3s", v)
-486 68 t(struct.pack, "3p", v)
-g 495
-496 68 t(struct.pack, "3p", v)
-f 171 504 46 main
-507 87 def resized():
-511 88 for grow in (True, False):
-517 89 for n in range(3):
-520 90 b = bytearray(12)
-521 91 vals = [1, 2, 3]
-523 92 vals[n] = Grow(b, grow)
-526 93 try:
-528 94 struct.pack_into("<iii", b, 0, *vals)
-g 540
-541 94 struct.pack_into("<iii", b, 0, *vals)
-l 527 553
-555 96 print("BufferError", e)
-l 554 557
-f 508 562 87 resized
-565 102 def made_again():
-574 103 s = struct.Struct(">h")
-583 104 s.__init__(">hh")
-584 105 for bad in ("$", "h\0", "\udc00"):
-588 106 try:
-589 107 s.__init__(bad)
-l 589 590
-591 109 print(type(e).__name__)
+l 113 118
+f 95 119 31 t
+123 38 def native(c, v):
+132 40 try:
+134 41 return len(struct.pack(c, v)) // struct.calcsize(c)
+l 133 155
+158 43 raise struct.error(str(e).partition(" requires ")[0]) from None
+l 156 164
+165 40 try:
+f 124 168 38 native
+171 46 def main():
+176 47 b = bytes(range(16))
+196 48 for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
+227 49 t(struct.unpack_from, "<i", b, off)
+g 238
+239 49 t(struct.unpack_from, "<i", b, off)
+248 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
+g 259
+260 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
+269 51 t(struct.Struct("<i").unpack_from, b, offset=off)
+280 52 for c in "bBhHiIlLqQnN":
+284 53 for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
+298 54 if c in "lLnN":   # (of another size on WebAssembly)
+300 55 t(native, c, v)
+g 309
+310 55 t(native, c, v)
+315 57 t(struct.pack, c, v)
+g 326
+327 57 t(struct.pack, c, v)
+334 58 if c not in "nN":
+336 59 t(struct.pack, ">" + c, v)
+g 347
+348 59 t(struct.pack, ">" + c, v)
+359 60 for c in "efd":
+363 61 for v in (I(5), F(), I(2**2000), Raises(), True, 1, "1", None, 10**400):
+391 62 t(struct.pack, "<" + c, v)
+g 402
+403 62 t(struct.pack, "<" + c, v)
+415 63 for v in (I(0), B(), F(), [], [0], "", "x", None, 0.0, Raises()):
+427 64 t(struct.pack, "?", v)
+g 436
+437 64 t(struct.pack, "?", v)
+445 65 for v in (I(65), 65, "a", b"ab", b"a", bytearray(b"a")):
+453 66 t(struct.pack, "c", v)
+g 462
+463 66 t(struct.pack, "c", v)
+470 67 t(struct.pack, "3s", v)
+g 479
+480 67 t(struct.pack, "3s", v)
+487 68 t(struct.pack, "3p", v)
+g 496
+497 68 t(struct.pack, "3p", v)
+f 172 505 46 main
+508 87 def resized():
+512 88 for grow in (True, False):
+518 89 for n in range(3):
+521 90 b = bytearray(12)
+522 91 vals = [1, 2, 3]
+524 92 vals[n] = Grow(b, grow)
+527 93 try:
+529 94 struct.pack_into("<iii", b, 0, *vals)
+g 541
+542 94 struct.pack_into("<iii", b, 0, *vals)
+l 528 554
+556 96 print("BufferError", e)
+l 555 559
+f 509 564 87 resized
+567 102 def made_again():
+576 103 s = struct.Struct(">h")
+585 104 s.__init__(">hh")
+586 105 for bad in ("$", "h\0", "\udc00"):
+590 106 try:
+591 107 s.__init__(bad)
 l 591 592
-594 110 print(s.format, s.size, s.pack(1, 2))
-f 566 601 102 made_again
-604 5 import struct
-610 71 main()
-612 99 resized()
-614 113 made_again()
-f 605 615 1 <module>
-619 5 import struct
+593 109 print(type(e).__name__)
+l 593 594
+596 110 print(s.format, s.size, s.pack(1, 2))
+f 568 603 102 made_again
+606 5 import struct
+612 71 main()
+614 99 resized()
+616 113 made_again()
+f 607 617 1 <module>
+621 5 import struct

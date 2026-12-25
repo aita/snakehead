@@ -180,7 +180,7 @@ their fields ([classes.md](classes.md), "Classes").
   the lengths do (`snakehead::list`'s operators, `runtime/include/snakehead/dict.hpp`). The items
   are what a key may give, or lists of those (below), so a list of lists sorts, and `min()` and
   `max()` take lists (`max([a, b])`, `max(a, b)`). A float item is one of the
-  container-comparison warnings (a nan compares by value; "Warnings").
+  container-comparison warnings (a nan is itself by its bits; "Warnings").
   `tests/cases/list_order.py`.
 
 - Slices: `xs[a:b]`, and with a step `xs[a:b:c]`, `xs[::-1]` (bounds and step as CPython's
@@ -200,7 +200,7 @@ their fields ([classes.md](classes.md), "Classes").
   (equal elements keep their order). `min()` and `max()` walk the elements as CPython's
   `min_max` does (the first kept, replaced only by one that compares less, or greater), so a
   nan is the result only where it comes first. A tuple holding a nan, as an element or a key,
-  compares by value (below). This settles SPEC.md 4.3 row 9 (the nan sort).
+  is below. This settles SPEC.md 4.3 row 9 (the nan sort).
 - `sort(key=f, reverse=...)` and `sorted(xs, key=f, reverse=...)`: the keys computed first, once
   each and in order, while the list is empty (CPython empties it during a sort: a key that looks
   at it sees no elements, one that adds to it is a ValueError), then CPython's sort by them. `f` is
@@ -208,12 +208,9 @@ their fields ([classes.md](classes.md), "Classes").
   or `str.lower` and the like (the compiler writes the lambda); a closure is passed as its
   struct, so it is not allocated. Keys are ints, floats, strs, bools, or tuples of them; a nan
   float key sorts in CPython's order (above). A tuple holding a nan, as an element or a key, for
-  `min()` and `max()` too, compares by value with no error (SPEC.md 4.3 row 8, V1): under
-  C++20, `std::pair` and `std::tuple` compare through `<=>`, which stops at the first item that
-  is not equal, an unordered nan included, so their `<` and `==` compare by value (`(nan, 1) <
-  (nan, 2)` is False, as CPython answers for two nan objects; `tests/runtime/nan_by_value.cpp`).
-  Only CPython's identity shortcut (the same nan object equal to itself) is left out, which is
-  8.1 item 13.
+  `min()` and `max()` too, is compared as CPython compares it, the first items that are not the same deciding, and a nan is the
+  same as one of its bits (SPEC.md 4.3 row 8; `snakehead::detail::ordered`, `py_lt`; `tests/cases/nan_order.py`,
+  `tests/runtime/nan_by_value.cpp`). Tuples with no float compare through `std::pair`'s and `std::tuple`'s own operators.
 - `min(xs, key=f)`, `max(xs, key=f)`, `min(a, b, key=f)`, `default=` (of the elements' type, or
   `None` for objects): the key of each element once, in order; elements of any type.
 - `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and
@@ -565,11 +562,8 @@ the same elements collide in another turn); CPython's own changes from run to ru
 members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
 program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
-or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
-compiled code cannot tell; dynamic code and the VM raise it
-where a nan would be stored, and look one up as CPython does in a table that holds none: not found
-(`nan_elements_dynamic.py`). The check is inlined in each dict and set method that takes a key,
-so the fault is reported at the Python line.
+or in a tuple) is found by its bits, as PyPy finds it: CPython finds one only as the same float object, which
+compiled code cannot tell (`snakehead::detail::same_float`; `nan_containers.py`, `nan_containers_dynamic.py`).
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
 `d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
@@ -623,8 +617,9 @@ project file; SPEC.md 5.2 B13–B16).
 
 `==` and `!=` on lists, dicts and tuples compare item by item, on sets by their elements (the
 same size, and each element of one in the other), as CPython compares them
-(`snakehead::py_eq`). A float nan item makes two containers unequal even when CPython finds the same
-float object in both (its identity check), as for dataclass fields.
+(`snakehead::py_eq`). Two items are compared as CPython's identity check and `==` do (`snakehead::item_eq`), a nan
+by its bits: `[x] == [x]` is True of a nan `x`, and so is `[float("nan")] == [float("nan")]`, in PyPy too, where CPython has two objects.
+`in`, `index()`, `count()` and `remove()` take a nan so too.
 
 ## Built-in functions
 
@@ -679,10 +674,9 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   `2 ** 61 - 1` with their sign, floats by their exact value (`hash(2.0) == hash(2)`), infinities
   +-314159, tuples by CPython's xxHash-based combination, frozensets by its shuffled exclusive
   or, a plain Enum member by its name's hash, an IntEnum or StrEnum member by its value's, an
-  object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is a
-  ValueError, `cannot hash a nan` (SPEC.md 4.3 row 7): CPython hashes the float object's
-  identity, which compiled code has not; a nan as a dict key or a set element is `cannot use a
-  nan as a dict key or a set element`.
+  object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is
+  made of its bits (SPEC.md 4.3 row 7): CPython hashes the float object's
+  identity, which compiled code has not.
   **A str is hashed as CPython hashes it under `PYTHONHASHSEED=0`** (SipHash-1-3 of its code
   points as CPython stores them, one, two or four bytes each, with a key of zeros): CPython's
   own key is random per process, so a program printing a str's hash gives another number

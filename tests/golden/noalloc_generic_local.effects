@@ -3,6 +3,6 @@ both: noraise; may allocate: line 17 is a generator, whose call allocates its fr
 longer: noraise; noalloc
 swapped: noraise; noalloc
 Point.__init__: noraise; noalloc
-main: may raise IndexError, ValueError; may allocate: line 56 allocates a list
-$init: may raise IndexError, ValueError; may allocate: line 87 calls main, which allocates a list (line 56)
-$start: may raise IndexError, ValueError; may allocate: line 87 calls $init, which calls main, which allocates a list (line 56)
+main: may raise IndexError; may allocate: line 56 allocates a list
+$init: may raise IndexError; may allocate: line 87 calls main, which allocates a list (line 56)
+$start: may raise IndexError; may allocate: line 87 calls $init, which calls main, which allocates a list (line 56)

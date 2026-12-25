@@ -187,7 +187,7 @@ bool Release::lt_(const Release* other) const
     if (!version->eq_(other->version)) {
         return version->lt_(other->version);
     }
-    if (when != other->when) {
+    if (!py::item_eq(when, other->when)) {
         return when < other->when;
     }
     return false;
@@ -202,7 +202,7 @@ bool Release::le_(const Release* other) const
     if (!version->eq_(other->version)) {
         return version->le_(other->version);
     }
-    if (when != other->when) {
+    if (!py::item_eq(when, other->when)) {
         return when <= other->when;
     }
     return true;
@@ -217,7 +217,7 @@ bool Release::gt_(const Release* other) const
     if (!version->eq_(other->version)) {
         return version->gt_(other->version);
     }
-    if (when != other->when) {
+    if (!py::item_eq(when, other->when)) {
         return when > other->when;
     }
     return false;
@@ -232,7 +232,7 @@ bool Release::ge_(const Release* other) const
     if (!version->eq_(other->version)) {
         return version->ge_(other->version);
     }
-    if (when != other->when) {
+    if (!py::item_eq(when, other->when)) {
         return when >= other->when;
     }
     return true;
@@ -241,7 +241,7 @@ bool Release::ge_(const Release* other) const
 // (the __eq__ @dataclass generates)
 bool Stamp::eq_(const Stamp& other) const
 {
-    return day == other.day && hour == other.hour;
+    return day == other.day && py::item_eq(hour, other.hour);
 }
 
 // (the __lt__ @dataclass(order=True) generates)
@@ -250,7 +250,7 @@ bool Stamp::lt_(const Stamp& other) const
     if (day != other.day) {
         return day < other.day;
     }
-    if (hour != other.hour) {
+    if (!py::item_eq(hour, other.hour)) {
         return hour < other.hour;
     }
     return false;
@@ -262,7 +262,7 @@ bool Stamp::le_(const Stamp& other) const
     if (day != other.day) {
         return day <= other.day;
     }
-    if (hour != other.hour) {
+    if (!py::item_eq(hour, other.hour)) {
         return hour <= other.hour;
     }
     return true;
@@ -274,7 +274,7 @@ bool Stamp::gt_(const Stamp& other) const
     if (day != other.day) {
         return day > other.day;
     }
-    if (hour != other.hour) {
+    if (!py::item_eq(hour, other.hour)) {
         return hour > other.hour;
     }
     return false;
@@ -286,7 +286,7 @@ bool Stamp::ge_(const Stamp& other) const
     if (day != other.day) {
         return day >= other.day;
     }
-    if (hour != other.hour) {
+    if (!py::item_eq(hour, other.hour)) {
         return hour >= other.hour;
     }
     return true;

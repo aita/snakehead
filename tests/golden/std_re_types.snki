@@ -2,8 +2,8 @@ snakehead-interface 1
 module std_re_types (std_re_types.py)
 imports re
 def shout(s: str) -> str: may raise RecursionError; may allocate
-def parse(line: str) -> tuple[str, str] | None: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError; may allocate; escapes line
-def notes(lines: list[str]) -> dict[str, str]: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def parse(line: str) -> tuple[str, str] | None: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError; may allocate; escapes line
+def notes(lines: list[str]) -> dict[str, str]: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def number(m: Match[str]) -> str: may raise ValueError, RecursionError; may allocate
 def total(text: str) -> int: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate; escapes text
 def groups() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate

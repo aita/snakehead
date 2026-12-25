@@ -188,6 +188,10 @@ struct selfish final : Generator<Int, Int, py::NoneType> {
     static constexpr bool holds_exc = false;
     Generator<Int, Int, py::NoneType>* g = nullptr;
     ValueError* e = nullptr;
+    str snk_h_print_text1_59_12;
+    str snk_h_print_text1_65_12;
+    str snk_h_print_text1_71_12;
+    str snk_h_print_text1_77_12;
 
     selfish();
 

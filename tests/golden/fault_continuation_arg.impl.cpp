@@ -49,7 +49,7 @@ SNK_SMALL str pick(list<str> xs, Int i)
 // L20: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 20, void);  SNK_ROOTS((Int) item_1, (str) tmp_1, (str) pick_1);
+    SNK_DEF("main", 20, void);  SNK_ROOTS((Int) item_1, (str) print_text1, (str) pick_1);
 
     SNK_TRY {
         // L22: print(total(1,
@@ -60,8 +60,9 @@ void main()
                 py::line_arg(item_1)));  SNK_CHECK_GC(23);
     } SNK_EXCEPT(IndexError, e) {
         // L25: print("caught", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+        py::print_with(" ", " ", "caught");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(25);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(25);
     } SNK_END_TRY
     // L26: print(pick(["a", "b"],
     //                 1))

@@ -40,11 +40,12 @@ void main()
 
     list<Int> xs{1, 2, 3};
             SNK_ROOTS(xs, (Int) reduce_1, (Int) reduce_2, (list<Int>) empty, (Int) reduce_3,
-                    (list<Int>) one, (Int) reduce_4, (list<Int>) two, (Int) reduce_5, (str) tmp_1,
-                    (list<Optional<Int>>) stop, (Int) x, (Iterator<Int>*) islice_1,
-                    (Iterator<Int>*) generator_1, (list<Optional<Int>>) four,
-                    (Iterator<Int>*) islice_2, (Iterator<Int>*) generator_2, (str) tmp_2,
-                    (Iterator<Int>*) islice_3, (Iterator<Int>*) generator_3);
+                    (list<Int>) one, (Int) reduce_4, (list<Int>) two, (Int) reduce_5,
+                    (str) print_text1, (list<Optional<Int>>) stop, (Int) x,
+                    (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1,
+                    (list<Optional<Int>>) four, (Iterator<Int>*) islice_2,
+                    (Iterator<Int>*) generator_2, (str) print_text1_2, (Iterator<Int>*) islice_3,
+                    (Iterator<Int>*) generator_3);
     // L17: print(reduce(add, xs, initial=5))
     Int reduce_1 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
             tuple_of<Int>{5});  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
@@ -72,8 +73,9 @@ void main()
         py::print(reduce_5);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, e) {
         // L27: print("TypeError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-        py::print("TypeError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+        py::print_with(" ", " ", "TypeError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(27);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(27);
     } SNK_END_GUARD  SNK_DROP(two); SNK_PASS();
     list<Optional<Int>> stop{Optional<Int>{py::some, 2}};  SNK_KEEP(stop);
     Int x;  SNK_KEEP(x);
@@ -110,8 +112,9 @@ void main()
         } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(33);
     } SNK_EXCEPT(TypeError, e) {
         // L36: print("TypeError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        py::print("TypeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+        py::print_with(" ", " ", "TypeError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(36);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(36);
     } SNK_END_GUARD  SNK_DROP(four); SNK_PASS();
     // L37: for x in itertools.islice(xs, 1, None):
     //          print(x)

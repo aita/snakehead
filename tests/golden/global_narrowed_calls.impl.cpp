@@ -209,8 +209,9 @@ void snk_h_top()
                 py::print(result_1);  SNK_CHECK(102);
             } SNK_EXCEPT(AttributeError, e) {
                 // L104: print("AE", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(104);
-                py::print("AE", tmp_1);  SNK_CHECK(104);
+                py::print_with(" ", " ", "AE");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(104);
+                py::print(print_text1);  SNK_CHECK(104);
             } SNK_END_TRY
         }
     }

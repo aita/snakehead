@@ -825,82 +825,96 @@ file struct_memoryview.impl.cpp struct_memoryview.py
 39 11 print(what, "raised nothing")
 l 38 40
 42 13 print(what, type(e).__name__, e)
-l 41 45
-f 34 46 8 error
-49 16 def put(v: memoryview, at: int, x: int) -> int:
-54 17 struct.pack_into("<I", v, at, x)
-91 18 return 0
-f 50 92 16 put
-95 21 def put_two(v: memoryview, x: int, y: int) -> int:
-100 22 struct.pack_into("<BB", v, 0, x, y)
-142 23 return 0
-f 96 143 21 put_two
-145 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
-f 146 173 31 <lambda>
-175 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
-f 176 193 32 <lambda>
-196 26 def reads(v: memoryview) -> None:
-203 27 print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
-321 28 print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
-393 29 print(struct.unpack_from("4s3p?", v[2:], 1))
-422 30 for at in (17, -21, -2, 2**40):
-426 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
-430 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
-431 33 total = 0
-435 34 for i in range(0, len(v), 4):
-450 35 a, b = struct.unpack_from("<HH", v, i)
-478 36 total += a * b
-486 35 a, b = struct.unpack_from("<HH", v, i)
-514 36 total += a * b
-519 37 print(total)
-f 197 520 26 reads
-522 50 error("write", lambda: put(v, at, 1))
-f 523 529 50 <lambda>
-531 51 error("value", lambda: put_two(v, 9, 300))
-f 532 538 51 <lambda>
-540 53 error("large", lambda: put(v[8:], 0, 2**32))
-f 541 551 53 <lambda>
-553 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
-f 554 563 54 <lambda>
-565 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
-f 566 580 55 <lambda>
-582 58 error("released", lambda: struct.unpack_from("<I", v)[0])
-f 583 609 58 <lambda>
-611 59 error("released", lambda: put(v, 0, 1))
-f 612 618 59 <lambda>
-621 40 def writes(a: bytearray) -> None:
-638 41 v = memoryview(a)
-644 42 struct.pack_into("<IB", v, 1, 0x11223344, 255)
-682 43 print(a.hex())
-684 44 struct.pack_into("<I", v[4:], 0, 7)
-711 45 PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
-755 46 struct.pack_into(">d", v.cast("I"), 12, 1.5)
-783 47 struct.pack_into("4sx", v, 0, b"ab")
-813 48 print(a.hex())
-814 49 for at in (18, -3, -30):
-818 50 error("write", lambda: put(v, at, 1))
-822 51 error("value", lambda: put_two(v, 9, 300))
-823 52 print(a.hex())
-824 53 error("large", lambda: put(v[8:], 0, 2**32))
-825 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
-826 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
-827 56 part = v[3:]
-830 57 v.release()
-831 58 error("released", lambda: struct.unpack_from("<I", v)[0])
-832 59 error("released", lambda: put(v, 0, 1))
-833 60 put(part, 1, 5)
-834 61 print(a.hex())
-f 622 835 40 writes
-838 64 def main() -> None:
-848 65 a = bytearray(range(20))
-854 66 reads(memoryview(a))
-861 67 reads(memoryview(bytes(a)))
-868 68 reads(memoryview(b"xx" + bytes(a))[2:])
-878 69 writes(a)
-f 839 879 64 main
-882 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
-887 2 import struct
-890 5 PAIR = struct.Struct("<IH")
-897 72 main()
-f 883 898 1 <module>
-902 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
+l 41 46
+f 34 47 8 error
+50 16 def put(v: memoryview, at: int, x: int) -> int:
+55 17 struct.pack_into("<I", v, at, x)
+l 82 91
+l 92 93
+95 18 return 0
+f 51 96 16 put
+99 21 def put_two(v: memoryview, x: int, y: int) -> int:
+104 22 struct.pack_into("<BB", v, 0, x, y)
+l 131 146
+l 147 149
+151 23 return 0
+f 100 152 21 put_two
+154 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
+f 155 182 31 <lambda>
+184 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
+f 185 202 32 <lambda>
+205 26 def reads(v: memoryview) -> None:
+212 27 print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
+330 28 print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
+402 29 print(struct.unpack_from("4s3p?", v[2:], 1))
+431 30 for at in (17, -21, -2, 2**40):
+435 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
+439 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
+440 33 total = 0
+444 34 for i in range(0, len(v), 4):
+459 35 a, b = struct.unpack_from("<HH", v, i)
+487 36 total += a * b
+495 35 a, b = struct.unpack_from("<HH", v, i)
+523 36 total += a * b
+528 37 print(total)
+f 206 529 26 reads
+531 50 error("write", lambda: put(v, at, 1))
+f 532 538 50 <lambda>
+540 51 error("value", lambda: put_two(v, 9, 300))
+f 541 547 51 <lambda>
+549 53 error("large", lambda: put(v[8:], 0, 2**32))
+f 550 560 53 <lambda>
+562 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
+f 563 572 54 <lambda>
+574 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
+f 575 589 55 <lambda>
+591 58 error("released", lambda: struct.unpack_from("<I", v)[0])
+f 592 618 58 <lambda>
+620 59 error("released", lambda: put(v, 0, 1))
+f 621 627 59 <lambda>
+630 40 def writes(a: bytearray) -> None:
+647 41 v = memoryview(a)
+653 42 struct.pack_into("<IB", v, 1, 0x11223344, 255)
+l 676 689
+l 690 692
+694 43 print(a.hex())
+696 44 struct.pack_into("<I", v[4:], 0, 7)
+l 719 720
+l 721 723
+726 45 PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
+l 752 768
+l 769 771
+774 46 struct.pack_into(">d", v.cast("I"), 12, 1.5)
+l 798 800
+l 801 803
+806 47 struct.pack_into("4sx", v, 0, b"ab")
+l 830 834
+l 835 837
+839 48 print(a.hex())
+840 49 for at in (18, -3, -30):
+844 50 error("write", lambda: put(v, at, 1))
+848 51 error("value", lambda: put_two(v, 9, 300))
+849 52 print(a.hex())
+850 53 error("large", lambda: put(v[8:], 0, 2**32))
+851 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
+852 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
+853 56 part = v[3:]
+856 57 v.release()
+857 58 error("released", lambda: struct.unpack_from("<I", v)[0])
+858 59 error("released", lambda: put(v, 0, 1))
+859 60 put(part, 1, 5)
+860 61 print(a.hex())
+f 631 861 40 writes
+864 64 def main() -> None:
+874 65 a = bytearray(range(20))
+880 66 reads(memoryview(a))
+887 67 reads(memoryview(bytes(a)))
+894 68 reads(memoryview(b"xx" + bytes(a))[2:])
+904 69 writes(a)
+f 865 905 64 main
+908 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
+913 2 import struct
+916 5 PAIR = struct.Struct("<IH")
+923 72 main()
+f 909 924 1 <module>
+928 1 """struct over a memoryview: read and written in place, a part and a cast view too."""

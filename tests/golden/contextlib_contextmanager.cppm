@@ -134,6 +134,7 @@ struct _contextmanager_reraise final : Generator<Int, py::NoneType, py::NoneType
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     ValueError* e = nullptr;
+    str snk_h_print_text1_36_8;
     str tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

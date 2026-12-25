@@ -33,5 +33,5 @@ g 30
 86 44 f = (1.5, 2.5)
 87 45 g = (1.5, 3.5)
 88 46 print(f < g, f <= f, g > f)
-89 47 print(single(3), single(4)[0] + 1)
-f 43 90 18 main
+91 47 print(single(3), single(4)[0] + 1)
+f 43 92 18 main

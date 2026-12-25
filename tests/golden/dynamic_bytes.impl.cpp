@@ -68,8 +68,8 @@ SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 void tr(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tr", 31, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) snk_u,
-            (str) tmp_4);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0,
+            (str) print_text1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(32);
@@ -85,9 +85,10 @@ void tr(Any f, tuple_of<Any> _dyn_a)
         py::print(r);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-        py::print(snk_u, tmp_4);  SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(36);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(36);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(36);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -830,8 +831,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_to_bytes_2{"to_bytes"};
     ::snk::copy::snk_h_init();
             SNK_ROOTS((str) print_arg1, (Any) print_arg2, (str) print_text0, (Any) tmp_1,
-                    (str) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytes) tmp_6, (bytearray) tmp_8,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+                    (str) print_text1, (Any) tmp_2, (Any) tmp_3, (bytes) tmp_5, (bytearray) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
     dynamic_bytes::h = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes::n = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -846,8 +847,9 @@ void snk_h_top()
         Any print_arg2 = py::dyn::getattr(site_args_1, py::box(e));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(165);
         str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(165);
-        py::print(print_text0, print_arg1, print_arg2);
-                SNK_DROP(print_arg1, print_arg2, print_text0); SNK_CHECK_GC(165);
+        py::print_with(" ", " ", print_text0, print_arg1);
+                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(165);
+        py::print(print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(165);
     } SNK_END_TRY
     SNK_TRY {
         // L167: {b"a": 1}[b"zz"]
@@ -858,33 +860,34 @@ void snk_h_top()
                 SNK_DROP(tmp_1); SNK_CHECK_GC(167);
     } SNK_EXCEPT(KeyError, e) {
         // L169: print("KeyError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(169);
-        py::print("KeyError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(169);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(169);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(169);
     } SNK_END_TRY
     dynamic_bytes::h = py::stored_global<Any>(py::box(str("616263")));  SNK_GC();
     // L171: print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h),
     //         b"abc".join([b"1", b"2"]))
-    Any tmp_3 = py::dyn::callmethod(site_rfind_1, py::box(py::bytes_literal<"abc">()),
-            {py::box(py::bytes_literal<"c">())});  SNK_KEEP(tmp_3); SNK_CHECK_GC(171);
-    Any tmp_4 = py::dyn::callmethod(site_title_1, py::box(py::bytes_literal<"abc">()), {});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(171);
-    str tmp_5 = py::dyn::to_str(dynamic_bytes::h);  SNK_CHECK(171);
-    bytes tmp_6 = bytes::fromhex(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(171);
-    str tmp_7 = py::dyn::to_str(dynamic_bytes::h);  SNK_CHECK(171);
-    bytearray tmp_8 = bytearray::fromhex(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(171);
-    Any tmp_9 = py::dyn::callmethod(site_join_1, py::box(py::bytes_literal<"abc">()),
+    Any tmp_2 = py::dyn::callmethod(site_rfind_1, py::box(py::bytes_literal<"abc">()),
+            {py::box(py::bytes_literal<"c">())});  SNK_KEEP(tmp_2); SNK_CHECK_GC(171);
+    Any tmp_3 = py::dyn::callmethod(site_title_1, py::box(py::bytes_literal<"abc">()), {});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(171);
+    str tmp_4 = py::dyn::to_str(dynamic_bytes::h);  SNK_CHECK(171);
+    bytes tmp_5 = bytes::fromhex(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(171);
+    str tmp_6 = py::dyn::to_str(dynamic_bytes::h);  SNK_CHECK(171);
+    bytearray tmp_7 = bytearray::fromhex(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(171);
+    Any tmp_8 = py::dyn::callmethod(site_join_1, py::box(py::bytes_literal<"abc">()),
             {
             py::box(list<Any>{py::box(py::bytes_literal<"1">()),
-            py::box(py::bytes_literal<"2">())})});  SNK_KEEP(tmp_9); SNK_CHECK_GC(171);
-    py::print(tmp_3, tmp_4, tmp_6, tmp_8, tmp_9);
-            SNK_DROP(tmp_3, tmp_4, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(171);
+            py::box(py::bytes_literal<"2">())})});  SNK_KEEP(tmp_8); SNK_CHECK_GC(171);
+    py::print(tmp_2, tmp_3, tmp_5, tmp_7, tmp_8);
+            SNK_DROP(tmp_2, tmp_3, tmp_5, tmp_7, tmp_8); SNK_CHECK_GC(171);
     dynamic_bytes::n = py::stored_global<Any>(py::box(Int(258)));  SNK_GC();
     // L173: print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-    Any tmp_10 = py::dyn::callmethod(site_to_bytes_1, py::box(Int(258)),
-            {py::box(Int(2)), py::box(str("big"))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(173);
-    Any tmp_11 = py::dyn::callmethod(site_to_bytes_2, dynamic_bytes::n,
-            {py::box(Int(2)), py::box(str("little"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(173);
-    py::print(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_CHECK_GC(173);
+    Any tmp_9 = py::dyn::callmethod(site_to_bytes_1, py::box(Int(258)),
+            {py::box(Int(2)), py::box(str("big"))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(173);
+    Any tmp_10 = py::dyn::callmethod(site_to_bytes_2, dynamic_bytes::n,
+            {py::box(Int(2)), py::box(str("little"))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(173);
+    py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(173);
 }
 
 // The module's initialisation (dynamic_bytes.py's top): it runs once, at the first import of the

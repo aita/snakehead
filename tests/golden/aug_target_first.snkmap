@@ -23,8 +23,8 @@ f 26 32 2 none
 79 23 xs[i] //= int("x") % 7
 l 50 86
 88 25 print(n, type(e).__name__, e)
-l 87 91
-94 26 print(xs, ds, ys)
-f 36 95 6 main
-98 29 main()
-f 99 103 1 <module>
+l 87 92
+95 26 print(xs, ds, ys)
+f 36 96 6 main
+99 29 main()
+f 100 104 1 <module>

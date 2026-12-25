@@ -125,7 +125,7 @@ void main()
             SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
-                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
+                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
@@ -177,10 +177,15 @@ void main()
                                 py::print(tmp_8, args, kw, "ok");  SNK_CHECK(73);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L75: print(c.__name__, args, kw, e)
-                                Any tmp_9 = py::dyn::getattr(site_name_2, c);
-                                        SNK_KEEP(tmp_9); SNK_CHECK(75);
-                                str tmp_10 = py::exception_own_str(e);  SNK_CHECK(75);
-                                py::print(tmp_9, args, kw, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(75);
+                                Any print_arg0 = py::dyn::getattr(site_name_2, c);  SNK_CHECK(75);
+                                str print_text0 = py::format(print_arg0);
+                                py::print_with(" ", " ", print_text0);  SNK_CHECK(75);
+                                str print_text1 = py::format(args);
+                                py::print_with(" ", " ", print_text1);  SNK_CHECK(75);
+                                str print_text2 = py::format(kw);
+                                py::print_with(" ", " ", print_text2);  SNK_CHECK(75);
+                                str print_text3 = py::exception_own_str(e);  SNK_CHECK(75);
+                                py::print(print_text3);  SNK_CHECK(75);
                             } SNK_END_TRY
                         }
                     }

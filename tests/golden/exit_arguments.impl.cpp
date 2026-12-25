@@ -51,9 +51,10 @@ bool Manager::exit_(const py::Descriptor* exc_type, BaseException* exc, py::Trac
     str print_arg0 = this->name;  SNK_KEEP(print_arg0);
     str print_arg2 = py::type_attr_name(exc_type);  SNK_KEEP(print_arg2); SNK_GC();
     str print_arg3 = py::exception_repr_or_none(exc);  SNK_KEEP(print_arg3); SNK_CHECK_GC(21);
+    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(21);
     str print_text1 = py::type_repr(exc_type);  SNK_KEEP(print_text1); SNK_GC();
-    py::print(print_arg0, print_text1, print_arg2, print_arg3, shown);
-            SNK_DROP(print_arg0, print_arg2, print_arg3, print_text1); SNK_CHECK_GC(21);
+    py::print(print_text1, print_arg2, print_arg3, shown);
+            SNK_DROP(print_arg2, print_arg3, print_text1); SNK_CHECK_GC(21);
     return this->name == "swallow";
 }
 
@@ -175,9 +176,9 @@ void main()
 {
     SNK_DEF("main", 41, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (str) tmp_1, (py::shadow::ErasedWide) held_4, (Int) n,
-            (exit_arguments::numbers*) numbers_1, (Generator<Int, py::NoneType, py::NoneType>*) g,
-            (Int) tmp_2);
+            (py::shadow::ErasedWide) held_3, (str) print_text1, (py::shadow::ErasedWide) held_4,
+            (Int) n, (exit_arguments::numbers*) numbers_1,
+            (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_1);
 
     {
         auto&& held = py::init(py::make<Manager>(), "swallow");  SNK_KEEP(held);
@@ -205,8 +206,9 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
         // L50: print("outside", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-        py::print("outside", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(50);
+        py::print_with(" ", " ", "outside");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(50);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(50);
     } SNK_END_TRY
     {
         auto&& held_4 = py::make<Quiet>();  SNK_KEEP(held_4);
@@ -228,8 +230,8 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<exit_arguments::numbers>();
             SNK_KEEP(g);
     // L56: print(next(g))
-    Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    py::print(tmp_2);  SNK_CHECK_GC(56);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    py::print(tmp_1);  SNK_CHECK_GC(56);
     py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(57);
 }
 

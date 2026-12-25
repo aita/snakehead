@@ -1,21 +1,23 @@
 [../../stdlib/itertools.py]
 _as_tuple: noraise; noalloc
-count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-batched: may raise ValueError; may allocate: line 128 creates a generator, which allocates its frame
-_batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 131 is a generator, whose call allocates its frame
-islice: may raise TypeError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
-_islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
-_advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 359 resumes a generator, which may do anything
-_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 365 resumes a generator, which may do anything
-permutations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 477 allocates a list
-_permutations: may raise IndexError; may allocate: line 485 is a generator, whose call allocates its frame
-combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 522 allocates a list
-_combinations: may raise IndexError; may allocate: line 525 is a generator, whose call allocates its frame
-starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 575 is a generator, whose call allocates its frame
+_fits: noraise; noalloc
+_size: may raise OverflowError; noalloc
+count: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+batched: may raise OverflowError, ValueError; may allocate: line 140 creates a generator, which allocates its frame
+_batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 143 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
+_islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 347 is a generator, whose call allocates its frame
+_advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 371 resumes a generator, which may do anything
+_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 377 resumes a generator, which may do anything
+permutations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 491 allocates a list
+_permutations: may raise IndexError; may allocate: line 499 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 536 allocates a list
+_combinations: may raise IndexError; may allocate: line 539 is a generator, whose call allocates its frame
+starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 589 is a generator, whose call allocates its frame
 [std_itertools_inline.py]
 add: noraise; may allocate: line 9 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 label: may raise MemoryError, OverflowError; may allocate: line 13 allocates a str
-main: may raise TypeError, ValueError, IndexError, MemoryError, OverflowError, StopIteration; may allocate: line 17 allocates a list
-$init: may raise TypeError, ValueError, IndexError, MemoryError, OverflowError, StopIteration; may allocate: line 30 calls main, which allocates a list (line 17)
-$start: may raise TypeError, ValueError, IndexError, MemoryError, OverflowError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 17)
+main: may raise TypeError, ValueError, IndexError, OverflowError, MemoryError, StopIteration; may allocate: line 17 allocates a list
+$init: may raise TypeError, ValueError, IndexError, OverflowError, MemoryError, StopIteration; may allocate: line 30 calls main, which allocates a list (line 17)
+$start: may raise TypeError, ValueError, IndexError, OverflowError, MemoryError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 17)
 lambda (line 26): noraise; may allocate: line 26 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

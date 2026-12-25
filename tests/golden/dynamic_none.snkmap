@@ -414,243 +414,243 @@ f 536 547 147 e26
 f 551 559 150 e27
 562 153 def e28(self):
 567 154 print("%s %s" % (self.s, self.n))
-f 563 571 153 e28
-574 156 def e29(self):
-579 157 print("%s" % self.n)
-f 575 583 156 e29
-586 159 def e30(self):
-591 160 print(self.b + b"z")
-f 587 594 159 e30
-597 162 def e31(self):
-602 163 print(b"z" + self.b)
-f 598 606 162 e31
-609 165 def e32(self):
-614 166 print(self.xs + [4])
-f 610 623 165 e32
-626 168 def e33(self):
-631 169 print([0] + self.xs)
-f 627 635 168 e33
-638 171 def e34(self):
-643 172 print(self.xs * self.m)
-f 639 664 171 e34
-667 174 def e35(self):
-672 175 print(self.pt + (3,))
-f 668 675 174 e35
-678 177 def e36(self):
-683 178 print(self.n < 3)
-f 679 686 177 e36
-689 180 def e37(self):
-694 181 print(3 <= self.n)
-f 690 697 180 e37
-700 183 def e38(self):
-705 184 print(self.n > self.m)
-f 701 725 183 e38
-728 186 def e39(self):
-733 187 print(self.n >= noisy(2))
-f 729 742 186 e39
-745 189 def e40(self):
-750 190 print(self.s < "b")
-f 746 753 189 e40
-756 192 def e41(self):
-761 193 print("b" > self.s)
-f 757 764 192 e41
-767 195 def e42(self):
-772 196 print(self.f < self.n)
-f 768 792 195 e42
-795 198 def e43(self):
-799 199 print(self.n == 7, self.n != self.m, self.n is None)
-f 796 800 198 e43
-803 201 def e44(self):
-808 202 print(1 < self.n < 100)
-f 804 817 201 e44
-820 204 def e45(self):
-825 205 print(2 in self.xs)
-f 821 828 204 e45
-831 207 def e46(self):
-836 208 print("a" in self.d, "z" not in self.s)
-f 832 842 207 e46
-845 210 def e47(self):
-850 211 print(len(self.xs), len(self.s))
-f 846 854 210 e47
-857 213 def e48(self):
-862 214 print(sum(self.xs), max(self.xs), sorted(self.xs))
-f 858 870 213 e48
-873 216 def e49(self):
-878 217 print(abs(self.n), int(self.n), float(self.n))
-f 874 889 216 e49
-892 219 def e50(self):
-897 220 print(str(self.n), f"{self.n}", repr(self.s))
-f 893 902 219 e50
-905 222 def e51(self):
-910 223 print([x + 1 for x in self.xs])
-f 906 919 222 e51
-922 225 def e52(self):
-927 226 print(self.call(2))
-f 923 931 225 e52
-934 228 def e53(self):
-939 229 print(self.call(noisy(3)))
-f 935 948 228 e53
-951 231 def e54(self):
-957 232 print((self.vec + Vec(1)).x)
-f 952 963 231 e54
-966 234 def e55(self):
-972 235 print((Vec(1) + self.vec).x)
-f 967 978 234 e55
-981 237 def e56(self):
-986 238 print(self.vec < Vec(9), Vec(9) == self.vec)
-f 982 995 237 e56
-998 240 def e57(self):
-1003 241 print(self.s.upper()[0])
-f 999 1007 240 e57
-1010 243 def e58(self):
-1015 244 print(self.n if self.n and self.n > 3 else 0)
-f 1011 1033 243 e58
-1036 246 def e59(self):
-1041 247 print((self.n or 5) + 1)
-f 1037 1050 246 e59
-1053 249 def e60(self):
-1058 250 print(self.item and self.item.w)
-f 1054 1065 249 e60
-1068 252 def s0(self):
-1072 253 self.n += 1
-1079 254 print(0)
-f 1069 1080 252 s0
-1083 256 def s1(self):
-1087 257 self.n -= noisy(1)
-1094 258 print(0)
-f 1084 1095 256 s1
-1098 260 def s2(self):
-1102 261 self.f += self.n
-1130 262 print(0)
-f 1099 1131 260 s2
-1134 264 def s3(self):
-1138 265 self.s += "d"
-1148 266 print(0)
-f 1135 1149 264 s3
-1152 268 def s4(self):
-1156 269 self.b += b"z"
-1166 270 print(0)
-f 1153 1167 268 s4
-1170 272 def s5(self):
-1174 273 self.xs += [noisy(4)]
-1186 274 print(0)
-f 1171 1187 272 s5
-1190 276 def s6(self):
-1195 277 self.xs[0] += 5
-1202 278 print(0)
-f 1191 1203 276 s6
-1206 280 def s7(self):
-1210 281 self.xs[noisy(1)] *= noisy(2)
-1221 282 print(0)
-f 1207 1222 280 s7
-1225 284 def s8(self):
-1230 285 self.xs[1] = 9
-1235 286 print(0)
-f 1226 1236 284 s8
-1239 288 def s9(self):
-1243 289 self.xs[noisy(1)] = noisy(8)
-1252 290 print(0)
-f 1240 1253 288 s9
-1256 292 def s10(self):
-1260 293 self.xs[0:1] = [5, 6]
-1268 294 print(0)
-f 1257 1269 292 s10
-1272 296 def s11(self):
-1277 297 self.d["b"] = 2
-1281 298 print(0)
-f 1273 1282 296 s11
-1285 300 def s12(self):
-1289 301 self.d[said("c")] = noisy(3)
-1298 302 print(0)
-f 1286 1299 300 s12
-1302 304 def s13(self):
-1307 305 self.d["a"] += noisy(1)
-1314 306 print(0)
-f 1303 1315 304 s13
-1318 308 def s14(self):
-1323 309 del self.xs[0]
-1327 310 print(0)
-f 1319 1328 308 s14
-1331 312 def s15(self):
-1335 313 del self.xs[noisy(0)]
-1343 314 print(0)
-f 1332 1344 312 s15
-1347 316 def s16(self):
-1351 317 del self.xs[: noisy(1)]
-1359 318 print(0)
-f 1348 1360 316 s16
-1363 320 def s17(self):
-1368 321 del self.d["a"]
-1371 322 print(0)
-f 1364 1372 320 s17
-1375 324 def s18(self):
-1380 325 self.xs.append(noisy(3))
-1385 326 print(0)
-f 1376 1386 324 s18
-1389 328 def s19(self):
-1394 329 self.item.w = noisy(5)
-1397 330 print(0)
-f 1390 1398 328 s19
-1401 332 def s20(self):
-1406 333 self.item.w += noisy(6)
-1409 334 print(0)
-f 1402 1410 332 s20
-1413 336 def s21(self):
-1418 337 self.item.owner = self.item
-1421 338 print(0)
-f 1414 1422 336 s21
-1425 340 def s22(self):
-1430 341 self.item.owner.w -= 1
-1434 342 print(0)
-f 1426 1435 340 s22
-1438 344 def s23(self):
-1442 345 self.n = self.n
-1443 346 print(0)
-f 1439 1444 344 s23
-1447 348 def loop(self):
-1451 349 t = 0
-1454 350 for x in self.xs:
-1458 351 t += x
-1461 352 print(t)
-f 1448 1462 348 loop
-1465 354 def show(self):
-1480 355 print(
-1481 356 self.xs,
-1482 355 print(
-1483 357 self.d,
-1484 355 print(
-1485 358 self.n,
-1486 355 print(
-1487 359 self.m,
-1488 355 print(
-1489 360 self.s,
-1490 355 print(
-1491 361 self.pt,
-1492 355 print(
-1493 362 self.f,
-1494 355 print(
-1495 363 self.b,
-1498 364 self.item and self.item.w,
-1504 355 print(
-f 1466 1510 354 show
-1513 65 self.call = lambda n: n + 1
-f 1514 1520 65 <lambda>
-1523 6 def noisy(v):
-1527 7 print("noisy", v, end="; ")
-1528 8 return v
-f 1524 1529 6 noisy
-1532 11 def said(text):
-1536 12 print("said", text, end="; ")
-1537 13 return text
-f 1533 1538 11 said
-1541 368 def tried(name, f):
-1545 369 try:
-1546 370 print(name, end=" ")
-1547 371 f()
-l 1546 1548
-1550 373 print(type(e).__name__, e)
-l 1549 1553
-f 1542 1554 368 tried
+f 563 570 153 e28
+573 156 def e29(self):
+578 157 print("%s" % self.n)
+f 574 582 156 e29
+585 159 def e30(self):
+590 160 print(self.b + b"z")
+f 586 593 159 e30
+596 162 def e31(self):
+601 163 print(b"z" + self.b)
+f 597 605 162 e31
+608 165 def e32(self):
+613 166 print(self.xs + [4])
+f 609 622 165 e32
+625 168 def e33(self):
+630 169 print([0] + self.xs)
+f 626 634 168 e33
+637 171 def e34(self):
+642 172 print(self.xs * self.m)
+f 638 663 171 e34
+666 174 def e35(self):
+671 175 print(self.pt + (3,))
+f 667 674 174 e35
+677 177 def e36(self):
+682 178 print(self.n < 3)
+f 678 685 177 e36
+688 180 def e37(self):
+693 181 print(3 <= self.n)
+f 689 696 180 e37
+699 183 def e38(self):
+704 184 print(self.n > self.m)
+f 700 724 183 e38
+727 186 def e39(self):
+732 187 print(self.n >= noisy(2))
+f 728 741 186 e39
+744 189 def e40(self):
+749 190 print(self.s < "b")
+f 745 752 189 e40
+755 192 def e41(self):
+760 193 print("b" > self.s)
+f 756 763 192 e41
+766 195 def e42(self):
+771 196 print(self.f < self.n)
+f 767 791 195 e42
+794 198 def e43(self):
+798 199 print(self.n == 7, self.n != self.m, self.n is None)
+f 795 799 198 e43
+802 201 def e44(self):
+807 202 print(1 < self.n < 100)
+f 803 816 201 e44
+819 204 def e45(self):
+824 205 print(2 in self.xs)
+f 820 827 204 e45
+830 207 def e46(self):
+835 208 print("a" in self.d, "z" not in self.s)
+f 831 841 207 e46
+844 210 def e47(self):
+849 211 print(len(self.xs), len(self.s))
+f 845 853 210 e47
+856 213 def e48(self):
+861 214 print(sum(self.xs), max(self.xs), sorted(self.xs))
+f 857 869 213 e48
+872 216 def e49(self):
+877 217 print(abs(self.n), int(self.n), float(self.n))
+f 873 888 216 e49
+891 219 def e50(self):
+896 220 print(str(self.n), f"{self.n}", repr(self.s))
+f 892 901 219 e50
+904 222 def e51(self):
+909 223 print([x + 1 for x in self.xs])
+f 905 918 222 e51
+921 225 def e52(self):
+926 226 print(self.call(2))
+f 922 930 225 e52
+933 228 def e53(self):
+938 229 print(self.call(noisy(3)))
+f 934 947 228 e53
+950 231 def e54(self):
+956 232 print((self.vec + Vec(1)).x)
+f 951 962 231 e54
+965 234 def e55(self):
+971 235 print((Vec(1) + self.vec).x)
+f 966 977 234 e55
+980 237 def e56(self):
+985 238 print(self.vec < Vec(9), Vec(9) == self.vec)
+f 981 994 237 e56
+997 240 def e57(self):
+1002 241 print(self.s.upper()[0])
+f 998 1006 240 e57
+1009 243 def e58(self):
+1014 244 print(self.n if self.n and self.n > 3 else 0)
+f 1010 1032 243 e58
+1035 246 def e59(self):
+1040 247 print((self.n or 5) + 1)
+f 1036 1049 246 e59
+1052 249 def e60(self):
+1057 250 print(self.item and self.item.w)
+f 1053 1064 249 e60
+1067 252 def s0(self):
+1071 253 self.n += 1
+1078 254 print(0)
+f 1068 1079 252 s0
+1082 256 def s1(self):
+1086 257 self.n -= noisy(1)
+1093 258 print(0)
+f 1083 1094 256 s1
+1097 260 def s2(self):
+1101 261 self.f += self.n
+1129 262 print(0)
+f 1098 1130 260 s2
+1133 264 def s3(self):
+1137 265 self.s += "d"
+1147 266 print(0)
+f 1134 1148 264 s3
+1151 268 def s4(self):
+1155 269 self.b += b"z"
+1165 270 print(0)
+f 1152 1166 268 s4
+1169 272 def s5(self):
+1173 273 self.xs += [noisy(4)]
+1185 274 print(0)
+f 1170 1186 272 s5
+1189 276 def s6(self):
+1194 277 self.xs[0] += 5
+1201 278 print(0)
+f 1190 1202 276 s6
+1205 280 def s7(self):
+1209 281 self.xs[noisy(1)] *= noisy(2)
+1220 282 print(0)
+f 1206 1221 280 s7
+1224 284 def s8(self):
+1229 285 self.xs[1] = 9
+1234 286 print(0)
+f 1225 1235 284 s8
+1238 288 def s9(self):
+1242 289 self.xs[noisy(1)] = noisy(8)
+1251 290 print(0)
+f 1239 1252 288 s9
+1255 292 def s10(self):
+1259 293 self.xs[0:1] = [5, 6]
+1267 294 print(0)
+f 1256 1268 292 s10
+1271 296 def s11(self):
+1276 297 self.d["b"] = 2
+1280 298 print(0)
+f 1272 1281 296 s11
+1284 300 def s12(self):
+1288 301 self.d[said("c")] = noisy(3)
+1297 302 print(0)
+f 1285 1298 300 s12
+1301 304 def s13(self):
+1306 305 self.d["a"] += noisy(1)
+1313 306 print(0)
+f 1302 1314 304 s13
+1317 308 def s14(self):
+1322 309 del self.xs[0]
+1326 310 print(0)
+f 1318 1327 308 s14
+1330 312 def s15(self):
+1334 313 del self.xs[noisy(0)]
+1342 314 print(0)
+f 1331 1343 312 s15
+1346 316 def s16(self):
+1350 317 del self.xs[: noisy(1)]
+1358 318 print(0)
+f 1347 1359 316 s16
+1362 320 def s17(self):
+1367 321 del self.d["a"]
+1370 322 print(0)
+f 1363 1371 320 s17
+1374 324 def s18(self):
+1379 325 self.xs.append(noisy(3))
+1384 326 print(0)
+f 1375 1385 324 s18
+1388 328 def s19(self):
+1393 329 self.item.w = noisy(5)
+1396 330 print(0)
+f 1389 1397 328 s19
+1400 332 def s20(self):
+1405 333 self.item.w += noisy(6)
+1408 334 print(0)
+f 1401 1409 332 s20
+1412 336 def s21(self):
+1417 337 self.item.owner = self.item
+1420 338 print(0)
+f 1413 1421 336 s21
+1424 340 def s22(self):
+1429 341 self.item.owner.w -= 1
+1433 342 print(0)
+f 1425 1434 340 s22
+1437 344 def s23(self):
+1441 345 self.n = self.n
+1442 346 print(0)
+f 1438 1443 344 s23
+1446 348 def loop(self):
+1450 349 t = 0
+1453 350 for x in self.xs:
+1457 351 t += x
+1460 352 print(t)
+f 1447 1461 348 loop
+1464 354 def show(self):
+1479 355 print(
+1480 356 self.xs,
+1481 355 print(
+1482 357 self.d,
+1483 355 print(
+1484 358 self.n,
+1485 355 print(
+1486 359 self.m,
+1487 355 print(
+1488 360 self.s,
+1489 355 print(
+1490 361 self.pt,
+1491 355 print(
+1492 362 self.f,
+1493 355 print(
+1494 363 self.b,
+1497 364 self.item and self.item.w,
+1503 355 print(
+f 1465 1509 354 show
+1512 65 self.call = lambda n: n + 1
+f 1513 1519 65 <lambda>
+1522 6 def noisy(v):
+1526 7 print("noisy", v, end="; ")
+1527 8 return v
+f 1523 1528 6 noisy
+1531 11 def said(text):
+1535 12 print("said", text, end="; ")
+1536 13 return text
+f 1532 1537 11 said
+1540 368 def tried(name, f):
+1544 369 try:
+1545 370 print(name, end=" ")
+1546 371 f()
+l 1545 1547
+1549 373 print(type(e).__name__, e)
+l 1548 1553
+f 1541 1554 368 tried
 1556 377 tried("e0", lambda: box.e0())
 f 1557 1564 377 <lambda>
 1566 378 tried("e1", lambda: box.e1())

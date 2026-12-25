@@ -3219,7 +3219,7 @@ void by_nonlocal()
                     (Int) snk_u_1, (Any) tmp_4,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_46_8, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (fn<Any()>) tmp_8, (Iterator<Any>*) result_2,
-                    (Any) genexpr_46_8, (Any) h, (Any) tmp_9);
+                    (Any) genexpr_46_8, (Any) h, (Any) held47);
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
             {py::box(list<Any>{py::box(Int(10)), py::box(Int(20)), py::box(Int(30))})});
@@ -3254,12 +3254,13 @@ void by_nonlocal()
     Any genexpr_46_8 = py::dyn::from_iterator(result_2);  SNK_KEEP(genexpr_46_8); SNK_GC();
     Any h = genexpr_46_8;  SNK_KEEP(h);
     // L47: print(list(h), n)
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {h});
-            SNK_KEEP(tmp_9);
+    Any held47 = py::dyn::run(py::dyn::Op(49), "list", {h});
+            SNK_KEEP(held47);
             SNK_DROP(_genexpr_44_8, _genexpr_46_8, bump, g, genexpr_44_8, genexpr_46_8, h);
             SNK_DROP(result_1, result_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(47);
-    py::print(tmp_9, n->value);  SNK_DROP(n, tmp_9); SNK_CHECK_GC(47);
+    Int held47_2 = n->value;  SNK_DROP(n);
+    py::print(held47, held47_2);  SNK_DROP(held47); SNK_CHECK_GC(47);
 }
 
 Iterator<Any>* _genexpr_54_18_closure_13::operator()(Any _gen_iter, fn<Any()> _gen_read_i,

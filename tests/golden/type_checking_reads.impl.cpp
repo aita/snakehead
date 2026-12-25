@@ -115,10 +115,11 @@ double lambda_closure_0::operator()(double pi)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (str) tmp_1, (str) tmp_2, (str) tmp_3,
-            (::snk::string::Template*) make_1, (str) tmp_4, (str) tmp_5, (str) tmp_6,
-            (list<double>) comp, (py::shadow::ErasedWide) held, (list<double>) comp_2,
-            (fn<double(double)>) snk_u, (Iterator<double>*) generator_1);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (str) print_text1, (str) print_text1_2,
+            (str) print_text1_3, (::snk::string::Template*) make_1, (str) print_text1_4,
+            (str) print_text1_5, (str) print_text1_6, (list<double>) comp,
+            (py::shadow::ErasedWide) held, (list<double>) comp_2, (fn<double(double)>) snk_u,
+            (Iterator<double>*) generator_1);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
 
@@ -128,8 +129,9 @@ void snk_h_top()
         py::print(root_1);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         // L39: print("NameError:", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-        py::print("NameError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+        py::print_with(" ", " ", "NameError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(39);
     } SNK_END_TRY
     SNK_TRY {
         // L41: print(half())
@@ -137,8 +139,9 @@ void snk_h_top()
         py::print(half_1);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         // L43: print("NameError:", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-        py::print("NameError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(43);
+        py::print_with(" ", " ", "NameError:");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(43);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(43);
     } SNK_END_TRY
     SNK_TRY {
         // L45: print(is_template(1))
@@ -148,8 +151,9 @@ void snk_h_top()
         py::print(is_template_1);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         // L47: print("NameError:", e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        py::print("NameError:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(47);
+        py::print_with(" ", " ", "NameError:");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(47);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
         // L49: print(make("a").template)
@@ -158,8 +162,9 @@ void snk_h_top()
         py::print(make_1->template_);  SNK_DROP(make_1); SNK_CHECK_GC(49);
     } SNK_EXCEPT(NameError, e) {
         // L51: print("NameError:", e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-        py::print("NameError:", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(51);
+        py::print_with(" ", " ", "NameError:");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(51);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(51);
     } SNK_END_TRY
     // L52: print(cond(True))
     double cond_1 = type_checking_reads::cond(true);  SNK_CHECK_GC(52);
@@ -170,8 +175,9 @@ void snk_h_top()
         py::print(cond_2);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         // L56: print("NameError:", e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
-        py::print("NameError:", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(56);
+        py::print_with(" ", " ", "NameError:");  SNK_GC();
+        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(56);
+        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(56);
     } SNK_END_TRY
     SNK_TRY {
         // L58: print(half())
@@ -179,8 +185,9 @@ void snk_h_top()
         py::print(half_2);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         // L60: print("NameError:", e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(60);
-        py::print("NameError:", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(60);
+        py::print_with(" ", " ", "NameError:");  SNK_GC();
+        str print_text1_6 = py::exception_str(e);  SNK_KEEP(print_text1_6); SNK_CHECK_GC(60);
+        py::print(print_text1_6);  SNK_DROP(print_text1_6); SNK_CHECK_GC(60);
     } SNK_END_TRY
 
     py::print(py::init_rooted(holder_obj.make(), 2.0)->get());  SNK_GC();

@@ -181,9 +181,12 @@ void main()
     Color print_arg4 = Color::RED;  SNK_KEEP(print_arg4);
     std::int64_t print_arg5 = enum_value_(Color::BLUE).value();  SNK_GC();
     str print_text0 = d->str_();  SNK_DROP(d); SNK_CHECK(91);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(91);
     str print_text1 = e->str_();  SNK_DROP(e); SNK_CHECK(91);
-    py::print(print_text0, print_text1, p, print_arg3, print_arg4, print_arg5);
-            SNK_DROP(p, print_arg3, print_arg4); SNK_CHECK_GC(91);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(91);
+    py::print_with(" ", " ", p);  SNK_DROP(p); SNK_CHECK_GC(91);
+    py::print(print_arg3, print_arg4, print_arg5);
+            SNK_DROP(print_arg3, print_arg4); SNK_CHECK_GC(91);
     // L92: print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(),
     //         UserId(3), "t.a"))
     Q* snk_u = py::init_rooted(py::make<Q>(), 1, Optional<Int>{py::nothing});

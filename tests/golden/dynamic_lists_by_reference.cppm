@@ -196,10 +196,13 @@ template <> inline void all_ways<C*>(list<C*> l, C* v)
     Int print_arg4 = l.count(v);  SNK_KEEP(print_arg4); SNK_GC();
     Int print_arg5 = l.index(v);  SNK_KEEP(print_arg5); SNK_DROP(v); SNK_CHECK_GC(39);
     bool print_arg6 = py::py_eq(l, l.copy());  SNK_GC();
+    py::print_with(" ", " ", print_arg0);  SNK_GC();
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(39);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(39);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(39);
-    py::print(print_arg0, print_text1, print_text2, print_arg3, print_arg4, print_arg5, print_arg6,
-            l);  SNK_DROP(l); SNK_CHECK_GC(39);
+    py::print_with(" ", " ", print_text2, print_arg3, print_arg4, print_arg5, print_arg6);
+            SNK_CHECK_GC(39);
+    py::print(l);  SNK_DROP(l); SNK_CHECK_GC(39);
 }
 
 // L72: lambda v:

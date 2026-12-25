@@ -73,9 +73,10 @@ void main()
         Kind print_arg0 = k->kind;  SNK_KEEP(print_arg0);
         str print_arg2 = py::exception_repr(k);  SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
         std::int64_t print_arg3 = py::len(py::exception_args(k)).value();  SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_GC();
         str print_text1 = py::exception_str(k);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
-        py::print(print_arg0, print_text1, print_arg2, print_arg3);
-                SNK_DROP(print_arg0, print_arg2, print_text1); SNK_CHECK_GC(39);
+        py::print(print_text1, print_arg2, print_arg3);
+                SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 

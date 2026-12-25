@@ -142,6 +142,8 @@ int detail::hash_double_32(double v)
     constexpr std::uint32_t modulus = 0x7fffffff;
     if (std::isinf(v))
         return v > 0 ? 314159 : -314159;
+    if (std::isnan(v))
+        return static_cast<int>(snk_hash_double(v));   // (by its bits)
     int e;
     double m = std::frexp(std::fabs(v), &e);
     std::uint32_t x = 0;

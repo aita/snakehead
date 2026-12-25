@@ -51,13 +51,24 @@ SNK_SMALL double f(double a, double b, double c)
 // constant_divisions.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K>) k_obj, (K*) print_arg12);
 
-    py::stack<K> k_obj;
+    py::stack<K> k_obj;  SNK_KEEP(k_obj);
     constant_divisions::H = py::truediv(1, 3) < 0.5;
 
-    py::print(constant_divisions::f(Y, Z_, W), Y, Z_, W, A, B, C, D, F, G, constant_divisions::H, I,
-            py::init_rooted(k_obj.make(), Y, py::truediv(1, 8))->str_());  SNK_CHECK(29);
+    // L29: print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
+    double print_arg0 = constant_divisions::f(Y, Z_, W);
+
+    bool print_arg10 = constant_divisions::H;
+
+    K* print_arg12 = py::init_rooted(k_obj.make(), Y, py::truediv(1, 8));
+            SNK_KEEP(print_arg12); SNK_GC();
+
+    py::print_with(" ", " ", print_arg0, Y, Z_, W, A, B, C, D, F, G, print_arg10, I);  SNK_GC();
+
+    str print_text12 = print_arg12->str_();  SNK_DROP(print_arg12);
+
+    py::print(print_text12);  SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (constant_divisions.py's top): it runs once, at the first import of

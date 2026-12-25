@@ -31,7 +31,7 @@ template <class T> bool smaller(T a, T b)
 {
     SNK_DEF("smaller", 7, bool);
 
-    return a < b || a == b;
+    return py::py_lt<T>(a, b) || py::py_eq<T>(a, b);
 }
 
 // L11: @noalloc
@@ -69,7 +69,7 @@ template <class T> T largest(list<T> xs)
     SNK_REQUIRE(xs.item(0, item_1), 23);
     T best = item_1;
     for (T x : xs) {  SNK_POLL(24);
-        if (best < x) {
+        if (py::py_lt<T>(best, x)) {
             best = x;
         }
     }

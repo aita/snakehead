@@ -437,12 +437,12 @@ g 506
 516 61 print(bad())
 l 515 519
 521 63 print(type(e).__name__, e)
-l 520 524
-529 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
-539 77 try:
-541 78 print(join([(1, 2, 3)], []))
-l 540 545
-547 80 print(e)
-l 546 549
-f 356 550 1 <module>
-554 5 import struct
+l 520 525
+530 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
+540 77 try:
+542 78 print(join([(1, 2, 3)], []))
+l 541 546
+548 80 print(e)
+l 547 550
+f 356 551 1 <module>
+555 5 import struct

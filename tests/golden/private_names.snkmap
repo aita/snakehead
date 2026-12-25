@@ -43,7 +43,7 @@ g 125
 160 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
 162 65 d = D(5)
 164 66 print(d.total(), d)
-167 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
-f 138 168 60 run
-171 70 run()
-f 172 176 1 <module>
+168 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
+f 138 169 60 run
+172 70 run()
+f 173 177 1 <module>

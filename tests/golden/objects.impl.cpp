@@ -182,7 +182,7 @@ str Vec::repr_() const
 // (the __eq__ @dataclass generates)
 bool Vec::eq_(const Vec& other) const
 {
-    return x == other.x && y == other.y;
+    return py::item_eq(x, other.x) && py::item_eq(y, other.y);
 }
 
 // L67: def main() -> None:
@@ -194,11 +194,10 @@ void main()
             (py::stack<Segment>) segment_obj_2, (py::stack<Segment>) segment_obj_3, (Square*) s,
             (str) describe_1, (Labelled*) lab, (str) print_arg0, (str) print_arg3, (str) print_arg4,
             (str) _format_1, (str) tmp_1, (str) print_arg5, (list<Labelled*>) print_arg6,
-            (py::shadow::ErasedWide) held, (str) _str_1, (Segment*) seg, (Segment*) other,
-            (str) print_arg3_2, (list<Segment*>) print_arg4_2, (Segment*) nan_seg,
-            (std::tuple<Int, str, double>) t, (std::pair<str, Point*>) pair,
-            (std::tuple<Int>) snk_u_1, (list<std::pair<Int, Int>>) snk_u_2, (str) tmp_4,
-            (str) tmp_5, (Vec) v, (str) _str_2);
+            (py::shadow::ErasedWide) held, (Segment*) seg, (Segment*) other, (str) print_arg3_2,
+            (list<Segment*>) print_arg4_2, (Segment*) nan_seg, (std::tuple<Int, str, double>) t,
+            (std::pair<str, Point*>) pair, (std::tuple<Int>) snk_u,
+            (list<std::pair<Int, Int>>) snk_u_1, (str) tmp_4, (str) tmp_5, (Vec) v, (str) _str_1);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
@@ -222,28 +221,35 @@ void main()
     str print_arg5 = py::format("[", _format_1, "] ", tmp_1);
             SNK_KEEP(print_arg5); SNK_DROP(_format_1, tmp_1); SNK_GC();
     list<Labelled*> print_arg6{lab};  SNK_KEEP(print_arg6);
+    py::print_with(" ", " ", print_arg0, print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(71);
     str print_text2 = lab->str_();  SNK_DROP(lab); SNK_CHECK(71);
-    py::print(print_arg0, print_arg1, print_text2, print_arg3, print_arg4, print_arg5, print_arg6);
-            SNK_DROP(print_arg0, print_arg3, print_arg4, print_arg5, print_arg6); SNK_CHECK_GC(71);
+    py::print_with(" ", " ", print_text2, print_arg3, print_arg4, print_arg5);
+            SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(71);
+    py::print(print_arg6);  SNK_DROP(print_arg6); SNK_CHECK_GC(71);
     auto held = std::pair<Point*, Point*>{py::init_rooted(py::make<Point>(), 1, 2),
             py::init_rooted(py::make<Point>(), 1, 2)};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
     // L73: print(p == q, p != q, p == Point(2, 1), p)
-    bool snk_u = p->eq_(py::init_rooted(point_obj.make(), 2, 1));  SNK_GC();
-    str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK(73);
-    py::print(p->eq_(q), !p->eq_(q), snk_u, _str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(73);
+    bool print_arg0_2 = p->eq_(q);
+    bool print_arg1_2 = !p->eq_(q);
+    bool print_arg2 = p->eq_(py::init_rooted(point_obj.make(), 2, 1));  SNK_GC();
+    py::print_with(" ", " ", print_arg0_2, print_arg1_2, print_arg2);  SNK_GC();
+    str print_text3 = p->str_();  SNK_CHECK(73);
+    py::print(print_text3);  SNK_CHECK_GC(73);
     Segment* seg = py::init_rooted(py::make<Segment>(), p, py::init_rooted(py::make<Point>(), 3, 4),
             1.0);  SNK_KEEP(seg); SNK_GC();
     Segment* other = py::init_rooted(segment_obj.make(), py::init_rooted(py::make<Point>(), 1, 2),
             py::init_rooted(py::make<Point>(), 3, 4), 1.0);  SNK_KEEP(other); SNK_GC();
     // L76: print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-    bool print_arg0_2 = seg->eq_(other);  SNK_DROP(other);
-    bool print_arg1_2 = !seg->eq_(py::init_rooted(segment_obj_1.make(), p, p, 1.0));  SNK_GC();
+    bool print_arg0_3 = seg->eq_(other);  SNK_DROP(other);
+    bool print_arg1_3 = !seg->eq_(py::init_rooted(segment_obj_1.make(), p, p, 1.0));  SNK_GC();
     str print_arg3_2 = str(repr_text(seg));  SNK_KEEP(print_arg3_2); SNK_CHECK_GC(76);
     list<Segment*> print_arg4_2{seg};  SNK_KEEP(print_arg4_2);
+    py::print_with(" ", " ", print_arg0_3, print_arg1_3);  SNK_GC();
     str print_text2_2 = seg->str_();  SNK_DROP(seg); SNK_CHECK(76);
-    py::print(print_arg0_2, print_arg1_2, print_text2_2, print_arg3_2, print_arg4_2);
-            SNK_DROP(print_arg3_2, print_arg4_2); SNK_CHECK_GC(76);
+    py::print_with(" ", " ", print_text2_2, print_arg3_2);
+            SNK_DROP(print_arg3_2); SNK_CHECK_GC(76);
+    py::print(print_arg4_2);  SNK_DROP(print_arg4_2); SNK_CHECK_GC(76);
     // L77: nan_seg = Segment(p, q, float("nan"))
     double tmp_2 = py::parse_float("nan");  SNK_CHECK_GC(77);
     Segment* nan_seg = py::init_rooted(segment_obj_2.make(), p, q, tmp_2);
@@ -257,22 +263,22 @@ void main()
     std::pair<str, Point*> pair = std::pair<str, Point*>{"x",
             py::init_rooted(py::make<Point>(), 0, 0)};  SNK_KEEP(pair); SNK_GC();
     // L81: print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
-    std::tuple<Int> snk_u_1 = std::tuple<Int>{7};  SNK_KEEP(snk_u_1);
-    list<std::pair<Int, Int>> snk_u_2 =
+    std::tuple<Int> snk_u = std::tuple<Int>{7};  SNK_KEEP(snk_u);
+    list<std::pair<Int, Int>> snk_u_1 =
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, 4}};
-            SNK_KEEP(snk_u_2);
+            SNK_KEEP(snk_u_1);
     str tmp_4 = str(py::repr_text(t));  SNK_KEEP(tmp_4); SNK_CHECK_GC(81);
     str tmp_5 = str(py::repr_text(pair));  SNK_KEEP(tmp_5); SNK_CHECK_GC(81);
-    py::print(t, pair, snk_u_1, snk_u_2, tmp_4, tmp_5);
-            SNK_DROP(pair, snk_u_1, snk_u_2, t, tmp_4, tmp_5); SNK_CHECK_GC(81);
+    py::print(t, pair, snk_u, snk_u_1, tmp_4, tmp_5);
+            SNK_DROP(pair, snk_u, snk_u_1, t, tmp_4, tmp_5); SNK_CHECK_GC(81);
     Vec v{0.5, -1.0};  SNK_KEEP(v);
     py::print(v, list<Vec>{v}, Vec{1.0, 2.0}.eq_(Vec{1.0, 2.0}), v.eq_(Vec{0.5, 1.0}));
             SNK_DROP(v); SNK_CHECK_GC(83);
     // L84: print(Team([p, Point(5, 6)], (9, "z")))
-    str _str_2 = py::init_rooted(py::make<Team>(),
+    str _str_1 = py::init_rooted(py::make<Team>(),
             list<Point*>{p, py::init_rooted(py::make<Point>(), 5, 6)},
-            std::pair<Int, str>{9, "z"})->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(84);
-    py::print(_str_2);  SNK_DROP(_str_2); SNK_CHECK_GC(84);
+            std::pair<Int, str>{9, "z"})->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(84);
+    py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(84);
     list<Int> xs{1};
     // L86: print(xs[len(sys.argv) + 1])
     Int item_1{};

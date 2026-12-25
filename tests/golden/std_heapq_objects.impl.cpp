@@ -326,9 +326,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Queue*) queue_1, (Int) i_1, (Int) i_2, (str) tmp_1, (list<Job*>) comp,
-            (list<Job*>) comp_2, (Job*) print_arg0, (Job*) print_arg1, (str) print_text0_3,
-            (list<Job*>) comp_3, (py::shadow::ErasedWide) held, (Int) n, (list<Job*>) tmp_2,
-            (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
+            (list<Job*>) comp_2, (Job*) print_arg0, (Job*) print_arg1, (Job*) print_arg2,
+            (str) print_text0_3, (list<Job*>) comp_3, (py::shadow::ErasedWide) held, (Int) n,
+            (list<Job*>) tmp_2, (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
             (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2,
             (py::shadow::ErasedWide) held_2, (Task*) t_item_1);
 
@@ -404,11 +404,13 @@ void snk_h_top()
     Job* item_2 = py::init(py::make<Job>(), -0, "z");
     fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
     Job* print_arg2 = ::snk::heapq::_heappushpop_objects<Job*>(std_heapq_objects::jobs, item_2,
-            less_2);  SNK_CHECK(49);
+            less_2);  SNK_KEEP(print_arg2); SNK_CHECK(49);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(49);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(49);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(49);
-    str print_text2 = print_arg2->str_();  SNK_CHECK(49);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(49);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(49);
+    py::print(print_text2);  SNK_CHECK_GC(49);
     // L54: print(jobs[0], len(jobs))
     // L54: print(jobs[0], len(jobs))
     Job* item_3 = nullptr;

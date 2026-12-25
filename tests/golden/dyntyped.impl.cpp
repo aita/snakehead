@@ -120,12 +120,12 @@ SNK_SMALL void Holder::swap(Shape* shape)
 void main()
 {
     SNK_DEF("main", 77, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (str) tmp_1, (Any) make_1,
-            (Box*) b, (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
-            (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1, (Int) snk_u_1,
-            (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2, (Int) snk_u_5,
-            (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_2, (Any) deepcopy_3,
-            (list<D*>) es, (Holder*) h, (Node*) node_2);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (str) print_text1,
+            (Any) make_1, (Box*) b, (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n,
+            (Node*) m, (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1,
+            (Int) snk_u_1, (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2,
+            (Int) snk_u_5, (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1,
+            (Any) deepcopy_3, (list<D*>) es, (Holder*) h, (Node*) node_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
@@ -136,8 +136,9 @@ void main()
                 SNK_CHECK_GC(81);
     } SNK_EXCEPT(ValueError, e) {
         // L83: print("left", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
-        py::print("left", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(83);
+        py::print_with(" ", " ", "left");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(83);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(83);
     } SNK_END_TRY
     // L84: loose.show(loose.make(Bag))
     Any make_1 = ::snk::loose::make(py::box(&Bag::descriptor));  SNK_KEEP(make_1); SNK_CHECK_GC(84);
@@ -190,15 +191,15 @@ void main()
             py::init_rooted(py::make<D>(), shared, list<Int>{1, 2}, list<str>())};
             SNK_KEEP(ds); SNK_GC();
     // L105: es = copy.deepcopy(ds)
-    Any tmp_2 = py::dyn::box_list(ds, "list[D]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
-    Any deepcopy_3 = ::snk::copy::deepcopy(tmp_2, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(105);
+    Any tmp_1 = py::dyn::box_list(ds, "list[D]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
+    Any deepcopy_3 = ::snk::copy::deepcopy(tmp_1, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(105);
     list<D*> es = py::dyn::given<py::dyn::Given::Keep>(deepcopy_3,
             [](const Any& v) -> list<D*> {
              return py::dyn::to_list_by<D*>(v, "list[D]",
             [](const Any& x) -> D* { return py::dyn::to_object<D>(x, false); }); });
             SNK_KEEP(es);
             SNK_DROP(b, c, copy_1, deepcopy_1, deepcopy_2, deepcopy_3, item_1, item_2);
-            SNK_DROP(item_3, k, m, make_1, node_1, s, shared, snk_u); SNK_DROP(tmp_2);
+            SNK_DROP(item_3, k, m, make_1, node_1, s, shared, snk_u); SNK_DROP(tmp_1);
             SNK_CHECK_GC(105);
     // L106: es[0].a.append(3)
     D* item_4 = nullptr;

@@ -50,15 +50,16 @@ SNK_SMALL list<Int> grow(list<Int> xs, Int n)
 // L14: def saug(s: str, n: int) -> str:
 str saug(str s, Int n)
 {
-    SNK_DEF("saug", 14, str);  SNK_ROOTS(s, n, (str) r_1, (str) tmp_1);
+    SNK_DEF("saug", 14, str);  SNK_ROOTS(s, n, (str) r_1, (str) print_text2);
 
     SNK_TRY {
         str r_1 = s * n;  SNK_KEEP(r_1); SNK_CHECK_GC(16);
         s = r_1;  SNK_KEEP(s);
     } SNK_EXCEPT(OverflowError, e) {
         // L18: print("s", s, e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        py::print("s", s, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(18);
+        py::print_with(" ", " ", "s", s);  SNK_CHECK_GC(18);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(18);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(18);
     } SNK_END_TRY
     return s;
 }
@@ -88,8 +89,7 @@ void main()
             196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
             22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
             991945829u, 436u}}; return py::bigint::constant_int(k); }());
-    list<Int> xs{1, 2, 3};
-            SNK_ROOTS(big, xs, (bytearray) b, (str) tmp_12, (str) tmp_13, (str) snk_u);
+    list<Int> xs{1, 2, 3};  SNK_ROOTS(big, xs, (bytearray) b, (str) tmp_12, (str) tmp_13);
     bytearray b = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(b); SNK_GC();
     for (std::int64_t k = 0; k < 40; ) {  SNK_GC_POLL(30);
         const std::int64_t k_end_1 = py::range_block_end(k, 40, 1);
@@ -243,9 +243,10 @@ void main()
                 }
             } SNK_EXCEPT(Exception, e) {
                 // L114: print(k, type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_22 = py::exception_str(e);  SNK_CHECK(114);
-                py::print(k, snk_u, tmp_22);  SNK_DROP(snk_u); SNK_CHECK(114);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(114);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(114);
+                py::print(print_text2);  SNK_CHECK(114);
             } SNK_END_TRY
         }
     }

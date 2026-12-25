@@ -732,7 +732,8 @@ and load ?again st (u : unit_) =
 
 (* The module's top with its `try: import m ... except ImportError: ...` decided: a module is there
    or not when the program is compiled. Where all are, the imports (and the else clause) stand at
-   the top; where one is not, the imports before it and the clause that catches the error. *)
+   the top; where one is not, the imports before it and the clause that catches the error. So is an `if`
+   after the imports whose test is hasattr() of one of them (module_test), with a raise of an ImportError in it. *)
 and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
   let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in
   let there loc n =
@@ -755,9 +756,68 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
                           && (match v.desc with A.Constant _ | A.Name _ -> true | _ -> false)
     | A.AnnAssign ({ desc = A.Name _; _ }, _, Some { desc = A.Constant _ | A.Name _; _ }, _) -> true
     | _ -> false in
+  (* the modules that these imports bind *)
+  let bound (imports : A.stmt list) : env =
+    let entry n m = (n, { bind = BMod m; since = None; top = true }) in
+    List.concat_map (fun (s : A.stmt) -> match s.s with
+        | A.Import names -> List.concat_map (fun (a : A.alias) -> match a.asname with
+            | Some n -> [ entry n a.aname ]
+            | None -> if String.contains a.aname '.' then [] else [ entry a.aname a.aname ]) names
+        | A.ImportFrom (name, names, level) ->
+          let m = from_module u s name level in
+          List.filter_map (fun (a : A.alias) ->
+              let sub = m ^ "." ^ a.aname in
+              if find_file st sub <> None then Some (entry (Option.value a.asname ~default:a.aname) sub) else None) names
+        | _ -> []) (List.rev imports) in
+  let answer before (t : A.expr) =
+    if List.exists (fun (s : A.stmt) -> W.def_name s = Some "hasattr" || List.mem "hasattr" (fst (scope_names [ s ]))) m.body then None
+    else begin
+      let r = module_test st u (bound before) t in
+      Syntax.Diag.file := u.display;   (* (the module was loaded to be asked) *)
+      r
+    end in
+  (* the import error that the one statement of a branch raises, with nothing to run for it *)
+  let raised = function
+    | [ { A.s = A.Raise (Some e, None); _ } ] when not (W.exists_expr (fun x -> x != e && match x.A.desc with A.Call _ | A.NamedExpr _ -> true | _ -> false) e) -> (
+      match (match e.desc with A.Call (f, _, _) -> f.desc | d -> d) with
+      | A.Name ("ImportError" | "ModuleNotFoundError" as n) -> Some n
+      | _ -> None)
+    | _ -> None in
+  let catches_raised n (h : A.handler) =
+    let rec named (e : A.expr) = match e.desc with
+      | A.Name x -> x = n || List.mem x [ "ImportError"; "Exception"; "BaseException" ]
+      | A.Tuple xs -> List.exists named xs
+      | _ -> false in
+    match h.htype with None -> true | Some e -> named e in
+  let rec raises (s : A.stmt) = match s.s with
+    | A.Raise _ -> error s.sloc "a raise in the except clause of an import that is not there is not supported yet"
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    | _ -> List.iter (List.iter raises) (W.blocks s) in
+  (* imports that ran, and whose names the statements after them bind anew: under names of their own *)
+  let replaced after (imports : A.stmt list) =
+    let binds (s : A.stmt) = match s.s with
+      | A.Import names -> List.map (fun (a : A.alias) -> Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname))) names
+      | A.ImportFrom (_, names, _) -> List.map (fun (a : A.alias) -> Option.value a.asname ~default:a.aname) names
+      | _ -> fst (scope_names [ s ]) in
+    let anew = List.concat_map binds after in
+    let alias plain (a : A.alias) =
+      let n = Option.value a.asname ~default:(plain a.aname) in
+      if List.mem n anew then { a with asname = Some (Printf.sprintf "%s@replaced%d" n a.alias_loc.line) } else a in
+    List.map (fun (s : A.stmt) -> match s.s with
+        | A.Import names -> { s with A.s = A.Import (List.map (alias (fun n -> List.hd (String.split_on_char '.' n))) names) }
+        | A.ImportFrom (m, names, level) -> { s with A.s = A.ImportFrom (m, List.map (alias Fun.id) names, level) }
+        | _ -> s) imports in
   let rec stmt (s : A.stmt) : A.stmt list = match s.s with
     | A.Try (body, handlers, orelse, final) when List.exists is_import body ->
       let rec split before = function
+        | ({ A.s = A.If (t, x, y); _ } as c) :: rest when List.exists is_import before -> (
+          match answer before t with
+          | None -> `There (List.rev before, c :: rest)
+          | Some v ->
+            let live = if v then x else y in
+            match raised live with
+            | Some n when List.exists (catches_raised n) handlers -> `Raised (List.find (catches_raised n) handlers, List.rev before)
+            | _ -> split before (live @ rest))
         | (x : A.stmt) :: rest when is_import x -> if missing x then `Missing (x, List.rev before) else split (x :: before) rest
         | x :: rest when inert x -> split (x :: before) rest
         | rest -> `There (List.rev before, rest) in
@@ -769,12 +829,13 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
            let at = (u.display, x.sloc, absent x) in
            if not (List.mem at !not_there) then not_there := at :: !not_there;
            if h.hname <> None then error x.sloc "this module is not there, and `except ... as %s` of an import decided when compiling is not supported yet: leave the name out" (Option.get h.hname);
-           let rec raises (s : A.stmt) = match s.s with
-             | A.Raise _ -> error s.sloc "a raise in the except clause of an import that is not there is not supported yet"
-             | A.FunctionDef _ | A.ClassDef _ -> ()
-             | _ -> List.iter (List.iter raises) (W.blocks s) in
            List.iter raises h.hbody;
            List.concat_map stmt (before @ h.hbody @ final))
+       | `Raised (h, before) ->
+         if h.hname <> None then error s.sloc "`except ... as %s` of an import decided when compiling is not supported yet: leave the name out" (Option.get h.hname);
+         List.iter raises h.hbody;
+         let after = List.concat_map stmt (h.hbody @ final) in
+         replaced after before @ after
        | `There (imports, []) -> imports @ List.concat_map stmt (orelse @ final)
        | `There (imports, rest) ->
          if List.exists is_import rest then error s.sloc "an import after other code in a try is not supported yet: put the imports first";

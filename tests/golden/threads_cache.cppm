@@ -54,6 +54,7 @@ struct Shape : Object {
 inline std::uint64_t hash_key(Shape* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Shape* a, Shape* b) { return a == b; }
+inline void hashes_by_identity(Shape*) {}
 
 inline dict<std::pair<Int, Int>, str> snk_h_cache_small =
         dict<std::pair<Int, Int>, str>::of_object(nullptr);

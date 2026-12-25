@@ -404,7 +404,7 @@ def main() -> int:
                     return
                 exe = b.stdout.strip().splitlines()[-1]
             r = run_exe(exe, src)
-            good = r.returncode == 0 and r.stdout == "without OSError\n42\nwithout OSError\nTrue\nwithout OSError\nend\n"
+            good = r.returncode == 0 and r.stdout == "without OSError\n42\nwithout OSError\nTrue\nend\n"
             row("dlopen_optional (no libraries)", cc, good, "OSError when it runs" if good else "OTHER", r.stdout + r.stderr)
 
         for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "destructors_end", "drift", "archive"):

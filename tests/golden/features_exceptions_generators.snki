@@ -21,8 +21,8 @@ def counter(n: int) -> Generator[int, int, str]: generator; may raise TypeError,
 def cleanup(n: int) -> Generator[int, None, None]: generator; may raise KeyboardInterrupt, ValueError, RecursionError; noalloc; escapes n
 def inner(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def outer(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-def throwing() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
+def throwing() -> Generator[int, None, None]: generator; may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
 def main() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
-cpp-interface 72d091d4e9664093a4f874b3a75f2234
+cpp-interface 02414a12040237f261ceb1ffb8f6071c

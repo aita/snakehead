@@ -74,33 +74,33 @@ l 481 504
 505 99 print("stop")
 l 505 506
 510 101 print(
-l 507 517
-520 104 for n in range(2):
-523 105 try:
-525 106 print(next((fail(x) for x in fail_list(n)), 9))
-l 528 537
-l 538 544
-l 524 551
-552 108 print("stop")
-l 552 553
-555 110 print("runtime", e)
-l 554 557
-561 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
-586 112 try:
-588 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
-l 590 607
-l 608 611
-l 587 618
-620 115 print("runtime", e)
-l 619 622
-623 116 f = 0.5
-625 117 g: float = next((x for x in [f] if x > 1), 0.0)
-641 118 print(g)
-f 258 642 75 main
-645 5 total = 0
-655 53 print(next((x for x in items()), total), total)
-681 54 box = Box()
-684 55 print(next((x for x in box.changing), total), total)
-700 121 main()
-f 646 701 1 <module>
-705 5 total = 0
+l 507 518
+521 104 for n in range(2):
+524 105 try:
+526 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 529 538
+l 539 545
+l 525 552
+553 108 print("stop")
+l 553 554
+556 110 print("runtime", e)
+l 555 559
+563 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
+588 112 try:
+590 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
+l 592 609
+l 610 613
+l 589 620
+622 115 print("runtime", e)
+l 621 625
+626 116 f = 0.5
+628 117 g: float = next((x for x in [f] if x > 1), 0.0)
+644 118 print(g)
+f 258 645 75 main
+648 5 total = 0
+658 53 print(next((x for x in items()), total), total)
+684 54 box = Box()
+687 55 print(next((x for x in box.changing), total), total)
+703 121 main()
+f 649 704 1 <module>
+708 5 total = 0
