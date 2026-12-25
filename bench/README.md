@@ -94,39 +94,39 @@ None of it is in this repository. duum's files are built as they are; are-we-fas
 platform duum asks for (no window, no sound), the input of the run and the program that times it. Every engine
 must give CPython 3.14's pictures and game state, for 1200 frames and 54 still views, before it is timed.
 
-Figures of 2026-12-25: ef3834834, which is 0.4 at c60000900 with 7cae51806 merged (without it duum's
-`hostapi.py` does not build). A virtual machine with Linux and 4 CPUs of a Xeon at 2.3 GHz, whose speed moves by up
-to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
+Figures of 2026-12-25: 0.4 at ea15cdd20. A virtual machine with Linux and 4 CPUs of a Xeon at 2.3 GHz, whose speed
+moves by up to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
 
 duum, frames a second at 320x200, three runs in turns:
 
 | engine | the fastest | all runs |
 |---|---:|---|
-| Snakehead | 181.9 | 124.1, 132.1, 181.9 |
-| CPython | 41.0 | 40.1, 25.6, 41.0 |
-| PyPy | 124.7 | 91.7, 109.4, 124.7 |
+| Snakehead | 186.6 | 184.2, 186.6, 184.8 |
+| CPython | 37.3 | 35.2, 37.3, 37.1 |
+| PyPy | 144.0 | 138.6, 144.0, 133.4 |
 
 are-we-fast-yet, milliseconds an iteration, the fastest:
 
 | program | inner | Snakehead | PyPy | CPython | node | java | C++ | ruby | Snakehead / PyPy |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Richards | 50 | wrong result | 74.0 | 1152.8 | 45.9 | 38.0 | 26.7 | 1220.8 |  |
-| DeltaBlue | 6000 | does not build | 54.5 | 172.4 | 11.5 | 10.4 | 7.8 | 193.5 |  |
-| Json | 60 | does not build | 88.4 | 288.4 | 48.9 | 35.2 | 20.7 | 589.8 |  |
-| CD | 100 | 85.5 | 163.9 | 552.6 | 30.2 | 11.6 | 10.3 | 672.8 | 0.52 |
-| Havlak | 15 | does not build | 680.8 | 3619.1 | 170.5 | 58.2 | 88.0 | 2736.5 |  |
-| Bounce | 3000 | wrong result | 56.0 | 1880.1 | 53.6 | 21.2 | 21.3 | 1526.5 |  |
-| List | 300 | wrong result | 162.5 | 126.2 | 7.4 | 3.6 | 3.2 | 181.3 |  |
-| Permute | 300 | wrong result | 173.0 | 321.4 | 11.6 | 6.2 | 4.2 | 323.1 |  |
-| Queens | 600 | wrong result | 105.6 | 428.2 | 17.5 | 9.1 | 8.6 | 504.7 |  |
-| Sieve | 2000 | wrong result | 69.6 | 705.9 | 42.8 | 16.3 | 17.4 | 1038.4 |  |
-| Storage | 200 | wrong result | 82.5 | 219.0 | 30.4 | 12.6 | 40.8 | 223.1 |  |
-| Towers | 150 | wrong result | 155.9 | 172.1 | 8.5 | 4.6 | 5.5 | 230.3 |  |
-| Mandelbrot | 500 | 92.8 | 37.5 | 540.9 | 32.9 | 36.8 | 31.7 | 678.4 | 2.47 |
-| NBody | 250000 | 243.5 | 109.3 | 918.5 | 14.5 | 12.6 | 10.1 | 1736.1 | 2.23 |
+| Richards | 50 | 415.2 | 61.3 | 1158.6 | 43.7 | 28.7 | 26.1 | 1228.2 | 6.77 |
+| DeltaBlue | 6000 | 59.6 | 47.5 | 164.9 | 10.9 | 6.2 | 5.6 | 188.6 | 1.26 |
+| Json | 60 | does not build | 87.5 | 304.9 | 25.6 | 33.5 | 15.3 | 543.7 |  |
+| CD | 100 | 88.3 | 133.5 | 553.1 | 25.6 | 11.2 | 10.7 | 675.7 | 0.66 |
+| Havlak | 15 | 904.2 | 559.6 | 2461.2 | 105.8 | 44.1 | 71.0 | 2596.5 | 1.62 |
+| Bounce | 3000 | 136.9 | 59.8 | 1999.3 | 53.1 | 20.8 | 24.9 | 1584.1 | 2.29 |
+| List | 300 | 14.7 | 135.8 | 129.0 | 7.4 | 5.2 | 3.2 | 177.5 | 0.11 |
+| Permute | 300 | 51.4 | 147.2 | 319.7 | 11.5 | 6.3 | 4.2 | 327.2 | 0.35 |
+| Queens | 600 | 74.4 | 94.4 | 341.4 | 17.1 | 8.9 | 5.5 | 501.3 | 0.79 |
+| Sieve | 2000 | 30.8 | 60.2 | 731.1 | 42.3 | 15.9 | 18.2 | 1039.7 | 0.51 |
+| Storage | 200 | 75.8 | 63.9 | 224.1 | 25.1 | 9.7 | 36.4 | 221.5 | 1.19 |
+| Towers | 150 | 58.0 | 131.0 | 174.0 | 8.6 | 4.6 | 5.5 | 231.3 | 0.44 |
+| Mandelbrot | 500 | 94.6 | 38.0 | 545.1 | 31.3 | 36.3 | 31.6 | 692.8 | 2.49 |
+| NBody | 250000 | 154.8 | 108.1 | 862.3 | 15.2 | 12.1 | 9.8 | 1349.7 | 1.43 |
 
-Eight programs give a wrong result because a base method whose body is `pass` gives None where a subclass has
-the method; the other three do not build. The script prints the reason for each.
+The geometric mean of the 13 programs that run is 0.96 of PyPy's time; seven of them are slower than under PyPy.
+Json does not build: its `json.py` takes `str()` of an object whose class has no `__str__` ("printing a _JsonValue is
+not supported yet").
 
 ## Results (one run of the script)
 
