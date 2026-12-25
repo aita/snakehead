@@ -1,9 +1,9 @@
-# indexes: 2596 of 3042; 2215 of 2659; 1188 of 1316
+# indexes: 2597 of 3043; 2216 of 2660; 1189 of 1317
 # divisors: 116 of 117; 80 of 81; 47 of 47
 # shift counts: 327 of 329; 201 of 201; 44 of 48
 # pop()s: 101 of 121; 90 of 110; 60 of 64
-# bounds: 20648 of 21597; none claimed; none claimed
-# programs with threads, not checked: 96 of 1328; 95 of 1308; 83 of 1205
+# bounds: 20654 of 21603; none claimed; none claimed
+# programs with threads, not checked: 96 of 1332; 95 of 1312; 83 of 1209
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -213,6 +213,7 @@ tests/cases/dyn_int_of_bool.py:
 tests/cases/dyn_operator.py:
 tests/cases/dyn_slice_texts.py:
 tests/cases/dyn_vars_loop.py:
+tests/cases/dynamic_and_or_mixed.py:
 tests/cases/dynamic_bytes.py:
 tests/cases/dynamic_bytes_basics.py:
 tests/cases/dynamic_bytes_errors.py:
@@ -264,6 +265,7 @@ tests/cases/dynamic_namedtuple_values.py:
 tests/cases/dynamic_nested_class_names.py:
 tests/cases/dynamic_object_identity.py:
 tests/cases/dynamic_object_index.py:
+tests/cases/dynamic_operator_defaults.py:
 tests/cases/dynamic_operator_order.py:
 tests/cases/dynamic_properties.py:
 tests/cases/dynamic_property_called.py:
@@ -274,6 +276,7 @@ tests/cases/dynamic_set_strs.py:
 tests/cases/dynamic_slices_raise.py:
 tests/cases/dynamic_sort_changed.py:
 tests/cases/dynamic_special_results.py:
+tests/cases/dynamic_top_lambdas.py:
 tests/cases/dynamic_type_values.py:
 tests/cases/dynamic_typed_list_changes.py:
 tests/cases/dynamic_typed_list_places.py:
@@ -392,6 +395,7 @@ tests/cases/frame_reuse_shapes.py:
 tests/cases/frames.py:
 tests/cases/from_iterables.py:
 tests/cases/frozenset_keys.py:
+tests/cases/fstring_counter_and_call.py:
 tests/cases/function_values_in_comprehension.py:
 tests/cases/functools_cache.py:
 tests/cases/functools_cache_calls.py:
