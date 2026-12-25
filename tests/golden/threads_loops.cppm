@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+// What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its
+//         body
 // runs, though another thread (or the body itself) stores another there.
 module;
 
@@ -18,6 +19,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_loops {
+
+inline constexpr const char* snk_file_ = "threads_loops.py";
 
 struct Item;
 snakehead::list<Item*> items(snakehead::Int k);
@@ -49,7 +52,8 @@ struct Gate : snakehead::Object {
     // L19: def __enter__(self) -> int:
     SNK_SMALL snakehead::Int enter_();
 
-    // L23: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+    // L23: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -105,7 +109,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_loops.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_loops.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_loops.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L105: def main() -> None:

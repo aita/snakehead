@@ -23,6 +23,8 @@ import snakehead;
 
 export namespace snk::sort_listsort {
 
+inline constexpr const char* snk_file_ = "sort_listsort.py";
+
 // L13: class Lcg:
 // A small linear congruential generator (glibc's constants), the same in both runs.
 struct Lcg : snakehead::Object {

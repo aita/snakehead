@@ -27,149 +27,95 @@ SNK_SMALL snakehead::Int sq(snakehead::Int n)
 // L28: def label(n: int) -> str:
 SNK_SMALL snakehead::str label(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"label", "jobs_generic.py", 28};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("label", 28, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+
     // L29: return "n" + str(n)
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str value_1 = snakehead::format("n", n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format("n", n);  SNK_KEEP(value_1); SNK_CHECK_GC(29);
     return value_1;
 }
 
 // L32: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "jobs_generic.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Executor*, snakehead::Executor*,
-              snakehead::Future<snakehead::Int>*, Holder<snakehead::Int>*, snakehead::Int,
-              snakehead::Future<snakehead::Int>*, snakehead::Future<snakehead::Int>*,
-              snakehead::list<snakehead::Int>, snakehead::Future<snakehead::str>*, snakehead::str,
-              snakehead::list<Holder<snakehead::str>*>, snakehead::list<Holder<snakehead::str>*>,
-              snakehead::list<snakehead::str>, Holder<snakehead::str>*);
+    SNK_DEF("main", 32, void);
+    SNK_ROOTS((snakehead::Executor*) snk_h_executor_33_9, (snakehead::Executor*) ex,
+            (snakehead::Future<snakehead::Int>*) tmp_1, (Holder<snakehead::Int>*) h,
+            (snakehead::Int) get_1, (snakehead::Future<snakehead::Int>*) tmp_2,
+            (snakehead::Future<snakehead::Int>*) tmp_3, (snakehead::list<snakehead::Int>) gather_1,
+            (snakehead::Future<snakehead::str>*) tmp_4, (snakehead::str) one_1,
+            (snakehead::list<Holder<snakehead::str>*>) snk_h_comp_38_13,
+            (snakehead::list<Holder<snakehead::str>*>) hs,
+            (snakehead::list<snakehead::str>) snk_h_comp_39_14,
+            (Holder<snakehead::str>*) snk_h_v_x_39_14);
+
     snakehead::Executor* snk_h_executor_33_9 = snakehead::make_executor(2);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_executor_33_9);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::Executor* ex = snk_h_executor_33_9;
-            snakehead::shadow::root<1>(snk_roots_, ex);
-            // L34: h = Holder(ex.submit(sq, 3))
-            snakehead::Future<snakehead::Int>* tmp_1 = snakehead::submit_job(ex,
-                                                                             +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_generic::sq(a0); },
-                                                                             3);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            snakehead::shadow::root<1>(snk_roots_, ex);
-            SNK_CHECK(34);
-            snakehead::shadow::safe_point();
-            Holder<snakehead::Int>* h = snakehead::init(snakehead::make<Holder<snakehead::Int>>(),
-                                                        tmp_1);
-            snakehead::shadow::root<3>(snk_roots_, h);
-            // L35: print(h.get())
-            snakehead::Int get_1 = h->get();
-            snakehead::shadow::root<4>(snk_roots_, get_1);
-            SNK_CHECK(35);
-            snakehead::print(get_1);
-            snakehead::shadow::root<4>(snk_roots_, get_1);
-            SNK_CHECK(35);
-            snakehead::shadow::safe_point();
-            // L36: print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
-            snakehead::Future<snakehead::Int>* tmp_2 = snakehead::submit_job(ex,
-                                                                             +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_generic::sq(a0); },
-                                                                             1);
-            snakehead::shadow::root<5>(snk_roots_, tmp_2);
-            snakehead::shadow::root<1>(snk_roots_, ex);
-            SNK_CHECK(36);
-            snakehead::shadow::safe_point();
-            snakehead::Future<snakehead::Int>* tmp_3 = snakehead::submit_job(ex,
-                                                                             +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_generic::sq(a0); },
-                                                                             2);
-            snakehead::shadow::root<6>(snk_roots_, tmp_3);
-            snakehead::shadow::root<1>(snk_roots_, ex);
-            SNK_CHECK(36);
-            snakehead::shadow::safe_point();
-            snakehead::list<snakehead::Int> gather_1 = ::snk::jobs_generic::gather<snakehead::Int>(snakehead::list<snakehead::Future<snakehead::Int>*>{tmp_2,
-                                                                                                                                                       tmp_3});
-            snakehead::shadow::root<7>(snk_roots_, gather_1);
-            SNK_CHECK(36);
-            snakehead::print(gather_1);
-            snakehead::shadow::root<7>(snk_roots_, gather_1);
-            SNK_CHECK(36);
-            snakehead::shadow::safe_point();
-            // L37: print(one(ex.submit(label, 4)))
-            snakehead::Future<snakehead::str>* tmp_4 = snakehead::submit_job(ex,
-                                                                             +[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_generic::label(a0); },
-                                                                             4);
-            snakehead::shadow::root<8>(snk_roots_, tmp_4);
-            snakehead::shadow::root<1>(snk_roots_, ex);
-            SNK_CHECK(37);
-            snakehead::shadow::safe_point();
-            snakehead::str one_1 = ::snk::jobs_generic::one<snakehead::str>(tmp_4);
-            snakehead::shadow::root<9>(snk_roots_, one_1);
-            SNK_CHECK(37);
-            snakehead::print(one_1);
-            snakehead::shadow::root<9>(snk_roots_, one_1);
-            SNK_CHECK(37);
-            snakehead::shadow::safe_point();
-            snakehead::list<Holder<snakehead::str>*> snk_h_comp_38_13;
-            snakehead::shadow::root<10>(snk_roots_, snk_h_comp_38_13);
-            for (std::int64_t snk_h_v_i_38_13 = 0; snk_h_v_i_38_13 < 3; ) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(38);
-                const std::int64_t snk_h_v_i_38_13_end_1 = snakehead::range_block_end(snk_h_v_i_38_13,
-                                                                                      3, 1);
-                for (; snk_h_v_i_38_13 < snk_h_v_i_38_13_end_1; snk_h_v_i_38_13++) {
-                    snakehead::shadow::safe_point();
-                    // L38: [Holder(ex.submit(label, i)) for i in range(3)]
-                    snakehead::Future<snakehead::str>* tmp_5 = snakehead::submit_job(ex,
-                                                                                     +[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_generic::label(a0); },
-                                                                                     snk_h_v_i_38_13);
-                    snakehead::shadow::root<1>(snk_roots_, ex);
-                    SNK_CHECK(38);
-                    snk_h_comp_38_13.append(snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-                                                            tmp_5));
-                }
+            SNK_KEEP(snk_h_executor_33_9); SNK_CHECK_GC(33);
+    SNK_TRY {
+        snakehead::Executor* ex = snk_h_executor_33_9;  SNK_KEEP(ex);
+        // L34: h = Holder(ex.submit(sq, 3))
+        snakehead::Future<snakehead::Int>* tmp_1 =
+                snakehead::submit_job(ex,
+                +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_generic::sq(a0); },
+                3);  SNK_KEEP(tmp_1, ex); SNK_CHECK_GC(34);
+        Holder<snakehead::Int>* h = snakehead::init(snakehead::make<Holder<snakehead::Int>>(),
+                tmp_1);  SNK_KEEP(h);
+        // L35: print(h.get())
+        snakehead::Int get_1 = h->get();  SNK_KEEP(get_1); SNK_CHECK(35);
+        snakehead::print(get_1);  SNK_KEEP(get_1); SNK_CHECK_GC(35);
+        // L36: print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
+        snakehead::Future<snakehead::Int>* tmp_2 =
+                snakehead::submit_job(ex,
+                +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_generic::sq(a0); },
+                1);  SNK_KEEP(tmp_2, ex); SNK_CHECK_GC(36);
+        snakehead::Future<snakehead::Int>* tmp_3 =
+                snakehead::submit_job(ex,
+                +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_generic::sq(a0); },
+                2);  SNK_KEEP(tmp_3, ex); SNK_CHECK_GC(36);
+        snakehead::list<snakehead::Int> gather_1 =
+                ::snk::jobs_generic::gather<snakehead::Int>(
+                snakehead::list<snakehead::Future<snakehead::Int>*>{tmp_2, tmp_3});
+                SNK_KEEP(gather_1); SNK_CHECK(36);
+        snakehead::print(gather_1);  SNK_KEEP(gather_1); SNK_CHECK_GC(36);
+        // L37: print(one(ex.submit(label, 4)))
+        snakehead::Future<snakehead::str>* tmp_4 =
+                snakehead::submit_job(ex,
+                +[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_generic::label(a0); },
+                4);  SNK_KEEP(tmp_4, ex); SNK_CHECK_GC(37);
+        snakehead::str one_1 = ::snk::jobs_generic::one<snakehead::str>(tmp_4);
+                SNK_KEEP(one_1); SNK_CHECK(37);
+        snakehead::print(one_1);  SNK_KEEP(one_1); SNK_CHECK_GC(37);
+        snakehead::list<Holder<snakehead::str>*> snk_h_comp_38_13;  SNK_KEEP(snk_h_comp_38_13);
+        for (std::int64_t snk_h_v_i_38_13 = 0; snk_h_v_i_38_13 < 3; ) {  SNK_GC_POLL(38);
+            const std::int64_t snk_h_v_i_38_13_end_1 =
+                    snakehead::range_block_end(snk_h_v_i_38_13, 3, 1);
+            for (; snk_h_v_i_38_13 < snk_h_v_i_38_13_end_1; snk_h_v_i_38_13++) {  SNK_GC();
+                // L38: [Holder(ex.submit(label, i)) for i in range(3)]
+                snakehead::Future<snakehead::str>* tmp_5 =
+                        snakehead::submit_job(ex,
+                        +[](snakehead::Int a0) -> snakehead::str {
+                         return ::snk::jobs_generic::label(a0); }, snk_h_v_i_38_13);
+                        SNK_KEEP(ex); SNK_CHECK(38);
+                snk_h_comp_38_13.append(snakehead::init(snakehead::make<Holder<snakehead::str>>(),
+                        tmp_5));
             }
-            snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            snakehead::shadow::unroot<6>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
-            snakehead::list<Holder<snakehead::str>*> hs = snk_h_comp_38_13;
-            snakehead::shadow::root<11>(snk_roots_, hs);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            // L39: print([x.get() for x in hs])
-            snakehead::list<snakehead::str> snk_h_comp_39_14;
-            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_39_14);
-            for (Holder<snakehead::str>* snk_h_v_x_39_14 : hs) {
-                snakehead::shadow::root<13>(snk_roots_, snk_h_v_x_39_14);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(39);
-                // L39: [x.get() for x in hs])
-                snakehead::str get_2 = snk_h_v_x_39_14->get();
-                SNK_CHECK(39);
-                snk_h_comp_39_14.append(get_2);
-            }
-            snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::print(snk_h_comp_39_14);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_39_14);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            SNK_CHECK(39);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::finally([&] {
-            snk_h_executor_33_9->shutdown(true);
-        }));
-    SNK_PASS
+        }
+                SNK_DROP(ex, gather_1, h, one_1, tmp_1, tmp_2, tmp_3, tmp_4);
+        snakehead::list<Holder<snakehead::str>*> hs = snk_h_comp_38_13;
+                SNK_KEEP(hs); SNK_DROP(snk_h_comp_38_13);
+        // L39: print([x.get() for x in hs])
+        snakehead::list<snakehead::str> snk_h_comp_39_14;  SNK_KEEP(snk_h_comp_39_14);
+        for (Holder<snakehead::str>* snk_h_v_x_39_14 : hs) {
+                    SNK_KEEP(snk_h_v_x_39_14); SNK_GC_POLL(39);
+            // L39: [x.get() for x in hs])
+            snakehead::str get_2 = snk_h_v_x_39_14->get();  SNK_CHECK(39);
+            snk_h_comp_39_14.append(get_2);
+        }
+                SNK_DROP(hs);
+        snakehead::print(snk_h_comp_39_14);
+                SNK_KEEP(snk_h_comp_39_14); SNK_DROP(snk_h_comp_39_14); SNK_CHECK_GC(39);
+    } SNK_FINALLY {
+        snk_h_executor_33_9->shutdown(true);
+    } SNK_END_TRY
 }
 
 }  // namespace snk::jobs_generic

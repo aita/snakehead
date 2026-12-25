@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file boxes.cppm boxes.py
-22 8 class Box[T: (int, float)]:
-43 20 def label(self) -> str:
-45 21 return "box"
-63 24 class Grid[T: (int, float), U: (int, float)]:
-106 38 class Point[T: (int, float)]:
-g 126
-148 15 def bump[U](self, u: U) -> T:
-154 16 self.x = self.x + 1
-158 17 print(len([u, u]))
-161 18 return self.x * 3
-f 150 162 15 bump
-163 15 def bump[U](self, u: U) -> T:
-169 16 self.x = self.x + 1
-173 17 print(len([u, u]))
-176 18 return self.x * 3
-f 165 177 15 bump
-194 32 def scale[V](self, v: V) -> T:
-204 33 print(len([v]))
-207 34 return self.x * 2
-f 197 208 32 scale
-209 32 def scale[V](self, v: V) -> T:
-219 33 print(len([v]))
-222 34 return self.x * 2
-f 212 223 32 scale
-224 32 def scale[V](self, v: V) -> T:
-234 33 print(len([v]))
-237 34 return self.x * 2
-f 227 238 32 scale
-239 32 def scale[V](self, v: V) -> T:
-249 33 print(len([v]))
-252 34 return self.x * 2
-f 242 253 32 scale
-258 44 def tagged[V](self, v: V, x: T) -> T:
-268 45 print(len([v, v, v]))
-271 46 return x * 3 + self.n
-f 261 272 44 tagged
-273 44 def tagged[V](self, v: V, x: T) -> T:
-281 45 print(len([v, v, v]))
-285 46 return x * 3 + self.n
-f 275 288 44 tagged
+24 8 class Box[T: (int, float)]:
+45 20 def label(self) -> str:
+47 21 return "box"
+62 24 class Grid[T: (int, float), U: (int, float)]:
+98 38 class Point[T: (int, float)]:
+g 118
+138 15 def bump[U](self, u: U) -> T:
+143 16 self.x = self.x + 1
+144 17 print(len([u, u]))
+145 18 return self.x * 3
+f 140 146 15 bump
+147 15 def bump[U](self, u: U) -> T:
+152 16 self.x = self.x + 1
+153 17 print(len([u, u]))
+154 18 return self.x * 3
+f 149 155 15 bump
+172 32 def scale[V](self, v: V) -> T:
+178 33 print(len([v]))
+179 34 return self.x * 2
+f 175 180 32 scale
+181 32 def scale[V](self, v: V) -> T:
+187 33 print(len([v]))
+188 34 return self.x * 2
+f 184 189 32 scale
+190 32 def scale[V](self, v: V) -> T:
+196 33 print(len([v]))
+197 34 return self.x * 2
+f 193 198 32 scale
+199 32 def scale[V](self, v: V) -> T:
+205 33 print(len([v]))
+206 34 return self.x * 2
+f 202 207 32 scale
+212 44 def tagged[V](self, v: V, x: T) -> T:
+217 45 print(len([v, v, v]))
+218 46 return x * 3 + self.n
+f 214 219 44 tagged
+220 44 def tagged[V](self, v: V, x: T) -> T:
+225 45 print(len([v, v, v]))
+227 46 return x * 3 + self.n
+f 222 230 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
 24 10 self.x: T = x * 2
@@ -78,28 +78,28 @@ f 97 105 29 total
 125 42 return x * 2 + self.n
 f 121 128 41 scaled
 131 49 def local_use() -> None:
-143 50 b = Box(1)
-147 51 print(b.twice(), b.bump("s"), b.label())
-158 52 g = Grid(1, 2.5)
-162 53 print(g.scale("v"), g.total())
-170 54 p: Point[int] = Point(1)
-173 55 print(p.scaled(2), p.tagged(0.5, 3))
-f 132 183 49 local_use
+141 50 b = Box(1)
+143 51 print(b.twice(), b.bump("s"), b.label())
+147 52 g = Grid(1, 2.5)
+150 53 print(g.scale("v"), g.total())
+153 54 p: Point[int] = Point(1)
+155 55 print(p.scaled(2), p.tagged(0.5, 3))
+f 132 158 49 local_use
 file constrained.cppm constrained.py
 0 24 main()
 file constrained.impl.cpp constrained.py
 0 24 main()
 23 8 def main() -> None:
-45 9 local_use()
-48 10 b = Box(3)
-52 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
-67 12 f: Box[float] = Box(1.5)
-71 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
-80 14 g = Grid(2, 3)
-83 15 h: Grid[float, int] = Grid(0.5, 4)
-87 16 print(g.total(), h.total())
-94 17 print(g.scale([1]), h.scale("s"))
-105 18 p: Point[int] = Point(2)
-107 19 q: Point[float] = Point(5)
-110 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
-f 24 128 8 main
+42 9 local_use()
+43 10 b = Box(3)
+46 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
+52 12 f: Box[float] = Box(1.5)
+54 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
+59 14 g = Grid(2, 3)
+61 15 h: Grid[float, int] = Grid(0.5, 4)
+64 16 print(g.total(), h.total())
+68 17 print(g.scale([1]), h.scale("s"))
+72 18 p: Point[int] = Point(2)
+73 19 q: Point[float] = Point(5)
+75 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
+f 24 81 8 main

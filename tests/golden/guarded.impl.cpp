@@ -16,27 +16,11 @@ namespace snk::guarded {
 // L5: def __init__(self, why: str) -> None:
 SNK_SMALL void Oops::init_(snakehead::str why)
 {
-    static constexpr snakehead::Function fn_{"__init__", "guarded.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 5, void);
+
     snakehead::set_exception_args(this);
     this->why = snakehead::stored<snakehead::str>(this, why);
 }
-
-void Oops::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->why);
-}
-
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"guarded.Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "guarded",
-                                             snakehead::type_id("guarded", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
 
 // L11: def __init__(self, tag: str) -> None:
 SNK_SMALL void Box::init_(snakehead::str tag)
@@ -47,78 +31,53 @@ SNK_SMALL void Box::init_(snakehead::str tag)
 // L14: def __enter__(self) -> "Box":
 SNK_SMALL Box* Box::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "guarded.py", 14};
-    SNK_FRAME(Box*);
-    SNK_ENTER();
-    snakehead::print("enter", tag);
-    SNK_CHECK(15);
+    SNK_DEF("__enter__", 14, Box*);
+
+    snakehead::print("enter", tag);  SNK_CHECK(15);
     return this;
 }
 
-// L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+// L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+//         TracebackType | None) -> None:
 SNK_SMALL bool Box::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "guarded.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::print("exit", tag);
-    SNK_CHECK(20);
+    SNK_DEF("__exit__", 18, bool);
+
+    snakehead::print("exit", tag);  SNK_CHECK(20);
     return false;
 }
-
-void Box::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->tag);
-}
-
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"guarded.Box", nullptr, &Box::gc_type, "guarded",
-                                            snakehead::type_id("guarded", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // guarded.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "guarded.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, Box*);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (Box*) OPENED_1);
+
     {
-        auto&& snk_held_1 = snakehead::init(snakehead::make<Box>(), "b");
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        snakehead::with_(snk_fn_, 23, snk_held_1, [&](Box* OPENED_1) {
-            SNK_FRAME(void);
-            snakehead::shadow::root<1>(snk_roots_, OPENED_1);
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Box>(), "b");  SNK_KEEP(snk_held_1);
+
+        SNK_WITH(snk_held_1, 23, Box* OPENED_1) {
+                    SNK_KEEP(OPENED_1);
             ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
-            snakehead::print("inside", ::snk::guarded::OPENED->tag);
-            SNK_CHECK(24);
-            snakehead::shadow::safe_point();
-            ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag);
-        });
+            snakehead::print("inside", ::snk::guarded::OPENED->tag);  SNK_CHECK_GC(24);
+            ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(
+                    ::snk::guarded::OPENED->tag);
+        } SNK_END_WITH
     }
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L27: raise Oops("bad")
-            Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), "bad");
-            SNK_CHECK(27);
-            SNK_RAISE(oops_1, 27);
-        },
-        snakehead::except<Oops>([&](Oops* err) {
-            SNK_FRAME(void);
-            snakehead::print("caught", err->why);
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    ::snk::guarded::LAST = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag + "!");
-    snakehead::shadow::safe_point();
+            SNK_PASS();
+    SNK_TRY {
+        // L27: raise Oops("bad")
+        Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), "bad");  SNK_CHECK(27);
+        SNK_RAISE(oops_1, 27);
+    } SNK_EXCEPT(Oops, err) {
+        snakehead::print("caught", err->why);  SNK_CHECK_GC(29);
+    } SNK_END_TRY
+    ::snk::guarded::LAST = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag +
+            "!");  SNK_GC();
 }
 
-// The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (guarded.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -136,5 +95,30 @@ void snk_h_init()
         snk_h_done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Oops::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->why);
+}
+
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
+        0, &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"guarded.Oops", &snakehead::Exception::descriptor,
+        &Oops::gc_type, "guarded", snakehead::type_id("guarded", "Oops"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Oops>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+
+void Box::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->tag);
+}
+
+const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
+const snakehead::Descriptor Box::descriptor{"guarded.Box", nullptr, &Box::gc_type, "guarded",
+        snakehead::type_id("guarded", "Box"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Box>};
 
 }  // namespace snk::guarded

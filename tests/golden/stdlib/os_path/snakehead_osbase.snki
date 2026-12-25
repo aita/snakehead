@@ -54,4 +54,4 @@ def put(name: str, value: str) -> None: may raise ValueError, Exception, Unicode
 def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name
 def Environ___iter__(self: Environ) -> Iterator[str]: generator; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 65f3a86767ca51bdc7eda24c1c21e256
+cpp-interface 2fa416ce2c51086fef35b539e17f2c27

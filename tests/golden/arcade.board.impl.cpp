@@ -20,16 +20,11 @@ namespace snk::arcade::board {
 // L6: def __init__(self) -> None:
 void Board::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "arcade/board.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+
     cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-                                                               snakehead::list<snakehead::Int>());
-    snakehead::shadow::safe_point();
-    for (std::int64_t _ = 0; _ < ::snk::arcade::SIZE * ::snk::arcade::SIZE; _++) {
-        snakehead::shadow::safe_point();
+            snakehead::list<snakehead::Int>());  SNK_GC();
+    for (std::int64_t _ = 0; _ < ::snk::arcade::SIZE * ::snk::arcade::SIZE; _++) {  SNK_GC();
         cells.append(0);
     }
 }
@@ -37,32 +32,33 @@ void Board::init_()
 // L11: def put(self, row: int, col: int, value: int) -> None:
 SNK_SMALL void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
 {
-    static constexpr snakehead::Function fn_{"put", "arcade/board.py", 11};
-    SNK_FRAME(void);
-    SNK_REQUIRE(cells.put(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), value),
-                12);
+    SNK_DEF_LEAF("put", 11, void);
+
+    SNK_REQUIRE(cells.put(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col),
+            value), 12);
 }
 
 // L14: def get(self, row: int, col: int) -> int:
 SNK_SMALL snakehead::Int Board::get(snakehead::Int row, snakehead::Int col)
 {
-    static constexpr snakehead::Function fn_{"get", "arcade/board.py", 14};
-    SNK_FRAME(snakehead::Int);
+    SNK_DEF_LEAF("get", 14, snakehead::Int);
+
     // L15: return self.cells[row * SIZE + col]
     snakehead::Int item_1{};
-    SNK_REQUIRE(cells.item(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), item_1),
-                15);
+    SNK_REQUIRE(cells.item(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col),
+            item_1), 15);
     return item_1;
 }
 
 // L17: def score(self) -> int:
 SNK_SMALL snakehead::Int Board::score()
 {
-    static constexpr snakehead::Function fn_{"score", "arcade/board.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("score", 17, snakehead::Int);
+
     return snakehead::list_sum(cells);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
 
 void Board::trace_fields(snakehead::Tracer& t) const
 {
@@ -70,11 +66,9 @@ void Board::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType Board::gc_type{sizeof(Board), &snakehead::trace_object<Board>, nullptr,
-                                       false, 0, &Board::descriptor};
+        false, 0, &Board::descriptor};
 const snakehead::Descriptor Board::descriptor{"arcade.board.Board", nullptr, &Board::gc_type,
-                                              "arcade.board",
-                                              snakehead::type_id("arcade.board", "Board"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Board>};
+        "arcade.board", snakehead::type_id("arcade.board", "Board"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Board>};
 
 }  // namespace snk::arcade::board

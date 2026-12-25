@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::init_self_link {
 
+inline constexpr const char* snk_file_ = "init_self_link.py";
+
 // L5: class Link:
 struct Link : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -64,7 +66,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // init_self_link.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (init_self_link.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (init_self_link.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L36: ring = Link(0) print(values(ring), ring.next is ring) for i in range(5):

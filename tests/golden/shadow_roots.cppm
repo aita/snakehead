@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::shadow_roots {
 
+inline constexpr const char* snk_file_ = "shadow_roots.py";
+
 snakehead::Int churn(snakehead::Int n);
 
 // L39: class Resource:
@@ -37,7 +39,8 @@ struct Resource : snakehead::Object {
     // L44: def __enter__(self) -> list[str]:
     SNK_SMALL snakehead::list<snakehead::str> enter_();
 
-    // L47: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
+    // L47: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -129,7 +132,9 @@ inline snakehead::list<snakehead::str> GLOBAL = snakehead::list<snakehead::str>:
 
 // L21: def chunks(n: int) -> Iterator[list[str]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snakehead::NoneType, snakehead::NoneType> {
+struct chunks final
+        : snakehead::Generator<snakehead::list<snakehead::str>, snakehead::NoneType,
+        snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -148,7 +153,8 @@ struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snak
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::list<snakehead::str>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::list<snakehead::str>& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -159,7 +165,9 @@ struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snak
 
 // L33: def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct pairs final : snakehead::Generator<std::pair<snakehead::str, snakehead::list<snakehead::Int>>, snakehead::NoneType, snakehead::NoneType> {
+struct pairs final
+        : snakehead::Generator<std::pair<snakehead::str, snakehead::list<snakehead::Int>>,
+        snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -178,9 +186,10 @@ struct pairs final : snakehead::Generator<std::pair<snakehead::str, snakehead::l
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(std::pair<snakehead::str, snakehead::list<snakehead::Int>>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::str,
-                                      snakehead::list<snakehead::Int>>& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(
+            std::pair<snakehead::str, snakehead::list<snakehead::Int>>& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(std::pair<snakehead::str, snakehead::list<snakehead::Int>>& out) override;
@@ -277,10 +286,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // shadow_roots.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (shadow_roots.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (shadow_roots.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L8: import textwrap from collections.abc import Iterator from types import TracebackType def churn(n: int) -> int:
+// L8: import textwrap from collections.abc import Iterator from types import TracebackType def
+//         churn(n: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::shadow_roots

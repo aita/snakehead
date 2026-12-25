@@ -23,11 +23,12 @@ import snakehead;
 
 export namespace snk::match_flow {
 
+inline constexpr const char* snk_file_ = "match_flow.py";
+
 // L10: class Level(IntEnum):
 enum class Level { LOW, HIGH };
 inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Level"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -73,21 +74,22 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
+inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
     return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L15: class State(Enum):
 enum class State { IDLE, RUNNING, DONE };
 inline constexpr snakehead::Descriptor State_type_{"State", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "State"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "State"), snakehead::Kind::Enum};
 
 inline constexpr std::array<State, 3> enum_members_(State)
 {
@@ -140,7 +142,8 @@ inline std::string repr_text(State c)
     return std::string("<State.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(State c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(State c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(State a, State b) { return a == b; }
 
 // L21: @dataclass
@@ -201,7 +204,8 @@ struct Machine : snakehead::Object {
 
 // L102: def tokens(words: list[str]) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct tokens final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -216,7 +220,8 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -235,12 +240,12 @@ SNK_SMALL snakehead::Int guard_binds(snakehead::Int n);
 SNK_SMALL snakehead::str evaluated_once(snakehead::Int n);
 
 // L82: def run(commands: list[Move | Say | Quit]) -> tuple[int, int, int]:
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<std::variant<Move*,
-                                                               Quit*, Say*>> commands);
+std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(
+        snakehead::list<std::variant<Move*, Quit*, Say*>> commands);
 
 // L115: def nested(v: int | str | None, w: int | None) -> str:
 snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostate> v,
-                      std::variant<snakehead::Int, std::monostate> w);
+        std::variant<snakehead::Int, std::monostate> w);
 
 // L131: def level(lv: Level) -> str:
 SNK_SMALL snakehead::str level(Level lv);

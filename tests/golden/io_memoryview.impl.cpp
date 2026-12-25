@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data.
+// Files written from a bytearray and a memoryview, and read into a memoryview; and the other
+//         modules' data.
 module;
 
 #include <cstdint>
@@ -31,412 +32,265 @@ namespace snk::io_memoryview {
 // L11: def written(path: str, a: bytearray) -> None:
 void written(snakehead::str path, snakehead::bytearray a)
 {
-    static constexpr snakehead::Function fn_{"written", "io_memoryview.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(path), decltype(a), snakehead::stack<::snk::pathlib::Path>,
-              snakehead::stack<::snk::pathlib::Path>, snakehead::stack<::snk::pathlib::Path>,
-              snakehead::stack<::snk::pathlib::Path>, ::snk::snakehead_memoryview::memoryview*,
-              ::snk::io::BufferedWriter*, ::snk::io::BufferedWriter*, snakehead::Int,
-              snakehead::Int, ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              ::snk::snakehead_memoryview::memoryview*, ::snk::snakehead_memoryview::memoryview*,
-              ::snk::io::FileIO*, ::snk::io::FileIO*, snakehead::Int,
-              ::snk::snakehead_memoryview::memoryview*, ::snk::io::BufferedRandom*,
-              ::snk::io::BufferedRandom*, ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              snakehead::Int, ::snk::pathlib::Path*, snakehead::bytes, ::snk::pathlib::Path*,
-              ::snk::pathlib::Path*, ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              ::snk::pathlib::Path*, snakehead::Int, ::snk::snakehead_memoryview::memoryview*,
-              snakehead::Int, snakehead::Int, ::snk::pathlib::Path*, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::stack<::snk::pathlib::Path> path_obj;
-    snakehead::shadow::root<2>(snk_roots_, path_obj);
-    snakehead::stack<::snk::pathlib::Path> path_obj_1;
-    snakehead::shadow::root<3>(snk_roots_, path_obj_1);
-    snakehead::stack<::snk::pathlib::Path> path_obj_2;
-    snakehead::shadow::root<4>(snk_roots_, path_obj_2);
-    snakehead::stack<::snk::pathlib::Path> path_obj_3;
-    snakehead::shadow::root<5>(snk_roots_, path_obj_3);
-    ::snk::snakehead_memoryview::memoryview* v = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                        std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                        snakehead::bytearray,
-                                                                        snakehead::bytes,
-                                                                        ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-    snakehead::shadow::root<6>(snk_roots_, v);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    SNK_DEF("written", 11, void);
+    SNK_ROOTS(path, a, (snakehead::stack<::snk::pathlib::Path>) path_obj,
+            (snakehead::stack<::snk::pathlib::Path>) path_obj_1,
+            (snakehead::stack<::snk::pathlib::Path>) path_obj_2,
+            (snakehead::stack<::snk::pathlib::Path>) path_obj_3,
+            (::snk::snakehead_memoryview::memoryview*) v, (::snk::io::BufferedWriter*) tmp_1,
+            (::snk::io::BufferedWriter*) f, (snakehead::Int) write_1, (snakehead::Int) write_2,
+            (::snk::snakehead_memoryview::memoryview*) _part_1, (snakehead::Int) write_3,
+            (::snk::snakehead_memoryview::memoryview*) cast_1, (snakehead::Int) write_4,
+            (::snk::snakehead_memoryview::memoryview*) _part_2, (snakehead::Int) write_5,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1,
+            (::snk::snakehead_memoryview::memoryview*) _part_3, (::snk::io::FileIO*) tmp_2,
+            (::snk::io::FileIO*) raw, (snakehead::Int) write_7,
+            (::snk::snakehead_memoryview::memoryview*) _part_4, (::snk::io::BufferedRandom*) tmp_3,
+            (::snk::io::BufferedRandom*) g, (::snk::snakehead_memoryview::memoryview*) _part_5,
+            (snakehead::Int) write_9, (snakehead::Int) write_10, (::snk::pathlib::Path*) path_1,
+            (snakehead::bytes) read_bytes_1, (::snk::pathlib::Path*) path_2,
+            (::snk::pathlib::Path*) self_1, (::snk::snakehead_memoryview::memoryview*) _part_6,
+            (snakehead::Int) write_bytes_1, (::snk::pathlib::Path*) path_3, (snakehead::Int) fd,
+            (::snk::snakehead_memoryview::memoryview*) _part_7, (snakehead::Int) write_11,
+            (snakehead::Int) write_12, (::snk::pathlib::Path*) path_4,
+            (snakehead::bytes) read_bytes_3);
+
+    snakehead::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
+    snakehead::stack<::snk::pathlib::Path> path_obj_1;  SNK_KEEP(path_obj_1);
+    snakehead::stack<::snk::pathlib::Path> path_obj_2;  SNK_KEEP(path_obj_2);
+    snakehead::stack<::snk::pathlib::Path> path_obj_3;  SNK_KEEP(path_obj_3);
+    ::snk::snakehead_memoryview::memoryview* v =
+            snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+            std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+            snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
+            SNK_KEEP(v); SNK_CHECK_GC(12);
     // L13: with open(path, "wb") as f:
-    //          print(f.write(a), f.write(v), f.write(v[2:6]), f.write(v.cast("I")), f.write(v[3:3]), f.write(memoryview(b"abc")[1:]))
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "wb",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(13);
-    ::snk::io::BufferedWriter* tmp_1 = snakehead::overload_member<2>(open_1, "open",
-                                                                     "BufferedWriter",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<7>(snk_roots_, tmp_1);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 13, tmp_1, [&](::snk::io::BufferedWriter* f) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<8>(snk_roots_, f);
-        // L14: print(f.write(a), f.write(v), f.write(v[2:6]), f.write(v.cast("I")), f.write(v[3:3]), f.write(memoryview(b"abc")[1:]))
+    //          print(f.write(a), f.write(v), f.write(v[2:6]), f.write(v.cast("I")),
+    //         f.write(v[3:3]), f.write(memoryview(b"abc")[1:]))
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
+            ::snk::io::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+            std::in_place_index<2>, path}, "wb", -1,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            SNK_CHECK(13);
+    ::snk::io::BufferedWriter* tmp_1 =
+            snakehead::overload_member<2>(open_1, "open", "BufferedWriter",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    SNK_WITH(tmp_1, 13, ::snk::io::BufferedWriter* f) {
+                SNK_KEEP(f);
+        // L14: print(f.write(a), f.write(v), f.write(v[2:6]), f.write(v.cast("I")),
+        //         f.write(v[3:3]), f.write(memoryview(b"abc")[1:]))
         snakehead::Int write_1 = f->write(snakehead::bytes::of_view(a));
-        snakehead::shadow::root<9>(snk_roots_, write_1);
-        snakehead::shadow::root<1>(snk_roots_, a);
-        SNK_CHECK(14);
-        snakehead::shadow::safe_point();
-        snakehead::bytes _bytes_1 = v->_bytes();
-        SNK_CHECK(14);
-        snakehead::Int write_2 = f->write(_bytes_1);
-        snakehead::shadow::root<10>(snk_roots_, write_2);
-        SNK_CHECK(14);
-        ::snk::snakehead_memoryview::memoryview* _part_1 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 2},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 6});
-        snakehead::shadow::root<11>(snk_roots_, _part_1);
-        SNK_CHECK(14);
-        snakehead::bytes _bytes_2 = _part_1->_bytes();
-        snakehead::shadow::unroot<11>(snk_roots_);
-        SNK_CHECK(14);
-        snakehead::Int write_3 = f->write(_bytes_2);
-        snakehead::shadow::root<12>(snk_roots_, write_3);
-        SNK_CHECK(14);
+                SNK_KEEP(write_1, a); SNK_CHECK_GC(14);
+        snakehead::bytes _bytes_1 = v->_bytes();  SNK_CHECK(14);
+        snakehead::Int write_2 = f->write(_bytes_1);  SNK_KEEP(write_2); SNK_CHECK(14);
+        ::snk::snakehead_memoryview::memoryview* _part_1 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 6});
+                SNK_KEEP(_part_1); SNK_CHECK(14);
+        snakehead::bytes _bytes_2 = _part_1->_bytes();  SNK_DROP(_part_1); SNK_CHECK(14);
+        snakehead::Int write_3 = f->write(_bytes_2);  SNK_KEEP(write_3); SNK_CHECK(14);
         ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast("I");
-        snakehead::shadow::root<13>(snk_roots_, cast_1);
-        SNK_CHECK(14);
-        snakehead::bytes _bytes_3 = cast_1->_bytes();
-        snakehead::shadow::unroot<13>(snk_roots_);
-        SNK_CHECK(14);
-        snakehead::Int write_4 = f->write(_bytes_3);
-        snakehead::shadow::root<14>(snk_roots_, write_4);
-        SNK_CHECK(14);
-        ::snk::snakehead_memoryview::memoryview* _part_2 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 3},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 3});
-        snakehead::shadow::root<15>(snk_roots_, _part_2);
-        SNK_CHECK(14);
-        snakehead::bytes _bytes_4 = _part_2->_bytes();
-        snakehead::shadow::unroot<15>(snk_roots_);
-        SNK_CHECK(14);
-        snakehead::Int write_5 = f->write(_bytes_4);
-        snakehead::shadow::root<16>(snk_roots_, write_5);
-        SNK_CHECK(14);
-        ::snk::snakehead_memoryview::memoryview* memoryview_1 = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                                       std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                                       snakehead::bytearray,
-                                                                                       snakehead::bytes,
-                                                                                       ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>, snakehead::bytes_literal<"abc">()});
-        snakehead::shadow::root<17>(snk_roots_, memoryview_1);
-        SNK_CHECK(14);
-        snakehead::shadow::safe_point();
-        ::snk::snakehead_memoryview::memoryview* _part_3 = memoryview_1->_part(std::variant<snakehead::Int,
-                                                                               std::monostate>{std::in_place_index<0>, 1},
-                                                                               std::variant<snakehead::Int,
-                                                                               std::monostate>{std::in_place_index<1>});
-        snakehead::shadow::root<18>(snk_roots_, _part_3);
-        snakehead::shadow::unroot<17>(snk_roots_);
-        SNK_CHECK(14);
-        snakehead::bytes _bytes_5 = _part_3->_bytes();
-        snakehead::shadow::unroot<18>(snk_roots_);
-        SNK_CHECK(14);
-        snakehead::Int write_6 = f->write(_bytes_5);
-        SNK_CHECK(14);
+                SNK_KEEP(cast_1); SNK_CHECK(14);
+        snakehead::bytes _bytes_3 = cast_1->_bytes();  SNK_DROP(cast_1); SNK_CHECK(14);
+        snakehead::Int write_4 = f->write(_bytes_3);  SNK_KEEP(write_4); SNK_CHECK(14);
+        ::snk::snakehead_memoryview::memoryview* _part_2 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+                SNK_KEEP(_part_2); SNK_CHECK(14);
+        snakehead::bytes _bytes_4 = _part_2->_bytes();  SNK_DROP(_part_2); SNK_CHECK(14);
+        snakehead::Int write_5 = f->write(_bytes_4);  SNK_KEEP(write_5); SNK_CHECK(14);
+        ::snk::snakehead_memoryview::memoryview* memoryview_1 =
+                snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+                std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+                snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
+                snakehead::bytes_literal<"abc">()});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(14);
+        ::snk::snakehead_memoryview::memoryview* _part_3 =
+                memoryview_1->_part(std::variant<snakehead::Int, std::monostate>{
+                std::in_place_index<0>, 1},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                SNK_KEEP(_part_3); SNK_DROP(memoryview_1); SNK_CHECK(14);
+        snakehead::bytes _bytes_5 = _part_3->_bytes();  SNK_DROP(_part_3); SNK_CHECK(14);
+        snakehead::Int write_6 = f->write(_bytes_5);  SNK_CHECK(14);
         snakehead::print(write_1, write_2, write_3, write_4, write_5, write_6);
-        snakehead::shadow::root<9>(snk_roots_, write_1);
-        snakehead::shadow::root<10>(snk_roots_, write_2);
-        snakehead::shadow::root<12>(snk_roots_, write_3);
-        snakehead::shadow::root<14>(snk_roots_, write_4);
-        snakehead::shadow::root<16>(snk_roots_, write_5);
-        SNK_CHECK(14);
-        snakehead::shadow::safe_point();
-    });
-    SNK_PASS
+                SNK_KEEP(write_1, write_2, write_3, write_4, write_5); SNK_CHECK_GC(14);
+    } SNK_END_WITH  SNK_PASS();
     // L15: with open(path, "ab", buffering=0) as raw:
     //          print(raw.write(a), raw.write(v[1:3]))
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "ab",
-                                                                                                                                                                             0,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(15);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
+            ::snk::io::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+            std::in_place_index<2>, path}, "ab", 0,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            SNK_CHECK(15);
     ::snk::io::FileIO* tmp_2 = snakehead::overload_member<3>(open_2, "open", "FileIO",
-                                                             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<19>(snk_roots_, tmp_2);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 15, tmp_2, [&](::snk::io::FileIO* raw) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<20>(snk_roots_, raw);
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    SNK_WITH(tmp_2, 15, ::snk::io::FileIO* raw) {
+                SNK_KEEP(raw);
         // L16: print(raw.write(a), raw.write(v[1:3]))
         snakehead::Int write_7 = raw->write(snakehead::bytes::of_view(a));
-        snakehead::shadow::root<21>(snk_roots_, write_7);
-        snakehead::shadow::root<1>(snk_roots_, a);
-        SNK_CHECK(16);
-        snakehead::shadow::safe_point();
-        ::snk::snakehead_memoryview::memoryview* _part_4 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 1},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 3});
-        snakehead::shadow::root<22>(snk_roots_, _part_4);
-        SNK_CHECK(16);
-        snakehead::bytes _bytes_6 = _part_4->_bytes();
-        snakehead::shadow::unroot<22>(snk_roots_);
-        SNK_CHECK(16);
-        snakehead::Int write_8 = raw->write(_bytes_6);
-        SNK_CHECK(16);
-        snakehead::print(write_7, write_8);
-        snakehead::shadow::root<21>(snk_roots_, write_7);
-        SNK_CHECK(16);
-        snakehead::shadow::safe_point();
-    });
-    SNK_PASS
+                SNK_KEEP(write_7, a); SNK_CHECK_GC(16);
+        ::snk::snakehead_memoryview::memoryview* _part_4 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+                SNK_KEEP(_part_4); SNK_CHECK(16);
+        snakehead::bytes _bytes_6 = _part_4->_bytes();  SNK_DROP(_part_4); SNK_CHECK(16);
+        snakehead::Int write_8 = raw->write(_bytes_6);  SNK_CHECK(16);
+        snakehead::print(write_7, write_8);  SNK_KEEP(write_7); SNK_CHECK_GC(16);
+    } SNK_END_WITH  SNK_PASS();
     // L17: with open(path, "r+b") as g:
     //          g.seek(5)
     //          print(g.write(v[:4]), g.write(a))
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "r+b",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(17);
-    ::snk::io::BufferedRandom* tmp_3 = snakehead::overload_member<0>(open_3, "open",
-                                                                     "BufferedRandom",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<23>(snk_roots_, tmp_3);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 17, tmp_3, [&](::snk::io::BufferedRandom* g) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<24>(snk_roots_, g);
-        g->seek(5, 0);
-        SNK_CHECK(18);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 =
+            ::snk::io::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+            std::in_place_index<2>, path}, "r+b", -1,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            SNK_CHECK(17);
+    ::snk::io::BufferedRandom* tmp_3 =
+            snakehead::overload_member<0>(open_3, "open", "BufferedRandom",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
+    SNK_WITH(tmp_3, 17, ::snk::io::BufferedRandom* g) {
+                SNK_KEEP(g);
+        g->seek(5, 0);  SNK_CHECK(18);
         // L19: print(g.write(v[:4]), g.write(a))
-        ::snk::snakehead_memoryview::memoryview* _part_5 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<1>},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 4});
-        snakehead::shadow::root<25>(snk_roots_, _part_5);
-        SNK_CHECK(19);
-        snakehead::bytes _bytes_7 = _part_5->_bytes();
-        snakehead::shadow::unroot<25>(snk_roots_);
-        SNK_CHECK(19);
-        snakehead::Int write_9 = g->write(_bytes_7);
-        snakehead::shadow::root<26>(snk_roots_, write_9);
-        SNK_CHECK(19);
+        ::snk::snakehead_memoryview::memoryview* _part_5 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+                SNK_KEEP(_part_5); SNK_CHECK(19);
+        snakehead::bytes _bytes_7 = _part_5->_bytes();  SNK_DROP(_part_5); SNK_CHECK(19);
+        snakehead::Int write_9 = g->write(_bytes_7);  SNK_KEEP(write_9); SNK_CHECK(19);
         snakehead::Int write_10 = g->write(snakehead::bytes::of_view(a));
-        snakehead::shadow::root<27>(snk_roots_, write_10);
-        snakehead::shadow::root<1>(snk_roots_, a);
-        SNK_CHECK(19);
-        snakehead::shadow::safe_point();
-        snakehead::print(write_9, write_10);
-        snakehead::shadow::root<27>(snk_roots_, write_10);
-        snakehead::shadow::root<26>(snk_roots_, write_9);
-        SNK_CHECK(19);
-        snakehead::shadow::safe_point();
-    });
-    SNK_PASS
+                SNK_KEEP(write_10, a); SNK_CHECK_GC(19);
+        snakehead::print(write_9, write_10);  SNK_KEEP(write_10, write_9); SNK_CHECK_GC(19);
+    } SNK_END_WITH  SNK_PASS();
     // L20: print(Path(path).read_bytes().hex())
     ::snk::pathlib::Path* path_1 = snakehead::init_rooted(path_obj.make(),
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          ::snk::pathlib::PurePath*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
-    snakehead::shadow::root<28>(snk_roots_, path_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+            ::snk::pathlib::PurePath*,
+            snakehead::str>>{
+            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            snakehead::str>{std::in_place_index<2>, path}});  SNK_KEEP(path_1); SNK_CHECK_GC(20);
     snakehead::bytes read_bytes_1 = path_1->read_bytes();
-    snakehead::shadow::root<29>(snk_roots_, read_bytes_1);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::print(read_bytes_1.hex());
-    snakehead::shadow::unroot<29>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(read_bytes_1); SNK_DROP(path_1); SNK_CHECK(20);
+    snakehead::print(read_bytes_1.hex());  SNK_DROP(read_bytes_1); SNK_CHECK_GC(20);
     // L21: print(Path(path).write_bytes(v[4:9]), Path(path).read_bytes())
     ::snk::pathlib::Path* path_2 = snakehead::init_rooted(path_obj_1.make(),
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          ::snk::pathlib::PurePath*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
-    snakehead::shadow::root<30>(snk_roots_, path_2);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    ::snk::pathlib::Path* self_1 = path_2;
-    snakehead::shadow::root<31>(snk_roots_, self_1);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    ::snk::snakehead_memoryview::memoryview* _part_6 = v->_part(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 4},
-                                                                std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 9});
-    snakehead::shadow::root<32>(snk_roots_, _part_6);
-    SNK_CHECK(21);
-    snakehead::bytes _bytes_8 = _part_6->_bytes();
-    snakehead::shadow::unroot<32>(snk_roots_);
-    SNK_CHECK(21);
+            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+            ::snk::pathlib::PurePath*,
+            snakehead::str>>{
+            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            snakehead::str>{std::in_place_index<2>, path}});  SNK_KEEP(path_2); SNK_CHECK_GC(21);
+    ::snk::pathlib::Path* self_1 = path_2;  SNK_KEEP(self_1); SNK_DROP(path_2);
+    ::snk::snakehead_memoryview::memoryview* _part_6 =
+            v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 9});
+            SNK_KEEP(_part_6); SNK_CHECK(21);
+    snakehead::bytes _bytes_8 = _part_6->_bytes();  SNK_DROP(_part_6); SNK_CHECK(21);
     snakehead::Int write_bytes_1 = self_1->write_bytes(_bytes_8);
-    snakehead::shadow::root<33>(snk_roots_, write_bytes_1);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    SNK_CHECK(21);
+            SNK_KEEP(write_bytes_1); SNK_DROP(self_1); SNK_CHECK(21);
     ::snk::pathlib::Path* path_3 = snakehead::init_rooted(path_obj_2.make(),
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          ::snk::pathlib::PurePath*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
-    snakehead::shadow::root<34>(snk_roots_, path_3);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::bytes read_bytes_2 = path_3->read_bytes();
-    snakehead::shadow::unroot<34>(snk_roots_);
-    SNK_CHECK(21);
-    snakehead::print(write_bytes_1, read_bytes_2);
-    snakehead::shadow::root<33>(snk_roots_, write_bytes_1);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::Int fd = ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*,
-                                        snakehead::str>{std::in_place_index<1>, path},
-                                        ::snk::os::O_RDWR_, 511);
-    snakehead::shadow::root<35>(snk_roots_, fd);
-    SNK_CHECK(22);
+            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+            ::snk::pathlib::PurePath*,
+            snakehead::str>>{
+            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            snakehead::str>{std::in_place_index<2>, path}});  SNK_KEEP(path_3); SNK_CHECK_GC(21);
+    snakehead::bytes read_bytes_2 = path_3->read_bytes();  SNK_DROP(path_3); SNK_CHECK(21);
+    snakehead::print(write_bytes_1, read_bytes_2);  SNK_KEEP(write_bytes_1); SNK_CHECK_GC(21);
+    snakehead::Int fd = ::snk::os::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
+            path}, ::snk::os::O_RDWR_, 511);  SNK_KEEP(fd); SNK_CHECK(22);
     // L23: print(os.write(fd, v[:3]), os.write(fd, a))
-    ::snk::snakehead_memoryview::memoryview* _part_7 = v->_part(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<1>},
-                                                                std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 3});
-    snakehead::shadow::root<36>(snk_roots_, _part_7);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::bytes _bytes_9 = _part_7->_bytes();
-    snakehead::shadow::unroot<36>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::Int write_11 = ::snk::os::write(fd, _bytes_9);
-    snakehead::shadow::root<37>(snk_roots_, write_11);
-    SNK_CHECK(23);
+    ::snk::snakehead_memoryview::memoryview* _part_7 =
+            v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            SNK_KEEP(_part_7); SNK_DROP(v); SNK_CHECK(23);
+    snakehead::bytes _bytes_9 = _part_7->_bytes();  SNK_DROP(_part_7); SNK_CHECK(23);
+    snakehead::Int write_11 = ::snk::os::write(fd, _bytes_9);  SNK_KEEP(write_11); SNK_CHECK(23);
     snakehead::Int write_12 = ::snk::os::write(fd, snakehead::bytes::of_view(a));
-    snakehead::shadow::root<38>(snk_roots_, write_12);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::print(write_11, write_12);
-    snakehead::shadow::root<37>(snk_roots_, write_11);
-    snakehead::shadow::root<38>(snk_roots_, write_12);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    ::snk::os::close(fd);
-    SNK_CHECK(24);
+            SNK_KEEP(write_12, a); SNK_DROP(a); SNK_CHECK_GC(23);
+    snakehead::print(write_11, write_12);  SNK_KEEP(write_11, write_12); SNK_CHECK_GC(23);
+    ::snk::os::close(fd);  SNK_CHECK(24);
     // L25: print(Path(path).read_bytes().hex())
     ::snk::pathlib::Path* path_4 = snakehead::init_rooted(path_obj_3.make(),
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          ::snk::pathlib::PurePath*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
-    snakehead::shadow::root<39>(snk_roots_, path_4);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+            ::snk::pathlib::PurePath*,
+            snakehead::str>>{
+            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            snakehead::str>{std::in_place_index<2>, path}});
+            SNK_KEEP(path_4); SNK_DROP(path); SNK_CHECK_GC(25);
     snakehead::bytes read_bytes_3 = path_4->read_bytes();
-    snakehead::shadow::root<40>(snk_roots_, read_bytes_3);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::print(read_bytes_3.hex());
-    snakehead::shadow::unroot<40>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(read_bytes_3); SNK_DROP(path_4); SNK_CHECK(25);
+    snakehead::print(read_bytes_3.hex());  SNK_DROP(read_bytes_3); SNK_CHECK_GC(25);
 }
 
 // L28: def read(path: str, a: bytearray) -> None:
 void read(snakehead::str path, snakehead::bytearray a)
 {
-    static constexpr snakehead::Function fn_{"read", "io_memoryview.py", 28};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(path), decltype(a), snakehead::stack<::snk::pathlib::Path>,
-              snakehead::stack<::snk::pathlib::Path>, ::snk::snakehead_memoryview::memoryview*,
-              ::snk::pathlib::Path*, ::snk::pathlib::Path*, snakehead::list<snakehead::Int>,
-              snakehead::bytes, ::snk::io::BufferedReader*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedReader*, snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int,
-              snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::str, ::snk::io::FileIO*,
-              ::snk::io::FileIO*, snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::bytearray,
-              ::snk::pathlib::Path*, ::snk::pathlib::Path*, snakehead::list<snakehead::Int>,
-              snakehead::bytes, ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              ::snk::io::BufferedReader*, ::snk::io::BufferedReader*, snakehead::Int,
-              snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::stack<::snk::pathlib::Path> path_obj;
-    snakehead::shadow::root<2>(snk_roots_, path_obj);
-    snakehead::stack<::snk::pathlib::Path> path_obj_1;
-    snakehead::shadow::root<3>(snk_roots_, path_obj_1);
-    ::snk::snakehead_memoryview::memoryview* v = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                        std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                        snakehead::bytearray,
-                                                                        snakehead::bytes,
-                                                                        ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-    snakehead::shadow::root<4>(snk_roots_, v);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
+    SNK_DEF("read", 28, void);
+    SNK_ROOTS(path, a, (snakehead::stack<::snk::pathlib::Path>) path_obj,
+            (snakehead::stack<::snk::pathlib::Path>) path_obj_1,
+            (::snk::snakehead_memoryview::memoryview*) v, (::snk::pathlib::Path*) path_1,
+            (::snk::pathlib::Path*) self_1, (snakehead::list<snakehead::Int>) snk_h_comp_30_33,
+            (snakehead::bytes) tmp_1, (::snk::io::BufferedReader*) f,
+            (::snk::io::BufferedReader*) tmp_2, (::snk::io::BufferedReader*) f_1,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto,
+            (::snk::snakehead_memoryview::memoryview*) _part_1, (snakehead::Int) _filled_by_1,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto_1,
+            (::snk::snakehead_memoryview::memoryview*) cast_1, (snakehead::Int) _filled_by_2,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto_2,
+            (::snk::snakehead_memoryview::memoryview*) _part_2, (snakehead::Int) _filled_by_3,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto_3,
+            (::snk::snakehead_memoryview::memoryview*) _part_3, (snakehead::Int) _filled_by_4,
+            (snakehead::Int) _filled_by_5,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto_4,
+            (::snk::snakehead_memoryview::memoryview*) toreadonly_1, (snakehead::str) tmp_3,
+            (::snk::io::FileIO*) tmp_4, (::snk::io::FileIO*) raw,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto_5,
+            (::snk::snakehead_memoryview::memoryview*) _part_4, (snakehead::Int) _filled_by_6,
+            (snakehead::bytearray) big, (::snk::pathlib::Path*) path_2,
+            (::snk::pathlib::Path*) self_2, (snakehead::list<snakehead::Int>) snk_h_comp_44_32,
+            (snakehead::bytes) tmp_5, (::snk::snakehead_memoryview::memoryview*) whole,
+            (snakehead::Int) at, (::snk::io::BufferedReader*) tmp_6,
+            (::snk::io::BufferedReader*) f_2, (snakehead::Int) n,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto_6,
+            (::snk::snakehead_memoryview::memoryview*) _part_5, (snakehead::Int) snk_u,
+            (snakehead::Int) crc32_1, (snakehead::Int) crc32_2);
+
+    snakehead::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
+    snakehead::stack<::snk::pathlib::Path> path_obj_1;  SNK_KEEP(path_obj_1);
+    ::snk::snakehead_memoryview::memoryview* v =
+            snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+            std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+            snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
+            SNK_KEEP(v); SNK_CHECK_GC(29);
     // L30: Path(path).write_bytes(bytes(range(100, 130)))
     ::snk::pathlib::Path* path_1 = snakehead::init_rooted(path_obj.make(),
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          ::snk::pathlib::PurePath*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
-    snakehead::shadow::root<5>(snk_roots_, path_1);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    ::snk::pathlib::Path* self_1 = path_1;
-    snakehead::shadow::root<6>(snk_roots_, self_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::list<snakehead::Int> snk_h_comp_30_33;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_30_33);
-    for (std::int64_t snk_h_elt_30_33 = 100; snk_h_elt_30_33 < 130; snk_h_elt_30_33++) {
-        snakehead::shadow::safe_point();
+            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+            ::snk::pathlib::PurePath*,
+            snakehead::str>>{
+            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            snakehead::str>{std::in_place_index<2>, path}});  SNK_KEEP(path_1); SNK_CHECK_GC(30);
+    ::snk::pathlib::Path* self_1 = path_1;  SNK_KEEP(self_1); SNK_DROP(path_1);
+    snakehead::list<snakehead::Int> snk_h_comp_30_33;  SNK_KEEP(snk_h_comp_30_33);
+    for (std::int64_t snk_h_elt_30_33 = 100; snk_h_elt_30_33 < 130; snk_h_elt_30_33++) {  SNK_GC();
         snk_h_comp_30_33.append(snakehead::small(snk_h_elt_30_33));
     }
     snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snk_h_comp_30_33);
-    snakehead::shadow::root<8>(snk_roots_, tmp_1);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_30_33);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    self_1->write_bytes(tmp_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(30);
+            SNK_KEEP(tmp_1, snk_h_comp_30_33); SNK_DROP(snk_h_comp_30_33); SNK_CHECK_GC(30);
+    self_1->write_bytes(tmp_1);  SNK_DROP(self_1, tmp_1); SNK_CHECK(30);
     ::snk::io::BufferedReader* f;
     // L31: with open(path, "rb") as f:
     //          print(f.readinto(v[1:5]), a.hex())
@@ -448,444 +302,259 @@ void read(snakehead::str path, snakehead::bytearray a)
     //              f.readinto(v.toreadonly())
     //          except TypeError as e:
     //              print(e)
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "rb",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(31);
-    ::snk::io::BufferedReader* tmp_2 = snakehead::overload_member<1>(open_1, "open",
-                                                                     "BufferedReader",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<10>(snk_roots_, tmp_2);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 31, tmp_2, [&](::snk::io::BufferedReader* f_1) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<11>(snk_roots_, f_1);
-        snakehead::shadow::root<9>(snk_roots_, f = f_1);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
+            ::snk::io::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+            std::in_place_index<2>, path}, "rb", -1,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            SNK_CHECK(31);
+    ::snk::io::BufferedReader* tmp_2 =
+            snakehead::overload_member<1>(open_1, "open", "BufferedReader",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
+    SNK_WITH(tmp_2, 31, ::snk::io::BufferedReader* f_1) {
+                SNK_KEEP(f_1);
+        f = f_1;  SNK_KEEP(f);
         // L32: print(f.readinto(v[1:5]), a.hex())
-        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto = snakehead::bind_method(f,
-                                                                                              &::snk::io::BufferedReader::readinto);
-        snakehead::shadow::root<12>(snk_roots_, readinto);
-        snakehead::shadow::root<9>(snk_roots_, f);
-        snakehead::shadow::safe_point();
-        ::snk::snakehead_memoryview::memoryview* _part_1 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 1},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 5});
-        snakehead::shadow::root<13>(snk_roots_, _part_1);
-        SNK_CHECK(32);
+        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto =
+                snakehead::bind_method(f, &::snk::io::BufferedReader::readinto);
+                SNK_KEEP(readinto, f); SNK_GC();
+        ::snk::snakehead_memoryview::memoryview* _part_1 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+                SNK_KEEP(_part_1); SNK_CHECK(32);
         snakehead::Int _filled_by_1 = _part_1->_filled_by(readinto);
-        snakehead::shadow::root<14>(snk_roots_, _filled_by_1);
-        snakehead::shadow::unroot<13>(snk_roots_);
-        SNK_CHECK(32);
-        snakehead::print(_filled_by_1, a.hex());
-        snakehead::shadow::root<14>(snk_roots_, _filled_by_1);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(_filled_by_1); SNK_DROP(_part_1); SNK_CHECK(32);
+        snakehead::print(_filled_by_1, a.hex());  SNK_KEEP(_filled_by_1); SNK_CHECK_GC(32);
         // L33: print(f.readinto(v.cast("I")), a.hex())
-        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_1 = snakehead::bind_method(f,
-                                                                                                &::snk::io::BufferedReader::readinto);
-        snakehead::shadow::root<15>(snk_roots_, readinto_1);
-        snakehead::shadow::root<9>(snk_roots_, f);
-        snakehead::shadow::safe_point();
+        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_1 =
+                snakehead::bind_method(f, &::snk::io::BufferedReader::readinto);
+                SNK_KEEP(readinto_1, f); SNK_GC();
         ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast("I");
-        snakehead::shadow::root<16>(snk_roots_, cast_1);
-        SNK_CHECK(33);
+                SNK_KEEP(cast_1); SNK_CHECK(33);
         snakehead::Int _filled_by_2 = cast_1->_filled_by(readinto_1);
-        snakehead::shadow::root<17>(snk_roots_, _filled_by_2);
-        snakehead::shadow::unroot<16>(snk_roots_);
-        snakehead::shadow::unroot<15>(snk_roots_);
-        SNK_CHECK(33);
-        snakehead::print(_filled_by_2, a.hex());
-        snakehead::shadow::root<17>(snk_roots_, _filled_by_2);
-        SNK_CHECK(33);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(_filled_by_2); SNK_DROP(cast_1, readinto_1); SNK_CHECK(33);
+        snakehead::print(_filled_by_2, a.hex());  SNK_KEEP(_filled_by_2); SNK_CHECK_GC(33);
         // L34: print(f.readinto(v[2:2]), f.readinto1(v[:3]), a.hex())
-        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_2 = snakehead::bind_method(f,
-                                                                                                &::snk::io::BufferedReader::readinto);
-        snakehead::shadow::root<18>(snk_roots_, readinto_2);
-        snakehead::shadow::root<9>(snk_roots_, f);
-        snakehead::shadow::safe_point();
-        ::snk::snakehead_memoryview::memoryview* _part_2 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 2},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 2});
-        snakehead::shadow::root<19>(snk_roots_, _part_2);
-        SNK_CHECK(34);
+        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_2 =
+                snakehead::bind_method(f, &::snk::io::BufferedReader::readinto);
+                SNK_KEEP(readinto_2, f); SNK_GC();
+        ::snk::snakehead_memoryview::memoryview* _part_2 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+                SNK_KEEP(_part_2); SNK_CHECK(34);
         snakehead::Int _filled_by_3 = _part_2->_filled_by(readinto_2);
-        snakehead::shadow::root<20>(snk_roots_, _filled_by_3);
-        snakehead::shadow::unroot<19>(snk_roots_);
-        snakehead::shadow::unroot<18>(snk_roots_);
-        SNK_CHECK(34);
-        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_3 = snakehead::bind_method(f,
-                                                                                                &::snk::io::BufferedIOBase::readinto1);
-        snakehead::shadow::root<21>(snk_roots_, readinto_3);
-        snakehead::shadow::root<9>(snk_roots_, f);
-        snakehead::shadow::safe_point();
-        ::snk::snakehead_memoryview::memoryview* _part_3 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<1>},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 3});
-        snakehead::shadow::root<22>(snk_roots_, _part_3);
-        SNK_CHECK(34);
+                SNK_KEEP(_filled_by_3); SNK_DROP(_part_2, readinto_2); SNK_CHECK(34);
+        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_3 =
+                snakehead::bind_method(f, &::snk::io::BufferedIOBase::readinto1);
+                SNK_KEEP(readinto_3, f); SNK_GC();
+        ::snk::snakehead_memoryview::memoryview* _part_3 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+                SNK_KEEP(_part_3); SNK_CHECK(34);
         snakehead::Int _filled_by_4 = _part_3->_filled_by(readinto_3);
-        snakehead::shadow::root<23>(snk_roots_, _filled_by_4);
-        snakehead::shadow::unroot<22>(snk_roots_);
-        snakehead::shadow::unroot<21>(snk_roots_);
-        SNK_CHECK(34);
+                SNK_KEEP(_filled_by_4); SNK_DROP(_part_3, readinto_3); SNK_CHECK(34);
         snakehead::print(_filled_by_3, _filled_by_4, a.hex());
-        snakehead::shadow::root<20>(snk_roots_, _filled_by_3);
-        snakehead::shadow::root<23>(snk_roots_, _filled_by_4);
-        SNK_CHECK(34);
-        snakehead::shadow::safe_point();
-        f->seek(-3, 2);
-        SNK_CHECK(35);
+                SNK_KEEP(_filled_by_3, _filled_by_4); SNK_CHECK_GC(34);
+        f->seek(-3, 2);  SNK_CHECK(35);
         // L36: print(f.readinto(v), a.hex())
-        snakehead::Int _filled_by_5 = v->_filled_by(snakehead::bind_method(f,
-                                                                           &::snk::io::BufferedReader::readinto));
-        snakehead::shadow::root<24>(snk_roots_, _filled_by_5);
-        snakehead::shadow::root<9>(snk_roots_, f);
-        SNK_CHECK(36);
-        snakehead::shadow::safe_point();
-        snakehead::print(_filled_by_5, a.hex());
-        snakehead::shadow::root<24>(snk_roots_, _filled_by_5);
-        SNK_CHECK(36);
-        snakehead::shadow::safe_point();
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L38: f.readinto(v.toreadonly())
-                snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_4 = snakehead::bind_method(f,
-                                                                                                        &::snk::io::BufferedReader::readinto);
-                snakehead::shadow::root<25>(snk_roots_, readinto_4);
-                snakehead::shadow::root<9>(snk_roots_, f);
-                snakehead::shadow::safe_point();
-                ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
-                snakehead::shadow::root<26>(snk_roots_, toreadonly_1);
-                SNK_CHECK(38);
-                toreadonly_1->_filled_by(readinto_4);
-                snakehead::shadow::unroot<25>(snk_roots_);
-                snakehead::shadow::unroot<26>(snk_roots_);
-                SNK_CHECK(38);
-            },
-            snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-                SNK_FRAME(void);
-                // L40: print(e)
-                snakehead::str tmp_3 = snakehead::exception_str(e);
-                snakehead::shadow::root<27>(snk_roots_, tmp_3);
-                SNK_CHECK(40);
-                snakehead::shadow::safe_point();
-                snakehead::print(tmp_3);
-                snakehead::shadow::root<27>(snk_roots_, tmp_3);
-                snakehead::shadow::unroot<27>(snk_roots_);
-                SNK_CHECK(40);
-                snakehead::shadow::safe_point();
-            }));
-        snakehead::shadow::unroot<12>(snk_roots_);
-        SNK_PASS
-    });
-    SNK_PASS
+        snakehead::Int _filled_by_5 = v->_filled_by(
+                snakehead::bind_method(f, &::snk::io::BufferedReader::readinto));
+                SNK_KEEP(_filled_by_5, f); SNK_CHECK_GC(36);
+        snakehead::print(_filled_by_5, a.hex());  SNK_KEEP(_filled_by_5); SNK_CHECK_GC(36);
+        SNK_TRY {
+            // L38: f.readinto(v.toreadonly())
+            snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_4 =
+                    snakehead::bind_method(f, &::snk::io::BufferedReader::readinto);
+                    SNK_KEEP(readinto_4, f); SNK_GC();
+            ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
+                    SNK_KEEP(toreadonly_1); SNK_CHECK(38);
+            toreadonly_1->_filled_by(readinto_4);
+                    SNK_DROP(readinto_4, toreadonly_1); SNK_CHECK(38);
+        } SNK_EXCEPT(snakehead::TypeError, e) {
+            // L40: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
+            snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(40);
+        } SNK_END_GUARD  SNK_DROP(readinto); SNK_PASS();
+    } SNK_END_WITH  SNK_PASS();
     // L41: with open(path, "rb", buffering=0) as raw:
     //          print(raw.readinto(v[:6]), a.hex())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "rb",
-                                                                                                                                                                             0,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(41);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
+            ::snk::io::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+            std::in_place_index<2>, path}, "rb", 0,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            SNK_CHECK(41);
     ::snk::io::FileIO* tmp_4 = snakehead::overload_member<3>(open_2, "open", "FileIO",
-                                                             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<28>(snk_roots_, tmp_4);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 41, tmp_4, [&](::snk::io::FileIO* raw) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<29>(snk_roots_, raw);
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
+    SNK_WITH(tmp_4, 41, ::snk::io::FileIO* raw) {
+                SNK_KEEP(raw);
         // L42: print(raw.readinto(v[:6]), a.hex())
-        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_5 = snakehead::bind_method(raw,
-                                                                                                &::snk::io::FileIO::readinto);
-        snakehead::shadow::root<30>(snk_roots_, readinto_5);
-        snakehead::shadow::safe_point();
-        ::snk::snakehead_memoryview::memoryview* _part_4 = v->_part(std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<1>},
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, 6});
-        snakehead::shadow::root<31>(snk_roots_, _part_4);
-        SNK_CHECK(42);
+        snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_5 =
+                snakehead::bind_method(raw, &::snk::io::FileIO::readinto);
+                SNK_KEEP(readinto_5); SNK_GC();
+        ::snk::snakehead_memoryview::memoryview* _part_4 =
+                v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 6});
+                SNK_KEEP(_part_4); SNK_CHECK(42);
         snakehead::Int _filled_by_6 = _part_4->_filled_by(readinto_5);
-        snakehead::shadow::root<32>(snk_roots_, _filled_by_6);
-        snakehead::shadow::unroot<31>(snk_roots_);
-        snakehead::shadow::unroot<30>(snk_roots_);
-        SNK_CHECK(42);
-        snakehead::print(_filled_by_6, a.hex());
-        snakehead::shadow::root<32>(snk_roots_, _filled_by_6);
-        SNK_CHECK(42);
-        snakehead::shadow::safe_point();
-    });
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_PASS
+                SNK_KEEP(_filled_by_6); SNK_DROP(_part_4, readinto_5); SNK_CHECK(42);
+        snakehead::print(_filled_by_6, a.hex());  SNK_KEEP(_filled_by_6); SNK_CHECK_GC(42);
+    } SNK_END_WITH  SNK_DROP(a, v); SNK_PASS();
     snakehead::bytearray big = snakehead::bytearray::of_count(20000);
-    snakehead::shadow::root<33>(snk_roots_, big);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(big); SNK_CHECK_GC(43);
     // L44: Path(path).write_bytes(bytes(i % 251 for i in range(20_000)))
     ::snk::pathlib::Path* path_2 = snakehead::init_rooted(path_obj_1.make(),
-                                                          snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          ::snk::pathlib::PurePath*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
-    snakehead::shadow::root<34>(snk_roots_, path_2);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    ::snk::pathlib::Path* self_2 = path_2;
-    snakehead::shadow::root<35>(snk_roots_, self_2);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::list<snakehead::Int> snk_h_comp_44_32;
-    snakehead::shadow::root<36>(snk_roots_, snk_h_comp_44_32);
-    for (std::int64_t snk_h_v_i_44_32 = 0; snk_h_v_i_44_32 < 20000; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(44);
-        const std::int64_t snk_h_v_i_44_32_end_1 = snakehead::range_block_end(snk_h_v_i_44_32,
-                                                                              20000, 1);
-        for (; snk_h_v_i_44_32 < snk_h_v_i_44_32_end_1; snk_h_v_i_44_32++) {
-            snakehead::shadow::safe_point();
+            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+            ::snk::pathlib::PurePath*,
+            snakehead::str>>{
+            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            snakehead::str>{std::in_place_index<2>, path}});  SNK_KEEP(path_2); SNK_CHECK_GC(44);
+    ::snk::pathlib::Path* self_2 = path_2;  SNK_KEEP(self_2); SNK_DROP(path_2);
+    snakehead::list<snakehead::Int> snk_h_comp_44_32;  SNK_KEEP(snk_h_comp_44_32);
+    for (std::int64_t snk_h_v_i_44_32 = 0; snk_h_v_i_44_32 < 20000; ) {  SNK_GC_POLL(44);
+        const std::int64_t snk_h_v_i_44_32_end_1 =
+                snakehead::range_block_end(snk_h_v_i_44_32, 20000, 1);
+        for (; snk_h_v_i_44_32 < snk_h_v_i_44_32_end_1; snk_h_v_i_44_32++) {  SNK_GC();
             snk_h_comp_44_32.append(snakehead::small(snakehead::mod64(snk_h_v_i_44_32, 251)));
         }
     }
     snakehead::bytes tmp_5 = snakehead::bytes::of_ints(snk_h_comp_44_32);
-    snakehead::shadow::root<37>(snk_roots_, tmp_5);
-    snakehead::shadow::root<36>(snk_roots_, snk_h_comp_44_32);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    self_2->write_bytes(tmp_5);
-    snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    SNK_CHECK(44);
-    ::snk::snakehead_memoryview::memoryview* whole = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                            std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                            snakehead::bytearray,
-                                                                            snakehead::bytes,
-                                                                            ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, big});
-    snakehead::shadow::root<38>(snk_roots_, whole);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    snakehead::Int at;
-    snakehead::shadow::root<39>(snk_roots_, at);
+            SNK_KEEP(tmp_5, snk_h_comp_44_32); SNK_DROP(snk_h_comp_44_32); SNK_CHECK_GC(44);
+    self_2->write_bytes(tmp_5);  SNK_DROP(self_2, tmp_5); SNK_CHECK(44);
+    ::snk::snakehead_memoryview::memoryview* whole =
+            snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+            std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+            snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>,
+            big});  SNK_KEEP(whole); SNK_CHECK_GC(45);
+    snakehead::Int at;  SNK_KEEP(at);
     // L46: with open(path, "rb") as f:
     //          at = 0
     //          while n := f.readinto(whole[at : at + 7_000]):
     //              at += n
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, path},
-                                                                                                                                                                             "rb",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(46);
-    ::snk::io::BufferedReader* tmp_6 = snakehead::overload_member<1>(open_3, "open",
-                                                                     "BufferedReader",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<40>(snk_roots_, tmp_6);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 46, tmp_6, [&](::snk::io::BufferedReader* f_2) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<41>(snk_roots_, f_2);
-        snakehead::shadow::root<9>(snk_roots_, f = f_2);
-        snakehead::shadow::root<39>(snk_roots_, at = 0);
-        snakehead::Int n;
-        snakehead::shadow::root<42>(snk_roots_, n);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 =
+            ::snk::io::open(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+            std::in_place_index<2>, path}, "rb", -1,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            SNK_DROP(path); SNK_CHECK(46);
+    ::snk::io::BufferedReader* tmp_6 =
+            snakehead::overload_member<1>(open_3, "open", "BufferedReader",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+    SNK_WITH(tmp_6, 46, ::snk::io::BufferedReader* f_2) {
+                SNK_KEEP(f_2);
+        f = f_2;  SNK_KEEP(f);
+        at = 0;  SNK_KEEP(at);
+        snakehead::Int n;  SNK_KEEP(n);
         // L48: while n := f.readinto(whole[at : at + 7_000]):
         //          at += n
-        while (true) {
-            snakehead::shadow::safe_point();
+        while (true) {  SNK_GC();
             // L48: n := f.readinto(whole[at : at + 7_000]):
-            snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_6 = snakehead::bind_method(f,
-                                                                                                    &::snk::io::BufferedReader::readinto);
-            snakehead::shadow::root<43>(snk_roots_, readinto_6);
-            snakehead::shadow::root<9>(snk_roots_, f);
-            ::snk::snakehead_memoryview::memoryview* _part_5 = whole->_part(std::variant<snakehead::Int,
-                                                                            std::monostate>{std::in_place_index<0>, at},
-                                                                            std::variant<snakehead::Int,
-                                                                            std::monostate>{std::in_place_index<0>, at + 7000});
-            snakehead::shadow::root<44>(snk_roots_, _part_5);
-            SNK_CHECK(48);
+            snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto_6 =
+                    snakehead::bind_method(f, &::snk::io::BufferedReader::readinto);
+                    SNK_KEEP(readinto_6, f);
+            ::snk::snakehead_memoryview::memoryview* _part_5 =
+                    whole->_part(std::variant<snakehead::Int, std::monostate>{
+                    std::in_place_index<0>, at},
+                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                    at + 7000});  SNK_KEEP(_part_5); SNK_CHECK(48);
             snakehead::Int _filled_by_7 = _part_5->_filled_by(readinto_6);
-            snakehead::shadow::unroot<44>(snk_roots_);
-            snakehead::shadow::unroot<43>(snk_roots_);
-            SNK_CHECK(48);
-            snakehead::shadow::root<42>(snk_roots_, n = _filled_by_7);
+                    SNK_DROP(_part_5, readinto_6); SNK_CHECK(48);
+            n = _filled_by_7;  SNK_KEEP(n);
             if (!(n != 0))
-                break;
-            SNK_SAFEPOINT(48);
-            snakehead::shadow::root<39>(snk_roots_, at += n);
+                break;  SNK_POLL(48);
+            at += n;  SNK_KEEP(at);
         }
-    });
-    SNK_PASS
+    } SNK_END_WITH  SNK_PASS();
     // L50: print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
-    snakehead::bytes _bytes_1 = whole->_bytes();
-    snakehead::shadow::unroot<38>(snk_roots_);
-    SNK_CHECK(50);
-    snakehead::Int snk_u = ::snk::zlib::crc32(_bytes_1, 0);
-    snakehead::shadow::root<45>(snk_roots_, snk_u);
+    snakehead::bytes _bytes_1 = whole->_bytes();  SNK_DROP(whole); SNK_CHECK(50);
+    snakehead::Int snk_u = ::snk::zlib::crc32(_bytes_1, 0);  SNK_KEEP(snk_u);
     snakehead::Int crc32_1 = ::snk::zlib::crc32(snakehead::bytes::of_view(big), 0);
-    snakehead::shadow::root<46>(snk_roots_, crc32_1);
-    snakehead::shadow::root<33>(snk_roots_, big);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(crc32_1, big); SNK_GC();
     snakehead::Int crc32_2 = ::snk::zlib::crc32(snakehead::bytes::of_view(big), 0);
-    snakehead::shadow::root<47>(snk_roots_, crc32_2);
-    snakehead::shadow::root<33>(snk_roots_, big);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(at, snk_u, crc32_1 == crc32_2);
-    snakehead::shadow::root<39>(snk_roots_, at);
-    snakehead::shadow::root<45>(snk_roots_, snk_u);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(crc32_2, big); SNK_DROP(big); SNK_GC();
+    snakehead::print(at, snk_u, crc32_1 == crc32_2);  SNK_KEEP(at, snk_u); SNK_CHECK_GC(50);
 }
 
 // L53: def in_memory(a: bytearray) -> None:
 void in_memory(snakehead::bytearray a)
 {
-    static constexpr snakehead::Function fn_{"in_memory", "io_memoryview.py", 53};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), ::snk::snakehead_memoryview::memoryview*,
-              ::snk::io::BytesIO*, ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              snakehead::Int, snakehead::bytes, snakehead::fn<snakehead::Int(snakehead::bytearray)>,
-              ::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    ::snk::snakehead_memoryview::memoryview* v = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                        std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                        snakehead::bytearray,
-                                                                        snakehead::bytes,
-                                                                        ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-    snakehead::shadow::root<1>(snk_roots_, v);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+    SNK_DEF("in_memory", 53, void);
+    SNK_ROOTS(a, (::snk::snakehead_memoryview::memoryview*) v, (::snk::io::BytesIO*) b,
+            (::snk::snakehead_memoryview::memoryview*) _part_1, (snakehead::Int) write_1,
+            (snakehead::Int) write_2, (snakehead::bytes) getvalue_1,
+            (snakehead::fn<snakehead::Int(snakehead::bytearray)>) readinto,
+            (::snk::snakehead_memoryview::memoryview*) _part_2, (snakehead::Int) _filled_by_1,
+            (snakehead::Int) value_1, (snakehead::str) snk_u);
+
+    ::snk::snakehead_memoryview::memoryview* v =
+            snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+            std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+            snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
+            SNK_KEEP(v); SNK_CHECK_GC(54);
     ::snk::io::BytesIO* b = snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                                                   snakehead::bytes_literal<"">());
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
+            snakehead::bytes_literal<"">());  SNK_KEEP(b); SNK_GC();
     // L56: print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
-    ::snk::snakehead_memoryview::memoryview* _part_1 = v->_part(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 1},
-                                                                std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 3});
-    snakehead::shadow::root<3>(snk_roots_, _part_1);
-    SNK_CHECK(56);
-    snakehead::bytes _bytes_1 = _part_1->_bytes();
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(56);
-    snakehead::Int write_1 = b->write(_bytes_1);
-    snakehead::shadow::root<4>(snk_roots_, write_1);
-    SNK_CHECK(56);
+    ::snk::snakehead_memoryview::memoryview* _part_1 =
+            v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            SNK_KEEP(_part_1); SNK_CHECK(56);
+    snakehead::bytes _bytes_1 = _part_1->_bytes();  SNK_DROP(_part_1); SNK_CHECK(56);
+    snakehead::Int write_1 = b->write(_bytes_1);  SNK_KEEP(write_1); SNK_CHECK(56);
     snakehead::Int write_2 = b->write(snakehead::bytes::of_view(a));
-    snakehead::shadow::root<5>(snk_roots_, write_2);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
-    snakehead::bytes getvalue_1 = b->getvalue();
-    snakehead::shadow::root<6>(snk_roots_, getvalue_1);
-    SNK_CHECK(56);
+            SNK_KEEP(write_2, a); SNK_CHECK_GC(56);
+    snakehead::bytes getvalue_1 = b->getvalue();  SNK_KEEP(getvalue_1); SNK_CHECK(56);
     snakehead::print(write_1, write_2, getvalue_1.hex());
-    snakehead::shadow::root<4>(snk_roots_, write_1);
-    snakehead::shadow::root<5>(snk_roots_, write_2);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
-    b->seek(1, 0);
-    SNK_CHECK(57);
+            SNK_KEEP(write_1, write_2); SNK_DROP(getvalue_1); SNK_CHECK_GC(56);
+    b->seek(1, 0);  SNK_CHECK(57);
     // L58: print(b.readinto(v[4:]), a.hex())
-    snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto = snakehead::bind_method(b,
-                                                                                          &::snk::io::BufferedIOBase::readinto);
-    snakehead::shadow::root<7>(snk_roots_, readinto);
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    ::snk::snakehead_memoryview::memoryview* _part_2 = v->_part(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 4},
-                                                                std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<8>(snk_roots_, _part_2);
-    SNK_CHECK(58);
+    snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto =
+            snakehead::bind_method(b, &::snk::io::BufferedIOBase::readinto);
+            SNK_KEEP(readinto, b); SNK_GC();
+    ::snk::snakehead_memoryview::memoryview* _part_2 =
+            v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(_part_2); SNK_CHECK(58);
     snakehead::Int _filled_by_1 = _part_2->_filled_by(readinto);
-    snakehead::shadow::root<9>(snk_roots_, _filled_by_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::print(_filled_by_1, a.hex());
-    snakehead::shadow::root<9>(snk_roots_, _filled_by_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(_filled_by_1); SNK_DROP(_part_2); SNK_CHECK(58);
+    snakehead::print(_filled_by_1, a.hex());  SNK_KEEP(_filled_by_1); SNK_DROP(a); SNK_CHECK_GC(58);
     v->release();
-    SNK_CHECK(59);
-    for (std::int64_t k = 0; k < 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(60);
+    for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(60);
         const std::int64_t k_end_1 = snakehead::range_block_end(k, 2, 1);
-        for (; k < k_end_1; k++) {
-            snakehead::shadow::safe_point();
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L62: print(b.write(v) if k == 0 else b.readinto(v))
-                    snakehead::Int value_1;
-                    snakehead::shadow::root<10>(snk_roots_, value_1);
-                    if (k == 0) {
-                        snakehead::bytes _bytes_2 = v->_bytes();
-                        SNK_CHECK(62);
-                        snakehead::Int write_3 = b->write(_bytes_2);
-                        SNK_CHECK(62);
-                        snakehead::shadow::root<10>(snk_roots_, value_1 = write_3);
-                    } else {
-                        snakehead::Int _filled_by_2 = v->_filled_by(snakehead::bind_method(b,
-                                                                                           &::snk::io::BufferedIOBase::readinto));
-                        snakehead::shadow::root<2>(snk_roots_, b);
-                        SNK_CHECK(62);
-                        snakehead::shadow::root<10>(snk_roots_, value_1 = _filled_by_2);
-                    }
-                    snakehead::print(value_1);
-                    snakehead::shadow::root<10>(snk_roots_, value_1);
-                    SNK_CHECK(62);
-                },
-                snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError>([&](snakehead::Exception* e) {
-                    SNK_FRAME(void);
-                    // L64: print(type(e).__name__, e)
-                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<11>(snk_roots_, snk_u);
-                    snakehead::str tmp_1 = snakehead::exception_str(e);
-                    SNK_CHECK(64);
-                    snakehead::print(snk_u, tmp_1);
-                    snakehead::shadow::root<11>(snk_roots_, snk_u);
-                    snakehead::shadow::unroot<11>(snk_roots_);
-                    SNK_CHECK(64);
-                }));
-            SNK_PASS
+        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_TRY {
+                // L62: print(b.write(v) if k == 0 else b.readinto(v))
+                snakehead::Int value_1;  SNK_KEEP(value_1);
+                if (k == 0) {
+                    snakehead::bytes _bytes_2 = v->_bytes();  SNK_CHECK(62);
+                    snakehead::Int write_3 = b->write(_bytes_2);  SNK_CHECK(62);
+                    value_1 = write_3;  SNK_KEEP(value_1);
+                } else {
+                    snakehead::Int _filled_by_2 =
+                            v->_filled_by(snakehead::bind_method(b,
+                            &::snk::io::BufferedIOBase::readinto));  SNK_KEEP(b); SNK_CHECK(62);
+                    value_1 = _filled_by_2;  SNK_KEEP(value_1);
+                }
+                snakehead::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(62);
+            } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::TypeError, snakehead::ValueError),
+                    e) {
+                // L64: print(type(e).__name__, e)
+                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                        SNK_KEEP(snk_u);
+                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(64);
+                snakehead::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(64);
+            } SNK_END_TRY
         }
     }
 }
@@ -893,230 +562,149 @@ void in_memory(snakehead::bytearray a)
 // L67: def others(a: bytearray) -> None:
 void others(snakehead::bytearray a)
 {
-    static constexpr snakehead::Function fn_{"others", "io_memoryview.py", 67};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), ::snk::snakehead_memoryview::memoryview*,
-              ::snk::snakehead_memoryview::memoryview*, ::snk::hashlib::Hash_*, snakehead::str,
-              ::snk::hashlib::Hash_*, snakehead::str, ::snk::snakehead_memoryview::memoryview*,
-              snakehead::bytes, snakehead::Int, snakehead::bytes,
-              ::snk::snakehead_memoryview::memoryview*);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    ::snk::snakehead_memoryview::memoryview* v = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                        std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                        snakehead::bytearray,
-                                                                        snakehead::bytes,
-                                                                        ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-    snakehead::shadow::root<1>(snk_roots_, v);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+    SNK_DEF("others", 67, void);
+    SNK_ROOTS(a, (::snk::snakehead_memoryview::memoryview*) v,
+            (::snk::snakehead_memoryview::memoryview*) _part_1, (::snk::hashlib::Hash_*) h,
+            (snakehead::str) hexdigest_1, (::snk::hashlib::Hash_*) sha256_1,
+            (snakehead::str) hexdigest_2, (::snk::snakehead_memoryview::memoryview*) _part_2,
+            (snakehead::bytes) hexlify_1, (snakehead::Int) crc32_1, (snakehead::bytes) compress_1,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1);
+
+    ::snk::snakehead_memoryview::memoryview* v =
+            snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+            std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+            snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
+            SNK_KEEP(v); SNK_CHECK_GC(68);
     // L69: h = hashlib.sha256(v[2:])
-    ::snk::snakehead_memoryview::memoryview* _part_1 = v->_part(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 2},
-                                                                std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<2>(snk_roots_, _part_1);
-    SNK_CHECK(69);
-    snakehead::bytes _bytes_1 = _part_1->_bytes();
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(69);
-    ::snk::hashlib::Hash_* h = ::snk::hashlib::sha256(_bytes_1, true);
-    snakehead::shadow::root<3>(snk_roots_, h);
-    SNK_CHECK(69);
-    h->update(snakehead::bytes::of_view(a));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    SNK_CHECK(70);
-    snakehead::shadow::safe_point();
+    ::snk::snakehead_memoryview::memoryview* _part_1 =
+            v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(_part_1); SNK_CHECK(69);
+    snakehead::bytes _bytes_1 = _part_1->_bytes();  SNK_DROP(_part_1); SNK_CHECK(69);
+    ::snk::hashlib::Hash_* h = ::snk::hashlib::sha256(_bytes_1, true);  SNK_KEEP(h); SNK_CHECK(69);
+    h->update(snakehead::bytes::of_view(a));  SNK_KEEP(a); SNK_CHECK_GC(70);
     // L71: print(h.hexdigest() == hashlib.sha256(bytes(a[2:]) + bytes(a)).hexdigest())
-    snakehead::str hexdigest_1 = h->hexdigest(std::variant<snakehead::Int,
-                                              std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<4>(snk_roots_, hexdigest_1);
-    SNK_CHECK(71);
-    ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(snakehead::bytes::of_view(a.slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>())) + snakehead::bytes::of_view(a),
-                                                             true);
-    snakehead::shadow::root<5>(snk_roots_, sha256_1);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_2 = sha256_1->hexdigest(std::variant<snakehead::Int,
-                                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<6>(snk_roots_, hexdigest_2);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(71);
-    snakehead::print(hexdigest_1 == hexdigest_2);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
-    // L72: print(binascii.hexlify(v[:4]), binascii.crc32(v) == zlib.crc32(a), zlib.decompress(memoryview(zlib.compress(v))) == a)
-    ::snk::snakehead_memoryview::memoryview* _part_2 = v->_part(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<1>},
-                                                                std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 4});
-    snakehead::shadow::root<7>(snk_roots_, _part_2);
-    SNK_CHECK(72);
-    snakehead::bytes _bytes_2 = _part_2->_bytes();
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(72);
+    snakehead::str hexdigest_1 = h->hexdigest(
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(hexdigest_1); SNK_CHECK(71);
+    ::snk::hashlib::Hash_* sha256_1 =
+            ::snk::hashlib::sha256(snakehead::bytes::of_view(
+            a.slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>())) +
+            snakehead::bytes::of_view(a), true);  SNK_KEEP(sha256_1, a); SNK_CHECK_GC(71);
+    snakehead::str hexdigest_2 = sha256_1->hexdigest(
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(hexdigest_2); SNK_DROP(sha256_1); SNK_CHECK(71);
+    snakehead::print(hexdigest_1 == hexdigest_2);  SNK_DROP(hexdigest_1, hexdigest_2); SNK_GC();
+    // L72: print(binascii.hexlify(v[:4]), binascii.crc32(v) == zlib.crc32(a),
+    //         zlib.decompress(memoryview(zlib.compress(v))) == a)
+    ::snk::snakehead_memoryview::memoryview* _part_2 =
+            v->_part(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+            SNK_KEEP(_part_2); SNK_CHECK(72);
+    snakehead::bytes _bytes_2 = _part_2->_bytes();  SNK_DROP(_part_2); SNK_CHECK(72);
     snakehead::bytes hexlify_1 = ::snk::binascii::hexlify(_bytes_2, "", 1);
-    snakehead::shadow::root<8>(snk_roots_, hexlify_1);
-    SNK_CHECK(72);
-    snakehead::bytes _bytes_3 = v->_bytes();
-    SNK_CHECK(72);
-    snakehead::Int crc32_1 = ::snk::binascii::crc32(_bytes_3, 0);
-    snakehead::shadow::root<9>(snk_roots_, crc32_1);
-    SNK_CHECK(72);
+            SNK_KEEP(hexlify_1); SNK_CHECK(72);
+    snakehead::bytes _bytes_3 = v->_bytes();  SNK_CHECK(72);
+    snakehead::Int crc32_1 = ::snk::binascii::crc32(_bytes_3, 0);  SNK_KEEP(crc32_1); SNK_CHECK(72);
     bool snk_u = crc32_1 == ::snk::zlib::crc32(snakehead::bytes::of_view(a), 0);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::bytes _bytes_4 = v->_bytes();
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(72);
+            SNK_KEEP(a); SNK_GC();
+    snakehead::bytes _bytes_4 = v->_bytes();  SNK_DROP(v); SNK_CHECK(72);
     snakehead::bytes compress_1 = ::snk::zlib::compress(_bytes_4, -1, 15);
-    snakehead::shadow::root<10>(snk_roots_, compress_1);
-    SNK_CHECK(72);
-    ::snk::snakehead_memoryview::memoryview* memoryview_1 = snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                                   std::variant<::snk::snakehead_memoryview::Memory*,
-                                                                                   snakehead::bytearray,
-                                                                                   snakehead::bytes,
-                                                                                   ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>, compress_1});
-    snakehead::shadow::root<11>(snk_roots_, memoryview_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    snakehead::bytes _bytes_5 = memoryview_1->_bytes();
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(72);
-    snakehead::bytes decompress_1 = ::snk::zlib::decompress(_bytes_5, 15, 16384);
-    SNK_CHECK(72);
-    bool snk_u_1 = decompress_1 == a;
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_KEEP(compress_1); SNK_CHECK(72);
+    ::snk::snakehead_memoryview::memoryview* memoryview_1 =
+            snakehead::init_rooted(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
+            std::variant<::snk::snakehead_memoryview::Memory*, snakehead::bytearray,
+            snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
+            compress_1});  SNK_KEEP(memoryview_1); SNK_DROP(compress_1); SNK_CHECK_GC(72);
+    snakehead::bytes _bytes_5 = memoryview_1->_bytes();  SNK_DROP(memoryview_1); SNK_CHECK(72);
+    snakehead::bytes decompress_1 = ::snk::zlib::decompress(_bytes_5, 15, 16384);  SNK_CHECK(72);
+    bool snk_u_1 = decompress_1 == a;  SNK_DROP(a);
     snakehead::print(hexlify_1, snk_u, snk_u_1);
-    snakehead::shadow::root<8>(snk_roots_, hexlify_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(hexlify_1); SNK_DROP(hexlify_1); SNK_GC();
 }
 
 // L75: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "io_memoryview.py", 75};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::tempfile::TemporaryDirectory>,
-              ::snk::tempfile::TemporaryDirectory*, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::Int>, snakehead::bytearray, snakehead::bytearray,
-              snakehead::list<snakehead::Int>, snakehead::bytearray,
-              snakehead::list<snakehead::Int>, snakehead::bytearray);
+    SNK_DEF("main", 75, void);
+    SNK_ROOTS((snakehead::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
+            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (snakehead::str) d,
+            (snakehead::str) path, (snakehead::list<snakehead::Int>) snk_h_comp_78_32,
+            (snakehead::bytearray) tmp_1, (snakehead::bytearray) tmp_2,
+            (snakehead::list<snakehead::Int>) snk_h_comp_80_24, (snakehead::bytearray) tmp_3,
+            (snakehead::list<snakehead::Int>) snk_h_comp_81_21, (snakehead::bytearray) tmp_4);
+
     snakehead::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-    snakehead::shadow::root<0>(snk_roots_, temporarydirectory_obj);
+            SNK_KEEP(temporarydirectory_obj);
     // L76: with tempfile.TemporaryDirectory() as d:
     //          path = os.path.join(d, "x")
     //          written(path, bytearray(range(1, 13)))
     //          read(path, bytearray(12))
-    ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 = snakehead::init_rooted(temporarydirectory_obj.make(),
-                                                                                       std::variant<snakehead::str,
-                                                                                       std::monostate>{std::in_place_index<1>},
-                                                                                       std::variant<snakehead::str,
-                                                                                       std::monostate>{std::in_place_index<1>},
-                                                                                       std::variant<::snk::snakehead_files::PathLike*,
-                                                                                       snakehead::str,
-                                                                                       std::monostate>{std::in_place_index<2>},
-                                                                                       false, true);
-    snakehead::shadow::root<1>(snk_roots_, temporarydirectory_1);
-    SNK_CHECK(76);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 76, temporarydirectory_1, [&](snakehead::str d) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<2>(snk_roots_, d);
-        snakehead::str path = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>{std::in_place_index<1>, d},
-                                                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x"}});
-        snakehead::shadow::root<3>(snk_roots_, path);
+    ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 =
+            snakehead::init_rooted(temporarydirectory_obj.make(),
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::in_place_index<2>}, false, true);
+            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(76);
+    SNK_WITH(temporarydirectory_1, 76, snakehead::str d) {
+                SNK_KEEP(d);
+        snakehead::str path = ::snk::os::path::join(
+                std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                std::in_place_index<1>, d},
+                snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                std::in_place_index<1>, "x"}});  SNK_KEEP(path);
         // L78: written(path, bytearray(range(1, 13)))
-        snakehead::list<snakehead::Int> snk_h_comp_78_32;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_78_32);
-        for (std::int64_t snk_h_elt_78_32 = 1; snk_h_elt_78_32 < 13; snk_h_elt_78_32++) {
-            snakehead::shadow::safe_point();
+        snakehead::list<snakehead::Int> snk_h_comp_78_32;  SNK_KEEP(snk_h_comp_78_32);
+        for (std::int64_t snk_h_elt_78_32 = 1; snk_h_elt_78_32 < 13; snk_h_elt_78_32++) {  SNK_GC();
             snk_h_comp_78_32.append(snakehead::small(snk_h_elt_78_32));
         }
         snakehead::bytearray tmp_1 = snakehead::bytearray::of_ints(snk_h_comp_78_32);
-        snakehead::shadow::root<5>(snk_roots_, tmp_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_78_32);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        SNK_CHECK(78);
-        snakehead::shadow::safe_point();
-        ::snk::io_memoryview::written(path, tmp_1);
-        snakehead::shadow::unroot<5>(snk_roots_);
-        SNK_CHECK(78);
+                SNK_KEEP(tmp_1, snk_h_comp_78_32); SNK_DROP(snk_h_comp_78_32); SNK_CHECK_GC(78);
+        ::snk::io_memoryview::written(path, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(78);
         // L79: read(path, bytearray(12))
         snakehead::bytearray tmp_2 = snakehead::bytearray::of_count(12);
-        snakehead::shadow::root<6>(snk_roots_, tmp_2);
-        SNK_CHECK(79);
-        snakehead::shadow::safe_point();
-        ::snk::io_memoryview::read(path, tmp_2);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(79);
-    });
-    SNK_PASS
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
+        ::snk::io_memoryview::read(path, tmp_2);  SNK_DROP(path, tmp_2); SNK_CHECK(79);
+    } SNK_END_WITH  SNK_PASS();
     // L80: in_memory(bytearray(range(8)))
-    snakehead::list<snakehead::Int> snk_h_comp_80_24;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_80_24);
-    for (std::int64_t snk_h_elt_80_24 = 0; snk_h_elt_80_24 < 8; snk_h_elt_80_24++) {
-        snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> snk_h_comp_80_24;  SNK_KEEP(snk_h_comp_80_24);
+    for (std::int64_t snk_h_elt_80_24 = 0; snk_h_elt_80_24 < 8; snk_h_elt_80_24++) {  SNK_GC();
         snk_h_comp_80_24.append(snakehead::small(snk_h_elt_80_24));
     }
     snakehead::bytearray tmp_3 = snakehead::bytearray::of_ints(snk_h_comp_80_24);
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_80_24);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
-    ::snk::io_memoryview::in_memory(tmp_3);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(80);
+            SNK_KEEP(tmp_3, snk_h_comp_80_24); SNK_DROP(snk_h_comp_80_24); SNK_CHECK_GC(80);
+    ::snk::io_memoryview::in_memory(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(80);
     // L81: others(bytearray(range(50, 80)))
-    snakehead::list<snakehead::Int> snk_h_comp_81_21;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_81_21);
-    for (std::int64_t snk_h_elt_81_21 = 50; snk_h_elt_81_21 < 80; snk_h_elt_81_21++) {
-        snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> snk_h_comp_81_21;  SNK_KEEP(snk_h_comp_81_21);
+    for (std::int64_t snk_h_elt_81_21 = 50; snk_h_elt_81_21 < 80; snk_h_elt_81_21++) {  SNK_GC();
         snk_h_comp_81_21.append(snakehead::small(snk_h_elt_81_21));
     }
     snakehead::bytearray tmp_4 = snakehead::bytearray::of_ints(snk_h_comp_81_21);
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_81_21);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    ::snk::io_memoryview::others(tmp_4);
-    SNK_CHECK(81);
+            SNK_KEEP(tmp_4, snk_h_comp_81_21); SNK_DROP(snk_h_comp_81_21); SNK_CHECK_GC(81);
+    ::snk::io_memoryview::others(tmp_4);  SNK_CHECK(81);
 }
 
 // io_memoryview.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "io_memoryview.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::snakehead_memoryview::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
     ::snk::io::snk_h_init();
     ::snk::binascii::snk_h_init();
-    ::snk::hashlib::snk_h_init();
-    SNK_CHECK(3);
-    ::snk::os::snk_h_init();
-    SNK_CHECK(5);
-    ::snk::tempfile::snk_h_init();
-    SNK_CHECK(6);
+    ::snk::hashlib::snk_h_init();  SNK_CHECK(3);
+    ::snk::os::snk_h_init();  SNK_CHECK(5);
+    ::snk::tempfile::snk_h_init();  SNK_CHECK(6);
     ::snk::zlib::snk_h_init();
-    ::snk::pathlib::snk_h_init();
-    SNK_CHECK(8);
-    ::snk::io_memoryview::main();
-    SNK_CHECK(84);
+    ::snk::pathlib::snk_h_init();  SNK_CHECK(8);
+
+    ::snk::io_memoryview::main();  SNK_CHECK(84);
 }
 
-// The module's initialisation (io_memoryview.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_memoryview.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -1130,12 +718,14 @@ void snk_h_init()
     }
 }
 
-// L1: """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data.""" import binascii import hashlib import io import os import tempfile import zlib from pathlib import Path def written(path: str, a: bytearray) -> None:
+// L1: """Files written from a bytearray and a memoryview, and read into a memoryview; and the other
+//         modules' data.""" import binascii import hashlib import io import os import tempfile
+//         import zlib from pathlib import Path def written(path: str, a: bytearray) -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::io_memoryview::snk_h_init();
-    SNK_CHECK(1);
+
+    ::snk::io_memoryview::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::io_memoryview

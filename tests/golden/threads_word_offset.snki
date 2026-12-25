@@ -4,4 +4,4 @@ imports threading struct_
 def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
-cpp-interface 60ff2b3bd020760230cff3c8cc79b97d
+cpp-interface 0c0d04001dd526372a00eb29c7622c91

@@ -5,4 +5,4 @@ def _values(alphabet: bytes) -> list[int]: may allocate
 def _crc_table() -> list[int]: may allocate
 def crc32(data: bytes, value: int) -> int: may raise IndexError; may allocate
 def $init() -> None: may allocate
-cpp-interface 6611ef80cffd10eb52efad172143afe8
+cpp-interface ff83a8852e77b6ebc9914c38eec48cbf

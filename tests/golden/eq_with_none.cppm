@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::eq_with_none {
 
+inline constexpr const char* snk_file_ = "eq_with_none.py";
+
 // L4: @dataclass
 // L5: class A:
 struct A : snakehead::Object {
@@ -49,7 +51,8 @@ void main();
 // eq_with_none.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L33: main()

@@ -20,4 +20,4 @@ def one() -> int: noalloc
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface f620c7226f7b0c01e351405943f53134
+cpp-interface e2c6a65c684d3ce25f556ad4a8c4cc7c

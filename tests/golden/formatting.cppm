@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::formatting {
 
+inline constexpr const char* snk_file_ = "formatting.py";
+
 // L10: def noisy(x: int) -> int:
 SNK_SMALL snakehead::Int noisy(snakehead::Int x);
 

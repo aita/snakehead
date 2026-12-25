@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::memory_sizes {
 
+inline constexpr const char* snk_file_ = "memory_sizes.py";
+
 // L9: @noraise
 // L10: def small_repeats() -> int:
 SNK_SMALL snakehead::Int small_repeats();

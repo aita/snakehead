@@ -1,66 +1,65 @@
 snakehead-sourcemap 1
 file noalloc_generic_local.cppm noalloc_generic_local.py
-53 50 class Point:
-66 17 def both[T](a: T, b: T) -> Iterator[T]:
-112 18 for c in (True, False):
+61 50 class Point:
+74 17 def both[T](a: T, b: T) -> Iterator[T]:
+118 18 for c in (True, False):
 123 19 if c:
 124 20 r = a
 126 22 r = b
 129 23 yield r
-c 100 143 17 both
-190 9 def pick[T](a: T, b: T, c: bool) -> T:
-193 10 if c:
-194 11 r = a
-196 13 r = b
-198 14 return r
-208 36 def swapped[K](
-217 39 if c:
-218 40 d = a
-219 41 f = b
-220 42 p = (k, 1)
-222 44 p = (k, 2)
-223 45 d = a
-224 46 f = b
-226 47 return d, f, p
+c 109 138 17 both
+183 9 def pick[T](a: T, b: T, c: bool) -> T:
+186 10 if c:
+187 11 r = a
+189 13 r = b
+191 14 return r
+202 36 def swapped[K](
+212 39 if c:
+213 40 d = a
+214 41 f = b
+215 42 p = (k, 1)
+217 44 p = (k, 2)
+218 45 d = a
+219 46 f = b
+221 47 return d, f, p
 file noalloc_generic_local.impl.cpp noalloc_generic_local.py
-26 51 def __init__(self, x: int) -> None:
-28 52 self.x = x
-45 27 def longer(a: list[int], b: list[int]) -> list[int]:
-49 28 if len(a) > len(b):
-50 29 r = a
-52 31 r = b
-54 32 return r
-58 55 def main() -> None:
-63 56 x = [1]
-64 57 y = [2]
-65 58 n = 0
-82 59 for i in range(1000):
-88 60 n += pick(x, y, i % 2 == 0)[0]
-96 61 print(n, x, y)
-102 62 print(
-108 67 print(
-114 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
-119 74 print(longer(x, y), longer([1, 2], y))
-127 75 print(
-130 76 swapped({"a": 1}, frozenset([4]), y, True),
-134 75 print(
-135 76 swapped({"a": 1}, frozenset([4]), y, True),
-139 75 print(
-142 77 swapped({"b": 1}, frozenset([5]), "k", False),
-146 75 print(
-147 77 swapped({"b": 1}, frozenset([5]), "k", False),
-152 75 print(
-154 79 u: list[int] | str = [3]
-157 80 v: list[int] | str = "w"
-160 81 print(pick(u, v, True), pick(u, v, False))
-169 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+28 51 def __init__(self, x: int) -> None:
+30 52 self.x = x
+35 27 def longer(a: list[int], b: list[int]) -> list[int]:
+39 28 if len(a) > len(b):
+40 29 r = a
+42 31 r = b
+44 32 return r
+48 55 def main() -> None:
+52 56 x = [1]
+53 57 y = [2]
+54 58 n = 0
+73 59 for i in range(1000):
+77 60 n += pick(x, y, i % 2 == 0)[0]
+83 61 print(n, x, y)
+84 62 print(
+94 67 print(
+103 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
+111 74 print(longer(x, y), longer([1, 2], y))
+118 75 print(
+120 76 swapped({"a": 1}, frozenset([4]), y, True),
+123 75 print(
+127 76 swapped({"a": 1}, frozenset([4]), y, True),
+128 75 print(
+130 77 swapped({"b": 1}, frozenset([5]), "k", False),
+133 75 print(
+134 77 swapped({"b": 1}, frozenset([5]), "k", False),
+136 79 u: list[int] | str = [3]
+139 80 v: list[int] | str = "w"
+142 81 print(pick(u, v, True), pick(u, v, False))
+151 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+152 82 print(
+154 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+162 82 print(
+163 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
 171 82 print(
-173 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-190 82 print(
-192 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-207 82 print(
-208 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-221 82 print(
-f 59 230 55 main
-233 87 main()
-f 234 241 1 <module>
+172 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+180 82 print(
+f 49 183 55 main
+186 87 main()
+f 187 191 1 <module>

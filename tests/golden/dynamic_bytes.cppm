@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::dynamic_bytes {
 
+inline constexpr const char* snk_file_ = "dynamic_bytes.py";
+
 // L9: @dataclass
 // L10: class Rec:
 struct Rec : snakehead::Object {
@@ -28,9 +30,10 @@ struct Rec : snakehead::Object {
     snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::bytes tag, snakehead::bytearray buf, std::variant<snakehead::bytes,
-               std::monostate> opt = std::variant<snakehead::bytes,
-               std::monostate>{std::in_place_index<1>}, snakehead::Int n = 0);
+    void init_(snakehead::bytes tag, snakehead::bytearray buf,
+            std::variant<snakehead::bytes, std::monostate> opt =
+            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
+            snakehead::Int n = 0);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -123,7 +126,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // dynamic_bytes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dynamic_bytes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dynamic_bytes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L5: import copy from dataclasses import dataclass @dataclass class Rec:
@@ -131,45 +135,105 @@ void snk_h_start();
 
 // the names of class Rec for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Rec_fields_[] = {
-    {"tag", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->tag); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return; static_cast<Rec*>(o)->tag = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"buf", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->buf); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bytearray(v); if (snakehead::raised()) return; static_cast<Rec*>(o)->buf = snakehead::stored<snakehead::bytearray>(o, x); }},
-    {"opt", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Rec*>(o)->opt); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(v, "bytes | None"); if (snakehead::raised()) return; static_cast<Rec*>(o)->opt = snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(o, x); }, true},
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Rec*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"tag",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Rec*>(o)->tag); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
+        static_cast<Rec*>(o)->tag = snakehead::stored<snakehead::bytes>(o, x); }, true},
+    {"buf",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Rec*>(o)->buf); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_bytearray(v); if (snakehead::raised()) return;
+        static_cast<Rec*>(o)->buf = snakehead::stored<snakehead::bytearray>(o, x); }},
+    {"opt",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::dyn::boxed(static_cast<Rec*>(o)->opt); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(v,
+        "bytes | None"); if (snakehead::raised()) return;
+        static_cast<Rec*>(o)->opt =
+        snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(o, x); }, true},
+    {"n",
+        [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->n);
+        },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
+        static_cast<Rec*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Rec_init_[] = {{"tag", 0, false}, {"buf", 0, false}, {"opt", 0, true}, {"n", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Rec_init_[] =
+        {{"tag", 0, false}, {"buf", 0, false}, {"opt", 0, true}, {"n", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_Rec_data_[] = {
     {"tag", 7},
     {"buf", 7},
     {"opt", 7},
     {"n", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fields_, 4, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Rec_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_bytearray(a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<snakehead::bytes, std::monostate>>(std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(a[2], "bytes | None")); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[3])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Rec>(), a0_, a1_, a2_, a3_))); }, "Rec.__init__", 3, snk_dyn_Rec_data_, 4, &snakehead::dyn::clone_object<Rec>};
+inline const snakehead::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fields_, 4,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Rec_init_, 4,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
+        const auto a1_ = snakehead::dyn::to_bytearray(a[1]);
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<std::variant<snakehead::bytes, std::monostate>>(
+        std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>})
+        : snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(a[2],
+        "bytes | None")); const auto a3_ =
+        (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
+        : snakehead::dyn::to_int(a[3])); if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Rec>(), a0_, a1_, a2_, a3_))); }, "Rec.__init__", 3,
+        snk_dyn_Rec_data_, 4, &snakehead::dyn::clone_object<Rec>};
 inline const bool snk_dyn_Rec_registered_ = snakehead::dyn::register_class(&snk_dyn_Rec_);
 
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Free_fields_[] = {
-    snakehead::dyn::any_field("data", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->data; }),
-    snakehead::dyn::any_field("parts", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->parts; }),
+    snakehead::dyn::any_field("data",
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->data; }),
+    snakehead::dyn::any_field("parts",
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->parts; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Free_params0_[] = {{"data", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Free_methods_[] = {
-    {"__init__", snk_dyn_Free_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Free*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Free_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         static_cast<Free*>(o)->init_(a[0]); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Free_init_[] = {{"data", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Free_{&Free::descriptor, snk_dyn_Free_fields_, 2, snk_dyn_Free_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->dyn_attrs_; }, snk_dyn_Free_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Free>(), a[0]))); }, "Free.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Free>};
+inline const snakehead::dyn::ClassTable snk_dyn_Free_{&Free::descriptor, snk_dyn_Free_fields_, 2,
+        snk_dyn_Free_methods_, 1, nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->dyn_attrs_; },
+        snk_dyn_Free_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Free>(), a[0]))); }, "Free.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Free>};
 inline const bool snk_dyn_Free_registered_ = snakehead::dyn::register_class(&snk_dyn_Free_);
 
 // the names of class Ix for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Ix_fields_[] = {
-    snakehead::dyn::any_field("i", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->i; }),
+    snakehead::dyn::any_field("i",
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->i; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Ix_params0_[] = {{"i", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Ix_methods_[] = {
-    {"__init__", snk_dyn_Ix_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Ix*>(o)->init_(a[0]); return snakehead::Any(); }},
-    {"__index__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Ix*>(o)->snk_u_ZuZuindex_Zu()); }},
+    {"__init__", snk_dyn_Ix_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         static_cast<Ix*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__index__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Ix*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Ix_init_[] = {{"i", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1, snk_dyn_Ix_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Ix>(), a[0]))); }, "Ix.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Ix>};
+inline const snakehead::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1,
+        snk_dyn_Ix_methods_, 2, nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->dyn_attrs_; },
+        snk_dyn_Ix_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Ix>(), a[0]))); }, "Ix.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Ix>};
 inline const bool snk_dyn_Ix_registered_ = snakehead::dyn::register_class(&snk_dyn_Ix_);
 
 }  // namespace snk::dynamic_bytes

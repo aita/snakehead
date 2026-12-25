@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::wrap_i64_big {
 
+inline constexpr const char* snk_file_ = "wrap_i64_big.py";
+
 inline snakehead::Int k{};
 inline bool snk_h_set_k{};
 
@@ -33,7 +35,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // wrap_i64_big.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (wrap_i64_big.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (wrap_i64_big.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L10: for k in [0, 5, 2**63 - 1]:

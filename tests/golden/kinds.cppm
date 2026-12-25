@@ -21,6 +21,8 @@ import creatures;
 
 export namespace snk::kinds {
 
+inline constexpr const char* snk_file_ = "kinds.py";
+
 // L13: class Cat(Animal):
 struct Cat : ::snk::creatures::Animal {
     static const snakehead::GcType gc_type;

@@ -3,4 +3,4 @@ module reservednames (reservednames.py)
 imports snk_u_a_Zub Up_ default_ template_ delete_ delete_.errno_
 def $init() -> None: may raise ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError; may allocate
-cpp-interface 637ea6e3bab3b8fdfbde066ce0f12937
+cpp-interface 98d6951b0fa892a261f5bc5f3ac5abc0

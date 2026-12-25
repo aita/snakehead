@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::decolib {
 
+inline constexpr const char* snk_file_ = "decolib.py";
+
 inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::fn<snakehead::Int(snakehead::Int)> inc{};
 
@@ -27,7 +29,8 @@ struct wrapper_closure_0 {
 };
 
 // L7: def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int(snakehead::Int)> f);
+snakehead::fn<snakehead::Int(snakehead::Int)> twice(
+        snakehead::fn<snakehead::Int(snakehead::Int)> f);
 
 }  // namespace snk::decolib
 
@@ -50,7 +53,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // decolib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decolib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decolib.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::decolib

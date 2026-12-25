@@ -20,196 +20,109 @@ namespace snk::number_space {
 // L5: def as_int(s: str) -> str:
 snakehead::str as_int(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"as_int", "number_space.py", 5};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("as_int", 5, snakehead::str);
+
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::Int, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L7: return str(int(s))
-            snakehead::Int tmp_1 = snakehead::parse_int(s);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            SNK_CHECK(7);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_2 = snakehead::to_str(tmp_1);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            SNK_CHECK(7);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = tmp_2);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L9: return str(e)
-            snakehead::str tmp_3 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
-            SNK_CHECK(9);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = tmp_3);
-        }));
-    SNK_PASS
+            SNK_ROOTS(s, result, (snakehead::Int) tmp_1, (snakehead::str) tmp_2,
+                    (snakehead::str) tmp_3);
+    SNK_TRY {
+        // L7: return str(int(s))
+        snakehead::Int tmp_1 = snakehead::parse_int(s);  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(7);
+        snakehead::str tmp_2 = snakehead::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(7);
+        result = tmp_2;  SNK_KEEP(result);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L9: return str(e)
+        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
+        result = tmp_3;  SNK_KEEP(result);
+    } SNK_END_TRY
     return result;
 }
 
 // L12: def as_base(s: str, base: int) -> str:
 snakehead::str as_base(snakehead::str s, snakehead::Int base)
 {
-    static constexpr snakehead::Function fn_{"as_base", "number_space.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("as_base", 12, snakehead::str);
+
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(base), snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, base);
-    snakehead::shadow::root<2>(snk_roots_, result);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L14: return str(int(s, base))
-            snakehead::Int tmp_1 = snakehead::parse_int_base(s, base);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            snakehead::shadow::root<1>(snk_roots_, base);
-            SNK_CHECK(14);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_2 = snakehead::to_str(tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
-            SNK_CHECK(14);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, result = tmp_2);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L16: return str(e)
-            snakehead::str tmp_3 = snakehead::exception_str(e);
-            snakehead::shadow::root<5>(snk_roots_, tmp_3);
-            SNK_CHECK(16);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, result = tmp_3);
-        }));
-    SNK_PASS
+            SNK_ROOTS(s, base, result, (snakehead::Int) tmp_1, (snakehead::str) tmp_2,
+                    (snakehead::str) tmp_3);
+    SNK_TRY {
+        // L14: return str(int(s, base))
+        snakehead::Int tmp_1 = snakehead::parse_int_base(s, base);
+                SNK_KEEP(tmp_1, s, base); SNK_CHECK_GC(14);
+        snakehead::str tmp_2 = snakehead::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(14);
+        result = tmp_2;  SNK_KEEP(result);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L16: return str(e)
+        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
+        result = tmp_3;  SNK_KEEP(result);
+    } SNK_END_TRY
     return result;
 }
 
 // L19: def as_float(s: str) -> str:
 snakehead::str as_float(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"as_float", "number_space.py", 19};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L21: return str(float(s))
-            double tmp_1 = snakehead::parse_float(s);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            SNK_CHECK(21);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = snakehead::to_str(tmp_1));
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L23: return str(e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<2>(snk_roots_, tmp_2);
-            SNK_CHECK(23);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = tmp_2);
-        }));
-    SNK_PASS
+    SNK_DEF("as_float", 19, snakehead::str);
+
+    snakehead::str result = {};  SNK_ROOTS(s, result, (snakehead::str) tmp_2);
+    SNK_TRY {
+        // L21: return str(float(s))
+        double tmp_1 = snakehead::parse_float(s);  SNK_KEEP(s); SNK_CHECK_GC(21);
+        result = snakehead::to_str(tmp_1);  SNK_KEEP(result); SNK_GC();
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L23: return str(e)
+        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
+        result = tmp_2;  SNK_KEEP(result);
+    } SNK_END_TRY
     return result;
 }
 
 // L26: def show(c: str) -> None:
 void show(snakehead::str c)
 {
-    static constexpr snakehead::Function fn_{"show", "number_space.py", 26};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(c), snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, c);
+    SNK_DEF("show", 26, void);
+    SNK_ROOTS(c, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) s,
+            (snakehead::str) as_int_1, (snakehead::str) as_base_1, (snakehead::str) as_base_2,
+            (snakehead::str) big, (snakehead::str) as_int_2, (snakehead::str) as_base_3);
+
     snakehead::print(snakehead::repr(c), c.isspace_(),
-                     snakehead::len(snakehead::format(c, "5", c).strip()));
-    snakehead::shadow::root<0>(snk_roots_, c);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+            snakehead::len(snakehead::format(c, "5", c).strip()));  SNK_KEEP(c); SNK_CHECK_GC(27);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{c + "5", "5" + c,
-                                                            snakehead::format(" ", c, "5 "),
-                                                            c + "٥",
-                                                            snakehead::format("5", c, "5")};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        snakehead::shadow::root<0>(snk_roots_, c);
-        snakehead::shadow::safe_point();
-        for (snakehead::str s : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, s);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(28);
-            // L29: print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
+                snakehead::format(" ", c, "5 "), c + "٥", snakehead::format("5", c, "5")};
+                SNK_KEEP(snk_held_1, c); SNK_GC();
+        for (snakehead::str s : snk_held_1) {  SNK_KEEP(s); SNK_GC_POLL(28);
+            // L29: print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|",
+            //         as_float(s))
             snakehead::str as_int_1 = ::snk::number_space::as_int(s);
-            snakehead::shadow::root<3>(snk_roots_, as_int_1);
-            SNK_CHECK(29);
+                    SNK_KEEP(as_int_1); SNK_CHECK(29);
             snakehead::str as_base_1 = ::snk::number_space::as_base(s, 16);
-            snakehead::shadow::root<4>(snk_roots_, as_base_1);
-            SNK_CHECK(29);
+                    SNK_KEEP(as_base_1); SNK_CHECK(29);
             snakehead::str as_base_2 = ::snk::number_space::as_base(s, 0);
-            snakehead::shadow::root<5>(snk_roots_, as_base_2);
-            SNK_CHECK(29);
-            snakehead::str as_float_1 = ::snk::number_space::as_float(s);
-            SNK_CHECK(29);
+                    SNK_KEEP(as_base_2); SNK_CHECK(29);
+            snakehead::str as_float_1 = ::snk::number_space::as_float(s);  SNK_CHECK(29);
             snakehead::print("  ", as_int_1, "|", as_base_1, "|", as_base_2, "|", as_float_1);
-            snakehead::shadow::root<4>(snk_roots_, as_base_1);
-            snakehead::shadow::root<5>(snk_roots_, as_base_2);
-            snakehead::shadow::root<3>(snk_roots_, as_int_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(29);
+                    SNK_KEEP(as_base_1, as_base_2, as_int_1);
+                    SNK_DROP(as_base_1, as_base_2, as_int_1); SNK_CHECK(29);
         }
     }
-    snakehead::str big = "123456789012345678901234567890";
-    snakehead::shadow::root<6>(snk_roots_, big);
+    snakehead::str big = "123456789012345678901234567890";  SNK_KEEP(big);
     // L31: print("  ", as_int(c + big), "|", as_base(big + c, 16))
     snakehead::str as_int_2 = ::snk::number_space::as_int(c + big);
-    snakehead::shadow::root<7>(snk_roots_, as_int_2);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(as_int_2); SNK_CHECK_GC(31);
     snakehead::str as_base_3 = ::snk::number_space::as_base(big + c, 16);
-    snakehead::shadow::root<8>(snk_roots_, as_base_3);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(as_base_3); SNK_DROP(big); SNK_CHECK_GC(31);
     snakehead::print("  ", as_int_2, "|", as_base_3);
-    snakehead::shadow::root<8>(snk_roots_, as_base_3);
-    snakehead::shadow::root<7>(snk_roots_, as_int_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(as_base_3, as_int_2); SNK_DROP(as_base_3, as_int_2); SNK_CHECK_GC(31);
 }
 
 // L34: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "number_space.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_DEF("main", 34, void);
+    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) code);
+
     {
         auto&& snk_held_2 = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -236,18 +149,11 @@ void main()
                 12288,
             };
             return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-        }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        for (snakehead::Int code : snk_held_2) {
-            snakehead::shadow::root<1>(snk_roots_, code);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(35);
+        }();  SNK_KEEP(snk_held_2);
+        for (snakehead::Int code : snk_held_2) {  SNK_KEEP(code); SNK_GC_POLL(35);
             // L37: show(chr(code))
-            snakehead::str tmp_1 = snakehead::chr(code);
-            snakehead::shadow::root<1>(snk_roots_, code);
-            SNK_CHECK(37);
-            ::snk::number_space::show(tmp_1);
-            SNK_CHECK(37);
+            snakehead::str tmp_1 = snakehead::chr(code);  SNK_KEEP(code); SNK_CHECK(37);
+            ::snk::number_space::show(tmp_1);  SNK_CHECK(37);
         }
     }
 }
@@ -255,15 +161,13 @@ void main()
 // number_space.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "number_space.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::number_space::main();
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::number_space::main();  SNK_CHECK_GC(40);
 }
 
-// The module's initialisation (number_space.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (number_space.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -281,8 +185,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::number_space::snk_h_init();
-    SNK_CHECK(40);
+
+    ::snk::number_space::snk_h_init();  SNK_CHECK(40);
 }
 
 }  // namespace snk::number_space

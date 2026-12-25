@@ -19,21 +19,32 @@ import functools;
 
 export namespace snk::functools_cache {
 
+inline constexpr const char* snk_file_ = "functools_cache.py";
+
 snakehead::Int snk_h_cached_fib(snakehead::Int snk_h_how, snakehead::Int n);
 
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_fib = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_fib =
+        snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(
+        nullptr);
 inline snakehead::Int snk_h_hits_fib{};
 inline snakehead::Int snk_h_misses_fib{};
-inline snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>, snakehead::str> snk_h_cache_small = snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>, snakehead::str>::of_object(nullptr);
+inline snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>,
+        snakehead::str> snk_h_cache_small =
+        snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>,
+        snakehead::str>::of_object(nullptr);
 inline snakehead::Int snk_h_hits_small{};
 inline snakehead::Int snk_h_misses_small{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::str>, bool> snk_h_cache_say = snakehead::dict<std::pair<snakehead::Int, snakehead::str>, bool>::of_object(nullptr);
+inline snakehead::dict<std::pair<snakehead::Int, snakehead::str>, bool> snk_h_cache_say =
+        snakehead::dict<std::pair<snakehead::Int, snakehead::str>, bool>::of_object(nullptr);
 inline snakehead::Int snk_h_hits_say{};
 inline snakehead::Int snk_h_misses_say{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_zero = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_zero =
+        snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(
+        nullptr);
 inline snakehead::Int snk_h_hits_zero{};
 inline snakehead::Int snk_h_misses_zero{};
-inline snakehead::dict<std::pair<snakehead::Int, double>, double> snk_h_cache_bad = snakehead::dict<std::pair<snakehead::Int, double>, double>::of_object(nullptr);
+inline snakehead::dict<std::pair<snakehead::Int, double>, double> snk_h_cache_bad =
+        snakehead::dict<std::pair<snakehead::Int, double>, double>::of_object(nullptr);
 inline snakehead::Int snk_h_hits_bad{};
 inline snakehead::Int snk_h_misses_bad{};
 inline snakehead::Int i{};
@@ -81,7 +92,7 @@ export namespace snk::functools_cache {
 
 // L12: cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int x, snakehead::str y,
-                                  double z);
+        double z);
 
 // L12: ache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 snakehead::str snk_h_value_small(snakehead::Int x, snakehead::str y, double z);
@@ -198,10 +209,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // functools_cache.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (functools_cache.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (functools_cache.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear().""" import functools from functools import cache
+// L1: """functools.cache and lru_cache: what is one key, maxsize, cache_info() and
+//         cache_clear().""" import functools from functools import cache
 void snk_h_start();
 
 }  // namespace snk::functools_cache

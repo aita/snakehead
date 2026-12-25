@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails.
+// log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and
+//         what fails.
 module;
 
 #include <string_view>
@@ -18,6 +19,8 @@ import snakehead;
 import _snakehead_log;
 
 export namespace snk::log_file {
+
+inline constexpr const char* snk_file_ = "log_file.py";
 
 // L10: def shown(path: str) -> None:
 void shown(snakehead::str path);
@@ -50,7 +53,8 @@ void main();
 // log_file.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_file.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_file.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L93: def main() -> None:

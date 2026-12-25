@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::big_int_owners {
 
+inline constexpr const char* snk_file_ = "big_int_owners.py";
+
 // L6: def twice(n: int) -> None:
 void twice(snakehead::Int n);
 

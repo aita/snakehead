@@ -24,24 +24,11 @@ SNK_SMALL void Counter::init_(snakehead::Int n)
 // L21: def bump(self) -> int:
 SNK_SMALL snakehead::Int Counter::bump()
 {
-    static constexpr snakehead::Function fn_{"bump", "tools.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("bump", 21, snakehead::Int);
+
     n = snakehead::stored<snakehead::Int>(this, ::snk::tools::helper(n));
     return n;
 }
-
-void Counter::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type,
-                                                "tools", snakehead::type_id("tools", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L5: def double(n: int) -> int:
 SNK_SMALL snakehead::Int double_(snakehead::Int n)
@@ -72,15 +59,27 @@ namespace snk::tools {
 // L26: def lookup(key: str) -> int:
 SNK_SMALL snakehead::Int lookup(snakehead::str key)
 {
-    static constexpr snakehead::Function fn_{"lookup", "tools.py", 26};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::dict<snakehead::str, snakehead::Int> table = snakehead::dict<snakehead::str, snakehead::Int>{{"one", 1},
-                                                                                                            {"two", 2}};
+    SNK_DEF("lookup", 26, snakehead::Int);
+
+    snakehead::dict<snakehead::str, snakehead::Int> table =
+            snakehead::dict<snakehead::str, snakehead::Int>{{"one", 1}, {"two", 2}};
     // L28: return table[key]
     snakehead::Int item_1{};
     SNK_REQUIRE(table.item(key, item_1), 28);
     return item_1;
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Counter::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
+        nullptr, false, 0, &Counter::descriptor};
+const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type,
+        "tools", snakehead::type_id("tools", "Counter"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Counter>};
 
 }  // namespace snk::tools

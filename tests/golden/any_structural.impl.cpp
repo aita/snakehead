@@ -25,69 +25,26 @@ SNK_SMALL void Shape::init_(snakehead::str name)
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
-
 // L15: def __init__(self, name: str, sides: int) -> None:
 SNK_SMALL void Polygon::init_(snakehead::str name, snakehead::Int sides)
 {
-    static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 15, void);
+
     Shape::init_(name);
     this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
 
-void Polygon::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->sides);
-}
-
-const snakehead::GcType Polygon::gc_type{sizeof(Polygon), &snakehead::trace_object<Polygon>,
-                                         Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
-const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Polygon"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Polygon>, 1,
-                                                snakehead::ancestors<Shape>};
-
 // L21: def __init__(self) -> None:
 SNK_SMALL void Square::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    Polygon::init_("square", 4);
-    SNK_CHECK(22);
-}
+    SNK_DEF("__init__", 21, void);
 
-void Square::trace_fields(snakehead::Tracer& t) const
-{
-    Polygon::trace_fields(t);
+    Polygon::init_("square", 4);  SNK_CHECK(22);
 }
-
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Polygon::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 2,
-                                               snakehead::ancestors<Shape, Polygon>};
 
 // (the __init__ @dataclass generates)
 void Version::init_(snakehead::Int major, snakehead::Int minor,
-                    snakehead::list<snakehead::str> tags)
+        snakehead::list<snakehead::str> tags)
 {
     this->major = snakehead::stored<snakehead::Int>(this, major);
     this->minor = snakehead::stored<snakehead::Int>(this, minor);
@@ -97,27 +54,14 @@ void Version::init_(snakehead::Int major, snakehead::Int minor,
 // (the __eq__ @dataclass generates)
 bool Version::eq_(const Version* snk_h_other) const
 {
-    return this == snk_h_other || type == snk_h_other->type && (major == snk_h_other->major && minor == snk_h_other->minor && snakehead::py_eq(tags,
-                                                                                                                                               snk_h_other->tags));
+    return this == snk_h_other || type == snk_h_other->type &&
+            (major == snk_h_other->major && minor == snk_h_other->minor &&
+            snakehead::py_eq(tags, snk_h_other->tags));
 }
-
-void Version::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->major);
-    snakehead::trace(t, this->minor);
-    snakehead::trace(t, this->tags);
-}
-
-const snakehead::GcType Version::gc_type{sizeof(Version), &snakehead::trace_object<Version>,
-                                         nullptr, false, 0, &Version::descriptor};
-const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Version"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Version>};
 
 // (the __init__ @dataclass generates)
 void Release::init_(snakehead::Int major, snakehead::Int minor,
-                    snakehead::list<snakehead::str> tags, snakehead::str title)
+        snakehead::list<snakehead::str> tags, snakehead::str title)
 {
     this->major = snakehead::stored<snakehead::Int>(this, major);
     this->minor = snakehead::stored<snakehead::Int>(this, minor);
@@ -129,24 +73,10 @@ void Release::init_(snakehead::Int major, snakehead::Int minor,
 bool Release::eq_(const Version* snk_h_other_) const
 {
     const Release* snk_h_other = static_cast<const Release*>(snk_h_other_);
-    return this == snk_h_other || type == snk_h_other->type && (major == snk_h_other->major && minor == snk_h_other->minor && snakehead::py_eq(tags,
-                                                                                                                                               snk_h_other->tags) && title == snk_h_other->title);
+    return this == snk_h_other || type == snk_h_other->type &&
+            (major == snk_h_other->major && minor == snk_h_other->minor &&
+            snakehead::py_eq(tags, snk_h_other->tags) && title == snk_h_other->title);
 }
-
-void Release::trace_fields(snakehead::Tracer& t) const
-{
-    Version::trace_fields(t);
-    snakehead::trace(t, this->title);
-}
-
-const snakehead::GcType Release::gc_type{sizeof(Release), &snakehead::trace_object<Release>,
-                                         Version::gc_type.finalize, false, 0, &Release::descriptor};
-const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor, &Release::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Release"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Release>, 1,
-                                                snakehead::ancestors<Version>};
 
 // (the __init__ @dataclass generates)
 void Span::init_(snakehead::str label, snakehead::list<snakehead::Int> parts)
@@ -155,259 +85,137 @@ void Span::init_(snakehead::str label, snakehead::list<snakehead::Int> parts)
     this->parts = snakehead::stored<snakehead::list<snakehead::Int>>(this, parts);
 }
 
-void Span::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->parts);
-}
-
-const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Span>, nullptr, false,
-                                      0, &Span::descriptor};
-const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Span"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Span>, 0, nullptr, nullptr,
-                                             &snakehead::detail::namedtuple_items<Span>};
-
-void Oops::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-                                      0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-                                             &Oops::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Oops"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Oops>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
-
 // L49: def classify(v: Any) -> str:
 snakehead::str classify(snakehead::Any v)
 {
-    static constexpr snakehead::Function fn_{"classify", "any_structural.py", 49};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), Square*, snakehead::str, Polygon*, snakehead::str,
-              Polygon*, snakehead::str, Shape*, Release*, snakehead::str, Release*, snakehead::Int,
-              Release*, snakehead::str, Version*, snakehead::Int, Version*, snakehead::str, Span*,
-              snakehead::str, Span*, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    if (snakehead::any_is_object<Square>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_DEF("classify", 49, snakehead::str);
+    SNK_ROOTS(v, (Square*) tmp_1, (snakehead::str) value_1, (Polygon*) tmp_2,
+            (snakehead::str) tmp_3, (Polygon*) tmp_4, (snakehead::str) value_2, (Shape*) tmp_5,
+            (Release*) tmp_6, (snakehead::str) tmp_7, (Release*) tmp_8, (snakehead::Int) tmp_9,
+            (Release*) tmp_10, (snakehead::str) value_3, (Version*) tmp_11, (snakehead::Int) tmp_12,
+            (Version*) tmp_13, (snakehead::str) value_4, (Span*) tmp_14, (snakehead::str) tmp_15,
+            (Span*) tmp_16, (snakehead::str) tmp_17);
+
+    if (snakehead::any_is_object<Square>(v)) {  SNK_KEEP(v);
         // L52: return f"Square({v.sides})"
         Square* tmp_1 = snakehead::unbox_object<Square>(v, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(52);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_1, v); SNK_CHECK_GC(52);
         snakehead::str value_1 = snakehead::format("Square(", tmp_1->sides, ")");
-        snakehead::shadow::root<2>(snk_roots_, value_1);
-        snakehead::shadow::unroot<1>(snk_roots_);
-        SNK_CHECK(52);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
         return value_1;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Polygon>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_object<Polygon>(v)) {  SNK_KEEP(v);
         // L54: return f"Polygon({v.name}, {v.sides})"
         Polygon* tmp_2 = snakehead::unbox_object<Polygon>(v, nullptr);
-        snakehead::shadow::root<3>(snk_roots_, tmp_2);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(54);
-        snakehead::shadow::safe_point();
-        snakehead::str tmp_3 = tmp_2->name;
-        snakehead::shadow::root<4>(snk_roots_, tmp_3);
+                SNK_KEEP(tmp_2, v); SNK_CHECK_GC(54);
+        snakehead::str tmp_3 = tmp_2->name;  SNK_KEEP(tmp_3);
         Polygon* tmp_4 = snakehead::unbox_object<Polygon>(v, nullptr);
-        snakehead::shadow::root<5>(snk_roots_, tmp_4);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(54);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_4, v); SNK_CHECK_GC(54);
         snakehead::str value_2 = snakehead::format("Polygon(", tmp_3, ", ", tmp_4->sides, ")");
-        snakehead::shadow::root<6>(snk_roots_, value_2);
-        snakehead::shadow::root<4>(snk_roots_, tmp_3);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        snakehead::shadow::unroot<5>(snk_roots_);
-        SNK_CHECK(54);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(value_2, tmp_3); SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(54);
         return value_2;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Shape>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_object<Shape>(v)) {  SNK_KEEP(v);
         // L56: return f"Shape({v.name})"
         Shape* tmp_5 = snakehead::unbox_object<Shape>(v, nullptr);
-        snakehead::shadow::root<7>(snk_roots_, tmp_5);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(56);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_5, v); SNK_CHECK_GC(56);
         return snakehead::format("Shape(", tmp_5->name, ")");
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Release>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_object<Release>(v)) {  SNK_KEEP(v);
         // L58: return f"Release({v.title}, {v.major}.{v.minor})"
         Release* tmp_6 = snakehead::unbox_object<Release>(v, nullptr);
-        snakehead::shadow::root<8>(snk_roots_, tmp_6);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(58);
-        snakehead::shadow::safe_point();
-        snakehead::str tmp_7 = tmp_6->title;
-        snakehead::shadow::root<9>(snk_roots_, tmp_7);
+                SNK_KEEP(tmp_6, v); SNK_CHECK_GC(58);
+        snakehead::str tmp_7 = tmp_6->title;  SNK_KEEP(tmp_7);
         Release* tmp_8 = snakehead::unbox_object<Release>(v, nullptr);
-        snakehead::shadow::root<10>(snk_roots_, tmp_8);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(58);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_8, v); SNK_CHECK_GC(58);
         snakehead::Int tmp_9 = snakehead::int_text(tmp_8->major);
-        snakehead::shadow::root<11>(snk_roots_, tmp_9);
-        SNK_CHECK(58);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(58);
         Release* tmp_10 = snakehead::unbox_object<Release>(v, nullptr);
-        snakehead::shadow::root<12>(snk_roots_, tmp_10);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(58);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_10, v); SNK_CHECK_GC(58);
         snakehead::str value_3 = snakehead::format("Release(", tmp_7, ", ", tmp_9, ".",
-                                                   tmp_10->minor, ")");
-        snakehead::shadow::root<13>(snk_roots_, value_3);
-        snakehead::shadow::root<9>(snk_roots_, tmp_7);
-        snakehead::shadow::root<11>(snk_roots_, tmp_9);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        snakehead::shadow::unroot<8>(snk_roots_);
-        snakehead::shadow::unroot<9>(snk_roots_);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        SNK_CHECK(58);
-        snakehead::shadow::safe_point();
+                tmp_10->minor, ")");
+                SNK_KEEP(value_3, tmp_7, tmp_9); SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8);
+                SNK_CHECK_GC(58);
         return value_3;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Version>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_object<Version>(v)) {  SNK_KEEP(v);
         // L60: return f"Version({v.major}.{v.minor})"
         Version* tmp_11 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<14>(snk_roots_, tmp_11);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(60);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_11, v); SNK_CHECK_GC(60);
         snakehead::Int tmp_12 = snakehead::int_text(tmp_11->major);
-        snakehead::shadow::root<15>(snk_roots_, tmp_12);
-        SNK_CHECK(60);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_12); SNK_CHECK_GC(60);
         Version* tmp_13 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<16>(snk_roots_, tmp_13);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(60);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_13, v); SNK_CHECK_GC(60);
         snakehead::str value_4 = snakehead::format("Version(", tmp_12, ".", tmp_13->minor, ")");
-        snakehead::shadow::root<17>(snk_roots_, value_4);
-        snakehead::shadow::root<15>(snk_roots_, tmp_12);
-        snakehead::shadow::unroot<14>(snk_roots_);
-        snakehead::shadow::unroot<16>(snk_roots_);
-        SNK_CHECK(60);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(value_4, tmp_12); SNK_DROP(tmp_11, tmp_13); SNK_CHECK_GC(60);
         return value_4;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Span>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_object<Span>(v)) {  SNK_KEEP(v);
         // L62: return f"Span({v.label}, {len(v.parts)})"
         Span* tmp_14 = snakehead::unbox_object<Span>(v, nullptr);
-        snakehead::shadow::root<18>(snk_roots_, tmp_14);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(62);
-        snakehead::shadow::safe_point();
-        snakehead::str tmp_15 = tmp_14->label;
-        snakehead::shadow::root<19>(snk_roots_, tmp_15);
+                SNK_KEEP(tmp_14, v); SNK_CHECK_GC(62);
+        snakehead::str tmp_15 = tmp_14->label;  SNK_KEEP(tmp_15);
         Span* tmp_16 = snakehead::unbox_object<Span>(v, nullptr);
-        snakehead::shadow::root<20>(snk_roots_, tmp_16);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(62);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_16, v); SNK_CHECK_GC(62);
         return snakehead::format("Span(", tmp_15, ", ", snakehead::len(tmp_16->parts), ")");
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Oops>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_object<Oops>(v)) {  SNK_KEEP(v);
         return "Oops";
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_str(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_GC();
+    if (snakehead::any_is_str(v)) {  SNK_KEEP(v);
         // L66: return "str " + v
         snakehead::str tmp_17 = snakehead::unbox_str(v, nullptr);
-        snakehead::shadow::root<21>(snk_roots_, tmp_17);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(66);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_17, v); SNK_CHECK_GC(66);
         return "str " + tmp_17;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(v); SNK_GC();
     return "other";
 }
 
 // L70: def shape_name(v: Any) -> str:
 SNK_SMALL snakehead::str shape_name(snakehead::Any v)
 {
-    static constexpr snakehead::Function fn_{"shape_name", "any_structural.py", 70};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), Shape*, snakehead::str, Shape*);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    if (snakehead::any_is_object<Shape>(v)) {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_DEF("shape_name", 70, snakehead::str);
+    SNK_ROOTS(v, (Shape*) tmp_1, (snakehead::str) tmp_2, (Shape*) tmp_3);
+
+    if (snakehead::any_is_object<Shape>(v)) {  SNK_KEEP(v);
         // L72: return type(v).__name__ + " " + v.name
         Shape* tmp_1 = snakehead::unbox_object<Shape>(v, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(72);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_1, v); SNK_CHECK_GC(72);
         snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
-        snakehead::shadow::unroot<1>(snk_roots_);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
         Shape* tmp_3 = snakehead::unbox_object<Shape>(v, nullptr);
-        snakehead::shadow::root<3>(snk_roots_, tmp_3);
-        snakehead::shadow::root<0>(snk_roots_, v);
-        SNK_CHECK(72);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_3, v); SNK_CHECK_GC(72);
         return snakehead::format(tmp_2, " ", tmp_3->name);
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, v);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(v); SNK_GC();
     return "-";
 }
 
 // L80: def parse(text: str, as_int: bool) -> Any:
 SNK_SMALL snakehead::Any parse(snakehead::str text, bool as_int)
 {
-    static constexpr snakehead::Function fn_{"parse", "any_structural.py", 80};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_DEF("parse", 80, snakehead::Any);
+
     if (as_int) {
         // L82: return int(text)
-        snakehead::Int tmp_1 = snakehead::parse_int(text);
-        SNK_CHECK(82);
+        snakehead::Int tmp_1 = snakehead::parse_int(text);  SNK_CHECK(82);
         return snakehead::box(tmp_1);
     }
     return snakehead::box(text);
@@ -416,188 +224,187 @@ SNK_SMALL snakehead::Any parse(snakehead::str text, bool as_int)
 // L86: def mode_of(m: Mode) -> Any:
 SNK_SMALL snakehead::Any mode_of(snakehead::str m)
 {
-    static constexpr snakehead::Function fn_{"mode_of", "any_structural.py", 86};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_DEF("mode_of", 86, snakehead::Any);
+
     return snakehead::box(m);
 }
 
 // L90: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "any_structural.py", 90};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Release>, snakehead::stack<Release>,
-              snakehead::Any, Polygon*, snakehead::list<snakehead::Any>, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::Any, snakehead::Any, Polygon*,
-              snakehead::Any, Version*, snakehead::Int, Version*, snakehead::list<snakehead::str>,
-              Version*, snakehead::Any, snakehead::str, snakehead::Int, snakehead::str);
-    snakehead::stack<Release> release_obj;
-    snakehead::shadow::root<0>(snk_roots_, release_obj);
-    snakehead::stack<Release> release_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, release_obj_1);
-    // L91: things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+    SNK_DEF("main", 90, void);
+    SNK_ROOTS((snakehead::stack<Release>) release_obj, (snakehead::stack<Release>) release_obj_1,
+            (snakehead::Any) tmp_1, (Polygon*) polygon_1, (snakehead::list<snakehead::Any>) things,
+            (snakehead::Any) t, (snakehead::str) shape_name_1, (snakehead::str) shape_name_2,
+            (snakehead::Any) keep, (snakehead::Any) first, (Polygon*) tmp_2, (snakehead::Any) v,
+            (Version*) tmp_3, (snakehead::Int) snk_u, (Version*) tmp_4,
+            (snakehead::list<snakehead::str>) snk_u_1, (Version*) tmp_5, (snakehead::Any) m,
+            (snakehead::str) tmp_6, (snakehead::Int) n, (snakehead::str) s);
+
+    snakehead::stack<Release> release_obj;  SNK_KEEP(release_obj);
+    snakehead::stack<Release> release_obj_1;  SNK_KEEP(release_obj_1);
+    // L91: things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2),
+    //         Release(2, 0, ["x"], "big"),
     //                           Span("s", [1, 2, 3]), Oops(), "text", 4]
-    Square* square_1 = snakehead::init(snakehead::make<Square>());
-    SNK_CHECK(91);
-    snakehead::Any tmp_1 = snakehead::box(square_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
+    Square* square_1 = snakehead::init(snakehead::make<Square>());  SNK_CHECK(91);
+    snakehead::Any tmp_1 = snakehead::box(square_1);  SNK_KEEP(tmp_1); SNK_GC();
     Polygon* polygon_1 = snakehead::init(snakehead::make<Polygon>(), "tri", 3);
-    snakehead::shadow::root<3>(snk_roots_, polygon_1);
-    SNK_CHECK(91);
+            SNK_KEEP(polygon_1); SNK_CHECK(91);
     snakehead::list<snakehead::Any> things{tmp_1, snakehead::box(polygon_1),
-                                           snakehead::box(snakehead::init(snakehead::make<Shape>(), "dot")),
-                                           snakehead::box(snakehead::init_rooted(snakehead::make<Version>(), 1, 2, snakehead::list<snakehead::str>())),
-                                           snakehead::box(snakehead::init_rooted(snakehead::make<Release>(), 2, 0, snakehead::list<snakehead::str>{"x"}, "big")),
-                                           snakehead::box(snakehead::init_rooted(snakehead::make<Span>(), "s", snakehead::list<snakehead::Int>{1, 2, 3})),
-                                           snakehead::box(snakehead::make<Oops>()),
-                                           snakehead::box(snakehead::str("text")),
-                                           snakehead::box(snakehead::Int(4))};
-    snakehead::shadow::root<4>(snk_roots_, things);
-    snakehead::shadow::root<3>(snk_roots_, polygon_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
-    for (snakehead::Any t : things) {
-        snakehead::shadow::root<5>(snk_roots_, t);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(93);
+            snakehead::box(snakehead::init(snakehead::make<Shape>(), "dot")),
+            snakehead::box(snakehead::init_rooted(snakehead::make<Version>(), 1, 2,
+            snakehead::list<snakehead::str>())),
+            snakehead::box(snakehead::init_rooted(snakehead::make<Release>(), 2, 0,
+            snakehead::list<snakehead::str>{"x"}, "big")),
+            snakehead::box(snakehead::init_rooted(snakehead::make<Span>(), "s",
+            snakehead::list<snakehead::Int>{1, 2, 3})), snakehead::box(snakehead::make<Oops>()),
+            snakehead::box(snakehead::str("text")), snakehead::box(snakehead::Int(4))};
+            SNK_KEEP(things, polygon_1); SNK_DROP(polygon_1, tmp_1); SNK_GC();
+    for (snakehead::Any t : things) {  SNK_KEEP(t); SNK_GC_POLL(93);
         // L94: print(classify(t))
-        snakehead::str classify_1 = ::snk::any_structural::classify(t);
-        SNK_CHECK(94);
-        snakehead::print(classify_1);
-        SNK_CHECK(94);
+        snakehead::str classify_1 = ::snk::any_structural::classify(t);  SNK_CHECK(94);
+        snakehead::print(classify_1);  SNK_CHECK(94);
     }
     // L95: print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
     snakehead::str shape_name_1 = ::snk::any_structural::shape_name(things.unchecked(0));
-    snakehead::shadow::root<6>(snk_roots_, shape_name_1);
-    SNK_CHECK(95);
+            SNK_KEEP(shape_name_1); SNK_CHECK(95);
     snakehead::str shape_name_2 = ::snk::any_structural::shape_name(things.unchecked(1));
-    snakehead::shadow::root<7>(snk_roots_, shape_name_2);
-    SNK_CHECK(95);
+            SNK_KEEP(shape_name_2); SNK_CHECK(95);
     snakehead::str shape_name_3 = ::snk::any_structural::shape_name(things.unchecked(3));
-    SNK_CHECK(95);
+            SNK_CHECK(95);
     snakehead::print(shape_name_1, shape_name_2, shape_name_3);
-    snakehead::shadow::root<6>(snk_roots_, shape_name_1);
-    snakehead::shadow::root<7>(snk_roots_, shape_name_2);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(95);
-    snakehead::shadow::safe_point();
-    snakehead::Any keep = snakehead::Any();
-    snakehead::shadow::root<8>(snk_roots_, keep);
-    snakehead::shadow::safe_point();
-    snakehead::Any first = things.unchecked(0);
-    snakehead::shadow::root<9>(snk_roots_, first);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    if (snakehead::any_is_object<Polygon>(first)) {
-        snakehead::shadow::root<9>(snk_roots_, first);
+            SNK_KEEP(shape_name_1, shape_name_2); SNK_DROP(shape_name_1, shape_name_2);
+            SNK_CHECK_GC(95);
+
+    snakehead::Any keep = snakehead::Any();  SNK_KEEP(keep); SNK_GC();
+    snakehead::Any first = things.unchecked(0);  SNK_KEEP(first); SNK_DROP(things);
+    if (snakehead::any_is_object<Polygon>(first)) {  SNK_KEEP(first);
         // L100: print("a polygon of", first.sides)
         Polygon* tmp_2 = snakehead::unbox_object<Polygon>(first, nullptr);
-        snakehead::shadow::root<10>(snk_roots_, tmp_2);
-        snakehead::shadow::root<9>(snk_roots_, first);
-        SNK_CHECK(100);
-        snakehead::shadow::safe_point();
-        snakehead::print("a polygon of", tmp_2->sides);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        SNK_CHECK(100);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<8>(snk_roots_, keep = first);
-    } else {
-        snakehead::shadow::root<9>(snk_roots_, first);
+                SNK_KEEP(tmp_2, first); SNK_CHECK_GC(100);
+        snakehead::print("a polygon of", tmp_2->sides);  SNK_DROP(tmp_2); SNK_CHECK_GC(100);
+        keep = first;  SNK_KEEP(keep);
+    } else {  SNK_KEEP(first);
     }
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(first); SNK_GC();
     // L102: print(classify(keep))
     snakehead::str classify_2 = ::snk::any_structural::classify(keep);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(102);
-    snakehead::print(classify_2);
-    SNK_CHECK(102);
-    snakehead::shadow::safe_point();
-    snakehead::Any v = snakehead::box(snakehead::init_rooted(release_obj.make(), 3, 1,
-                                                             snakehead::list<snakehead::str>(),
-                                                             ""));
-    snakehead::shadow::root<11>(snk_roots_, v);
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_object<Version>(v)) {
-        snakehead::shadow::root<11>(snk_roots_, v);
+            SNK_DROP(keep); SNK_CHECK(102);
+    snakehead::print(classify_2);  SNK_CHECK_GC(102);
+
+    snakehead::Any v = snakehead::box(
+            snakehead::init_rooted(release_obj.make(), 3, 1, snakehead::list<snakehead::str>(),
+            ""));  SNK_KEEP(v); SNK_GC();
+    if (snakehead::any_is_object<Version>(v)) {  SNK_KEEP(v);
         // L106: print(v.major, v.tags, v == Release(3, 1))
         Version* tmp_3 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<12>(snk_roots_, tmp_3);
-        snakehead::shadow::root<11>(snk_roots_, v);
-        SNK_CHECK(106);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_u = tmp_3->major;
-        snakehead::shadow::root<13>(snk_roots_, snk_u);
-        snakehead::shadow::unroot<12>(snk_roots_);
+                SNK_KEEP(tmp_3, v); SNK_CHECK_GC(106);
+        snakehead::Int snk_u = tmp_3->major;  SNK_KEEP(snk_u); SNK_DROP(tmp_3);
         Version* tmp_4 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<14>(snk_roots_, tmp_4);
-        snakehead::shadow::root<11>(snk_roots_, v);
-        SNK_CHECK(106);
-        snakehead::shadow::safe_point();
-        snakehead::list<snakehead::str> snk_u_1 = tmp_4->tags;
-        snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-        snakehead::shadow::unroot<14>(snk_roots_);
+                SNK_KEEP(tmp_4, v); SNK_CHECK_GC(106);
+        snakehead::list<snakehead::str> snk_u_1 = tmp_4->tags;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_4);
         Version* tmp_5 = snakehead::unbox_object<Version>(v, nullptr);
-        snakehead::shadow::root<16>(snk_roots_, tmp_5);
-        snakehead::shadow::root<11>(snk_roots_, v);
-        SNK_CHECK(106);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_5, v); SNK_CHECK_GC(106);
         snakehead::print(snk_u, snk_u_1,
-                         tmp_5->eq_(snakehead::init_rooted(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
-        snakehead::shadow::root<13>(snk_roots_, snk_u);
-        snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-        snakehead::shadow::unroot<15>(snk_roots_);
-        snakehead::shadow::unroot<16>(snk_roots_);
-        SNK_CHECK(106);
-        snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<11>(snk_roots_, v);
+                tmp_5->eq_(snakehead::init_rooted(release_obj_1.make(), 3, 1,
+                snakehead::list<snakehead::str>(), "")));
+                SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1, tmp_5); SNK_CHECK_GC(106);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::Any m = ::snk::any_structural::mode_of("w");
-    snakehead::shadow::root<17>(snk_roots_, m);
-    SNK_CHECK(108);
-    if (snakehead::any_is_str(m)) {
-        snakehead::shadow::root<17>(snk_roots_, m);
+            SNK_DROP(v); SNK_GC();
+
+    snakehead::Any m = ::snk::any_structural::mode_of("w");  SNK_KEEP(m); SNK_CHECK(108);
+    if (snakehead::any_is_str(m)) {  SNK_KEEP(m);
         // L110: print("mode", m)
         snakehead::str tmp_6 = snakehead::unbox_str(m, nullptr);
-        snakehead::shadow::root<18>(snk_roots_, tmp_6);
-        snakehead::shadow::root<17>(snk_roots_, m);
-        SNK_CHECK(110);
-        snakehead::shadow::safe_point();
-        snakehead::print("mode", tmp_6);
-        snakehead::shadow::root<18>(snk_roots_, tmp_6);
-        snakehead::shadow::unroot<18>(snk_roots_);
-        SNK_CHECK(110);
-        snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<17>(snk_roots_, m);
+                SNK_KEEP(tmp_6, m); SNK_CHECK_GC(110);
+        snakehead::print("mode", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(110);
+    } else {  SNK_KEEP(m);
     }
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(m); SNK_GC();
+
     // L112: n = parse("41", True)
-    snakehead::Any parse_1 = ::snk::any_structural::parse("41", true);
-    SNK_CHECK(112);
-    snakehead::Int n = snakehead::unbox_int(parse_1, nullptr);
-    snakehead::shadow::root<19>(snk_roots_, n);
-    SNK_CHECK(112);
-    snakehead::shadow::safe_point();
+    snakehead::Any parse_1 = ::snk::any_structural::parse("41", true);  SNK_CHECK(112);
+    snakehead::Int n = snakehead::unbox_int(parse_1, nullptr);  SNK_KEEP(n); SNK_CHECK_GC(112);
     // L113: s = parse("41", False)
-    snakehead::Any parse_2 = ::snk::any_structural::parse("41", false);
-    SNK_CHECK(113);
-    snakehead::str s = snakehead::unbox_str(parse_2, nullptr);
-    snakehead::shadow::root<20>(snk_roots_, s);
-    SNK_CHECK(113);
-    snakehead::shadow::safe_point();
-    snakehead::print(n + 1, s + "!");
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(114);
-    snakehead::shadow::safe_point();
+    snakehead::Any parse_2 = ::snk::any_structural::parse("41", false);  SNK_CHECK(113);
+    snakehead::str s = snakehead::unbox_str(parse_2, nullptr);  SNK_KEEP(s); SNK_CHECK_GC(113);
+    snakehead::print(n + 1, s + "!");  SNK_DROP(s); SNK_CHECK_GC(114);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shape::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+}
+
+SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+
+void Polygon::trace_fields(snakehead::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    snakehead::trace(t, this->sides);
+}
+
+const snakehead::GcType Polygon::gc_type{sizeof(Polygon), &snakehead::trace_object<Polygon>,
+        Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
+const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
+        "__main__", snakehead::type_id("__main__", "Polygon"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Polygon>, 1, snakehead::ancestors<Shape>};
+
+void Square::trace_fields(snakehead::Tracer& t) const
+{
+    Polygon::trace_fields(t);
+}
+
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+        Polygon::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &Square::gc_type,
+        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Square>, 2, snakehead::ancestors<Shape, Polygon>};
+
+void Version::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->major);
+    snakehead::trace(t, this->minor);
+    snakehead::trace(t, this->tags);
+}
+
+SNK_CLASS_TABLES(Version, "Version", "__main__");
+
+void Release::trace_fields(snakehead::Tracer& t) const
+{
+    Version::trace_fields(t);
+    snakehead::trace(t, this->title);
+}
+
+const snakehead::GcType Release::gc_type{sizeof(Release), &snakehead::trace_object<Release>,
+        Version::gc_type.finalize, false, 0, &Release::descriptor};
+const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor, &Release::gc_type,
+        "__main__", snakehead::type_id("__main__", "Release"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Release>, 1, snakehead::ancestors<Version>};
+
+void Span::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->label);
+    snakehead::trace(t, this->parts);
+}
+
+const snakehead::GcType Span::gc_type{sizeof(Span), &snakehead::trace_object<Span>, nullptr, false,
+        0, &Span::descriptor};
+const snakehead::Descriptor Span::descriptor{"Span", nullptr, &Span::gc_type, "__main__",
+        snakehead::type_id("__main__", "Span"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Span>, 0, nullptr, nullptr,
+        &snakehead::detail::namedtuple_items<Span>};
+
+void Oops::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
+        0, &Oops::descriptor};
+const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
+        &Oops::gc_type, "__main__", snakehead::type_id("__main__", "Oops"), snakehead::Kind::Class,
+        0, snakehead::object_offset_of<Oops>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 }  // namespace snk::any_structural

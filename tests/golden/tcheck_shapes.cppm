@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::tcheck_shapes {
 
+inline constexpr const char* snk_file_ = "tcheck_shapes.py";
+
 // L5: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -33,7 +35,8 @@ struct Shape : snakehead::Object {
 // tcheck_shapes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tcheck_shapes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tcheck_shapes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::tcheck_shapes

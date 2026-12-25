@@ -20,10 +20,17 @@ export module reflect_errors;
 
 import snakehead;
 
+export namespace snk::reflect_errors {
+
+inline constexpr const char* snk_file_ = "reflect_errors.py";
+
+}  // namespace snk::reflect_errors
+
 namespace snk::reflect_errors {
 
 // reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "n\000scale\000LIMIT\000bump\000t\000tag\000count\000raw\000name\000size\000show\000hp\000speed\000small\000owner\000";
+inline constexpr char reflect_pool_[] =
+        "n\000scale\000LIMIT\000bump\000t\000tag\000count\000raw\000name\000size\000show\000hp\000speed\000small\000owner\000";
 
 }  // namespace snk::reflect_errors
 
@@ -53,20 +60,22 @@ struct Packed : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Packed_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                         {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
-                                                         {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::FieldType Packed_types_[] =
+        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Tag Packed_tags_[] = {{&snakehead::float_type, 0, 2.0, nullptr, 0}};
-inline constexpr snakehead::Member Packed_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Packed_types_[0], static_cast<std::uint32_t>(offsetof(Packed, n) - snakehead::object_offset_of<Packed>), 0, 0, 0, 0, nullptr},
-                                                        {2, snakehead::MemberKind::InitVar, 2048, &Packed_types_[1], 0, 0, 0, 0, 0, &Packed_tags_[0]},
-                                                        {8, snakehead::MemberKind::ClassVar, 0, &Packed_types_[2], 0, 0, 0, 0, 0, &Packed::LIMIT},
-                                                        {14, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::Member Packed_members_[] =
+        {{0, snakehead::MemberKind::Field, 1039, &Packed_types_[0],
+        static_cast<std::uint32_t>(offsetof(Packed, n) - snakehead::object_offset_of<Packed>), 0, 0,
+        0, 0, nullptr}, {2, snakehead::MemberKind::InitVar, 2048, &Packed_types_[1], 0, 0, 0, 0, 0,
+        &Packed_tags_[0]}, {8, snakehead::MemberKind::ClassVar, 0, &Packed_types_[2], 0, 0, 0, 0, 0,
+        &Packed::LIMIT}, {14, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Packed_by_name_[] = {2, 3, 0, 1};
 inline constexpr snakehead::MemberRef Packed_fields_[] = {{0, 0}};
 inline constexpr snakehead::MemberRef Packed_vars_[] = {{0, 0}};
 inline constexpr snakehead::TypeTable Packed_table_{reflect_pool_, Packed_members_, Packed_by_name_,
-                                                    4, Packed_tags_, nullptr, Packed_fields_, 1,
-                                                    Packed_vars_, 1, 7};
+        4, Packed_tags_, nullptr, Packed_fields_, 1, Packed_vars_, 1, 7};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -79,13 +88,14 @@ struct Plain : snakehead::Object {
     snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n = 1, snakehead::str tag = "t", std::variant<snakehead::Int,
-               std::monostate> count = std::variant<snakehead::Int,
-               std::monostate>{std::in_place_index<1>}, snakehead::Int raw = 0);
+    void init_(snakehead::Int n = 1, snakehead::str tag = "t",
+            std::variant<snakehead::Int, std::monostate> count =
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Int raw = 0);
 
     // L32: def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-    SNK_SMALL void post_init_(snakehead::str tag, std::variant<snakehead::Int,
-                              std::monostate> count, snakehead::Int raw);
+    SNK_SMALL void post_init_(snakehead::str tag,
+            std::variant<snakehead::Int, std::monostate> count, snakehead::Int raw);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -94,23 +104,26 @@ struct Plain : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Plain_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, true, 4, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Tag Plain_tags_[] = {{&snakehead::StrObject::descriptor, 0, 0.0, reflect_pool_ + 19, 1},
-                                                 {&snakehead::none_type, 0, 0.0, nullptr, 0},
-                                                 {&snakehead::int_type, 0, 0.0, nullptr, 0}};
-inline constexpr snakehead::Member Plain_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Plain_types_[0], static_cast<std::uint32_t>(offsetof(Plain, n) - snakehead::object_offset_of<Plain>), 0, 0, 0, 0, nullptr},
-                                                       {21, snakehead::MemberKind::InitVar, 2048, &Plain_types_[1], 0, 0, 0, 0, 0, &Plain_tags_[0]},
-                                                       {25, snakehead::MemberKind::InitVar, 2048, &Plain_types_[2], 0, 0, 0, 0, 0, &Plain_tags_[1]},
-                                                       {31, snakehead::MemberKind::InitVar, 2048, &Plain_types_[3], 0, 0, 0, 0, 0, &Plain_tags_[2]}};
+inline constexpr snakehead::FieldType Plain_types_[] =
+        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Int, 0, true, 4, nullptr, nullptr},
+        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Tag Plain_tags_[] =
+        {{&snakehead::StrObject::descriptor, 0, 0.0, reflect_pool_ + 19, 1},
+        {&snakehead::none_type, 0, 0.0, nullptr, 0}, {&snakehead::int_type, 0, 0.0, nullptr, 0}};
+inline constexpr snakehead::Member Plain_members_[] =
+        {{0, snakehead::MemberKind::Field, 1039, &Plain_types_[0],
+        static_cast<std::uint32_t>(offsetof(Plain, n) - snakehead::object_offset_of<Plain>), 0, 0,
+        0, 0, nullptr}, {21, snakehead::MemberKind::InitVar, 2048, &Plain_types_[1], 0, 0, 0, 0, 0,
+        &Plain_tags_[0]}, {25, snakehead::MemberKind::InitVar, 2048, &Plain_types_[2], 0, 0, 0, 0,
+        0, &Plain_tags_[1]}, {31, snakehead::MemberKind::InitVar, 2048, &Plain_types_[3], 0, 0, 0,
+        0, 0, &Plain_tags_[2]}};
 inline constexpr std::uint16_t Plain_by_name_[] = {2, 0, 3, 1};
 inline constexpr snakehead::MemberRef Plain_fields_[] = {{0, 0}};
 inline constexpr snakehead::MemberRef Plain_vars_[] = {{0, 0}};
 inline constexpr snakehead::TypeTable Plain_table_{reflect_pool_, Plain_members_, Plain_by_name_, 4,
-                                                   Plain_tags_, nullptr, Plain_fields_, 1,
-                                                   Plain_vars_, 1, 7};
+        Plain_tags_, nullptr, Plain_fields_, 1, Plain_vars_, 1, 7};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -136,17 +149,20 @@ struct Label : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Label_types_[] = {{snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Label_members_[] = {{35, snakehead::MemberKind::Field, 1103, &Label_types_[0], static_cast<std::uint32_t>(offsetof(Label, name) - snakehead::object_offset_of<Label>), 0, 0, 0, 0, nullptr},
-                                                       {40, snakehead::MemberKind::Field, 1103, &Label_types_[1], static_cast<std::uint32_t>(offsetof(Label, size) - snakehead::object_offset_of<Label>), 0, 0, 0, 0, nullptr},
-                                                       {45, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Label_types_[] =
+        {{snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member Label_members_[] =
+        {{35, snakehead::MemberKind::Field, 1103, &Label_types_[0],
+        static_cast<std::uint32_t>(offsetof(Label, name) - snakehead::object_offset_of<Label>), 0,
+        0, 0, 0, nullptr}, {40, snakehead::MemberKind::Field, 1103, &Label_types_[1],
+        static_cast<std::uint32_t>(offsetof(Label, size) - snakehead::object_offset_of<Label>), 0,
+        0, 0, 0, nullptr}, {45, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Label_by_name_[] = {0, 2, 1};
 inline constexpr snakehead::MemberRef Label_fields_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::MemberRef Label_vars_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Label_table_{reflect_pool_, Label_members_, Label_by_name_, 3,
-                                                   nullptr, nullptr, Label_fields_, 2, Label_vars_,
-                                                   2, 13};
+        nullptr, nullptr, Label_fields_, 2, Label_vars_, 2, 13};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -163,7 +179,7 @@ struct Drone : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int hp = 3, double speed = 1.0, float small = static_cast<float>(0.5),
-               Packed* owner = nullptr);
+            Packed* owner = nullptr);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -172,20 +188,26 @@ struct Drone : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Drone_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Fixed, 8, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Class, 0, true, 0, &Packed::descriptor, nullptr}};
-inline constexpr snakehead::Member Drone_members_[] = {{50, snakehead::MemberKind::Field, 1039, &Drone_types_[0], static_cast<std::uint32_t>(offsetof(Drone, hp) - snakehead::object_offset_of<Drone>), 0, 0, 0, 0, nullptr},
-                                                       {53, snakehead::MemberKind::Field, 1039, &Drone_types_[1], static_cast<std::uint32_t>(offsetof(Drone, speed) - snakehead::object_offset_of<Drone>), 0, 0, 0, 0, nullptr},
-                                                       {59, snakehead::MemberKind::Field, 1039, &Drone_types_[2], static_cast<std::uint32_t>(offsetof(Drone, small) - snakehead::object_offset_of<Drone>), 0, 0, 0, 0, nullptr},
-                                                       {65, snakehead::MemberKind::Field, 1039, &Drone_types_[3], static_cast<std::uint32_t>(offsetof(Drone, owner) - snakehead::object_offset_of<Drone>), 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Drone_types_[] =
+        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Fixed, 8, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Class, 0, true, 0, &Packed::descriptor, nullptr}};
+inline constexpr snakehead::Member Drone_members_[] =
+        {{50, snakehead::MemberKind::Field, 1039, &Drone_types_[0],
+        static_cast<std::uint32_t>(offsetof(Drone, hp) - snakehead::object_offset_of<Drone>), 0, 0,
+        0, 0, nullptr}, {53, snakehead::MemberKind::Field, 1039, &Drone_types_[1],
+        static_cast<std::uint32_t>(offsetof(Drone, speed) - snakehead::object_offset_of<Drone>), 0,
+        0, 0, 0, nullptr}, {59, snakehead::MemberKind::Field, 1039, &Drone_types_[2],
+        static_cast<std::uint32_t>(offsetof(Drone, small) - snakehead::object_offset_of<Drone>), 0,
+        0, 0, 0, nullptr}, {65, snakehead::MemberKind::Field, 1039, &Drone_types_[3],
+        static_cast<std::uint32_t>(offsetof(Drone, owner) - snakehead::object_offset_of<Drone>), 0,
+        0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Drone_by_name_[] = {0, 3, 2, 1};
 inline constexpr snakehead::MemberRef Drone_fields_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
 inline constexpr snakehead::MemberRef Drone_vars_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
 inline constexpr snakehead::TypeTable Drone_table_{reflect_pool_, Drone_members_, Drone_by_name_, 4,
-                                                   nullptr, nullptr, Drone_fields_, 4, Drone_vars_,
-                                                   4, 7};
+        nullptr, nullptr, Drone_fields_, 4, Drone_vars_, 4, 7};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

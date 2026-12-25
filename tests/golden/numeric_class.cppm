@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::numeric_class {
 
+inline constexpr const char* snk_file_ = "numeric_class.py";
+
 // L8: class Vec[T: Numeric]:
 template <class T>
 struct Vec : snakehead::Object {
@@ -64,13 +66,10 @@ template <class T> void Vec<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Vec<T>::gc_type{sizeof(Vec<T>),
-                                                           &snakehead::trace_object<Vec<T>>,
-                                                           nullptr, false, 0, &Vec<T>::descriptor};
+        &snakehead::trace_object<Vec<T>>, nullptr, false, 0, &Vec<T>::descriptor};
 template <class T> const snakehead::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Vec"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Vec<T>>};
+        "__main__", snakehead::type_id("__main__", "Vec"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Vec<T>>};
 
 // L45: @dataclass
 // L46: class Body[T: Numeric]:
@@ -120,7 +119,7 @@ template <class T> snakehead::str Body<T>::repr_() const
     if (snakehead::raised())
         return snakehead::str();
     return snakehead::format("Body(at=", snk_h_text_at, ", speed=", snk_h_text_speed, ", mass=",
-                             snk_h_text_mass, ")");
+            snk_h_text_mass, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -137,14 +136,10 @@ template <class T> void Body<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Body<T>::gc_type{sizeof(Body<T>),
-                                                            &snakehead::trace_object<Body<T>>,
-                                                            nullptr, false, 0,
-                                                            &Body<T>::descriptor};
+        &snakehead::trace_object<Body<T>>, nullptr, false, 0, &Body<T>::descriptor};
 template <class T> const snakehead::Descriptor Body<T>::descriptor{"Body", nullptr,
-                                                                   &Body<T>::gc_type, "__main__",
-                                                                   snakehead::type_id("__main__", "Body"),
-                                                                   snakehead::Kind::Class, 0,
-                                                                   snakehead::object_offset_of<Body<T>>};
+        &Body<T>::gc_type, "__main__", snakehead::type_id("__main__", "Body"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Body<T>>};
 
 // L58: class Grid:
 struct Grid : snakehead::Object {
@@ -284,41 +279,25 @@ template <> Vec<std::int32_t>* Body<std::int32_t>::push();
 
 template <class T> Vec<T>* total(snakehead::list<Vec<T>*> vs, Vec<T>* zero);
 
-template <> inline Vec<snakehead::Int>* total<snakehead::Int>(snakehead::list<Vec<snakehead::Int>*> vs,
-                                                              Vec<snakehead::Int>* zero)
+template <> inline Vec<snakehead::Int>* total<snakehead::Int>(
+        snakehead::list<Vec<snakehead::Int>*> vs, Vec<snakehead::Int>* zero)
 {
-    static constexpr snakehead::Function fn_{"total", "numeric_class.py", 63};
-    SNK_FRAME(Vec<snakehead::Int>*);
-    SNK_ENTER();
-    Vec<snakehead::Int>* out_ = zero;
-    SNK_ROOTS(depth_.context(), decltype(vs), Vec<snakehead::Int>*, Vec<snakehead::Int>*);
-    snakehead::shadow::root<0>(snk_roots_, vs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (Vec<snakehead::Int>* v : vs) {
-        snakehead::shadow::root<2>(snk_roots_, v);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(65);
-        snakehead::shadow::root<1>(snk_roots_, out_ = out_->operator+(v));
-        SNK_CHECK(66);
+    SNK_DEF("total", 63, Vec<snakehead::Int>*);
+
+    Vec<snakehead::Int>* out_ = zero;  SNK_ROOTS(vs, out_, (Vec<snakehead::Int>*) v);
+    for (Vec<snakehead::Int>* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(65);
+        out_ = out_->operator+(v);  SNK_KEEP(out_); SNK_CHECK(66);
     }
     return out_;
 }
 
 template <> inline Vec<double>* total<double>(snakehead::list<Vec<double>*> vs, Vec<double>* zero)
 {
-    static constexpr snakehead::Function fn_{"total", "numeric_class.py", 63};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
-    Vec<double>* out_ = zero;
-    SNK_ROOTS(depth_.context(), decltype(vs), Vec<double>*, Vec<double>*);
-    snakehead::shadow::root<0>(snk_roots_, vs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (Vec<double>* v : vs) {
-        snakehead::shadow::root<2>(snk_roots_, v);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(65);
-        snakehead::shadow::root<1>(snk_roots_, out_ = out_->operator+(v));
-        SNK_CHECK(66);
+    SNK_DEF("total", 63, Vec<double>*);
+
+    Vec<double>* out_ = zero;  SNK_ROOTS(vs, out_, (Vec<double>*) v);
+    for (Vec<double>* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(65);
+        out_ = out_->operator+(v);  SNK_KEEP(out_); SNK_CHECK(66);
     }
     return out_;
 }
@@ -336,7 +315,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // numeric_class.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (numeric_class.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (numeric_class.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L70: a

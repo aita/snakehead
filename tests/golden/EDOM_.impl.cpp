@@ -19,22 +19,23 @@ SNK_SMALL void Err::init_(snakehead::Int n)
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
+// L1: def code() -> int:
+SNK_SMALL snakehead::Int code()
+{
+    return 2;
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
 void Err::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->n);
 }
 
 const snakehead::GcType Err::gc_type{sizeof(Err), &snakehead::trace_object<Err>, nullptr, false, 0,
-                                     &Err::descriptor};
+        &Err::descriptor};
 const snakehead::Descriptor Err::descriptor{"EDOM.Err", nullptr, &Err::gc_type, "EDOM",
-                                            snakehead::type_id("EDOM", "Err"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Err>};
-
-// L1: def code() -> int:
-SNK_SMALL snakehead::Int code()
-{
-    return 2;
-}
+        snakehead::type_id("EDOM", "Err"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Err>};
 
 }  // namespace snk::EDOM_

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The operators of a frozen dataclass beyond + - * /: @ // % ** & | ^ << >>, in place and reflected.
+// The operators of a frozen dataclass beyond + - * /: @ // % ** & | ^ << >>, in place and
+//         reflected.
 module;
 
 #include <utility>
@@ -37,8 +38,8 @@ SNK_SMALL M M::operator*(const M& o) const
 // L17: def __floordiv__(self, k: float) -> "M":
 SNK_SMALL M M::snk_u_ZuZufloordiv_Zu(double k) const
 {
-    static constexpr snakehead::Function fn_{"__floordiv__", "value_operators.py", 17};
-    SNK_FRAME(M);
+    SNK_DEF_LEAF("__floordiv__", 17, M);
+
     // L18: return M(self.x // k)
     double floordiv_1{};
     SNK_REQUIRE(snakehead::floordiv(x, k, floordiv_1), 18);
@@ -48,8 +49,8 @@ SNK_SMALL M M::snk_u_ZuZufloordiv_Zu(double k) const
 // L20: def __mod__(self, k: float) -> float:
 SNK_SMALL double M::snk_u_ZuZumod_Zu(double k) const
 {
-    static constexpr snakehead::Function fn_{"__mod__", "value_operators.py", 20};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("__mod__", 20, double);
+
     // L21: return self.x % k
     double mod_1{};
     SNK_REQUIRE(snakehead::mod(x, k, mod_1), 21);
@@ -59,8 +60,8 @@ SNK_SMALL double M::snk_u_ZuZumod_Zu(double k) const
 // L23: def __pow__(self, k: int) -> "M":
 SNK_SMALL M M::snk_u_ZuZupow_Zu(snakehead::Int k) const
 {
-    static constexpr snakehead::Function fn_{"__pow__", "value_operators.py", 23};
-    SNK_FRAME(M);
+    SNK_DEF_LEAF("__pow__", 23, M);
+
     // L24: return M(self.x**k)
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(k, value_1), 24);
@@ -90,8 +91,8 @@ SNK_SMALL bool M::snk_u_ZuZuxor_Zu(const M& o) const
 // L35: def __lshift__(self, k: int) -> "M":
 SNK_SMALL M M::snk_u_ZuZulshift_Zu(snakehead::Int k) const
 {
-    static constexpr snakehead::Function fn_{"__lshift__", "value_operators.py", 35};
-    SNK_FRAME(M);
+    SNK_DEF_LEAF("__lshift__", 35, M);
+
     // L36: return M(self.x * 2**k)
     snakehead::Int ipow_1{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 36);
@@ -103,8 +104,8 @@ SNK_SMALL M M::snk_u_ZuZulshift_Zu(snakehead::Int k) const
 // L38: def __rshift__(self, k: int) -> "M":
 SNK_SMALL M M::snk_u_ZuZurshift_Zu(snakehead::Int k) const
 {
-    static constexpr snakehead::Function fn_{"__rshift__", "value_operators.py", 38};
-    SNK_FRAME(M);
+    SNK_DEF_LEAF("__rshift__", 38, M);
+
     // L39: return M(self.x / 2**k)
     snakehead::Int ipow_1{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 39);
@@ -127,125 +128,67 @@ SNK_SMALL M M::snk_u_ZuZuradd_Zu(double k) const
     return {k + x};
 }
 
-void M::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-}
-const snakehead::Descriptor M::descriptor{"M", nullptr, nullptr, "__main__",
-                                          snakehead::type_id("__main__", "M"),
-                                          snakehead::Kind::Value};
-
 // L49: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "value_operators.py", 49};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 49, void);
+
     m = M{3.0};
     ms = snakehead::stored<snakehead::list<M>>(this, snakehead::list<M>{M{1.0}, M{2.0}});
 }
 
-void Holder::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->m);
-    snakehead::trace(t, this->ms);
-}
-
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Holder"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Holder>};
-
 // L54: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "value_operators.py", 54};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, snakehead::shadow::ErasedWide, M, M, M, M,
-              Holder*, M, M);
-    snakehead::stack<Holder> holder_obj;
-    snakehead::shadow::root<0>(snk_roots_, holder_obj);
-    auto snk_held_1 = std::pair<M, M>{M{2.0}, M{5.0}};
-    snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+    SNK_DEF("main", 54, void);
+    SNK_ROOTS((snakehead::stack<Holder>) holder_obj, (snakehead::shadow::ErasedWide) snk_held_1,
+            (M) _floordiv_1, (M) _pow_1, (M) _lshift_1, (M) _rshift_1, (Holder*) h,
+            (M) snk_h_aug_item61_4, (M) snk_h_aug_item62_4);
+
+    snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    auto snk_held_1 = std::pair<M, M>{M{2.0}, M{5.0}};  SNK_KEEP(snk_held_1);
     auto& [a, b] = snk_held_1;
     // L56: print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
-    M _floordiv_1 = b.snk_u_ZuZufloordiv_Zu(2.0);
-    snakehead::shadow::root<2>(snk_roots_, _floordiv_1);
-    SNK_CHECK(56);
-    double _mod_1 = b.snk_u_ZuZumod_Zu(3.0);
-    SNK_CHECK(56);
-    M _pow_1 = a.snk_u_ZuZupow_Zu(3);
-    snakehead::shadow::root<3>(snk_roots_, _pow_1);
-    SNK_CHECK(56);
-    M _lshift_1 = a.snk_u_ZuZulshift_Zu(3);
-    snakehead::shadow::root<4>(snk_roots_, _lshift_1);
-    SNK_CHECK(56);
-    M _rshift_1 = b.snk_u_ZuZurshift_Zu(1);
-    snakehead::shadow::root<5>(snk_roots_, _rshift_1);
-    SNK_CHECK(56);
+    M _floordiv_1 = b.snk_u_ZuZufloordiv_Zu(2.0);  SNK_KEEP(_floordiv_1); SNK_CHECK(56);
+    double _mod_1 = b.snk_u_ZuZumod_Zu(3.0);  SNK_CHECK(56);
+    M _pow_1 = a.snk_u_ZuZupow_Zu(3);  SNK_KEEP(_pow_1); SNK_CHECK(56);
+    M _lshift_1 = a.snk_u_ZuZulshift_Zu(3);  SNK_KEEP(_lshift_1); SNK_CHECK(56);
+    M _rshift_1 = b.snk_u_ZuZurshift_Zu(1);  SNK_KEEP(_rshift_1); SNK_CHECK(56);
     snakehead::print(a.snk_u_ZuZumatmul_Zu(b), a * b, _floordiv_1, _mod_1, _pow_1,
-                     a.snk_u_ZuZuand_Zu(b), a.snk_u_ZuZuor_Zu(b), a.snk_u_ZuZuxor_Zu(b), _lshift_1,
-                     _rshift_1);
-    snakehead::shadow::root<2>(snk_roots_, _floordiv_1);
-    snakehead::shadow::root<4>(snk_roots_, _lshift_1);
-    snakehead::shadow::root<3>(snk_roots_, _pow_1);
-    snakehead::shadow::root<5>(snk_roots_, _rshift_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
-    a = a.snk_u_ZuZumatmul_Zu(b);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-    a = a.snk_u_ZuZulshift_Zu(1);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-    SNK_CHECK(58);
+            a.snk_u_ZuZuand_Zu(b), a.snk_u_ZuZuor_Zu(b), a.snk_u_ZuZuxor_Zu(b), _lshift_1,
+            _rshift_1);
+            SNK_KEEP(_floordiv_1, _lshift_1, _pow_1, _rshift_1);
+            SNK_DROP(_floordiv_1, _lshift_1, _pow_1, _rshift_1); SNK_CHECK_GC(56);
+    a = a.snk_u_ZuZumatmul_Zu(b);  SNK_KEEP(snk_held_1);
+    a = a.snk_u_ZuZulshift_Zu(1);  SNK_KEEP(snk_held_1); SNK_CHECK(58);
     snakehead::print(a, b.snk_u_ZuZurmatmul_Zu(3.0), b.snk_u_ZuZuradd_Zu(1.5),
-                     a.snk_u_ZuZumatmul_Zu(b).snk_u_ZuZumatmul_Zu(b));
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    Holder* h = snakehead::init_rooted(holder_obj.make());
-    snakehead::shadow::root<6>(snk_roots_, h);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
-    M snk_h_aug_item61_4 = h->m;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_aug_item61_4);
-    snakehead::shadow::root<7>(snk_roots_,
-                               snk_h_aug_item61_4 = snk_h_aug_item61_4.snk_u_ZuZumatmul_Zu(b));
-    h->m = snk_h_aug_item61_4;
-    snakehead::shadow::unroot<7>(snk_roots_);
+            a.snk_u_ZuZumatmul_Zu(b).snk_u_ZuZumatmul_Zu(b));  SNK_CHECK_GC(59);
+    Holder* h = snakehead::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(60);
+    M snk_h_aug_item61_4 = h->m;  SNK_KEEP(snk_h_aug_item61_4);
+    snk_h_aug_item61_4 = snk_h_aug_item61_4.snk_u_ZuZumatmul_Zu(b);  SNK_KEEP(snk_h_aug_item61_4);
+    h->m = snk_h_aug_item61_4;  SNK_DROP(snk_h_aug_item61_4);
     snakehead::list<M> snk_h_object62_4 = h->ms;
     // L62: h.ms[1] @= h.m
     M item_1{};
     SNK_REQUIRE(snk_h_object62_4.item(1, item_1), 62);
-    M snk_h_aug_item62_4 = item_1;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_aug_item62_4);
-    snakehead::shadow::root<8>(snk_roots_,
-                               snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m));
-    snk_h_object62_4.set_unchecked(1, snk_h_aug_item62_4);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    M snk_h_aug_item62_4 = item_1;  SNK_KEEP(snk_h_aug_item62_4);
+    snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m);
+            SNK_KEEP(snk_h_aug_item62_4);
+    snk_h_object62_4.set_unchecked(1, snk_h_aug_item62_4);  SNK_DROP(snk_h_aug_item62_4);
     snakehead::print(h->m, h->ms, h->m.snk_u_ZuZumatmul_Zu(M{2.0}).x);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
+            SNK_DROP(h); SNK_CHECK_GC(63);
 }
 
 // value_operators.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "value_operators.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::value_operators::main();
-    SNK_CHECK(66);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::value_operators::main();  SNK_CHECK_GC(66);
 }
 
-// The module's initialisation (value_operators.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (value_operators.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -263,8 +206,26 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::value_operators::snk_h_init();
-    SNK_CHECK(66);
+
+    ::snk::value_operators::snk_h_init();  SNK_CHECK(66);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void M::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+}
+
+const snakehead::Descriptor M::descriptor{"M", nullptr, nullptr, "__main__",
+        snakehead::type_id("__main__", "M"), snakehead::Kind::Value};
+
+void Holder::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->m);
+    snakehead::trace(t, this->ms);
+}
+
+SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
 }  // namespace snk::value_operators

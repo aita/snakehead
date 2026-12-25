@@ -16,6 +16,8 @@ import abc;
 
 export namespace snk::std_abc {
 
+inline constexpr const char* snk_file_ = "std_abc.py";
+
 // L8: class Shape(ABC):
 struct Shape : ::snk::abc::ABC {
     static const snakehead::GcType gc_type;

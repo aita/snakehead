@@ -3,4 +3,4 @@ module math_log_bigint (math_log_bigint.py)
 imports math
 def $init() -> None: may raise ValueError, NameError, OverflowError, ZeroDivisionError, KeyboardInterrupt, UnicodeEncodeError, RecursionError, IndexError; may allocate
 def $start() -> None: may raise ValueError, NameError, OverflowError, ZeroDivisionError, KeyboardInterrupt, UnicodeEncodeError, RecursionError, IndexError; may allocate
-cpp-interface 6345a9c26d67d397967e3f5d72fda31d
+cpp-interface 1a18be256939911a0924e28c25265677

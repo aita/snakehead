@@ -18,6 +18,12 @@ export module os_path;
 
 import snakehead;
 
+export namespace snk::os_path {
+
+inline constexpr const char* snk_file_ = "os_path.py";
+
+}  // namespace snk::os_path
+
 namespace snk::os_path {
 
 template <class... Ts>
@@ -62,10 +68,15 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // os_path.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_path.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_path.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L3: import ntpath import os import posixpath PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/", "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.", "~", "~/x", "~none/x", "C:", "C:\\", "C:a", "C:\\a\\b.txt", "c:/a/../b", "\\a", "\\\\server\\share\\x\\y", "\\\\?\\C:\\x", "//server/share/x", "\\\\?\\UNC\\server\\share\\x", "a\\b/c\\", "C:\\..\\x", "x:y:z"] def main() -> None:
+// L3: import ntpath import os import posixpath PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/",
+//         "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.",
+//         "~", "~/x", "~none/x", "C:", "C:\\", "C:a", "C:\\a\\b.txt", "c:/a/../b", "\\a",
+//         "\\\\server\\share\\x\\y", "\\\\?\\C:\\x", "//server/share/x",
+//         "\\\\?\\UNC\\server\\share\\x", "a\\b/c\\", "C:\\..\\x", "x:y:z"] def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::os_path

@@ -16,6 +16,12 @@ export module dynprop;
 import snakehead;
 import box;
 
+export namespace snk::dynprop {
+
+inline constexpr const char* snk_file_ = "dynprop.py";
+
+}  // namespace snk::dynprop
+
 namespace snk::dynprop {
 
 template <class... Ts>
@@ -50,8 +56,8 @@ export namespace snk::dynprop {
 snakehead::str shown(snakehead::Any v);
 
 // L23: def member(v: tuple[Any, ...] | str | None) -> str:
-SNK_SMALL snakehead::str member(std::variant<snakehead::str, snakehead::tuple_of<snakehead::Any>,
-                                std::monostate> v);
+SNK_SMALL snakehead::str member(
+        std::variant<snakehead::str, snakehead::tuple_of<snakehead::Any>, std::monostate> v);
 
 // L29: def packed(*xs: Any) -> tuple[Any, ...]:
 SNK_SMALL snakehead::tuple_of<snakehead::Any> packed(snakehead::tuple_of<snakehead::Any> xs);

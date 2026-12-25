@@ -1,4 +1,4 @@
 snakehead-interface 1
 module urllib (../../stdlib/urllib/__init__.py)
 imports 
-cpp-interface 62e93499ea0a50593a4d5380f644a9b6
+cpp-interface 1ed52c14368a8d4b130222f3535800e3

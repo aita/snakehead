@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::assign_targets {
 
+inline constexpr const char* snk_file_ = "assign_targets.py";
+
 // L6: class Body:
 struct Body : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -42,7 +44,7 @@ SNK_SMALL snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, do
 
 // L21: def noted(calls: list[str], s: str, v: int) -> int:
 SNK_SMALL snakehead::Int noted(snakehead::list<snakehead::str> calls, snakehead::str s,
-                               snakehead::Int v);
+        snakehead::Int v);
 
 // L26: def scoped() -> None:
 void scoped();

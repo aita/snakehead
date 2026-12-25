@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::items_contains {
 
+inline constexpr const char* snk_file_ = "items_contains.py";
+
 // L2: class K:
 struct K : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -41,7 +43,8 @@ void main();
 // items_contains.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (items_contains.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (items_contains.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L26: main()

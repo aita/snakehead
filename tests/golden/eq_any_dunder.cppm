@@ -20,6 +20,12 @@ export module eq_any_dunder;
 
 import snakehead;
 
+export namespace snk::eq_any_dunder {
+
+inline constexpr const char* snk_file_ = "eq_any_dunder.py";
+
+}  // namespace snk::eq_any_dunder
+
 namespace snk::eq_any_dunder {
 
 template <class... Ts>
@@ -55,7 +61,8 @@ struct Key : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
     virtual bool ne_(snakehead::Any other);
@@ -107,7 +114,8 @@ void main();
 // eq_any_dunder.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_any_dunder.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_any_dunder.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L59: main()

@@ -15,16 +15,16 @@ import snakehead;
 
 export namespace snk::classreg {
 
+inline constexpr const char* snk_file_ = "classreg.py";
+
 inline snakehead::list<snakehead::str> names = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L6: def register[T](cls: type[T]) -> type[T]:
 template <class T> const snakehead::Descriptor* register_(const snakehead::Descriptor* cls)
 {
-    static constexpr snakehead::Function fn_{"register", "classreg.py", 6};
-    SNK_FRAME(const snakehead::Descriptor*);
-    SNK_ENTER();
-    ::snk::classreg::names.append(snakehead::type_attr_name(cls));
-    snakehead::shadow::safe_point();
+    SNK_DEF("register", 6, const snakehead::Descriptor*);
+
+    ::snk::classreg::names.append(snakehead::type_attr_name(cls));  SNK_GC();
     return cls;
 }
 
@@ -37,7 +37,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // classreg.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (classreg.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (classreg.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::classreg

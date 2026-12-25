@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::exit_super {
 
+inline constexpr const char* snk_file_ = "exit_super.py";
+
 snakehead::Traceback* made(snakehead::str text);
 
 // L7: class A:
@@ -28,7 +30,7 @@ struct A : snakehead::Object {
 
     // L11: def __exit__(self, a: object, b: object, c: object) -> bool:
     virtual bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-                       snakehead::Traceback* c_given);
+            snakehead::Traceback* c_given);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -40,7 +42,7 @@ struct B : A {
 
     // L17: def __exit__(self, a: object, b: object, c: object) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-                         snakehead::Traceback* c_given) override;
+            snakehead::Traceback* c_given) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,9 +55,10 @@ struct C : snakehead::Object {
     // L23: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
+    // L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
+    //         TracebackType | None,) -> bool:
     virtual bool exit_(const snakehead::Descriptor*, snakehead::BaseException* b,
-                       snakehead::Traceback*);
+            snakehead::Traceback*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -65,9 +68,10 @@ struct F : C {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
+    // L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
+    //         TracebackType | None,) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-                         snakehead::Traceback* c) override;
+            snakehead::Traceback* c) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -79,7 +83,7 @@ struct D : A {
 
     // L49: def __exit__(self, a: object, b: object, c: object) -> bool:
     bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-               snakehead::Traceback* c_given) override;
+            snakehead::Traceback* c_given) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -91,7 +95,7 @@ struct E : A {
 
     // L60: def __exit__(self, a: object, b: object, c: object) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-                         snakehead::Traceback*) override;
+            snakehead::Traceback*) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -104,7 +108,8 @@ struct Typed : snakehead::Object {
     // L66: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:
+    // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
+    //         TracebackType | None,) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException* b);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -156,7 +161,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // exit_super.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_super.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exit_super.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L114: g(C()) g(F()) ms:

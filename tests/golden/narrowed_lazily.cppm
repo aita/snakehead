@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::narrowed_lazily {
 
+inline constexpr const char* snk_file_ = "narrowed_lazily.py";
+
 // L5: class N:
 struct N : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -85,7 +87,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // narrowed_lazily.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L11: cur:

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data.
+// Files written from a bytearray and a memoryview, and read into a memoryview; and the other
+//         modules' data.
 module;
 
 #include <string_view>
@@ -16,6 +17,8 @@ export module io_memoryview;
 import snakehead;
 
 export namespace snk::io_memoryview {
+
+inline constexpr const char* snk_file_ = "io_memoryview.py";
 
 // L11: def written(path: str, a: bytearray) -> None:
 void written(snakehead::str path, snakehead::bytearray a);
@@ -35,10 +38,13 @@ void main();
 // io_memoryview.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_memoryview.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_memoryview.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data.""" import binascii import hashlib import io import os import tempfile import zlib from pathlib import Path def written(path: str, a: bytearray) -> None:
+// L1: """Files written from a bytearray and a memoryview, and read into a memoryview; and the other
+//         modules' data.""" import binascii import hashlib import io import os import tempfile
+//         import zlib from pathlib import Path def written(path: str, a: bytearray) -> None:
 void snk_h_start();
 
 }  // namespace snk::io_memoryview

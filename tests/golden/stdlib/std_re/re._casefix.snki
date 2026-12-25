@@ -2,4 +2,4 @@ snakehead-interface 1
 module re._casefix (../../stdlib/re/_casefix.py)
 imports 
 def $init() -> None: may allocate
-cpp-interface 9e5f4b4425407de8fa796b27b1b60974
+cpp-interface b1e65231bd8731eb603ba1f90fd75a9b

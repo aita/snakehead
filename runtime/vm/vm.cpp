@@ -770,13 +770,15 @@ struct Func {
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
     {
-        std::uint32_t l = static_cast<std::uint32_t>(tb.line);
-        for (const Line& e : lines) {
-            if (e.pc > pc)
-                break;
-            l = e.line;
+        std::uint32_t lo = 0, hi = lines.n;   // (as many entries as begin at or before pc)
+        while (lo < hi) {
+            const std::uint32_t mid = (lo + hi) / 2;
+            if (lines.p[mid].pc <= pc)
+                lo = mid + 1;
+            else
+                hi = mid;
         }
-        return l;
+        return lo == 0 ? static_cast<std::uint32_t>(tb.line) : lines.p[lo - 1].line;
     }
 };
 
@@ -7716,15 +7718,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 e = static_cast<BaseException*>(new_object(c.vc));
             else
                 e = c.make();
-            if (opC(ins) != 0) {
-                const std::string_view m = as_str(R[opB(ins)]).view();
-                if (m.empty()) {   // ValueError(""): args ('',), which set_text_args leaves out
-                    tuple_of<snakehead::Any> t;
-                    t.append(snakehead::box(str()));
-                    e->args_ = shaded(static_cast<Object*>(t.object()));
-                } else
-                    set_text_args(e, m.data(), m.size());
-            }
+            if (opC(ins) != 0)
+                set_str_args(e, as_str(R[opB(ins)]));
             R[a] = wp(e);
             break;
         }
@@ -7943,10 +7938,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(CHECK)
             if (R[a].i == 0) {
                 AssertionError* e = make<AssertionError>();
-                if (opC(ins) != 0) {
-                    const std::string_view m = as_str(R[opB(ins)]).view();
-                    set_text_args(e, m.data(), m.size());
-                }
+                if (opC(ins) != 0)
+                    set_str_args(e, as_str(R[opB(ins)]));
                 snakehead::raise(e);
                 return {false, {}};
             }

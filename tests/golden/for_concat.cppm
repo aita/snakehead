@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::for_concat {
 
+inline constexpr const char* snk_file_ = "for_concat.py";
+
 // L1: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;

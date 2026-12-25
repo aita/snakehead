@@ -16,7 +16,10 @@ import snakehead;
 
 export namespace snk::big_displays {
 
-inline snakehead::dict<snakehead::Int, snakehead::str> NAMES = snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "big_displays.py";
+
+inline snakehead::dict<snakehead::Int, snakehead::str> NAMES =
+        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
 
 // L25: def main() -> None:
 void main();
@@ -30,7 +33,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // big_displays.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (big_displays.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (big_displays.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L25: def main() -> None:

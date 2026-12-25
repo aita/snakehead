@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::exit_star_args {
 
+inline constexpr const char* snk_file_ = "exit_star_args.py";
+
 // L7: class Quiet:
 struct Quiet : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -30,7 +32,7 @@ struct Quiet : snakehead::Object {
 
     // L15: def __exit__(self, *exc: object) -> None:
     virtual bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-                       snakehead::Traceback*);
+            snakehead::Traceback*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,8 +44,7 @@ struct Told : Quiet {
 
     // L20: def __exit__(self, *exc: object) -> None:
     SNK_SMALL bool exit_(const snakehead::Descriptor* snk_h_exc_type,
-                         snakehead::BaseException* snk_h_exc_value,
-                         snakehead::Traceback* snk_h_exc_tb) override;
+            snakehead::BaseException* snk_h_exc_value, snakehead::Traceback* snk_h_exc_tb) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,7 +86,8 @@ void main();
 // exit_star_args.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L70: main()

@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::loose {
 
+inline constexpr const char* snk_file_ = "loose.py";
+
 // L7: def use(cm: Any, fail: Any) -> None:
 void use(snakehead::Any cm, snakehead::Any fail);
 

@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::visibility {
 
+inline constexpr const char* snk_file_ = "visibility.py";
+
 constexpr std::int64_t SCALE = 3;
 
 }  // namespace snk::visibility

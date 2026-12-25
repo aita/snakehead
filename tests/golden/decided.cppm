@@ -18,6 +18,12 @@ export module decided;
 
 import snakehead;
 
+export namespace snk::decided {
+
+inline constexpr const char* snk_file_ = "decided.py";
+
+}  // namespace snk::decided
+
 namespace snk::decided {
 
 template <class... Ts>
@@ -190,16 +196,15 @@ SNK_SMALL snakehead::Int link(Box* a, Box* b);
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
 SNK_SMALL snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
-                                      std::variant<snakehead::Int, snakehead::str,
-                                      std::monostate> u);
+        std::variant<snakehead::Int, snakehead::str, std::monostate> u);
 
 // L82: def assigned_fields() -> None:
 void assigned_fields();
 
 // L104: lambda k:
 struct lambda_closure_0 {
-    std::pair<snakehead::Int, snakehead::Int> operator()(std::pair<snakehead::Int,
-                                                         snakehead::Int> k);
+    std::pair<snakehead::Int, snakehead::Int> operator()(
+            std::pair<snakehead::Int, snakehead::Int> k);
 
     void trace_fields(snakehead::Tracer&) const;
 };

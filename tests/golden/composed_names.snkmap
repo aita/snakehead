@@ -1,31 +1,30 @@
 snakehead-sourcemap 1
 file composed_names.cppm composed_names.py
 0 41 main()
-87 16 class Foo:
-98 17 def gen(self) -> Iterator[int]:
+90 16 class Foo:
+101 17 def gen(self) -> Iterator[int]:
 file composed_names.impl.cpp composed_names.py
 0 41 main()
-47 18 yield 1
-58 19 yield 2
-c 35 71 17 Foo_gen
-110 17 def gen(self) -> Iterator[int]:
-f 111 116 17 gen
-119 22 def enum_case() -> str:
-124 23 _Suit_str = 1
-127 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
-f 120 132 22 enum_case
-135 27 def generator_case() -> int:
-140 28 Foo_gen = 5
-141 29 total = Foo_gen
-143 30 for x in Foo().gen():
-152 31 total += x
-156 30 for x in Foo().gen():
-158 32 return total
-f 136 159 27 generator_case
-162 35 def main() -> None:
-169 36 print(enum_case())
-179 37 print(generator_case())
-f 163 184 35 main
-187 12 def __str__(self) -> str:
-192 13 return "suit " + self.name.lower()
-f 188 193 12 Suit_str_
+37 18 yield 1
+47 19 yield 2
+c 27 59 17 Foo_gen
+86 17 def gen(self) -> Iterator[int]:
+f 87 91 17 gen
+94 22 def enum_case() -> str:
+98 23 _Suit_str = 1
+100 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
+f 95 103 22 enum_case
+106 27 def generator_case() -> int:
+110 28 Foo_gen = 5
+111 29 total = Foo_gen
+113 30 for x in Foo().gen():
+117 31 total += x
+120 32 return total
+f 107 121 27 generator_case
+124 35 def main() -> None:
+129 36 print(enum_case())
+133 37 print(generator_case())
+f 125 135 35 main
+138 12 def __str__(self) -> str:
+142 13 return "suit " + self.name.lower()
+f 139 143 12 Suit_str_

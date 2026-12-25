@@ -16,6 +16,8 @@
 
 namespace snk::geometry::shapes {
 
+inline constexpr const char* snk_file_ = "geometry/shapes.py";
+
 // L5: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;

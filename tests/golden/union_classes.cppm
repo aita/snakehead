@@ -22,11 +22,12 @@ import snakehead;
 
 export namespace snk::union_classes {
 
+inline constexpr const char* snk_file_ = "union_classes.py";
+
 // L8: class Op(Enum):
 enum class Op { ADD, MUL };
 inline constexpr snakehead::Descriptor Op_type_{"Op", nullptr, nullptr, "__main__",
-                                                snakehead::type_id("__main__", "Op"),
-                                                snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Op"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Op, 2> enum_members_(Op)
 {
@@ -79,7 +80,8 @@ inline std::string repr_text(Op c)
     return std::string("<Op.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Op c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Op c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Op a, Op b) { return a == b; }
 
 }  // namespace snk::union_classes
@@ -159,10 +161,11 @@ struct Name : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Name* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->name,
-                                                                                                                                       o->line); }
-inline std::int64_t tuple_hash(Name* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->name,
-                                                                                                                                             o->line); }
+inline std::uint64_t hash_key(Name* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        return snakehead::hash_fields(o->name, o->line); }
+inline std::int64_t tuple_hash(Name* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        return snakehead::detail::hash_of_fields(o->name, o->line); }
 inline bool key_equal(Name* a, Name* b) { return snakehead::py_eq(a, b); }
 
 // L24: @dataclass(frozen=True)
@@ -175,8 +178,8 @@ struct Bin : snakehead::Object {
     std::variant<Bin*, Call*, Name*, Num> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(Op op, std::variant<Bin*, Call*, Name*, Num> left, std::variant<Bin*, Call*, Name*,
-               Num> right);
+    void init_(Op op, std::variant<Bin*, Call*, Name*, Num> left,
+            std::variant<Bin*, Call*, Name*, Num> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -187,12 +190,13 @@ struct Bin : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Bin* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->op,
-                                                                                                                                                                                                                    o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(Bin* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->op,
-                                                                                                                                                                                                                          o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(Bin* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->op, o->left, o->right); }
+inline std::int64_t tuple_hash(Bin* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->op, o->left, o->right); }
 inline bool key_equal(Bin* a, Bin* b) { return snakehead::py_eq(a, b); }
 
 // L31: @dataclass(frozen=True)
@@ -205,9 +209,9 @@ struct Call : snakehead::Object {
     std::variant<Bin*, Call*, Name*, Num, std::monostate> star{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<Bin*, Call*, Name*, Num> fn, snakehead::tuple_of<std::variant<Bin*,
-               Call*, Name*, Num>> args, std::variant<Bin*, Call*, Name*, Num,
-               std::monostate> star);
+    void init_(std::variant<Bin*, Call*, Name*, Num> fn,
+            snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
+            std::variant<Bin*, Call*, Name*, Num, std::monostate> star);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -218,12 +222,13 @@ struct Call : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Call* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->fn,
-                                                                                                                                                                                                                     o->args,
-                                                                                                                                                                                                                     o->star); }
-inline std::int64_t tuple_hash(Call* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->fn,
-                                                                                                                                                                                                                           o->args,
-                                                                                                                                                                                                                           o->star); }
+inline std::uint64_t hash_key(Call* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->fn, o->args, o->star); }
+inline std::int64_t tuple_hash(Call* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->fn, o->args, o->star); }
 inline bool key_equal(Call* a, Call* b) { return snakehead::py_eq(a, b); }
 
 // L41: @dataclass
@@ -271,12 +276,12 @@ struct Token : snakehead::Object {
 };
 
 // L56: def eq(a: Expr, b: Expr | None) -> bool:
-SNK_SMALL bool eq(std::variant<Bin*, Call*, Name*, Num> a, std::variant<Bin*, Call*, Name*, Num,
-                  std::monostate> b);
+SNK_SMALL bool eq(std::variant<Bin*, Call*, Name*, Num> a,
+        std::variant<Bin*, Call*, Name*, Num, std::monostate> b);
 
 // L60: def ne(a: Expr | None, b: Expr | None) -> bool:
-SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a, std::variant<Bin*, Call*,
-                  Name*, Num, std::monostate> b);
+SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a,
+        std::variant<Bin*, Call*, Name*, Num, std::monostate> b);
 
 // L64: def main() -> None:
 void main();

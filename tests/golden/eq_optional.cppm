@@ -16,12 +16,15 @@ import snakehead;
 
 export namespace snk::eq_optional {
 
+inline constexpr const char* snk_file_ = "eq_optional.py";
+
 // L7: class T:
 struct T : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, n: int = 0) -> None:
     SNK_SMALL void init_(snakehead::Int n = 0);
@@ -79,10 +82,15 @@ void values(std::variant<V, std::monostate> a, std::variant<V, std::monostate> b
 // eq_optional.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_optional.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_optional.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L50: compare(T(), T(), None) compare(None, T(), None) compare(T(1), None, None) compare(None, None, None) compare(T(1), T(1), None) compare(T(2), None, U(2)) print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1)) print(Holder(None).same(Holder(None)), Holder(T(3)).same(Holder(T(3))), Holder(T(3)).same(Holder(None)),) def values(a: V | None, b: V | None) -> None:
+// L50: compare(T(), T(), None) compare(None, T(), None) compare(T(1), None, None) compare(None,
+//         None, None) compare(T(1), T(1), None) compare(T(2), None, U(2)) print(make(1) == make(1),
+//         make(-1) != make(2), make(-1) == make(-1)) print(Holder(None).same(Holder(None)),
+//         Holder(T(3)).same(Holder(T(3))), Holder(T(3)).same(Holder(None)),) def values(a: V |
+//         None, b: V | None) -> None:
 void snk_h_start();
 
 }  // namespace snk::eq_optional

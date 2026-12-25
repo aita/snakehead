@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log in a @noraise function, in a job, in a __repr__ that a log call runs, and in a generator that closes.
+// snakehead.log in a @noraise function, in a job, in a __repr__ that a log call runs, and in a
+//         generator that closes.
 module;
 
 #include <variant>
@@ -15,6 +16,8 @@ export module log_claims;
 import snakehead;
 
 export namespace snk::log_claims {
+
+inline constexpr const char* snk_file_ = "log_claims.py";
 
 // L10: class Node:
 struct Node : snakehead::Object {
@@ -55,7 +58,8 @@ struct walk final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -80,7 +84,8 @@ void main();
 // log_claims.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_claims.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_claims.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L42: def main() -> None:

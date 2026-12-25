@@ -16,6 +16,8 @@ import methlib;
 
 export namespace snk::methmain {
 
+inline constexpr const char* snk_file_ = "methmain.py";
+
 // L15: class C(methlib.C):
 struct C : ::snk::methlib::C {
     static const snakehead::GcType gc_type;
@@ -33,10 +35,12 @@ struct C : ::snk::methlib::C {
 // methmain.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (methmain.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (methmain.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L3: import methlib from collections.abc import Callable def mine[**P, R](f: Callable[P, R]) -> Callable[P, R]:
+// L3: import methlib from collections.abc import Callable def mine[**P, R](f: Callable[P, R]) ->
+//         Callable[P, R]:
 void snk_h_start();
 
 }  // namespace snk::methmain

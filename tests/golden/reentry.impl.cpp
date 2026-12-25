@@ -24,36 +24,31 @@ namespace snk::reentry {
 // L12: def __init__(self, i: int) -> None:
 SNK_SMALL void Mover::init_(snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"__init__", "reentry.py", 12};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 12, void);
+
     x = snakehead::to_float(i % 100);
-    y = snakehead::to_float(snakehead::own::mod<1>(snakehead::floordiv(i, snakehead::Int(100)),
-                                                   snakehead::Int(100)));
+    y =
+            snakehead::to_float(snakehead::own::mod<1>(snakehead::floordiv(i, snakehead::Int(100)),
+            snakehead::Int(100)));
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
     vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
     hits = 0;
     slots = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-                                                               snakehead::list<snakehead::Int>{0, 0, 0});
+            snakehead::list<snakehead::Int>{0, 0, 0});
 }
 
 // L21: def update(self, dt: float) -> None:
 void Mover::update(double dt)
 {
-    static constexpr snakehead::Function fn_{"update", "reentry.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_POLL();
+    SNK_DEF_RECURSIVE("update", 21, void);
+
     x += vx * dt;
-    y += vy * dt;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    y += vy * dt;  SNK_ROOTS(this);
     if (x < 0.0 || x > 100.0) {
         vx = -vx;
         // L26: emit(self)
         if (snakehead::host_call_allocating(host::emit, this))
-            snakehead::reentry_failed();
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
+            snakehead::reentry_failed();  SNK_CHECK_GC(26);
     }
     if (y < 0.0 || y > 100.0) {
         vy = -vy;
@@ -63,8 +58,8 @@ void Mover::update(double dt)
 // L30: def on_bounce(self) -> None:
 SNK_SMALL void Mover::on_bounce()
 {
-    static constexpr snakehead::Function fn_{"on_bounce", "reentry.py", 30};
-    SNK_FRAME(void);
+    SNK_DEF_LEAF("on_bounce", 30, void);
+
     hits += 1;
     // L32: self.slots[self.hits] += 1
     snakehead::list<snakehead::Int> target_1 = slots;
@@ -73,6 +68,8 @@ SNK_SMALL void Mover::on_bounce()
     SNK_REQUIRE(target_1.item(target_2, item_1), 32);
     SNK_REQUIRE(target_1.put(target_2, item_1 + 1), 32);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
 
 void Mover::trace_fields(snakehead::Tracer& t) const
 {
@@ -86,11 +83,10 @@ void Mover::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
-                                       host::Node::gc_type.finalize, false, 0, &Mover::descriptor};
+        host::Node::gc_type.finalize, false, 0, &Mover::descriptor};
 const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, &Mover::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Mover"),
-                                              snakehead::Kind::Class, snakehead::DescFlags::host,
-                                              snakehead::object_offset_of<Mover>, 1,
-                                              snakehead::ancestors<host::Node>};
+        "__main__", snakehead::type_id("__main__", "Mover"), snakehead::Kind::Class,
+        snakehead::DescFlags::host, snakehead::object_offset_of<Mover>, 1,
+        snakehead::ancestors<host::Node>};
 
 }  // namespace snk::reentry

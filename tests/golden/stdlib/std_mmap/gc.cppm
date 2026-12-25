@@ -6,10 +6,14 @@
 //
 // gc: a collection asked for, and the automatic ones held off.
 //
-// Snakehead frees every object by its collector, CPython most by their reference counts. So collect() has
-// no number of unreachable objects to give (the compiler refuses a use of its result), and after disable()
-// all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler warns).
-// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how CPython's
+// Snakehead frees every object by its collector, CPython most by their reference counts. So
+//         collect() has
+// no number of unreachable objects to give (the compiler refuses a use of its result), and after
+//         disable()
+// all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler
+//         warns).
+// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how
+//         CPython's
 // own collector works.
 module;
 

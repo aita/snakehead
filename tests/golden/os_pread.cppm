@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+// os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their
+//         errors. (POSIX: on
 // Windows neither CPython nor Snakehead has them, and the program says so.)
 module;
 
@@ -18,6 +19,12 @@ module;
 export module os_pread;
 
 import snakehead;
+
+export namespace snk::os_pread {
+
+inline constexpr const char* snk_file_ = "os_pread.py";
+
+}  // namespace snk::os_pread
 
 namespace snk::os_pread {
 
@@ -52,8 +59,8 @@ export namespace snk::os_pread {
 inline snakehead::str PATH{};
 
 // L14: def shown(name: str, call: Callable[[], bytes | int]) -> None:
-void shown(snakehead::str name, snakehead::fn<std::variant<snakehead::bytes,
-           snakehead::Int>()> call);
+void shown(snakehead::str name,
+        snakehead::fn<std::variant<snakehead::bytes, snakehead::Int>()> call);
 
 // L25: lambda:
 struct lambda_closure_0 {
@@ -171,10 +178,15 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // os_pread.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_pread.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_pread.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program says so.)""" from __future__ import annotations import errno import os import sys from collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def shown(name: str, call: Callable[[], bytes | int]) -> None:
+// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is;
+//         their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program
+//         says so.)""" from __future__ import annotations import errno import os import sys from
+//         collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def
+//         shown(name: str, call: Callable[[], bytes | int]) -> None:
 void snk_h_start();
 
 }  // namespace snk::os_pread

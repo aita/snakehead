@@ -15,7 +15,10 @@
 
 namespace snk::rules {
 
-inline snakehead::dict<snakehead::str, snakehead::Int> RULES = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "rules.py";
+
+inline snakehead::dict<snakehead::str, snakehead::Int> RULES =
+        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 inline snakehead::Int DONE{};
 
 // L8: def rule_count() -> int:
@@ -31,7 +34,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // rules.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (rules.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::rules

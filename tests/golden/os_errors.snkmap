@@ -1,90 +1,87 @@
 snakehead-sourcemap 1
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
-31 29 class float_info:
+33 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
-26 36 def __init__(self) -> None:
-28 37 self.max = 1.7976931348623157e308
-29 38 self.max_exp = 1024
-30 39 self.max_10_exp = 308
-31 40 self.min = 2.2250738585072014e-308
-32 41 self.min_exp = -1021
-33 42 self.min_10_exp = -307
-34 43 self.dig = 15
-35 44 self.mant_dig = 53
-36 45 self.epsilon = 2.220446049250313e-16
-37 46 self.radix = 2
-38 47 self.rounds = 1
-42 49 def __repr__(self) -> str:
-51 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-52 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-53 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+28 36 def __init__(self) -> None:
+30 37 self.max = 1.7976931348623157e308
+31 38 self.max_exp = 1024
+32 39 self.max_10_exp = 308
+33 40 self.min = 2.2250738585072014e-308
+34 41 self.min_exp = -1021
+35 42 self.min_10_exp = -307
+36 43 self.dig = 15
+37 44 self.mant_dig = 53
+38 45 self.epsilon = 2.220446049250313e-16
+39 46 self.radix = 2
+40 47 self.rounds = 1
+44 49 def __repr__(self) -> str:
 54 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-87 21 def _platform() -> str: ...
-97 24 _sys_platform: str = _platform()
-100 25 _sys_byteorder: str = "little"
-101 26 _sys_maxunicode: int = 0x10FFFF
-102 55 _sys_float_info = float_info()
-106 24 _sys_platform: str = _platform()
+56 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+58 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+59 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+68 21 def _platform() -> str: ...
+78 24 _sys_platform: str = _platform()
+82 25 _sys_byteorder: str = "little"
+83 26 _sys_maxunicode: int = 0x10FFFF
+85 55 _sys_float_info = float_info()
+91 24 _sys_platform: str = _platform()
 file os_errors.cppm os_errors.py
-50 6 class DeviceError(OSError):
-58 10 class NamedError(OSError):
+56 6 class DeviceError(OSError):
+64 10 class NamedError(OSError):
 file os_errors.impl.cpp os_errors.py
-37 11 def __init__(self, path: str) -> None:
-45 12 super().__init__(5, "input/output", path)
-50 13 self.path = path
-f 38 51 11 __init__
-70 16 def name(x: object) -> str:
-77 17 if isinstance(x, str):
-80 18 return repr(x)
-90 19 if isinstance(x, int):
-93 20 return f"int {x}"
-108 21 return "none" if x is None else "?"
-f 71 109 16 name
-112 24 def show(e: OSError) -> None:
-122 25 print(type(e).__name__, str(e), repr(e), len(e.args))
-146 26 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
-f 113 177 24 show
-180 29 def main() -> None:
-189 30 show(OSError())
-192 31 show(OSError("only a text"))
-195 32 show(OSError(2))
-198 33 show(OSError(2, "No such file or directory"))
-202 34 show(OSError(2, "No such file or directory", "a.txt"))
-207 35 show(OSError(2, "No such file or directory", None))
-212 36 if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
-213 37 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
-221 38 show(OSError(13, "Permission denied", 3))
-226 39 show(OSError(1, "Operation not permitted", "x"))
-231 40 show(OSError(9999, "unknown"))
-235 41 show(OSError(0, "zero"))
-239 42 show(OSError(2, ""))
-243 43 show(FileNotFoundError(17, "not mapped", "x"))
-248 44 show(DeviceError(2, "stays itself", "dev"))
-254 45 show(NamedError("n.txt"))
-261 46 for code in [2, 17, 13, 1, 21, 20,
-283 48 print(type(OSError(code, "x")).__name__)
-289 49 try:
-293 50 raise OSError(2, "No such file or directory", "missing")
-l 290 295
-300 52 print("caught", e, e.errno == 2)
-l 296 316
-317 49 try:
-318 53 try:
-322 54 raise OSError(17, "File exists")
-l 319 324
-328 56 print("caught", type(e).__name__, name(e.filename))
-l 325 342
-343 53 try:
-344 57 try:
-348 58 raise NamedError("deep")
-l 345 354
-357 60 number = e.errno
-361 61 if number is not None:
-363 62 print(number + 1, e.strerror)
-l 355 374
-375 57 try:
-f 181 376 29 main
-379 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
-386 65 main()
-f 380 388 1 <module>
-391 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+24 11 def __init__(self, path: str) -> None:
+28 12 super().__init__(5, "input/output", path)
+31 13 self.path = path
+f 25 32 11 __init__
+35 16 def name(x: object) -> str:
+40 17 if isinstance(x, str):
+42 18 return repr(x)
+48 19 if isinstance(x, int):
+50 20 return f"int {x}"
+58 21 return "none" if x is None else "?"
+f 36 59 16 name
+62 24 def show(e: OSError) -> None:
+71 25 print(type(e).__name__, str(e), repr(e), len(e.args))
+78 26 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
+f 63 89 24 show
+92 29 def main() -> None:
+102 30 show(OSError())
+103 31 show(OSError("only a text"))
+105 32 show(OSError(2))
+107 33 show(OSError(2, "No such file or directory"))
+110 34 show(OSError(2, "No such file or directory", "a.txt"))
+114 35 show(OSError(2, "No such file or directory", None))
+118 36 if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
+119 37 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
+124 38 show(OSError(13, "Permission denied", 3))
+127 39 show(OSError(1, "Operation not permitted", "x"))
+131 40 show(OSError(9999, "unknown"))
+134 41 show(OSError(0, "zero"))
+137 42 show(OSError(2, ""))
+140 43 show(FileNotFoundError(17, "not mapped", "x"))
+143 44 show(DeviceError(2, "stays itself", "dev"))
+147 45 show(NamedError("n.txt"))
+150 46 for code in [2, 17, 13, 1, 21, 20,
+168 48 print(type(OSError(code, "x")).__name__)
+174 49 try:
+176 50 raise OSError(2, "No such file or directory", "missing")
+l 175 179
+182 52 print("caught", e, e.errno == 2)
+l 180 191
+192 53 try:
+194 54 raise OSError(17, "File exists")
+l 193 196
+199 56 print("caught", type(e).__name__, name(e.filename))
+l 198 205
+206 57 try:
+208 58 raise NamedError("deep")
+l 207 211
+212 60 number = e.errno
+214 61 if number is not None:
+216 62 print(number + 1, e.strerror)
+l 212 221
+f 93 222 29 main
+225 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+231 65 main()
+f 226 232 1 <module>
+236 1 """OSError made from an errno: the subclass it is, its attributes and its text."""

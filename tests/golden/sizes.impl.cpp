@@ -21,7 +21,8 @@ void snk_h_top()
     ::snk::sizes::SIZE = 2;
 }
 
-// The module's initialisation (sizes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (sizes.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

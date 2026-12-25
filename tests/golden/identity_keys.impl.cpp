@@ -31,141 +31,89 @@ SNK_SMALL void Repo::init_(snakehead::str name)
 // L12: @cache def load(self, k: int) -> str:
 SNK_SMALL snakehead::str Repo::_cached_identity_keys_4_Repo_load(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"load", "identity_keys.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    loads += 1;
+    SNK_DEF("load", 12, snakehead::str);
+
+    loads += 1;  SNK_ROOTS(this, (snakehead::str) value_1);
     // L15: return self.name + str(k)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str value_1 = snakehead::format(name, k);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format(name, k);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     return value_1;
 }
 
 // L12: cache def load(self, k: int) -> str:
 SNK_SMALL snakehead::str Repo::load(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"load", "identity_keys.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("load", 12, snakehead::str);  SNK_ROOTS((snakehead::str) snk_h_cached_RepoZd_load_1);
+
     // L12: cache
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str snk_h_cached_RepoZd_load_1 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3,
-                                                                                               this,
-                                                                                               k);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_cached_RepoZd_load_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+
+    snakehead::str snk_h_cached_RepoZd_load_1 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, this, k);
+            SNK_KEEP(snk_h_cached_RepoZd_load_1); SNK_CHECK_GC(12);
     return snk_h_cached_RepoZd_load_1;
 }
 
 // L17: @cache def note(self) -> "None":
 SNK_SMALL void Repo::_cached_identity_keys_4_Repo_note()
 {
-    static constexpr snakehead::Function fn_{"note", "identity_keys.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("note", name);
-    SNK_CHECK(19);
+    SNK_DEF("note", 17, void);
+
+    snakehead::print("note", name);  SNK_CHECK(19);
 }
 
 // L17: cache def note(self) -> "None":
 SNK_SMALL void Repo::note()
 {
-    static constexpr snakehead::Function fn_{"note", "identity_keys.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    SNK_DEF("note", 17, void);
+
+    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);  SNK_CHECK_GC(17);
 }
 
 // L21: def forget(self) -> int:
 SNK_SMALL snakehead::Int Repo::forget()
 {
-    static constexpr snakehead::Function fn_{"forget", "identity_keys.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);
-    SNK_CHECK(23);
+    SNK_DEF("forget", 21, snakehead::Int);  SNK_ROOTS(this);
+
+    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);  SNK_CHECK_GC(22);
+    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);  SNK_CHECK(23);
     ::snk::identity_keys::snk_h_clear_RepoZd_note();
-    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);
-    SNK_CHECK(25);
+    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, this);  SNK_CHECK(25);
     return ::snk::identity_keys::snk_h_info_RepoZd_note()->misses;
 }
 
-void Repo::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->loads);
-}
-
-const snakehead::GcType Repo::gc_type{sizeof(Repo), &snakehead::trace_object<Repo>, nullptr, false,
-                                      0, &Repo::descriptor};
-const snakehead::Descriptor Repo::descriptor{"Repo", nullptr, &Repo::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Repo"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Repo>};
-
-void Sub::trace_fields(snakehead::Tracer& t) const
-{
-    Repo::trace_fields(t);
-}
-
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-                                     Repo::gc_type.finalize, false, 0, &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Repo::descriptor, &Sub::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Sub"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Sub>, 1,
-                                            snakehead::ancestors<Repo>};
-
-void Node::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
-
 // L12: e def load(self, k: int) -> str:
 snakehead::str snk_h_cached_RepoZd_load(snakehead::Int snk_h_how, Repo* snk_h_self,
-                                        snakehead::Int k)
+        snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::str);
-    std::tuple<snakehead::Int, Repo*, snakehead::Int> snk_h_key = std::tuple<snakehead::Int, Repo*, snakehead::Int>{snk_h_how,
-                                                                                                                    snk_h_self,
-                                                                                                                    k};
-    SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), decltype(k), std::tuple<snakehead::Int, Repo*,
-              snakehead::Int>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_self);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-    if (::snk::identity_keys::snk_h_cache_RepoZd_load.contains(snk_h_key)) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_key);
+
+    std::tuple<snakehead::Int, Repo*, snakehead::Int> snk_h_key =
+            std::tuple<snakehead::Int, Repo*, snakehead::Int>{snk_h_how, snk_h_self, k};
+            SNK_ROOTS_IN(snakehead::ctx(), snk_h_self, k, snk_h_key, (snakehead::str) item_1);
+
+    if (::snk::identity_keys::snk_h_cache_RepoZd_load.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+
         ::snk::identity_keys::snk_h_hits_RepoZd_load += 1;
-        ::snk::identity_keys::snk_h_hits_RepoZd_load = snakehead::stored_global<snakehead::Int>(::snk::identity_keys::snk_h_hits_RepoZd_load);
+        ::snk::identity_keys::snk_h_hits_RepoZd_load =
+                snakehead::stored_global<snakehead::Int>(
+                ::snk::identity_keys::snk_h_hits_RepoZd_load);
+
         // L12: cache
         snakehead::str item_1{};
         SNK_REQUIRE(::snk::identity_keys::snk_h_cache_RepoZd_load.item(snk_h_key, item_1), 12);
-        snakehead::shadow::root<3>(snk_roots_, item_1);
+                SNK_KEEP(item_1);
         return item_1;
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_key);
+    } else {  SNK_KEEP(snk_h_key);
     }
+
     ::snk::identity_keys::snk_h_misses_RepoZd_load += 1;
-    ::snk::identity_keys::snk_h_misses_RepoZd_load = snakehead::stored_global<snakehead::Int>(::snk::identity_keys::snk_h_misses_RepoZd_load);
-    snakehead::str snk_h_result = snk_h_self->_cached_identity_keys_4_Repo_load(k);
-    SNK_CHECK(12);
+    ::snk::identity_keys::snk_h_misses_RepoZd_load =
+            snakehead::stored_global<snakehead::Int>(
+            ::snk::identity_keys::snk_h_misses_RepoZd_load);
+
+    snakehead::str snk_h_result = snk_h_self->_cached_identity_keys_4_Repo_load(k);  SNK_CHECK(12);
+
     ::snk::identity_keys::snk_h_cache_RepoZd_load.set(snk_h_key, snk_h_result);
+
     return snk_h_result;
 }
 
@@ -173,11 +121,10 @@ snakehead::str snk_h_cached_RepoZd_load(snakehead::Int snk_h_how, Repo* snk_h_se
 snakehead::str snk_h_value_RepoZd_load(Repo* snk_h_self, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::str);
+
     // L12: cache
-    snakehead::str snk_h_cached_RepoZd_load_1 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3,
-                                                                                               snk_h_self,
-                                                                                               k);
-    SNK_CHECK(12);
+    snakehead::str snk_h_cached_RepoZd_load_1 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, snk_h_self, k);  SNK_CHECK(12);
     return snk_h_cached_RepoZd_load_1;
 }
 
@@ -185,18 +132,19 @@ snakehead::str snk_h_value_RepoZd_load(Repo* snk_h_self, snakehead::Int k)
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_load()
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-                                  ::snk::identity_keys::snk_h_hits_RepoZd_load,
-                                  ::snk::identity_keys::snk_h_misses_RepoZd_load,
-                                  std::variant<snakehead::Int,
-                                  std::monostate>{std::in_place_index<1>},
-                                  snakehead::len(::snk::identity_keys::snk_h_cache_RepoZd_load));
+            ::snk::identity_keys::snk_h_hits_RepoZd_load,
+            ::snk::identity_keys::snk_h_misses_RepoZd_load,
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::len(::snk::identity_keys::snk_h_cache_RepoZd_load));
 }
 
 // L12: def load(self, k: int) -> str:
 void snk_h_clear_RepoZd_load()
 {
     ::snk::identity_keys::snk_h_cache_RepoZd_load.clear();
+
     ::snk::identity_keys::snk_h_hits_RepoZd_load = 0;
+
     ::snk::identity_keys::snk_h_misses_RepoZd_load = 0;
 }
 
@@ -204,24 +152,31 @@ void snk_h_clear_RepoZd_load()
 void snk_h_cached_RepoZd_note(snakehead::Int snk_h_how, Repo* snk_h_self)
 {
     SNK_LIB_FRAME(void);
-    std::pair<snakehead::Int, Repo*> snk_h_key = std::pair<snakehead::Int, Repo*>{snk_h_how,
-                                                                                  snk_h_self};
-    SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), std::pair<snakehead::Int, Repo*>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_self);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_key);
-    if (::snk::identity_keys::snk_h_cache_RepoZd_note.contains(snk_h_key)) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_key);
+
+    std::pair<snakehead::Int, Repo*> snk_h_key =
+            std::pair<snakehead::Int, Repo*>{snk_h_how, snk_h_self};
+            SNK_ROOTS_IN(snakehead::ctx(), snk_h_self, snk_h_key);
+
+    if (::snk::identity_keys::snk_h_cache_RepoZd_note.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+
         ::snk::identity_keys::snk_h_hits_RepoZd_note += 1;
-        ::snk::identity_keys::snk_h_hits_RepoZd_note = snakehead::stored_global<snakehead::Int>(::snk::identity_keys::snk_h_hits_RepoZd_note);
+        ::snk::identity_keys::snk_h_hits_RepoZd_note =
+                snakehead::stored_global<snakehead::Int>(
+                ::snk::identity_keys::snk_h_hits_RepoZd_note);
+
         return;
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_key);
+    } else {  SNK_KEEP(snk_h_key);
     }
+
     ::snk::identity_keys::snk_h_misses_RepoZd_note += 1;
-    ::snk::identity_keys::snk_h_misses_RepoZd_note = snakehead::stored_global<snakehead::Int>(::snk::identity_keys::snk_h_misses_RepoZd_note);
-    snk_h_self->_cached_identity_keys_4_Repo_note();
-    SNK_CHECK(17);
+    ::snk::identity_keys::snk_h_misses_RepoZd_note =
+            snakehead::stored_global<snakehead::Int>(
+            ::snk::identity_keys::snk_h_misses_RepoZd_note);
+
+    snk_h_self->_cached_identity_keys_4_Repo_note();  SNK_CHECK(17);
+
     bool snk_h_result = true;
+
     ::snk::identity_keys::snk_h_cache_RepoZd_note.set(snk_h_key, snk_h_result);
 }
 
@@ -229,130 +184,106 @@ void snk_h_cached_RepoZd_note(snakehead::Int snk_h_how, Repo* snk_h_self)
 void snk_h_value_RepoZd_note(Repo* snk_h_self)
 {
     SNK_LIB_FRAME(void);
-    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, snk_h_self);
-    SNK_CHECK(17);
+
+    ::snk::identity_keys::snk_h_cached_RepoZd_note(2, snk_h_self);  SNK_CHECK(17);
 }
 
 // L17: def note(self) -> "None":
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_note()
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-                                  ::snk::identity_keys::snk_h_hits_RepoZd_note,
-                                  ::snk::identity_keys::snk_h_misses_RepoZd_note,
-                                  std::variant<snakehead::Int,
-                                  std::monostate>{std::in_place_index<1>},
-                                  snakehead::len(::snk::identity_keys::snk_h_cache_RepoZd_note));
+            ::snk::identity_keys::snk_h_hits_RepoZd_note,
+            ::snk::identity_keys::snk_h_misses_RepoZd_note,
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::len(::snk::identity_keys::snk_h_cache_RepoZd_note));
 }
 
 // L17: def note(self) -> "None":
 void snk_h_clear_RepoZd_note()
 {
     ::snk::identity_keys::snk_h_cache_RepoZd_note.clear();
+
     ::snk::identity_keys::snk_h_hits_RepoZd_note = 0;
+
     ::snk::identity_keys::snk_h_misses_RepoZd_note = 0;
 }
 
 // L42: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "identity_keys.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Repo>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::str, ::snk::functools::CacheInfo*,
-              snakehead::Int, snakehead::dict<Node*, snakehead::Int>, snakehead::list<Node*>,
-              snakehead::list<Node*>, Node*, snakehead::shadow::ErasedWide, Node*,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::set<Node*>, snakehead::Int,
-              Node*, snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>,
-              snakehead::set<Repo*>, snakehead::Int, snakehead::dict<Box<snakehead::Int>*,
-              snakehead::str>, snakehead::shadow::ErasedWide);
-    snakehead::stack<Node> node_obj;
-    snakehead::shadow::root<0>(snk_roots_, node_obj);
-    snakehead::stack<Repo> repo_obj;
-    snakehead::shadow::root<1>(snk_roots_, repo_obj);
+    SNK_DEF("main", 42, void);
+    SNK_ROOTS((snakehead::stack<Node>) node_obj, (snakehead::stack<Repo>) repo_obj,
+            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) snk_h_cached_RepoZd_load_1,
+            (snakehead::str) snk_h_cached_RepoZd_load_2,
+            (snakehead::str) snk_h_cached_RepoZd_load_3, (snakehead::Int) snk_u,
+            (snakehead::Int) snk_u_1, (snakehead::str) snk_h_cached_RepoZd_load_4,
+            (::snk::functools::CacheInfo*) snk_u_2, (snakehead::Int) snk_u_3,
+            (snakehead::dict<Node*, snakehead::Int>) seen,
+            (snakehead::list<Node*>) snk_h_comp_49_12, (snakehead::list<Node*>) nodes,
+            (Node*) snk_h_counted50_16, (snakehead::shadow::ErasedWide) snk_held_2,
+            (Node*) snk_h_counted52_39_52_10, (snakehead::shadow::ErasedWide) snk_held_3,
+            (snakehead::Int) item_1, (snakehead::set<Node*>) s, (snakehead::Int) snk_u_4,
+            (Node*) item_6,
+            (snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>) t,
+            (snakehead::set<Repo*>) pairs, (snakehead::Int) snk_u_6,
+            (snakehead::dict<Box<snakehead::Int>*, snakehead::str>) boxes,
+            (snakehead::shadow::ErasedWide) snk_held_4);
+
+    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    snakehead::stack<Repo> repo_obj;  SNK_KEEP(repo_obj);
     auto snk_held_1 = std::tuple<Repo*, Repo*, Sub*>{snakehead::init(snakehead::make<Repo>(), "a"),
-                                                     snakehead::init(snakehead::make<Repo>(), "a"),
-                                                     snakehead::init(snakehead::make<Sub>(), "s")};
-    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+            snakehead::init(snakehead::make<Repo>(), "a"),
+            snakehead::init(snakehead::make<Sub>(), "s")};  SNK_KEEP(snk_held_1);
     auto& [a, b, c] = snk_held_1;
     // L44: print(
     //          a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
     //      )
-    snakehead::str snk_h_cached_RepoZd_load_1 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3, a,
-                                                                                               1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_cached_RepoZd_load_1);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_cached_RepoZd_load_2 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3, a,
-                                                                                               1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_cached_RepoZd_load_2);
-    SNK_CHECK(45);
-    snakehead::str snk_h_cached_RepoZd_load_3 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3, b,
-                                                                                               1);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_cached_RepoZd_load_3);
-    SNK_CHECK(45);
-    snakehead::Int snk_u = a->loads;
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
-    snakehead::Int snk_u_1 = b->loads;
-    snakehead::shadow::root<7>(snk_roots_, snk_u_1);
-    snakehead::str snk_h_cached_RepoZd_load_4 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3, c,
-                                                                                               1);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_cached_RepoZd_load_4);
-    SNK_CHECK(45);
-    snakehead::str snk_h_cached_RepoZd_load_5 = ::snk::identity_keys::snk_h_cached_RepoZd_load(3, c,
-                                                                                               1);
-    SNK_CHECK(45);
+    snakehead::str snk_h_cached_RepoZd_load_1 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, a, 1);
+            SNK_KEEP(snk_h_cached_RepoZd_load_1); SNK_CHECK_GC(45);
+    snakehead::str snk_h_cached_RepoZd_load_2 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, a, 1);
+            SNK_KEEP(snk_h_cached_RepoZd_load_2); SNK_CHECK(45);
+    snakehead::str snk_h_cached_RepoZd_load_3 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, b, 1);
+            SNK_KEEP(snk_h_cached_RepoZd_load_3); SNK_CHECK(45);
+    snakehead::Int snk_u = a->loads;  SNK_KEEP(snk_u);
+    snakehead::Int snk_u_1 = b->loads;  SNK_KEEP(snk_u_1);
+    snakehead::str snk_h_cached_RepoZd_load_4 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, c, 1);
+            SNK_KEEP(snk_h_cached_RepoZd_load_4); SNK_CHECK(45);
+    snakehead::str snk_h_cached_RepoZd_load_5 =
+            ::snk::identity_keys::snk_h_cached_RepoZd_load(3, c, 1);  SNK_CHECK(45);
     snakehead::print(
-            snakehead::line_arg(snk_h_cached_RepoZd_load_1), snk_h_cached_RepoZd_load_2, snk_h_cached_RepoZd_load_3, snk_u, snk_u_1, snk_h_cached_RepoZd_load_4, snk_h_cached_RepoZd_load_5, c->loads);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_cached_RepoZd_load_2);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_cached_RepoZd_load_3);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_cached_RepoZd_load_4);
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+            snakehead::line_arg(snk_h_cached_RepoZd_load_1), snk_h_cached_RepoZd_load_2,
+                    snk_h_cached_RepoZd_load_3, snk_u, snk_u_1, snk_h_cached_RepoZd_load_4,
+                    snk_h_cached_RepoZd_load_5, c->loads);
+            SNK_KEEP(snk_h_cached_RepoZd_load_2, snk_h_cached_RepoZd_load_3);
+            SNK_KEEP(snk_h_cached_RepoZd_load_4, snk_u, snk_u_1);
+            SNK_DROP(snk_h_cached_RepoZd_load_1, snk_h_cached_RepoZd_load_2);
+            SNK_DROP(snk_h_cached_RepoZd_load_3, snk_h_cached_RepoZd_load_4); SNK_CHECK_GC(45);
     // L47: print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
     ::snk::functools::CacheInfo* snk_u_2 = ::snk::identity_keys::snk_h_info_RepoZd_load();
-    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+            SNK_KEEP(snk_u_2);
     snakehead::Int snk_u_3 = ::snk::identity_keys::snk_h_info_RepoZd_load()->hits;
-    snakehead::shadow::root<10>(snk_roots_, snk_u_3);
-    snakehead::Int forget_1 = a->forget();
-    SNK_CHECK(47);
+            SNK_KEEP(snk_u_3);
+    snakehead::Int forget_1 = a->forget();  SNK_CHECK(47);
     snakehead::print(snk_u_2, snk_u_3, forget_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<10>(snk_roots_, snk_u_3);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
-    snakehead::dict<Node*, snakehead::Int> seen;
-    snakehead::shadow::root<11>(snk_roots_, seen);
-    snakehead::list<Node*> snk_h_comp_49_12;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_49_12);
-    for (std::int64_t snk_h_v_ZuZu49_12 = 0; snk_h_v_ZuZu49_12 < 1000; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(49);
-        const std::int64_t snk_h_v_ZuZu49_12_end_1 = snakehead::range_block_end(snk_h_v_ZuZu49_12,
-                                                                                1000, 1);
-        for (; snk_h_v_ZuZu49_12 < snk_h_v_ZuZu49_12_end_1; snk_h_v_ZuZu49_12++) {
-            snakehead::shadow::safe_point();
+            SNK_KEEP(snk_u_2, snk_u_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(47);
+    snakehead::dict<Node*, snakehead::Int> seen;  SNK_KEEP(seen);
+    snakehead::list<Node*> snk_h_comp_49_12;  SNK_KEEP(snk_h_comp_49_12);
+    for (std::int64_t snk_h_v_ZuZu49_12 = 0; snk_h_v_ZuZu49_12 < 1000; ) {  SNK_GC_POLL(49);
+        const std::int64_t snk_h_v_ZuZu49_12_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu49_12, 1000, 1);
+        for (; snk_h_v_ZuZu49_12 < snk_h_v_ZuZu49_12_end_1; snk_h_v_ZuZu49_12++) {  SNK_GC();
             snk_h_comp_49_12.append(snakehead::make<Node>());
         }
     }
-    snakehead::list<Node*> nodes = snk_h_comp_49_12;
-    snakehead::shadow::root<13>(snk_roots_, nodes);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::list<Node*> nodes = snk_h_comp_49_12;  SNK_KEEP(nodes); SNK_DROP(snk_h_comp_49_12);
     std::int64_t snk_h_count50_16 = 0;
-    for (Node* snk_h_counted50_16 : nodes) {
-        snakehead::shadow::root<14>(snk_roots_, snk_h_counted50_16);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(50);
+    for (Node* snk_h_counted50_16 : nodes) {  SNK_KEEP(snk_h_counted50_16); SNK_GC_POLL(50);
         auto snk_held_2 = std::pair<snakehead::Int, Node*>{snk_h_count50_16, snk_h_counted50_16};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_2);
+                SNK_KEEP(snk_held_2);
         auto& [i, n] = snk_held_2;
         snk_h_count50_16 += 1;
         seen.set(n, i);
@@ -361,124 +292,98 @@ void main()
     bool snk_h_comp_52_10 = true;
     std::int64_t snk_h_count52_39_52_10 = 0;
     for (Node* snk_h_counted52_39_52_10 : nodes) {
-        snakehead::shadow::root<16>(snk_roots_, snk_h_counted52_39_52_10);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(52);
+                SNK_KEEP(snk_h_counted52_39_52_10); SNK_GC_POLL(52);
         auto snk_held_3 = std::pair<snakehead::Int, Node*>{snk_h_count52_39_52_10,
-                                                           snk_h_counted52_39_52_10};
-        snakehead::shadow::root<17>(snk_roots_, snk_held_3);
+                snk_h_counted52_39_52_10};  SNK_KEEP(snk_held_3);
         auto& [snk_h_v_i_52_10, snk_h_v_n_52_10] = snk_held_3;
         snk_h_count52_39_52_10 += 1;
         // L52: all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
         snakehead::Int item_1{};
-        SNK_REQUIRE(seen.item(snk_h_v_n_52_10, item_1), 52);
-        snakehead::shadow::root<18>(snk_roots_, item_1);
+        SNK_REQUIRE(seen.item(snk_h_v_n_52_10, item_1), 52);  SNK_KEEP(item_1);
         if (!(item_1 == snk_h_v_i_52_10)) {
             snk_h_comp_52_10 = false;
             break;
         }
     }
     snakehead::print(snk_h_comp_52_10, seen.contains(node_obj.make()), snakehead::len(seen));
-    snakehead::shadow::safe_point();
+            SNK_GC();
     // L53: s = {nodes[0], nodes[1], nodes[0]}
     Node* item_2 = nullptr;
     SNK_REQUIRE(nodes.item(0, item_2), 53);
     Node* item_3 = nullptr;
     SNK_REQUIRE(nodes.item(1, item_3), 53);
     snakehead::set<Node*> s = snakehead::set<Node*>{item_2, item_3, nodes.unchecked(0)};
-    snakehead::shadow::root<19>(snk_roots_, s);
+            SNK_KEEP(s);
     // L54: s.discard(nodes[1])
     Node* item_4 = nullptr;
     SNK_REQUIRE(nodes.item(1, item_4), 54);
-    s.discard(item_4);
-    snakehead::shadow::safe_point();
+    s.discard(item_4);  SNK_GC();
     // L55: print(len(s), nodes[0] in s, nodes[1] in s)
-    snakehead::Int snk_u_4 = snakehead::len(s);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_4);
+    snakehead::Int snk_u_4 = snakehead::len(s);  SNK_KEEP(snk_u_4);
     Node* item_5 = nullptr;
     SNK_REQUIRE(nodes.item(0, item_5), 55);
-    bool snk_u_5 = s.contains(item_5);
-    snakehead::shadow::safe_point();
+    bool snk_u_5 = s.contains(item_5);  SNK_GC();
     Node* item_6 = nullptr;
-    SNK_REQUIRE(nodes.item(1, item_6), 55);
-    snakehead::shadow::root<21>(snk_roots_, item_6);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_REQUIRE(nodes.item(1, item_6), 55);  SNK_KEEP(item_6); SNK_DROP(nodes);
     snakehead::print(snk_u_4, snk_u_5, s.contains(item_6));
-    snakehead::shadow::root<21>(snk_roots_, item_6);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> t = snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>{{std::pair<snakehead::Int,
-                                                                                                                                                               snakehead::str>{1, "a"},
-                                                                                                                                                               2}};
-    snakehead::shadow::root<22>(snk_roots_, t);
-    snakehead::set<Repo*> pairs = snakehead::set<Repo*>{a, b, c};
-    snakehead::shadow::root<23>(snk_roots_, pairs);
+            SNK_KEEP(item_6, snk_u_4); SNK_DROP(item_6, s); SNK_GC();
+    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> t =
+            snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>{
+            {std::pair<snakehead::Int, snakehead::str>{1, "a"}, 2}};  SNK_KEEP(t);
+    snakehead::set<Repo*> pairs = snakehead::set<Repo*>{a, b, c};  SNK_KEEP(pairs);
     // L58: print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-    snakehead::Int snk_u_6 = snakehead::len(pairs);
-    snakehead::shadow::root<24>(snk_roots_, snk_u_6);
-    bool snk_u_7 = pairs.contains(a);
-    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_6 = snakehead::len(pairs);  SNK_KEEP(snk_u_6);
+    bool snk_u_7 = pairs.contains(a);  SNK_GC();
     bool snk_u_8 = pairs.contains(snakehead::init(repo_obj.make(), "a"));
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(pairs); SNK_GC();
     snakehead::Int item_7{};
     SNK_REQUIRE(t.item(std::pair<snakehead::Int, snakehead::str>{1, "a"}, item_7), 58);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::print(snk_u_6, snk_u_7, snk_u_8, item_7);
-    snakehead::shadow::root<24>(snk_roots_, snk_u_6);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    snakehead::dict<Box<snakehead::Int>*, snakehead::str> boxes;
-    snakehead::shadow::root<25>(snk_roots_, boxes);
-    auto snk_held_4 = std::pair<Box<snakehead::Int>*, Box<snakehead::Int>*>{snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1),
-                                                                            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1)};
-    snakehead::shadow::root<26>(snk_roots_, snk_held_4);
+            SNK_DROP(t);
+    snakehead::print(snk_u_6, snk_u_7, snk_u_8, item_7);  SNK_KEEP(snk_u_6); SNK_CHECK_GC(58);
+    snakehead::dict<Box<snakehead::Int>*, snakehead::str> boxes;  SNK_KEEP(boxes);
+    auto snk_held_4 = std::pair<Box<snakehead::Int>*, Box<snakehead::Int>*>{
+            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1),
+            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1)};  SNK_KEEP(snk_held_4);
     auto& [x, y] = snk_held_4;
     boxes.set(x, "x");
     snakehead::print(boxes.contains(x), boxes.contains(y), boxes.get(y, "none"));
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            seen.erase(snakehead::make<Node>());
-            SNK_CHECK(64);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-            snakehead::print("KeyError");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_DROP(boxes); SNK_CHECK_GC(62);
+    SNK_TRY {
+        seen.erase(snakehead::make<Node>());  SNK_CHECK_GC(64);
+    } SNK_EXCEPT(snakehead::KeyError) {
+        snakehead::print("KeyError");  SNK_GC();
+    } SNK_END_TRY
 }
 
 // identity_keys.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "identity_keys.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::identity_keys::snk_h_cache_RepoZd_load = snakehead::stored_global<snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str>>(snakehead::dict<std::tuple<snakehead::Int,
-                                                                                                                                                                 Repo*,
-                                                                                                                                                                 snakehead::Int>,
-                                                                                                                                                                 snakehead::str>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::identity_keys::snk_h_cache_RepoZd_load =
+            snakehead::stored_global<snakehead::dict<std::tuple<snakehead::Int, Repo*,
+            snakehead::Int>,
+            snakehead::str>>(
+            snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str>());
+            SNK_GC();
+
     ::snk::identity_keys::snk_h_hits_RepoZd_load = 0;
+
     ::snk::identity_keys::snk_h_misses_RepoZd_load = 0;
-    ::snk::identity_keys::snk_h_cache_RepoZd_note = snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, Repo*>, bool>>(snakehead::dict<std::pair<snakehead::Int,
-                                                                                                                                      Repo*>,
-                                                                                                                                      bool>());
-    snakehead::shadow::safe_point();
+
+    ::snk::identity_keys::snk_h_cache_RepoZd_note =
+            snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, Repo*>, bool>>(
+            snakehead::dict<std::pair<snakehead::Int, Repo*>, bool>());  SNK_GC();
+
     ::snk::identity_keys::snk_h_hits_RepoZd_note = 0;
+
     ::snk::identity_keys::snk_h_misses_RepoZd_note = 0;
-    ::snk::identity_keys::main();
-    SNK_CHECK(69);
+
+    ::snk::identity_keys::main();  SNK_CHECK(69);
 }
 
-// The module's initialisation (identity_keys.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (identity_keys.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -497,12 +402,41 @@ void snk_h_init()
     }
 }
 
-// L1: """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached methods by their identity.""" from functools import cache class Repo:
+// L1: """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of
+//         cached methods by their identity.""" from functools import cache class Repo:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::identity_keys::snk_h_init();
-    SNK_CHECK(1);
+
+    ::snk::identity_keys::snk_h_init();  SNK_CHECK(1);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Repo::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+    snakehead::trace(t, this->loads);
+}
+
+SNK_CLASS_TABLES(Repo, "Repo", "__main__");
+
+void Sub::trace_fields(snakehead::Tracer& t) const
+{
+    Repo::trace_fields(t);
+}
+
+const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
+        Repo::gc_type.finalize, false, 0, &Sub::descriptor};
+const snakehead::Descriptor Sub::descriptor{"Sub", &Repo::descriptor, &Sub::gc_type, "__main__",
+        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Repo>};
+
+void Node::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
+        snakehead::type_id("__main__", "Node"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Node>};
 
 }  // namespace snk::identity_keys

@@ -17,6 +17,8 @@ import _snakehead_log;
 
 export namespace snk::log_pipe {
 
+inline constexpr const char* snk_file_ = "log_pipe.py";
+
 // L6: class Out:
 struct Out : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -52,7 +54,8 @@ void main();
 // log_pipe.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_pipe.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_pipe.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L40: def main() -> None:

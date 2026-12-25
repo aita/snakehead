@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::bytes_words {
 
+inline constexpr const char* snk_file_ = "bytes_words.py";
+
 // L66: class Order:
 struct Order : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -58,7 +60,8 @@ void main();
 // bytes_words.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (bytes_words.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (bytes_words.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import struct def total(data: bytes) -> tuple[int, int, int]:

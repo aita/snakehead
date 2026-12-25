@@ -21,4 +21,4 @@ def evens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, Recu
 def main() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, IndexError; may allocate
 def $init() -> None: may raise ValueError, IndexError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
-cpp-interface 602ff6746637dc259dfe09065863474c
+cpp-interface 80e2fdc0dd4aa11a388f0a39a5055cf3

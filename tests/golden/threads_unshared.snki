@@ -70,4 +70,4 @@ def work(g: Given, h: Holds, b: Base, box: Box[InBox], later: Later, out: list[i
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
-cpp-interface dc50bc02afe2f3163f5625593c79b481
+cpp-interface 331bdc176b803c9f4a94ad5a11562741

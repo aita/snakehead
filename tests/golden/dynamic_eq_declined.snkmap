@@ -1,46 +1,47 @@
 snakehead-sourcemap 1
 file dynamic_eq_declined.cppm dynamic_eq_declined.py
-17 3 class A:
-31 9 class B(A):
-42 15 class C:
-59 25 class D(C):
-67 29 class E(A):
-g 92
-93 29 class E(A):
-g 100
-101 29 class E(A):
-g 109
-g 110
-111 29 class E(A):
+20 3 class A:
+36 9 class B(A):
+47 15 class C:
+66 25 class D(C):
+74 29 class E(A):
+g 101
+102 29 class E(A):
+g 117
+118 29 class E(A):
+g 132
+133 29 class E(A):
+g 135
+136 29 class E(A):
 file dynamic_eq_declined.impl.cpp dynamic_eq_declined.py
-17 4 def __eq__(self, other):
-26 5 print("A.eq", end=" ")
-29 6 return NotImplemented
-f 18 35 4 __eq__
-50 10 def __eq__(self, other):
-59 11 print("B.eq", end=" ")
-62 12 return NotImplemented
-f 51 68 10 __eq__
-83 16 def __eq__(self, other):
-92 17 print("C.eq", end=" ")
-95 18 return NotImplemented
-f 84 101 16 __eq__
-104 20 def __ne__(self, other):
-112 21 print("C.ne", end=" ")
-115 22 return NotImplemented
-f 105 121 20 __ne__
-160 33 def f(a, b):
-169 34 print(a == b, end=" | ")
-175 35 print(b == a, end=" | ")
-180 36 print(a != b, end=" | ")
-185 37 print(b != a, end=" | ")
-189 38 print([a] == [b])
-f 161 194 33 f
-197 41 def main():
-205 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
-235 43 for a in xs:
-239 44 for b in xs:
-243 45 f(a, b)
-f 198 247 41 main
-250 48 main()
-f 251 258 1 <module>
+18 4 def __eq__(self, other):
+23 5 print("A.eq", end=" ")
+25 6 return NotImplemented
+f 19 29 4 __eq__
+32 10 def __eq__(self, other):
+37 11 print("B.eq", end=" ")
+39 12 return NotImplemented
+f 33 43 10 __eq__
+46 16 def __eq__(self, other):
+51 17 print("C.eq", end=" ")
+53 18 return NotImplemented
+f 47 57 16 __eq__
+60 20 def __ne__(self, other):
+64 21 print("C.ne", end=" ")
+66 22 return NotImplemented
+f 61 70 20 __ne__
+73 33 def f(a, b):
+78 34 print(a == b, end=" | ")
+81 35 print(b == a, end=" | ")
+84 36 print(a != b, end=" | ")
+87 37 print(b != a, end=" | ")
+89 38 print([a] == [b])
+f 74 91 33 f
+94 41 def main():
+102 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
+110 43 for a in xs:
+111 44 for b in xs:
+112 45 f(a, b)
+f 95 115 41 main
+118 48 main()
+f 119 123 1 <module>

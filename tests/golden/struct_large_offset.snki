@@ -5,4 +5,4 @@ def tried(b: bytes, o: int) -> None: may raise UnicodeEncodeError, RecursionErro
 def main() -> None: may raise ValueError, MemoryError, OverflowError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate
 def $init() -> None: may raise ValueError, MemoryError, OverflowError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate
 def $start() -> None: may raise ValueError, MemoryError, OverflowError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate
-cpp-interface 42c78fda232c3833dd2f594fc3e097ae
+cpp-interface 9c939045ec3d4fa233bae1d6eb3e3180

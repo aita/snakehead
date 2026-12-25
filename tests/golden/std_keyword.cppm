@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::std_keyword {
 
+inline constexpr const char* snk_file_ = "std_keyword.py";
+
 inline snakehead::str word{};
 inline bool snk_h_set_word{};
 
@@ -25,10 +27,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_keyword.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_keyword.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_keyword.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L2: import keyword print(keyword.kwlist) print(keyword.softkwlist) for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
+// L2: import keyword print(keyword.kwlist) print(keyword.softkwlist) for word in ["if", "If",
+//         "match", "_", "print", "None", "", "yield"]:
 void snk_h_start();
 
 }  // namespace snk::std_keyword

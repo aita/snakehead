@@ -8,4 +8,4 @@ def take(start: Event, out: list[int]) -> None: may raise ValueError, OverflowEr
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
-cpp-interface 4191729ba2f5d5c88ddc4a8e62727ba3
+cpp-interface abb3772df6283c42ee8531cbcb4802ef

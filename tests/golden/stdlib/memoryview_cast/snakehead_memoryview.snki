@@ -24,11 +24,14 @@ class Memory: heap
 def _copied(at: i64, n: i64) -> bytes: may allocate
 def _put(at: i64, data: bytes) -> None: noalloc
 def _put_into(data: bytearray, start: i64, new: bytes) -> bool: noalloc
+def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64) -> bool: noalloc
+def _last_use(live: bytearray) -> bool: noalloc
 class memoryview: heap
   field _fixed: bytes
   field _data: bytearray
   field _where: i64
-  field _export: list[Export] | None
+  field _export: Export | None
+  field _live: bytearray
   field _start: i64
   field _stop: i64
   field _kind: i64
@@ -46,10 +49,10 @@ class memoryview: heap
   def _item(i: int) -> int: may raise ValueError, IndexError, ZeroDivisionError, Exception; may allocate; escapes i
   def _part(a: int | None, b: int | None) -> memoryview: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes a, b
   def _put(i: int, value: int) -> None: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate; escapes i, value
-  def _put_part(a: int | None, b: int | None, value: bytearray | bytes | memoryview) -> None: may raise ValueError, TypeError, ZeroDivisionError, KeyError, IndexError; may allocate; escapes a, b, value
+  def _put_part(a: int | None, b: int | None, value: bytearray | bytes | memoryview) -> None: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate; escapes a, b, value
   def _fill(start: i64, new: bytes) -> None: may raise ValueError; may allocate
   def __getitem__(key: slice) -> memoryview: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
-  def __setitem__(key: slice, value: bytearray | bytes | memoryview) -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, KeyError, IndexError; may allocate; escapes value
+  def __setitem__(key: slice, value: bytearray | bytes | memoryview) -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError; may allocate; escapes value
   def _bounds(key: slice) -> tuple[int, int]: may raise ValueError, ZeroDivisionError, TypeError, NotImplementedError; may allocate
   def __len__() -> int: may raise ValueError, ZeroDivisionError; may allocate
   def __iter__() -> Iterator[int]: may allocate; escapes self
@@ -73,12 +76,13 @@ class memoryview: heap
   def _window(at: int, size: int) -> bytes: may raise ValueError, IndexError; may allocate; escapes at, size
   def _window_from(at: int) -> int: may allocate
   def _place(at: int) -> int: may allocate
-  def _packed(at: int, data: bytearray) -> None: may raise ValueError, ZeroDivisionError; may allocate; escapes at, data
+  def _packed(at: int, data: bytearray) -> None: may raise ValueError, ZeroDivisionError; may allocate; escapes at
   def _writable(size: int) -> bytearray: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate; escapes size
   def _filled_by(readinto: Callable[[bytearray], int]) -> int: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError; may allocate
-  def release() -> None: may raise KeyError, ValueError; noalloc
+  def _fill_from(start: i64, data: bytearray, n: int) -> None: may raise ValueError; noalloc; escapes n
+  def release() -> None: noalloc
   def __enter__() -> memoryview: may raise ValueError; noalloc; escapes self
-  def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: may raise KeyError, ValueError; noalloc
+  def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: noalloc
   def obj() -> Memory | bytearray | bytes: may raise ValueError; may allocate
   def nbytes() -> int: may raise ValueError, ZeroDivisionError; may allocate
   def readonly() -> bool: may raise ValueError; noalloc
@@ -94,4 +98,4 @@ class memoryview: heap
 def memoryview___iter__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
 def memoryview___reversed__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 5ceb6a63906e7bb02f8a0bf3b5f7bc93
+cpp-interface 6ebd1493f327131dde7870f8eadbdb8e

@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::tuple_values {
 
+inline constexpr const char* snk_file_ = "tuple_values.py";
+
 // L8: @dataclass(frozen=True)
 // L9: class Point:
 struct Point {

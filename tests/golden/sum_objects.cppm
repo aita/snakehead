@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::sum_objects {
 
+inline constexpr const char* snk_file_ = "sum_objects.py";
+
 // L6: class V:
 struct V : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -95,10 +97,15 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // sum_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sum_objects.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (sum_objects.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L46: vs = [V(1), V(2), V(3)] print(sum(vs, V(10)).n) total = sum(vs) print(total.n if isinstance(total, V) else total) none = sum(vs[:0]) print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n) print(sum([Num(x) for x in range(4)], Num(0)).n, sum((V(x) for x in range(3)), start=V(0)).n,) print(sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)), sum([[1], [2, 3]], []), sum([[0.5]], [1.5]),) try:
+// L46: vs = [V(1), V(2), V(3)] print(sum(vs, V(10)).n) total = sum(vs) print(total.n if
+//         isinstance(total, V) else total) none = sum(vs[:0]) print("none", none.n if
+//         isinstance(none, V) else none, sum(vs[:0], V(7)).n) print(sum([Num(x) for x in range(4)],
+//         Num(0)).n, sum((V(x) for x in range(3)), start=V(0)).n,) print(sum([P(1.0, 2.0), P(0.5,
+//         0.5)], P(0.0, 0.0)), sum([[1], [2, 3]], []), sum([[0.5]], [1.5]),) try:
 void snk_h_start();
 
 }  // namespace snk::sum_objects

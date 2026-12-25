@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::enumerate_zip {
 
+inline constexpr const char* snk_file_ = "enumerate_zip.py";
+
 // L15: class Grid:
 struct Grid : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -37,7 +39,8 @@ struct Grid : snakehead::Object {
 
 // L8: def countdown(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct countdown final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct countdown final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -49,7 +52,8 @@ struct countdown final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -60,7 +64,8 @@ struct countdown final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
 
 // L27: def guarded() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct guarded final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -82,7 +87,8 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

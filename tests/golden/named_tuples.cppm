@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::named_tuples {
 
+inline constexpr const char* snk_file_ = "named_tuples.py";
+
 // L10: class Point(NamedTuple):
 struct Point {
     static const snakehead::Descriptor descriptor;
@@ -54,7 +56,7 @@ struct Point {
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
 inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
-                      const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L18: class Person(NamedTuple):
 struct Person : snakehead::Object {
@@ -75,9 +77,8 @@ struct Person : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(const Person* o) { return {o->name,
-                                                                                                                        o->age,
-                                                                                                                        o->tags}; }
+inline std::tuple<snakehead::str, snakehead::Int, snakehead::list<snakehead::str>> as_tuple_(
+        const Person* o) { return {o->name, o->age, o->tags}; }
 
 // L24: class Grade(NamedTuple):
 struct Grade : snakehead::Object {
@@ -100,11 +101,11 @@ struct Grade : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) { return {o->subject,
-                                                                                     o->score}; }
+inline std::pair<snakehead::str, snakehead::Int> as_tuple_(const Grade* o) {
+         return {o->subject, o->score}; }
 inline std::uint64_t hash_key(const Grade* o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Grade* a,
-                      const Grade* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Grade* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L29: @dataclass(frozen=True, order=True)
 // L30: class Marked:
@@ -135,8 +136,8 @@ struct Marked {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Marked& o) { return snakehead::hash_fields(o.at, o.rank); }
-inline std::int64_t tuple_hash(const Marked& o) { return snakehead::detail::hash_of_fields(o.at,
-                                                                                           o.rank); }
+inline std::int64_t tuple_hash(const Marked& o) {
+         return snakehead::detail::hash_of_fields(o.at, o.rank); }
 inline bool key_equal(const Marked& a, const Marked& b) { return snakehead::py_eq(a, b); }
 
 // L35: def shift(p: Point, dx: int) -> Point:

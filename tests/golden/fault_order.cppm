@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::fault_order {
 
+inline constexpr const char* snk_file_ = "fault_order.py";
+
 // L5: def say(v: int) -> int:
 SNK_SMALL snakehead::Int say(snakehead::Int v);
 

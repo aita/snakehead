@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::dict_unpack {
 
+inline constexpr const char* snk_file_ = "dict_unpack.py";
+
 // L7: def main() -> None:
 void main();
 

@@ -13,6 +13,12 @@ export module tools;
 
 import snakehead;
 
+export namespace snk::tools {
+
+inline constexpr const char* snk_file_ = "tools.py";
+
+}  // namespace snk::tools
+
 namespace snk::tools {
 
 snakehead::Int helper(snakehead::Int n);

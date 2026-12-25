@@ -20,6 +20,8 @@ import snakehead_memoryview;
 
 export namespace snk::std_mmap {
 
+inline constexpr const char* snk_file_ = "std_mmap.py";
+
 // L10: def error(what: str, f: Callable[[], object]) -> None:
 void error(snakehead::str what, snakehead::fn<snakehead::Any()> f);
 
@@ -28,11 +30,11 @@ SNK_SMALL snakehead::Int put(::snk::mmap::mmap* m, snakehead::Int i, snakehead::
 
 // L23: def put_part(m: mmap.mmap, a: int, b: int, x: bytes) -> int:
 SNK_SMALL snakehead::Int put_part(::snk::mmap::mmap* m, snakehead::Int a, snakehead::Int b,
-                                  snakehead::bytes x);
+        snakehead::bytes x);
 
 // L28: def put_view(v: memoryview, i: int, x: int) -> int:
 SNK_SMALL snakehead::Int put_view(::snk::snakehead_memoryview::memoryview* v, snakehead::Int i,
-                                  snakehead::Int x);
+        snakehead::Int x);
 
 // L33: def nothing(f: Callable[[], None]) -> int:
 SNK_SMALL snakehead::Int nothing(snakehead::fn<void()> f);
@@ -385,10 +387,13 @@ void main();
 // std_mmap.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_mmap.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_mmap.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L2: """mmap: a file's bytes as memory, by its own methods and through a memoryview.""" import mmap import os import struct import tempfile from collections.abc import Callable def error(what: str, f: Callable[[], object]) -> None:
+// L2: """mmap: a file's bytes as memory, by its own methods and through a memoryview.""" import
+//         mmap import os import struct import tempfile from collections.abc import Callable def
+//         error(what: str, f: Callable[[], object]) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_mmap

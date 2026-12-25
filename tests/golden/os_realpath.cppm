@@ -17,8 +17,11 @@ import snakehead;
 
 export namespace snk::os_realpath {
 
+inline constexpr const char* snk_file_ = "os_realpath.py";
+
 inline snakehead::str ROOT{};
-inline snakehead::list<std::pair<snakehead::str, snakehead::str>> LINKS = snakehead::list<std::pair<snakehead::str, snakehead::str>>::of_object(nullptr);
+inline snakehead::list<std::pair<snakehead::str, snakehead::str>> LINKS =
+        snakehead::list<std::pair<snakehead::str, snakehead::str>>::of_object(nullptr);
 inline snakehead::list<snakehead::str> PATHS = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L14: def shown(p: str, base: str) -> str:
@@ -38,10 +41,18 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // os_realpath.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_realpath.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_realpath.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """os.path.realpath() with strict= of each kind, on a system with symbolic links.""" import os import shutil import sys ROOT = "build/os_realpath.tmp" LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"), ("to_dir/", "slashed"), ("none/x/..", "up"), (".", "here"), ("to_file/..", "through")] PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/", "to_file/x", "slashed/deep/", "up", "here/here/to_dir", "through", "dir/deep/../../to_dir/deep"] def shown(p: str, base: str) -> str:
+// L1: """os.path.realpath() with strict= of each kind, on a system with symbolic links.""" import
+//         os import shutil import sys ROOT = "build/os_realpath.tmp" LINKS = [("file", "to_file"),
+//         ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"),
+//         ("dir/../to_file", "around"), ("to_dir/", "slashed"), ("none/x/..", "up"), (".", "here"),
+//         ("to_file/..", "through")] PATHS = ["", "to_file", "to_dir/deep", "to_dir/none",
+//         "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.",
+//         "file/..", "to_file/", "to_file/x", "slashed/deep/", "up", "here/here/to_dir", "through",
+//         "dir/deep/../../to_dir/deep"] def shown(p: str, base: str) -> str:
 void snk_h_start();
 
 }  // namespace snk::os_realpath

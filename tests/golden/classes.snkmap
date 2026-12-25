@@ -1,57 +1,55 @@
 snakehead-sourcemap 1
 file classes.cppm classes.py
 0 86 main()
-29 16 class P:
-45 28 class Item:
-64 33 class Box:
-78 40 class Shelf:
-91 48 class Base:
-106 56 class Derived(Base):
-117 61 class Cursor:
+31 16 class P:
+47 28 class Item:
+66 33 class Box:
+80 40 class Shelf:
+93 48 class Base:
+108 56 class Derived(Base):
+119 61 class Cursor:
 file classes.impl.cpp classes.py
 0 86 main()
 29 20 def __add__(self, o: "P") -> "P":
 31 21 return P(self.x + o.x, self.y + o.y)
 35 23 def norm1(self) -> float:
 37 24 return abs(self.x) + abs(self.y)
-g 57
-g 63
-82 34 def __init__(self, size: int) -> None:
-87 35 self.size = size
-90 36 self.items: list[Item] = []
-92 37 self.opened = False
-f 83 93 34 __init__
-110 41 def __init__(self, n: int) -> None:
-120 42 self.boxes: list[Box] = []
-124 43 for i in range(n):
-148 44 self.boxes.append(Box(i + 1))
-159 43 for i in range(n):
-164 44 self.boxes.append(Box(i + 1))
-173 45 self.total = n
-f 111 174 41 __init__
-190 49 def __init__(self, tag: int) -> None:
-192 50 self.tag = tag
-196 52 def describe(self) -> int:
-198 53 return self.tag * 10
-214 57 def twice(self) -> int:
-219 58 return self.describe() * 2
-f 215 220 57 twice
-237 62 def __init__(self) -> None:
-239 63 self.x = 0
-243 65 def move(self, x: int) -> int:
-245 66 self.x += x
-246 67 return self.x
-262 70 def main() -> None:
-278 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-281 72 print(p.x, p.y, p.norm1())
-284 73 b = Box(3)
-288 74 b.items.append(Item(2))
-290 75 b.items.append(Item(5, 0.25))
-293 76 print(b.size, len(b.items), b.items[1], b.opened)
-304 77 s = Shelf(3)
-309 78 print(s.total, s.boxes[2].size)
-319 79 print(Derived(4).twice())
-327 80 c = Cursor()
-330 81 c.move(3)
-332 82 print(c.move(4))
-f 263 337 70 main
+g 48
+g 54
+60 34 def __init__(self, size: int) -> None:
+64 35 self.size = size
+65 36 self.items: list[Item] = []
+66 37 self.opened = False
+f 61 67 34 __init__
+70 41 def __init__(self, n: int) -> None:
+77 42 self.boxes: list[Box] = []
+80 43 for i in range(n):
+94 44 self.boxes.append(Box(i + 1))
+112 45 self.total = n
+f 71 113 41 __init__
+116 49 def __init__(self, tag: int) -> None:
+118 50 self.tag = tag
+122 52 def describe(self) -> int:
+124 53 return self.tag * 10
+128 57 def twice(self) -> int:
+132 58 return self.describe() * 2
+f 129 133 57 twice
+136 62 def __init__(self) -> None:
+138 63 self.x = 0
+142 65 def move(self, x: int) -> int:
+144 66 self.x += x
+145 67 return self.x
+149 70 def main() -> None:
+160 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+161 72 print(p.x, p.y, p.norm1())
+162 73 b = Box(3)
+163 74 b.items.append(Item(2))
+164 75 b.items.append(Item(5, 0.25))
+166 76 print(b.size, len(b.items), b.items[1], b.opened)
+173 77 s = Shelf(3)
+175 78 print(s.total, s.boxes[2].size)
+180 79 print(Derived(4).twice())
+183 80 c = Cursor()
+184 81 c.move(3)
+186 82 print(c.move(4))
+f 150 188 70 main

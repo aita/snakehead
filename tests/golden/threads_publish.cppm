@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What is stored into a shared object by a way of its own (setattr with a name known at run time, an int
+// What is stored into a shared object by a way of its own (setattr with a name known at run time,
+//         an int
 // past 64 bits) is the shared heap's: it outlives the collections of the thread that stored it.
 module;
 
@@ -15,6 +16,12 @@ module;
 export module threads_publish;
 
 import snakehead;
+
+export namespace snk::threads_publish {
+
+inline constexpr const char* snk_file_ = "threads_publish.py";
+
+}  // namespace snk::threads_publish
 
 namespace snk::threads_publish {
 
@@ -43,16 +50,23 @@ struct Box : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Box_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                      {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-                                                      {snakehead::Kind::List, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr}};
-inline constexpr snakehead::Member Box_members_[] = {{0, snakehead::MemberKind::Field, 1038, &Box_types_[0], static_cast<std::uint32_t>(offsetof(Box, n) - snakehead::object_offset_of<Box>), 0, 0, 0, 0, nullptr},
-                                                     {2, snakehead::MemberKind::Field, 1038, &Box_types_[1], static_cast<std::uint32_t>(offsetof(Box, s) - snakehead::object_offset_of<Box>), 0, 0, 0, 0, nullptr},
-                                                     {4, snakehead::MemberKind::Field, 1038, &Box_types_[2], static_cast<std::uint32_t>(offsetof(Box, xs) - snakehead::object_offset_of<Box>), 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Box_types_[] =
+        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::List, 0, false, 4,
+        snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr}};
+inline constexpr snakehead::Member Box_members_[] =
+        {{0, snakehead::MemberKind::Field, 1038, &Box_types_[0],
+        static_cast<std::uint32_t>(offsetof(Box, n) - snakehead::object_offset_of<Box>), 0, 0, 0, 0,
+        nullptr}, {2, snakehead::MemberKind::Field, 1038, &Box_types_[1],
+        static_cast<std::uint32_t>(offsetof(Box, s) - snakehead::object_offset_of<Box>), 0, 0, 0, 0,
+        nullptr}, {4, snakehead::MemberKind::Field, 1038, &Box_types_[2],
+        static_cast<std::uint32_t>(offsetof(Box, xs) - snakehead::object_offset_of<Box>), 0, 0, 0,
+        0, nullptr}};
 inline constexpr std::uint16_t Box_by_name_[] = {0, 1, 2};
 inline constexpr snakehead::MemberRef Box_vars_[] = {{0, 0}, {0, 1}, {0, 2}};
 inline constexpr snakehead::TypeTable Box_table_{reflect_pool_, Box_members_, Box_by_name_, 3,
-                                                 nullptr, nullptr, nullptr, 0, Box_vars_, 3, 1};
+        nullptr, nullptr, nullptr, 0, Box_vars_, 3, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -74,7 +88,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_publish.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_publish.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_publish.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import threading class Box:

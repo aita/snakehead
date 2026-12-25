@@ -25,83 +25,41 @@ SNK_SMALL void Quiet::init_(snakehead::str name)
 // L11: def __enter__(self) -> "Quiet":
 SNK_SMALL Quiet* Quiet::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "exit_star_args.py", 11};
-    SNK_FRAME(Quiet*);
-    SNK_ENTER();
-    snakehead::print("enter", name);
-    SNK_CHECK(12);
+    SNK_DEF("__enter__", 11, Quiet*);
+
+    snakehead::print("enter", name);  SNK_CHECK(12);
     return this;
 }
 
 // L15: def __exit__(self, *exc: object) -> None:
 bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_star_args.py", 15};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::print("exit", name);
-    SNK_CHECK(16);
+    SNK_DEF("__exit__", 15, bool);
+
+    snakehead::print("exit", name);  SNK_CHECK(16);
     return false;
 }
-
-void Quiet::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Quiet"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Quiet>};
 
 // L20: def __exit__(self, *exc: object) -> None:
 SNK_SMALL bool Told::exit_(const snakehead::Descriptor* snk_h_exc_type,
-                           snakehead::BaseException* snk_h_exc_value,
-                           snakehead::Traceback* snk_h_exc_tb)
+        snakehead::BaseException* snk_h_exc_value, snakehead::Traceback* snk_h_exc_tb)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_star_args.py", 20};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("__exit__", 20, bool);
+
     snakehead::Unrooted unrooted_;
     snakehead::str exc_type_ = "a local";
     snakehead::str exc_value_ = "a local";
+            SNK_ROOTS(exc_type_, exc_value_, (snakehead::str) tmp_1);
     // L22: print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, exc_type_);
-    snakehead::shadow::root<1>(snk_roots_, exc_value_);
     snakehead::str tmp_1 = snakehead::exception_repr_or_none(snk_h_exc_value);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     snakehead::print("told", exc_type_, exc_value_, snk_h_exc_type == nullptr, tmp_1,
-                     snk_h_exc_tb == nullptr);
-    snakehead::shadow::root<0>(snk_roots_, exc_type_);
-    snakehead::shadow::root<1>(snk_roots_, exc_value_);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    Quiet::exit_(snk_h_exc_type, snk_h_exc_value, snk_h_exc_tb);
-    SNK_CHECK(23);
+            snk_h_exc_tb == nullptr);
+            SNK_KEEP(exc_type_, exc_value_, tmp_1); SNK_DROP(exc_type_, exc_value_, tmp_1);
+            SNK_CHECK_GC(22);
+    Quiet::exit_(snk_h_exc_type, snk_h_exc_value, snk_h_exc_tb);  SNK_CHECK(23);
     return false;
 }
-
-void Told::trace_fields(snakehead::Tracer& t) const
-{
-    Quiet::trace_fields(t);
-}
-
-const snakehead::GcType Told::gc_type{sizeof(Told), &snakehead::trace_object<Told>,
-                                      Quiet::gc_type.finalize, false, 0, &Told::descriptor};
-const snakehead::Descriptor Told::descriptor{"Told", &Quiet::descriptor, &Told::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Told"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Told>, 1,
-                                             snakehead::ancestors<Quiet>};
 
 // L27: def __enter__(self) -> None:
 SNK_SMALL void Swallows::enter_() {}
@@ -112,216 +70,128 @@ SNK_SMALL bool Swallows::exit_(snakehead::BaseException* snk_h_args_value)
     return snakehead::is<snakehead::ValueError>(snk_h_args_value);
 }
 
-void Swallows::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Swallows::gc_type{sizeof(Swallows), nullptr, nullptr, false, 0,
-                                          &Swallows::descriptor};
-const snakehead::Descriptor Swallows::descriptor{"Swallows", nullptr, &Swallows::gc_type,
-                                                 "__main__",
-                                                 snakehead::type_id("__main__", "Swallows"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<Swallows>};
-
 // L35: def __enter__(self) -> None:
 SNK_SMALL void Outer::enter_() {}
 
 // L38: def done(self, e: BaseException | None) -> bool:
 SNK_SMALL bool Outer::done(snakehead::BaseException* e)
 {
-    static constexpr snakehead::Function fn_{"done", "exit_star_args.py", 38};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("done", 38, bool);  SNK_ROOTS(e, (snakehead::str) tmp_1);
+
     // L39: print("done", repr(e))
-    SNK_ROOTS(depth_.context(), decltype(e), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::str tmp_1 = snakehead::exception_repr_or_none(e);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, e);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    snakehead::print("done", tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1, e); SNK_CHECK_GC(39);
+    snakehead::print("done", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
     return e == nullptr;
 }
 
 // L42: def __exit__(self, *exc: Any) -> None:
 SNK_SMALL bool Outer::exit_(snakehead::BaseException* snk_h_exc_value)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_star_args.py", 42};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
+    SNK_DEF("__exit__", 42, bool);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
     // L43: print(self.done(exc[1]))
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    bool done_1 = done(snk_h_exc_value);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
-    snakehead::print(done_1);
-    snakehead::shadow::safe_point();
+    bool done_1 = done(snk_h_exc_value);  SNK_CHECK_GC(43);
+    snakehead::print(done_1);  SNK_GC();
     return false;
 }
-
-void Outer::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Outer::gc_type{sizeof(Outer), nullptr, nullptr, false, 0,
-                                       &Outer::descriptor};
-const snakehead::Descriptor Outer::descriptor{"Outer", nullptr, &Outer::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Outer"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Outer>};
 
 // L46: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "exit_star_args.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Swallows>, snakehead::stack<Swallows>,
-              snakehead::stack<Outer>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::str);
-    snakehead::stack<Swallows> swallows_obj;
-    snakehead::shadow::root<0>(snk_roots_, swallows_obj);
-    snakehead::stack<Swallows> swallows_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, swallows_obj_1);
-    snakehead::stack<Outer> outer_obj;
-    snakehead::shadow::root<2>(snk_roots_, outer_obj);
+    SNK_DEF("main", 46, void);
+    SNK_ROOTS((snakehead::stack<Swallows>) swallows_obj,
+            (snakehead::stack<Swallows>) swallows_obj_1, (snakehead::stack<Outer>) outer_obj,
+            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::shadow::ErasedWide) snk_held_2,
+            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) tmp_1,
+            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::shadow::ErasedWide) snk_held_5,
+            (snakehead::str) tmp_2, (snakehead::shadow::ErasedWide) snk_held_6,
+            (snakehead::str) tmp_3);
+
+    snakehead::stack<Swallows> swallows_obj;  SNK_KEEP(swallows_obj);
+    snakehead::stack<Swallows> swallows_obj_1;  SNK_KEEP(swallows_obj_1);
+    snakehead::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
     {
-        auto&& snk_held_1 = snakehead::init(snakehead::make<Quiet>(), "a");
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        snakehead::with_(snk_fn_, 47, snk_held_1, [&](Quiet*) {
-            snakehead::print("body");
-            snakehead::shadow::safe_point();
-        });
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Quiet>(), "a");  SNK_KEEP(snk_held_1);
+        SNK_WITH(snk_held_1, 47, Quiet*) {
+            snakehead::print("body");  SNK_GC();
+        } SNK_END_WITH
     }
-    SNK_PASS
+            SNK_PASS();
     {
-        auto&& snk_held_2 = snakehead::init(snakehead::make<Told>(), "b");
-        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
-        snakehead::with_(snk_fn_, 49, snk_held_2, [&](Quiet*) {
-        });
+        auto&& snk_held_2 = snakehead::init(snakehead::make<Told>(), "b");  SNK_KEEP(snk_held_2);
+        SNK_WITH(snk_held_2, 49, Quiet*) {
+        } SNK_END_WITH
     }
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            {
-                auto&& snk_held_3 = snakehead::init(snakehead::make<Told>(), "c");
-                snakehead::shadow::root<5>(snk_roots_, snk_held_3);
-                snakehead::with_(snk_fn_, 52, snk_held_3, [&](Quiet*) {
-                    SNK_FRAME(void);
-                    // L53: raise KeyError("k")
-                    SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
-                              53);
-                });
-            }
-            SNK_PASS
-        },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            SNK_FRAME(void);
-            // L55: print("left", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
-            SNK_CHECK(55);
-            snakehead::shadow::safe_point();
-            snakehead::print("left", tmp_1);
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(55);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_PASS();
+    SNK_TRY {
+        {
+            auto&& snk_held_3 = snakehead::init(snakehead::make<Told>(), "c");
+                    SNK_KEEP(snk_held_3);
+            SNK_WITH(snk_held_3, 52, Quiet*) {
+                // L53: raise KeyError("k")
+                SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
+                        snakehead::box(snakehead::str("k"))), 53);
+            } SNK_END_WITH
+        }
+                SNK_PASS();
+    } SNK_EXCEPT(snakehead::KeyError, e) {
+        // L55: print("left", e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+        snakehead::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(55);
+    } SNK_END_TRY
     {
-        auto&& snk_held_4 = swallows_obj.make();
-        snakehead::shadow::root<7>(snk_roots_, snk_held_4);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 56, snk_held_4, [&](void) {
-            SNK_FRAME(void);
+        auto&& snk_held_4 = swallows_obj.make();  SNK_KEEP(snk_held_4); SNK_GC();
+        SNK_WITH(snk_held_4, 56, void) {
             // L57: raise ValueError("gone")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("gone"))),
-                      57);
-        });
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                    snakehead::box(snakehead::str("gone"))), 57);
+        } SNK_END_WITH
     }
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            {
-                auto&& snk_held_5 = swallows_obj_1.make();
-                snakehead::shadow::root<8>(snk_roots_, snk_held_5);
-                snakehead::shadow::safe_point();
-                snakehead::with_(snk_fn_, 59, snk_held_5, [&](void) {
-                    SNK_FRAME(void);
-                    // L60: raise OSError("stays")
-                    SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("stays"))),
-                              60);
-                });
-            }
-            SNK_PASS
-        },
-        snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-            SNK_FRAME(void);
-            // L62: print(e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<9>(snk_roots_, tmp_2);
-            SNK_CHECK(62);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_2);
-            snakehead::shadow::root<9>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            SNK_CHECK(62);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            {
-                auto&& snk_held_6 = outer_obj.make();
-                snakehead::shadow::root<10>(snk_roots_, snk_held_6);
-                snakehead::shadow::safe_point();
-                snakehead::with_(snk_fn_, 64, snk_held_6, [&](void) {
-                    SNK_FRAME(void);
-                    // L65: raise ValueError("v")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("v"))),
-                              65);
-                });
-            }
-            SNK_PASS
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L67: print(repr(e))
-            snakehead::str tmp_3 = snakehead::exception_repr(e);
-            snakehead::shadow::root<11>(snk_roots_, tmp_3);
-            SNK_CHECK(67);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_3);
-            snakehead::shadow::root<11>(snk_roots_, tmp_3);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(67);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_PASS();
+    SNK_TRY {
+        {
+            auto&& snk_held_5 = swallows_obj_1.make();  SNK_KEEP(snk_held_5); SNK_GC();
+            SNK_WITH(snk_held_5, 59, void) {
+                // L60: raise OSError("stays")
+                SNK_RAISE(snakehead::exception_with<snakehead::OSError>(
+                        snakehead::box(snakehead::str("stays"))), 60);
+            } SNK_END_WITH
+        }
+                SNK_PASS();
+    } SNK_EXCEPT(snakehead::OSError, e) {
+        // L62: print(e)
+        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
+        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(62);
+    } SNK_END_TRY
+    SNK_TRY {
+        {
+            auto&& snk_held_6 = outer_obj.make();  SNK_KEEP(snk_held_6); SNK_GC();
+            SNK_WITH(snk_held_6, 64, void) {
+                // L65: raise ValueError("v")
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                        snakehead::box(snakehead::str("v"))), 65);
+            } SNK_END_WITH
+        }
+                SNK_PASS();
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L67: print(repr(e))
+        snakehead::str tmp_3 = snakehead::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(67);
+        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(67);
+    } SNK_END_TRY
 }
 
 // exit_star_args.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "exit_star_args.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::exit_star_args::main();
-    SNK_CHECK(70);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::exit_star_args::main();  SNK_CHECK_GC(70);
 }
 
-// The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -339,8 +209,44 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::exit_star_args::snk_h_init();
-    SNK_CHECK(70);
+
+    ::snk::exit_star_args::snk_h_init();  SNK_CHECK(70);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Quiet::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+}
+
+SNK_CLASS_TABLES(Quiet, "Quiet", "__main__");
+
+void Told::trace_fields(snakehead::Tracer& t) const
+{
+    Quiet::trace_fields(t);
+}
+
+const snakehead::GcType Told::gc_type{sizeof(Told), &snakehead::trace_object<Told>,
+        Quiet::gc_type.finalize, false, 0, &Told::descriptor};
+const snakehead::Descriptor Told::descriptor{"Told", &Quiet::descriptor, &Told::gc_type, "__main__",
+        snakehead::type_id("__main__", "Told"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Told>, 1, snakehead::ancestors<Quiet>};
+
+void Swallows::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Swallows::gc_type{sizeof(Swallows), nullptr, nullptr, false, 0,
+        &Swallows::descriptor};
+const snakehead::Descriptor Swallows::descriptor{"Swallows", nullptr, &Swallows::gc_type,
+        "__main__", snakehead::type_id("__main__", "Swallows"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Swallows>};
+
+void Outer::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Outer::gc_type{sizeof(Outer), nullptr, nullptr, false, 0,
+        &Outer::descriptor};
+const snakehead::Descriptor Outer::descriptor{"Outer", nullptr, &Outer::gc_type, "__main__",
+        snakehead::type_id("__main__", "Outer"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Outer>};
 
 }  // namespace snk::exit_star_args

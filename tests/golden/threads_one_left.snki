@@ -17,4 +17,4 @@ def nested(b: Board, start: int, count: int) -> None: may raise ValueError, Runt
 def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AttributeError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AttributeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AttributeError; may allocate
-cpp-interface 99ca70ca8b3a6d84abb4e2d10e90a8f6
+cpp-interface 5ae5c0cdec21177c06f5021c6bff463a

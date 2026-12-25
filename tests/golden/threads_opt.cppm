@@ -19,6 +19,8 @@ import threading;
 
 export namespace snk::threads_opt {
 
+inline constexpr const char* snk_file_ = "threads_opt.py";
+
 // L12: class Counter:
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -39,10 +41,13 @@ struct Counter : snakehead::Object {
 };
 
 inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::Int> TOTALS = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::str> TEXTS = snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::Int> TOTALS =
+        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::Int, snakehead::str> TEXTS =
+        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
 inline ::snk::threading::Lock* LOCK{};
-inline snakehead::dict<snakehead::Int, snakehead::Int> OWN = snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::Int, snakehead::Int> OWN =
+        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
 
 // L37: def own(k: int, rounds: int) -> None:
 // Each thread its own key of the shared dict, which grows while the others look.
@@ -67,7 +72,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_opt.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_opt.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_opt.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L57: def main() -> None:

@@ -24,9 +24,8 @@ namespace snk::kinds {
 // L14: def __init__(self, name: str, lives: int) -> None:
 SNK_SMALL void Cat::init_(snakehead::str name, snakehead::Int lives)
 {
-    static constexpr snakehead::Function fn_{"__init__", "kinds.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 14, void);
+
     ::snk::creatures::Animal::init_(name);
     this->lives = snakehead::stored<snakehead::Int>(this, lives);
 }
@@ -37,46 +36,14 @@ SNK_SMALL snakehead::str Cat::sound()
     return "meow";
 }
 
-void Cat::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::creatures::Animal::trace_fields(t);
-    snakehead::trace(t, this->lives);
-}
-
-const snakehead::GcType Cat::gc_type{sizeof(Cat), &snakehead::trace_object<Cat>,
-                                     ::snk::creatures::Animal::gc_type.finalize, false, 0,
-                                     &Cat::descriptor};
-const snakehead::Descriptor Cat::descriptor{"Cat", &::snk::creatures::Animal::descriptor,
-                                            &Cat::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Cat"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Cat>, 1,
-                                            snakehead::ancestors<::snk::creatures::Animal>};
-
 // L23: def __init__(self, name: str) -> None:
 SNK_SMALL void Lion::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "kinds.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    Cat::init_(name, 9);
-    SNK_CHECK(24);
+    SNK_DEF("__init__", 23, void);
+
+    Cat::init_(name, 9);  SNK_CHECK(24);
     mane = true;
 }
-
-void Lion::trace_fields(snakehead::Tracer& t) const
-{
-    Cat::trace_fields(t);
-    snakehead::trace(t, this->mane);
-}
-
-const snakehead::GcType Lion::gc_type{sizeof(Lion), &snakehead::trace_object<Lion>,
-                                      Cat::gc_type.finalize, false, 0, &Lion::descriptor};
-const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Lion"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Lion>, 2,
-                                             snakehead::ancestors<::snk::creatures::Animal, Cat>};
 
 // (the __init__ @dataclass generates)
 void Medal::init_(snakehead::str label, snakehead::Int level, snakehead::str metal)
@@ -90,7 +57,7 @@ void Medal::init_(snakehead::str label, snakehead::Int level, snakehead::str met
 snakehead::str Medal::repr_() const
 {
     return snakehead::format("Medal(label=", snakehead::repr(label), ", level=", level, ", metal=",
-                             snakehead::repr(metal), ")");
+            snakehead::repr(metal), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -98,74 +65,42 @@ bool Medal::eq_(const ::snk::creatures::Tag* snk_h_other_) const
 {
     const Medal* snk_h_other = static_cast<const Medal*>(snk_h_other_);
     return this == snk_h_other || type == snk_h_other->type &&
-           (label == snk_h_other->label && level == snk_h_other->level && metal == snk_h_other->metal);
+            (label == snk_h_other->label && level == snk_h_other->level &&
+            metal == snk_h_other->metal);
 }
-
-void Medal::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::creatures::Badge::trace_fields(t);
-    snakehead::trace(t, this->metal);
-}
-
-const snakehead::GcType Medal::gc_type{sizeof(Medal), &snakehead::trace_object<Medal>,
-                                       ::snk::creatures::Badge::gc_type.finalize, false, 0,
-                                       &Medal::descriptor};
-const snakehead::Descriptor Medal::descriptor{"Medal", &::snk::creatures::Badge::descriptor,
-                                              &Medal::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Medal"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Medal>, 2,
-                                              snakehead::ancestors<::snk::creatures::Tag,
-                                              ::snk::creatures::Badge>};
 
 // L28: def describe(a: Animal) -> str:
 SNK_SMALL snakehead::str describe(::snk::creatures::Animal* a)
 {
-    static constexpr snakehead::Function fn_{"describe", "kinds.py", 28};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, a);
+    SNK_DEF("describe", 28, snakehead::str);
+    SNK_ROOTS(a, (snakehead::str) value_1, (snakehead::str) value_2, (snakehead::str) value_3,
+            (snakehead::str) value_4);
+
     if (snakehead::is<Lion>(a)) {
         // L30: return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"
         snakehead::str value_1 = snakehead::format(static_cast<Lion*>(a)->name, " the lion, mane ",
-                                                   static_cast<Lion*>(a)->mane, ", ",
-                                                   static_cast<Lion*>(a)->lives, " lives");
-        snakehead::shadow::root<1>(snk_roots_, value_1);
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
+                static_cast<Lion*>(a)->mane, ", ", static_cast<Lion*>(a)->lives, " lives");
+                SNK_KEEP(value_1); SNK_CHECK_GC(30);
         return value_1;
     }
     if (snakehead::is<::snk::creatures::Puppy>(a)) {
         // L32: return f"{a.name} the puppy, {a.age_weeks} weeks"
         snakehead::str value_2 = snakehead::format(static_cast<::snk::creatures::Puppy*>(a)->name,
-                                                   " the puppy, ",
-                                                   static_cast<::snk::creatures::Puppy*>(a)->age_weeks,
-                                                   " weeks");
-        snakehead::shadow::root<2>(snk_roots_, value_2);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                " the puppy, ", static_cast<::snk::creatures::Puppy*>(a)->age_weeks, " weeks");
+                SNK_KEEP(value_2); SNK_CHECK_GC(32);
         return value_2;
     }
     if (snakehead::type_of(a) == &::snk::creatures::Dog::descriptor) {
         // L34: return f"{a.name} the dog, {a.tricks} tricks"
         snakehead::str value_3 = snakehead::format(static_cast<::snk::creatures::Dog*>(a)->name,
-                                                   " the dog, ",
-                                                   static_cast<::snk::creatures::Dog*>(a)->tricks,
-                                                   " tricks");
-        snakehead::shadow::root<3>(snk_roots_, value_3);
-        SNK_CHECK(34);
-        snakehead::shadow::safe_point();
+                " the dog, ", static_cast<::snk::creatures::Dog*>(a)->tricks, " tricks");
+                SNK_KEEP(value_3); SNK_CHECK_GC(34);
         return value_3;
     }
     if (snakehead::is<Cat>(a)) {
         // L36: return f"{a.name} the cat, {a.lives} lives"
         snakehead::str value_4 = snakehead::format(static_cast<Cat*>(a)->name, " the cat, ",
-                                                   static_cast<Cat*>(a)->lives, " lives");
-        snakehead::shadow::root<4>(snk_roots_, value_4);
-        SNK_CHECK(36);
-        snakehead::shadow::safe_point();
+                static_cast<Cat*>(a)->lives, " lives");  SNK_KEEP(value_4); SNK_CHECK_GC(36);
         return value_4;
     }
     return a->name;
@@ -174,212 +109,188 @@ SNK_SMALL snakehead::str describe(::snk::creatures::Animal* a)
 // L40: def attributes(a: Animal) -> None:
 void attributes(::snk::creatures::Animal* a)
 {
-    static constexpr snakehead::Function fn_{"attributes", "kinds.py", 40};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::print(true, a->name);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
+    SNK_DEF("attributes", 40, void);  SNK_ROOTS(a, (snakehead::Int) value_1);
+
+    snakehead::print(true, a->name);  SNK_CHECK_GC(42);
     if (snakehead::is<Cat>(a)) {
-        snakehead::print("lives:", static_cast<Cat*>(a)->lives);
-        SNK_CHECK(45);
-        snakehead::shadow::safe_point();
+        snakehead::print("lives:", static_cast<Cat*>(a)->lives);  SNK_CHECK_GC(45);
     }
     // L46: print("tricks:", getattr(a, "tricks", -1), hasattr(a, "mane"), hasattr(a, "age_weeks"))
-    snakehead::Int value_1;
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::Int value_1;  SNK_KEEP(value_1);
     if (snakehead::is<::snk::creatures::Dog>(a)) {
-        SNK_REQUIRE((snakehead::attr_ok<::snk::creatures::Dog, ::snk::creatures::Animal>(a, "tricks")),
-                    46);
-        snakehead::shadow::root<0>(snk_roots_, a);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_,
-                                   value_1 = snakehead::narrowed_cast<::snk::creatures::Dog,
-                                   ::snk::creatures::Animal>(a)->tricks);
+        SNK_REQUIRE(
+                (snakehead::attr_ok<::snk::creatures::Dog, ::snk::creatures::Animal>(a, "tricks")),
+                46);  SNK_KEEP(a); SNK_GC();
+        value_1 = snakehead::narrowed_cast<::snk::creatures::Dog, ::snk::creatures::Animal>(
+                a)->tricks;  SNK_KEEP(value_1);
     } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Int(-1));
+        value_1 = snakehead::Int(-1);  SNK_KEEP(value_1);
     }
     snakehead::print("tricks:", value_1, snakehead::is<Lion>(a),
-                     snakehead::is<::snk::creatures::Puppy>(a));
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
+            snakehead::is<::snk::creatures::Puppy>(a));  SNK_KEEP(value_1); SNK_CHECK_GC(46);
     if (snakehead::is<Cat>(a)) {
         static_cast<Cat*>(a)->lives = snakehead::stored<snakehead::Int>(static_cast<Cat*>(a),
-                                                                        static_cast<Cat*>(a)->lives - 1);
-        snakehead::print("now", static_cast<Cat*>(a)->lives);
-        SNK_CHECK(49);
-        snakehead::shadow::safe_point();
+                static_cast<Cat*>(a)->lives - 1);
+        snakehead::print("now", static_cast<Cat*>(a)->lives);  SNK_CHECK_GC(49);
     }
-    a->name = snakehead::stored<snakehead::str>(a, a->name.upper());
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+    a->name = snakehead::stored<snakehead::str>(a, a->name.upper());  SNK_DROP(a); SNK_GC();
 }
 
 // L58: def tags() -> None:
 void tags()
 {
-    static constexpr snakehead::Function fn_{"tags", "kinds.py", 58};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::creatures::Badge>,
-              snakehead::list<::snk::creatures::Tag*>, ::snk::creatures::Tag*,
-              const snakehead::Descriptor*, snakehead::str, snakehead::Int, ::snk::creatures::Spot,
-              snakehead::Int, snakehead::str);
-    snakehead::stack<::snk::creatures::Badge> badge_obj;
-    snakehead::shadow::root<0>(snk_roots_, badge_obj);
-    snakehead::list<::snk::creatures::Tag*> all_tags{snakehead::init_rooted(snakehead::make<::snk::creatures::Tag>(), "a"),
-                                                     snakehead::init_rooted(snakehead::make<::snk::creatures::Badge>(), "b", 2),
-                                                     snakehead::init_rooted(snakehead::make<Medal>(), "c", 3, "silver")};
-    snakehead::shadow::root<1>(snk_roots_, all_tags);
-    snakehead::shadow::safe_point();
-    for (::snk::creatures::Tag* t : all_tags) {
-        snakehead::shadow::root<2>(snk_roots_, t);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(60);
+    SNK_DEF("tags", 58, void);
+    SNK_ROOTS((snakehead::stack<::snk::creatures::Badge>) badge_obj,
+            (snakehead::list<::snk::creatures::Tag*>) all_tags, (::snk::creatures::Tag*) t,
+            (const snakehead::Descriptor*) snk_h_print_arg1_61_8,
+            (snakehead::str) snk_h_print_text0_61_8, (snakehead::Int) value_1,
+            (::snk::creatures::Spot) s, (snakehead::Int) snk_h_print_arg4_68_4,
+            (snakehead::str) snk_h_print_text1_68_4);
+
+    snakehead::stack<::snk::creatures::Badge> badge_obj;  SNK_KEEP(badge_obj);
+    snakehead::list<::snk::creatures::Tag*> all_tags{
+            snakehead::init_rooted(snakehead::make<::snk::creatures::Tag>(), "a"),
+            snakehead::init_rooted(snakehead::make<::snk::creatures::Badge>(), "b", 2),
+            snakehead::init_rooted(snakehead::make<Medal>(), "c", 3, "silver")};
+            SNK_KEEP(all_tags); SNK_GC();
+    for (::snk::creatures::Tag* t : all_tags) {  SNK_KEEP(t); SNK_GC_POLL(60);
         // L61: print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
         const snakehead::Descriptor* snk_h_print_arg1_61_8 = snakehead::type_of(t);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_61_8);
+                SNK_KEEP(snk_h_print_arg1_61_8);
         bool snk_h_print_arg2_61_8 = t->eq_(snakehead::init_rooted(badge_obj.make(), "b", 2));
         snakehead::str snk_h_print_text0_61_8 = t->str_();
-        snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_61_8);
-        SNK_CHECK(61);
+                SNK_KEEP(snk_h_print_text0_61_8); SNK_CHECK(61);
         snakehead::str snk_h_print_text1_61_8 = snakehead::type_repr(snk_h_print_arg1_61_8);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_61_8);
-        snakehead::shadow::unroot<3>(snk_roots_);
+                SNK_KEEP(snk_h_print_arg1_61_8); SNK_DROP(snk_h_print_arg1_61_8);
         snakehead::print(snk_h_print_text0_61_8, snk_h_print_text1_61_8, snk_h_print_arg2_61_8,
-                         true, ::snk::creatures::Tag::KIND);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_61_8);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        SNK_CHECK(61);
+                true, ::snk::creatures::Tag::KIND);
+                SNK_KEEP(snk_h_print_text0_61_8); SNK_DROP(snk_h_print_text0_61_8); SNK_CHECK(61);
         if (snakehead::is<Medal>(t)) {
             snakehead::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
-            SNK_CHECK(63);
+                    SNK_CHECK(63);
         } else if (snakehead::is<::snk::creatures::Badge>(t)) {
             snakehead::print("badge", static_cast<::snk::creatures::Badge*>(t)->level);
-            SNK_CHECK(65);
+                    SNK_CHECK(65);
         }
         // L66: print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-        snakehead::Int value_1;
-        snakehead::shadow::root<5>(snk_roots_, value_1);
+        snakehead::Int value_1;  SNK_KEEP(value_1);
         if (snakehead::is<::snk::creatures::Badge>(t)) {
-            SNK_REQUIRE((snakehead::attr_ok<::snk::creatures::Badge, ::snk::creatures::Tag>(t, "level")),
-                        66);
-            snakehead::shadow::root<2>(snk_roots_, t);
-            snakehead::shadow::root<5>(snk_roots_,
-                                       value_1 = snakehead::narrowed_cast<::snk::creatures::Badge,
-                                       ::snk::creatures::Tag>(t)->level);
+            SNK_REQUIRE(
+                    (snakehead::attr_ok<::snk::creatures::Badge, ::snk::creatures::Tag>(t,
+                    "level")), 66);  SNK_KEEP(t);
+            value_1 = snakehead::narrowed_cast<::snk::creatures::Badge, ::snk::creatures::Tag>(
+                    t)->level;  SNK_KEEP(value_1);
         } else {
-            snakehead::shadow::root<5>(snk_roots_, value_1 = snakehead::Int(0));
+            value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
         }
         snakehead::print(snakehead::is<::snk::creatures::Badge>(t), value_1,
-                         snakehead::is<Medal>(t));
-        snakehead::shadow::root<5>(snk_roots_, value_1);
-        SNK_CHECK(66);
+                snakehead::is<Medal>(t));  SNK_KEEP(value_1); SNK_CHECK(66);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    ::snk::creatures::Spot s{1, 2};
-    snakehead::shadow::root<6>(snk_roots_, s);
+            SNK_DROP(all_tags);
+    ::snk::creatures::Spot s{1, 2};  SNK_KEEP(s);
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
     const snakehead::Descriptor* snk_h_print_arg1_68_4 = &::snk::creatures::Spot::descriptor;
-    bool snk_h_print_arg2_68_4 = &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor;
+    bool snk_h_print_arg2_68_4 =
+            &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor;
     bool snk_h_print_arg3_68_4 = true;
-    snakehead::Int snk_h_print_arg4_68_4 = s.x;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_68_4);
+    snakehead::Int snk_h_print_arg4_68_4 = s.x;  SNK_KEEP(snk_h_print_arg4_68_4);
     snakehead::str snk_h_print_text1_68_4 = snakehead::type_repr(snk_h_print_arg1_68_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_68_4);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_print_text1_68_4); SNK_GC();
     snakehead::print(s, snk_h_print_text1_68_4, snk_h_print_arg2_68_4, snk_h_print_arg3_68_4,
-                     snk_h_print_arg4_68_4, "creatures");
-    snakehead::shadow::root<6>(snk_roots_, s);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_68_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_68_4);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+            snk_h_print_arg4_68_4, "creatures");
+            SNK_KEEP(s, snk_h_print_arg4_68_4, snk_h_print_text1_68_4);
+            SNK_DROP(s, snk_h_print_text1_68_4); SNK_CHECK_GC(68);
 }
 
 // L71: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "kinds.py", 71};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L72: zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+    SNK_DEF("main", 71, void);
+
+    // L72: zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"),
+    //         Animal("blob")]
     ::snk::creatures::Dog* dog_1 = snakehead::init(snakehead::make<::snk::creatures::Dog>(), "rex",
-                                                   3);
-    SNK_CHECK(72);
-    ::snk::creatures::Puppy* puppy_1 = snakehead::init(snakehead::make<::snk::creatures::Puppy>(),
-                                                       "bit");
-    SNK_CHECK(72);
-    Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), "tom", 7);
-    SNK_CHECK(72);
-    Lion* lion_1 = snakehead::init(snakehead::make<Lion>(), "leo");
-    SNK_CHECK(72);
+            3);  SNK_CHECK(72);
+    ::snk::creatures::Puppy* puppy_1 =
+            snakehead::init(snakehead::make<::snk::creatures::Puppy>(), "bit");  SNK_CHECK(72);
+    Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), "tom", 7);  SNK_CHECK(72);
+    Lion* lion_1 = snakehead::init(snakehead::make<Lion>(), "leo");  SNK_CHECK(72);
     snakehead::list<::snk::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1,
-                                                   snakehead::init(snakehead::make<::snk::creatures::Animal>(), "blob")};
-    SNK_ROOTS(depth_.context(), snakehead::list<::snk::creatures::Animal*>,
-              ::snk::creatures::Animal*, snakehead::str, snakehead::str, snakehead::Int,
-              const snakehead::Descriptor*, snakehead::str, ::snk::creatures::Animal*);
-    snakehead::shadow::root<0>(snk_roots_, zoo);
-    for (::snk::creatures::Animal* a : zoo) {
-        snakehead::shadow::root<1>(snk_roots_, a);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(73);
+            snakehead::init(snakehead::make<::snk::creatures::Animal>(), "blob")};
+            SNK_ROOTS(zoo, (::snk::creatures::Animal*) a, (snakehead::str) describe_1,
+                    (snakehead::str) sound_1, (snakehead::Int) snk_u,
+                    (const snakehead::Descriptor*) snk_h_print_arg0_75_8,
+                    (snakehead::str) snk_h_print_arg1_75_8, (::snk::creatures::Animal*) leo);
+    for (::snk::creatures::Animal* a : zoo) {  SNK_KEEP(a); SNK_GC_POLL(73);
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-        snakehead::str describe_1 = ::snk::kinds::describe(a);
-        snakehead::shadow::root<2>(snk_roots_, describe_1);
-        SNK_CHECK(74);
-        snakehead::str sound_1 = a->sound();
-        snakehead::shadow::root<3>(snk_roots_, sound_1);
-        snakehead::Int snk_u = ::snk::creatures::tricks_of(a);
-        snakehead::shadow::root<4>(snk_roots_, snk_u);
-        snakehead::str kind_1 = ::snk::creatures::kind(a);
-        SNK_CHECK(74);
+        snakehead::str describe_1 = ::snk::kinds::describe(a);  SNK_KEEP(describe_1); SNK_CHECK(74);
+        snakehead::str sound_1 = a->sound();  SNK_KEEP(sound_1);
+        snakehead::Int snk_u = ::snk::creatures::tricks_of(a);  SNK_KEEP(snk_u);
+        snakehead::str kind_1 = ::snk::creatures::kind(a);  SNK_CHECK(74);
         snakehead::print(describe_1, "|", sound_1, "|", snk_u, "|", kind_1);
-        snakehead::shadow::root<2>(snk_roots_, describe_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_u);
-        snakehead::shadow::root<3>(snk_roots_, sound_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(74);
+                SNK_KEEP(describe_1, snk_u, sound_1); SNK_DROP(describe_1, sound_1); SNK_CHECK(74);
         // L75: print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
         const snakehead::Descriptor* snk_h_print_arg0_75_8 = snakehead::type_of(a);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_75_8);
+                SNK_KEEP(snk_h_print_arg0_75_8);
         snakehead::str snk_h_print_arg1_75_8 = snakehead::type_attr_name(snakehead::type_of(a));
-        snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_75_8);
+                SNK_KEEP(snk_h_print_arg1_75_8);
         bool snk_h_print_arg2_75_8 = snakehead::type_of(a) == &Cat::descriptor;
         bool snk_h_print_arg3_75_8 = snakehead::is<::snk::creatures::Dog>(a);
         snakehead::str snk_h_print_text0_75_8 = snakehead::type_repr(snk_h_print_arg0_75_8);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_75_8);
-        snakehead::shadow::unroot<5>(snk_roots_);
+                SNK_KEEP(snk_h_print_arg0_75_8); SNK_DROP(snk_h_print_arg0_75_8);
         snakehead::print(snk_h_print_text0_75_8, snk_h_print_arg1_75_8, snk_h_print_arg2_75_8,
-                         snk_h_print_arg3_75_8);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_75_8);
-        snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(75);
-        ::snk::kinds::attributes(a);
-        SNK_CHECK(76);
-        snakehead::print(a->name);
-        SNK_CHECK(77);
+                snk_h_print_arg3_75_8);
+                SNK_KEEP(snk_h_print_arg1_75_8); SNK_DROP(snk_h_print_arg1_75_8); SNK_CHECK(75);
+        ::snk::kinds::attributes(a);  SNK_CHECK(76);
+        snakehead::print(a->name);  SNK_CHECK(77);
     }
-    ::snk::creatures::Animal* leo = zoo.unchecked(3);
-    snakehead::shadow::root<7>(snk_roots_, leo);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    ::snk::creatures::Animal* leo = zoo.unchecked(3);  SNK_KEEP(leo); SNK_DROP(zoo);
     // L79: print(getattr(leo, "mane"))
     SNK_REQUIRE((snakehead::attr_ok<Lion, ::snk::creatures::Animal>(leo, "mane")), 79);
-    snakehead::shadow::root<7>(snk_roots_, leo);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(leo); SNK_GC();
     snakehead::print(snakehead::narrowed_cast<Lion, ::snk::creatures::Animal>(leo)->mane);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print("creatures", "__main__", "Lion");
-    snakehead::shadow::safe_point();
-    ::snk::kinds::tags();
-    SNK_CHECK(81);
+            SNK_DROP(leo); SNK_GC();
+    snakehead::print("creatures", "__main__", "Lion");  SNK_GC();
+    ::snk::kinds::tags();  SNK_CHECK(81);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Cat::trace_fields(snakehead::Tracer& t) const
+{
+    ::snk::creatures::Animal::trace_fields(t);
+    snakehead::trace(t, this->lives);
+}
+
+const snakehead::GcType Cat::gc_type{sizeof(Cat), &snakehead::trace_object<Cat>,
+        ::snk::creatures::Animal::gc_type.finalize, false, 0, &Cat::descriptor};
+const snakehead::Descriptor Cat::descriptor{"Cat", &::snk::creatures::Animal::descriptor,
+        &Cat::gc_type, "__main__", snakehead::type_id("__main__", "Cat"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Cat>, 1, snakehead::ancestors<::snk::creatures::Animal>};
+
+void Lion::trace_fields(snakehead::Tracer& t) const
+{
+    Cat::trace_fields(t);
+    snakehead::trace(t, this->mane);
+}
+
+const snakehead::GcType Lion::gc_type{sizeof(Lion), &snakehead::trace_object<Lion>,
+        Cat::gc_type.finalize, false, 0, &Lion::descriptor};
+const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc_type, "__main__",
+        snakehead::type_id("__main__", "Lion"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Lion>, 2, snakehead::ancestors<::snk::creatures::Animal, Cat>};
+
+void Medal::trace_fields(snakehead::Tracer& t) const
+{
+    ::snk::creatures::Badge::trace_fields(t);
+    snakehead::trace(t, this->metal);
+}
+
+const snakehead::GcType Medal::gc_type{sizeof(Medal), &snakehead::trace_object<Medal>,
+        ::snk::creatures::Badge::gc_type.finalize, false, 0, &Medal::descriptor};
+const snakehead::Descriptor Medal::descriptor{"Medal", &::snk::creatures::Badge::descriptor,
+        &Medal::gc_type, "__main__", snakehead::type_id("__main__", "Medal"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Medal>, 2,
+        snakehead::ancestors<::snk::creatures::Tag, ::snk::creatures::Badge>};
 
 }  // namespace snk::kinds

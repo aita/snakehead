@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly) raises
+// An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly)
+//         raises
 // ImportError there when it runs, and the program does without: the same lines on every system.
 module;
 
@@ -23,252 +24,159 @@ namespace snk::some_systems {
 // L32: def start(self) -> int:
 SNK_SMALL snakehead::Int Runner::start()
 {
-    static constexpr snakehead::Function fn_{"start", "some_systems.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    ::snk::subprocess::snk_h_init();
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    ::snk::subprocess::_snk_on_this_system();
-    SNK_CHECK(33);
+    SNK_DEF("start", 32, snakehead::Int);
+
+    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(33);
+    ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(33);
+
     return ::snk::subprocess::PIPE;
 }
-
-void Runner::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0,
-                                        &Runner::descriptor};
-const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Runner"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Runner>};
 
 // L16: def caught() -> str:
 snakehead::str caught()
 {
-    static constexpr snakehead::Function fn_{"caught", "some_systems.py", 16};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("caught", 16, snakehead::str);
+
     snakehead::str result = {};
-    bool returning = false;
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, result);
-    ::snk::subprocess::snk_h_init();
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    ::snk::subprocess::snk_h_init();
-    SNK_CHECK(19);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::subprocess::_snk_on_this_system();
-            SNK_CHECK(18);
-            ::snk::subprocess::_snk_on_this_system();
-            SNK_CHECK(19);
-        },
-        snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            SNK_FRAME(void);
-            // L21: return str(e)
-            snakehead::str tmp_1 = snakehead::exception_own_str(e);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
-            SNK_CHECK(21);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, result = tmp_1);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            returning = true;
-        }));
-    SNK_PASS
+    bool returning = false;  SNK_ROOTS(result, (snakehead::str) tmp_1);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(18);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(19);
+    SNK_TRY {
+        ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(18);
+        ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(19);
+    } SNK_EXCEPT(snakehead::ImportError, e) {
+        // L21: return str(e)
+        snakehead::str tmp_1 = snakehead::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        returning = true;
+    } SNK_END_TRY
     if (returning)
-        return result;
-    snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::py_eq(snakehead::list<snakehead::Int>{::snk::subprocess::PIPE, ::snk::subprocess::PIPE},
-                            snakehead::list<snakehead::Int>{-1, -1}) ? snakehead::str("") : snakehead::str("?");
+        return result;  SNK_DROP(result);
+    return snakehead::py_eq(snakehead::list<snakehead::Int>{::snk::subprocess::PIPE,
+            ::snk::subprocess::PIPE}, snakehead::list<snakehead::Int>{-1, -1}) ? snakehead::str("")
+            : snakehead::str("?");
 }
 
 // L25: def lazy() -> int:
 snakehead::Int lazy()
 {
-    static constexpr snakehead::Function fn_{"lazy", "some_systems.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    ::snk::subprocess::snk_h_init();
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    ::snk::subprocess::_snk_on_this_system();
-    SNK_CHECK(26);
+    SNK_DEF("lazy", 25, snakehead::Int);  SNK_ROOTS((snakehead::Int) call_1);
+
+    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(26);
+    ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(26);
+
     // L28: return call([])
-    snakehead::Int call_1 = ::snk::subprocess::call(std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::list<snakehead::str>,
-                                                    snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>()},
-                                                    -1,
-                                                    std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str,
-                                                    std::monostate>{std::in_place_index<2>},
-                                                    std::variant<::snk::io::IOBase*, snakehead::Int,
-                                                    std::monostate>{std::in_place_index<2>},
-                                                    std::variant<::snk::io::IOBase*, snakehead::Int,
-                                                    std::monostate>{std::in_place_index<2>},
-                                                    std::variant<::snk::io::IOBase*, snakehead::Int,
-                                                    std::monostate>{std::in_place_index<2>},
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>}, true,
-                                                    false,
-                                                    std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str,
-                                                    std::monostate>{std::in_place_index<2>},
-                                                    std::variant<snakehead::dict<snakehead::str,
-                                                    snakehead::str>,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<bool,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>}, 0,
-                                                    true, false,
-                                                    std::variant<snakehead::list<snakehead::Int>,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<double,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<bool,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::str,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::str,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>}, -1, -1,
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, call_1);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
+    snakehead::Int call_1 = ::snk::subprocess::call(
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
+            snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>()}, -1,
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
+            std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
+            std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
+            std::in_place_index<2>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::in_place_index<2>},
+            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
+            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
+            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
+            std::variant<double, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(call_1); SNK_CHECK_GC(28);
     return call_1;
 }
 
 // L38: def told() -> str:
 snakehead::str told()
 {
-    static constexpr snakehead::Function fn_{"told", "some_systems.py", 38};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Runner>, snakehead::str, snakehead::Int,
-              snakehead::str);
-    snakehead::stack<Runner> runner_obj;
-    snakehead::shadow::root<0>(snk_roots_, runner_obj);
-    snakehead::str result = {};
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L40: return "" if Runner().start() == -1 else "?"
-            snakehead::Int start_1 = runner_obj.make()->start();
-            snakehead::shadow::root<2>(snk_roots_, start_1);
-            SNK_CHECK(40);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = start_1 == -1 ? snakehead::str("") : snakehead::str("?"));
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            SNK_FRAME(void);
-            // L42: return str(e)
-            snakehead::str tmp_1 = snakehead::exception_own_str(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
-            SNK_CHECK(42);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
-        }));
-    SNK_PASS
+    SNK_DEF("told", 38, snakehead::str);
+    SNK_ROOTS((snakehead::stack<Runner>) runner_obj, (snakehead::str) result,
+            (snakehead::Int) start_1, (snakehead::str) tmp_1);
+
+    snakehead::stack<Runner> runner_obj;  SNK_KEEP(runner_obj);
+    snakehead::str result = {};  SNK_KEEP(result);
+    SNK_TRY {
+        // L40: return "" if Runner().start() == -1 else "?"
+        snakehead::Int start_1 = runner_obj.make()->start();  SNK_KEEP(start_1); SNK_CHECK_GC(40);
+        result = start_1 == -1 ? snakehead::str("") : snakehead::str("?");
+                SNK_KEEP(result); SNK_GC();
+    } SNK_EXCEPT(snakehead::ImportError, e) {
+        // L42: return str(e)
+        snakehead::str tmp_1 = snakehead::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+        result = tmp_1;  SNK_KEEP(result);
+    } SNK_END_TRY
     return result;
 }
 
 // L45: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "some_systems.py", 45};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 45, void);
+
     // L46: print(missing in KNOWN, caught() == missing, told() == missing)
-    bool snk_u = ::snk::some_systems::KNOWN.contains(::snk::some_systems::missing);
-    snakehead::shadow::safe_point();
-    snakehead::str caught_1 = ::snk::some_systems::caught();
-    SNK_CHECK(46);
+    bool snk_u = ::snk::some_systems::KNOWN.contains(::snk::some_systems::missing);  SNK_GC();
+    snakehead::str caught_1 = ::snk::some_systems::caught();  SNK_CHECK(46);
     bool snk_u_1 = caught_1 == ::snk::some_systems::missing;
-    snakehead::str told_1 = ::snk::some_systems::told();
-    SNK_CHECK(46);
+    snakehead::str told_1 = ::snk::some_systems::told();  SNK_CHECK(46);
     bool snk_u_2 = told_1 == ::snk::some_systems::missing;
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::some_systems::lazy();
-            SNK_CHECK(48);
-        },
-        snakehead::except_as<snakehead::Exception, snakehead::ImportError, snakehead::IndexError, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception*) {
-            snakehead::print("not started");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    snakehead::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
+    SNK_TRY {
+        ::snk::some_systems::lazy();  SNK_CHECK(48);
+    } SNK_EXCEPT_OF(snakehead::Exception,
+            (snakehead::ImportError, snakehead::IndexError, snakehead::ValueError,
+            snakehead::OSError)) {
+        snakehead::print("not started");  SNK_GC();
+    } SNK_END_TRY
     if (snakehead::len(::snk::some_systems::missing) == 0) {
         // L53: print(subprocess.list2cmdline(["a b", 'c"d']))
-        snakehead::str list2cmdline_1 = ::snk::subprocess::list2cmdline(snakehead::list<snakehead::str>{"a b",
-                                                                                                        "c\"d"});
-        SNK_CHECK(53);
-        snakehead::print(list2cmdline_1);
-        SNK_CHECK(53);
-        snakehead::shadow::safe_point();
+        snakehead::str list2cmdline_1 =
+                ::snk::subprocess::list2cmdline(snakehead::list<snakehead::str>{"a b", "c\"d"});
+                SNK_CHECK(53);
+        snakehead::print(list2cmdline_1);  SNK_CHECK_GC(53);
     } else {
-        snakehead::print("\"a b\" c\\\"d");
-        snakehead::shadow::safe_point();
+        snakehead::print("\"a b\" c\\\"d");  SNK_GC();
     }
 }
 
 // some_systems.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "some_systems.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    ::snk::subprocess::snk_h_init();
-    SNK_CHECK(1);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::subprocess::_snk_on_this_system();
-            SNK_CHECK(5);
-            ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>("");
-        },
-        snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            SNK_FRAME(void);
-            // L9: missing = str(e)
-            snakehead::str tmp_1 = snakehead::exception_own_str(e);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            SNK_CHECK(9);
-            snakehead::shadow::safe_point();
-            ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>(tmp_1);
-            snakehead::shadow::unroot<0>(snk_roots_);
-            SNK_CHECK(9);
-        }),
-        snakehead::finally([&] {
-            snakehead::print("imported");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    ::snk::some_systems::KNOWN = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                           "subprocess is not supported on Windows yet",
-                                                                                                                           "subprocess is not supported on WebAssembly yet"});
-    ::snk::some_systems::main();
-    SNK_CHECK(58);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) tmp_1);
+
+    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
+
+    SNK_TRY {
+        ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(5);
+
+        ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>("");
+    } SNK_EXCEPT(snakehead::ImportError, e) {
+        // L9: missing = str(e)
+        snakehead::str tmp_1 = snakehead::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>(tmp_1);
+                SNK_DROP(tmp_1); SNK_CHECK(9);
+    } SNK_FINALLY {
+        snakehead::print("imported");  SNK_GC();
+    } SNK_END_TRY
+
+    ::snk::some_systems::KNOWN = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            snakehead::list<snakehead::str>{"", "subprocess is not supported on Windows yet",
+            "subprocess is not supported on WebAssembly yet"});
+
+    ::snk::some_systems::main();  SNK_CHECK(58);
 }
 
-// The module's initialisation (some_systems.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (some_systems.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -287,12 +195,24 @@ void snk_h_init()
     }
 }
 
-// L1: """An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly) raises ImportError there when it runs, and the program does without: the same lines on every system.""" try:
+// L1: """An import of a module that some systems do not have yet (subprocess, on Windows and
+//         WebAssembly) raises ImportError there when it runs, and the program does without: the
+//         same lines on every system.""" try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::some_systems::snk_h_init();
-    SNK_CHECK(1);
+
+    ::snk::some_systems::snk_h_init();  SNK_CHECK(1);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Runner::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0,
+        &Runner::descriptor};
+const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
+        snakehead::type_id("__main__", "Runner"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Runner>};
 
 }  // namespace snk::some_systems

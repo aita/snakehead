@@ -4,8 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
-// whatever way it comes there. A checked build stops when a thread touches one that was left to main.
+// Which module variables the first start() publishes (Thread_vars): those that code a thread may
+//         run touches, by
+// whatever way it comes there. A checked build stops when a thread touches one that was left to
+//         main.
 module;
 
 #include <cstdint>
@@ -18,6 +20,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_vars {
+
+inline constexpr const char* snk_file_ = "threads_vars.py";
 
 void say(snakehead::str text);
 
@@ -135,14 +139,10 @@ template <class T> void Speaks_of<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Speaks_of<T>::gc_type{sizeof(Speaks_of<T>),
-                                                                 &snakehead::trace_object<Speaks_of<T>>,
-                                                                 nullptr, false, 0,
-                                                                 &Speaks_of<T>::descriptor};
+        &snakehead::trace_object<Speaks_of<T>>, nullptr, false, 0, &Speaks_of<T>::descriptor};
 template <class T> const snakehead::Descriptor Speaks_of<T>::descriptor{"Speaks", nullptr,
-                                                                        &Speaks_of<T>::gc_type,
-                                                                        nullptr, 0,
-                                                                        snakehead::Kind::Class, 0,
-                                                                        snakehead::object_offset_of<Speaks_of<T>>};
+        &Speaks_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Speaks_of<T>>};
 
 // what Speaks asks of a class (the checker has checked the types)
 template <class T>
@@ -235,20 +235,16 @@ void objects(Base* b, snakehead::dict<Key*, snakehead::Int> d, Key* k);
 
 // L152: def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None:
 void callbacks(Holder* h, snakehead::fn<snakehead::str()> f,
-               snakehead::list<snakehead::fn<snakehead::str()>> fs);
+        snakehead::list<snakehead::fn<snakehead::str()>> fs);
 
 // L159: def speaks(s: Speaks) -> None:
 template <Speaks_protocol Speaks_s> void speaks(Speaks_s s)
 {
-    static constexpr snakehead::Function fn_{"speaks", "threads_vars.py", 159};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("speaks", 159, void);
+
     // L160: say(s.speak())
-    snakehead::str speak_1 = s->speak();
-    SNK_CHECK(160);
-    ::snk::threads_vars::say(speak_1);
-    SNK_CHECK(160);
-    snakehead::shadow::safe_point();
+    snakehead::str speak_1 = s->speak();  SNK_CHECK(160);
+    ::snk::threads_vars::say(speak_1);  SNK_CHECK_GC(160);
 }
 
 // L163: def counted() -> int:
@@ -315,10 +311,14 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_vars.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_vars.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_vars.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by whatever way it comes there. A checked build stops when a thread touches one that was left to main.""" from collections.abc import Callable from threading import Lock
+// L1: """Which module variables the first start() publishes (Thread_vars): those that code a thread
+//         may run touches, by whatever way it comes there. A checked build stops when a thread
+//         touches one that was left to main.""" from collections.abc import Callable from threading
+//         import Lock
 void snk_h_start();
 
 }  // namespace snk::threads_vars

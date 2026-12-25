@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::total_ordering {
 
+inline constexpr const char* snk_file_ = "total_ordering.py";
+
 // L12: class ByLt:
 struct ByLt : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -174,7 +176,8 @@ struct Half : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L84: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(snakehead::Int n);
@@ -254,37 +257,24 @@ inline snakehead::list<Version*> vs = snakehead::list<Version*>::of_object(nullp
 // L116: def largest[T: Ordered](xs: list[T]) -> T:
 template <class T> T largest(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "total_ordering.py", 116};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 116, T);
+
     // L117: best = xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 117);
-    T best = item_1;
+    T best = item_1;  SNK_ROOTS(xs, best, (snakehead::list<T>) tmp_1, (T) x);
     // L118: for x in xs[1:]:
     //           if x > best:
     //               best = x
-    SNK_ROOTS(depth_.context(), decltype(xs), T, snakehead::list<T>, T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, best);
     snakehead::list<T> tmp_1 = xs.slice(1,
-                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(118);
-    snakehead::shadow::safe_point();
-    for (T x : tmp_1) {
-        snakehead::shadow::root<3>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(118);
+            snakehead::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(118);
+    for (T x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(118);
         // L119: if x > best:
         //           best = x
-        bool order_1 = snakehead::param_gt<T>(x, best);
-        snakehead::shadow::root<3>(snk_roots_, x);
-        snakehead::shadow::root<1>(snk_roots_, best);
-        SNK_CHECK(119);
+        bool order_1 = snakehead::param_gt<T>(x, best);  SNK_KEEP(x, best); SNK_CHECK(119);
         if (order_1) {
-            snakehead::shadow::root<1>(snk_roots_, best = x);
+            best = x;  SNK_KEEP(best);
         }
     }
     return best;
@@ -322,7 +312,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // total_ordering.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (total_ordering.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (total_ordering.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import functools from dataclasses import dataclass from functools import reduce

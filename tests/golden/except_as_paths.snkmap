@@ -1,47 +1,46 @@
 snakehead-sourcemap 1
 file except_as_paths.cppm except_as_paths.py
-21 6 class Quiet:
-35 14 class Swallow:
-49 22 class Node:
+23 6 class Quiet:
+37 14 class Swallow:
+51 22 class Node:
 file except_as_paths.impl.cpp except_as_paths.py
 21 7 def __enter__(self) -> None:
 24 10 def __exit__(self, t: object, v: object, tb: object) -> None:
-29 11 print("exit")
-f 25 31 10 __exit__
-43 15 def __enter__(self) -> None:
-46 18 def __exit__(self, t: object, v: object, tb: object) -> bool:
-48 19 return True
-61 23 def __init__(self, v: int) -> None:
-63 24 self.v = v
-79 27 def assigned_each_pass(words: list[str]) -> None:
-86 28 for w in words:
-90 29 e = ValueError("before " + w)
-93 30 print(e)
-98 31 try:
-102 32 print(int(w))
-l 99 107
-111 34 print("caught", e)
-l 108 115
-117 31 try:
-f 80 119 27 assigned_each_pass
-122 37 def quiet(n: Node | None) -> int:
-132 38 with Quiet():
-138 39 assert n is not None
-l 136 143
-145 38 with Quiet():
-146 40 return n.v
-f 123 147 37 quiet
-150 43 def swallowed(n: Node | None) -> int:
-160 44 if n is None:
-161 45 return -1
-163 46 with Swallow():
-170 47 raise ValueError("lost")
-l 167 172
-174 46 with Swallow():
-175 48 return n.v
-f 151 176 43 swallowed
-179 51 assigned_each_pass(["1", "x"])
-194 52 print(quiet(Node(4)))
-203 53 print(swallowed(Node(5)), swallowed(None))
-f 180 214 1 <module>
-217 51 assigned_each_pass(["1", "x"])
+28 11 print("exit")
+f 25 30 10 __exit__
+33 15 def __enter__(self) -> None:
+36 18 def __exit__(self, t: object, v: object, tb: object) -> bool:
+38 19 return True
+42 23 def __init__(self, v: int) -> None:
+44 24 self.v = v
+48 27 def assigned_each_pass(words: list[str]) -> None:
+53 28 for w in words:
+54 29 e = ValueError("before " + w)
+57 30 print(e)
+59 31 try:
+61 32 print(int(w))
+l 60 63
+65 34 print("caught", e)
+l 64 67
+f 49 69 27 assigned_each_pass
+72 37 def quiet(n: Node | None) -> int:
+78 38 with Quiet():
+81 39 assert n is not None
+l 80 84
+86 38 with Quiet():
+87 40 return n.v
+f 73 88 37 quiet
+91 43 def swallowed(n: Node | None) -> int:
+98 44 if n is None:
+99 45 return -1
+101 46 with Swallow():
+105 47 raise ValueError("lost")
+l 103 107
+109 46 with Swallow():
+110 48 return n.v
+f 92 111 43 swallowed
+114 51 assigned_each_pass(["1", "x"])
+126 52 print(quiet(Node(4)))
+130 53 print(swallowed(Node(5)), swallowed(None))
+f 115 134 1 <module>
+138 51 assigned_each_pass(["1", "x"])

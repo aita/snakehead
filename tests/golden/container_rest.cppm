@@ -23,11 +23,12 @@ import snakehead;
 
 export namespace snk::container_rest {
 
+inline constexpr const char* snk_file_ = "container_rest.py";
+
 // L28: class Color(Flag):
 enum class Color : std::int64_t { BLUE = 4, RED = 1, GREEN = 2, PURPLE = 5 };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Color, 3> enum_members_(Color)
@@ -53,7 +54,8 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Color c)
     return snakehead::str(name);
 }
 
-// Color(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
+// Color(value): the value when its bits are members', -1 otherwise (then the caller raises
+//         ValueError)
 inline std::int64_t enum_index_(Color, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
@@ -67,7 +69,8 @@ inline std::int64_t enum_index_(Color, snakehead::Int value)
     message = "<flag 'Color'> invalid value " + snakehead::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
+        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -101,15 +104,17 @@ inline std::int64_t enum_name_index_(Color, const snakehead::str& name)
 }
 
 // combinations
-inline Color operator|(Color a,
-                       Color b) { return static_cast<Color>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Color operator&(Color a,
-                       Color b) { return static_cast<Color>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Color operator^(Color a,
-                       Color b) { return static_cast<Color>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Color operator|(Color a, Color b) {
+         return static_cast<Color>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Color operator&(Color a, Color b) {
+         return static_cast<Color>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Color operator^(Color a, Color b) {
+         return static_cast<Color>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Color enum_invert_(Color a) { return static_cast<Color>(static_cast<std::int64_t>(a) ^ 7); }
 inline bool enum_contains_(Color whole,
-                           Color part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+        Color part) {
+         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
+        part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Color> enum_value_members_(Color v)
@@ -123,19 +128,21 @@ inline snakehead::list<Color> enum_value_members_(Color v)
 inline snakehead::Int enum_bit_count_(Color v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
+        bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Color c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Color(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Color.") + name; }
+inline std::string to_text(Color c) { std::string name = enum_flag_name_(c);
+        return name.empty() ? std::string("Color(") + snakehead::to_text(enum_value_(c)) + ")"
+        : std::string("Color.") + name; }
 
 inline std::string repr_text(Color c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Color") + (name.empty() ? "" : "." + name) + ": " +
-snakehead::to_text(enum_value_(c)) +
-">";
+        snakehead::to_text(enum_value_(c)) + ">";
 }
 
 inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
@@ -144,8 +151,7 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 // L35: class Perm(IntFlag):
 enum class Perm : std::int64_t { R = 4, W = 2, X = 1 };
 inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Perm"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Perm"), snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 3> enum_members_(Perm)
@@ -171,7 +177,8 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
     return snakehead::str(name);
 }
 
-// Perm(value): any value of no negative bits, -1 for a negative one (then the caller raises ValueError)
+// Perm(value): any value of no negative bits, -1 for a negative one (then the caller raises
+//         ValueError)
 inline std::int64_t enum_index_(Perm, snakehead::Int value)
 {
     return value.value() >= 0 ? value.value() : -1;
@@ -199,16 +206,18 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
 }
 
 // combinations
-inline Perm operator|(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Perm operator&(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Perm operator^(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
-inline Perm enum_invert_(Perm a) { return static_cast<Perm>(snakehead::flag_invert(static_cast<std::int64_t>(a),
-                                                                                   7)); }
+inline Perm operator|(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Perm operator&(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Perm operator^(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Perm enum_invert_(Perm a) {
+         return static_cast<Perm>(snakehead::flag_invert(static_cast<std::int64_t>(a), 7)); }
 inline bool enum_contains_(Perm whole,
-                           Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+        Perm part) {
+         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
+        part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Perm> enum_value_members_(Perm v)
@@ -222,19 +231,20 @@ inline snakehead::list<Perm> enum_value_members_(Perm v)
 inline snakehead::Int enum_bit_count_(Perm v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
+        bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Perm c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntFlag value: its value
+inline std::string to_text(Perm c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an IntFlag value: its value
 
 inline std::string repr_text(Perm c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Perm") + (name.empty() ? "" : "." + name) + ": " +
-snakehead::to_text(enum_value_(c)) +
-">";
+        snakehead::to_text(enum_value_(c)) + ">";
 }
 
 inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
@@ -261,8 +271,8 @@ struct Cell {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.x, o.y); }
-inline std::int64_t tuple_hash(const Cell& o) { return snakehead::detail::hash_of_fields(o.x,
-                                                                                         o.y); }
+inline std::int64_t tuple_hash(const Cell& o) { return snakehead::detail::hash_of_fields(o.x, o.y);
+        }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
 
 // L21: @dataclass(frozen=True)
@@ -282,11 +292,10 @@ struct Tag {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Tag& o) { return snakehead::hash_fields(o.rank, o.cell,
-                                                                            o.weight); }
-inline std::int64_t tuple_hash(const Tag& o) { return snakehead::detail::hash_of_fields(o.rank,
-                                                                                        o.cell,
-                                                                                        o.weight); }
+inline std::uint64_t hash_key(const Tag& o) {
+         return snakehead::hash_fields(o.rank, o.cell, o.weight); }
+inline std::int64_t tuple_hash(const Tag& o) {
+         return snakehead::detail::hash_of_fields(o.rank, o.cell, o.weight); }
 inline bool key_equal(const Tag& a, const Tag& b) { return snakehead::py_eq(a, b); }
 
 // L41: class Oops(Exception):

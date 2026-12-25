@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::io_unnamed {
 
+inline constexpr const char* snk_file_ = "io_unnamed.py";
+
 inline snakehead::str ROOT{};
 
 // L9: def free() -> int:
@@ -47,10 +49,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_unnamed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_unnamed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_unnamed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files the program never names: closed when the statement or the loop is done with them.""" import os from pathlib import Path ROOT = "build/io_unnamed.tmp" def free() -> int:
+// L1: """Files the program never names: closed when the statement or the loop is done with them."""
+//         import os from pathlib import Path ROOT = "build/io_unnamed.tmp" def free() -> int:
 void snk_h_start();
 
 }  // namespace snk::io_unnamed

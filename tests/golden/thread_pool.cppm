@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// ThreadPoolExecutor and its Futures: results, exceptions, cancelling, timeouts, callbacks, wait() and as_completed().
+// ThreadPoolExecutor and its Futures: results, exceptions, cancelling, timeouts, callbacks, wait()
+//         and as_completed().
 module;
 
 #include <utility>
@@ -20,6 +21,8 @@ import concurrent.futures._base;
 import threading;
 
 export namespace snk::thread_pool {
+
+inline constexpr const char* snk_file_ = "thread_pool.py";
 
 // L11: def slow(ev: threading.Event) -> int:
 SNK_SMALL snakehead::Int slow(::snk::threading::Event* ev);
@@ -49,7 +52,8 @@ void main();
 // thread_pool.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (thread_pool.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (thread_pool.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L20: def main() -> None:

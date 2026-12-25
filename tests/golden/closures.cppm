@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::closures {
 
+inline constexpr const char* snk_file_ = "closures.py";
+
 // L10: @dataclass
 // L11: class Item:
 struct Item : snakehead::Object {
@@ -107,8 +109,8 @@ struct Counter : snakehead::Object {
 SNK_SMALL snakehead::Int double_(snakehead::Int x);
 
 // L20: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
-                                          snakehead::Int x);
+snakehead::list<snakehead::Int> apply_all(
+        snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs, snakehead::Int x);
 
 // L28: def add(x: int) -> int:
 struct add_closure_0 {
@@ -142,8 +144,9 @@ struct lambda_closure_2 {
 };
 
 // L37: def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                                      snakehead::fn<snakehead::Int(snakehead::Int)> g);
+snakehead::fn<snakehead::Int(snakehead::Int)> compose(
+        snakehead::fn<snakehead::Int(snakehead::Int)> f,
+        snakehead::fn<snakehead::Int(snakehead::Int)> g);
 
 // L41: def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
 snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)> test);

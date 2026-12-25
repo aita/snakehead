@@ -20,4 +20,4 @@ class Named(abc.ABC): heap
 class Tag(Named): heap
   def label() -> str: noalloc
 def main() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface b1e06b47bca3e66e8fbded075f2f5706
+cpp-interface 0dc24a9ebe83b24cfccd84ece89bd24b

@@ -20,11 +20,12 @@ import arcade.board;
 
 export namespace snk::arcade::rules {
 
+inline constexpr const char* snk_file_ = "arcade/rules.py";
+
 // L9: class Move(Enum):
 enum class Move { RIGHT, DOWN };
 inline constexpr snakehead::Descriptor Move_type_{"Move", nullptr, nullptr, "arcade.rules",
-                                                  snakehead::type_id("arcade.rules", "Move"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("arcade.rules", "Move"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Move, 2> enum_members_(Move)
 {
@@ -77,7 +78,8 @@ inline std::string repr_text(Move c)
     return std::string("<Move.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Move c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Move c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Move a, Move b) { return a == b; }
 
 // L14: def walk(b: Board, moves: list[Move]) -> int:

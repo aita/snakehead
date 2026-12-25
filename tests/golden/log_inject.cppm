@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::log_inject {
 
+inline constexpr const char* snk_file_ = "log_inject.py";
+
 void short_texts();
 snakehead::str ascii_only(snakehead::str s);
 
@@ -42,7 +44,8 @@ inline snakehead::list<snakehead::str> BAD = snakehead::list<snakehead::str>::of
 void main();
 
 // L41: def short_texts() -> None:
-// A character that JSON escapes, and one that it keeps, at each place of a text of each length up to 18 bytes.
+// A character that JSON escapes, and one that it keeps, at each place of a text of each length up
+//         to 18 bytes.
 void short_texts();
 
 // L57: def ascii_only(s: str) -> str:
@@ -57,7 +60,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // log_inject.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_inject.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_inject.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L18: def main() -> None:

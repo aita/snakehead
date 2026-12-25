@@ -2,4 +2,4 @@ snakehead-interface 1
 module time (../../stdlib/time.py)
 imports 
 def time() -> float: noalloc
-cpp-interface 7568f68f18cbf89a266827497366b042
+cpp-interface 996cd314f0937b96f2e3ab7106b0010a

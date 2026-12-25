@@ -422,7 +422,9 @@ bool last_use(const bytearray& live)
 #if defined(SNAKEHEAD_THREADS)
     return detail::word_ref(one).exchange(std::uint8_t{0}, std::memory_order_acq_rel) != 0;
 #else
-    return std::exchange(one, std::uint8_t{0}) != 0;
+    const bool first = one != 0;
+    one = 0;
+    return first;
 #endif
 }
 

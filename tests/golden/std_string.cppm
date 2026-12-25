@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::std_string {
 
+inline constexpr const char* snk_file_ = "std_string.py";
+
 // L10: def substitution() -> None:
 void substitution();
 

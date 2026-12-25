@@ -61,7 +61,12 @@ let object_targets : (string, unit) Hashtbl.t = Hashtbl.create 8
    is raised): the program is loaded again. *)
 exception Load_again
 
+(* The fields that ordinary classes declare in their bodies, `x: T` alone (Decl.class_members). Lifetime:
+   one program. *)
+let declared : Hir.field list ref = ref []
+
 let reset ~again =
+  declared := [];
   if not again then (Hashtbl.reset assigned; Hashtbl.reset Hir.instance_attributes);
   Hashtbl.reset class_only; Hashtbl.reset object_targets;
   Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := []
@@ -282,6 +287,19 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
       | _ -> st) c.cbody in
   { s with s = A.ClassDef { c with cbody } } :: List.rev !after
 
+(* A class body's `x: T` with `x = v` after it, as `x: T = v` (not a dataclass's, where v is a field's default) *)
+let declared_first (c : A.classdef) =
+  let binds n (s : A.stmt) = match s.s with A.Assign ([ { desc = A.Name m; _ } ], _) -> m = n | _ -> false in
+  let dataclass = List.exists (fun (d : A.expr) -> match d.desc with
+      | A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) c.cdecorators in
+  let rec go hints = function
+    | [] -> []
+    | ({ A.s = A.AnnAssign ({ desc = A.Name n; _ }, t, None, _); _ }) :: rest when List.exists (binds n) rest -> go ((n, t) :: hints) rest
+    | ({ A.s = A.Assign ([ ({ desc = A.Name n; _ } as x) ], v); _ } as s) :: rest when List.mem_assoc n hints ->
+      { s with s = A.AnnAssign (x, List.assoc n hints, Some v, true) } :: go (List.remove_assoc n hints) rest
+    | s :: rest -> s :: go hints rest in
+  if dataclass then c else { c with cbody = go [] c.cbody }
+
 (* A class body's `A, B = 0, 1` and `A = B = 0`, each as an assignment a name. *)
 let single_targets (c : A.classdef) =
   let rec pairs (t : A.expr) (v : A.expr) = match t.desc, v.desc with
@@ -311,7 +329,7 @@ let single_targets (c : A.classdef) =
 
 let unpacked (m : A.module_) =
   { A.body = List.map (fun (s : A.stmt) -> match s.s with
-        | A.ClassDef c -> { s with s = A.ClassDef (single_targets c) }
+        | A.ClassDef c -> { s with s = A.ClassDef (declared_first (single_targets c)) }
         | _ -> s) m.body }
 
 (* The module [m] ([md] its C++ name) with its classes' constants rewritten; not those of the

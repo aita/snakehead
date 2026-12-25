@@ -1,30 +1,28 @@
 snakehead-sourcemap 1
 file generator_generic_close_raises.cppm generator_generic_close_raises.py
 0 32 main()
-22 8 class Oops(Exception):
-31 12 def fragile[T](x: T) -> Iterator[T]:
-78 14 yield x
-88 15 yield x
-c 71 100 12 fragile
-119 13 try:
-129 17 print("fragile finally")
-132 18 raise Oops()
-138 13 try:
-c 104 148 12 fragile
+25 8 class Oops(Exception):
+34 12 def fragile[T](x: T) -> Iterator[T]:
+81 14 yield x
+91 15 yield x
+c 75 103 12 fragile
+118 13 try:
+126 17 print("fragile finally")
+128 18 raise Oops()
+132 13 try:
+c 107 141 12 fragile
 file generator_generic_close_raises.impl.cpp generator_generic_close_raises.py
 0 32 main()
-34 21 def main() -> None:
-40 22 for n in fragile(3):
-53 23 print(n)
-56 24 break
-l 47 61
-l 62 66
-68 22 for n in fragile(3):
-71 25 for s in fragile("a"):
-80 26 print(s)
-83 27 break
-l 74 88
-l 89 93
-96 25 for s in fragile("a"):
-97 28 print("went on")
-f 35 99 21 main
+23 21 def main() -> None:
+28 22 for n in fragile(3):
+34 23 print(n)
+35 24 break
+l 33 38
+l 39 40
+42 25 for s in fragile("a"):
+47 26 print(s)
+48 27 break
+l 46 51
+l 52 53
+54 28 print("went on")
+f 24 55 21 main

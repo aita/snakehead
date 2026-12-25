@@ -20,6 +20,12 @@ export module int_constants;
 
 import snakehead;
 
+export namespace snk::int_constants {
+
+inline constexpr const char* snk_file_ = "int_constants.py";
+
+}  // namespace snk::int_constants
+
 namespace snk::int_constants {
 
 template <class... Ts>
@@ -87,8 +93,8 @@ struct N {
 };
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const N& o) { return {o.a, o.b}; }
 inline std::uint64_t hash_key(const N& o) { return snakehead::hash_key(as_tuple_(o)); }
-inline bool key_equal(const N& a,
-                      const N& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+inline bool key_equal(const N& a, const N& b) {
+         return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L29: class C:
 struct C : snakehead::Object {
@@ -98,7 +104,8 @@ struct C : snakehead::Object {
     snakehead::Int n{};
 
     // L32: def __init__(self, n: int = 9223372036854775804) -> None:
-    SNK_SMALL void init_(snakehead::Int n = snakehead::int_constant<std::int64_t{9223372036854775804}>());
+    SNK_SMALL void init_(snakehead::Int n =
+            snakehead::int_constant<std::int64_t{9223372036854775804}>());
 
     // L29: class C:
     SNK_SMALL snakehead::Int snk_h_get0_k();
@@ -126,7 +133,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -181,7 +189,7 @@ snakehead::Int lam(snakehead::Int n);
 
 // L107: def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
 SNK_SMALL snakehead::list<bool> cmps(snakehead::Int n, snakehead::list<snakehead::Int> xs,
-                                     snakehead::dict<snakehead::Int, snakehead::Int> d);
+        snakehead::dict<snakehead::Int, snakehead::Int> d);
 
 // L111: def getters(d: dict[int, int]) -> int:
 SNK_SMALL snakehead::Int getters(snakehead::dict<snakehead::Int, snakehead::Int> d);
@@ -205,7 +213,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_constants.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_constants.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_constants.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L15: g = 9223372036854775806 @dataclass class P:

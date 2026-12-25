@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file assignment_expr_top.cppm assignment_expr_top.py
 file assignment_expr_top.impl.cpp assignment_expr_top.py
-20 15 def use() -> int:
+21 15 def use() -> int:
 26 17 return (total := total + 1) + total
-f 21 29 15 use
-32 4 data = [3, 1, 2]
+f 22 30 15 use
+33 4 data = [3, 1, 2]
 42 5 if (n := len(data)) > 2:
-48 6 print("long", n)
+50 6 print("long", n)
 53 7 print(n + (n := 7) + n)
-64 8 while (item := data.pop()) != 3:
-75 9 print(item)
-78 10 print(item)
-81 11 total = 0
-83 12 print([total := total + v for v in range(4)], total)
-103 20 print(use(), total)
-109 21 print(total + (total := 1) + use())
-122 22 if (k := total) > 1 or (k := 0) == 0:
-131 23 print(k)
-f 33 135 1 <module>
-138 4 data = [3, 1, 2]
+62 8 while (item := data.pop()) != 3:
+70 9 print(item)
+72 10 print(item)
+73 11 total = 0
+75 12 print([total := total + v for v in range(4)], total)
+91 20 print(use(), total)
+94 21 print(total + (total := 1) + use())
+102 22 if (k := total) > 1 or (k := 0) == 0:
+112 23 print(k)
+f 34 114 1 <module>
+118 4 data = [3, 1, 2]

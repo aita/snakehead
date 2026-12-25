@@ -20,6 +20,12 @@ export module std_re_types;
 import snakehead;
 import re;
 
+export namespace snk::std_re_types {
+
+inline constexpr const char* snk_file_ = "std_re_types.py";
+
+}  // namespace snk::std_re_types
+
 namespace snk::std_re_types {
 
 template <class... Ts>
@@ -57,7 +63,8 @@ inline ::snk::re::Pattern<snakehead::str>* PAIR{};
 SNK_SMALL snakehead::str shout(snakehead::str s);
 
 // L15: def parse(line: str) -> tuple[str, str] | None:
-SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(snakehead::str line);
+SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(
+        snakehead::str line);
 
 // L22: def notes(lines: list[str]) -> dict[str, str]:
 snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead::str> lines);
@@ -98,7 +105,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_re_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_re_types.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L63: def main() -> None:

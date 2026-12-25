@@ -21,49 +21,17 @@ import snakehead;
 
 namespace snk::regressions {
 
-void Stop::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
-                                      0, &Stop::descriptor};
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor,
-                                             &Stop::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Stop"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Stop>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::Exception>};
-
 // L14: def name(self) -> str:
 snakehead::str A::name()
 {
     return "A";
 }
 
-void A::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "A"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<A>};
-
 // L19: def name(self) -> str:
 SNK_SMALL snakehead::str B::name()
 {
     return "B";
 }
-
-void B::trace_fields(snakehead::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-                                   &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "B"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
-                                          1, snakehead::ancestors<A>};
 
 // L28: def __init__(self, v: int) -> None:
 SNK_SMALL void Later::init_(snakehead::Int v)
@@ -77,18 +45,6 @@ SNK_SMALL snakehead::Int Later::twice()
     return v * 2;
 }
 
-void Later::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->v);
-}
-
-const snakehead::GcType Later::gc_type{sizeof(Later), &snakehead::trace_object<Later>, nullptr,
-                                       false, 0, &Later::descriptor};
-const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Later"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Later>};
-
 // L109: def __init__(self) -> None:
 SNK_SMALL void Plain::init_()
 {
@@ -101,24 +57,13 @@ SNK_SMALL void Plain::enter_()
     depth += 1;
 }
 
-// L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+// L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
+//         TracebackType | None) -> None:
 SNK_SMALL bool Plain::exit_(snakehead::BaseException*)
 {
     depth -= 1;
     return false;
 }
-
-void Plain::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->depth);
-}
-
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-                                       false, 0, &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Plain"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Plain>};
 
 // L125: def __init__(self, n: int, prev: "Link | None") -> None:
 SNK_SMALL void Link::init_(snakehead::Int n, Link* prev)
@@ -126,19 +71,6 @@ SNK_SMALL void Link::init_(snakehead::Int n, Link* prev)
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->prev = prev;
 }
-
-void Link::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->prev);
-}
-
-const snakehead::GcType Link::gc_type{sizeof(Link), &snakehead::trace_object<Link>, nullptr, false,
-                                      0, &Link::descriptor};
-const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Link"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Link>};
 
 // L174: def __init__(self, n: int) -> None:
 SNK_SMALL void Bag::init_(snakehead::Int n)
@@ -149,32 +81,10 @@ SNK_SMALL void Bag::init_(snakehead::Int n)
 // L177: def items(self) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> Bag::items()
 {
-    static constexpr snakehead::Function fn_{"items", "regressions.py", 177};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_DEF("items", 177, snakehead::list<snakehead::Int>);
+
     return snakehead::list<snakehead::Int>{n, n + 1};
 }
-
-void Bag::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Bag::gc_type{sizeof(Bag), &snakehead::trace_object<Bag>, nullptr, false, 0,
-                                     &Bag::descriptor};
-const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Bag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Bag>};
-
-void Grabber::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Grabber::gc_type{sizeof(Grabber), nullptr, nullptr, false, 0,
-                                         &Grabber::descriptor};
-const snakehead::Descriptor Grabber::descriptor{"Grabber", nullptr, &Grabber::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Grabber"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Grabber>};
 
 // L207: def run(self) -> int:
 SNK_SMALL snakehead::Int Runner::run()
@@ -182,70 +92,35 @@ SNK_SMALL snakehead::Int Runner::run()
     return 1;
 }
 
-void Runner::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0,
-                                        &Runner::descriptor};
-const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Runner"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Runner>};
-
 // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
 SNK_SMALL void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "regressions.py", 212};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 212, void);
+
     this->cb = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(this, cb);
     // L215: self.y = cb(int(f32(v)))
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(v, value_1), 215);
-    float rounded_1 = static_cast<float>(value_1);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(cb), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, cb);
+    float rounded_1 = static_cast<float>(value_1);  SNK_ROOTS(this, cb, (snakehead::Int) tmp_1);
     if (std::isinf(rounded_1) && !std::isinf(value_1)) {
         snakehead::raise_kind(snakehead::FaultKind::OverflowError,
-                              fixed_overflow_(value_1, "f32", 215));
-        SNK_CHECK(215);
-        snakehead::shadow::safe_point();
+                fixed_overflow_(value_1, "f32", 215));  SNK_CHECK_GC(215);
     }
-    snakehead::shadow::safe_point();
+            SNK_GC();
     snakehead::Int tmp_1 = snakehead::to_int(static_cast<double>(rounded_1));
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(215);
+            SNK_KEEP(tmp_1); SNK_CHECK(215);
     y = snakehead::stored<snakehead::Int>(this, cb(tmp_1));
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1); SNK_DROP(cb); SNK_GC();
     z = snakehead::stored<snakehead::Int>(this, this->cb(snakehead::Int(3)));
 }
-
-void Relay::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->cb);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->z);
-}
-
-const snakehead::GcType Relay::gc_type{sizeof(Relay), &snakehead::trace_object<Relay>, nullptr,
-                                       false, 0, &Relay::descriptor};
-const snakehead::Descriptor Relay::descriptor{"Relay", nullptr, &Relay::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Relay"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Relay>};
 
 // L200: def grab(self, r: "Runner") -> int:
 snakehead::Int Grabber::grab(Runner* r)
 {
-    static constexpr snakehead::Function fn_{"grab", "regressions.py", 200};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>);
+    SNK_DEF("grab", 200, snakehead::Int);  SNK_ROOTS((snakehead::fn<snakehead::Int()>) f);
+
     snakehead::fn<snakehead::Int()> f = snakehead::bind_method(r, &Runner::run);
-    snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(f); SNK_GC();
     return f();
 }
 
@@ -254,49 +129,30 @@ generator_with_check::generator_with_check(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool generator_with_check::snk_h_step(snakehead::Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"generator_with_check",
-                                                              "regressions.py", 87};
+    SNK_PART_OF("generator_with_check", 87);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::safe_point();
-        for (; i_range_1.next(i); ) {
-            snakehead::shadow::safe_point();
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L89: if trace("check", i) >= 1:   # a temporary before a yield
             //          yield i
-            trace_1 = ::snk::regressions::trace("check", i);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 89);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+            trace_1 = ::snk::regressions::trace("check", i);  SNK_LEAVE_CHECK(89);
             if (trace_1 >= 1) {
                 // L90: yield i
-                snakehead::shadow::root<1>(snk_roots_, out = i);
+                out = i;  SNK_KEEP(out);
                 state = 1;
                 return true;
-            case 1:;
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 90);
-                    state = -1;
-                    return snakehead::raised_out(this);
-                }
+            case 1:;  SNK_LEAVE_CHECK(90);
             }
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
@@ -326,32 +182,11 @@ bool generator_with_check::next(snakehead::Int& out)
     return yielded_;
 }
 
-void generator_with_check::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
-    snakehead::trace(t, this->trace_1);
-}
-
-const snakehead::GcType generator_with_check::gc_type{sizeof(generator_with_check),
-                                                      &snakehead::trace_object<generator_with_check>,
-                                                      nullptr, true, 0,
-                                                      &generator_with_check::descriptor};
-const snakehead::Descriptor generator_with_check::descriptor{"generator_with_check", nullptr,
-                                                             &generator_with_check::gc_type,
-                                                             nullptr, 0, snakehead::Kind::Class, 0,
-                                                             snakehead::object_offset_of<generator_with_check>};
-
 // L23: def uses_later() -> int:
 SNK_SMALL snakehead::Int uses_later()
 {
-    static constexpr snakehead::Function fn_{"uses_later", "regressions.py", 23};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("uses_later", 23, snakehead::Int);
+
     snakehead::stack<Later> later_obj;
     return snakehead::init(later_obj.make(), 4)->twice();
 }
@@ -359,20 +194,17 @@ SNK_SMALL snakehead::Int uses_later()
 // L35: def trace(label: str, v: int) -> int:
 SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"trace", "regressions.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::print("eval", label);
-    SNK_CHECK(36);
+    SNK_DEF("trace", 35, snakehead::Int);
+
+    snakehead::print("eval", label);  SNK_CHECK(36);
     return v;
 }
 
 // L40: def comment_ends_in_backslash(n: int) -> int:
 snakehead::Int comment_ends_in_backslash(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"comment_ends_in_backslash", "regressions.py", 40};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("comment_ends_in_backslash", 40, snakehead::Int);
+
     if (n > 0) {
         // L42: raise Stop()  # a comment ending in a backslash: C:\notes\ (end of line)
         SNK_RAISE(snakehead::make<Stop>(), 42);
@@ -383,34 +215,28 @@ snakehead::Int comment_ends_in_backslash(snakehead::Int n)
 // L46: def else_after_jumps() -> None:
 void else_after_jumps()
 {
-    static constexpr snakehead::Function fn_{"else_after_jumps", "regressions.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    for (std::int64_t i = 0; i < 3; i++) {
-        snakehead::shadow::safe_point();
+    SNK_DEF("else_after_jumps", 46, void);
+
+    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;
         bool continuing = false;
-        snakehead::try_(
-            [&] {
-                if (i == 0) {
-                    continuing = true;
-                    return;
-                }
-                if (i == 2) {
-                    breaking = true;
-                    return;
-                }
-            },
-            snakehead::except<Stop>([&](Stop*) {
-                breaking = false;
-                continuing = false;
-            }),
-            snakehead::otherwise([&] {
-                if (breaking || continuing)
-                    return;
-                snakehead::print("else", i);
-            }));
-        snakehead::expect_none_left();
+        SNK_TRY {
+            if (i == 0) {
+                continuing = true;
+                return;
+            }
+            if (i == 2) {
+                breaking = true;
+                return;
+            }
+        } SNK_EXCEPT(Stop) {
+            breaking = false;
+            continuing = false;
+        } SNK_ELSE {
+            if (breaking || continuing)
+                return;
+            snakehead::print("else", i);
+        } SNK_END_GUARD  snakehead::expect_none_left();
         if (breaking)
             break;
         if (continuing)
@@ -421,32 +247,26 @@ void else_after_jumps()
 // L59: def literal_ints(c: bool) -> None:
 SNK_SMALL void literal_ints(bool c)
 {
-    static constexpr snakehead::Function fn_{"literal_ints", "regressions.py", 59};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("literal_ints", 59, void);
+
     snakehead::print(std::int64_t{10000000000}, std::int64_t{4294967297});
-    snakehead::print(2, -2,
-                     snakehead::mod64((c ? snakehead::Int(-7) : snakehead::Int(1)).value(), 3),
-                     (c ? snakehead::Int(100000) : snakehead::Int(1)).value() * 100000);
-    SNK_CHECK(61);
+    snakehead::print(2, -2, snakehead::mod64((c ? snakehead::Int(-7) : snakehead::Int(1)).value(),
+            3), (c ? snakehead::Int(100000) : snakehead::Int(1)).value() * 100000);  SNK_CHECK(61);
 }
 
 // L64: def nested_same_counter() -> None:
 void nested_same_counter()
 {
-    static constexpr snakehead::Function fn_{"nested_same_counter", "regressions.py", 64};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    for (std::int64_t i_i_2 = 0; i_i_2 < 3; ) {
-        SNK_SAFEPOINT(65);
+    SNK_DEF("nested_same_counter", 64, void);
+
+    for (std::int64_t i_i_2 = 0; i_i_2 < 3; ) {  SNK_POLL(65);
         const std::int64_t i_i_2_end_1 = snakehead::range_block_end(i_i_2, 3, 1);
         for (; i_i_2 < i_i_2_end_1; i_i_2++) {
             snakehead::Int i = i_i_2;
             for (std::int64_t i_i_1 = 0; i_i_1 < 2; i_i_1++) {
                 i = i_i_1;
             }
-            snakehead::print("i", i);
-            SNK_CHECK(68);
+            snakehead::print("i", i);  SNK_CHECK(68);
         }
     }
 }
@@ -454,21 +274,17 @@ void nested_same_counter()
 // L71: def chain_order() -> bool:
 SNK_SMALL bool chain_order()
 {
-    static constexpr snakehead::Function fn_{"chain_order", "regressions.py", 71};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("chain_order", 71, bool);
+
     // L72: return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-    snakehead::Int trace_1 = ::snk::regressions::trace("first", 5);
-    SNK_CHECK(72);
+    snakehead::Int trace_1 = ::snk::regressions::trace("first", 5);  SNK_CHECK(72);
     snakehead::Int tmp_1 = trace_1;
     bool chain_1 = false;
-    snakehead::Int trace_2 = ::snk::regressions::trace("middle", 2);
-    SNK_CHECK(72);
+    snakehead::Int trace_2 = ::snk::regressions::trace("middle", 2);  SNK_CHECK(72);
     snakehead::Int tmp_2 = trace_2;
     chain_1 = tmp_1 < tmp_2;
     if (chain_1) {
-        snakehead::Int trace_3 = ::snk::regressions::trace("last", 3);
-        SNK_CHECK(72);
+        snakehead::Int trace_3 = ::snk::regressions::trace("last", 3);  SNK_CHECK(72);
         chain_1 = tmp_2 < trace_3;
     }
     return chain_1;
@@ -477,12 +293,10 @@ SNK_SMALL bool chain_order()
 // L75: def aug_target_once(xs: list[int]) -> None:
 SNK_SMALL void aug_target_once(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"aug_target_once", "regressions.py", 75};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("aug_target_once", 75, void);
+
     // L76: xs[trace("index", 1)] //= 3   # the index is evaluated once
-    snakehead::Int trace_1 = ::snk::regressions::trace("index", 1);
-    SNK_CHECK(76);
+    snakehead::Int trace_1 = ::snk::regressions::trace("index", 1);  SNK_CHECK(76);
     snakehead::Int target_1 = trace_1;
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(target_1, item_1), 76);
@@ -493,33 +307,27 @@ SNK_SMALL void aug_target_once(snakehead::list<snakehead::Int> xs)
     SNK_REQUIRE(xs.item(1, item_2), 77);
     snakehead::Int item_3{};
     SNK_REQUIRE(xs.item(2, item_3), 77);
-    snakehead::print(snk_u, item_2, item_3);
-    SNK_CHECK(77);
+    snakehead::print(snk_u, item_2, item_3);  SNK_CHECK(77);
 }
 
 // L80: def range_bounds() -> int:
 snakehead::Int range_bounds()
 {
-    static constexpr snakehead::Function fn_{"range_bounds", "regressions.py", 80};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("range_bounds", 80, snakehead::Int);
+
     snakehead::Int s = 0;
-    snakehead::Int trace_1 = ::snk::regressions::trace("start", 0);
-    SNK_CHECK(82);
+    snakehead::Int trace_1 = ::snk::regressions::trace("start", 0);  SNK_CHECK(82);
     snakehead::Int k_from_1 = trace_1;
-    snakehead::Int trace_2 = ::snk::regressions::trace("stop", 3);
-    SNK_CHECK(82);
+    snakehead::Int trace_2 = ::snk::regressions::trace("stop", 3);  SNK_CHECK(82);
     snakehead::Int k_to_1 = trace_2;
     snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
-    snakehead::shadow::safe_point_with(s, k_range_1);
+            SNK_GC_WITH(s, k_range_1);
     {
         snakehead::Int k;
-        for (; k_range_1.next(k); ) {
-            snakehead::shadow::safe_point_with(s, k_range_1, k);
-            SNK_SAFEPOINT(82);
+        for (; k_range_1.next(k); ) {  SNK_GC_WITH(s, k_range_1, k); SNK_POLL(82);
             s = snakehead::own::add<1>(s, k);
         }
-        snakehead::shadow::safe_point_with(s);
+                SNK_GC_WITH(s);
     }
     return s;
 }
@@ -534,37 +342,32 @@ SNK_SMALL double shift(double p, double by)
 // L98: def literal_choice(flag: bool) -> str:
 SNK_SMALL snakehead::str literal_choice(bool flag)
 {
-    static constexpr snakehead::Function fn_{"literal_choice", "regressions.py", 98};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_DEF("literal_choice", 98, snakehead::str);
+    SNK_ROOTS((snakehead::str) word, (snakehead::str) padded);
+
     snakehead::str word = flag ? snakehead::str("yes") : snakehead::str("no");
-    snakehead::shadow::root<0>(snk_roots_, word);
-    snakehead::shadow::safe_point();
-    bool same = (flag ? snakehead::str("yes") : snakehead::str("no")) == snakehead::str("").join(snakehead::list<snakehead::str>{"y",
-                                                                                                                                 "es"});
-    snakehead::shadow::safe_point();
+            SNK_KEEP(word); SNK_GC();
+    bool same = (flag ? snakehead::str("yes")
+            : snakehead::str("no")) == snakehead::str("").join(
+            snakehead::list<snakehead::str>{"y", "es"});  SNK_GC();
     snakehead::str padded = (flag ? snakehead::str(" on ") : snakehead::str(" off ")).strip() + "!";
-    snakehead::shadow::root<1>(snk_roots_, padded);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(padded); SNK_GC();
     return snakehead::format(word, " ", same, " ", padded);
 }
 
 // L119: def narrowed_branch(b: B | None) -> str:
 SNK_SMALL snakehead::str narrowed_branch(B* b)
 {
-    static constexpr snakehead::Function fn_{"narrowed_branch", "regressions.py", 119};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("narrowed_branch", 119, snakehead::str);
+
     return b != nullptr ? b->name() : "none";
 }
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
 SNK_SMALL snakehead::Int field_or_local(Link* head, bool fresh)
 {
-    static constexpr snakehead::Function fn_{"field_or_local", "regressions.py", 130};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("field_or_local", 130, snakehead::Int);
+
     snakehead::stack<Link> link_obj;
     Link* other = snakehead::init(link_obj.make(), 9, nullptr);
     Link* pick = fresh ? other : static_cast<Link*>(head->prev);
@@ -574,22 +377,15 @@ SNK_SMALL snakehead::Int field_or_local(Link* head, bool fresh)
 // L137: def with_plain() -> int:
 snakehead::Int with_plain()
 {
-    static constexpr snakehead::Function fn_{"with_plain", "regressions.py", 137};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Plain>, Plain*, snakehead::Int);
-    snakehead::stack<Plain> plain_obj;
-    snakehead::shadow::root<0>(snk_roots_, plain_obj);
-    Plain* p = snakehead::init(plain_obj.make());
-    snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::safe_point();
-    snakehead::Int inside;
-    snakehead::shadow::root<2>(snk_roots_, inside);
+    SNK_DEF("with_plain", 137, snakehead::Int);
+    SNK_ROOTS((snakehead::stack<Plain>) plain_obj, (Plain*) p, (snakehead::Int) inside);
+
+    snakehead::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    Plain* p = snakehead::init(plain_obj.make());  SNK_KEEP(p); SNK_GC();
+    snakehead::Int inside;  SNK_KEEP(inside);
     snakehead::with_(p, [&](void) {
-        snakehead::shadow::root<2>(snk_roots_, inside = p->depth);
-    });
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
+        inside = p->depth;  SNK_KEEP(inside);
+    });  snakehead::expect_none_left(); SNK_GC();
     return snakehead::own::add<1>(inside * 10, p->depth);
 }
 
@@ -598,158 +394,90 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
     return x * 2;
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
-
 // L144: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "regressions.py", 144};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<B>, snakehead::stack<B>, snakehead::stack<Link>,
-              snakehead::stack<Grabber>, snakehead::stack<Relay>, snakehead::str, snakehead::str,
-              snakehead::str, Link*, snakehead::Int, ::snk::regressions::generator_with_check*,
-              snakehead::str, snakehead::Int, Relay*);
-    snakehead::stack<B> b_obj;
-    snakehead::shadow::root<0>(snk_roots_, b_obj);
-    snakehead::stack<B> b_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, b_obj_1);
-    snakehead::stack<Link> link_obj;
-    snakehead::shadow::root<2>(snk_roots_, link_obj);
-    snakehead::stack<Grabber> grabber_obj;
-    snakehead::shadow::root<3>(snk_roots_, grabber_obj);
-    snakehead::stack<Relay> relay_obj;
-    snakehead::shadow::root<4>(snk_roots_, relay_obj);
+    SNK_DEF("main", 144, void);
+    SNK_ROOTS((snakehead::stack<B>) b_obj, (snakehead::stack<B>) b_obj_1,
+            (snakehead::stack<Link>) link_obj, (snakehead::stack<Grabber>) grabber_obj,
+            (snakehead::stack<Relay>) relay_obj, (snakehead::str) snk_u,
+            (snakehead::str) narrowed_branch_1, (snakehead::str) narrowed_branch_2, (Link*) chain,
+            (snakehead::Int) g, (::snk::regressions::generator_with_check*) generator_with_check_1,
+            (snakehead::str) literal_choice_1, (snakehead::Int) grab_1, (Relay*) relay);
+
+    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
+    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    snakehead::stack<Link> link_obj;  SNK_KEEP(link_obj);
+    snakehead::stack<Grabber> grabber_obj;  SNK_KEEP(grabber_obj);
+    snakehead::stack<Relay> relay_obj;  SNK_KEEP(relay_obj);
     // L145: print(B().name(), uses_later())
-    snakehead::str snk_u = b_obj.make()->name();
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::Int uses_later_1 = ::snk::regressions::uses_later();
-    SNK_CHECK(145);
-    snakehead::print(snk_u, uses_later_1);
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
+    snakehead::str snk_u = b_obj.make()->name();  SNK_KEEP(snk_u); SNK_GC();
+    snakehead::Int uses_later_1 = ::snk::regressions::uses_later();  SNK_CHECK(145);
+    snakehead::print(snk_u, uses_later_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(145);
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
     snakehead::str narrowed_branch_1 = ::snk::regressions::narrowed_branch(b_obj_1.make());
-    snakehead::shadow::root<6>(snk_roots_, narrowed_branch_1);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(narrowed_branch_1); SNK_CHECK_GC(146);
     snakehead::str narrowed_branch_2 = ::snk::regressions::narrowed_branch(nullptr);
-    snakehead::shadow::root<7>(snk_roots_, narrowed_branch_2);
-    SNK_CHECK(146);
-    snakehead::Int with_plain_1 = ::snk::regressions::with_plain();
-    SNK_CHECK(146);
+            SNK_KEEP(narrowed_branch_2); SNK_CHECK(146);
+    snakehead::Int with_plain_1 = ::snk::regressions::with_plain();  SNK_CHECK(146);
     snakehead::print(narrowed_branch_1, narrowed_branch_2, with_plain_1);
-    snakehead::shadow::root<6>(snk_roots_, narrowed_branch_1);
-    snakehead::shadow::root<7>(snk_roots_, narrowed_branch_2);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(narrowed_branch_1, narrowed_branch_2);
+            SNK_DROP(narrowed_branch_1, narrowed_branch_2); SNK_CHECK_GC(146);
     Link* chain = snakehead::init(link_obj.make(), 2,
-                                  snakehead::init(snakehead::make<Link>(), 1, nullptr));
-    snakehead::shadow::root<8>(snk_roots_, chain);
-    snakehead::shadow::safe_point();
+            snakehead::init(snakehead::make<Link>(), 1, nullptr));  SNK_KEEP(chain); SNK_GC();
     // L148: print(field_or_local(chain, True), field_or_local(chain, False))
     snakehead::Int field_or_local_1 = ::snk::regressions::field_or_local(chain, true);
-    SNK_CHECK(148);
+            SNK_CHECK(148);
     snakehead::Int field_or_local_2 = ::snk::regressions::field_or_local(chain, false);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(148);
-    snakehead::print(field_or_local_1, field_or_local_2);
-    SNK_CHECK(148);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::regressions::comment_ends_in_backslash(1);
-            SNK_CHECK(150);
-        },
-        snakehead::except<Stop>([&](Stop*) {
-            snakehead::print("caught");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    ::snk::regressions::else_after_jumps();
-    SNK_CHECK(153);
-    ::snk::regressions::literal_ints(true);
-    SNK_CHECK(154);
-    ::snk::regressions::nested_same_counter();
-    SNK_CHECK(155);
+            SNK_DROP(chain); SNK_CHECK(148);
+    snakehead::print(field_or_local_1, field_or_local_2);  SNK_CHECK_GC(148);
+    SNK_TRY {
+        ::snk::regressions::comment_ends_in_backslash(1);  SNK_CHECK(150);
+    } SNK_EXCEPT(Stop) {
+        snakehead::print("caught");  SNK_GC();
+    } SNK_END_TRY
+    ::snk::regressions::else_after_jumps();  SNK_CHECK(153);
+    ::snk::regressions::literal_ints(true);  SNK_CHECK(154);
+    ::snk::regressions::nested_same_counter();  SNK_CHECK(155);
     // L156: print(chain_order())
-    bool chain_order_1 = ::snk::regressions::chain_order();
-    SNK_CHECK(156);
-    snakehead::print(chain_order_1);
-    snakehead::shadow::safe_point();
-    ::snk::regressions::aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});
-    SNK_CHECK(157);
+    bool chain_order_1 = ::snk::regressions::chain_order();  SNK_CHECK(156);
+    snakehead::print(chain_order_1);  SNK_GC();
+    ::snk::regressions::aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});  SNK_CHECK(157);
     // L158: print(range_bounds())
-    snakehead::Int range_bounds_1 = ::snk::regressions::range_bounds();
-    SNK_CHECK(158);
-    snakehead::print(range_bounds_1);
-    SNK_CHECK(158);
-    snakehead::shadow::safe_point();
-    snakehead::Int g;
-    snakehead::shadow::root<9>(snk_roots_, g);
-    ::snk::regressions::generator_with_check* generator_with_check_1 = snakehead::make<::snk::regressions::generator_with_check>(3);
-    snakehead::shadow::root<10>(snk_roots_, generator_with_check_1);
-    while (generator_with_check_1->snk_h_next(g)) {
-        snakehead::shadow::root<9>(snk_roots_, g);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(159);
-        snakehead::print("yield", g);
-        snakehead::shadow::root<9>(snk_roots_, g);
-        SNK_CHECK(160);
+    snakehead::Int range_bounds_1 = ::snk::regressions::range_bounds();  SNK_CHECK(158);
+    snakehead::print(range_bounds_1);  SNK_CHECK_GC(158);
+    snakehead::Int g;  SNK_KEEP(g);
+    ::snk::regressions::generator_with_check* generator_with_check_1 =
+            snakehead::make<::snk::regressions::generator_with_check>(3);
+            SNK_KEEP(generator_with_check_1);
+    while (generator_with_check_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(159);
+        snakehead::print("yield", g);  SNK_KEEP(g); SNK_CHECK(160);
     }
-    snakehead::shadow::root<9>(snk_roots_, g);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(159);
+            SNK_KEEP(g); SNK_DROP(generator_with_check_1); SNK_CHECK(159);
     snakehead::print(::snk::regressions::shift(1.5, 2.0),
-                     snakehead::str(std::string_view("a\000b", 3)));
-    snakehead::shadow::safe_point();
+            snakehead::str(std::string_view("a\000b", 3)));  SNK_GC();
     // L162: print(literal_choice(True), literal_choice(False))
     snakehead::str literal_choice_1 = ::snk::regressions::literal_choice(true);
-    snakehead::shadow::root<11>(snk_roots_, literal_choice_1);
-    SNK_CHECK(162);
-    snakehead::str literal_choice_2 = ::snk::regressions::literal_choice(false);
-    SNK_CHECK(162);
+            SNK_KEEP(literal_choice_1); SNK_CHECK(162);
+    snakehead::str literal_choice_2 = ::snk::regressions::literal_choice(false);  SNK_CHECK(162);
     snakehead::print(literal_choice_1, literal_choice_2);
-    snakehead::shadow::root<11>(snk_roots_, literal_choice_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(162);
-    snakehead::shadow::safe_point();
-    ::snk::regressions::checked_once();
-    SNK_CHECK(163);
+            SNK_KEEP(literal_choice_1); SNK_DROP(literal_choice_1); SNK_CHECK_GC(162);
+    ::snk::regressions::checked_once();  SNK_CHECK(163);
     // L164: print(Grabber().grab(Runner()))
     snakehead::Int grab_1 = grabber_obj.make()->grab(snakehead::make<Runner>());
-    snakehead::shadow::root<12>(snk_roots_, grab_1);
-    SNK_CHECK(164);
-    snakehead::shadow::safe_point();
-    snakehead::print(grab_1);
-    snakehead::shadow::root<12>(snk_roots_, grab_1);
-    SNK_CHECK(164);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(grab_1); SNK_CHECK_GC(164);
+    snakehead::print(grab_1);  SNK_KEEP(grab_1); SNK_CHECK_GC(164);
     Relay* relay = snakehead::init_rooted(relay_obj.make(), lambda_closure_0{}, 4);
-    snakehead::shadow::root<13>(snk_roots_, relay);
-    SNK_CHECK(165);
-    snakehead::shadow::safe_point();
-    snakehead::print(relay->y, relay->z);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(166);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(relay); SNK_CHECK_GC(165);
+    snakehead::print(relay->y, relay->z);  SNK_DROP(relay); SNK_CHECK_GC(166);
 }
 
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                   snakehead::Int x)
+        snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"apply_int", "regressions.py", 169};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f));
-    snakehead::shadow::root<0>(snk_roots_, f);
+    SNK_DEF("apply_int", 169, snakehead::Int);  SNK_ROOTS(f);
+
     return f(x);
 }
 
@@ -758,137 +486,209 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int v)
     return v + 1;
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
-
 snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     return v * 2;
 }
-
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_3::operator()(snakehead::Int v)
 {
     return v - 1;
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
-
 snakehead::Int lambda_closure_4::operator()(snakehead::Int v)
 {
     return v * 3;
 }
-
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_5::operator()(snakehead::Int v)
 {
     return v + 7;
 }
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
-
 snakehead::Int lambda_closure_6::operator()(snakehead::Int v)
 {
     return v;
 }
-
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_7::operator()(snakehead::Int v)
 {
     return v * 10;
 }
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
-
 // L181: def checked_once() -> None:
 void checked_once()
 {
-    static constexpr snakehead::Function fn_{"checked_once", "regressions.py", 181};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::dict<snakehead::Int,
-              snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::stack<Bag> bag_obj;
-    snakehead::shadow::root<0>(snk_roots_, bag_obj);
+    SNK_DEF("checked_once", 181, void);
+    SNK_ROOTS((snakehead::stack<Bag>) bag_obj, (snakehead::Int) apply_int_1, (snakehead::Int) y,
+            (snakehead::list<snakehead::Int>) xs, (snakehead::Int) apply_int_3,
+            (snakehead::dict<snakehead::Int, snakehead::Int>) d, (snakehead::set<snakehead::Int>) s,
+            (snakehead::Int) total, (snakehead::Int) apply_int_6,
+            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::shadow::ErasedWide) snk_held_1,
+            (snakehead::Int) apply_int_7, (snakehead::list<snakehead::Int>) items_1,
+            (snakehead::Int) n);
+
+    snakehead::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     // L185: y = apply_int(lambda v: v + 1, 3) | 4
     snakehead::Int apply_int_1 = ::snk::regressions::apply_int(lambda_closure_1{}, 3);
-    snakehead::shadow::root<1>(snk_roots_, apply_int_1);
-    SNK_CHECK(185);
-    snakehead::shadow::safe_point();
-    snakehead::Int y = apply_int_1 | 4;
-    snakehead::shadow::root<2>(snk_roots_, y);
+            SNK_KEEP(apply_int_1); SNK_CHECK_GC(185);
+    snakehead::Int y = apply_int_1 | 4;  SNK_KEEP(y);
     // L186: xs = [apply_int(lambda v: v * 2, 5), 1]
     snakehead::Int apply_int_2 = ::snk::regressions::apply_int(lambda_closure_2{}, 5);
-    SNK_CHECK(186);
-    snakehead::list<snakehead::Int> xs{apply_int_2, 1};
-    snakehead::shadow::root<3>(snk_roots_, xs);
+            SNK_CHECK(186);
+    snakehead::list<snakehead::Int> xs{apply_int_2, 1};  SNK_KEEP(xs);
     // L187: d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
     snakehead::Int apply_int_3 = ::snk::regressions::apply_int(lambda_closure_3{}, 3);
-    snakehead::shadow::root<4>(snk_roots_, apply_int_3);
-    SNK_CHECK(187);
+            SNK_KEEP(apply_int_3); SNK_CHECK(187);
     snakehead::Int apply_int_4 = ::snk::regressions::apply_int(lambda_closure_4{}, 2);
-    SNK_CHECK(187);
-    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_3,
-                                                                                                         apply_int_4}};
-    snakehead::shadow::root<5>(snk_roots_, d);
+            SNK_CHECK(187);
+    snakehead::dict<snakehead::Int, snakehead::Int> d =
+            snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_3, apply_int_4}};
+            SNK_KEEP(d);
     // L188: s = {apply_int(lambda v: v + 7, 0)}
     snakehead::Int apply_int_5 = ::snk::regressions::apply_int(lambda_closure_5{}, 0);
-    SNK_CHECK(188);
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{apply_int_5};
-    snakehead::shadow::root<6>(snk_roots_, s);
-    snakehead::Int total = 0;
-    snakehead::shadow::root<7>(snk_roots_, total);
+            SNK_CHECK(188);
+    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{apply_int_5};  SNK_KEEP(s);
+    snakehead::Int total = 0;  SNK_KEEP(total);
     // L190: for k, v in {apply_int(lambda v: v, 1): 2}.items():
     //           total += k + v
     snakehead::Int apply_int_6 = ::snk::regressions::apply_int(lambda_closure_6{}, 1);
-    snakehead::shadow::root<8>(snk_roots_, apply_int_6);
-    SNK_CHECK(190);
+            SNK_KEEP(apply_int_6); SNK_CHECK(190);
     {
-        auto&& snk_held_2 = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_6,
-                                                                             2}}.items();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
-        for (auto snk_held_1 : snk_held_2) {
-            snakehead::shadow::root<10>(snk_roots_, snk_held_1);
-            snakehead::shadow::safe_point();
-            auto& [k, v] = snk_held_1;
-            SNK_SAFEPOINT(190);
-            snakehead::shadow::root<7>(snk_roots_, total += k + v);
+        auto&& snk_held_2 = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_6, 2}}.items(
+                );  SNK_KEEP(snk_held_2); SNK_GC();
+        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
+            auto& [k, v] = snk_held_1;  SNK_POLL(190);
+            total += k + v;  SNK_KEEP(total);
         }
     }
     // L192: for n in Bag(apply_int(lambda v: v * 10, 1)).items():
     //           total += n
     snakehead::Int apply_int_7 = ::snk::regressions::apply_int(lambda_closure_7{}, 1);
-    snakehead::shadow::root<11>(snk_roots_, apply_int_7);
-    SNK_CHECK(192);
+            SNK_KEEP(apply_int_7); SNK_CHECK(192);
     snakehead::list<snakehead::Int> items_1 = snakehead::init(bag_obj.make(), apply_int_7)->items();
-    snakehead::shadow::root<12>(snk_roots_, items_1);
-    SNK_CHECK(192);
-    snakehead::shadow::safe_point();
-    for (snakehead::Int n : items_1) {
-        snakehead::shadow::root<13>(snk_roots_, n);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(192);
-        snakehead::shadow::root<7>(snk_roots_, total += n);
+            SNK_KEEP(items_1); SNK_CHECK_GC(192);
+    for (snakehead::Int n : items_1) {  SNK_KEEP(n); SNK_GC_POLL(192);
+        total += n;  SNK_KEEP(total);
     }
-    snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_DROP(items_1);
     std::int64_t a = 1;
-    std::int64_t many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
+    std::int64_t many =
+            a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
     snakehead::print(y, xs, d, s.sorted(), total, many);
-    snakehead::shadow::root<5>(snk_roots_, d);
-    snakehead::shadow::root<7>(snk_roots_, total);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::root<2>(snk_roots_, y);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(196);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(d, total, xs, y); SNK_DROP(d, s, xs); SNK_CHECK_GC(196);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Stop::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
+        0, &Stop::descriptor};
+const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor,
+        &Stop::gc_type, "__main__", snakehead::type_id("__main__", "Stop"), snakehead::Kind::Class,
+        0, snakehead::object_offset_of<Stop>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+
+void A::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<A>};
+
+void B::trace_fields(snakehead::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+
+void Later::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->v);
+}
+
+SNK_CLASS_TABLES(Later, "Later", "__main__");
+
+void Plain::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->depth);
+}
+
+SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+
+void Link::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->prev);
+}
+
+SNK_CLASS_TABLES(Link, "Link", "__main__");
+
+void Bag::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+
+void Grabber::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Grabber::gc_type{sizeof(Grabber), nullptr, nullptr, false, 0,
+        &Grabber::descriptor};
+const snakehead::Descriptor Grabber::descriptor{"Grabber", nullptr, &Grabber::gc_type, "__main__",
+        snakehead::type_id("__main__", "Grabber"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Grabber>};
+
+void Runner::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0,
+        &Runner::descriptor};
+const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
+        snakehead::type_id("__main__", "Runner"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Runner>};
+
+void Relay::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->cb);
+    snakehead::trace(t, this->y);
+    snakehead::trace(t, this->z);
+}
+
+SNK_CLASS_TABLES(Relay, "Relay", "__main__");
+
+void generator_with_check::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_range_1);
+    snakehead::trace(t, this->trace_1);
+}
+
+SNK_GENERATOR_TABLES(generator_with_check, "generator_with_check");
+
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
 }  // namespace snk::regressions

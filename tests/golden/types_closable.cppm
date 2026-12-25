@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.types.Closable and Seekable: as a bound, a parameter's type, a list's element and a field; files, the
+// snakehead.types.Closable and Seekable: as a bound, a parameter's type, a list's element and a
+//         field; files, the
 // memory files and a class of the program; a default value in a Protocol's method.
 module;
 
@@ -18,6 +19,8 @@ import snakehead;
 import _snakehead_protocols;
 
 export namespace snk::types_closable {
+
+inline constexpr const char* snk_file_ = "types_closable.py";
 
 // L9: class Door:
 struct Door : snakehead::Object {
@@ -114,17 +117,15 @@ template <class T> void Both_of<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Both_of<T>::gc_type{sizeof(Both_of<T>),
-                                                               &snakehead::trace_object<Both_of<T>>,
-                                                               nullptr, false, 0,
-                                                               &Both_of<T>::descriptor};
+        &snakehead::trace_object<Both_of<T>>, nullptr, false, 0, &Both_of<T>::descriptor};
 template <class T> const snakehead::Descriptor Both_of<T>::descriptor{"Both", nullptr,
-                                                                      &Both_of<T>::gc_type, nullptr,
-                                                                      0, snakehead::Kind::Class, 0,
-                                                                      snakehead::object_offset_of<Both_of<T>>};
+        &Both_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Both_of<T>>};
 
 // what Both asks of a class (the checker has checked the types)
 template <class T>
-concept Both_protocol = requires(T x, snakehead::Int a1, snakehead::Int a2) { x->seek(a1, a2); x->tell(); x->close(); };
+concept Both_protocol = requires(T x, snakehead::Int a1, snakehead::Int a2) { x->seek(a1, a2);
+        x->tell(); x->close(); };
 
 // L38: class Greeter(Protocol):
 struct Greeter : snakehead::Object {
@@ -164,18 +165,15 @@ template <class T> void Greeter_of<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Greeter_of<T>::gc_type{sizeof(Greeter_of<T>),
-                                                                  &snakehead::trace_object<Greeter_of<T>>,
-                                                                  nullptr, false, 0,
-                                                                  &Greeter_of<T>::descriptor};
+        &snakehead::trace_object<Greeter_of<T>>, nullptr, false, 0, &Greeter_of<T>::descriptor};
 template <class T> const snakehead::Descriptor Greeter_of<T>::descriptor{"Greeter", nullptr,
-                                                                         &Greeter_of<T>::gc_type,
-                                                                         nullptr, 0,
-                                                                         snakehead::Kind::Class, 0,
-                                                                         snakehead::object_offset_of<Greeter_of<T>>};
+        &Greeter_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Greeter_of<T>>};
 
 // what Greeter asks of a class (the checker has checked the types)
 template <class T>
-concept Greeter_protocol = requires(T x, snakehead::str a1, snakehead::Int a2) { x->greet(a1, a2); };
+concept Greeter_protocol = requires(T x, snakehead::str a1, snakehead::Int a2) { x->greet(a1, a2);
+        };
 
 // L42: class Loud:
 struct Loud : snakehead::Object {
@@ -201,28 +199,23 @@ struct Owner : snakehead::Object {
 };
 
 // L52: def size(f: Seekable) -> int:
-template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> snakehead::Int size(Seekable_f f)
+template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> snakehead::Int size(
+        Seekable_f f)
 {
-    static constexpr snakehead::Function fn_{"size", "types_closable.py", 52};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Int here = f->tell();
-    SNK_CHECK(53);
-    snakehead::Int end = f->seek(0, 2);
-    SNK_CHECK(54);
-    f->seek(here, 0);
-    SNK_CHECK(55);
+    SNK_DEF("size", 52, snakehead::Int);
+
+    snakehead::Int here = f->tell();  SNK_CHECK(53);
+    snakehead::Int end = f->seek(0, 2);  SNK_CHECK(54);
+    f->seek(here, 0);  SNK_CHECK(55);
     return end;
 }
 
 // L59: def rewound[T: Seekable](f: T) -> T:
 template <class T> T rewound(T f)
 {
-    static constexpr snakehead::Function fn_{"rewound", "types_closable.py", 59};
-    SNK_FRAME(T);
-    SNK_ENTER();
-    f->seek(0, 0);
-    SNK_CHECK(60);
+    SNK_DEF("rewound", 59, T);
+
+    f->seek(0, 0);  SNK_CHECK(60);
     return f;
 }
 
@@ -232,15 +225,11 @@ void close_all(snakehead::list<::snk::_snakehead_protocols::Closable*> xs);
 // L69: def finish(b: Both) -> None:
 template <Both_protocol Both_b> void finish(Both_b b)
 {
-    static constexpr snakehead::Function fn_{"finish", "types_closable.py", 69};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    b->seek(5, 0);
-    SNK_CHECK(70);
-    b->seek(2, 1);
-    SNK_CHECK(71);
-    b->close();
-    SNK_CHECK(72);
+    SNK_DEF("finish", 69, void);
+
+    b->seek(5, 0);  SNK_CHECK(70);
+    b->seek(2, 1);  SNK_CHECK(71);
+    b->close();  SNK_CHECK(72);
 }
 
 // L75: def main() -> None:
@@ -249,7 +238,8 @@ void main();
 // types_closable.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (types_closable.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (types_closable.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import io from typing import Protocol from snakehead.types import Closable

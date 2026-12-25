@@ -22,371 +22,240 @@ namespace snk::std_re_names {
 // L8: def shown(xs: list[Any]) -> str:
 snakehead::str shown(snakehead::list<snakehead::Any> xs)
 {
-    static constexpr snakehead::Function fn_{"shown", "std_re_names.py", 8};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L10: return " ".join(x if isinstance(x, str) else "None" if x is None else "tuple" for x in xs)
+    SNK_DEF("shown", 8, snakehead::str);
+
+    // L10: return " ".join(x if isinstance(x, str) else "None" if x is None else "tuple" for x in
+    //         xs)
     snakehead::list<snakehead::str> snk_h_comp_10_19;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::str>, snakehead::Any,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_10_19);
-    for (snakehead::Any snk_h_v_x_10_19 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_10_19);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(10);
+            SNK_ROOTS(xs, snk_h_comp_10_19, (snakehead::Any) snk_h_v_x_10_19,
+                    (snakehead::str) value_1);
+    for (snakehead::Any snk_h_v_x_10_19 : xs) {  SNK_KEEP(snk_h_v_x_10_19); SNK_GC_POLL(10);
         // L10: (x if isinstance(x, str) else "None" if x is None else "tuple" for x in xs)
-        snakehead::str value_1;
-        snakehead::shadow::root<3>(snk_roots_, value_1);
-        if (snakehead::any_is_str(snk_h_v_x_10_19)) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_10_19);
+        snakehead::str value_1;  SNK_KEEP(value_1);
+        if (snakehead::any_is_str(snk_h_v_x_10_19)) {  SNK_KEEP(snk_h_v_x_10_19);
             snakehead::str tmp_1 = snakehead::unbox_str(snk_h_v_x_10_19, nullptr);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_10_19);
-            SNK_CHECK(10);
-            snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_1);
-        } else {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_10_19);
-            snakehead::shadow::root<3>(snk_roots_,
-                                       value_1 = snk_h_v_x_10_19.is_none() ? snakehead::str("None") : snakehead::str("tuple"));
+                    SNK_KEEP(snk_h_v_x_10_19); SNK_CHECK(10);
+            value_1 = tmp_1;  SNK_KEEP(value_1);
+        } else {  SNK_KEEP(snk_h_v_x_10_19);
+            value_1 = snk_h_v_x_10_19.is_none() ? snakehead::str("None") : snakehead::str("tuple");
+                    SNK_KEEP(value_1);
         }
-        snk_h_comp_10_19.append(value_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snk_h_comp_10_19.append(value_1);  SNK_DROP(value_1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_DROP(xs);
     return snakehead::str(" ").join(snk_h_comp_10_19);
 }
 
 // L16: def param(s: str, P: str) -> None:
 SNK_SMALL void param(snakehead::str s, snakehead::str P)
 {
-    static constexpr snakehead::Function fn_{"param", "std_re_names.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("param", 16, void);
+
     if (P == "") {
         P = "a";
     }
+            SNK_ROOTS(s, P, (snakehead::list<snakehead::Any>) findall_1, (snakehead::str) shown_1,
+                    (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1);
     // L19: print(shown(re.findall(P, s)), len(re.split(P, s)))
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(P), snakehead::list<snakehead::Any>,
-              snakehead::str, snakehead::list<std::variant<snakehead::str, std::monostate>>);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, P);
-    snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, P},
-                                                                                   s, 0);
-    snakehead::shadow::root<2>(snk_roots_, findall_1);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> findall_1 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0);  SNK_KEEP(findall_1); SNK_CHECK_GC(19);
     snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    snakehead::shadow::root<3>(snk_roots_, shown_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 = ::snk::re::split<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                                             snakehead::str>{std::in_place_index<1>, P},
-                                                                                                             s,
-                                                                                                             0,
-                                                                                                             0);
-    snakehead::shadow::root<4>(snk_roots_, split_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(19);
+            SNK_KEEP(shown_1); SNK_DROP(findall_1); SNK_CHECK(19);
+    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
+            ::snk::re::split<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0, 0);  SNK_KEEP(split_1); SNK_DROP(P, s); SNK_CHECK(19);
     snakehead::print(shown_1, snakehead::len(split_1));
-    snakehead::shadow::root<3>(snk_roots_, shown_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(shown_1); SNK_DROP(shown_1, split_1); SNK_CHECK_GC(19);
 }
 
 // L22: def default(s: str, P: str = "") -> None:
 SNK_SMALL void default_(snakehead::str s, snakehead::str P)
 {
-    static constexpr snakehead::Function fn_{"default", "std_re_names.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("default", 22, void);
+
     if (P == "") {
         P = "a";
     }
+            SNK_ROOTS(P, (snakehead::list<snakehead::Any>) findall_1);
     // L25: print(shown(re.findall(P, s)))
-    SNK_ROOTS(depth_.context(), decltype(P), snakehead::list<snakehead::Any>);
-    snakehead::shadow::root<0>(snk_roots_, P);
-    snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, P},
-                                                                                   s, 0);
-    snakehead::shadow::root<1>(snk_roots_, findall_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> findall_1 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0);  SNK_KEEP(findall_1); SNK_DROP(P); SNK_CHECK_GC(25);
     snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::print(shown_1);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+            SNK_DROP(findall_1); SNK_CHECK(25);
+    snakehead::print(shown_1);  SNK_CHECK_GC(25);
 }
 
 // L28: def pattern(s: str, p: re.Pattern[str], again: bool) -> None:
 SNK_SMALL void pattern(snakehead::str s, ::snk::re::Pattern<snakehead::str>* p, bool again)
 {
-    static constexpr snakehead::Function fn_{"pattern", "std_re_names.py", 28};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(p), snakehead::list<snakehead::Any>,
-              snakehead::str, snakehead::list<std::variant<snakehead::str, std::monostate>>);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, p);
+    SNK_DEF("pattern", 28, void);
+    SNK_ROOTS(s, p, (snakehead::list<snakehead::Any>) findall_1, (snakehead::str) shown_1,
+            (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1);
+
     if (again) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   p = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{std::in_place_index<1>, "a"}, 0));
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
+        p = ::snk::re::compile<snakehead::str>(
+                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                std::in_place_index<1>, "a"}, 0);  SNK_KEEP(p); SNK_CHECK_GC(30);
     }
     // L31: print(shown(p.findall(s)), len(p.split(s)))
     snakehead::list<snakehead::Any> findall_1 = p->findall(s, 0, std::int64_t{4611686018427387903});
-    snakehead::shadow::root<2>(snk_roots_, findall_1);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(findall_1); SNK_CHECK_GC(31);
     snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    snakehead::shadow::root<3>(snk_roots_, shown_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(31);
+            SNK_KEEP(shown_1); SNK_DROP(findall_1); SNK_CHECK(31);
     snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 = p->split(s, 0);
-    snakehead::shadow::root<4>(snk_roots_, split_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(31);
+            SNK_KEEP(split_1); SNK_DROP(p, s); SNK_CHECK(31);
     snakehead::print(shown_1, snakehead::len(split_1));
-    snakehead::shadow::root<3>(snk_roots_, shown_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(shown_1); SNK_DROP(shown_1, split_1); SNK_CHECK_GC(31);
 }
 
 // L34: def comp(s: str) -> None:
 void comp(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"comp", "std_re_names.py", 34};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("comp", 34, void);
+
     snakehead::str P = "a";
+            SNK_ROOTS(s, P, (snakehead::list<snakehead::Any>) findall_1, (snakehead::str) shown_1,
+                    (snakehead::list<snakehead::Int>) snk_h_comp_37_10,
+                    (snakehead::shadow::ErasedWide) snk_held_26, (snakehead::str) snk_h_v_P_37_10,
+                    (snakehead::list<snakehead::Int>) snk_h_comp_38_10,
+                    (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::str) snk_h_v_Q_38_10,
+                    (snakehead::dict<snakehead::str, snakehead::Int>) snk_h_comp_39_10,
+                    (snakehead::shadow::ErasedWide) snk_held_28, (snakehead::str) snk_h_v_P_39_10);
     // L36: print(shown(re.findall(P, s)))
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::list<snakehead::Any>,
-              snakehead::str, snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::dict<snakehead::str, snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, P);
-    snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, P},
-                                                                                   s, 0);
-    snakehead::shadow::root<2>(snk_roots_, findall_1);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> findall_1 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0);  SNK_KEEP(findall_1); SNK_CHECK_GC(36);
     snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    snakehead::shadow::root<3>(snk_roots_, shown_1);
-    SNK_CHECK(36);
-    snakehead::print(shown_1);
-    snakehead::shadow::root<3>(snk_roots_, shown_1);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(shown_1); SNK_CHECK(36);
+    snakehead::print(shown_1);  SNK_KEEP(shown_1); SNK_CHECK_GC(36);
     // L37: print([len(re.findall(P, s)) for P in ["a", "(a)(b)"]])
-    snakehead::list<snakehead::Int> snk_h_comp_37_10;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_37_10);
+    snakehead::list<snakehead::Int> snk_h_comp_37_10;  SNK_KEEP(snk_h_comp_37_10);
     {
         auto&& snk_held_26 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<5>(snk_roots_, snk_held_26);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_held_26); SNK_GC();
         for (snakehead::str snk_h_v_P_37_10 : snk_held_26) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_P_37_10);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(37);
+                    SNK_KEEP(snk_h_v_P_37_10); SNK_GC_POLL(37);
             // L37: [len(re.findall(P, s)) for P in ["a", "(a)(b)"]])
-            snakehead::list<snakehead::Any> findall_2 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                           snakehead::str>{std::in_place_index<1>, snk_h_v_P_37_10},
-                                                                                           s, 0);
-            SNK_CHECK(37);
+            snakehead::list<snakehead::Any> findall_2 =
+                    ::snk::re::findall<snakehead::str>(
+                    std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                    std::in_place_index<1>, snk_h_v_P_37_10}, s, 0);  SNK_CHECK(37);
             snk_h_comp_37_10.append(snakehead::len(findall_2));
         }
     }
-    snakehead::print(snk_h_comp_37_10);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_37_10);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_comp_37_10);  SNK_KEEP(snk_h_comp_37_10); SNK_CHECK_GC(37);
     // L38: print([len(re.findall(Q, s)) for Q in ["a", "(a)(b)"]])
-    snakehead::list<snakehead::Int> snk_h_comp_38_10;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_38_10);
+    snakehead::list<snakehead::Int> snk_h_comp_38_10;  SNK_KEEP(snk_h_comp_38_10);
     {
         auto&& snk_held_27 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_27);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_held_27); SNK_GC();
         for (snakehead::str snk_h_v_Q_38_10 : snk_held_27) {
-            snakehead::shadow::root<9>(snk_roots_, snk_h_v_Q_38_10);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(38);
+                    SNK_KEEP(snk_h_v_Q_38_10); SNK_GC_POLL(38);
             // L38: [len(re.findall(Q, s)) for Q in ["a", "(a)(b)"]])
-            snakehead::list<snakehead::Any> findall_3 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                           snakehead::str>{std::in_place_index<1>, snk_h_v_Q_38_10},
-                                                                                           s, 0);
-            SNK_CHECK(38);
+            snakehead::list<snakehead::Any> findall_3 =
+                    ::snk::re::findall<snakehead::str>(
+                    std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                    std::in_place_index<1>, snk_h_v_Q_38_10}, s, 0);  SNK_CHECK(38);
             snk_h_comp_38_10.append(snakehead::len(findall_3));
         }
     }
-    snakehead::print(snk_h_comp_38_10);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_38_10);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_comp_38_10);  SNK_KEEP(snk_h_comp_38_10); SNK_CHECK_GC(38);
     // L39: print({P: len(re.split(P, s)) for P in ["a", "(a)(b)"]}, shown(re.findall(P, s)))
-    snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_39_10;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_39_10);
+    snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_39_10;  SNK_KEEP(snk_h_comp_39_10);
     {
         auto&& snk_held_28 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<11>(snk_roots_, snk_held_28);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_held_28); SNK_GC();
         for (snakehead::str snk_h_v_P_39_10 : snk_held_28) {
-            snakehead::shadow::root<12>(snk_roots_, snk_h_v_P_39_10);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(39);
+                    SNK_KEEP(snk_h_v_P_39_10); SNK_GC_POLL(39);
             // L39: {P: len(re.split(P, s)) for P in ["a", "(a)(b)"]}, shown(re.findall(P, s)))
-            snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 = ::snk::re::split<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                                                     snakehead::str>{std::in_place_index<1>, snk_h_v_P_39_10},
-                                                                                                                     s,
-                                                                                                                     0,
-                                                                                                                     0);
-            SNK_CHECK(39);
+            snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
+                    ::snk::re::split<snakehead::str>(
+                    std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                    std::in_place_index<1>, snk_h_v_P_39_10}, s, 0, 0);  SNK_CHECK(39);
             snk_h_comp_39_10.set(snk_h_v_P_39_10, snakehead::len(split_1));
         }
     }
-    snakehead::list<snakehead::Any> findall_4 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, P},
-                                                                                   s, 0);
-    SNK_CHECK(39);
-    snakehead::str shown_2 = ::snk::std_re_names::shown(findall_4);
-    SNK_CHECK(39);
-    snakehead::print(snk_h_comp_39_10, shown_2);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_39_10);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> findall_4 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0);  SNK_CHECK(39);
+    snakehead::str shown_2 = ::snk::std_re_names::shown(findall_4);  SNK_CHECK(39);
+    snakehead::print(snk_h_comp_39_10, shown_2);  SNK_KEEP(snk_h_comp_39_10); SNK_CHECK_GC(39);
 }
 
 void f_closure_0::operator()(snakehead::str P)
 {
-    static constexpr snakehead::Function fn_{"f", "std_re_names.py", 45};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L46: print(shown(re.findall(P, s)))
-    SNK_ROOTS(depth_.context(), decltype(P), snakehead::list<snakehead::Any>);
-    snakehead::shadow::root<0>(snk_roots_, P);
-    snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, P},
-                                                                                   s, 0);
-    snakehead::shadow::root<1>(snk_roots_, findall_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::print(shown_1);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("f", 45, void);  SNK_ROOTS(P, (snakehead::list<snakehead::Any>) findall_1);
 
-void f_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->s);
+    // L46: print(shown(re.findall(P, s)))
+    snakehead::list<snakehead::Any> findall_1 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0);  SNK_KEEP(findall_1); SNK_DROP(P); SNK_CHECK_GC(46);
+    snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
+            SNK_DROP(findall_1); SNK_CHECK(46);
+    snakehead::print(shown_1);  SNK_CHECK_GC(46);
 }
 
 void g_closure_1::operator()(snakehead::str Q)
 {
-    static constexpr snakehead::Function fn_{"g", "std_re_names.py", 48};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L49: print(shown(re.findall(Q, s)))
-    SNK_ROOTS(depth_.context(), decltype(Q), snakehead::list<snakehead::Any>);
-    snakehead::shadow::root<0>(snk_roots_, Q);
-    snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, Q},
-                                                                                   s, 0);
-    snakehead::shadow::root<1>(snk_roots_, findall_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(49);
-    snakehead::print(shown_1);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("g", 48, void);  SNK_ROOTS(Q, (snakehead::list<snakehead::Any>) findall_1);
 
-void g_closure_1::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->s);
+    // L49: print(shown(re.findall(Q, s)))
+    snakehead::list<snakehead::Any> findall_1 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, Q}, s, 0);  SNK_KEEP(findall_1); SNK_DROP(Q); SNK_CHECK_GC(49);
+    snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
+            SNK_DROP(findall_1); SNK_CHECK(49);
+    snakehead::print(shown_1);  SNK_CHECK_GC(49);
 }
 
 // L42: def inner(s: str) -> None:
 void inner(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"inner", "std_re_names.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("inner", 42, void);
+
     snakehead::str P = "a";
+
     snakehead::fn<void(snakehead::str)> f = f_closure_0{s};
-    snakehead::fn<void(snakehead::str)> g = g_closure_1{s};
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::fn<void(snakehead::str)>,
-              snakehead::fn<void(snakehead::str)>);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, P);
-    snakehead::shadow::root<2>(snk_roots_, f);
-    snakehead::shadow::root<3>(snk_roots_, g);
-    f("(a)(b)");
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    g("(a)(b)");
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+
+    snakehead::fn<void(snakehead::str)> g = g_closure_1{s};  SNK_ROOTS(s, P, f, g);
+
+    f("(a)(b)");  SNK_CHECK_GC(51);
+    g("(a)(b)");  SNK_DROP(f, g); SNK_CHECK_GC(52);
     // L53: print(shown(re.findall(P, s)))
-    snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, P},
-                                                                                   s, 0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(53);
-    snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-    SNK_CHECK(53);
-    snakehead::print(shown_1);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> findall_1 =
+            ::snk::re::findall<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, P}, s, 0);  SNK_DROP(P, s); SNK_CHECK(53);
+    snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);  SNK_CHECK(53);
+    snakehead::print(shown_1);  SNK_CHECK_GC(53);
 }
 
 // L56: def loop(s: str) -> None:
 void loop(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"loop", "std_re_names.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_DEF("loop", 56, void);
+    SNK_ROOTS(s, (snakehead::shadow::ErasedWide) snk_held_29, (snakehead::str) Q);
+
     {
         auto&& snk_held_29 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_29);
-        snakehead::shadow::safe_point();
-        for (snakehead::str Q : snk_held_29) {
-            snakehead::shadow::root<2>(snk_roots_, Q);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(57);
+                SNK_KEEP(snk_held_29); SNK_GC();
+        for (snakehead::str Q : snk_held_29) {  SNK_KEEP(Q); SNK_GC_POLL(57);
             // L58: print(shown(re.findall(Q, s)))
-            snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                           snakehead::str>{std::in_place_index<1>, Q},
-                                                                                           s, 0);
-            SNK_CHECK(58);
-            snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-            SNK_CHECK(58);
-            snakehead::print(shown_1);
-            SNK_CHECK(58);
+            snakehead::list<snakehead::Any> findall_1 =
+                    ::snk::re::findall<snakehead::str>(
+                    std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                    std::in_place_index<1>, Q}, s, 0);  SNK_CHECK(58);
+            snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);  SNK_CHECK(58);
+            snakehead::print(shown_1);  SNK_CHECK(58);
         }
     }
 }
@@ -394,214 +263,150 @@ void loop(snakehead::str s)
 // L61: def star(s: str, *P: str) -> None:
 void star(snakehead::str s, snakehead::tuple_of<snakehead::str> P)
 {
-    static constexpr snakehead::Function fn_{"star", "std_re_names.py", 61};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(P), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, P);
-    for (snakehead::str x : P) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(62);
+    SNK_DEF("star", 61, void);  SNK_ROOTS(s, P, (snakehead::str) x);
+
+    for (snakehead::str x : P) {  SNK_KEEP(x); SNK_GC_POLL(62);
         // L63: print(shown(re.findall(x, s)))
-        snakehead::list<snakehead::Any> findall_1 = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, x},
-                                                                                       s, 0);
-        SNK_CHECK(63);
-        snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
-        SNK_CHECK(63);
-        snakehead::print(shown_1);
-        SNK_CHECK(63);
+        snakehead::list<snakehead::Any> findall_1 =
+                ::snk::re::findall<snakehead::str>(
+                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                std::in_place_index<1>, x}, s, 0);  SNK_CHECK(63);
+        snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);  SNK_CHECK(63);
+        snakehead::print(shown_1);  SNK_CHECK(63);
     }
 }
 
 // std_re_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_re_names.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::re::Pattern<snakehead::str>*,
-              ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>,
-              ::snk::re::Pattern<snakehead::str>*,
-              snakehead::list<snakehead::tuple_of<snakehead::str>>,
-              ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>,
-              ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>,
-              ::snk::re::Pattern<snakehead::str>*, ::snk::re::Match<snakehead::str>*,
-              std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>,
-              ::snk::re::Pattern<snakehead::str>*, ::snk::re::Match<snakehead::str>*,
-              ::snk::re::Match<snakehead::str>*, ::snk::re::Match<snakehead::str>*);
-    ::snk::re::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::re::Pattern<snakehead::str>*) compile_1,
+            (::snk::re::Pattern<snakehead::str>*) compile_2,
+            (snakehead::list<snakehead::str>) _findall_texts_1,
+            (::snk::re::Pattern<snakehead::str>*) compile_3,
+            (snakehead::list<snakehead::tuple_of<snakehead::str>>) _findall_groups_1,
+            (::snk::re::Pattern<snakehead::str>*) compile_4,
+            (snakehead::list<snakehead::str>) _findall_texts_2,
+            (::snk::re::Pattern<snakehead::str>*) compile_5,
+            (snakehead::list<snakehead::str>) _split_texts_1,
+            (::snk::re::Pattern<snakehead::str>*) compile_6,
+            (::snk::re::Match<snakehead::str>*) search_1,
+            (std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>) value_1,
+            (::snk::re::Pattern<snakehead::str>*) compile_7,
+            (::snk::re::Match<snakehead::str>*) search_2,
+            (::snk::re::Match<snakehead::str>*) search_3,
+            (::snk::re::Match<snakehead::str>*) search_4);
+
+    ::snk::re::snk_h_init();  SNK_GC();
+
     ::snk::std_re_names::Q = snakehead::stored_global<snakehead::str>("a");
-    ::snk::std_re_names::param("abab", "(a)(b)");
-    SNK_CHECK(66);
-    snakehead::shadow::safe_point();
-    ::snk::std_re_names::param("abab", "");
-    SNK_CHECK(67);
-    ::snk::std_re_names::default_("abab", "(a)(b)");
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+
+    ::snk::std_re_names::param("abab", "(a)(b)");  SNK_CHECK_GC(66);
+    ::snk::std_re_names::param("abab", "");  SNK_CHECK(67);
+    ::snk::std_re_names::default_("abab", "(a)(b)");  SNK_CHECK_GC(68);
     // L69: pattern("abab", re.compile("(a)(b)"), False)
-    ::snk::re::Pattern<snakehead::str>* compile_1 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, "(a)(b)"},
-                                                                                       0);
-    snakehead::shadow::root<0>(snk_roots_, compile_1);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    ::snk::std_re_names::pattern("abab", compile_1, false);
-    SNK_CHECK(69);
-    ::snk::std_re_names::comp("abab");
-    SNK_CHECK(70);
-    ::snk::std_re_names::inner("abab");
-    SNK_CHECK(71);
-    ::snk::std_re_names::loop("abab");
-    SNK_CHECK(72);
+    ::snk::re::Pattern<snakehead::str>* compile_1 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(a)(b)"}, 0);  SNK_KEEP(compile_1); SNK_CHECK_GC(69);
+    ::snk::std_re_names::pattern("abab", compile_1, false);  SNK_CHECK(69);
+    ::snk::std_re_names::comp("abab");  SNK_CHECK(70);
+    ::snk::std_re_names::inner("abab");  SNK_CHECK(71);
+    ::snk::std_re_names::loop("abab");  SNK_CHECK(72);
     ::snk::std_re_names::star("abab", snakehead::tuple_of<snakehead::str>{"a", "(a)(b)"});
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
+            SNK_CHECK_GC(73);
     // L74: print(re.findall(Q, "aba"))
-    ::snk::re::Pattern<snakehead::str>* compile_2 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, ::snk::std_re_names::Q},
-                                                                                       0);
-    snakehead::shadow::root<1>(snk_roots_, compile_2);
-    SNK_CHECK(74);
-    snakehead::list<snakehead::str> _findall_texts_1 = compile_2->_findall_texts("aba", 0,
-                                                                                 std::int64_t{4611686018427387903});
-    snakehead::shadow::root<2>(snk_roots_, _findall_texts_1);
-    SNK_CHECK(74);
-    snakehead::print(_findall_texts_1);
-    snakehead::shadow::root<2>(snk_roots_, _findall_texts_1);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    // L75: print(re.findall(r"(?#[)(a)(b)", "ab"), re.findall(r"(?#(()a", "ab"), re.split(r"(?#()a", "bab"))
-    ::snk::re::Pattern<snakehead::str>* compile_3 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, "(?#[)(a)(b)"},
-                                                                                       0);
-    snakehead::shadow::root<3>(snk_roots_, compile_3);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_1 = compile_3->_findall_groups("ab",
-                                                                                                        0,
-                                                                                                        std::int64_t{4611686018427387903});
-    snakehead::shadow::root<4>(snk_roots_, _findall_groups_1);
-    SNK_CHECK(75);
-    ::snk::re::Pattern<snakehead::str>* compile_4 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, "(?#(()a"},
-                                                                                       0);
-    snakehead::shadow::root<5>(snk_roots_, compile_4);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> _findall_texts_2 = compile_4->_findall_texts("ab", 0,
-                                                                                 std::int64_t{4611686018427387903});
-    snakehead::shadow::root<6>(snk_roots_, _findall_texts_2);
-    SNK_CHECK(75);
-    ::snk::re::Pattern<snakehead::str>* compile_5 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, "(?#()a"},
-                                                                                       0);
-    snakehead::shadow::root<7>(snk_roots_, compile_5);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
+    ::snk::re::Pattern<snakehead::str>* compile_2 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, ::snk::std_re_names::Q}, 0);
+            SNK_KEEP(compile_2); SNK_CHECK(74);
+    snakehead::list<snakehead::str> _findall_texts_1 =
+            compile_2->_findall_texts("aba", 0, std::int64_t{4611686018427387903});
+            SNK_KEEP(_findall_texts_1); SNK_CHECK(74);
+    snakehead::print(_findall_texts_1);  SNK_KEEP(_findall_texts_1); SNK_CHECK_GC(74);
+    // L75: print(re.findall(r"(?#[)(a)(b)", "ab"), re.findall(r"(?#(()a", "ab"),
+    //         re.split(r"(?#()a", "bab"))
+    ::snk::re::Pattern<snakehead::str>* compile_3 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(?#[)(a)(b)"}, 0);  SNK_KEEP(compile_3); SNK_CHECK_GC(75);
+    snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_1 =
+            compile_3->_findall_groups("ab", 0, std::int64_t{4611686018427387903});
+            SNK_KEEP(_findall_groups_1); SNK_CHECK(75);
+    ::snk::re::Pattern<snakehead::str>* compile_4 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(?#(()a"}, 0);  SNK_KEEP(compile_4); SNK_CHECK_GC(75);
+    snakehead::list<snakehead::str> _findall_texts_2 =
+            compile_4->_findall_texts("ab", 0, std::int64_t{4611686018427387903});
+            SNK_KEEP(_findall_texts_2); SNK_CHECK(75);
+    ::snk::re::Pattern<snakehead::str>* compile_5 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(?#()a"}, 0);  SNK_KEEP(compile_5); SNK_CHECK_GC(75);
     snakehead::list<snakehead::str> _split_texts_1 = compile_5->_split_texts("bab", 0);
-    snakehead::shadow::root<8>(snk_roots_, _split_texts_1);
-    SNK_CHECK(75);
+            SNK_KEEP(_split_texts_1); SNK_CHECK(75);
     snakehead::print(_findall_groups_1, _findall_texts_2, _split_texts_1);
-    snakehead::shadow::root<4>(snk_roots_, _findall_groups_1);
-    snakehead::shadow::root<6>(snk_roots_, _findall_texts_2);
-    snakehead::shadow::root<8>(snk_roots_, _split_texts_1);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(_findall_groups_1, _findall_texts_2, _split_texts_1); SNK_CHECK_GC(75);
     // L77: p = re.compile(r"()\1")
-    ::snk::re::Pattern<snakehead::str>* compile_6 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, "()\\1"},
-                                                                                       0);
-    snakehead::shadow::root<9>(snk_roots_, compile_6);
-    SNK_CHECK(77);
-    snakehead::shadow::safe_point();
-    ::snk::std_re_names::p = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_6);
-    SNK_CHECK(77);
+    ::snk::re::Pattern<snakehead::str>* compile_6 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "()\\1"}, 0);  SNK_KEEP(compile_6); SNK_CHECK_GC(77);
+    ::snk::std_re_names::p = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(
+            compile_6);  SNK_CHECK(77);
     // L78: m = p.search("abcdefgh", 6, 3)
     ::snk::re::Match<snakehead::str>* search_1 = ::snk::std_re_names::p->search("abcdefgh", 6, 3);
-    snakehead::shadow::root<10>(snk_roots_, search_1);
-    SNK_CHECK(78);
+            SNK_KEEP(search_1); SNK_CHECK(78);
     ::snk::std_re_names::m = snakehead::stored_global<::snk::re::Match<snakehead::str>*>(search_1);
-    SNK_CHECK(78);
+            SNK_CHECK(78);
     // L79: print(m.span() if m is not None else None)
     std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> value_1;
-    snakehead::shadow::root<11>(snk_roots_, value_1);
+            SNK_KEEP(value_1);
     if (::snk::std_re_names::m != nullptr) {
-        std::pair<snakehead::Int, snakehead::Int> span_1 = ::snk::std_re_names::m->span(std::variant<snakehead::Int,
-                                                                                        snakehead::str>{std::in_place_index<0>, 0});
-        SNK_CHECK(79);
-        snakehead::shadow::root<11>(snk_roots_, value_1 = std::variant<std::pair<snakehead::Int,
-                                    snakehead::Int>,
-                                    std::monostate>{std::in_place_index<0>, span_1});
+        std::pair<snakehead::Int, snakehead::Int> span_1 =
+                ::snk::std_re_names::m->span(
+                std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+                SNK_CHECK(79);
+        value_1 = std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
+                std::in_place_index<0>, span_1};  SNK_KEEP(value_1);
     } else {
-        snakehead::shadow::root<11>(snk_roots_, value_1 = std::variant<std::pair<snakehead::Int,
-                                    snakehead::Int>, std::monostate>{std::in_place_index<1>});
+        value_1 = std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
+                std::in_place_index<1>};  SNK_KEEP(value_1);
     }
-    snakehead::print(::snk::std_re_names::union_text_(value_1));
-    SNK_CHECK(79);
-    snakehead::shadow::safe_point();
+    snakehead::print(::snk::std_re_names::union_text_(value_1));  SNK_CHECK_GC(79);
     // L80: q = re.compile(r"(x?)\1y")
-    ::snk::re::Pattern<snakehead::str>* compile_7 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                       snakehead::str>{std::in_place_index<1>, "(x?)\\1y"},
-                                                                                       0);
-    snakehead::shadow::root<12>(snk_roots_, compile_7);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
-    ::snk::std_re_names::q = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_7);
-    SNK_CHECK(80);
+    ::snk::re::Pattern<snakehead::str>* compile_7 =
+            ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(x?)\\1y"}, 0);  SNK_KEEP(compile_7); SNK_CHECK_GC(80);
+    ::snk::std_re_names::q = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(
+            compile_7);  SNK_CHECK(80);
     // L81: print(q.search("xxy", 1, 0), re.search(r"(a)\1", "aab"), re.search(r"(a)\1", "ab"))
     ::snk::re::Match<snakehead::str>* search_2 = ::snk::std_re_names::q->search("xxy", 1, 0);
-    snakehead::shadow::root<13>(snk_roots_, search_2);
-    SNK_CHECK(81);
-    ::snk::re::Match<snakehead::str>* search_3 = ::snk::re::search<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, "(a)\\1"},
-                                                                                   "aab", 0);
-    snakehead::shadow::root<14>(snk_roots_, search_3);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    ::snk::re::Match<snakehead::str>* search_4 = ::snk::re::search<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                                                                   snakehead::str>{std::in_place_index<1>, "(a)\\1"},
-                                                                                   "ab", 0);
-    snakehead::shadow::root<15>(snk_roots_, search_4);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(search_2); SNK_CHECK(81);
+    ::snk::re::Match<snakehead::str>* search_3 =
+            ::snk::re::search<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(a)\\1"}, "aab", 0);  SNK_KEEP(search_3); SNK_CHECK_GC(81);
+    ::snk::re::Match<snakehead::str>* search_4 =
+            ::snk::re::search<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "(a)\\1"}, "ab", 0);  SNK_KEEP(search_4); SNK_CHECK_GC(81);
     snakehead::print(search_2, search_3, search_4);
-    snakehead::shadow::root<13>(snk_roots_, search_2);
-    snakehead::shadow::root<14>(snk_roots_, search_3);
-    snakehead::shadow::root<15>(snk_roots_, search_4);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
-                                       snakehead::str>{std::in_place_index<1>, "a|(b)"},
-                                       enum_value_(::snk::re::DEBUG));
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(82);
-    snakehead::shadow::safe_point();
-    snakehead::print(enum_value_(::snk::re::DEBUG));
-    SNK_CHECK(83);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(search_2, search_3, search_4); SNK_CHECK_GC(81);
+    ::snk::re::compile<snakehead::str>(
+            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            std::in_place_index<1>, "a|(b)"}, enum_value_(::snk::re::DEBUG));
+            SNK_DROP(_findall_groups_1, _findall_texts_1, _findall_texts_2, _split_texts_1);
+            SNK_DROP(compile_1, compile_2, compile_3, compile_4, compile_5, compile_6, compile_7);
+            SNK_DROP(search_1, search_2, search_3, search_4, value_1); SNK_CHECK_GC(82);
+    snakehead::print(enum_value_(::snk::re::DEBUG));  SNK_CHECK_GC(83);
 }
 
-// The module's initialisation (std_re_names.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_re_names.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -624,8 +429,20 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_re_names::snk_h_init();
-    SNK_CHECK(4);
+
+    ::snk::std_re_names::snk_h_init();  SNK_CHECK(4);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void f_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->s);
+}
+
+void g_closure_1::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->s);
 }
 
 }  // namespace snk::std_re_names

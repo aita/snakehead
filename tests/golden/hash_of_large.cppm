@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::hash_of_large {
 
+inline constexpr const char* snk_file_ = "hash_of_large.py";
+
 // L2: class U:
 struct U : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -62,7 +64,8 @@ void main();
 // hash_of_large.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L34: main()

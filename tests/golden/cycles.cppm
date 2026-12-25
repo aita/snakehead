@@ -21,6 +21,8 @@ import walker;
 
 export namespace snk::cycles {
 
+inline constexpr const char* snk_file_ = "cycles.py";
+
 snakehead::Int pong(snakehead::Int n);
 
 // L10: class Other(Exception):

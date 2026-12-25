@@ -10,4 +10,4 @@ def churn(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionErro
 def main(number: str, text: str) -> None: may raise AttributeError, TypeError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes number, text
 def $init() -> None: may raise AttributeError, TypeError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise AttributeError, TypeError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 202068931658dceff4c8874fc6d0677c
+cpp-interface 582a8a56954d38cf7efbb5242c8ef2e9

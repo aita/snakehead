@@ -18,6 +18,8 @@ import io;
 
 export namespace snk::io_unclosed {
 
+inline constexpr const char* snk_file_ = "io_unclosed.py";
+
 // L11: class Log:
 struct Log : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -53,10 +55,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_unclosed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_unclosed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_unclosed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files left open: written at the program's end, however they are held.""" import io import os os.makedirs("build", exist_ok=True) path = "build/io_unclosed.tmp" kept = open(path, "wb") class Log:
+// L1: """Files left open: written at the program's end, however they are held.""" import io import
+//         os os.makedirs("build", exist_ok=True) path = "build/io_unclosed.tmp" kept = open(path,
+//         "wb") class Log:
 void snk_h_start();
 
 }  // namespace snk::io_unclosed

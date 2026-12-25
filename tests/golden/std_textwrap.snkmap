@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file textwrap.cppm ../../stdlib/textwrap.py
 file textwrap.impl.cpp ../../stdlib/textwrap.py
-46 335 def dedent(text: str) -> str:
-54 350 lines = text.split("\n")
-58 353 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
-70 354 l1 = min(non_blank_lines) if non_blank_lines else ""
-84 355 l2 = max(non_blank_lines) if non_blank_lines else ""
-97 356 margin = 0
-100 359 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-113 360 margin += 1
-117 361 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-135 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-139 374 prefixed_lines: list[str] = []
-146 375 for line in text.splitlines(True):
-153 376 if (not line.isspace()) if predicate is None else predicate(line):
-163 377 prefixed_lines.append(prefix)
-165 378 prefixed_lines.append(line)
-170 379 return "".join(prefixed_lines)
+47 335 def dedent(text: str) -> str:
+57 350 lines = text.split("\n")
+59 353 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
+68 354 l1 = min(non_blank_lines) if non_blank_lines else ""
+78 355 l2 = max(non_blank_lines) if non_blank_lines else ""
+88 356 margin = 0
+91 359 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+104 360 margin += 1
+108 361 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+124 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+129 374 prefixed_lines: list[str] = []
+132 375 for line in text.splitlines(True):
+137 376 if (not line.isspace()) if predicate is None else predicate(line):
+145 377 prefixed_lines.append(prefix)
+147 378 prefixed_lines.append(line)
+151 379 return "".join(prefixed_lines)
 file std_textwrap.cppm std_textwrap.py
 0 17 main()
-19 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
-26 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
+21 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
+28 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
 file std_textwrap.impl.cpp std_textwrap.py
 0 17 main()
 19 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
-f 20 25 12 <lambda>
-29 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
-44 6 def main() -> None:
-54 7 print(repr(textwrap.dedent("    a\n      b\n    c\n")))
-64 8 print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
-89 9 print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
-114 10 print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
-132 11 print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
-150 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
-168 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
-f 45 185 6 main
+f 20 24 12 <lambda>
+26 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
+37 6 def main() -> None:
+47 7 print(repr(textwrap.dedent("    a\n      b\n    c\n")))
+53 8 print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
+63 9 print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
+74 10 print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
+82 11 print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
+91 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
+100 13 print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
+f 38 108 6 main

@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::totals {
 
+inline constexpr const char* snk_file_ = "totals.py";
+
 // L5: class Tally:
 struct Tally : snakehead::Object {
     static const snakehead::GcType gc_type;

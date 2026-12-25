@@ -1,70 +1,68 @@
 snakehead-sourcemap 1
 file typing_names.cppm typing_names.py
-21 17 class Parser:
-39 59 class Row(TypedDict):
-54 64 def numbers() -> Generator[int]:
+24 17 class Parser:
+42 59 class Row(TypedDict):
+57 64 def numbers() -> Generator[int]:
 file typing_names.impl.cpp typing_names.py
-22 18 def __init__(self, text: str) -> None:
-24 19 self.text = text
-28 21 def fail(self, why: str) -> NoReturn:
+23 18 def __init__(self, text: str) -> None:
+25 19 self.text = text
+29 21 def fail(self, why: str) -> NoReturn:
 34 22 raise SyntaxError(why)
-f 29 35 21 fail
+f 30 35 21 fail
 38 24 def number(self) -> int:
-45 25 if self.text.isdigit():
-47 26 return int(self.text)
-54 27 self.fail(f"no number: {self.text}")
-f 39 62 24 number
-113 65 yield 1
-124 66 yield 2
-c 101 137 64 numbers
-175 8 def stop(why: str) -> Never:
-181 9 raise ValueError(why)
-f 176 182 8 stop
-185 12 def again(why: str) -> NoReturn:
-190 13 print("again")
-191 14 stop(why)
-f 186 195 12 again
-198 30 def positive(x: int | None) -> int:
-203 31 if x is None:
-204 32 stop("none")
-209 33 if x > 0:
-210 34 return x
-212 36 again("negative")
-f 199 218 30 positive
-221 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-244 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-f 227 268 39 old
-271 43 def literal(q: LiteralString) -> str:
-273 44 return q + "!"
-277 47 def kind(x: int | str | None | float) -> str:
-280 48 if isinstance(x, int | str):
-281 49 return "int or str"
-283 50 if isinstance(x, NoneType):
-284 51 return "none"
-286 52 return "float"
-290 55 def some(x: int | str | None) -> bool:
-292 56 return isinstance(x, int | None)
-296 69 def main() -> None:
-315 70 print(positive(3), Parser("12").number())
-328 71 for x in (None, -1):
-338 72 try:
-342 73 print(positive(x))
-l 339 346
-350 75 print("ValueError", e)
-l 347 354
-355 72 try:
-358 76 try:
-361 77 Parser("x").number()
-l 359 364
-368 79 print("SyntaxError", e)
-l 365 377
-378 76 try:
-380 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-407 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-417 82 n = assert_type(len("abc"), int)
-419 83 print(n, list(numbers()))
-439 84 row: Row = {"a": 1, "b": "x"}
-442 85 print(row["a"])
-f 297 446 69 main
-449 88 main()
-f 450 457 1 <module>
+42 25 if self.text.isdigit():
+44 26 return int(self.text)
+48 27 self.fail(f"no number: {self.text}")
+f 39 52 24 number
+76 65 yield 1
+86 66 yield 2
+c 66 98 64 numbers
+125 8 def stop(why: str) -> Never:
+130 9 raise ValueError(why)
+f 126 131 8 stop
+134 12 def again(why: str) -> NoReturn:
+138 13 print("again")
+139 14 stop(why)
+f 135 142 12 again
+145 30 def positive(x: int | None) -> int:
+149 31 if x is None:
+150 32 stop("none")
+154 33 if x > 0:
+155 34 return x
+157 36 again("negative")
+f 146 162 30 positive
+166 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
+180 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
+f 170 200 39 old
+203 43 def literal(q: LiteralString) -> str:
+205 44 return q + "!"
+209 47 def kind(x: int | str | None | float) -> str:
+212 48 if isinstance(x, int | str):
+213 49 return "int or str"
+215 50 if isinstance(x, NoneType):
+216 51 return "none"
+218 52 return "float"
+222 55 def some(x: int | str | None) -> bool:
+224 56 return isinstance(x, int | None)
+228 69 def main() -> None:
+246 70 print(positive(3), Parser("12").number())
+252 71 for x in (None, -1):
+259 72 try:
+261 73 print(positive(x))
+l 260 263
+265 75 print("ValueError", e)
+l 264 267
+270 76 try:
+271 77 Parser("x").number()
+l 271 272
+274 79 print("SyntaxError", e)
+l 273 276
+278 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+291 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+309 82 n = assert_type(len("abc"), int)
+311 83 print(n, list(numbers()))
+321 84 row: Row = {"a": 1, "b": "x"}
+322 85 print(row["a"])
+f 229 323 69 main
+326 88 main()
+f 327 331 1 <module>

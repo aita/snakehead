@@ -3,4 +3,4 @@ module classreg (classreg.py)
 imports 
 def register[T](cls: type[T]) -> type[T]: may raise RecursionError; may allocate; escapes cls
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 8dcb7783ccfe2a075b743b5be313ac1e
+cpp-interface c0b74a8995b2a7fc5f28283d81e32dcf

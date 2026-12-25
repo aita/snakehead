@@ -6,4 +6,4 @@ def other() -> None: may allocate
 def every(fs: list[Callable[[], None]]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 7682cf5fbda2e74cd71ecf637fd405f7
+cpp-interface 713964cbb60fcec2c98776b7f572482f

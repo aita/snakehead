@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::strings {
 
+inline constexpr const char* snk_file_ = "strings.py";
+
 // L6: @dataclass
 // L7: class Named:
 struct Named : snakehead::Object {

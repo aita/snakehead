@@ -1,4 +1,4 @@
 snakehead-interface 1
 module compression (../../stdlib/compression/__init__.py)
 imports 
-cpp-interface 8bdeed75acbd81fb10289b7839bafe0a
+cpp-interface e6c37b3535d8c6eb3b60e3ac0c5a1c87

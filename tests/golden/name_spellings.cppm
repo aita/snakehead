@@ -22,13 +22,18 @@ export module name_spellings;
 
 import snakehead;
 
+export namespace snk::name_spellings {
+
+inline constexpr const char* snk_file_ = "name_spellings.py";
+
+}  // namespace snk::name_spellings
+
 namespace snk::name_spellings {
 
 // L95: class _Color(Enum):
 enum class Color_ { RED, GREEN };
 inline constexpr snakehead::Descriptor Color_Zutype_{"_Color", nullptr, nullptr, "__main__",
-                                                     snakehead::type_id("__main__", "_Color"),
-                                                     snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "_Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color_, 2> enum_members_(Color_)
 {
@@ -79,10 +84,11 @@ inline std::string to_text(Color_ c) { return std::string("_Color.") + enum_name
 inline std::string repr_text(Color_ c)
 {
     return std::string("<_Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) +
-">";
+        ">";
 }
 
-inline std::uint64_t hash_key(Color_ c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color_ c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color_ a, Color_ b) { return a == b; }
 struct Shape_;
 
@@ -128,7 +134,8 @@ export namespace snk::name_spellings {
 
 // L90: def _corners(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Shape_ZuZucorners final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Shape_ZuZucorners final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -140,7 +147,8 @@ struct Shape_ZuZucorners final : snakehead::Generator<snakehead::Int, snakehead:
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

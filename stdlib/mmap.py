@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """mmap: a file's bytes, or anonymous memory, in the program's address space.
 
 m[i], m[a:b], find() and the rest copy what they give; memoryview(m) does not, and is the fast way to read or write many

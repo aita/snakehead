@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::locals {
 
+inline constexpr const char* snk_file_ = "locals.py";
+
 // L11: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;

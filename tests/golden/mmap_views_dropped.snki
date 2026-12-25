@@ -6,4 +6,4 @@ def kept(m: mmap) -> memoryview: may raise TypeError, Exception, ValueError, Zer
 def main() -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, KeyboardInterrupt, ZeroDivisionError, RecursionError, UnicodeEncodeError, KeyError; may allocate
 def $init() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, KeyboardInterrupt, ZeroDivisionError, RecursionError, UnicodeEncodeError, KeyError; may allocate
 def $start() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, KeyboardInterrupt, ZeroDivisionError, RecursionError, UnicodeEncodeError, KeyError; may allocate
-cpp-interface ba8ed88844c85d1b816453ba5750f482
+cpp-interface 4b792f5f2d5bbb89562e285abbafbb86

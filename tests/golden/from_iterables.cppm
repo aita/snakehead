@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::from_iterables {
 
+inline constexpr const char* snk_file_ = "from_iterables.py";
+
 struct Bag;
 
 // L7: class Bag:
@@ -62,7 +64,8 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -73,7 +76,8 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
 
 // L11: def items(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Bag_items final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Bag_items final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -88,7 +92,8 @@ struct Bag_items final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -113,7 +118,8 @@ void main();
 // from_iterables.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (from_iterables.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (from_iterables.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L73: main()

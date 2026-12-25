@@ -15,6 +15,12 @@ export module union_bytes;
 
 import snakehead;
 
+export namespace snk::union_bytes {
+
+inline constexpr const char* snk_file_ = "union_bytes.py";
+
+}  // namespace snk::union_bytes
+
 namespace snk::union_bytes {
 
 template <class... Ts>
@@ -61,19 +67,24 @@ struct H : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::bytes, snakehead::bytes> d = snakehead::dict<snakehead::bytes, snakehead::bytes>::of_object(nullptr);
-inline std::variant<snakehead::bytes, std::monostate> v = std::variant<snakehead::bytes, std::monostate>{std::monostate{}};
+inline snakehead::dict<snakehead::bytes, snakehead::bytes> d =
+        snakehead::dict<snakehead::bytes, snakehead::bytes>::of_object(nullptr);
+inline std::variant<snakehead::bytes, std::monostate> v =
+        std::variant<snakehead::bytes, std::monostate>{std::monostate{}};
 inline H* h{};
-inline snakehead::list<std::variant<snakehead::bytes, std::monostate>> xs = snakehead::list<std::variant<snakehead::bytes, std::monostate>>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::bytearray> e = snakehead::dict<snakehead::Int, snakehead::bytearray>::of_object(nullptr);
-inline std::variant<snakehead::bytearray, std::monostate> w = std::variant<snakehead::bytearray, std::monostate>{std::monostate{}};
+inline snakehead::list<std::variant<snakehead::bytes, std::monostate>> xs =
+        snakehead::list<std::variant<snakehead::bytes, std::monostate>>::of_object(nullptr);
+inline snakehead::dict<snakehead::Int, snakehead::bytearray> e =
+        snakehead::dict<snakehead::Int, snakehead::bytearray>::of_object(nullptr);
+inline std::variant<snakehead::bytearray, std::monostate> w =
+        std::variant<snakehead::bytearray, std::monostate>{std::monostate{}};
 
 // L3: def show(x: bytes | None) -> str:
 SNK_SMALL snakehead::str show(std::variant<snakehead::bytes, std::monostate> x);
 
 // L9: def many(x: bytes | str | int | None) -> str:
-SNK_SMALL snakehead::str many(std::variant<snakehead::bytes, snakehead::Int, snakehead::str,
-                              std::monostate> x);
+SNK_SMALL snakehead::str many(
+        std::variant<snakehead::bytes, snakehead::Int, snakehead::str, std::monostate> x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -89,7 +100,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // union_bytes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (union_bytes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (union_bytes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L27: d:

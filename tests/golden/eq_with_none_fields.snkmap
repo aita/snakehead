@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file eq_with_none_fields.cppm eq_with_none_fields.py
-19 5 class V:
-31 10 class A:
-50 17 class E(A):
+22 5 class V:
+34 10 class A:
+53 17 class E(A):
 file eq_with_none_fields.impl.cpp eq_with_none_fields.py
-g 19
-g 41
-85 21 def getv(k: int) -> V | None:
-87 22 return V(1) if k else None
-92 25 def gete(k: int) -> E | None:
-96 26 return E(1) if k else None
-102 29 for k in range(2):
-120 30 v = getv(k)
-124 31 print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
-159 32 e = gete(k)
-164 33 print(E(1) == e, e == E(1), E(1) != e, e == None)
-188 34 print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))
-f 103 210 1 <module>
-213 29 for k in range(2):
+g 20
+g 34
+53 21 def getv(k: int) -> V | None:
+55 22 return V(1) if k else None
+60 25 def gete(k: int) -> E | None:
+64 26 return E(1) if k else None
+69 29 for k in range(2):
+85 30 v = getv(k)
+91 31 print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
+110 32 e = gete(k)
+115 33 print(E(1) == e, e == E(1), E(1) != e, e == None)
+135 34 print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))
+f 70 160 1 <module>
+164 29 for k in range(2):

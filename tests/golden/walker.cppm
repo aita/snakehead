@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::walker {
 
+inline constexpr const char* snk_file_ = "walker.py";
+
 // L6: class Bad(Exception):
 struct Bad : snakehead::Exception {
     static const snakehead::GcType gc_type;

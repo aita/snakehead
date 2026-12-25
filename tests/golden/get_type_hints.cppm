@@ -19,11 +19,12 @@ import snakehead;
 
 export namespace snk::get_type_hints {
 
+inline constexpr const char* snk_file_ = "get_type_hints.py";
+
 // L7: class Color(Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -76,7 +77,8 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::get_type_hints
@@ -84,7 +86,8 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 namespace snk::get_type_hints {
 
 // reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "name\000sides\000meta\000x\000y\000label\000tags\000counts\000color\000owner\000kind\000mode\000pair\000small\000note\000opt\000either\000seq\000anything\000flag\000LIMIT\000a\000b\000c\000";
+inline constexpr char reflect_pool_[] =
+        "name\000sides\000meta\000x\000y\000label\000tags\000counts\000color\000owner\000kind\000mode\000pair\000small\000note\000opt\000either\000seq\000anything\000flag\000LIMIT\000a\000b\000c\000";
 
 }  // namespace snk::get_type_hints
 
@@ -108,16 +111,20 @@ struct Shape : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Shape_types_[] = {{snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Shape_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Shape_types_[0], static_cast<std::uint32_t>(offsetof(Shape, name) - snakehead::object_offset_of<Shape>), 0, 0, 0, 0, nullptr},
-                                                       {5, snakehead::MemberKind::Field, 1039, &Shape_types_[1], static_cast<std::uint32_t>(offsetof(Shape, sides) - snakehead::object_offset_of<Shape>), 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Shape_types_[] =
+        {{snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member Shape_members_[] =
+        {{0, snakehead::MemberKind::Field, 1039, &Shape_types_[0],
+        static_cast<std::uint32_t>(offsetof(Shape, name) - snakehead::object_offset_of<Shape>), 0,
+        0, 0, 0, nullptr}, {5, snakehead::MemberKind::Field, 1039, &Shape_types_[1],
+        static_cast<std::uint32_t>(offsetof(Shape, sides) - snakehead::object_offset_of<Shape>), 0,
+        0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Shape_by_name_[] = {0, 1};
 inline constexpr snakehead::MemberRef Shape_fields_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::MemberRef Shape_vars_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Shape_table_{reflect_pool_, Shape_members_, Shape_by_name_, 2,
-                                                   nullptr, nullptr, Shape_fields_, 2, Shape_vars_,
-                                                   2, 5};
+        nullptr, nullptr, Shape_fields_, 2, Shape_vars_, 2, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -148,13 +155,13 @@ struct Point : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(double x, double y, std::variant<snakehead::str, std::monostate> label,
-               snakehead::list<snakehead::str> tags, snakehead::dict<snakehead::str,
-               snakehead::Int> counts, Color color, Shape* owner, const snakehead::Descriptor* kind,
-               snakehead::str mode, std::pair<snakehead::Int, snakehead::str> pair,
-               std::int32_t small, snakehead::Int note, std::variant<snakehead::Int,
-               std::monostate> opt, std::variant<snakehead::Int, snakehead::str> either,
-               snakehead::list<Point*> seq, snakehead::Any anything = snakehead::Any(),
-               bool flag = false);
+            snakehead::list<snakehead::str> tags,
+            snakehead::dict<snakehead::str, snakehead::Int> counts, Color color, Shape* owner,
+            const snakehead::Descriptor* kind, snakehead::str mode,
+            std::pair<snakehead::Int, snakehead::str> pair, std::int32_t small, snakehead::Int note,
+            std::variant<snakehead::Int, std::monostate> opt,
+            std::variant<snakehead::Int, snakehead::str> either, snakehead::list<Point*> seq,
+            snakehead::Any anything = snakehead::Any(), bool flag = false);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -163,57 +170,77 @@ struct Point : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Point_types_[] = {{snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Str, 0, true, 4, nullptr, nullptr},
-                                                        {snakehead::Kind::List, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr},
-                                                        {snakehead::Kind::Dict, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::dict<snakehead::str, snakehead::Int>>(), nullptr},
-                                                        {snakehead::Kind::Enum, 4, false, 0, &Color_type_, nullptr},
-                                                        {snakehead::Kind::Class, 0, true, 0, &Shape::descriptor, nullptr},
-                                                        {snakehead::Kind::Type, 0, false, 4, nullptr, nullptr},
-                                                        {snakehead::Kind::Str, 0, false, 2, nullptr, nullptr},
-                                                        {snakehead::Kind::Tuple, 0, false, 4, nullptr, nullptr},
-                                                        {snakehead::Kind::Fixed, 2, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, true, 4, nullptr, nullptr},
-                                                        {snakehead::Kind::Any, 0, false, 4, nullptr, nullptr},
-                                                        {snakehead::Kind::List, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::list<Point*>>(), nullptr},
-                                                        {snakehead::Kind::Any, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Bool, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Tag Point_tags_[] = {{&snakehead::StrObject::descriptor, 0, 0.0,
-                                                  reflect_pool_ + 11, 4}};
-inline constexpr snakehead::Member Point_members_[] = {{16, snakehead::MemberKind::Field, 1039, &Point_types_[0], static_cast<std::uint32_t>(offsetof(Point, x) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {18, snakehead::MemberKind::Field, 1039, &Point_types_[1], static_cast<std::uint32_t>(offsetof(Point, y) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {20, snakehead::MemberKind::Field, 1039, &Point_types_[2], static_cast<std::uint32_t>(offsetof(Point, label) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {26, snakehead::MemberKind::Field, 1039, &Point_types_[3], static_cast<std::uint32_t>(offsetof(Point, tags) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {31, snakehead::MemberKind::Field, 1039, &Point_types_[4], static_cast<std::uint32_t>(offsetof(Point, counts) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {38, snakehead::MemberKind::Field, 1039, &Point_types_[5], static_cast<std::uint32_t>(offsetof(Point, color) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {44, snakehead::MemberKind::Field, 1039, &Point_types_[6], static_cast<std::uint32_t>(offsetof(Point, owner) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {50, snakehead::MemberKind::Field, 1039, &Point_types_[7], static_cast<std::uint32_t>(offsetof(Point, kind) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {55, snakehead::MemberKind::Field, 1039, &Point_types_[8], static_cast<std::uint32_t>(offsetof(Point, mode) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {60, snakehead::MemberKind::Field, 1039, &Point_types_[9], static_cast<std::uint32_t>(offsetof(Point, pair) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {65, snakehead::MemberKind::Field, 1039, &Point_types_[10], static_cast<std::uint32_t>(offsetof(Point, small) - snakehead::object_offset_of<Point>), 0, 0, 0, 0, nullptr},
-                                                       {71, snakehead::MemberKind::Field, 1039, &Point_types_[11], static_cast<std::uint32_t>(offsetof(Point, note) - snakehead::object_offset_of<Point>), 0, 1, 0, 0, nullptr},
-                                                       {76, snakehead::MemberKind::Field, 1039, &Point_types_[12], static_cast<std::uint32_t>(offsetof(Point, opt) - snakehead::object_offset_of<Point>), 1, 0, 0, 0, nullptr},
-                                                       {80, snakehead::MemberKind::Field, 1039, &Point_types_[13], static_cast<std::uint32_t>(offsetof(Point, either) - snakehead::object_offset_of<Point>), 1, 0, 0, 0, nullptr},
-                                                       {87, snakehead::MemberKind::Field, 1039, &Point_types_[14], static_cast<std::uint32_t>(offsetof(Point, seq) - snakehead::object_offset_of<Point>), 1, 0, 0, 0, nullptr},
-                                                       {91, snakehead::MemberKind::Field, 1039, &Point_types_[15], static_cast<std::uint32_t>(offsetof(Point, anything) - snakehead::object_offset_of<Point>), 1, 0, 0, 0, nullptr},
-                                                       {100, snakehead::MemberKind::Field, 1039, &Point_types_[16], static_cast<std::uint32_t>(offsetof(Point, flag) - snakehead::object_offset_of<Point>), 1, 0, 0, 0, nullptr},
-                                                       {105, snakehead::MemberKind::ClassVar, 0, &Point_types_[17], 0, 1, 0, 0, 0, &Point::LIMIT}};
-inline constexpr std::uint16_t Point_by_name_[] = {17, 15, 5, 4, 13, 16, 7, 2, 8, 11, 12, 6, 9, 14,
-                                                   10, 3, 0, 1};
-inline constexpr snakehead::MemberRef Point_fields_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4},
-                                                         {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9},
-                                                         {0, 10}, {0, 11}, {0, 12}, {0, 13},
-                                                         {0, 14}, {0, 15}, {0, 16}};
-inline constexpr snakehead::MemberRef Point_vars_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4},
-                                                       {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9},
-                                                       {0, 10}, {0, 11}, {0, 12}, {0, 13}, {0, 14},
-                                                       {0, 15}, {0, 16}};
+inline constexpr snakehead::FieldType Point_types_[] =
+        {{snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Str, 0, true, 4, nullptr, nullptr},
+        {snakehead::Kind::List, 0, false, 4,
+        snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr},
+        {snakehead::Kind::Dict, 0, false, 4,
+        snakehead::reflect::container_descriptor<snakehead::dict<snakehead::str, snakehead::Int>>(),
+        nullptr}, {snakehead::Kind::Enum, 4, false, 0, &Color_type_, nullptr},
+        {snakehead::Kind::Class, 0, true, 0, &Shape::descriptor, nullptr},
+        {snakehead::Kind::Type, 0, false, 4, nullptr, nullptr},
+        {snakehead::Kind::Str, 0, false, 2, nullptr, nullptr},
+        {snakehead::Kind::Tuple, 0, false, 4, nullptr, nullptr},
+        {snakehead::Kind::Fixed, 2, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Int, 0, true, 4, nullptr, nullptr},
+        {snakehead::Kind::Any, 0, false, 4, nullptr, nullptr},
+        {snakehead::Kind::List, 0, false, 4,
+        snakehead::reflect::container_descriptor<snakehead::list<Point*>>(), nullptr},
+        {snakehead::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Bool, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Tag Point_tags_[] =
+        {{&snakehead::StrObject::descriptor, 0, 0.0, reflect_pool_ + 11, 4}};
+inline constexpr snakehead::Member Point_members_[] =
+        {{16, snakehead::MemberKind::Field, 1039, &Point_types_[0],
+        static_cast<std::uint32_t>(offsetof(Point, x) - snakehead::object_offset_of<Point>), 0, 0,
+        0, 0, nullptr}, {18, snakehead::MemberKind::Field, 1039, &Point_types_[1],
+        static_cast<std::uint32_t>(offsetof(Point, y) - snakehead::object_offset_of<Point>), 0, 0,
+        0, 0, nullptr}, {20, snakehead::MemberKind::Field, 1039, &Point_types_[2],
+        static_cast<std::uint32_t>(offsetof(Point, label) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {26, snakehead::MemberKind::Field, 1039, &Point_types_[3],
+        static_cast<std::uint32_t>(offsetof(Point, tags) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {31, snakehead::MemberKind::Field, 1039, &Point_types_[4],
+        static_cast<std::uint32_t>(offsetof(Point, counts) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {38, snakehead::MemberKind::Field, 1039, &Point_types_[5],
+        static_cast<std::uint32_t>(offsetof(Point, color) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {44, snakehead::MemberKind::Field, 1039, &Point_types_[6],
+        static_cast<std::uint32_t>(offsetof(Point, owner) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {50, snakehead::MemberKind::Field, 1039, &Point_types_[7],
+        static_cast<std::uint32_t>(offsetof(Point, kind) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {55, snakehead::MemberKind::Field, 1039, &Point_types_[8],
+        static_cast<std::uint32_t>(offsetof(Point, mode) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {60, snakehead::MemberKind::Field, 1039, &Point_types_[9],
+        static_cast<std::uint32_t>(offsetof(Point, pair) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {65, snakehead::MemberKind::Field, 1039, &Point_types_[10],
+        static_cast<std::uint32_t>(offsetof(Point, small) - snakehead::object_offset_of<Point>), 0,
+        0, 0, 0, nullptr}, {71, snakehead::MemberKind::Field, 1039, &Point_types_[11],
+        static_cast<std::uint32_t>(offsetof(Point, note) - snakehead::object_offset_of<Point>), 0,
+        1, 0, 0, nullptr}, {76, snakehead::MemberKind::Field, 1039, &Point_types_[12],
+        static_cast<std::uint32_t>(offsetof(Point, opt) - snakehead::object_offset_of<Point>), 1, 0,
+        0, 0, nullptr}, {80, snakehead::MemberKind::Field, 1039, &Point_types_[13],
+        static_cast<std::uint32_t>(offsetof(Point, either) - snakehead::object_offset_of<Point>), 1,
+        0, 0, 0, nullptr}, {87, snakehead::MemberKind::Field, 1039, &Point_types_[14],
+        static_cast<std::uint32_t>(offsetof(Point, seq) - snakehead::object_offset_of<Point>), 1, 0,
+        0, 0, nullptr}, {91, snakehead::MemberKind::Field, 1039, &Point_types_[15],
+        static_cast<std::uint32_t>(offsetof(Point, anything) - snakehead::object_offset_of<Point>),
+        1, 0, 0, 0, nullptr}, {100, snakehead::MemberKind::Field, 1039, &Point_types_[16],
+        static_cast<std::uint32_t>(offsetof(Point, flag) - snakehead::object_offset_of<Point>), 1,
+        0, 0, 0, nullptr}, {105, snakehead::MemberKind::ClassVar, 0, &Point_types_[17], 0, 1, 0, 0,
+        0, &Point::LIMIT}};
+inline constexpr std::uint16_t Point_by_name_[] =
+        {17, 15, 5, 4, 13, 16, 7, 2, 8, 11, 12, 6, 9, 14, 10, 3, 0, 1};
+inline constexpr snakehead::MemberRef Point_fields_[] =
+        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
+        {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}, {0, 16}};
+inline constexpr snakehead::MemberRef Point_vars_[] =
+        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
+        {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}, {0, 16}};
 inline constexpr snakehead::TypeTable Point_table_{reflect_pool_, Point_members_, Point_by_name_,
-                                                   18, Point_tags_, nullptr, Point_fields_, 17,
-                                                   Point_vars_, 17, 5};
+        18, Point_tags_, nullptr, Point_fields_, 17, Point_vars_, 17, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -236,16 +263,20 @@ struct Base : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Base_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                       {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Base_members_[] = {{111, snakehead::MemberKind::Field, 1039, &Base_types_[0], static_cast<std::uint32_t>(offsetof(Base, a) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr},
-                                                      {113, snakehead::MemberKind::Field, 1039, &Base_types_[1], static_cast<std::uint32_t>(offsetof(Base, b) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Base_types_[] =
+        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member Base_members_[] =
+        {{111, snakehead::MemberKind::Field, 1039, &Base_types_[0],
+        static_cast<std::uint32_t>(offsetof(Base, a) - snakehead::object_offset_of<Base>), 0, 0, 0,
+        0, nullptr}, {113, snakehead::MemberKind::Field, 1039, &Base_types_[1],
+        static_cast<std::uint32_t>(offsetof(Base, b) - snakehead::object_offset_of<Base>), 0, 0, 0,
+        0, nullptr}};
 inline constexpr std::uint16_t Base_by_name_[] = {0, 1};
 inline constexpr snakehead::MemberRef Base_fields_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::MemberRef Base_vars_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by_name_, 2,
-                                                  nullptr, nullptr, Base_fields_, 2, Base_vars_, 2,
-                                                  5};
+        nullptr, nullptr, Base_fields_, 2, Base_vars_, 2, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -267,16 +298,20 @@ struct Derived : Base {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Derived_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                          {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Derived_members_[] = {{111, snakehead::MemberKind::Field, 1039, &Derived_types_[0], static_cast<std::uint32_t>(offsetof(Base, a) - snakehead::object_offset_of<Base>), 0, 0, 0, 0, nullptr},
-                                                         {115, snakehead::MemberKind::Field, 1039, &Derived_types_[1], static_cast<std::uint32_t>(offsetof(Derived, c) - snakehead::object_offset_of<Derived>), 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Derived_types_[] =
+        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member Derived_members_[] =
+        {{111, snakehead::MemberKind::Field, 1039, &Derived_types_[0],
+        static_cast<std::uint32_t>(offsetof(Base, a) - snakehead::object_offset_of<Base>), 0, 0, 0,
+        0, nullptr}, {115, snakehead::MemberKind::Field, 1039, &Derived_types_[1],
+        static_cast<std::uint32_t>(offsetof(Derived, c) - snakehead::object_offset_of<Derived>), 0,
+        0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Derived_by_name_[] = {0, 1};
 inline constexpr snakehead::MemberRef Derived_fields_[] = {{1, 0}, {0, 1}, {1, 1}};
 inline constexpr snakehead::MemberRef Derived_vars_[] = {{1, 0}, {0, 1}, {1, 1}};
 inline constexpr snakehead::TypeTable Derived_table_{reflect_pool_, Derived_members_,
-                                                     Derived_by_name_, 2, nullptr, nullptr,
-                                                     Derived_fields_, 3, Derived_vars_, 3, 5};
+        Derived_by_name_, 2, nullptr, nullptr, Derived_fields_, 3, Derived_vars_, 3, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

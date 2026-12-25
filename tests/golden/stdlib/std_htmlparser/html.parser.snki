@@ -44,4 +44,4 @@ class HTMLParser: heap
   def handle_pi(data: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
   def unknown_decl(data: str) -> None: virtual; noalloc; overridden in std_htmlparser.P
 def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
-cpp-interface 933624b3aa606d566ff0a17b06c87ad3
+cpp-interface 0a4eefa39091f1af7ce288ca09498e12

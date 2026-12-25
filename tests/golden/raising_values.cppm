@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::raising_values {
 
+inline constexpr const char* snk_file_ = "raising_values.py";
+
 // L8: class Stop(Exception):
 struct Stop : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -60,8 +62,8 @@ snakehead::Int check_positive(snakehead::Int x);
 SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
-                                          snakehead::Int x);
+snakehead::list<snakehead::Int> apply_all(
+        snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs, snakehead::Int x);
 
 // L39: def run(action: Callable[[], None]) -> str:
 snakehead::str run(snakehead::fn<void()> action);
@@ -69,26 +71,16 @@ snakehead::str run(snakehead::fn<void()> action);
 // L47: def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
 template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
 {
-    static constexpr snakehead::Function fn_{"first_of", "raising_values.py", 47};
-    SNK_FRAME(T);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(test), T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, test);
-    for (T x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(48);
-        if (test(x)) {
-            snakehead::shadow::root<2>(snk_roots_, x);
+    SNK_DEF("first_of", 47, T);  SNK_ROOTS(xs, test, (T) x);
+
+    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(48);
+        if (test(x)) {  SNK_KEEP(x);
             return x;
-        } else {
-            snakehead::shadow::root<2>(snk_roots_, x);
+        } else {  SNK_KEEP(x);
         }
     }
     // L51: raise Stop("none matched")
-    Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "none matched");
-    SNK_CHECK(51);
+    Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "none matched");  SNK_CHECK(51);
     SNK_RAISE(stop_1, 51);
 }
 

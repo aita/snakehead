@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::list_starred {
 
+inline constexpr const char* snk_file_ = "list_starred.py";
+
 // L7: @dataclass
 // L8: class A:
 struct A : snakehead::Object {
@@ -66,7 +68,8 @@ struct C : A {
 
 // L22: def count(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct count final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -82,7 +85,8 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -99,7 +103,7 @@ snakehead::list<snakehead::Int> chain(snakehead::Int n);
 
 // L37: def side(xs: list[int], n: int) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> side(snakehead::list<snakehead::Int> xs,
-                                               snakehead::Int n);
+        snakehead::Int n);
 
 // L43: def parts() -> None:
 void parts();

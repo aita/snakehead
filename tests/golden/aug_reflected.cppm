@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::aug_reflected {
 
+inline constexpr const char* snk_file_ = "aug_reflected.py";
+
 struct Many;
 struct Tail;
 
@@ -102,7 +104,8 @@ inline snakehead::Int k{};
 
 // L26: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Tail_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Tail_ZuZuiter_Zu final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -114,7 +117,8 @@ struct Tail_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -125,7 +129,8 @@ struct Tail_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::
 
 // L31: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Many_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Many_ZuZuiter_Zu final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -137,7 +142,8 @@ struct Many_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -161,7 +167,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // aug_reflected.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (aug_reflected.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (aug_reflected.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L57: k = 1 k += More(4) print(k) def main() -> None:

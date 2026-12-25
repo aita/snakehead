@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::std_math {
 
+inline constexpr const char* snk_file_ = "std_math.py";
+
 // L9: def show(x: float) -> str:
 SNK_SMALL snakehead::str show(double x);
 
@@ -53,7 +55,8 @@ SNK_SMALL void main();
 // std_math.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_math.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_math.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L101: def main() -> None:

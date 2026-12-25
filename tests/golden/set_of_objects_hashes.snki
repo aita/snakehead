@@ -15,4 +15,4 @@ class Hashed: heap
 def main() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-cpp-interface f00a1610f9507f0fc6451400c2886823
+cpp-interface a37d2fba209cb5427da4168a2e879dfe

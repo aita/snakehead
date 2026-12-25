@@ -5,4 +5,4 @@ def shown(p: str, base: str) -> str: may raise RecursionError; may allocate; esc
 def main() -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, KeyError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, KeyError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, KeyError; may allocate
-cpp-interface 916a9afb7f756e785aadcab6c4873491
+cpp-interface 772d8a5309809cd984f5d7f82fee3c77

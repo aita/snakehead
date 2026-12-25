@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::str_sized {
 
+inline constexpr const char* snk_file_ = "str_sized.py";
+
 // L5: def show(xs: list[str]) -> None:
 SNK_SMALL void show(snakehead::list<snakehead::str> xs);
 
@@ -25,7 +27,8 @@ void main();
 // str_sized.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (str_sized.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (str_sized.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L43: main()

@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::c_macro_names {
 
+inline constexpr const char* snk_file_ = "c_macro_names.py";
+
 // L21: class CLOCK_REALTIME:
 struct CLOCK_REALTIME_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -95,7 +97,7 @@ namespace snk::c_macro_names {
 
 // L40: def _leave(_try: int, _finally: int = 2) -> int:
 SNK_SMALL snakehead::Int snk_u_Zuleave(snakehead::Int snk_u_Zutry,
-                                       snakehead::Int snk_u_Zufinally = 2);
+        snakehead::Int snk_u_Zufinally = 2);
 
 }  // namespace snk::c_macro_names
 
@@ -115,7 +117,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // c_macro_names.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (c_macro_names.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (c_macro_names.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L54: def main() -> None:

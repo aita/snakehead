@@ -2,13 +2,13 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided, not built** (2026-12-25). For 0.4, and before the lowering is ported to Python.
+**Status: built in part** (decided 2026-12-25): step 1 of "The steps". For 0.4, and before the lowering is ported to Python.
 
-SPEC.md 1 says that the output is readable C++. Since the shadow stack (0.2) and the exceptions that are
-tested after each call (0.3) it is not: the management of roots, safe points and exceptions hides the program.
-Of the lines in the 1,138 golden `.impl.cpp` files that are not blank, a brace or a comment 52% are
+SPEC.md 1 says that the output is readable C++. From the shadow stack (0.2) and the exceptions that are
+tested after each call (0.3) until 0.4 it was not: the management of roots, safe points and exceptions hid the program.
+Of the lines in the 1,138 golden `.impl.cpp` files that were not blank, a brace or a comment 52% were
 management (the collector's 30.5%, exceptions 10.8%, the functions' heads 5.8%, the classes' tables 5.1%), and
-20.5% of the characters are the prefix `snakehead::`.
+20.5% of the characters were the prefix `snakehead::`.
 
 ## The aim
 
@@ -83,6 +83,29 @@ Two programs (`shop.py`, `n.py`, 40 lines each) written by hand in this form, cl
 - **Not measured:** generics, generators, closures, threads, the module form, MSVC (it needs `/Zc:preprocessor`), the
   stress mode, and the time of any larger program.
 
+## As built
+
+**Step 1.** The words are macros of `snakehead/check.hpp` and `snakehead/roots.hpp`; the printer (`cpp/emit.ml`) finds what they stand for in
+the tree that leaves `Shadow`, so no pass knows of them. What the text above does not say:
+
+- **More words.** `SNK_DEF_RECURSIVE`, `SNK_DEF_LEAF` (no depth is counted), `SNK_LIB_DEF` (`stdlib/`), `SNK_PART_OF` (a generator's
+  machine). `SNK_GC_WITH(a, b)` and `SNK_GC_BIG(n)` are the safe points of a function without a frame and after an int operator.
+  `SNK_KEEP_AS(slot, value)` is a store whose value is not the local of the slot's name. In a generator's machine `SNK_LEAVE_CHECK(line)`,
+  `SNK_LEAVE_REQUIRE(ok, line)`, `SNK_LEAVE_PASS()` and `SNK_LEAVE_POLL()` are the tests, which finish the generator.
+- **`SNK_ROOTS_IN(context, ...)`** where the function counts no depth, and `SNK_ROOTS_GROUPS((a, b), (c))` for more than 64 roots: MSVC
+  nests 256 macros at most, and a frame has had 379 slots. An `auto` local's slot keeps its type (`Erased`), so its name is not bare.
+- **Guards.** `SNK_EXCEPT(T, e)`, `SNK_EXCEPT_OF(T, (A, B), e)`, `SNK_ELSE`, `SNK_FINALLY`; `SNK_END_TRY` passes a pending exception on,
+  `SNK_END_GUARD` does not. `SNK_WITH(manager, line, T v) { } SNK_END_WITH`, and `SNK_WITH_ASKED(...) { } SNK_SUPPRESSED { }` where `__exit__` may
+  suppress. No words stand on the line of a guard's head: that line is the function's own in a fatal error's report, the lambda's start under it.
+- **Words after a closing brace** go on the next line.
+- **The object code is the same.** Of the 19,733 functions of 64 golden programs (generics, generators, closures, threads, dynamic code) with
+  clang 18 at `-O3`, 14 differ, by 8 instructions of 1,350,517 in all; with GCC 13, 78 of 21,656, by 31 fewer of 1,444,528. The module form
+  (clang, 12 programs): 171,657 instructions before and after, none different but the numbers of initialisers. The cause of the largest
+  difference (5 instructions): `x = e` and its store are two statements, where the store was given the assignment.
+- **The front end** took 1.53 s for 1.46 s on a file with 664 lines of `SNK_KEEP` or `SNK_DROP`.
+- **The yardstick:** windows of three statements in at most six lines 14.9% before, 35.4% after; lines over 100 columns 253,675 in all golden
+  files before, 1,299 after (583 of them in one program of comprehensions nested twenty deep).
+
 ## The steps
 
 Each is made in both printers at once (`cpp/emit.ml`, `compiler/python/cpp/emit.py`; `selfhost_test` compares them), and changes
@@ -98,7 +121,7 @@ the golden files.
    is right only where the body cannot put another dict in its place.
 
 **A test keeps it** (`tests/readability_test.py`, over the golden files): the share of windows of three statements that take at most six
-lines has a floor (15.5% today; about 35% by step 1), no management stands at a statement's indentation outside a head, and the number of
+lines has a floor (14.9% before step 1, 35.4% after it), no management stands at a statement's indentation outside a head, and the number of
 lines over 100 columns only falls.
 
 ## Two levels, one language

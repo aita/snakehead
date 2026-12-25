@@ -15,6 +15,12 @@ export module dict_get_tuple;
 
 import snakehead;
 
+export namespace snk::dict_get_tuple {
+
+inline constexpr const char* snk_file_ = "dict_get_tuple.py";
+
+}  // namespace snk::dict_get_tuple
+
 namespace snk::dict_get_tuple {
 
 template <class... Ts>
@@ -58,7 +64,8 @@ struct P {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::Int, std::pair<snakehead::Int, bool>> S = snakehead::dict<snakehead::Int, std::pair<snakehead::Int, bool>>::of_object(nullptr);
+inline snakehead::dict<snakehead::Int, std::pair<snakehead::Int, bool>> S =
+        snakehead::dict<snakehead::Int, std::pair<snakehead::Int, bool>>::of_object(nullptr);
 
 // L16: def main() -> None:
 void main();
@@ -72,7 +79,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // dict_get_tuple.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_get_tuple.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_get_tuple.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L13: S:

@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::int_bits {
 
+inline constexpr const char* snk_file_ = "int_bits.py";
+
 inline snakehead::Int HUGE_{};
 
 // L9: def bits(x: int) -> int:
@@ -34,7 +36,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_bits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_bits.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_bits.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L4: import math HUGE = -(2**70) def bits(x: int) -> int:

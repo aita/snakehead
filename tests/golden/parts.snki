@@ -7,4 +7,4 @@ class Part: heap
   def __init__(n: int) -> None: may raise ValueError, AttributeError, RecursionError; may allocate; escapes n
   def describe() -> str: virtual; may raise ValueError, AttributeError, RecursionError; may allocate; overridden in skipped.Maybe
 def show(p: Part) -> str: may raise ValueError, AttributeError, RecursionError; may allocate
-cpp-interface c9660ceaa30eab197b4354ac6dfa9426
+cpp-interface c87097f3bfd0a7921a5f73244e880a7b

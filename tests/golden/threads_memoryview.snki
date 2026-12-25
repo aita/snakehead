@@ -6,4 +6,4 @@ def total(v: memoryview, out: list[int], at: int) -> None: may raise ValueError,
 def main() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, OverflowError; may allocate
 def $init() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, OverflowError; may allocate
 def $start() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, OverflowError; may allocate
-cpp-interface ba19323ef0e644985beb0145e6e4a881
+cpp-interface a342c0583179779997205f08c424732d

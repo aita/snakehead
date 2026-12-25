@@ -22,41 +22,27 @@ namespace snk::arcade::snk_u_main {
 // L9: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "arcade/__main__.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::arcade::board::Board>,
-              ::snk::arcade::board::Board*);
-    snakehead::stack<::snk::arcade::board::Board> board_obj;
-    snakehead::shadow::root<0>(snk_roots_, board_obj);
+    SNK_DEF("main", 9, void);
+    SNK_ROOTS((snakehead::stack<::snk::arcade::board::Board>) board_obj,
+            (::snk::arcade::board::Board*) b);
+
+    snakehead::stack<::snk::arcade::board::Board> board_obj;  SNK_KEEP(board_obj);
     ::snk::arcade::board::Board* b = snakehead::init_rooted(board_obj.make());
-    snakehead::shadow::root<1>(snk_roots_, b);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(b); SNK_CHECK_GC(10);
     // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
     snakehead::Int walk_1 = ::snk::arcade::rules::walk(b,
-                                                       snakehead::list<::snk::arcade::rules::Move>{::snk::arcade::rules::Move::RIGHT, ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::RIGHT});
-    SNK_CHECK(11);
-    snakehead::print(walk_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
+            snakehead::list<::snk::arcade::rules::Move>{::snk::arcade::rules::Move::RIGHT,
+            ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::DOWN,
+            ::snk::arcade::rules::Move::RIGHT});  SNK_CHECK(11);
+    snakehead::print(walk_1);  SNK_CHECK_GC(11);
     // L12: print(b.get(0, 1), b.get(2, 2), b.score())
-    snakehead::Int get_1 = b->get(0, 1);
-    SNK_CHECK(12);
-    snakehead::Int get_2 = b->get(2, 2);
-    SNK_CHECK(12);
-    snakehead::Int score_1 = b->score();
-    SNK_CHECK(12);
-    snakehead::print(get_1, get_2, score_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    snakehead::Int get_1 = b->get(0, 1);  SNK_CHECK(12);
+    snakehead::Int get_2 = b->get(2, 2);  SNK_CHECK(12);
+    snakehead::Int score_1 = b->score();  SNK_CHECK(12);
+    snakehead::print(get_1, get_2, score_1);  SNK_CHECK_GC(12);
     // L13: print(b.get(4, 0))
-    snakehead::Int get_3 = b->get(4, 0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::print(get_3);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    snakehead::Int get_3 = b->get(4, 0);  SNK_DROP(b); SNK_CHECK(13);
+    snakehead::print(get_3);  SNK_CHECK_GC(13);
 }
 
 }  // namespace snk::arcade::snk_u_main

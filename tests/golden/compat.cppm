@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::compat {
 
+inline constexpr const char* snk_file_ = "compat.py";
+
 inline bool HAVE_FAST{};
 inline snakehead::Int LEVEL{};
 
@@ -27,7 +29,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // compat.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (compat.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (compat.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::compat

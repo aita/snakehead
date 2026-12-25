@@ -18,16 +18,20 @@ import threading;
 
 export namespace snk::threads_sqlite3 {
 
+inline constexpr const char* snk_file_ = "threads_sqlite3.py";
+
 inline ::snk::threading::Lock* lock{};
 inline snakehead::list<snakehead::Int> sums = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::list<snakehead::str>> kept = snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
+inline snakehead::list<snakehead::list<snakehead::str>> kept =
+        snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* shared{};
 inline ::snk::sqlite3::Connection* small{};
 inline ::snk::sqlite3::Connection* strict{};
 inline snakehead::list<snakehead::str> said = snakehead::list<snakehead::str>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* endless{};
 inline ::snk::threading::Event* stopped{};
-inline snakehead::list<::snk::threading::Thread*> threads = snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline snakehead::list<::snk::threading::Thread*> threads =
+        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 inline snakehead::Any row{};
@@ -71,7 +75,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_sqlite3.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_sqlite3.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_sqlite3.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import sqlite3 import threading lock = threading.Lock() sums:

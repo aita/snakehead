@@ -16,4 +16,4 @@ def pwrite(fd: int, data: bytes, offset: int) -> int: may raise AttributeError, 
 def lseek(fd: int, position: int, whence: int) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd, position, whence
 def pipe() -> tuple[int, int]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 40bb50f5872603b14c291bc0e5d4524f
+cpp-interface ad78acc5094915010a5eeb6bdfb48f81

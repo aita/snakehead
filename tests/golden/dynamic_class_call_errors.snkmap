@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
-19 9 class A:
-32 14 class B(A):
-40 18 class C(B):
-52 24 class D(C):
-60 28 class E:
-69 32 class F(E):
-81 38 class G:
-95 44 class H(G):
-107 48 class I(H):
-115 52 class N(NamedTuple):
-135 57 class X(ValueError):
-147 63 class Y(X):
-g 182
-183 63 class Y(X):
-g 199
-200 63 class Y(X):
-g 219
-220 63 class Y(X):
-g 262
-g 263
-264 63 class Y(X):
+22 9 class A:
+35 14 class B(A):
+43 18 class C(B):
+55 24 class D(C):
+63 28 class E:
+72 32 class F(E):
+84 38 class G:
+98 44 class H(G):
+110 48 class I(H):
+118 52 class N(NamedTuple):
+138 57 class X(ValueError):
+150 63 class Y(X):
+g 188
+189 63 class Y(X):
+g 229
+230 63 class Y(X):
+g 281
+282 63 class Y(X):
+g 377
+378 63 class Y(X):
+g 380
+381 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
-19 10 def __init__(self, x, *, k=1):
-21 11 self.x = x
-50 19 def __init__(self, x, y=2):
-55 20 super().__init__(x)
-56 21 self.y = y
-f 51 57 19 __init__
-97 33 def m(self):
-102 34 return 1
-f 98 103 33 m
-178 52 class N(NamedTuple):
-f 179 210 52 _make
-f 214 245 52 __repr__
-264 58 def __init__(self, a, b):
-272 59 super().__init__(a)
-274 60 self.b = b
-f 265 275 58 __init__
-304 67 def main():
-311 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-345 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-361 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-390 71 try:
-394 72 c(*args, **kw)
-408 73 print(c.__name__, args, kw, "ok")
-l 391 414
-418 75 print(c.__name__, args, kw, e)
-l 415 429
-430 71 try:
-f 305 437 67 main
-440 0 
-449 25 z = 1
-451 52 class N(NamedTuple):
-454 78 main()
-f 441 456 1 <module>
-459 0 
+20 10 def __init__(self, x, *, k=1):
+22 11 self.x = x
+26 19 def __init__(self, x, y=2):
+30 20 super().__init__(x)
+31 21 self.y = y
+f 27 32 19 __init__
+35 33 def m(self):
+39 34 return 1
+f 36 40 33 m
+65 52 class N(NamedTuple):
+f 66 83 52 _make
+f 87 104 52 __repr__
+107 58 def __init__(self, a, b):
+111 59 super().__init__(a)
+112 60 self.b = b
+f 108 113 58 __init__
+116 67 def main():
+122 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+141 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+160 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+180 71 try:
+182 72 c(*args, **kw)
+189 73 print(c.__name__, args, kw, "ok")
+l 181 193
+195 75 print(c.__name__, args, kw, e)
+l 194 201
+f 117 208 67 main
+211 0 
+219 25 z = 1
+222 52 class N(NamedTuple):
+227 78 main()
+f 212 228 1 <module>
+232 0 

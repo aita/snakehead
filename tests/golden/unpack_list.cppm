@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::unpack_list {
 
+inline constexpr const char* snk_file_ = "unpack_list.py";
+
 // L8: class Point:
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;

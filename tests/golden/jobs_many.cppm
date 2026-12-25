@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::jobs_many {
 
+inline constexpr const char* snk_file_ = "jobs_many.py";
+
 // L8: class Odd(Exception):
 struct Odd : snakehead::Exception {
     static const snakehead::GcType gc_type;

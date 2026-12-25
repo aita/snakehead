@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// a, b = v of a value whose length is known only when the program runs, counted as CPython counts it.
+// a, b = v of a value whose length is known only when the program runs, counted as CPython counts
+//         it.
 module;
 
 #include <utility>
@@ -15,6 +16,8 @@ export module unpack_counted;
 import snakehead;
 
 export namespace snk::unpack_counted {
+
+inline constexpr const char* snk_file_ = "unpack_counted.py";
 
 // L20: class P:
 struct P : snakehead::Object {
@@ -37,7 +40,8 @@ inline snakehead::str h{};
 
 // L7: def count() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct count final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -49,7 +53,8 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -87,7 +92,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // unpack_counted.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (unpack_counted.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (unpack_counted.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L15: A

@@ -1,78 +1,79 @@
 snakehead-sourcemap 1
 file dynamic_operator_order.cppm dynamic_operator_order.py
-17 5 class A:
-35 18 class Same(A):
-43 22 class Own(A):
-57 31 class Shy(A):
-71 40 class Other:
-86 57 tried(names + " +", lambda: a + b)
-95 58 tried(names + " -", lambda: a - b)
-g 120
-g 121
-g 122
-123 58 tried(names + " -", lambda: a - b)
-g 135
-g 136
-137 58 tried(names + " -", lambda: a - b)
-g 145
-g 146
-147 58 tried(names + " -", lambda: a - b)
-g 154
-155 58 tried(names + " -", lambda: a - b)
+20 5 class A:
+38 18 class Same(A):
+46 22 class Own(A):
+60 31 class Shy(A):
+74 40 class Other:
+89 57 tried(names + " +", lambda: a + b)
+98 58 tried(names + " -", lambda: a - b)
+g 125
+126 58 tried(names + " -", lambda: a - b)
+g 128
+129 58 tried(names + " -", lambda: a - b)
+g 131
+132 58 tried(names + " -", lambda: a - b)
+g 156
+157 58 tried(names + " -", lambda: a - b)
+g 159
+160 58 tried(names + " -", lambda: a - b)
+g 174
+175 58 tried(names + " -", lambda: a - b)
+g 177
+178 58 tried(names + " -", lambda: a - b)
+g 191
+192 58 tried(names + " -", lambda: a - b)
 file dynamic_operator_order.impl.cpp dynamic_operator_order.py
-17 6 def __add__(self, other):
-26 7 print("A.add", end=" ")
-29 8 return NotImplemented
-f 18 35 6 __add__
-38 10 def __radd__(self, other):
-43 11 print("A.radd", end=" ")
-44 12 return "A.radd"
-f 39 45 10 __radd__
-48 14 def __sub__(self, other):
-53 15 return "A.sub"
-f 49 54 14 __sub__
-82 23 def __radd__(self, other):
-87 24 print("Own.radd", end=" ")
-88 25 return "Own.radd"
-f 83 89 23 __radd__
-92 27 def __rsub__(self, other):
-97 28 return "Own.rsub"
-f 93 98 27 __rsub__
-114 32 def __radd__(self, other):
-122 33 print("Shy.radd", end=" ")
-125 34 return NotImplemented
-f 115 131 32 __radd__
-134 36 def __rsub__(self, other):
-143 37 return NotImplemented
-f 135 149 36 __rsub__
-165 41 def __radd__(self, other):
-170 42 return "Other.radd"
-f 166 171 41 __radd__
-186 45 def tried(what, f):
-194 46 try:
-198 47 print(what, f())
-l 195 208
-212 49 print(what, "TypeError", e)
-l 209 222
-223 46 try:
-f 187 224 45 tried
-226 57 tried(names + " +", lambda: a + b)
-f 227 238 57 <lambda>
-246 58 tried(names + " -", lambda: a - b)
-f 247 258 58 <lambda>
-267 52 def main():
-274 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-310 54 for a in vs:
-329 55 for b in vs:
-342 56 names = type(a).__name__ + " " + type(b).__name__
-357 57 tried(names + " +", lambda: a + b)
-g 362
-363 57 tried(names + " +", lambda: a + b)
-368 58 tried(names + " -", lambda: a - b)
-g 373
-374 58 tried(names + " -", lambda: a - b)
-387 55 for b in vs:
-390 54 for a in vs:
-f 268 391 52 main
-394 61 main()
-f 395 402 1 <module>
+18 6 def __add__(self, other):
+23 7 print("A.add", end=" ")
+25 8 return NotImplemented
+f 19 28 6 __add__
+31 10 def __radd__(self, other):
+35 11 print("A.radd", end=" ")
+36 12 return "A.radd"
+f 32 37 10 __radd__
+40 14 def __sub__(self, other):
+44 15 return "A.sub"
+f 41 45 14 __sub__
+48 23 def __radd__(self, other):
+52 24 print("Own.radd", end=" ")
+53 25 return "Own.radd"
+f 49 54 23 __radd__
+57 27 def __rsub__(self, other):
+61 28 return "Own.rsub"
+f 58 62 27 __rsub__
+65 32 def __radd__(self, other):
+69 33 print("Shy.radd", end=" ")
+71 34 return NotImplemented
+f 66 74 32 __radd__
+77 36 def __rsub__(self, other):
+82 37 return NotImplemented
+f 78 85 36 __rsub__
+88 41 def __radd__(self, other):
+92 42 return "Other.radd"
+f 89 93 41 __radd__
+96 45 def tried(what, f):
+100 46 try:
+102 47 print(what, f())
+l 101 104
+106 49 print(what, "TypeError", e)
+l 105 109
+f 97 110 45 tried
+112 57 tried(names + " +", lambda: a + b)
+f 113 120 57 <lambda>
+122 58 tried(names + " -", lambda: a - b)
+f 123 130 58 <lambda>
+133 52 def main():
+139 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+165 54 for a in vs:
+176 55 for b in vs:
+183 56 names = type(a).__name__ + " " + type(b).__name__
+192 57 tried(names + " +", lambda: a + b)
+g 201
+202 57 tried(names + " +", lambda: a + b)
+205 58 tried(names + " -", lambda: a - b)
+g 214
+215 58 tried(names + " -", lambda: a - b)
+f 134 221 52 main
+224 61 main()
+f 225 229 1 <module>

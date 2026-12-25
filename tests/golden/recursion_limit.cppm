@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::recursion_limit {
 
+inline constexpr const char* snk_file_ = "recursion_limit.py";
+
 // L7: def down(n: int) -> int:
 snakehead::Int down(snakehead::Int n);
 

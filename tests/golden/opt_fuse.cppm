@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::opt_fuse {
 
+inline constexpr const char* snk_file_ = "opt_fuse.py";
+
 // L105: @dataclass
 // L106: class Row:
 struct Row : snakehead::Object {
@@ -43,7 +45,8 @@ inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::
 
 // L124: def running(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct running final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct running final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -76,7 +79,8 @@ struct running final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -141,14 +145,12 @@ template <class T> T largest(snakehead::list<T> xs);
 
 template <> inline snakehead::Int largest<snakehead::Int>(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "opt_fuse.py", 142};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("largest", 142, snakehead::Int);
+
     // L143: return max([x for x in xs])
     snakehead::Int snk_h_max_of_comp_143_15 = 0;
     bool snk_h_seen_of_comp_143_15 = false;
-    for (snakehead::Int snk_h_v_x_143_15 : xs) {
-        SNK_SAFEPOINT(143);
+    for (snakehead::Int snk_h_v_x_143_15 : xs) {  SNK_POLL(143);
         if (!snk_h_seen_of_comp_143_15) {
             snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
             snk_h_seen_of_comp_143_15 = true;
@@ -156,27 +158,22 @@ template <> inline snakehead::Int largest<snakehead::Int>(snakehead::list<snakeh
             snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
         }
     }
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_143_15);
+            SNK_ROOTS(snk_h_max_of_comp_143_15);
     if (!snk_h_seen_of_comp_143_15) {
-        snakehead::shadow::root<0>(snk_roots_,
-                                   snk_h_max_of_comp_143_15 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(143);
-        snakehead::shadow::safe_point();
+        snk_h_max_of_comp_143_15 = snakehead::list_max(snakehead::list<snakehead::Int>());
+                SNK_KEEP(snk_h_max_of_comp_143_15); SNK_CHECK_GC(143);
     }
     return snk_h_max_of_comp_143_15;
 }
 
 template <> inline snakehead::str largest<snakehead::str>(snakehead::list<snakehead::str> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "opt_fuse.py", 142};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("largest", 142, snakehead::str);
+
     // L143: return max([x for x in xs])
     snakehead::str snk_h_max_of_comp_143_15 = "";
     bool snk_h_seen_of_comp_143_15 = false;
-    for (snakehead::str snk_h_v_x_143_15 : xs) {
-        SNK_SAFEPOINT(143);
+    for (snakehead::str snk_h_v_x_143_15 : xs) {  SNK_POLL(143);
         if (!snk_h_seen_of_comp_143_15) {
             snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
             snk_h_seen_of_comp_143_15 = true;
@@ -184,13 +181,10 @@ template <> inline snakehead::str largest<snakehead::str>(snakehead::list<snakeh
             snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
         }
     }
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_143_15);
+            SNK_ROOTS(snk_h_max_of_comp_143_15);
     if (!snk_h_seen_of_comp_143_15) {
-        snakehead::shadow::root<0>(snk_roots_,
-                                   snk_h_max_of_comp_143_15 = snakehead::list_max(snakehead::list<snakehead::str>()));
-        SNK_CHECK(143);
-        snakehead::shadow::safe_point();
+        snk_h_max_of_comp_143_15 = snakehead::list_max(snakehead::list<snakehead::str>());
+                SNK_KEEP(snk_h_max_of_comp_143_15); SNK_CHECK_GC(143);
     }
     return snk_h_max_of_comp_143_15;
 }
@@ -213,7 +207,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // opt_fuse.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L158: def main() -> None:

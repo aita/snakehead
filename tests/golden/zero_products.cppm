@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::zero_products {
 
+inline constexpr const char* snk_file_ = "zero_products.py";
+
 // L5: class Counter:
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;

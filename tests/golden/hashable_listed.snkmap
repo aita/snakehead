@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file hashable_listed.cppm hashable_listed.py
-21 2 class Box[T]:
-40 3 def __init__(self, x: T) -> None:
-42 4 self.x = x
-46 6 def __hash__(self) -> int:
-52 7 return hash(self.x)
-f 47 55 6 __hash__
+23 2 class Box[T]:
+42 3 def __init__(self, x: T) -> None:
+44 4 self.x = x
+48 6 def __hash__(self) -> int:
+53 7 return hash(self.x)
+f 49 55 6 __hash__
 58 9 def code(self) -> int:
-64 10 return hash(self.x)
-f 59 67 9 code
-86 13 class Two[A: (str, bytes)]:
-103 14 def __init__(self, x: A) -> None:
-105 15 self.x: A = x
+63 10 return hash(self.x)
+f 59 65 9 code
+82 13 class Two[A: (str, bytes)]:
+99 14 def __init__(self, x: A) -> None:
+101 15 self.x: A = x
 file hashable_listed.impl.cpp hashable_listed.py
 21 17 def __hash__(self) -> int:
-26 18 return hash(self.x) ^ 1
-f 22 27 17 __hash__
-30 17 def __hash__(self) -> int:
-35 18 return hash(self.x) ^ 1
-f 31 36 17 __hash__
-39 20 def code(self) -> int:
-44 21 return hash(self.x)
-f 40 45 20 code
-48 20 def code(self) -> int:
-53 21 return hash(self.x)
-f 49 54 20 code
-57 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
-84 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
-92 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
-f 58 96 1 <module>
-99 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
+25 18 return hash(self.x) ^ 1
+f 22 26 17 __hash__
+29 17 def __hash__(self) -> int:
+33 18 return hash(self.x) ^ 1
+f 30 34 17 __hash__
+37 20 def code(self) -> int:
+41 21 return hash(self.x)
+f 38 42 20 code
+45 20 def code(self) -> int:
+49 21 return hash(self.x)
+f 46 50 20 code
+53 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
+76 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
+82 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
+f 54 86 1 <module>
+90 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))

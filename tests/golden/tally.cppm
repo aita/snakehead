@@ -14,6 +14,12 @@ export module tally;
 
 import snakehead;
 
+export namespace snk::tally {
+
+inline constexpr const char* snk_file_ = "tally.py";
+
+}  // namespace snk::tally
+
 namespace snk::tally {
 
 // L7: def _square(i: int) -> int:

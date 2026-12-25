@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// assert_never() where the tests of a bool leave nothing: match, if and not, of a union with bool too.
+// assert_never() where the tests of a bool leave nothing: match, if and not, of a union with bool
+//         too.
 module;
 
 #include <variant>
@@ -15,6 +16,8 @@ export module exhausted_bools;
 import snakehead;
 
 export namespace snk::exhausted_bools {
+
+inline constexpr const char* snk_file_ = "exhausted_bools.py";
 
 // L72: class Switch:
 struct Switch : snakehead::Object {
@@ -55,7 +58,8 @@ void main();
 // exhausted_bools.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L91: main()

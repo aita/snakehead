@@ -19,6 +19,12 @@ export module regressions;
 
 import snakehead;
 
+export namespace snk::regressions {
+
+inline constexpr const char* snk_file_ = "regressions.py";
+
+}  // namespace snk::regressions
+
 namespace snk::regressions {
 
 [[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)
@@ -105,7 +111,8 @@ struct Plain : snakehead::Object {
     // L112: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+    // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -176,7 +183,8 @@ struct Relay : snakehead::Object {
 
 // L87: def generator_with_check(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct generator_with_check final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -193,7 +201,8 @@ struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehe
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -256,7 +265,7 @@ void main();
 
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                   snakehead::Int x);
+        snakehead::Int x);
 
 // L185: lambda v:
 struct lambda_closure_1 {

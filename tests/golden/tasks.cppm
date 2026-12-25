@@ -30,6 +30,8 @@ import mockcore;
 
 export namespace snk::tasks {
 
+inline constexpr const char* snk_file_ = "tasks.py";
+
 struct Counter;
 
 // L20: class Oops(Exception):
@@ -56,7 +58,8 @@ struct Span : snakehead::Object {
     // L30: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L33: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L33: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -105,8 +108,10 @@ struct Lost : mockcore::FetchError {
 };
 
 // L55: async def nap(n: int) -> int:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct nap final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -121,7 +126,8 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -131,8 +137,11 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
 };
 
 // L60: async def load_all(names: list[str]) -> list[str]:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<snakehead::str>> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct load_all final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+        snakehead::list<snakehead::str>> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -151,7 +160,8 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -161,8 +171,10 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 };
 
 // L68: async def child(label: str) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct child final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -178,7 +190,8 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -188,8 +201,10 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
 };
 
 // L42: async def tick(self, n: int) -> int:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct Counter_tick final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -209,7 +224,8 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -219,8 +235,10 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
 };
 
 // L74: async def walker() -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct walker final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -252,7 +270,8 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -265,8 +284,10 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 };
 
 // L89: async def failing(code: int) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct failing final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -281,7 +302,8 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -291,16 +313,21 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 
 // L191: async def twice[T](x: T) -> list[T]:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <class T>
-struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>> {
+struct twice final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::state;
-    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::sent;
-    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::returned;
+    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::list<T>>::state;
+    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::list<T>>::sent;
+    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::list<T>>::returned;
     T x = snakehead::unset<T>();
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
@@ -310,7 +337,8 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -324,36 +352,31 @@ template <class T> twice<T>::twice(T x) : x(x) {}
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool twice<T>::snk_h_step(snakehead::Awaitable*& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"twice", "tasks.py", 191};
+    SNK_PART_OF("twice", 191);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L193: await sleep(1)
-        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
-        snakehead::shadow::safe_point();
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);  SNK_GC();
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 193);
-            snakehead::shadow::safe_point();
+            snakehead::tb_here(&fn_, 193);  SNK_GC();
             state = -1;
             return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
-            snakehead::shadow::root<1>(snk_roots_, out = awaiting_1);
+            out = awaiting_1;  SNK_KEEP(out);
             state = 1;
             return true;
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     case 1:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 193);
-            snakehead::shadow::safe_point();
+            snakehead::tb_here(&fn_, 193);  SNK_GC();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -361,7 +384,7 @@ template <class T> bool twice<T>::snk_h_step(snakehead::Awaitable*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
         // L194: return [x, x]
         returned = snakehead::list<T>{x, x};
         state = -1;
@@ -397,24 +420,24 @@ template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
 
 template <class T> void twice<T>::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::trace_fields(t);
+    snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::list<T>>::trace_fields(t);
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
 template <class T> const snakehead::GcType twice<T>::gc_type{sizeof(twice<T>),
-                                                             &snakehead::trace_object<twice<T>>,
-                                                             nullptr, true, 0,
-                                                             &twice<T>::descriptor};
+        &snakehead::trace_object<twice<T>>, nullptr, true, 0, &twice<T>::descriptor};
 template <class T> const snakehead::Descriptor twice<T>::descriptor{"twice", nullptr,
-                                                                    &twice<T>::gc_type, nullptr, 0,
-                                                                    snakehead::Kind::Class, 0,
-                                                                    snakehead::object_offset_of<twice<T>>};
+        &twice<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<twice<T>>};
 
 // L94: async def faulting(xs: list[int]) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct faulting final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -451,7 +474,8 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -464,8 +488,10 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 };
 
 // L106: async def waiter(name: str, t: Task) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct waiter final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -491,7 +517,8 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -504,8 +531,10 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 };
 
 // L118: async def witness(name: str, t: Task, seen: list[BaseException]) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct witness final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct witness final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -532,7 +561,8 @@ struct witness final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -545,8 +575,10 @@ struct witness final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 
 // L130: async def sleeper() -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct sleeper final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -569,7 +601,8 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -582,8 +615,10 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 };
 
 // L139: async def canceller(t: Task, after: int) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct canceller final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -602,7 +637,8 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -612,8 +648,10 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 };
 
 // L146: async def stubborn() -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct stubborn final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -636,7 +674,8 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -649,8 +688,10 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 };
 
 // L155: async def swallower() -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct swallower final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct swallower final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -671,7 +712,8 @@ struct swallower final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -684,8 +726,10 @@ struct swallower final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 };
 
 // L164: async def bad_fetch() -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct bad_fetch final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -706,7 +750,8 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -719,8 +764,10 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 };
 
 // L172: async def quick(label: str) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct quick final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -733,7 +780,8 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -743,8 +791,10 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
 };
 
 // L176: async def spawner() -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct spawner final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -760,7 +810,8 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -772,16 +823,19 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 template <class T> struct scaled;
 
 // L197: async def scaled[T: (int, float)](x: T) -> T:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <>
-struct scaled<snakehead::Int> final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
+struct scaled<snakehead::Int> final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::state;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::sent;
-    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::returned;
+    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::Int>::returned;
     snakehead::Int x_1;
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
@@ -791,7 +845,8 @@ struct scaled<snakehead::Int> final : snakehead::Generator<snakehead::Awaitable*
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -801,9 +856,11 @@ struct scaled<snakehead::Int> final : snakehead::Generator<snakehead::Awaitable*
 };
 
 // L197: async def scaled[T: (int, float)](x: T) -> T:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <>
-struct scaled<double> final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double> {
+struct scaled<double> final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -820,7 +877,8 @@ struct scaled<double> final : snakehead::Generator<snakehead::Awaitable*, snakeh
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -832,16 +890,19 @@ struct scaled<double> final : snakehead::Generator<snakehead::Awaitable*, snakeh
 template <class T, class U> struct tagged;
 
 // L203: async def tagged[T: (int, float), U](x: T, tag: U) -> T:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <class U>
-struct tagged<snakehead::Int, U> final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
+struct tagged<snakehead::Int, U> final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::state;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::sent;
-    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::returned;
+    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::Int>::returned;
     snakehead::Int x_1;
     U tag = snakehead::unset<U>();
 
@@ -850,7 +911,8 @@ struct tagged<snakehead::Int, U> final : snakehead::Generator<snakehead::Awaitab
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -866,12 +928,10 @@ template <class U> tagged<snakehead::Int, U>::tagged(snakehead::Int x_1, U tag) 
 // The machine: runs to the next yield (true) or to the end (false).
 template <class U> bool tagged<snakehead::Int, U>::snk_h_step(snakehead::Awaitable*& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "tasks.py", 203};
+    SNK_PART_OF("tagged", 203);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -886,7 +946,8 @@ template <class U> bool tagged<snakehead::Int, U>::snk_h_step(snakehead::Awaitab
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class U> SNK_ALWAYS_INLINE bool tagged<snakehead::Int, U>::snk_h_next(snakehead::Awaitable*& out)
+template <class U> SNK_ALWAYS_INLINE bool tagged<snakehead::Int, U>::snk_h_next(
+        snakehead::Awaitable*& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -911,30 +972,25 @@ template <class U> bool tagged<snakehead::Int, U>::next(snakehead::Awaitable*& o
 
 template <class U> void tagged<snakehead::Int, U>::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
+    snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::trace_fields(
+            t);
     snakehead::trace(t, this->x_1);
     snakehead::trace(t, this->tag);
 }
 
-template <class U> const snakehead::GcType tagged<snakehead::Int, U>::gc_type{sizeof(tagged<snakehead::Int, U>),
-                                                                              &snakehead::trace_object<tagged<snakehead::Int,
-                                                                              U>>, nullptr, true, 0,
-                                                                              &tagged<snakehead::Int,
-                                                                              U>::descriptor};
+template <class U> const snakehead::GcType tagged<snakehead::Int, U>::gc_type{
+        sizeof(tagged<snakehead::Int, U>), &snakehead::trace_object<tagged<snakehead::Int, U>>,
+        nullptr, true, 0, &tagged<snakehead::Int, U>::descriptor};
 template <class U> const snakehead::Descriptor tagged<snakehead::Int, U>::descriptor{"tagged",
-                                                                                     nullptr,
-                                                                                     &tagged<snakehead::Int,
-                                                                                     U>::gc_type,
-                                                                                     nullptr, 0,
-                                                                                     snakehead::Kind::Class,
-                                                                                     0,
-                                                                                     snakehead::object_offset_of<tagged<snakehead::Int,
-                                                                                     U>>};
+        nullptr, &tagged<snakehead::Int, U>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<tagged<snakehead::Int, U>>};
 
 // L203: async def tagged[T: (int, float), U](x: T, tag: U) -> T:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <class U>
-struct tagged<double, U> final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double> {
+struct tagged<double, U> final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -950,7 +1006,8 @@ struct tagged<double, U> final : snakehead::Generator<snakehead::Awaitable*, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -964,12 +1021,10 @@ template <class U> tagged<double, U>::tagged(double x_2, U tag) : x_2(x_2), tag(
 // The machine: runs to the next yield (true) or to the end (false).
 template <class U> bool tagged<double, U>::snk_h_step(snakehead::Awaitable*& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "tasks.py", 203};
+    SNK_PART_OF("tagged", 203);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -1015,22 +1070,17 @@ template <class U> void tagged<double, U>::trace_fields(snakehead::Tracer& t) co
 }
 
 template <class U> const snakehead::GcType tagged<double, U>::gc_type{sizeof(tagged<double, U>),
-                                                                      &snakehead::trace_object<tagged<double,
-                                                                      U>>, nullptr, true, 0,
-                                                                      &tagged<double,
-                                                                      U>::descriptor};
+        &snakehead::trace_object<tagged<double, U>>, nullptr, true, 0,
+        &tagged<double, U>::descriptor};
 template <class U> const snakehead::Descriptor tagged<double, U>::descriptor{"tagged", nullptr,
-                                                                             &tagged<double,
-                                                                             U>::gc_type, nullptr,
-                                                                             0,
-                                                                             snakehead::Kind::Class,
-                                                                             0,
-                                                                             snakehead::object_offset_of<tagged<double,
-                                                                             U>>};
+        &tagged<double, U>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<tagged<double, U>>};
 
 // L208: async def scorer(sc: Score) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct scorer final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -1113,7 +1163,8 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -1126,8 +1177,10 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 };
 
 // L234: async def meddler(sc: Score) -> None:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
-struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
+struct meddler final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1142,7 +1195,8 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -1154,16 +1208,19 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 template <class T> struct Counter_double;
 
 // L48: async def double[T: (int, float)](self, x: T) -> T:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <>
-struct Counter_double<snakehead::Int> final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
+struct Counter_double<snakehead::Int> final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::state;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::sent;
-    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::returned;
+    using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType,
+            snakehead::Int>::returned;
     Counter* self = nullptr;
     snakehead::Int x_1;
     snakehead::Int woke;
@@ -1175,7 +1232,8 @@ struct Counter_double<snakehead::Int> final : snakehead::Generator<snakehead::Aw
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -1185,9 +1243,11 @@ struct Counter_double<snakehead::Int> final : snakehead::Generator<snakehead::Aw
 };
 
 // L48: async def double[T: (int, float)](self, x: T) -> T:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
+//         next() resumes.
 template <>
-struct Counter_double<double> final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double> {
+struct Counter_double<double> final
+        : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1206,7 +1266,8 @@ struct Counter_double<double> final : snakehead::Generator<snakehead::Awaitable*
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Awaitable*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -1218,9 +1279,8 @@ struct Counter_double<double> final : snakehead::Generator<snakehead::Awaitable*
 // L48: async def double[T: (int, float)](self, x: T) -> T:
 template <class T> snakehead::Coroutine<T>* Counter::double_(T x)
 {
-    static constexpr snakehead::Function fn_{"double", "tasks.py", 48};
-    SNK_FRAME(snakehead::Coroutine<T>*);
-    SNK_ENTER();
+    SNK_DEF("double", 48, snakehead::Coroutine<T>*);
+
     return snakehead::make<::snk::tasks::Counter_double<T>>(this, x);
 }
 

@@ -20,31 +20,28 @@ namespace snk::bool_arithmetic {
 // L5: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "bool_arithmetic.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 5, void);
+
     std::int64_t three = 3;
     std::int64_t one = 1;
-    SNK_ROOTS(depth_.context(), snakehead::list<bool>, snakehead::list<snakehead::Int>);
+            SNK_ROOTS((snakehead::list<bool>) flags,
+                    (snakehead::list<snakehead::Int>) snk_h_comp_18_38);
     snakehead::print(snakehead::Int(true).value() + snakehead::Int(true).value(),
-                     -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
-                     5 > three && three == snakehead::Int(true),
-                     5 > one && one == snakehead::Int(true));
-    snakehead::shadow::safe_point();
+            -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
+            5 > three && three == snakehead::Int(true), 5 > one && one == snakehead::Int(true));
+            SNK_GC();
     bool t = true;
     bool f = false;
     snakehead::print(snakehead::Int(t).value() + 1, snakehead::to_float(snakehead::Int(t)) * 2.5,
-                     snakehead::Int(t).value() - snakehead::Int(f).value(),
-                     snakehead::truediv(snakehead::Int(t), 2),
-                     snakehead::floordiv64(snakehead::Int(t).value(), 1),
-                     snakehead::mod64(snakehead::Int(t).value(), 2),
-                     snakehead::pow64(snakehead::Int(t).value(), 3),
-                     snakehead::lshift64(snakehead::Int(t).value(), 3),
-                     snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
-                     7 - snakehead::Int(t).value());
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
+            snakehead::Int(t).value() - snakehead::Int(f).value(),
+            snakehead::truediv(snakehead::Int(t), 2),
+            snakehead::floordiv64(snakehead::Int(t).value(), 1),
+            snakehead::mod64(snakehead::Int(t).value(), 2),
+            snakehead::pow64(snakehead::Int(t).value(), 3),
+            snakehead::lshift64(snakehead::Int(t).value(), 3), snakehead::Int(t).value() & 3,
+            bool(t | f), bool(t ^ t), 7 - snakehead::Int(t).value());  SNK_CHECK_GC(11);
+    // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t
+    //         <= 2)
     double snk_u = snakehead::to_float(snakehead::Int(t));
     snakehead::Int snk_u_1 = snakehead::Int(f);
     snakehead::Int snk_u_2 = snakehead::Int(f);
@@ -57,52 +54,40 @@ void main()
     bool snk_u_9 = snakehead::Int(t) >= snakehead::Int(f);
     std::int64_t tmp_1 = snakehead::Int(t).value() + snakehead::Int(t).value();
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8,
-                     snk_u_9, 1 < tmp_1 && tmp_1 <= 2);
-    snakehead::shadow::safe_point();
+            snk_u_9, 1 < tmp_1 && tmp_1 <= 2);  SNK_GC();
     std::int64_t n = 3;
     n += snakehead::Int(t).value();
     n -= snakehead::Int(f).value();
     snakehead::print(n,
-                     snakehead::list_sum(snakehead::list<snakehead::Int>{snakehead::Int(t), snakehead::Int(f), snakehead::Int(t)}),
-                     2.0 == snakehead::Int(snakehead::Int(t).value() + snakehead::Int(t).value()));
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    snakehead::list<bool> flags{true, false, true};
-    snakehead::shadow::root<0>(snk_roots_, flags);
+            snakehead::list_sum(snakehead::list<snakehead::Int>{snakehead::Int(t),
+            snakehead::Int(f), snakehead::Int(t)}),
+            2.0 == snakehead::Int(snakehead::Int(t).value() + snakehead::Int(t).value()));
+            SNK_CHECK_GC(16);
+    snakehead::list<bool> flags{true, false, true};  SNK_KEEP(flags);
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
     std::int64_t snk_h_sum_of_comp_18_13 = 0;
-    for (bool snk_h_v_x_18_13 : flags) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(18);
+    for (bool snk_h_v_x_18_13 : flags) {  SNK_GC_POLL(18);
         snk_h_sum_of_comp_18_13 += snakehead::Int(snk_h_v_x_18_13).value();
     }
-    snakehead::list<snakehead::Int> snk_h_comp_18_38;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
-    for (bool snk_h_v_x_18_38 : flags) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(18);
+    snakehead::list<snakehead::Int> snk_h_comp_18_38;  SNK_KEEP(snk_h_comp_18_38);
+    for (bool snk_h_v_x_18_38 : flags) {  SNK_GC_POLL(18);
         snk_h_comp_18_38.append(snakehead::small(snakehead::Int(snk_h_v_x_18_38).value() * 10));
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_DROP(flags);
     snakehead::print(snk_h_sum_of_comp_18_13, snk_h_comp_18_38);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_18_38); SNK_DROP(snk_h_comp_18_38); SNK_CHECK_GC(18);
 }
 
 // bool_arithmetic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "bool_arithmetic.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::bool_arithmetic::main();
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::bool_arithmetic::main();  SNK_CHECK_GC(21);
 }
 
-// The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -120,8 +105,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::bool_arithmetic::snk_h_init();
-    SNK_CHECK(21);
+
+    ::snk::bool_arithmetic::snk_h_init();  SNK_CHECK(21);
 }
 
 }  // namespace snk::bool_arithmetic

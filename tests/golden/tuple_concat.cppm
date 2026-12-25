@@ -21,6 +21,8 @@ import snakehead;
 
 export namespace snk::tuple_concat {
 
+inline constexpr const char* snk_file_ = "tuple_concat.py";
+
 // L8: def main() -> None:
 void main();
 

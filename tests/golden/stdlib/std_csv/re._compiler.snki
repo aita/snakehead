@@ -2,4 +2,4 @@ snakehead-interface 1
 module re._compiler (../../stdlib/re/_compiler.py)
 imports re._casefix re._constants re._parser
 def $init() -> None: may allocate
-cpp-interface b788f9f249da0d1c7d994b91c424837c
+cpp-interface b962ae8706167f1c834073e03a631573

@@ -1,150 +1,149 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-47 92 class Lock:
-86 577 class Thread:
-188 652 def run() -> None:
-200 653 function()
-211 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-213 652 def run() -> None:
-214 654 return run
+53 92 class Lock:
+93 577 class Thread:
+197 652 def run() -> None:
+209 653 function()
+218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+220 652 def run() -> None:
+221 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
-37 97 def __init__(self) -> None:
-39 98 self._state: int = 0
-46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-49 105 _check_timeout(blocking, timeout)
-52 106 return _lock_acquire(self, blocking, timeout)
-61 108 def release(self) -> None:
-64 113 _lock_release(self)
-70 115 def locked(self) -> bool:
-72 117 return _lock_locked(self)
-76 119 def __enter__(self) -> bool:
-80 120 return _lock_acquire(self, True, -1.0)
-86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-89 123 _lock_release(self)
-112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 593 self._target = target
-118 595 self.name = _newname(_target_name) if name is None or name == "" else name
-136 596 self._ident: int = 0  # set before the thread runs
-137 597 self._started: int = 0
-138 598 self._done: int = 0
-146 600 def start(self) -> None:
-151 606 _thread_start(self, self.name, self.run)
-162 608 def run(self) -> None:
-166 615 target = self._target
-169 616 if target is not None:
-170 617 target()
-182 619 def join(self, timeout: float | None = None) -> None:
-187 626 if self._started == 0:
-189 627 raise RuntimeError("cannot join thread before it is started")
-192 628 if self._ident == get_ident():
-194 629 raise RuntimeError("cannot join current thread")
-197 630 if timeout is None:
-198 631 _thread_join(self, -1.0)
-201 633 _check_range(timeout)
-203 634 _thread_join(self, max(timeout, 0.0))
-211 637 def ident(self) -> int | None:
-213 639 ident = self._ident
-214 640 return ident if ident != 0 else None
-220 642 def is_alive(self) -> bool:
-222 644 return self._started != 0 and not _thread_done(self)
-245 34 def get_ident() -> int:
-255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-265 49 def _lock_release(lock: Lock) -> None: ...
-273 53 def _lock_locked(lock: Lock) -> bool: ...
-279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-297 70 def _thread_done(thread: Thread) -> bool: ...
-303 74 def _isnan(x: float) -> bool: ...
-309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-314 79 raise ValueError("Invalid value NaN (not a number)")
-317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-319 81 raise OverflowError("timestamp out of range for platform time_t")
-325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-328 85 _check_range(timeout)
-330 86 if not blocking and timeout != -1.0:
-332 87 raise ValueError("can't specify a timeout for a non-blocking call")
-335 88 if timeout < 0 and timeout != -1.0:
-337 89 raise ValueError("timeout value must be a non-negative number")
-343 567 def _newname(target: str) -> str:
-350 569 with _counter_lock:
-354 570 _counter += 1
-356 571 n = _counter
-l 353 358
-360 569 with _counter_lock:
-361 572 if target != "":
-363 573 return f"Thread-{n} ({target})"
-371 574 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 400 _counter_lock = Lock()
-387 401 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+43 97 def __init__(self) -> None:
+45 98 self._state: int = 0
+52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+56 105 _check_timeout(blocking, timeout)
+58 106 return _lock_acquire(self, blocking, timeout)
+66 108 def release(self) -> None:
+70 113 _lock_release(self)
+75 115 def locked(self) -> bool:
+77 117 return _lock_locked(self)
+81 119 def __enter__(self) -> bool:
+86 120 return _lock_acquire(self, True, -1.0)
+92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+96 123 _lock_release(self)
+107 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+112 593 self._target = target
+114 595 self.name = _newname(_target_name) if name is None or name == "" else name
+122 596 self._ident: int = 0  # set before the thread runs
+123 597 self._started: int = 0
+124 598 self._done: int = 0
+132 600 def start(self) -> None:
+136 606 _thread_start(self, self.name, self.run)
+146 608 def run(self) -> None:
+150 615 target = self._target
+151 616 if target is not None:
+152 617 target()
+162 619 def join(self, timeout: float | None = None) -> None:
+166 626 if self._started == 0:
+168 627 raise RuntimeError("cannot join thread before it is started")
+171 628 if self._ident == get_ident():
+173 629 raise RuntimeError("cannot join current thread")
+176 630 if timeout is None:
+177 631 _thread_join(self, -1.0)
+179 633 _check_range(timeout)
+180 634 _thread_join(self, max(timeout, 0.0))
+187 637 def ident(self) -> int | None:
+189 639 ident = self._ident
+190 640 return ident if ident != 0 else None
+196 642 def is_alive(self) -> bool:
+198 644 return self._started != 0 and not _thread_done(self)
+204 34 def get_ident() -> int:
+214 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+224 49 def _lock_release(lock: Lock) -> None: ...
+232 53 def _lock_locked(lock: Lock) -> bool: ...
+238 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+246 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+256 70 def _thread_done(thread: Thread) -> bool: ...
+262 74 def _isnan(x: float) -> bool: ...
+268 77 def _check_range(timeout: float) -> None:
+272 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+274 79 raise ValueError("Invalid value NaN (not a number)")
+277 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+280 81 raise OverflowError("timestamp out of range for platform time_t")
+286 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+290 85 _check_range(timeout)
+291 86 if not blocking and timeout != -1.0:
+293 87 raise ValueError("can't specify a timeout for a non-blocking call")
+297 88 if timeout < 0 and timeout != -1.0:
+299 89 raise ValueError("timeout value must be a non-negative number")
+305 567 def _newname(target: str) -> str:
+311 569 with _counter_lock:
+315 570 _counter += 1
+318 571 n = _counter
+l 314 319
+321 569 with _counter_lock:
+322 572 if target != "":
+324 573 return f"Thread-{n} ({target})"
+330 574 return f"Thread-{n}"
+339 30 TIMEOUT_MAX: float = 9223372036.0
+343 400 _counter_lock = Lock()
+345 401 _counter: int = 0
+350 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-33 23 def perf_counter() -> float:
+34 23 def perf_counter() -> float:
 file decorators_paramspec_threads.cppm decorators_paramspec_threads.py
 file decorators_paramspec_threads.impl.cpp decorators_paramspec_threads.py
-23 40 @locked
-25 43 done += k
-34 40 @locked
-41 18 start = perf_counter()
-43 19 with lock:
-48 20 if STEP > 0:
-49 23 calls += STEP
-52 24 seen[f.__name__] = calls
-55 25 pair[0] += 1
-60 26 if calls % 50 == 0:
-61 27 print(f.__name__, seen, pair)
-l 46 67
-69 19 with lock:
-70 28 try:
-72 29 return f(*args, **kwargs)
-l 71 73
-76 31 total += perf_counter() - start
-79 32 assert total >= 0
-l 74 84
-85 28 try:
-f 35 86 40 wrapper
-93 46 @locked
-103 48 return total * (k + pair)
-f 95 106 46 other
-113 46 @locked
-125 18 start = perf_counter()
-127 19 with lock:
-132 20 if STEP > 0:
-133 23 calls += STEP
-136 24 seen[f.__name__] = calls
-139 25 pair[0] += 1
-144 26 if calls % 50 == 0:
-145 27 print(f.__name__, seen, pair)
-l 130 151
-153 19 with lock:
-154 28 try:
-158 29 return f(*args, **kwargs)
-l 155 163
-166 31 total += perf_counter() - start
-169 32 assert total >= 0
-l 164 174
-175 28 try:
-f 114 177 46 wrapper
-180 54 def run() -> None:
-185 55 for _ in range(25):
-191 56 work(0)
-f 181 195 54 run
-198 59 def main() -> None:
-203 60 ts = [Thread(target=run) for _ in range(4)]
-233 61 for t in ts:
-238 62 t.start()
-241 63 for t in ts:
-246 64 t.join()
-251 65 work(5)
-255 66 print(other(1, pair=1, total="x"), done)
-f 199 260 59 main
-263 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
-270 37 STEP = 1
-271 40 @locked
-283 46 @locked
-296 51 done = 0
-297 69 main()
-f 264 299 1 <module>
-302 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
+24 40 @locked
+26 43 done += k
+36 40 @locked
+40 18 start = perf_counter()
+41 19 with lock:
+46 20 if STEP > 0:
+47 23 calls += STEP
+54 24 seen[f.__name__] = calls
+59 25 pair[0] += 1
+66 26 if calls % 50 == 0:
+69 27 print(f.__name__, seen, pair)
+l 45 76
+78 19 with lock:
+79 28 try:
+80 29 return f(*args, **kwargs)
+l 80 81
+82 31 total += perf_counter() - start
+86 32 assert total >= 0
+l 82 92
+f 37 93 40 wrapper
+100 46 @locked
+106 48 return total * (k + pair)
+f 102 108 46 other
+115 46 @locked
+121 18 start = perf_counter()
+122 19 with lock:
+127 20 if STEP > 0:
+128 23 calls += STEP
+135 24 seen[f.__name__] = calls
+141 25 pair[0] += 1
+148 26 if calls % 50 == 0:
+150 27 print(f.__name__, seen, pair)
+l 126 157
+159 19 with lock:
+160 28 try:
+162 29 return f(*args, **kwargs)
+l 161 166
+167 31 total += perf_counter() - start
+172 32 assert total >= 0
+l 167 177
+178 28 try:
+f 116 179 46 wrapper
+182 54 def run() -> None:
+186 55 for _ in range(25):
+189 56 work(0)
+f 183 192 54 run
+195 59 def main() -> None:
+199 60 ts = [Thread(target=run) for _ in range(4)]
+221 61 for t in ts:
+223 62 t.start()
+225 63 for t in ts:
+227 64 t.join()
+230 65 work(5)
+232 66 print(other(1, pair=1, total="x"), done)
+f 196 235 59 main
+238 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
+244 37 STEP = 1
+246 40 @locked
+271 46 @locked
+297 51 done = 0
+299 69 main()
+f 239 300 1 <module>
+304 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""

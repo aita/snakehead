@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file union_bytes.cppm union_bytes.py
-49 17 class H:
+55 17 class H:
 file union_bytes.impl.cpp union_bytes.py
 21 18 def __init__(self) -> None:
 23 19 self.data: bytes | None = None
-26 20 self.buf: bytearray | int = 3
-32 22 def put(self, b: bytes) -> None:
-37 23 self.data = b
-43 24 self.buf = bytearray(b)
-f 33 49 22 put
-65 3 def show(x: bytes | None) -> str:
-70 4 if x is None:
-71 5 return "none"
-76 6 return f"{x!r} {len(x)} {x[0]}"
-f 66 94 3 show
-97 9 def many(x: bytes | str | int | None) -> str:
-105 10 if isinstance(x, bytes):
-107 11 return "b" + x.decode()
-114 12 if isinstance(x, str):
-115 13 return "s" + x
-118 14 return str(x)
-f 99 124 9 many
-127 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
-139 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
-144 29 v = d.get(b"a")
-146 30 if v is not None:
-148 31 print(v[0], len(v))
-158 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
-177 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
-219 34 h = H()
-220 35 print(h.data, h.buf)
-224 36 h.put(b"xy")
-227 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
-233 38 xs: list[bytes | None] = [b"1", None, b""]
-237 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
-255 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
-258 41 w = e.get(1)
-260 42 if w is not None:
-261 43 w.append(33)
-265 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
-f 128 271 1 <module>
-274 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+25 20 self.buf: bytearray | int = 3
+30 22 def put(self, b: bytes) -> None:
+34 23 self.data = b
+37 24 self.buf = bytearray(b)
+f 31 40 22 put
+43 3 def show(x: bytes | None) -> str:
+47 4 if x is None:
+48 5 return "none"
+52 6 return f"{x!r} {len(x)} {x[0]}"
+f 44 58 3 show
+61 9 def many(x: bytes | str | int | None) -> str:
+67 10 if isinstance(x, bytes):
+69 11 return "b" + x.decode()
+73 12 if isinstance(x, str):
+74 13 return "s" + x
+77 14 return str(x)
+f 63 80 9 many
+83 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+98 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
+104 29 v = d.get(b"a")
+107 30 if v is not None:
+109 31 print(v[0], len(v))
+116 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
+126 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
+148 34 h = H()
+149 35 print(h.data, h.buf)
+151 36 h.put(b"xy")
+152 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
+158 38 xs: list[bytes | None] = [b"1", None, b""]
+167 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
+179 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
+183 41 w = e.get(1)
+186 42 if w is not None:
+187 43 w.append(33)
+189 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
+f 84 197 1 <module>
+201 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}

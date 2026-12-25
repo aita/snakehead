@@ -16,6 +16,12 @@ export module bool_values;
 
 import snakehead;
 
+export namespace snk::bool_values {
+
+inline constexpr const char* snk_file_ = "bool_values.py";
+
+}  // namespace snk::bool_values
+
 namespace snk::bool_values {
 
 template <class... Ts>
@@ -80,15 +86,15 @@ struct Tree : snakehead::Object {
 SNK_SMALL snakehead::str said(snakehead::str s);
 
 // L19: def first(xs: list[int] | None) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> first(std::variant<snakehead::list<snakehead::Int>,
-                                                std::monostate> xs);
+SNK_SMALL snakehead::list<snakehead::Int> first(
+        std::variant<snakehead::list<snakehead::Int>, std::monostate> xs);
 
 // L23: def limit(n: int | None) -> int:
 SNK_SMALL snakehead::Int limit(std::variant<snakehead::Int, std::monostate> n);
 
 // L43: def found(n: Named | None, s: str | None, k: int | None) -> str:
 snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
-                     std::variant<snakehead::Int, std::monostate> k);
+        std::variant<snakehead::Int, std::monostate> k);
 
 // L55: def main() -> None:
 void main();

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// for x in (a, b, c): a loop over a tuple display whose items share one type, or join to one (a subclass
+// for x in (a, b, c): a loop over a tuple display whose items share one type, or join to one (a
+//         subclass
 // and its base, a class and None, an int and None): as CPython runs it.
 module;
 
@@ -26,42 +27,15 @@ SNK_SMALL void R::init_(snakehead::Int n)
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
-void R::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>, nullptr, false, 0,
-                                   &R::descriptor};
-const snakehead::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "R"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<R>};
-
-void S::trace_fields(snakehead::Tracer& t) const
-{
-    R::trace_fields(t);
-}
-
-const snakehead::GcType S::gc_type{sizeof(S), &snakehead::trace_object<S>, R::gc_type.finalize,
-                                   false, 0, &S::descriptor};
-const snakehead::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "S"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<S>,
-                                          1, snakehead::ancestors<R>};
-
 // L14: def total(a: int, b: int, c: int) -> int:
 snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 {
-    static constexpr snakehead::Function fn_{"total", "for_tuple_items.py", 14};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("total", 14, snakehead::Int);
+
     snakehead::Int t = 0;
     {
         auto snk_held_1 = snakehead::list<snakehead::Int>{a, b, c};
-        for (snakehead::Int x : snk_held_1) {
-            snakehead::shadow::safe_point_with(a, b, c, t, snk_held_1, x);
-            SNK_SAFEPOINT(16);
+        for (snakehead::Int x : snk_held_1) {  SNK_GC_WITH(a, b, c, t, snk_held_1, x); SNK_POLL(16);
             t = snakehead::own::add<1>(t, x);
         }
     }
@@ -71,95 +45,84 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 // L21: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "for_tuple_items.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 21, void);
+    SNK_ROOTS((snakehead::Int) total_1, (snakehead::shadow::ErasedWide) snk_held_2,
+            (snakehead::str) s, (R*) r, (snakehead::shadow::ErasedWide) snk_held_3, (R*) o,
+            (snakehead::shadow::ErasedWide) snk_held_4,
+            (std::variant<snakehead::Int, std::monostate>) i,
+            (snakehead::shadow::ErasedWide) snk_held_5, (R*) x,
+            (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::shadow::ErasedWide) snk_held_7);
+
     // L22: print(total(1, 2, 3))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str, R*,
-              snakehead::shadow::ErasedWide, R*, snakehead::shadow::ErasedWide,
-              std::variant<snakehead::Int, std::monostate>, snakehead::shadow::ErasedWide, R*,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::Int total_1 = ::snk::for_tuple_items::total(1, 2, 3);
-    snakehead::shadow::root<0>(snk_roots_, total_1);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::print(total_1);
-    snakehead::shadow::root<0>(snk_roots_, total_1);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(total_1); SNK_CHECK_GC(22);
+    snakehead::print(total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "b"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
-        for (snakehead::str s : snk_held_2) {
-            snakehead::shadow::root<2>(snk_roots_, s);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(23);
-            snakehead::print(s);
-            snakehead::shadow::root<2>(snk_roots_, s);
-            SNK_CHECK(24);
+        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "b"};  SNK_KEEP(snk_held_2);
+        for (snakehead::str s : snk_held_2) {  SNK_KEEP(s); SNK_GC_POLL(23);
+            snakehead::print(s);  SNK_KEEP(s); SNK_CHECK(24);
         }
     }
-    R* r = snakehead::init(snakehead::make<R>(), 1);
-    snakehead::shadow::root<3>(snk_roots_, r);
+    R* r = snakehead::init(snakehead::make<R>(), 1);  SNK_KEEP(r);
     {
         auto&& snk_held_3 = snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 2),
-                                                nullptr};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_3);
-        for (R* o : snk_held_3) {
-            snakehead::shadow::root<5>(snk_roots_, o);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(26);
+                nullptr};  SNK_KEEP(snk_held_3);
+        for (R* o : snk_held_3) {  SNK_KEEP(o); SNK_GC_POLL(26);
             snakehead::print(o == nullptr);
         }
     }
     {
-        auto&& snk_held_4 = snakehead::list<std::variant<snakehead::Int, std::monostate>>{std::variant<snakehead::Int,
-                                                                                          std::monostate>{std::in_place_index<0>, 1},
-                                                                                          std::variant<snakehead::Int,
-                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                          std::variant<snakehead::Int,
-                                                                                          std::monostate>{std::in_place_index<0>, 3}};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_4);
+        auto&& snk_held_4 = snakehead::list<std::variant<snakehead::Int, std::monostate>>{
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}};
+                SNK_KEEP(snk_held_4);
         for (std::variant<snakehead::Int, std::monostate> i : snk_held_4) {
-            snakehead::shadow::root<7>(snk_roots_, i);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(28);
-            snakehead::print(::snk::for_tuple_items::union_text_(i));
-            SNK_CHECK(29);
+                    SNK_KEEP(i); SNK_GC_POLL(28);
+            snakehead::print(::snk::for_tuple_items::union_text_(i));  SNK_CHECK(29);
         }
     }
     {
         auto&& snk_held_5 = snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 5)};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_5);
-        for (R* x : snk_held_5) {
-            snakehead::shadow::root<9>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(30);
-            snakehead::print(x->n);
-            SNK_CHECK(31);
+                SNK_KEEP(snk_held_5);
+        for (R* x : snk_held_5) {  SNK_KEEP(x); SNK_GC_POLL(30);
+            snakehead::print(x->n);  SNK_CHECK(31);
         }
     }
     {
-        auto&& snk_held_6 = snakehead::list<double>{1.5, 2.5};
-        snakehead::shadow::root<10>(snk_roots_, snk_held_6);
-        for (double f : snk_held_6) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(32);
+        auto&& snk_held_6 = snakehead::list<double>{1.5, 2.5};  SNK_KEEP(snk_held_6);
+        for (double f : snk_held_6) {  SNK_GC_POLL(32);
             snakehead::print(f);
         }
     }
     std::int64_t n = 0;
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Int>{n, n + 1};
-        snakehead::shadow::root<11>(snk_roots_, snk_held_7);
-        for (snakehead::Int _ : snk_held_7) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(35);
+        auto&& snk_held_7 = snakehead::list<snakehead::Int>{n, n + 1};  SNK_KEEP(snk_held_7);
+        for (snakehead::Int _ : snk_held_7) {  SNK_GC_POLL(35);
             n += 1;
         }
     }
-    snakehead::print(n);
-    snakehead::shadow::safe_point();
+    snakehead::print(n);  SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void R::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(R, "R", "__main__");
+
+void S::trace_fields(snakehead::Tracer& t) const
+{
+    R::trace_fields(t);
+}
+
+const snakehead::GcType S::gc_type{sizeof(S), &snakehead::trace_object<S>, R::gc_type.finalize,
+        false, 0, &S::descriptor};
+const snakehead::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
+        snakehead::type_id("__main__", "S"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<S>, 1, snakehead::ancestors<R>};
 
 }  // namespace snk::for_tuple_items

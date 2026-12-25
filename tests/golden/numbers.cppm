@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::numbers {
 
+inline constexpr const char* snk_file_ = "numbers.py";
+
 constexpr double HALF = 0.5;
 
 // L9: def ratio(a: int, b: int) -> float:

@@ -21,17 +21,18 @@ import snakehead_memoryview;
 
 export namespace snk::memoryview_cast {
 
+inline constexpr const char* snk_file_ = "memoryview_cast.py";
+
 // L6: def error(what: str, f: Callable[[], object]) -> None:
 void error(snakehead::str what, snakehead::fn<snakehead::Any()> f);
 
 // L14: def store(v: memoryview, i: int, x: int) -> int:
 SNK_SMALL snakehead::Int store(::snk::snakehead_memoryview::memoryview* v, snakehead::Int i,
-                               snakehead::Int x);
+        snakehead::Int x);
 
 // L19: def put(v: memoryview, x: bytes | memoryview) -> int:
 SNK_SMALL snakehead::Int put(::snk::snakehead_memoryview::memoryview* v,
-                             std::variant<snakehead::bytes,
-                             ::snk::snakehead_memoryview::memoryview*> x);
+        std::variant<snakehead::bytes, ::snk::snakehead_memoryview::memoryview*> x);
 
 // L30: lambda:
 struct lambda_closure_0 {
@@ -211,10 +212,12 @@ void main();
 // memoryview_cast.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (memoryview_cast.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (memoryview_cast.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L2: """memoryview.cast(): a view's bytes as ints of a size, and back.""" from collections.abc import Callable def error(what: str, f: Callable[[], object]) -> None:
+// L2: """memoryview.cast(): a view's bytes as ints of a size, and back.""" from collections.abc
+//         import Callable def error(what: str, f: Callable[[], object]) -> None:
 void snk_h_start();
 
 }  // namespace snk::memoryview_cast

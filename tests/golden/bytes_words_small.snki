@@ -7,4 +7,4 @@ def total(data: bytes) -> int: may raise KeyboardInterrupt, RecursionError; may 
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 948764e0ab38cc56962e5be5da3a09b1
+cpp-interface f11fa3b684c07719ce729c85d70446cc

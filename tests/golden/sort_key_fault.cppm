@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::sort_key_fault {
 
+inline constexpr const char* snk_file_ = "sort_key_fault.py";
+
 // L5: class E(Exception):
 struct E : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -65,7 +67,8 @@ void main();
 // sort_key_fault.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L57: main()

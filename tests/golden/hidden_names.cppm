@@ -8,7 +8,8 @@
 //
 // Each function names a variable as a hidden local was named before (_comp_17_12: its line, column)
 // beside the construct making it; new_spellings uses today's C++ names. comp_nested is (the
-// hidden list hid the program's in C++). Host properties' hidden locals need a host class: not here.
+// hidden list hid the program's in C++). Host properties' hidden locals need a host class: not
+//         here.
 module;
 
 #include <tuple>
@@ -18,6 +19,12 @@ module;
 export module hidden_names;
 
 import snakehead;
+
+export namespace snk::hidden_names {
+
+inline constexpr const char* snk_file_ = "hidden_names.py";
+
+}  // namespace snk::hidden_names
 
 namespace snk::hidden_names {
 
@@ -43,7 +50,9 @@ struct Point : snakehead::Object {
 
 // L124: def two(n: int) -> Iterator[tuple[int, int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType, snakehead::NoneType> {
+struct two final
+        : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType,
+        snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -59,7 +68,8 @@ struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::Int, snakehead::Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -81,7 +91,8 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -106,7 +117,8 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -148,7 +160,7 @@ void sort_key(snakehead::list<snakehead::str> xs);
 
 // L83: def subject_and_parts(p: Point, q: tuple[int, int], d: dict[str, int]) -> None:
 void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
-                       snakehead::dict<snakehead::str, snakehead::Int> d);
+        snakehead::dict<snakehead::str, snakehead::Int> d);
 
 }  // namespace snk::hidden_names
 

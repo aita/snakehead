@@ -23,29 +23,24 @@ namespace snk::arcade::rules {
 // L14: def walk(b: Board, moves: list[Move]) -> int:
 snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
 {
-    static constexpr snakehead::Function fn_{"walk", "arcade/rules.py", 14};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("walk", 14, snakehead::Int);
+
     std::int64_t row = 0;
     std::int64_t col = 0;
     std::int64_t step = 1;
-    for (Move m : moves) {
-        snakehead::shadow::safe_point_with(b, moves, m);
-        SNK_SAFEPOINT(18);
+    for (Move m : moves) {  SNK_GC_WITH(b, moves, m); SNK_POLL(18);
         if (m == Move::RIGHT) {
             col += 1;
         } else {
             row += 1;
         }
         b->put(snakehead::small(snakehead::mod64(row, ::snk::arcade::SIZE)),
-               snakehead::small(snakehead::mod64(col, ::snk::arcade::SIZE)),
-               snakehead::small(step));
-        SNK_CHECK(23);
+                snakehead::small(snakehead::mod64(col, ::snk::arcade::SIZE)),
+                snakehead::small(step));  SNK_CHECK(23);
         step += 1;
     }
     // L25: return b.score()
-    snakehead::Int score_1 = b->score();
-    SNK_CHECK(25);
+    snakehead::Int score_1 = b->score();  SNK_CHECK(25);
     return score_1;
 }
 

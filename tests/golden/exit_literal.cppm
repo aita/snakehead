@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::exit_literal {
 
+inline constexpr const char* snk_file_ = "exit_literal.py";
+
 // L6: class Quiet:
 struct Quiet : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -57,7 +59,8 @@ snakehead::Int loud(snakehead::str text);
 // exit_literal.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_literal.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exit_literal.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L44: print(after(), narrowed(), loud("3")) try:

@@ -1447,6 +1447,16 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
     fopts = { finit = !init; frepr = !repr; fcompare = !compare; fhash = !hash; fkw_only = !kw; ffactory = !factory;
               ffactory_x = None; finitvar = initvar; ftags_src = tags; ftags = []; fmeta_src = !meta; fmeta = [] } }
 
+(* Whether a class above [cls] has [f] as a field already, which it declares (`f: T` in its body): the one
+   member serves both *)
+let declared_above (cls : cls) (f : field) =
+  match Option.bind cls.base (fun b -> find_field b f.fname) with
+  | None -> false
+  | Some g ->
+    if not (equal_ty f.fty g.fty) then
+      error f.floc "field %s redefines a base class's field of type %s with type %s: not supported" f.fname (ty_name g.fty) (ty_name f.fty);
+    true
+
 (* A dataclass's fields as CPython collects them ([own]: those its body declares): the nearest
    dataclass above it first (a field redefined keeps its place), then the new ones; its C++
    members are only the new ones (a redefined field stays the base's member). *)
@@ -1484,7 +1494,7 @@ let dc_fields_of (cls : cls) (own : field list) =
         | None -> g) inherited
     @ List.filter (fun f -> not (redefined f)) own in
   cls.dfields <- dfields;
-  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
+  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f) && not (declared_above cls f)) own;
   List.iter (fun (k : const) ->
       if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
   List.iter (fun (f : field) ->
@@ -1553,6 +1563,43 @@ let text_defaults (cls : cls) =
     if text cls && (not (own "__format__")) && not (List.exists text ups) then
       cls.dfmt <- Some (made "__format__" [ { pname = "spec"; pty = TStr; pdefault = None; pvar = new_var "spec" TStr; pkind = Positional } ])
   | _ -> ()
+
+(* A field that an ordinary class declares, `x: T`, has no value until an object is given one: a read of it does not
+   find what a class of the chain has under that name, as CPython's does. So a name is not both, in one class or in
+   one and another above it. *)
+let no_declared_twice (cls : cls) =
+  let is_declared f = List.memq f !Class_consts.declared in
+  let above = Option.map generic_of cls.base in
+  let meth (k : cls) n = Option.map (fun (m : meth) -> ((if is_property m then "a property" else "a method"), m.mcls)) (find_method k n) in
+  let const (k : cls) n = Option.map (fun o -> ("a constant", o)) (const_owner k n) in
+  let first fs = List.find_map (fun f -> f ()) fs in
+  let of_exception n =
+    let one c = subclass cls (Exceptions.find c) in
+    match n with
+    | "args" -> subclass cls Exceptions.base_exc
+    | "code" -> one "SystemExit"
+    | "value" -> one "StopIteration"
+    | "errno" | "strerror" | "filename" | "filename2" | "winerror" -> one "OSError"
+    | "encoding" | "object" | "start" | "end" | "reason" -> one "UnicodeDecodeError" || one "UnicodeEncodeError"
+    | _ -> false in
+  List.iter (fun (f : field) ->
+      if is_declared f then
+        match first [ (fun () -> const cls f.fname); (fun () -> meth cls f.fname) ] with
+        | Some (what, (o : cls)) ->
+          error f.floc "%s declares the field %s, which is %s of the class %s: not supported yet (leave the declaration out, or rename one)" cls.cname f.fname what o.cname
+        | None ->
+          if of_exception f.fname then
+            error f.floc "%s declares the field %s, which the exception has already: not supported yet (leave the declaration out, or rename it)" cls.cname f.fname) cls.fields;
+  let bound = List.map (fun (k : const) -> (k.kname, "a constant", k.kvalue.loc)) cls.classvars
+              @ List.map (fun (n, _) -> (n, "a constant", cls.cloc)) cls.moved
+              @ List.map (fun (m : meth) -> (m.mname, (if is_property m then "a property" else "a method"), m.mloc)) cls.methods in
+  Option.iter (fun b ->
+      List.iter (fun (n, what, loc) ->
+          match find_field b n with
+          | Some f when is_declared f ->
+            error loc "%s is %s of the class %s, and %s declares it as a field, which has no value of a class yet: not supported (give it a value there, or leave the declaration out)"
+              n what cls.cname (match field_owner b n with Some o -> o.cname | None -> b.cname)
+          | _ -> ()) bound) above
 
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
@@ -1647,7 +1694,21 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         kw_marker := true;
         []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
-        if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
+        if not cls.dataclass then begin
+          (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
+             then a read of it is CPython's AttributeError (Unset.late_fields) *)
+          if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
+          let fld = { fname = f; fty = ann_ty menv ann; fdefault = None; floc = loc; fopts = plain_fopts () } in
+          if List.exists (fun (g : field) -> g.fname = f) cls.fields then error loc "field %s is defined twice" f;
+          if String.starts_with ~prefix:"__" f && String.ends_with ~suffix:"__" f then
+            error loc "declaring %s in the body of a class is not supported" f;
+          if not (declared_above cls fld) then begin
+            note_field cls.cmod fld;
+            Class_consts.declared := fld :: !Class_consts.declared;
+            cls.fields <- cls.fields @ [ fld ]
+          end;
+          []
+        end else
         let initvar, ann = match wrapped_ann menv "InitVar" ann with Some t -> (true, t) | None -> (false, ann) in
         (* Annotated[T, extras...]: the field is a T; its extras are its tags (R1, N5) *)
         let tags = match annotated_parts menv ann with Some (_, xs) -> xs | None -> [] in
@@ -1711,6 +1772,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       error cls.cloc "%s inherits an __eq__ written in a base class, which the __eq__ @dataclass generates would replace: not supported yet (write eq=False, or an __eq__ here)" cls.cname;
     if not cls.dnoinit then cls.dinit <- Some (dc_init_meth cls)
   end;
+  no_declared_twice cls;
   base_init_shape cls;
   text_defaults cls;
   gens

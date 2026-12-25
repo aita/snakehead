@@ -19,6 +19,8 @@ import threading;
 
 export namespace snk::threads_globals {
 
+inline constexpr const char* snk_file_ = "threads_globals.py";
+
 // L7: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -48,7 +50,8 @@ namespace snk::threads_globals {
 
 // L44: contextmanager def box(n: int) -> Iterator[Box]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _contextmanager_box final : snakehead::Generator<Box*, snakehead::NoneType, snakehead::NoneType> {
+struct _contextmanager_box final
+        : snakehead::Generator<Box*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -61,7 +64,8 @@ struct _contextmanager_box final : snakehead::Generator<Box*, snakehead::NoneTyp
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Box*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Box*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -109,7 +113,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_globals.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_globals.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_globals.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L65: def main() -> None:

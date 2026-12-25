@@ -1,52 +1,50 @@
 snakehead-sourcemap 1
 file generator_fault_inside.cppm generator_fault_inside.py
 0 51 main()
-22 8 class Scope:
-41 21 def inner(xs: list[int]) -> Iterator[int]:
-90 33 def middle(xs: list[int]) -> Iterator[int]:
+25 8 class Scope:
+45 21 def inner(xs: list[int]) -> Iterator[int]:
+96 33 def middle(xs: list[int]) -> Iterator[int]:
 file generator_fault_inside.impl.cpp generator_fault_inside.py
 0 51 main()
-22 9 def __init__(self, name: str) -> None:
-24 10 self.name = name
-28 12 def __enter__(self) -> "Scope":
+23 9 def __init__(self, name: str) -> None:
+25 10 self.name = name
+29 12 def __enter__(self) -> "Scope":
 33 13 print("enter", self.name)
-35 14 return self
-f 29 36 12 __enter__
+34 14 return self
+f 30 35 12 __enter__
 39 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-44 18 print("exit", self.name)
-f 40 47 16 __exit__
-71 23 with Scope("inner"):
-c 65 90 21 inner
-99 24 for i in range(4):
-102 25 try:
-109 28 print("inner step", i)
-110 25 try:
-c 94 119 21 inner
-129 26 yield xs[i]
-c 123 147 21 inner
-165 22 try:
-175 30 print("inner finally")
-177 22 try:
-c 151 187 21 inner
-262 35 for v in inner(xs):
-c 256 276 33 middle
-291 36 with Scope("middle"):
-c 280 316 33 middle
-326 37 yield v * 10
-c 320 338 33 middle
-356 34 try:
-366 39 print("middle finally")
-368 34 try:
-c 342 378 33 middle
-440 42 def main() -> None:
-446 43 try:
-451 44 for m in middle([1, 2]):
-461 45 print("got", m)
-l 455 468
-l 469 473
-474 44 for m in middle([1, 2]):
-l 447 475
-477 47 print("main finally")
-l 476 479
-480 43 try:
-f 441 481 42 main
+43 18 print("exit", self.name)
+f 40 45 16 __exit__
+57 23 with Scope("inner"):
+c 51 76 21 inner
+85 24 for i in range(4):
+88 25 try:
+95 28 print("inner step", i)
+96 25 try:
+c 80 105 21 inner
+115 26 yield xs[i]
+c 109 133 21 inner
+148 22 try:
+156 30 print("inner finally")
+157 22 try:
+c 137 166 21 inner
+215 35 for v in inner(xs):
+c 209 229 33 middle
+244 36 with Scope("middle"):
+c 233 269 33 middle
+279 37 yield v * 10
+c 273 291 33 middle
+306 34 try:
+314 39 print("middle finally")
+315 34 try:
+c 295 324 33 middle
+362 42 def main() -> None:
+367 43 try:
+369 44 for m in middle([1, 2]):
+374 45 print("got", m)
+l 373 377
+l 378 379
+l 368 380
+381 47 print("main finally")
+l 381 382
+f 363 383 42 main

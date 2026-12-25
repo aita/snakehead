@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The elements of the containers, read, stored and stored back, where there is none: each error with its text.
+// The elements of the containers, read, stored and stored back, where there is none: each error
+//         with its text.
 module;
 
 #include <string_view>
@@ -16,6 +17,8 @@ export module element_errors;
 import snakehead;
 
 export namespace snk::element_errors {
+
+inline constexpr const char* snk_file_ = "element_errors.py";
 
 // L5: def get(xs: list[int], i: int) -> int:
 SNK_SMALL snakehead::Int get(snakehead::list<snakehead::Int> xs, snakehead::Int i);
@@ -31,14 +34,14 @@ SNK_SMALL void daug(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 
 // L21: def daug2(d: dict[str, list[int]], k: str) -> None:
 SNK_SMALL void daug2(snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d,
-                     snakehead::str k);
+        snakehead::str k);
 
 // L25: def text(s: str, i: int) -> bool:
 SNK_SMALL bool text(snakehead::str s, snakehead::Int i);
 
 // L29: def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
 SNK_SMALL snakehead::str key(snakehead::dict<std::pair<snakehead::Int, double>, snakehead::str> d,
-                             snakehead::Int k, double f);
+        snakehead::Int k, double f);
 
 // L33: def tup(t: tuple[int, ...], i: int) -> int:
 SNK_SMALL snakehead::Int tup(snakehead::tuple_of<snakehead::Int> t, snakehead::Int i);
@@ -46,10 +49,11 @@ SNK_SMALL snakehead::Int tup(snakehead::tuple_of<snakehead::Int> t, snakehead::I
 // L37: def by(b: bytearray, i: int, v: int) -> int:
 SNK_SMALL snakehead::Int by(snakehead::bytearray b, snakehead::Int i, snakehead::Int v);
 
-// L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b: bytearray,) -> None:
+// L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b:
+//         bytearray,) -> None:
 void one(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::Int big,
-         snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::dict<snakehead::str,
-         snakehead::list<snakehead::Int>> e, snakehead::bytearray b);
+        snakehead::dict<snakehead::str, snakehead::Int> d,
+        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> e, snakehead::bytearray b);
 
 // L83: def main() -> None:
 void main();
@@ -57,7 +61,8 @@ void main();
 // element_errors.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (element_errors.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (element_errors.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L105: main()

@@ -20,6 +20,8 @@ import parts;
 
 export namespace snk::skipped {
 
+inline constexpr const char* snk_file_ = "skipped.py";
+
 // L9: class Maybe(Part):
 struct Maybe : ::snk::parts::Part {
     static const snakehead::GcType gc_type;

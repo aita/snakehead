@@ -3,4 +3,4 @@ module tryimport (tryimport.py)
 imports compat pkg json fast math
 def $init() -> None: may raise RecursionError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, MemoryError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, MemoryError; may allocate
-cpp-interface e7777c072c00dbcd1f31d5ac09f1e2fd
+cpp-interface 282759633abb49f903bb87ef7e57e967

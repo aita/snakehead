@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_bytes_basics.cppm dynamic_bytes_basics.py
 file dynamic_bytes_basics.impl.cpp dynamic_bytes_basics.py
-18 22 def f(x: bytes) -> int:
-20 23 return len(x)
-24 26 def g(x: bytearray) -> None:
+19 22 def f(x: bytes) -> int:
+21 23 return len(x)
+25 26 def g(x: bytearray) -> None:
 29 27 x.append(1)
-f 25 31 26 g
-34 0 
-59 4 name = b"POSS"
-61 5 print(name)
-65 6 print(name[0], name[1:3], len(name), name[-1], name[::-1])
-97 7 d = {name: 1, b"x": 2}
-105 8 print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
-130 9 ba = bytearray(b"hello")
-132 10 ba[0] = 72
-136 11 ba[1:3] = b"EYA"
-140 12 ba.append(33)
-145 13 ba += b"??"
-153 14 print(ba, len(ba), ba[1], bytes(ba))
-174 15 for c in name:
-187 16 print(c, end=" ")
-191 15 for c in name:
-192 17 print()
-195 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
-214 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
-252 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
-278 31 g(ba)
-285 32 print(ba, type(name).__name__, type(ba) is bytearray)
-300 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-326 34 e = b""
-329 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-353 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
-f 35 424 1 <module>
-427 0 
+f 26 30 26 g
+33 0 
+62 4 name = b"POSS"
+65 5 print(name)
+67 6 print(name[0], name[1:3], len(name), name[-1], name[::-1])
+83 7 d = {name: 1, b"x": 2}
+89 8 print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
+101 9 ba = bytearray(b"hello")
+105 10 ba[0] = 72
+107 11 ba[1:3] = b"EYA"
+111 12 ba.append(33)
+114 13 ba += b"??"
+120 14 print(ba, len(ba), ba[1], bytes(ba))
+130 15 for c in name:
+137 16 print(c, end=" ")
+140 15 for c in name:
+141 17 print()
+143 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
+153 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
+171 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
+188 31 g(ba)
+192 32 print(ba, type(name).__name__, type(ba) is bytearray)
+202 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
+217 34 e = b""
+220 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
+234 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
+f 34 253 1 <module>
+257 0 

@@ -19,6 +19,12 @@ export module std_tempfile;
 
 import snakehead;
 
+export namespace snk::std_tempfile {
+
+inline constexpr const char* snk_file_ = "std_tempfile.py";
+
+}  // namespace snk::std_tempfile
+
 namespace snk::std_tempfile {
 
 template <class... Ts>
@@ -66,10 +72,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_tempfile.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_tempfile.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_tempfile.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """tempfile, against CPython's: the names, the files that remove themselves, directories.""" import os import tempfile ROOT = "build/std_tempfile.tmp" def shown(path: str) -> tuple[bool, int, bool, bool]:
+// L1: """tempfile, against CPython's: the names, the files that remove themselves, directories."""
+//         import os import tempfile ROOT = "build/std_tempfile.tmp" def shown(path: str) ->
+//         tuple[bool, int, bool, bool]:
 void snk_h_start();
 
 }  // namespace snk::std_tempfile

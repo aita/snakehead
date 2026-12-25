@@ -17,6 +17,12 @@ export module union_fields;
 
 import snakehead;
 
+export namespace snk::union_fields {
+
+inline constexpr const char* snk_file_ = "union_fields.py";
+
+}  // namespace snk::union_fields
+
 namespace snk::union_fields {
 
 template <class... Ts>
@@ -120,8 +126,8 @@ inline Plain* pl{};
 SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r);
 
 // L43: def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
-void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::variant<A*, Plain*,
-          std::monostate> p);
+void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
+        std::variant<A*, Plain*, std::monostate> p);
 
 // L57: def pick(n: int) -> A | B:
 SNK_SMALL std::variant<A*, B*> pick(snakehead::Int n);
@@ -138,10 +144,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // union_fields.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (union_fields.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (union_fields.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10) pl = Plain(9) pl.kids += [A(4, "x"), Plain(8)] many(A(7, ""), D("dd", None), pl) many(None, A(1, ""), Plain(3)) print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+// L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10) pl = Plain(9)
+//         pl.kids += [A(4, "x"), Plain(8)] many(A(7, ""), D("dd", None), pl) many(None, A(1, ""),
+//         Plain(3)) print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
 void snk_h_start();
 
 }  // namespace snk::union_fields

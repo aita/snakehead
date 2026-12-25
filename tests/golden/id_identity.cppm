@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::id_identity {
 
+inline constexpr const char* snk_file_ = "id_identity.py";
+
 // L5: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -38,7 +40,8 @@ void main();
 // id_identity.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (id_identity.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (id_identity.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L55: main()

@@ -4,16 +4,16 @@ file tuple_concat.cppm tuple_concat.py
 file tuple_concat.impl.cpp tuple_concat.py
 0 27 main()
 25 8 def main() -> None:
-30 9 p = (1, 2)
-31 10 q = (3, 4)
-38 11 r = p + q
-44 12 print(r, r[0], r[3])
-49 14 print((1,) + (2, 3), () + (5,), (1, 2) + (), (1,) + (2,), () + ())
-56 16 names = ("a", "b")
-59 17 nums = (10, 20, 30)
-63 18 print(names + nums, (names + nums)[2], (names + nums)[3])
-72 20 print((1,) + (2,) + (3, 4))
-76 21 print((p + q)[1], (p + q)[2])
-84 22 t = (True, "x")
-86 23 print(t + (1.5,), t)
-f 26 91 8 main
+29 9 p = (1, 2)
+30 10 q = (3, 4)
+36 11 r = p + q
+38 12 print(r, r[0], r[3])
+40 14 print((1,) + (2, 3), () + (5,), (1, 2) + (), (1,) + (2,), () + ())
+47 16 names = ("a", "b")
+49 17 nums = (10, 20, 30)
+51 18 print(names + nums, (names + nums)[2], (names + nums)[3])
+55 20 print((1,) + (2,) + (3, 4))
+58 21 print((p + q)[1], (p + q)[2])
+61 22 t = (True, "x")
+62 23 print(t + (1.5,), t)
+f 26 64 8 main

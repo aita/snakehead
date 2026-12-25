@@ -24,6 +24,8 @@ import snakehead;
 
 export namespace snk::classes {
 
+inline constexpr const char* snk_file_ = "classes.py";
+
 // L15: @dataclass(frozen=True)
 // L16: class P:
 struct P {

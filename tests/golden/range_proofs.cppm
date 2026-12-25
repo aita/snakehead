@@ -33,6 +33,8 @@ import snakehead;
 
 export namespace snk::range_proofs {
 
+inline constexpr const char* snk_file_ = "range_proofs.py";
+
 // L109: class Bag:
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;

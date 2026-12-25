@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::int_to_bytes {
 
+inline constexpr const char* snk_file_ = "int_to_bytes.py";
+
 // L6: def show(n: int, length: int, order: Literal["little", "big"], signed: bool) -> None:
 void show(snakehead::Int n, snakehead::Int length, snakehead::str order, bool signed_);
 

@@ -17,6 +17,12 @@ export module std_glob;
 
 import snakehead;
 
+export namespace snk::std_glob {
+
+inline constexpr const char* snk_file_ = "std_glob.py";
+
+}  // namespace snk::std_glob
+
 namespace snk::std_glob {
 
 template <class... Ts>
@@ -49,15 +55,17 @@ export namespace snk::std_glob {
 
 inline snakehead::str ROOT{};
 inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> PATTERNS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> PATTERNS =
+        snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L15: def write(path: str) -> None:
 void write(snakehead::str path);
 
-// L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None = None) -> None:
+// L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None =
+//         None) -> None:
 void show(snakehead::str pattern, bool recursive = false, bool hidden = false,
-          std::variant<snakehead::str, std::monostate> root = std::variant<snakehead::str,
-          std::monostate>{std::in_place_index<1>});
+        std::variant<snakehead::str, std::monostate> root =
+        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
 
 // L26: def clean() -> None:
 void clean();
@@ -76,10 +84,18 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_glob.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_glob.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_glob.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir.""" import fnmatch import glob import os ROOT = "build/std_glob.tmp" NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"] PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]", "[-a]", "[a-]", "[b-a]", "[!b-a]", "[a", "[", "[!", "[]", "[]-a]", "[a-c-e]", "[^a]", "[\\\\]", "[[]", "[[]a]", "*[0-9]", "a?b", "x*y", "x?y", "*a*", "[z-a9]", "[!-a]", "[c-ab]", "?*", "*?", "*-*", "[!!]", "[a-cx-z]?"] def write(path: str) -> None:
+// L1: """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+//         import fnmatch import glob import os ROOT = "build/std_glob.tmp" NAMES = ["", "a", "b",
+//         "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\",
+//         "z9", "[a]"] PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]",
+//         "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]", "[-a]", "[a-]", "[b-a]", "[!b-a]",
+//         "[a", "[", "[!", "[]", "[]-a]", "[a-c-e]", "[^a]", "[\\\\]", "[[]", "[[]a]", "*[0-9]",
+//         "a?b", "x*y", "x?y", "*a*", "[z-a9]", "[!-a]", "[c-ab]", "?*", "*?", "*-*", "[!!]",
+//         "[a-cx-z]?"] def write(path: str) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_glob

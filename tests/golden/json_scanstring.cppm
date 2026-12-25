@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::json_scanstring {
 
+inline constexpr const char* snk_file_ = "json_scanstring.py";
+
 // L8: def at(s, n):
 void at(snakehead::str s, snakehead::Any n);
 
@@ -25,7 +27,8 @@ void main();
 // json_scanstring.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (json_scanstring.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (json_scanstring.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L16: def main():

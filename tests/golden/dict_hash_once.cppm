@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// How often a dict runs a key's __hash__ and __eq__: once a lookup, not when its table grows, and __eq__ for
+// How often a dict runs a key's __hash__ and __eq__: once a lookup, not when its table grows, and
+//         __eq__ for
 // an equal hash alone.
 module;
 
@@ -17,6 +18,8 @@ export module dict_hash_once;
 import snakehead;
 
 export namespace snk::dict_hash_once {
+
+inline constexpr const char* snk_file_ = "dict_hash_once.py";
 
 // L7: class Key:
 struct Key : snakehead::Object {

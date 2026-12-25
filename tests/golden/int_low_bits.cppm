@@ -5,8 +5,10 @@
 // does not read like the Python.
 //
 // Int expressions whose low bits alone are read (docs/design/integers.md section 9): under a
-// constant mask, a remainder by a power of two or a conversion to a fixed width, computed in 64 bits
-// that wrap whatever the size of what they are made of; and the operations beside them that need the
+// constant mask, a remainder by a power of two or a conversion to a fixed width, computed in 64
+//         bits
+// that wrap whatever the size of what they are made of; and the operations beside them that need
+//         the
 // whole value. tests/int_fuzz_test.py tries random ones.
 module;
 
@@ -19,6 +21,8 @@ export module int_low_bits;
 import snakehead;
 
 export namespace snk::int_low_bits {
+
+inline constexpr const char* snk_file_ = "int_low_bits.py";
 
 // L11: class Rng:
 struct Rng : snakehead::Object {
@@ -44,8 +48,8 @@ snakehead::list<snakehead::Int> masked(snakehead::Int a, snakehead::Int b);
 snakehead::list<snakehead::Int> remainders(snakehead::Int a, snakehead::Int b);
 
 // L43: def widths(a: int, b: int) -> tuple[u8, i32, u32, u64]:
-SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(snakehead::Int a,
-                                                                                      snakehead::Int b);
+SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(
+        snakehead::Int a, snakehead::Int b);
 
 // L47: def shifted(a: int, n: int) -> int:
 SNK_SMALL snakehead::Int shifted(snakehead::Int a, snakehead::Int n);
@@ -66,7 +70,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_low_bits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_low_bits.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_low_bits.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L58: def main() -> None:

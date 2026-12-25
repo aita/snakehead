@@ -1,110 +1,106 @@
 snakehead-sourcemap 1
 file collections.cppm ../../stdlib/collections.py
-51 356 class defaultdict[K, V]:
-124 371 def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /,
-132 373 self.default_factory = default_factory
-133 374 self._shown = _shown
-134 375 self._in_repr = False
-140 376 self._d: dict[K, V] = {}
-141 377 if iterable is not None:
-146 378 for k, v in iterable:
-153 379 self._d[k] = v
-159 378 for k, v in iterable:
-162 380 if _mapping is not None:
-163 381 self._d.update(_mapping)
-170 383 def _dict(self) -> dict[K, V]:
-172 384 return self._d
-176 386 def _as_dict(self) -> dict[K, V]:
-178 387 return self._d
-182 389 def __len__(self) -> int:
-184 390 return len(self._d)
-188 392 def __iter__(self) -> Iterator[K]:
-192 393 return iter(self._d.keys())
-196 395 def __reversed__(self) -> Iterator[K]:
-200 396 return reversed(self._d.keys())
-204 398 def __contains__(self, key: K, /) -> bool:
-208 399 return key in self._d
-214 401 def __getitem__(self, key: K, /) -> V:
-217 402 factory = self.default_factory
-224 403 if key in self._d or factory is None:
-229 404 return self._d[key]
-233 405 value = factory()
-234 406 self._d[key] = value
-236 407 return value
-240 409 def __setitem__(self, key: K, value: V, /) -> None:
-243 410 self._d[key] = value
-248 412 def __delitem__(self, key: K, /) -> None:
-251 413 del self._d[key]
-256 415 def __repr__(self) -> str:
-261 416 shown = "None" if self.default_factory is None else self._shown
-266 417 if self._in_repr:   # it holds itself, as a value whose repr shows it
-267 418 return f"defaultdict({shown}, {{...}})"
-269 419 self._in_repr = True
-270 420 try:
-274 421 return f"defaultdict({shown}, {self._d!r})"
-l 271 278
-280 423 self._in_repr = False
-l 279 281
-282 420 try:
-291 425 def popitem(self) -> tuple[K, V]:
-295 431 return self._d.popitem()
-302 433 def copy(self) -> "defaultdict[K, V]":
-308 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
-319 437 def __copy__(self) -> "defaultdict[K, V]":
-325 439 return self.copy()
-331 441 def __eq__(self, other: object) -> bool:
-333 444 return self._d == other._d
-337 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-344 447 d = self.copy()
-347 448 d._d.update(value)
-350 449 return d
-354 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-360 452 self._d.update(value)
-362 453 return self
+54 356 class defaultdict[K, V]:
+132 371 def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /,
+138 373 self.default_factory = default_factory
+139 374 self._shown = _shown
+140 375 self._in_repr = False
+145 376 self._d: dict[K, V] = {}
+146 377 if iterable is not None:
+151 378 for k, v in iterable:
+155 379 self._d[k] = v
+160 380 if _mapping is not None:
+161 381 self._d.update(_mapping)
+166 383 def _dict(self) -> dict[K, V]:
+168 384 return self._d
+172 386 def _as_dict(self) -> dict[K, V]:
+174 387 return self._d
+178 389 def __len__(self) -> int:
+180 390 return len(self._d)
+184 392 def __iter__(self) -> Iterator[K]:
+188 393 return iter(self._d.keys())
+192 395 def __reversed__(self) -> Iterator[K]:
+196 396 return reversed(self._d.keys())
+200 398 def __contains__(self, key: K, /) -> bool:
+205 399 return key in self._d
+210 401 def __getitem__(self, key: K, /) -> V:
+214 402 factory = self.default_factory
+218 403 if key in self._d or factory is None:
+221 404 return self._d[key]
+225 405 value = factory()
+226 406 self._d[key] = value
+227 407 return value
+231 409 def __setitem__(self, key: K, value: V, /) -> None:
+235 410 self._d[key] = value
+239 412 def __delitem__(self, key: K, /) -> None:
+243 413 del self._d[key]
+247 415 def __repr__(self) -> str:
+253 416 shown = "None" if self.default_factory is None else self._shown
+255 417 if self._in_repr:   # it holds itself, as a value whose repr shows it
+256 418 return f"defaultdict({shown}, {{...}})"
+258 419 self._in_repr = True
+259 420 try:
+261 421 return f"defaultdict({shown}, {self._d!r})"
+l 260 264
+265 423 self._in_repr = False
+l 265 266
+267 420 try:
+275 425 def popitem(self) -> tuple[K, V]:
+280 431 return self._d.popitem()
+286 433 def copy(self) -> "defaultdict[K, V]":
+291 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+300 437 def __copy__(self) -> "defaultdict[K, V]":
+305 439 return self.copy()
+310 441 def __eq__(self, other: object) -> bool:
+312 444 return self._d == other._d
+316 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+322 447 d = self.copy()
+323 448 d._d.update(value)
+324 449 return d
+328 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+333 452 self._d.update(value)
+334 453 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file dict_reversed.cppm dict_reversed.py
-31 23 c: defaultdict[str, int] = defaultdict(int)
+35 23 c: defaultdict[str, int] = defaultdict(int)
 file dict_reversed.impl.cpp dict_reversed.py
 22 23 c: defaultdict[str, int] = defaultdict(int)
-30 4 from collections import defaultdict
-35 6 d = {"a": 1, "b": 2, "c": 3}
-52 7 for k in reversed(d):
-63 8 print(k)
-l 56 67
-l 68 72
-74 7 for k in reversed(d):
-75 9 d.pop("b")
-79 10 print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
-l 88 97
-l 98 102
-l 115 124
-l 125 129
-146 11 e: dict[int, list[int]] = {}
-150 12 print(list(reversed(e)))
-l 159 168
-l 169 173
-181 13 for n in range(3):
-186 14 e[n] = [n]
-191 15 it = reversed(e)
-194 16 print(next(it))
-202 17 try:
-207 18 for n in reversed(e):
-218 19 e[n + 10] = []
-l 211 222
-l 223 227
-229 18 for n in reversed(e):
-l 203 230
-234 21 print(err)
-l 231 243
-244 17 try:
-246 22 print(dict(zip(reversed(d), [1, 2])))
-l 256 268
-l 269 273
-283 23 c: defaultdict[str, int] = defaultdict(int)
-297 24 c["x"] += 1
-305 25 c["y"] += 1
-314 26 print(list(reversed(c)))
-l 322 331
-l 332 336
-f 31 345 1 <module>
-348 4 from collections import defaultdict
+28 4 from collections import defaultdict
+32 6 d = {"a": 1, "b": 2, "c": 3}
+63 7 for k in reversed(d):
+70 8 print(k)
+l 67 73
+l 74 75
+76 9 d.pop("b")
+78 10 print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
+l 85 89
+l 90 91
+l 99 103
+l 104 105
+112 11 e: dict[int, list[int]] = {}
+117 12 print(list(reversed(e)))
+l 124 128
+l 129 130
+133 13 for n in range(3):
+137 14 e[n] = [n]
+142 15 it = reversed(e)
+145 16 print(next(it))
+148 17 try:
+151 18 for n in reversed(e):
+158 19 e[n + 10] = []
+l 155 162
+l 163 164
+l 149 165
+167 21 print(err)
+l 166 169
+171 22 print(dict(zip(reversed(d), [1, 2])))
+l 179 186
+l 187 188
+192 23 c: defaultdict[str, int] = defaultdict(int)
+201 24 c["x"] += 1
+207 25 c["y"] += 1
+214 26 print(list(reversed(c)))
+l 220 224
+l 225 226
+f 29 229 1 <module>
+233 4 from collections import defaultdict

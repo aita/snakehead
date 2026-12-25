@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::typing_self {
 
+inline constexpr const char* snk_file_ = "typing_self.py";
+
 struct File;
 struct Shape;
 
@@ -101,7 +103,8 @@ struct Resource : snakehead::Object {
     // L84: def __enter__(self) -> Self:
     SNK_SMALL Resource* enter_();
 
-    // L88: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+    // L88: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -167,7 +170,7 @@ struct Tree : snakehead::Object {
 
     // L134: def copy(self) -> Self:
     SNK_SMALL Tree* snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
-                                       Tree* snk_h_maker_arg2);
+            Tree* snk_h_maker_arg2);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -187,7 +190,8 @@ struct Shape_chain final : snakehead::Generator<Shape*, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Shape*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Shape*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -198,7 +202,8 @@ struct Shape_chain final : snakehead::Generator<Shape*, snakehead::NoneType, sna
 
 // L93: def lines(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct File_lines final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct File_lines final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -222,7 +227,8 @@ struct File_lines final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.

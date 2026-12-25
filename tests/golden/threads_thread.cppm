@@ -17,6 +17,8 @@ import threading;
 
 export namespace snk::threads_thread {
 
+inline constexpr const char* snk_file_ = "threads_thread.py";
+
 // L6: class Selfish(Thread):
 struct Selfish : ::snk::threading::Thread {
     static const snakehead::GcType gc_type;
@@ -47,7 +49,8 @@ void main();
 // threads_thread.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_thread.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_thread.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L32: def main() -> None:

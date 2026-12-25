@@ -1,58 +1,56 @@
 snakehead-sourcemap 1
 file super_init_skipped.cppm super_init_skipped.py
 0 69 main()
-24 8 class Base:
-41 18 class Maybe(Base):
-56 28 class Retry(Base):
-71 38 class Bare(Base):
-82 43 class Never(Base):
+27 8 class Base:
+44 18 class Maybe(Base):
+59 28 class Retry(Base):
+74 38 class Bare(Base):
+85 43 class Never(Base):
 file super_init_skipped.impl.cpp super_init_skipped.py
 0 69 main()
-24 9 def __init__(self, n: int) -> None:
+25 9 def __init__(self, n: int) -> None:
 29 10 self.n = n
 31 11 self.label = ""
-36 12 self.label = self.describe()
-f 25 42 9 __init__
-45 14 def describe(self) -> str:
-51 15 return "base " + str(self.n)
-f 46 60 14 describe
-76 19 def __init__(self, n: int, ready: bool) -> None:
-81 20 self.ready = ready
-85 21 if ready:
-86 22 super().__init__(n)
-f 77 91 19 __init__
-94 24 def describe(self) -> str:
-100 25 return "maybe " + str(self.n) + " " + str(self.ready)
-f 95 110 24 describe
-127 29 def __init__(self, tries: int) -> None:
-132 30 self.tries = tries
-135 31 for i in range(tries):
-158 32 super().__init__(i * 10)
-165 31 for i in range(tries):
-169 32 super().__init__(i * 10)
-f 128 174 29 __init__
-177 34 def describe(self) -> str:
-183 35 return "retry " + str(self.n)
-f 178 192 34 describe
-209 39 def __init__(self) -> None:
-211 40 self.n = 7
-228 44 def __init__(self) -> None:
-230 45 self.extra = 1
-248 48 def show(b: Base) -> str:
-254 49 return b.label + " / " + str(b.n)
-f 249 269 48 show
-272 52 def main() -> None:
-292 53 m = Maybe(3, True)
-297 54 print(show(m), m.ready)
-304 55 print(Maybe(4, False).ready)
-311 56 r = Retry(3)
-316 57 print(show(r), r.tries)
-323 58 print(show(Base(5)))
-333 59 b = Bare()
-337 60 print(b.n)
-341 61 b.label = "set later"
-344 62 print(show(b))
-350 63 nv = Never()
-353 64 print(nv.extra)
-357 65 print(nv.n)
-f 273 362 52 main
+35 12 self.label = self.describe()
+f 26 38 9 __init__
+41 14 def describe(self) -> str:
+46 15 return "base " + str(self.n)
+f 42 52 14 describe
+55 19 def __init__(self, n: int, ready: bool) -> None:
+59 20 self.ready = ready
+60 21 if ready:
+61 22 super().__init__(n)
+f 56 63 19 __init__
+66 24 def describe(self) -> str:
+71 25 return "maybe " + str(self.n) + " " + str(self.ready)
+f 67 77 24 describe
+80 29 def __init__(self, tries: int) -> None:
+84 30 self.tries = tries
+87 31 for i in range(tries):
+101 32 super().__init__(i * 10)
+f 81 112 29 __init__
+115 34 def describe(self) -> str:
+120 35 return "retry " + str(self.n)
+f 116 126 34 describe
+129 39 def __init__(self) -> None:
+131 40 self.n = 7
+135 44 def __init__(self) -> None:
+137 45 self.extra = 1
+141 48 def show(b: Base) -> str:
+146 49 return b.label + " / " + str(b.n)
+f 142 154 48 show
+157 52 def main() -> None:
+171 53 m = Maybe(3, True)
+173 54 print(show(m), m.ready)
+176 55 print(Maybe(4, False).ready)
+179 56 r = Retry(3)
+181 57 print(show(r), r.tries)
+184 58 print(show(Base(5)))
+188 59 b = Bare()
+190 60 print(b.n)
+193 61 b.label = "set later"
+196 62 print(show(b))
+198 63 nv = Never()
+199 64 print(nv.extra)
+201 65 print(nv.n)
+f 158 204 52 main

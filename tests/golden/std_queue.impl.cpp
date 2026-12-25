@@ -21,289 +21,179 @@ namespace snk::std_queue {
 // L7: def alone() -> None:
 void alone()
 {
-    static constexpr snakehead::Function fn_{"alone", "std_queue.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::queue::Queue<snakehead::Int>>,
-              ::snk::queue::Queue<snakehead::Int>*, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::str);
-    snakehead::stack<::snk::queue::Queue<snakehead::Int>> queue_obj;
-    snakehead::shadow::root<0>(snk_roots_, queue_obj);
+    SNK_DEF("alone", 7, void);
+    SNK_ROOTS((snakehead::stack<::snk::queue::Queue<snakehead::Int>>) queue_obj,
+            (::snk::queue::Queue<snakehead::Int>*) q, (snakehead::Int) qsize_1,
+            (snakehead::Int) attempt, (snakehead::shadow::ErasedWide) snk_held_20,
+            (snakehead::Int) attempt_item_1, (snakehead::Int) get_1, (snakehead::Int) get_nowait_1,
+            (snakehead::shadow::ErasedWide) snk_held_21, (snakehead::Int) attempt_item_2,
+            (snakehead::Int) value_1, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+
+    snakehead::stack<::snk::queue::Queue<snakehead::Int>> queue_obj;  SNK_KEEP(queue_obj);
     ::snk::queue::Queue<snakehead::Int>* q = snakehead::init_rooted(queue_obj.make(), 2);
-    snakehead::shadow::root<1>(snk_roots_, q);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    q->put(1, true, std::variant<double, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(9);
-    q->put_nowait(2);
-    SNK_CHECK(10);
+            SNK_KEEP(q); SNK_CHECK_GC(8);
+    q->put(1, true, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(9);
+    q->put_nowait(2);  SNK_CHECK(10);
     // L11: print(q.qsize(), q.empty(), q.full(), q.maxsize)
-    snakehead::Int qsize_1 = q->qsize();
-    snakehead::shadow::root<2>(snk_roots_, qsize_1);
-    SNK_CHECK(11);
-    bool empty_1 = q->empty();
-    SNK_CHECK(11);
-    bool full_1 = q->full();
-    SNK_CHECK(11);
+    snakehead::Int qsize_1 = q->qsize();  SNK_KEEP(qsize_1); SNK_CHECK(11);
+    bool empty_1 = q->empty();  SNK_CHECK(11);
+    bool full_1 = q->full();  SNK_CHECK(11);
     snakehead::print(qsize_1, empty_1, full_1, snakehead::load(q->maxsize));
-    snakehead::shadow::root<2>(snk_roots_, qsize_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::Int attempt;
-    snakehead::shadow::root<3>(snk_roots_, attempt);
+            SNK_KEEP(qsize_1); SNK_CHECK_GC(11);
+    snakehead::Int attempt;  SNK_KEEP(attempt);
     {
-        auto snk_held_20 = snakehead::list<snakehead::Int>{0, 1};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_20);
-        for (snakehead::Int attempt_item_1 : snk_held_20) {
-            snakehead::shadow::root<5>(snk_roots_, attempt_item_1);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<3>(snk_roots_, attempt = attempt_item_1);
-            SNK_SAFEPOINT(12);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    if (attempt == 0) {
-                        q->put(3, false, std::variant<double,
-                               std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(15);
-                    } else {
-                        q->put(3, true, std::variant<double,
-                               std::monostate>{std::in_place_index<0>, 0.01});
-                        SNK_CHECK(17);
-                    }
-                },
-                snakehead::except<::snk::queue::Full>([&](::snk::queue::Full*) {
-                    snakehead::print("full");
-                }));
-            SNK_PASS
+        auto snk_held_20 = snakehead::list<snakehead::Int>{0, 1};  SNK_KEEP(snk_held_20);
+        for (snakehead::Int attempt_item_1 : snk_held_20) {  SNK_KEEP(attempt_item_1); SNK_GC();
+            attempt = attempt_item_1;  SNK_KEEP(attempt); SNK_POLL(12);
+            SNK_TRY {
+                if (attempt == 0) {
+                    q->put(3, false, std::variant<double, std::monostate>{std::in_place_index<1>});
+                            SNK_CHECK(15);
+                } else {
+                    q->put(3, true, std::variant<double, std::monostate>{std::in_place_index<0>,
+                            0.01});  SNK_CHECK(17);
+                }
+            } SNK_EXCEPT(::snk::queue::Full) {
+                snakehead::print("full");
+            } SNK_END_TRY
         }
     }
     // L20: print(q.get(), q.get_nowait(), q.empty())
-    snakehead::Int get_1 = q->get(true, std::variant<double,
-                                  std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<6>(snk_roots_, get_1);
-    SNK_CHECK(20);
-    snakehead::Int get_nowait_1 = q->get_nowait();
-    snakehead::shadow::root<7>(snk_roots_, get_nowait_1);
-    SNK_CHECK(20);
-    bool empty_2 = q->empty();
-    SNK_CHECK(20);
+    snakehead::Int get_1 = q->get(true,
+            std::variant<double, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(get_1); SNK_CHECK(20);
+    snakehead::Int get_nowait_1 = q->get_nowait();  SNK_KEEP(get_nowait_1); SNK_CHECK(20);
+    bool empty_2 = q->empty();  SNK_CHECK(20);
     snakehead::print(get_1, get_nowait_1, empty_2);
-    snakehead::shadow::root<6>(snk_roots_, get_1);
-    snakehead::shadow::root<7>(snk_roots_, get_nowait_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(get_1, get_nowait_1); SNK_CHECK_GC(20);
     {
-        auto snk_held_21 = snakehead::list<snakehead::Int>{0, 1};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_21);
-        for (snakehead::Int attempt_item_2 : snk_held_21) {
-            snakehead::shadow::root<9>(snk_roots_, attempt_item_2);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<3>(snk_roots_, attempt = attempt_item_2);
-            SNK_SAFEPOINT(21);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L23: print(q.get_nowait() if attempt == 0 else q.get(timeout=0.01))
-                    snakehead::Int value_1;
-                    snakehead::shadow::root<10>(snk_roots_, value_1);
-                    if (attempt == 0) {
-                        snakehead::Int get_nowait_2 = q->get_nowait();
-                        SNK_CHECK(23);
-                        snakehead::shadow::root<10>(snk_roots_, value_1 = get_nowait_2);
-                    } else {
-                        snakehead::Int get_2 = q->get(true, std::variant<double,
-                                                      std::monostate>{std::in_place_index<0>, 0.01});
-                        SNK_CHECK(23);
-                        snakehead::shadow::root<10>(snk_roots_, value_1 = get_2);
-                    }
-                    snakehead::print(value_1);
-                    snakehead::shadow::root<10>(snk_roots_, value_1);
-                    SNK_CHECK(23);
-                },
-                snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
-                    snakehead::print("empty");
-                }));
-            SNK_PASS
+        auto snk_held_21 = snakehead::list<snakehead::Int>{0, 1};  SNK_KEEP(snk_held_21);
+        for (snakehead::Int attempt_item_2 : snk_held_21) {  SNK_KEEP(attempt_item_2); SNK_GC();
+            attempt = attempt_item_2;  SNK_KEEP(attempt); SNK_POLL(21);
+            SNK_TRY {
+                // L23: print(q.get_nowait() if attempt == 0 else q.get(timeout=0.01))
+                snakehead::Int value_1;  SNK_KEEP(value_1);
+                if (attempt == 0) {
+                    snakehead::Int get_nowait_2 = q->get_nowait();  SNK_CHECK(23);
+                    value_1 = get_nowait_2;  SNK_KEEP(value_1);
+                } else {
+                    snakehead::Int get_2 = q->get(true,
+                            std::variant<double, std::monostate>{std::in_place_index<0>, 0.01});
+                            SNK_CHECK(23);
+                    value_1 = get_2;  SNK_KEEP(value_1);
+                }
+                snakehead::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(23);
+            } SNK_EXCEPT(::snk::queue::Empty) {
+                snakehead::print("empty");
+            } SNK_END_TRY
         }
     }
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            q->get(true, std::variant<double, std::monostate>{std::in_place_index<0>, -1.0});
-            SNK_CHECK(27);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L29: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<11>(snk_roots_, tmp_1);
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<11>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    q->task_done();
-    SNK_CHECK(30);
-    q->task_done();
-    SNK_CHECK(31);
-    q->join();
-    SNK_CHECK(32);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            q->task_done();
-            SNK_CHECK(34);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L36: print(e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<12>(snk_roots_, tmp_2);
-            SNK_CHECK(36);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_2);
-            snakehead::shadow::root<12>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            SNK_CHECK(36);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_TRY {
+        q->get(true, std::variant<double, std::monostate>{std::in_place_index<0>, -1.0});
+                SNK_CHECK(27);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L29: print(e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+    } SNK_END_TRY
+    q->task_done();  SNK_CHECK(30);
+    q->task_done();  SNK_CHECK(31);
+    q->join();  SNK_CHECK(32);
+    SNK_TRY {
+        q->task_done();  SNK_CHECK(34);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L36: print(e)
+        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
+        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+    } SNK_END_TRY
 }
 
 // L39: def orders() -> None:
 void orders()
 {
-    static constexpr snakehead::Function fn_{"orders", "std_queue.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::queue::LifoQueue<snakehead::str>>,
-              snakehead::stack<::snk::queue::SimpleQueue<double>>,
-              ::snk::queue::LifoQueue<snakehead::str>*, ::snk::queue::SimpleQueue<double>*,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::str>, snakehead::list<double>,
-              snakehead::shadow::ErasedWide);
+    SNK_DEF("orders", 39, void);
+    SNK_ROOTS((snakehead::stack<::snk::queue::LifoQueue<snakehead::str>>) lifoqueue_obj,
+            (snakehead::stack<::snk::queue::SimpleQueue<double>>) simplequeue_obj,
+            (::snk::queue::LifoQueue<snakehead::str>*) lifo,
+            (::snk::queue::SimpleQueue<double>*) simple,
+            (snakehead::shadow::ErasedWide) snk_held_22, (snakehead::str) snk_h_counted42_19,
+            (snakehead::shadow::ErasedWide) snk_held_23,
+            (snakehead::list<snakehead::str>) snk_h_comp_45_10,
+            (snakehead::list<double>) snk_h_comp_46_10,
+            (snakehead::shadow::ErasedWide) snk_held_24);
+
     snakehead::stack<::snk::queue::LifoQueue<snakehead::str>> lifoqueue_obj;
-    snakehead::shadow::root<0>(snk_roots_, lifoqueue_obj);
-    snakehead::stack<::snk::queue::SimpleQueue<double>> simplequeue_obj;
-    snakehead::shadow::root<1>(snk_roots_, simplequeue_obj);
+            SNK_KEEP(lifoqueue_obj);
+    snakehead::stack<::snk::queue::SimpleQueue<double>> simplequeue_obj;  SNK_KEEP(simplequeue_obj);
     ::snk::queue::LifoQueue<snakehead::str>* lifo = snakehead::init_rooted(lifoqueue_obj.make(), 0);
-    snakehead::shadow::root<2>(snk_roots_, lifo);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(lifo); SNK_GC();
     ::snk::queue::SimpleQueue<double>* simple = snakehead::init_rooted(simplequeue_obj.make());
-    snakehead::shadow::root<3>(snk_roots_, simple);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(simple); SNK_CHECK_GC(41);
     std::int64_t snk_h_count42_19 = 0;
     {
-        auto snk_held_22 = snakehead::list<snakehead::str>{"c", "a", "b"};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_22);
+        auto snk_held_22 = snakehead::list<snakehead::str>{"c", "a", "b"};  SNK_KEEP(snk_held_22);
         for (snakehead::str snk_h_counted42_19 : snk_held_22) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_counted42_19);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(42);
+                    SNK_KEEP(snk_h_counted42_19); SNK_GC_POLL(42);
             auto snk_held_23 = std::pair<snakehead::Int, snakehead::str>{snk_h_count42_19,
-                                                                         snk_h_counted42_19};
-            snakehead::shadow::root<6>(snk_roots_, snk_held_23);
+                    snk_h_counted42_19};  SNK_KEEP(snk_held_23);
             auto& [i, word] = snk_held_23;
             snk_h_count42_19 += 1;
             lifo->put(word, true, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(43);
+                    SNK_CHECK(43);
             // L44: simple.put(i / 2)
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(i, 2, truediv_1), 44);
-            simple->put(truediv_1, true, std::variant<double,
-                        std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(44);
+            simple->put(truediv_1, true,
+                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(44);
         }
     }
     // L45: print([lifo.get() for _ in range(3)])
-    snakehead::list<snakehead::str> snk_h_comp_45_10;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_45_10);
-    for (std::int64_t snk_h_v_ZuZu45_10 = 0; snk_h_v_ZuZu45_10 < 3; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(45);
-        const std::int64_t snk_h_v_ZuZu45_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu45_10,
-                                                                                3, 1);
-        for (; snk_h_v_ZuZu45_10 < snk_h_v_ZuZu45_10_end_1; snk_h_v_ZuZu45_10++) {
-            snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> snk_h_comp_45_10;  SNK_KEEP(snk_h_comp_45_10);
+    for (std::int64_t snk_h_v_ZuZu45_10 = 0; snk_h_v_ZuZu45_10 < 3; ) {  SNK_GC_POLL(45);
+        const std::int64_t snk_h_v_ZuZu45_10_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu45_10, 3, 1);
+        for (; snk_h_v_ZuZu45_10 < snk_h_v_ZuZu45_10_end_1; snk_h_v_ZuZu45_10++) {  SNK_GC();
             // L45: [lifo.get() for _ in range(3)])
-            snakehead::str get_1 = lifo->get(true, std::variant<double,
-                                             std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(45);
+            snakehead::str get_1 = lifo->get(true,
+                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(45);
             snk_h_comp_45_10.append(get_1);
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_DROP(lifo);
     snakehead::print(snk_h_comp_45_10);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_45_10);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_45_10); SNK_DROP(snk_h_comp_45_10); SNK_CHECK_GC(45);
     // L46: print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
-    snakehead::list<double> snk_h_comp_46_10;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_46_10);
-    for (std::int64_t snk_h_v_ZuZu46_10 = 0; snk_h_v_ZuZu46_10 < 3; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(46);
-        const std::int64_t snk_h_v_ZuZu46_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu46_10,
-                                                                                3, 1);
-        for (; snk_h_v_ZuZu46_10 < snk_h_v_ZuZu46_10_end_1; snk_h_v_ZuZu46_10++) {
-            snakehead::shadow::safe_point();
+    snakehead::list<double> snk_h_comp_46_10;  SNK_KEEP(snk_h_comp_46_10);
+    for (std::int64_t snk_h_v_ZuZu46_10 = 0; snk_h_v_ZuZu46_10 < 3; ) {  SNK_GC_POLL(46);
+        const std::int64_t snk_h_v_ZuZu46_10_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu46_10, 3, 1);
+        for (; snk_h_v_ZuZu46_10 < snk_h_v_ZuZu46_10_end_1; snk_h_v_ZuZu46_10++) {  SNK_GC();
             // L46: [simple.get() for _ in range(3)], simple.empty(), simple.qsize())
-            double get_2 = simple->get(true, std::variant<double,
-                                       std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(46);
+            double get_2 = simple->get(true,
+                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(46);
             snk_h_comp_46_10.append(get_2);
         }
     }
     snakehead::print(snk_h_comp_46_10, simple->empty(), simple->qsize());
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_46_10);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            simple->get_nowait();
-            SNK_CHECK(48);
-        },
-        snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
-            snakehead::print("empty");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_KEEP(snk_h_comp_46_10); SNK_DROP(snk_h_comp_46_10); SNK_CHECK_GC(46);
+    SNK_TRY {
+        simple->get_nowait();  SNK_CHECK(48);
+    } SNK_EXCEPT(::snk::queue::Empty) {
+        snakehead::print("empty");  SNK_GC();
+    } SNK_END_TRY
     {
-        auto snk_held_24 = snakehead::list<bool>{false, true};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_24);
-        for (bool block : snk_held_24) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(51);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    simple->get(block, std::variant<double,
-                                std::monostate>{std::in_place_index<0>, -1.0});
-                    SNK_CHECK(53);
-                },
-                snakehead::except<::snk::queue::Empty>([&](::snk::queue::Empty*) {
-                    snakehead::print("empty");
-                }),
-                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    SNK_FRAME(void);
-                    // L57: print(e)
-                    snakehead::str tmp_1 = snakehead::exception_str(e);
-                    SNK_CHECK(57);
-                    snakehead::print(tmp_1);
-                    SNK_CHECK(57);
-                }));
-            SNK_PASS
+        auto snk_held_24 = snakehead::list<bool>{false, true};  SNK_KEEP(snk_held_24);
+        for (bool block : snk_held_24) {  SNK_GC_POLL(51);
+            SNK_TRY {
+                simple->get(block, std::variant<double, std::monostate>{std::in_place_index<0>,
+                        -1.0});  SNK_CHECK(53);
+            } SNK_EXCEPT(::snk::queue::Empty) {
+                snakehead::print("empty");
+            } SNK_EXCEPT(snakehead::ValueError, e) {
+                // L57: print(e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(57);
+                snakehead::print(tmp_1);  SNK_CHECK(57);
+            } SNK_END_TRY
         }
     }
 }
@@ -311,231 +201,154 @@ void orders()
 // L60: def shut() -> None:
 void shut()
 {
-    static constexpr snakehead::Function fn_{"shut", "std_queue.py", 60};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::queue::Queue<snakehead::Int>>,
-              ::snk::queue::Queue<snakehead::Int>*);
-    snakehead::stack<::snk::queue::Queue<snakehead::Int>> queue_obj;
-    snakehead::shadow::root<0>(snk_roots_, queue_obj);
+    SNK_DEF("shut", 60, void);
+    SNK_ROOTS((snakehead::stack<::snk::queue::Queue<snakehead::Int>>) queue_obj,
+            (::snk::queue::Queue<snakehead::Int>*) q);
+
+    snakehead::stack<::snk::queue::Queue<snakehead::Int>> queue_obj;  SNK_KEEP(queue_obj);
     ::snk::queue::Queue<snakehead::Int>* q = snakehead::init_rooted(queue_obj.make(), 0);
-    snakehead::shadow::root<1>(snk_roots_, q);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
-    q->put(1, true, std::variant<double, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(62);
-    q->shutdown(false);
-    SNK_CHECK(63);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            q->put(2, true, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(65);
-        },
-        snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
-            snakehead::print("shut");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_KEEP(q); SNK_CHECK_GC(61);
+    q->put(1, true, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(62);
+    q->shutdown(false);  SNK_CHECK(63);
+    SNK_TRY {
+        q->put(2, true, std::variant<double, std::monostate>{std::in_place_index<1>});
+                SNK_CHECK(65);
+    } SNK_EXCEPT(::snk::queue::ShutDown) {
+        snakehead::print("shut");  SNK_GC();
+    } SNK_END_TRY
     // L68: print(q.get())
-    snakehead::Int get_1 = q->get(true, std::variant<double,
-                                  std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(68);
-    snakehead::print(get_1);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            q->get(true, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(70);
-        },
-        snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
-            snakehead::print("shut");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    snakehead::Int get_1 = q->get(true,
+            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(68);
+    snakehead::print(get_1);  SNK_CHECK_GC(68);
+    SNK_TRY {
+        q->get(true, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(70);
+    } SNK_EXCEPT(::snk::queue::ShutDown) {
+        snakehead::print("shut");  SNK_GC();
+    } SNK_END_TRY
 }
 
 // L79: def worker() -> None:
 void worker()
 {
-    static constexpr snakehead::Function fn_{"worker", "std_queue.py", 79};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    bool returning = false;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    while (true) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(80);
-        snakehead::Int item;
-        snakehead::shadow::root<0>(snk_roots_, item);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L82: item = work.get()
-                snakehead::Int get_1 = snakehead::load_global(::snk::std_queue::work)->get(true,
-                                                                                           std::variant<double,
-                                                                                           std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(82);
-                snakehead::shadow::root<0>(snk_roots_, item = get_1);
-            },
-            snakehead::except<::snk::queue::ShutDown>([&](::snk::queue::ShutDown*) {
-                returning = true;
-            }));
-        SNK_PASS
+    SNK_DEF("worker", 79, void);
+
+    bool returning = false;  SNK_ROOTS((snakehead::Int) item);
+    while (true) {  SNK_GC_POLL(80);
+        snakehead::Int item;  SNK_KEEP(item);
+        SNK_TRY {
+            // L82: item = work.get()
+            snakehead::Int get_1 = snakehead::load_global(::snk::std_queue::work)->get(true,
+                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(82);
+            item = get_1;  SNK_KEEP(item);
+        } SNK_EXCEPT(::snk::queue::ShutDown) {
+            returning = true;
+        } SNK_END_TRY
         if (returning)
             return;
         snakehead::load_global(::snk::std_queue::results)->put(item * item, true,
-                                                               std::variant<double,
-                                                               std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(85);
-        snakehead::load_global(::snk::std_queue::work)->task_done();
-        SNK_CHECK(86);
+                std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(85);
+        snakehead::load_global(::snk::std_queue::work)->task_done();  SNK_CHECK(86);
     }
 }
 
 // L89: def threads() -> None:
 void threads()
 {
-    static constexpr snakehead::Function fn_{"threads", "std_queue.py", 89};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("threads", 89, void);
+
     snakehead::list<::snk::threading::Thread*> snk_h_comp_90_14;
-    SNK_ROOTS(depth_.context(), snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
-              snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_90_14);
-    for (std::int64_t snk_h_v_ZuZu90_14 = 0; snk_h_v_ZuZu90_14 < 4; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(90);
-        const std::int64_t snk_h_v_ZuZu90_14_end_1 = snakehead::range_block_end(snk_h_v_ZuZu90_14,
-                                                                                4, 1);
-        for (; snk_h_v_ZuZu90_14 < snk_h_v_ZuZu90_14_end_1; snk_h_v_ZuZu90_14++) {
-            snakehead::shadow::safe_point();
+            SNK_ROOTS(snk_h_comp_90_14, (snakehead::fn<void()>) _call0_1,
+                    (snakehead::list<::snk::threading::Thread*>) workers,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2, (snakehead::Int) qsize_1,
+                    (snakehead::Int) snk_h_sum_of_comp_99_31);
+    for (std::int64_t snk_h_v_ZuZu90_14 = 0; snk_h_v_ZuZu90_14 < 4; ) {  SNK_GC_POLL(90);
+        const std::int64_t snk_h_v_ZuZu90_14_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu90_14, 4, 1);
+        for (; snk_h_v_ZuZu90_14 < snk_h_v_ZuZu90_14_end_1; snk_h_v_ZuZu90_14++) {  SNK_GC();
             // L90: [Thread(target=worker) for _ in range(4)]
-            snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::std_queue::worker,
-                                                                            false);
-            snakehead::shadow::root<1>(snk_roots_, _call0_1);
-            ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        _call0_1,
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        "worker");
-            snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(90);
+            snakehead::fn<void()> _call0_1 =
+                    ::snk::threading::_call0<bool>(::snk::std_queue::worker, false);
+                    SNK_KEEP(_call0_1);
+            ::snk::threading::Thread* thread_1 =
+                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "worker");
+                    SNK_DROP(_call0_1); SNK_CHECK(90);
             snk_h_comp_90_14.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> workers = snk_h_comp_90_14;
-    snakehead::shadow::root<2>(snk_roots_, workers);
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_KEEP(workers); SNK_DROP(snk_h_comp_90_14);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : workers) {
-        snakehead::shadow::root<4>(snk_roots_, t_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<3>(snk_roots_, t = t_item_1);
-        SNK_SAFEPOINT(91);
-        t->start();
-        SNK_CHECK(92);
+    for (::snk::threading::Thread* t_item_1 : workers) {  SNK_KEEP(t_item_1); SNK_GC();
+        t = t_item_1;  SNK_KEEP(t); SNK_POLL(91);
+        t->start();  SNK_CHECK(92);
     }
-    for (std::int64_t i = 0; i < 200; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(93);
+    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(93);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 200, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
+        for (; i < i_end_1; i++) {  SNK_GC();
             snakehead::load_global(::snk::std_queue::work)->put(snakehead::small(i), true,
-                                                                std::variant<double,
-                                                                std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(94);
+                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(94);
         }
     }
-    snakehead::load_global(::snk::std_queue::work)->join();
-    SNK_CHECK(95);
-    snakehead::shadow::safe_point();
-    snakehead::load_global(::snk::std_queue::work)->shutdown(false);
-    SNK_CHECK(96);
-    for (::snk::threading::Thread* t_item_2 : workers) {
-        snakehead::shadow::root<5>(snk_roots_, t_item_2);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<3>(snk_roots_, t = t_item_2);
-        SNK_SAFEPOINT(97);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(98);
+    snakehead::load_global(::snk::std_queue::work)->join();  SNK_CHECK_GC(95);
+    snakehead::load_global(::snk::std_queue::work)->shutdown(false);  SNK_CHECK(96);
+    for (::snk::threading::Thread* t_item_2 : workers) {  SNK_KEEP(t_item_2); SNK_GC();
+        t = t_item_2;  SNK_KEEP(t); SNK_POLL(97);
+        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(98);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_DROP(t, workers);
     // L99: print(results.qsize(), sum([results.get() for _ in range(200)]))
     snakehead::Int qsize_1 = snakehead::load_global(::snk::std_queue::results)->qsize();
-    snakehead::shadow::root<6>(snk_roots_, qsize_1);
-    SNK_CHECK(99);
-    snakehead::Int snk_h_sum_of_comp_99_31 = 0;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_99_31);
-    for (std::int64_t snk_h_v_ZuZu99_31 = 0; snk_h_v_ZuZu99_31 < 200; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(99);
-        const std::int64_t snk_h_v_ZuZu99_31_end_1 = snakehead::range_block_end(snk_h_v_ZuZu99_31,
-                                                                                200, 1);
-        for (; snk_h_v_ZuZu99_31 < snk_h_v_ZuZu99_31_end_1; snk_h_v_ZuZu99_31++) {
-            snakehead::shadow::safe_point();
+            SNK_KEEP(qsize_1); SNK_CHECK(99);
+    snakehead::Int snk_h_sum_of_comp_99_31 = 0;  SNK_KEEP(snk_h_sum_of_comp_99_31);
+    for (std::int64_t snk_h_v_ZuZu99_31 = 0; snk_h_v_ZuZu99_31 < 200; ) {  SNK_GC_POLL(99);
+        const std::int64_t snk_h_v_ZuZu99_31_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu99_31, 200, 1);
+        for (; snk_h_v_ZuZu99_31 < snk_h_v_ZuZu99_31_end_1; snk_h_v_ZuZu99_31++) {  SNK_GC();
             // L99: results.get() for _ in range(200)]))
             snakehead::Int get_1 = snakehead::load_global(::snk::std_queue::results)->get(true,
-                                                                                          std::variant<double,
-                                                                                          std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(99);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_99_31 += get_1);
+                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(99);
+            snk_h_sum_of_comp_99_31 += get_1;  SNK_KEEP(snk_h_sum_of_comp_99_31);
         }
     }
     snakehead::print(qsize_1, snk_h_sum_of_comp_99_31);
-    snakehead::shadow::root<6>(snk_roots_, qsize_1);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_99_31);
-    SNK_CHECK(99);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(qsize_1, snk_h_sum_of_comp_99_31); SNK_CHECK_GC(99);
 }
 
 // std_queue.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_queue.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::queue::Queue<snakehead::Int>*,
-              ::snk::queue::Queue<snakehead::Int>*);
-    ::snk::threading::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::queue::Queue<snakehead::Int>*) queue_1,
+            (::snk::queue::Queue<snakehead::Int>*) queue_2);
+
+    ::snk::threading::snk_h_init();  SNK_GC();
     ::snk::queue::snk_h_init();
+
     // L75: work: Queue[int] = Queue(3)
-    ::snk::queue::Queue<snakehead::Int>* queue_1 = snakehead::init_rooted(snakehead::make<::snk::queue::Queue<snakehead::Int>>(),
-                                                                          3);
-    snakehead::shadow::root<0>(snk_roots_, queue_1);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
+    ::snk::queue::Queue<snakehead::Int>* queue_1 =
+            snakehead::init_rooted(snakehead::make<::snk::queue::Queue<snakehead::Int>>(), 3);
+            SNK_KEEP(queue_1); SNK_CHECK_GC(75);
     snakehead::store_global(::snk::std_queue::work,
-                            snakehead::stored_global<::snk::queue::Queue<snakehead::Int>*>(queue_1));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(75);
+            snakehead::stored_global<::snk::queue::Queue<snakehead::Int>*>(queue_1));
+            SNK_DROP(queue_1); SNK_CHECK(75);
     // L76: results: Queue[int] = Queue()
-    ::snk::queue::Queue<snakehead::Int>* queue_2 = snakehead::init_rooted(snakehead::make<::snk::queue::Queue<snakehead::Int>>(),
-                                                                          0);
-    snakehead::shadow::root<1>(snk_roots_, queue_2);
-    SNK_CHECK(76);
-    snakehead::shadow::safe_point();
+    ::snk::queue::Queue<snakehead::Int>* queue_2 =
+            snakehead::init_rooted(snakehead::make<::snk::queue::Queue<snakehead::Int>>(), 0);
+            SNK_KEEP(queue_2); SNK_CHECK_GC(76);
     snakehead::store_global(::snk::std_queue::results,
-                            snakehead::stored_global<::snk::queue::Queue<snakehead::Int>*>(queue_2));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(76);
-    ::snk::std_queue::alone();
-    SNK_CHECK(102);
-    ::snk::std_queue::orders();
-    SNK_CHECK(103);
-    ::snk::std_queue::shut();
-    SNK_CHECK(104);
-    ::snk::std_queue::threads();
-    SNK_CHECK(105);
+            snakehead::stored_global<::snk::queue::Queue<snakehead::Int>*>(queue_2));
+            SNK_DROP(queue_2); SNK_CHECK(76);
+
+    ::snk::std_queue::alone();  SNK_CHECK(102);
+    ::snk::std_queue::orders();  SNK_CHECK(103);
+    ::snk::std_queue::shut();  SNK_CHECK(104);
+    ::snk::std_queue::threads();  SNK_CHECK(105);
 }
 
-// The module's initialisation (std_queue.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_queue.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static constinit snakehead::threading::Import snk_h_done;
@@ -555,8 +368,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_queue::snk_h_init();
-    SNK_CHECK(2);
+
+    ::snk::std_queue::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_queue

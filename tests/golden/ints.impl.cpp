@@ -26,9 +26,8 @@ namespace snk::ints {
 // L16: def triangle(n: int) -> int:
 snakehead::Int triangle(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"triangle", "ints.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("triangle", 16, snakehead::Int);
+
     snakehead::Int total = 0;
     // L18: for i in range(n):
     //          total += i
@@ -40,21 +39,16 @@ snakehead::Int triangle(snakehead::Int n)
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::safe_point_with(total, i_range_1);
+                SNK_GC_WITH(total, i_range_1);
         snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::safe_point_with(total, i_range_1, i_big_1);
-            SNK_SAFEPOINT(18);
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(total, i_range_1, i_big_1); SNK_POLL(18);
             total = snakehead::own::add<1>(total, i_big_1);
         }
-        snakehead::shadow::safe_point_with(total);
+                SNK_GC_WITH(total);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point_with(total);
-            SNK_SAFEPOINT(18);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(total); SNK_POLL(18);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point_with(total);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
                 total = snakehead::own::add<1>(total, snakehead::Int(i));
             }
         }
@@ -65,9 +59,8 @@ snakehead::Int triangle(snakehead::Int n)
 // L23: def mixed(n: int) -> float:
 double mixed(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"mixed", "ints.py", 23};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("mixed", 23, double);
+
     double acc = 0.0;
     // L25: for i in range(1, n, 2):
     //          acc += i / n + float(i * STEP)
@@ -79,11 +72,9 @@ double mixed(snakehead::Int n)
     snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 2);
-        snakehead::shadow::safe_point_with(n, i_range_1);
+                SNK_GC_WITH(n, i_range_1);
         snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::safe_point_with(n, i_range_1, i_big_1);
-            SNK_SAFEPOINT(25);
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, i_range_1, i_big_1); SNK_POLL(25);
             // L26: acc += i / n + float(i * STEP)
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(i_big_1, n, truediv_1), 26);
@@ -91,16 +82,13 @@ double mixed(snakehead::Int n)
             SNK_REQUIRE(snakehead::to_float(i_big_1 * snakehead::Int(STEP), value_1), 26);
             acc += truediv_1 + value_1;
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point_with(n);
-            SNK_SAFEPOINT(25);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(n); SNK_POLL(25);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 2);
-            for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {
-                snakehead::shadow::safe_point_with(n);
-                acc += snakehead::truediv(i,
-                                          n) + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
+            for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {  SNK_GC_WITH(n);
+                acc += snakehead::truediv(i, n) +
+                        snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
             }
         }
     }
@@ -110,20 +98,14 @@ double mixed(snakehead::Int n)
 // L30: def floors() -> None:
 void floors()
 {
-    static constexpr snakehead::Function fn_{"floors", "ints.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_DEF("floors", 30, void);
+    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) a);
+
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        for (snakehead::Int a : snk_held_1) {
-            snakehead::shadow::root<1>(snk_roots_, a);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(31);
+        auto&& snk_held_1 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};  SNK_KEEP(snk_held_1);
+        for (snakehead::Int a : snk_held_1) {  SNK_KEEP(a); SNK_GC_POLL(31);
             snakehead::print(snakehead::floordiv(a, snakehead::Int(2)), a % 3,
-                             snakehead::own::floordiv<1>(-a, snakehead::Int(3)), a % -4);
-            SNK_CHECK(32);
+                    snakehead::own::floordiv<1>(-a, snakehead::Int(3)), a % -4);  SNK_CHECK(32);
         }
     }
 }
@@ -131,9 +113,8 @@ void floors()
 // L35: def weighted(xs: list[int]) -> int:
 snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"weighted", "ints.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("weighted", 35, snakehead::Int);
+
     snakehead::Int s = 0;
     // L37: for i in range(len(xs)):
     //          s += (i + 1) * xs[i]
@@ -145,22 +126,17 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::safe_point_with(xs, s, i_range_1);
+                SNK_GC_WITH(xs, s, i_range_1);
         snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::safe_point_with(xs, s, i_range_1, i_big_1);
-            SNK_SAFEPOINT(37);
-            s = snakehead::own::add<3>(s,
-                                       snakehead::small(i_big_1.value() + 1) * xs.unchecked(i_big_1.value()));
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, s, i_range_1, i_big_1); SNK_POLL(37);
+            s = snakehead::own::add<3>(s, snakehead::small(i_big_1.value() + 1) *
+                    xs.unchecked(i_big_1.value()));
         }
-        snakehead::shadow::safe_point_with(s);
+                SNK_GC_WITH(s);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point_with(xs, s);
-            SNK_SAFEPOINT(37);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, s); SNK_POLL(37);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point_with(xs, s);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, s);
                 s = snakehead::own::add<3>(s, snakehead::small(i + 1) * xs.unchecked(i));
             }
         }
@@ -171,9 +147,8 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
 // L42: def last_index(xs: list[int], target: int) -> int:
 snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int target)
 {
-    static constexpr snakehead::Function fn_{"last_index", "ints.py", 42};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("last_index", 42, snakehead::Int);
+
     std::int64_t found = -1;
     // L44: for i in range(len(xs)):
     //          if xs[i] == target:
@@ -187,15 +162,13 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            SNK_SAFEPOINT(44);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(44);
             if (xs.unchecked(i_big_1.value()) == target) {
                 found = i_big_1.value();
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            SNK_SAFEPOINT(44);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(44);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (xs.unchecked(i) == target) {
@@ -210,22 +183,19 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
 // L50: def countdown(n: int) -> int:
 snakehead::Int countdown(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"countdown", "ints.py", 50};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("countdown", 50, snakehead::Int);
+
     snakehead::Int steps = 0;
     snakehead::Int k_from_1 = n;
     snakehead::Int k_to_1 = snakehead::Int(0);
     snakehead::RangeLoop<false> k_range_1 = snakehead::RangeLoop<false>(k_from_1, k_to_1, -1);
-    snakehead::shadow::safe_point_with(steps, k_range_1);
+            SNK_GC_WITH(steps, k_range_1);
     {
         snakehead::Int k;
-        for (; k_range_1.next(k); ) {
-            snakehead::shadow::safe_point_with(steps, k_range_1, k);
-            SNK_SAFEPOINT(52);
+        for (; k_range_1.next(k); ) {  SNK_GC_WITH(steps, k_range_1, k); SNK_POLL(52);
             steps = snakehead::own::add<3>(steps, k % STEP);
         }
-        snakehead::shadow::safe_point_with(steps);
+                SNK_GC_WITH(steps);
     }
     return steps;
 }
@@ -233,43 +203,27 @@ snakehead::Int countdown(snakehead::Int n)
 // L57: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "ints.py", 57};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 57, void);
+    SNK_ROOTS((snakehead::Int) triangle_1, (snakehead::Int) last_index_1);
+
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::Int triangle_1 = ::snk::ints::triangle(LIMIT);
-    snakehead::shadow::root<0>(snk_roots_, triangle_1);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    double mixed_1 = ::snk::ints::mixed(5);
-    SNK_CHECK(58);
-    snakehead::Int weighted_1 = ::snk::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1,
-                                                                                      5});
-    SNK_CHECK(58);
-    snakehead::print(triangle_1, mixed_1, weighted_1);
-    snakehead::shadow::root<0>(snk_roots_, triangle_1);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    ::snk::ints::floors();
-    SNK_CHECK(59);
+            SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
+    double mixed_1 = ::snk::ints::mixed(5);  SNK_CHECK(58);
+    snakehead::Int weighted_1 = ::snk::ints::weighted(
+            snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});  SNK_CHECK(58);
+    snakehead::print(triangle_1, mixed_1, weighted_1);  SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
+    ::snk::ints::floors();  SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
-    snakehead::Int last_index_1 = ::snk::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9},
-                                                          2);
-    snakehead::shadow::root<1>(snk_roots_, last_index_1);
-    SNK_CHECK(60);
-    snakehead::Int countdown_1 = ::snk::ints::countdown(10);
-    SNK_CHECK(60);
+    snakehead::Int last_index_1 = ::snk::ints::last_index(
+            snakehead::list<snakehead::Int>{2, 7, 2, 9}, 2);  SNK_KEEP(last_index_1); SNK_CHECK(60);
+    snakehead::Int countdown_1 = ::snk::ints::countdown(10);  SNK_CHECK(60);
     snakehead::print(last_index_1, countdown_1, LIMIT * 2);
-    snakehead::shadow::root<1>(snk_roots_, last_index_1);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(last_index_1); SNK_CHECK_GC(60);
     std::int64_t k = -7;
-    for (std::int64_t i = -2; i < 3; i++) {
-        snakehead::shadow::safe_point();
+    for (std::int64_t i = -2; i < 3; i++) {  SNK_GC();
         snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * i),
-                         snakehead::abs_int(-LIMIT));
-        SNK_CHECK(63);
+                snakehead::abs_int(-LIMIT));  SNK_CHECK(63);
     }
 }
 

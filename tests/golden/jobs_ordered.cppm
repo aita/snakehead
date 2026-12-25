@@ -7,7 +7,8 @@
 // Jobs in the deterministic mode (SPEC.md 5.3): with SNAKEHEAD_MAX_WORKERS=0 an executor made
 // with max_workers=None runs each job at its submit, on the caller's thread, so what the jobs print
 // comes in the order they were submitted, between the caller's own lines, the same each run and the
-// same as CPython's with the same setting. A line the caller began goes on with what the job prints.
+// same as CPython's with the same setting. A line the caller began goes on with what the job
+//         prints.
 module;
 
 #include "snakehead/check.hpp"
@@ -17,6 +18,8 @@ export module jobs_ordered;
 import snakehead;
 
 export namespace snk::jobs_ordered {
+
+inline constexpr const char* snk_file_ = "jobs_ordered.py";
 
 // L9: class Odd(Exception):
 struct Odd : snakehead::Exception {

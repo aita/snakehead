@@ -1,14 +1,13 @@
 snakehead-sourcemap 1
 file system_exit_message.cppm system_exit_message.py
 file system_exit_message.impl.cpp system_exit_message.py
-20 6 def main() -> None:
+21 6 def main() -> None:
 25 7 try:
-28 8 print("start")
-30 9 sys.exit("fatal: no input")
-l 26 31
-33 11 print("cleanup")
-l 32 34
-35 7 try:
-f 21 36 6 main
-39 14 main()
-f 40 46 1 <module>
+26 8 print("start")
+28 9 sys.exit("fatal: no input")
+l 26 29
+30 11 print("cleanup")
+l 30 31
+f 22 32 6 main
+35 14 main()
+f 36 40 1 <module>

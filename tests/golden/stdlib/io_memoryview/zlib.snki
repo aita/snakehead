@@ -16,4 +16,4 @@ def compress(data: bytes, level: int, wbits: int) -> bytes: may raise OverflowEr
 def decompress(data: bytes, wbits: int, bufsize: int) -> bytes: may raise OverflowError, ValueError, Exception, zlib.error, MemoryError; may allocate; escapes wbits, bufsize
 def crc32(data: bytes, value: int) -> int: may allocate
 def $init() -> None: may allocate
-cpp-interface c554f2b31d74508ef71501bdce748be5
+cpp-interface ecb975b0278ae8cab2ead716f0c848de

@@ -19,6 +19,12 @@ export module std_collections;
 import snakehead;
 import collections;
 
+export namespace snk::std_collections {
+
+inline constexpr const char* snk_file_ = "std_collections.py";
+
+}  // namespace snk::std_collections
+
 namespace snk::std_collections {
 
 template <class... Ts>
@@ -74,8 +80,10 @@ inline bool snk_h_set_w{};
 inline Node* n{};
 inline ::snk::collections::deque<std::variant<snakehead::Int, std::monostate>>* opt{};
 inline ::snk::collections::deque<double>* fl{};
-inline ::snk::collections::OrderedDict<snakehead::str, ::snk::collections::Counter<snakehead::str>*>* inv{};
-inline ::snk::collections::defaultdict<snakehead::str, ::snk::collections::deque<snakehead::str>*>* idx{};
+inline ::snk::collections::OrderedDict<snakehead::str,
+        ::snk::collections::Counter<snakehead::str>*>* inv{};
+inline ::snk::collections::defaultdict<snakehead::str,
+        ::snk::collections::deque<snakehead::str>*>* idx{};
 inline snakehead::str a{};
 inline snakehead::str b{};
 inline bool snk_h_set_a{};
@@ -83,8 +91,8 @@ inline bool snk_h_set_b{};
 inline snakehead::Iterator<snakehead::Int>* gen{};
 
 // L18: def bfs(g: dict[str, list[str]], start: str) -> list[str]:
-snakehead::list<snakehead::str> bfs(snakehead::dict<snakehead::str,
-                                    snakehead::list<snakehead::str>> g, snakehead::str start);
+snakehead::list<snakehead::str> bfs(
+        snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> g, snakehead::str start);
 
 // L32: def total(q: deque[int]) -> int:
 snakehead::Int total(::snk::collections::deque<snakehead::Int>* q);
@@ -120,7 +128,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_collections.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_collections.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_collections.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: from collections import Counter

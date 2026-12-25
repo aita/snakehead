@@ -21,6 +21,8 @@ import snakehead;
 
 export namespace snk::int_eager {
 
+inline constexpr const char* snk_file_ = "int_eager.py";
+
 // L48: class Manager:
 struct Manager : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -29,7 +31,8 @@ struct Manager : snakehead::Object {
     // L49: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -53,7 +56,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -169,7 +173,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_eager.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_eager.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_eager.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L10: BIG = 2**80 def accumulate(n: int) -> int:

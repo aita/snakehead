@@ -6,8 +6,10 @@
 //
 // Sweeps of the number operations around 2**53 and the 64-bit limits, printed so that CPython's
 // answers are the oracle: int / int is the exact quotient rounded (every pair of a list of
-// integers and divisors, a zero divisor checked first, as a fault cannot be caught), float / float with infinities, NaN and
-// signed zeros, and an int against a float (the float itself, about an ulp either side, half a unit away,
+// integers and divisors, a zero divisor checked first, as a fault cannot be caught), float / float
+//         with infinities, NaN and
+// signed zeros, and an int against a float (the float itself, about an ulp either side, half a unit
+//         away,
 // infinities, NaN) in all twelve comparisons.
 module;
 
@@ -19,10 +21,13 @@ import snakehead;
 
 export namespace snk::number_sweeps {
 
+inline constexpr const char* snk_file_ = "number_sweeps.py";
+
 inline snakehead::Int TOP{};
 inline snakehead::Int BOTTOM{};
 inline snakehead::list<snakehead::Int> INTS = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> DIVISORS = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> DIVISORS =
+        snakehead::list<snakehead::Int>::of_object(nullptr);
 inline double INF{};
 inline double NAN_{};
 inline snakehead::list<double> FLOATS = snakehead::list<double>::of_object(nullptr);
@@ -52,7 +57,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // number_sweeps.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (number_sweeps.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (number_sweeps.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L35: def main() -> None:

@@ -1,37 +1,35 @@
 snakehead-sourcemap 1
 file generator_closures.cppm generator_closures.py
 0 40 main()
-21 10 def add(k: int) -> None:
-30 7 def counter(n: int) -> Iterator[int]:
-58 21 peek: Callable[[], int] = lambda: seen * 10
-67 19 def watcher() -> Iterator[Callable[[], int]]:
+24 10 def add(k: int) -> None:
+33 7 def counter(n: int) -> Iterator[int]:
+63 21 peek: Callable[[], int] = lambda: seen * 10
+72 19 def watcher() -> Iterator[Callable[[], int]]:
 file generator_closures.impl.cpp generator_closures.py
 0 40 main()
-21 10 def add(k: int) -> None:
-23 12 total += k
-48 8 total = 0
-49 10 def add(k: int) -> None:
-50 14 for i in range(n):
-60 15 add(i)
-62 16 yield total
-c 35 76 7 counter
-120 21 peek: Callable[[], int] = lambda: seen * 10
-147 20 seen = 1
-148 21 peek: Callable[[], int] = lambda: seen * 10
-150 22 yield peek
-160 23 seen = 2
-162 24 yield peek
-172 25 seen = 3
-c 134 176 19 watcher
-216 28 def main() -> None:
-222 29 for t in counter(4):
-232 30 print("total", t)
-238 29 for t in counter(4):
-240 31 peeks: list[Callable[[], int]] = []
-244 32 for p in watcher():
-250 33 print("peek now", p())
-252 34 peeks.append(p)
-256 32 for p in watcher():
-257 35 for p in peeks:
-262 36 print("peek after", p())
-f 217 265 28 main
+22 10 def add(k: int) -> None:
+24 12 total += k
+41 8 total = 0
+43 10 def add(k: int) -> None:
+45 14 for i in range(n):
+50 15 add(i)
+52 16 yield total
+c 31 61 7 counter
+87 21 peek: Callable[[], int] = lambda: seen * 10
+106 20 seen = 1
+107 21 peek: Callable[[], int] = lambda: seen * 10
+109 22 yield peek
+118 23 seen = 2
+120 24 yield peek
+129 25 seen = 3
+c 96 133 19 watcher
+160 28 def main() -> None:
+165 29 for t in counter(4):
+172 30 print("total", t)
+175 31 peeks: list[Callable[[], int]] = []
+177 32 for p in watcher():
+180 33 print("peek now", p())
+181 34 peeks.append(p)
+184 35 for p in peeks:
+186 36 print("peek after", p())
+f 161 188 28 main

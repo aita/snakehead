@@ -2,4 +2,4 @@ snakehead-interface 1
 module launch (launch/__init__.py)
 imports 
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface a395bc5aaf6543d3a437f847c242a6bc
+cpp-interface 8541499a4918d9dbda60048c109b3ea6

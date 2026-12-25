@@ -4,9 +4,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// f(a, *xs, g(xs)): the items of a list spread into *args are taken before the arguments after it run,
+// f(a, *xs, g(xs)): the items of a list spread into *args are taken before the arguments after it
+//         run,
 // as CPython takes them, whatever those do to the list; but f(*xs, k=g(xs)), the list the only
-// positional argument, takes them after the keywords. A list no later argument changes is read as it is
+// positional argument, takes them after the keywords. A list no later argument changes is read as
+//         it is
 // (the C++ of plain_calls has no copy).
 module;
 
@@ -17,6 +19,8 @@ export module star_args_order;
 import snakehead;
 
 export namespace snk::star_args_order {
+
+inline constexpr const char* snk_file_ = "star_args_order.py";
 
 snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x);
 snakehead::str join(snakehead::tuple_of<snakehead::str> a);
@@ -58,11 +62,11 @@ SNK_SMALL snakehead::str join(snakehead::tuple_of<snakehead::str> a);
 
 // L20: def ended(first: str, *a: str, end: str = "") -> str:
 SNK_SMALL snakehead::str ended(snakehead::str first, snakehead::tuple_of<snakehead::str> a,
-                               snakehead::str end = "");
+        snakehead::str end = "");
 
 // L24: def only(*a: str, start: str = "", end: str = "") -> str:
 SNK_SMALL snakehead::str only(snakehead::tuple_of<snakehead::str> a, snakehead::str start = "",
-                              snakehead::str end = "");
+        snakehead::str end = "");
 
 // L28: def total(*a: int) -> int:
 SNK_SMALL snakehead::Int total(snakehead::tuple_of<snakehead::Int> a);
@@ -86,7 +90,8 @@ void main();
 // star_args_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (star_args_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (star_args_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L94: main()

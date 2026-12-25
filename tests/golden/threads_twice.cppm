@@ -4,8 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-// and its elements, while another thread makes it longer, shorter and empty. Each gives the answer of
+// One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's
+//         length
+// and its elements, while another thread makes it longer, shorter and empty. Each gives the answer
+//         of
 // some moment. And a dict whose key's __eq__ or __hash__ shares it; a bytearray in a field and in a
 // module variable changed in place by several threads.
 module;
@@ -22,6 +24,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_twice {
+
+inline constexpr const char* snk_file_ = "threads_twice.py";
 
 // L10: class Box:
 struct Box : snakehead::Object {
@@ -72,8 +76,10 @@ struct Value : snakehead::Object {
 inline Box* BOX{};
 inline snakehead::bytearray RAW = snakehead::bytearray::of_object(nullptr);
 inline ::snk::threading::Lock* LOCK{};
-inline snakehead::list<snakehead::dict<Key*, Value*>> SHARES = snakehead::list<snakehead::dict<Key*, Value*>>::of_object(nullptr);
-inline snakehead::list<snakehead::dict<Key*, Value*>> HELD = snakehead::list<snakehead::dict<Key*, Value*>>::of_object(nullptr);
+inline snakehead::list<snakehead::dict<Key*, Value*>> SHARES =
+        snakehead::list<snakehead::dict<Key*, Value*>>::of_object(nullptr);
+inline snakehead::list<snakehead::dict<Key*, Value*>> HELD =
+        snakehead::list<snakehead::dict<Key*, Value*>>::of_object(nullptr);
 
 // L45: def change(box: Box) -> None:
 void change(Box* box);
@@ -89,7 +95,7 @@ snakehead::Int extremes(snakehead::list<snakehead::Int> nums, snakehead::Int rou
 
 // L95: def collected(nums: list[int], floats: list[float], rounds: int) -> int:
 snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<double> floats,
-                         snakehead::Int rounds);
+        snakehead::Int rounds);
 
 // L115: def grow(box: Box, n: int) -> None:
 void grow(Box* box, snakehead::Int n);
@@ -128,7 +134,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_twice.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_twice.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_twice.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L131: def main() -> None:

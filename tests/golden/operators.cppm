@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::operators {
 
+inline constexpr const char* snk_file_ = "operators.py";
+
 // L8: def squares(n: int) -> list[int]:
 snakehead::list<snakehead::Int> squares(snakehead::Int n);
 

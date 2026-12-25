@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file identity_numbers.cppm identity_numbers.py
-20 4 class P:
+23 4 class P:
 file identity_numbers.impl.cpp identity_numbers.py
-20 5 def __init__(self, n: int) -> None:
-22 6 self.n = n
-38 9 def main() -> None:
-43 10 ps = [P(i) for i in range(60000)]
-67 11 d = {p: p.n for p in ps}
-78 12 for r in range(3):
-84 13 ps = [p for p in ps if p.n % 3 != r]
-96 14 d = {p: d[p] for p in ps}
-111 15 ps += [P(-1 - i) for i in range(8000)]
-126 16 for p in ps:
-130 17 if p not in d:
-132 18 d[p] = p.n
-138 19 print(len(d), all(d[p] == p.n for p in ps))
-159 20 few = [id(p) for p in ps[:20]]
-176 21 junk = [[i] for i in range(60000)]
-196 23 few == [id(p) for p in ps[:20]],
-210 22 print(
-216 24 len(set(id(p) for p in ps)) == len(ps),
-225 22 print(
-f 39 231 9 main
-234 29 main()
-f 235 242 1 <module>
+21 5 def __init__(self, n: int) -> None:
+23 6 self.n = n
+27 9 def main() -> None:
+31 10 ps = [P(i) for i in range(60000)]
+56 11 d = {p: p.n for p in ps}
+62 12 for r in range(3):
+65 13 ps = [p for p in ps if p.n % 3 != r]
+72 14 d = {p: d[p] for p in ps}
+81 15 ps += [P(-1 - i) for i in range(8000)]
+91 16 for p in ps:
+92 17 if p not in d:
+93 18 d[p] = p.n
+98 19 print(len(d), all(d[p] == p.n for p in ps))
+113 20 few = [id(p) for p in ps[:20]]
+122 21 junk = [[i] for i in range(60000)]
+137 23 few == [id(p) for p in ps[:20]],
+144 22 print(
+146 24 len(set(id(p) for p in ps)) == len(ps),
+150 22 print(
+f 28 153 9 main
+156 29 main()
+f 157 161 1 <module>

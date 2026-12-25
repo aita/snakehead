@@ -2,4 +2,4 @@ snakehead-interface 1
 module bz2 (../../stdlib/bz2.py)
 imports io _bz2 compression compression._streams snakehead_files
 def $init() -> None: noalloc
-cpp-interface 209634d3f4205a39337b81bba24c1eb1
+cpp-interface abdf8ffd96f4b01e71a216263c42fe88

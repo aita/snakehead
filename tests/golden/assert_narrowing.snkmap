@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file assert_narrowing.cppm assert_narrowing.py
 file assert_narrowing.impl.cpp assert_narrowing.py
-20 4 def f(x: int | None) -> int:
+21 4 def f(x: int | None) -> int:
 25 5 assert x is not None
-29 6 return x + 1
-f 21 30 4 f
-33 9 def g(v: int | str) -> str:
-40 10 assert isinstance(v, str)
-45 11 return v.upper()
-f 34 46 9 g
-49 14 print(f(1), g("hi"))
-f 50 71 1 <module>
+28 6 return x + 1
+f 22 29 4 f
+32 9 def g(v: int | str) -> str:
+36 10 assert isinstance(v, str)
+39 11 return v.upper()
+f 33 40 9 g
+43 14 print(f(1), g("hi"))
+f 44 55 1 <module>

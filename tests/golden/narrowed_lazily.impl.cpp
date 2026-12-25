@@ -22,43 +22,11 @@ SNK_SMALL void N::init_(snakehead::Int k)
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
-void N::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->k);
-}
-
-const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullptr, false, 0,
-                                   &N::descriptor};
-const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "N"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<N>};
-
-void C::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "C"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<C>};
-
 // L42: def __init__(self, k: int) -> None:
 SNK_SMALL void M::init_(snakehead::Int k)
 {
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
-
-void M::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->k);
-}
-
-const snakehead::GcType M::gc_type{sizeof(M), &snakehead::trace_object<M>, nullptr, false, 0,
-                                   &M::descriptor};
-const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "M"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<M>};
 
 // L53: def __init__(self) -> None:
 SNK_SMALL void H::init_()
@@ -69,9 +37,8 @@ SNK_SMALL void H::init_()
 // L56: def f(self) -> int:
 SNK_SMALL snakehead::Int H::f()
 {
-    static constexpr snakehead::Function fn_{"f", "narrowed_lazily.py", 56};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("f", 56, snakehead::Int);
+
     if (c == nullptr) {
         c = snakehead::init(snakehead::make<M>(), 3);
     }
@@ -80,27 +47,14 @@ SNK_SMALL snakehead::Int H::f()
     return snakehead::not_none(c)->k;
 }
 
-void H::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->c);
-}
-
-const snakehead::GcType H::gc_type{sizeof(H), &snakehead::trace_object<H>, nullptr, false, 0,
-                                   &H::descriptor};
-const snakehead::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "H"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<H>};
-
 // L17: def lazy() -> int:
 SNK_SMALL snakehead::Int lazy()
 {
-    static constexpr snakehead::Function fn_{"lazy", "narrowed_lazily.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("lazy", 17, snakehead::Int);
+
     if (::snk::narrowed_lazily::snk_h_class_CZd_cur == nullptr) {
-        ::snk::narrowed_lazily::snk_h_class_CZd_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
-                                                                                                   4));
+        ::snk::narrowed_lazily::snk_h_class_CZd_cur =
+                snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 4));
     }
     // L20: return C.cur.k
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::snk_h_class_CZd_cur, "k"), 20);
@@ -110,12 +64,11 @@ SNK_SMALL snakehead::Int lazy()
 // L23: def lazy_g() -> int:
 SNK_SMALL snakehead::Int lazy_g()
 {
-    static constexpr snakehead::Function fn_{"lazy_g", "narrowed_lazily.py", 23};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("lazy_g", 23, snakehead::Int);
+
     if (::snk::narrowed_lazily::g == nullptr) {
-        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
-                                                                                 6));
+        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(
+                snakehead::init(snakehead::make<N>(), 6));
     }
     // L27: return g.k
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::g, "k"), 27);
@@ -125,9 +78,8 @@ SNK_SMALL snakehead::Int lazy_g()
 // L46: def loc(x: M | None) -> int:
 SNK_SMALL snakehead::Int loc(M* x)
 {
-    static constexpr snakehead::Function fn_{"loc", "narrowed_lazily.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("loc", 46, snakehead::Int);
+
     snakehead::stack<M> m_obj;
     if (x == nullptr) {
         x = snakehead::init(m_obj.make(), 4);
@@ -138,65 +90,45 @@ SNK_SMALL snakehead::Int loc(M* x)
 // narrowed_lazily.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "narrowed_lazily.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<H>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
-    snakehead::stack<H> h_obj;
-    snakehead::shadow::root<0>(snk_roots_, h_obj);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::stack<H>) h_obj, (snakehead::Int) lazy_1, (snakehead::Int) lazy_2,
+            (snakehead::Int) loc_1, (snakehead::Int) f_1);
+
+    snakehead::stack<H> h_obj;  SNK_KEEP(h_obj);
     ::snk::narrowed_lazily::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
+
     ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(nullptr);
+
     // L30: print(lazy(), lazy(), lazy_g())
-    snakehead::Int lazy_1 = ::snk::narrowed_lazily::lazy();
-    snakehead::shadow::root<1>(snk_roots_, lazy_1);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::Int lazy_2 = ::snk::narrowed_lazily::lazy();
-    snakehead::shadow::root<2>(snk_roots_, lazy_2);
-    SNK_CHECK(30);
-    snakehead::Int lazy_g_1 = ::snk::narrowed_lazily::lazy_g();
-    SNK_CHECK(30);
-    snakehead::print(lazy_1, lazy_2, lazy_g_1);
-    snakehead::shadow::root<1>(snk_roots_, lazy_1);
-    snakehead::shadow::root<2>(snk_roots_, lazy_2);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
+    snakehead::Int lazy_1 = ::snk::narrowed_lazily::lazy();  SNK_KEEP(lazy_1); SNK_CHECK_GC(30);
+    snakehead::Int lazy_2 = ::snk::narrowed_lazily::lazy();  SNK_KEEP(lazy_2); SNK_CHECK(30);
+    snakehead::Int lazy_g_1 = ::snk::narrowed_lazily::lazy_g();  SNK_CHECK(30);
+    snakehead::print(lazy_1, lazy_2, lazy_g_1);  SNK_KEEP(lazy_1, lazy_2); SNK_CHECK_GC(30);
     if (::snk::narrowed_lazily::g == nullptr) {
-        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
-                                                                                 8));
+        ::snk::narrowed_lazily::g = snakehead::stored_global<N*>(
+                snakehead::init(snakehead::make<N>(), 8));
     }
     if (::snk::narrowed_lazily::g != nullptr) {
-        snakehead::print(::snk::narrowed_lazily::g->k);
-        SNK_CHECK(34);
-        snakehead::shadow::safe_point();
+        snakehead::print(::snk::narrowed_lazily::g->k);  SNK_CHECK_GC(34);
     }
     ::snk::narrowed_lazily::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
     if (::snk::narrowed_lazily::snk_h_class_CZd_cur == nullptr) {
-        ::snk::narrowed_lazily::snk_h_class_CZd_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
-                                                                                                   9));
+        ::snk::narrowed_lazily::snk_h_class_CZd_cur =
+                snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 9));
     }
     // L38: print(C.cur.k)
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::narrowed_lazily::snk_h_class_CZd_cur, "k"), 38);
     snakehead::print(snakehead::not_none(::snk::narrowed_lazily::snk_h_class_CZd_cur)->k);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
+            SNK_CHECK_GC(38);
+
     // L62: print(loc(None), H().f())
-    snakehead::Int loc_1 = ::snk::narrowed_lazily::loc(nullptr);
-    snakehead::shadow::root<3>(snk_roots_, loc_1);
-    SNK_CHECK(62);
-    snakehead::Int f_1 = snakehead::init(h_obj.make())->f();
-    snakehead::shadow::root<4>(snk_roots_, f_1);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    snakehead::print(loc_1, f_1);
-    snakehead::shadow::root<4>(snk_roots_, f_1);
-    snakehead::shadow::root<3>(snk_roots_, loc_1);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
+    snakehead::Int loc_1 = ::snk::narrowed_lazily::loc(nullptr);  SNK_KEEP(loc_1); SNK_CHECK(62);
+    snakehead::Int f_1 = snakehead::init(h_obj.make())->f();  SNK_KEEP(f_1); SNK_CHECK_GC(62);
+    snakehead::print(loc_1, f_1);  SNK_KEEP(f_1, loc_1); SNK_CHECK_GC(62);
 }
 
-// The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -219,8 +151,38 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::narrowed_lazily::snk_h_init();
-    SNK_CHECK(11);
+
+    ::snk::narrowed_lazily::snk_h_init();  SNK_CHECK(11);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void N::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->k);
+}
+
+SNK_CLASS_TABLES(N, "N", "__main__");
+
+void C::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<C>};
+
+void M::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->k);
+}
+
+SNK_CLASS_TABLES(M, "M", "__main__");
+
+void H::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->c);
+}
+
+SNK_CLASS_TABLES(H, "H", "__main__");
 
 }  // namespace snk::narrowed_lazily

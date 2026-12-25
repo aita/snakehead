@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::parsing {
 
+inline constexpr const char* snk_file_ = "parsing.py";
+
 // L7: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;

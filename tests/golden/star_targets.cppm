@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::star_targets {
 
+inline constexpr const char* snk_file_ = "star_targets.py";
+
 // L8: class P:
 struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -50,7 +52,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -63,8 +66,9 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 void lists(snakehead::list<snakehead::Int> xs);
 
 // L31: def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
-void others(snakehead::tuple_of<snakehead::Int> t, std::tuple<snakehead::Int, snakehead::str,
-            double> u, snakehead::dict<snakehead::str, snakehead::Int> d);
+void others(snakehead::tuple_of<snakehead::Int> t,
+        std::tuple<snakehead::Int, snakehead::str, double> u,
+        snakehead::dict<snakehead::str, snakehead::Int> d);
 
 // L53: def targets() -> None:
 void targets();
@@ -78,7 +82,8 @@ void main();
 // star_targets.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (star_targets.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (star_targets.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L87: main()

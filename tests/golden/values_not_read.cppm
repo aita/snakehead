@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::values_not_read {
 
+inline constexpr const char* snk_file_ = "values_not_read.py";
+
 // L3: class P:
 struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -32,16 +34,18 @@ struct P : snakehead::Object {
 // L9: def g(n: int) -> int:
 SNK_SMALL snakehead::Int g(snakehead::Int n);
 
-// L13: def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d: dict[str, P], ys: list[tuple[int, P]]) -> None:
+// L13: def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d:
+//         dict[str, P], ys: list[tuple[int, P]]) -> None:
 void f(snakehead::Int a, snakehead::Int b, std::pair<snakehead::Int, snakehead::str> t, P* p,
-       snakehead::list<snakehead::Int> xs, std::variant<snakehead::Int, snakehead::str> q,
-       double fl, snakehead::dict<snakehead::str, P*> d, snakehead::list<std::pair<snakehead::Int,
-       P*>> ys);
+        snakehead::list<snakehead::Int> xs, std::variant<snakehead::Int, snakehead::str> q,
+        double fl, snakehead::dict<snakehead::str, P*> d,
+        snakehead::list<std::pair<snakehead::Int, P*>> ys);
 
-// L69: def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int, str]]) -> None:
+// L69: def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int,
+//         str]]) -> None:
 void failing(snakehead::Int k, snakehead::Int z, snakehead::str s,
-             snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::str, snakehead::Int> d,
-             snakehead::list<std::pair<snakehead::Int, snakehead::str>> ys);
+        snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::str, snakehead::Int> d,
+        snakehead::list<std::pair<snakehead::Int, snakehead::str>> ys);
 
 // L86: def main() -> None:
 void main();
@@ -49,7 +53,8 @@ void main();
 // values_not_read.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (values_not_read.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (values_not_read.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L105: main()

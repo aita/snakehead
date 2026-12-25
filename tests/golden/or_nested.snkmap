@@ -4,7 +4,7 @@ file or_nested.impl.cpp or_nested.py
 17 2 def pick(s: str) -> str:
 19 3 return s
 23 6 def main() -> None:
-28 7 print(
-f 24 30 6 main
-33 12 main()
-f 34 40 1 <module>
+27 7 print(
+f 24 70 6 main
+73 12 main()
+f 74 78 1 <module>

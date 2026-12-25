@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// typing.NewType: types of their own over int, float, str and bytes, which are their base when the program runs.
+// typing.NewType: types of their own over int, float, str and bytes, which are their base when the
+//         program runs.
 module;
 
 #include <string_view>
@@ -16,6 +17,8 @@ export module new_types;
 import snakehead;
 
 export namespace snk::new_types {
+
+inline constexpr const char* snk_file_ = "new_types.py";
 
 // L13: @dataclass(frozen=True)
 // L14: class User:
@@ -43,8 +46,8 @@ SNK_SMALL snakehead::str label(std::variant<snakehead::Int, std::monostate> o);
 // L27: def first[T](xs: list[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"first", "new_types.py", 27};
-    SNK_FRAME(T);
+    SNK_DEF_LEAF("first", 27, T);
+
     // L28: return xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 28);
@@ -66,7 +69,8 @@ void main();
 // new_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (new_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (new_types.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L62: main()

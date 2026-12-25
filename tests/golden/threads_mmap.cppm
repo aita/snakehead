@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Threads that write the parts of one mapping through views, and a mapping closed under others' reads.
+// Threads that write the parts of one mapping through views, and a mapping closed under others'
+//         reads.
 module;
 
 #include <string_view>
@@ -18,6 +19,8 @@ import mmap;
 import snakehead_memoryview;
 
 export namespace snk::threads_mmap {
+
+inline constexpr const char* snk_file_ = "threads_mmap.py";
 
 // L6: def fill(v: memoryview, k: int) -> None:
 void fill(::snk::snakehead_memoryview::memoryview* v, snakehead::Int k);
@@ -34,10 +37,12 @@ void main();
 // threads_mmap.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_mmap.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_mmap.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Threads that write the parts of one mapping through views, and a mapping closed under others' reads.""" import mmap import threading def fill(v: memoryview, k: int) -> None:
+// L1: """Threads that write the parts of one mapping through views, and a mapping closed under
+//         others' reads.""" import mmap import threading def fill(v: memoryview, k: int) -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_mmap

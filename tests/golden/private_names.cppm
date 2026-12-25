@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::private_names {
 
+inline constexpr const char* snk_file_ = "private_names.py";
+
 // L7: class P:
 struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -115,7 +117,8 @@ void run();
 // private_names.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (private_names.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (private_names.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L70: run()

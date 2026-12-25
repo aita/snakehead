@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file generator_in_method.cppm generator_in_method.py
 0 29 main()
-23 11 def g() -> Iterator[int]:
-29 16 def g(start: int) -> Iterator[int]:
-36 6 class Box:
-59 11 def g() -> Iterator[int]:
-81 16 def g(start: int) -> Iterator[int]:
+26 11 def g() -> Iterator[int]:
+32 16 def g(start: int) -> Iterator[int]:
+39 6 class Box:
+62 11 def g() -> Iterator[int]:
+86 16 def g(start: int) -> Iterator[int]:
 file generator_in_method.impl.cpp generator_in_method.py
 0 29 main()
-27 7 def __init__(self, n: int) -> None:
-29 8 self.n = n
-33 10 def items(self) -> list[int]:
-38 11 def g() -> Iterator[int]:
-39 13 return [x for x in g()]
-l 57 66
-l 67 71
-f 34 74 10 items
-77 15 def below(self) -> list[int]:
-82 16 def g(start: int) -> Iterator[int]:
-85 20 return [x for x in g(0)] + [x for x in g(1)]
-l 103 112
-l 113 117
-l 134 143
-l 144 148
-f 78 152 15 below
-167 11 def g() -> Iterator[int]:
-f 168 173 11 g
-176 16 def g(start: int) -> Iterator[int]:
-f 177 182 16 g
-205 12 yield 1
-c 192 218 11 g_gen
-271 17 for i in range(start, self.n, 2):
-282 18 yield i
-293 19 self.n += 1
-c 259 297 16 g_gen2
-345 23 def main() -> None:
-350 24 b = Box(5)
-354 25 print(b.items(), b.below(), b.n)
-f 346 366 23 main
+21 7 def __init__(self, n: int) -> None:
+23 8 self.n = n
+27 10 def items(self) -> list[int]:
+31 11 def g() -> Iterator[int]:
+32 13 return [x for x in g()]
+l 43 47
+l 48 49
+f 28 51 10 items
+54 15 def below(self) -> list[int]:
+58 16 def g(start: int) -> Iterator[int]:
+61 20 return [x for x in g(0)] + [x for x in g(1)]
+l 76 80
+l 81 82
+l 91 95
+l 96 97
+f 55 99 15 below
+102 11 def g() -> Iterator[int]:
+f 103 107 11 g
+110 16 def g(start: int) -> Iterator[int]:
+f 111 115 16 g
+135 12 yield 1
+c 125 147 11 g_gen
+186 17 for i in range(start, self.n, 2):
+191 18 yield i
+197 19 self.n += 1
+c 177 201 16 g_gen2
+232 23 def main() -> None:
+236 24 b = Box(5)
+239 25 print(b.items(), b.below(), b.n)
+f 233 243 23 main

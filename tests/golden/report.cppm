@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::report {
 
+inline constexpr const char* snk_file_ = "report.py";
+
 // L6: def main() -> None:
 void main();
 

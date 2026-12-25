@@ -22,11 +22,12 @@ import snakehead;
 
 export namespace snk::std_copy {
 
+inline constexpr const char* snk_file_ = "std_copy.py";
+
 // L9: class Color(Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -79,7 +80,8 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::std_copy
@@ -186,7 +188,8 @@ void main();
 // std_copy.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_copy.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_copy.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L46: def main() -> None:
@@ -194,58 +197,172 @@ void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Node_fields_[] = {
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Node*>(o)->name); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<Node*>(o)->name = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"tags", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Node*>(o)->tags, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<Node*>(o)->tags = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Node*>(o)->tags, set, fill); }},
-    {"next", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Node*>(static_cast<Node*>(o)->next)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<Node>(v, true); if (snakehead::raised()) return; static_cast<Node*>(o)->next = x; }},
-    {"color", [](snakehead::Object*) -> snakehead::Any { return snakehead::dyn::not_supported("reading the attribute 'color' of a 'Node'"), snakehead::Any(); }, nullptr, true},
-    {"at", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Node*>(o)->at); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = [](const snakehead::Any& t) { return std::pair<snakehead::Int, double>{snakehead::dyn::to_int(snakehead::dyn::item(t, 0)), snakehead::dyn::to_float(snakehead::dyn::item(t, 1))}; }(snakehead::dyn::tuple_sized(v, 2, "tuple[int, float]")); if (snakehead::raised()) return; static_cast<Node*>(o)->at = snakehead::stored<std::pair<snakehead::Int, double>>(o, x); }, true},
+    {"name",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Node*>(o)->name); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
+        static_cast<Node*>(o)->name = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"tags",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::dyn::box_list(static_cast<Node*>(o)->tags, "list[str]"); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
+        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
+         return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return;
+        static_cast<Node*>(o)->tags = snakehead::stored<snakehead::list<snakehead::str>>(o, x); },
+        false, [](snakehead::Object* o, snakehead::Object* set,
+        bool fill) { return snakehead::dyn::field_list(o, static_cast<Node*>(o)->tags, set, fill);
+        }},
+    {"next",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Node*>(static_cast<Node*>(o)->next)); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_object<Node>(v, true); if (snakehead::raised()) return;
+        static_cast<Node*>(o)->next = x; }},
+    {"color",
+        [](snakehead::Object*) -> snakehead::Any {
+         return snakehead::dyn::not_supported("reading the attribute 'color' of a 'Node'"),
+        snakehead::Any(); }, nullptr, true},
+    {"at",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Node*>(o)->at); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = [](const snakehead::Any& t) {
+         return std::pair<snakehead::Int, double>{
+        snakehead::dyn::to_int(snakehead::dyn::item(t, 0)),
+        snakehead::dyn::to_float(snakehead::dyn::item(t, 1))};
+        }(snakehead::dyn::tuple_sized(v, 2, "tuple[int, float]")); if (snakehead::raised()) return;
+        static_cast<Node*>(o)->at = snakehead::stored<std::pair<snakehead::Int, double>>(o, x); },
+        true},
 };
-inline const snakehead::dyn::Param snk_dyn_Node_params0_[] = {{"name", 0, false}, {"tags", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Node_params0_[] =
+        {{"name", 0, false}, {"tags", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Node_methods_[] = {
-    {"__init__", snk_dyn_Node_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[1], [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return snakehead::Any(); static_cast<Node*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Node_params0_, 2,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        const auto a1_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[1],
+        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
+         return snakehead::dyn::to_list_str(v); });
+        if (snakehead::raised()) return snakehead::Any(); static_cast<Node*>(o)->init_(a0_, a1_);
+        return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}, {"tags", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 5, snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[1], [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Node>(), a0_, a1_))); }, "Node.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Node>};
+inline const snakehead::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 5,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        const auto a1_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[1],
+        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
+         return snakehead::dyn::to_list_str(v); });
+        if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Node>(), a0_, a1_))); }, "Node.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = snakehead::dyn::register_class(&snk_dyn_Node_);
 
 // the names of class Leaf for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Leaf_fields_[] = {
-    {"weight", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Leaf*>(o)->weight); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_float(v); if (snakehead::raised()) return; static_cast<Leaf*>(o)->weight = x; }, true},
+    {"weight",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Leaf*>(o)->weight); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_float(v); if (snakehead::raised()) return;
+        static_cast<Leaf*>(o)->weight = x; }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Leaf_params0_[] = {{"name", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Leaf_methods_[] = {
-    {"__init__", snk_dyn_Leaf_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Leaf*>(o)->init_(a0_); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Leaf_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        if (snakehead::raised()) return snakehead::Any(); static_cast<Leaf*>(o)->init_(a0_);
+        return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Leaf_init_[] = {{"name", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Leaf_{&Leaf::descriptor, snk_dyn_Leaf_fields_, 1, snk_dyn_Leaf_methods_, 1, nullptr, 0, nullptr, snk_dyn_Leaf_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Leaf>(), a0_))); }, "Leaf.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Leaf>};
+inline const snakehead::dyn::ClassTable snk_dyn_Leaf_{&Leaf::descriptor, snk_dyn_Leaf_fields_, 1,
+        snk_dyn_Leaf_methods_, 1, nullptr, 0, nullptr, snk_dyn_Leaf_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Leaf>(), a0_))); }, "Leaf.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Leaf>};
 inline const bool snk_dyn_Leaf_registered_ = snakehead::dyn::register_class(&snk_dyn_Leaf_);
 
 // the names of class Counted for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Counted_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Counted*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Counted*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"n",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Counted*>(o)->n); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
+        static_cast<Counted*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Counted_params0_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Counted_params2_[] = {{"memo", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Counted_methods_[] = {
-    {"__init__", snk_dyn_Counted_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Counted*>(o)->init_(a0_); return snakehead::Any(); }},
-    {"__copy__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Counted*>(o)->snk_u_ZuZucopy_Zu()); }},
-    {"__deepcopy__", snk_dyn_Counted_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Counted*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
+    {"__init__", snk_dyn_Counted_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_int(a[0]);
+        if (snakehead::raised()) return snakehead::Any(); static_cast<Counted*>(o)->init_(a0_);
+        return snakehead::Any(); }},
+    {"__copy__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Counted*>(o)->snk_u_ZuZucopy_Zu()); }},
+    {"__deepcopy__", snk_dyn_Counted_params2_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Counted*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Counted_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Counted_{&Counted::descriptor, snk_dyn_Counted_fields_, 1, snk_dyn_Counted_methods_, 3, nullptr, 0, nullptr, snk_dyn_Counted_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Counted>(), a0_))); }, "Counted.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Counted>};
+inline const snakehead::dyn::ClassTable snk_dyn_Counted_{&Counted::descriptor,
+        snk_dyn_Counted_fields_, 1, snk_dyn_Counted_methods_, 3, nullptr, 0, nullptr,
+        snk_dyn_Counted_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_int(a[0]);
+        if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Counted>(), a0_))); }, "Counted.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Counted>};
 inline const bool snk_dyn_Counted_registered_ = snakehead::dyn::register_class(&snk_dyn_Counted_);
 
 // the names of class Frozen for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Frozen_fields_[] = {
-    {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Frozen*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Frozen*>(o)->size = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"names", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Frozen*>(o)->names, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<Frozen*>(o)->names = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Frozen*>(o)->names, set, fill); }},
+    {"size",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Frozen*>(o)->size); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
+        static_cast<Frozen*>(o)->size = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"names",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::dyn::box_list(static_cast<Frozen*>(o)->names, "list[str]"); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
+        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
+         return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return;
+        static_cast<Frozen*>(o)->names = snakehead::stored<snakehead::list<snakehead::str>>(o, x);
+        }, false, [](snakehead::Object* o, snakehead::Object* set,
+        bool fill) { return snakehead::dyn::field_list(o, static_cast<Frozen*>(o)->names, set,
+        fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Frozen_init_[] = {{"size", 0, false}, {"names", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Frozen_init_[] =
+        {{"size", 0, false}, {"names", 0, false}};
 inline const snakehead::dyn::DataField snk_dyn_Frozen_data_[] = {
     {"size", 7},
     {"names", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Frozen_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Frozen_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[1], [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Frozen>(), a0_, a1_))); }, "Frozen.__init__", 39, snk_dyn_Frozen_data_, 2, &snakehead::dyn::clone_object<Frozen>};
+inline const snakehead::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Frozen_fields_,
+        2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Frozen_init_, 2,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_int(a[0]);
+        const auto a1_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[1],
+        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
+         return snakehead::dyn::to_list_str(v); });
+        if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Frozen>(), a0_, a1_))); }, "Frozen.__init__", 39,
+        snk_dyn_Frozen_data_, 2, &snakehead::dyn::clone_object<Frozen>};
 inline const bool snk_dyn_Frozen_registered_ = snakehead::dyn::register_class(&snk_dyn_Frozen_);
 
 }  // namespace snk::std_copy

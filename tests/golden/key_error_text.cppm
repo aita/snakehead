@@ -22,11 +22,12 @@ import snakehead;
 
 export namespace snk::key_error_text {
 
+inline constexpr const char* snk_file_ = "key_error_text.py";
+
 // L7: class Color(Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -79,14 +80,14 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L12: class Level(IntEnum):
 enum class Level { LOW, HIGH };
 inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Level"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -132,14 +133,16 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
+inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
     return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L17: @dataclass(frozen=True)
@@ -162,10 +165,11 @@ struct Spot : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Spot* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->x,
-                                                                                                                                       o->tag); }
-inline std::int64_t tuple_hash(Spot* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->x,
-                                                                                                                                             o->tag); }
+inline std::uint64_t hash_key(Spot* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        return snakehead::hash_fields(o->x, o->tag); }
+inline std::int64_t tuple_hash(Spot* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        return snakehead::detail::hash_of_fields(o->x, o->tag); }
 inline bool key_equal(Spot* a, Spot* b) { return snakehead::py_eq(a, b); }
 
 // L23: class Named:
@@ -209,7 +213,8 @@ void bytes_and_enum_tuples();
 // key_error_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (key_error_text.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (key_error_text.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L89: enums({Color.RED: 1}, {Level.LOW: 1}) objects() bytes_and_enum_tuples()

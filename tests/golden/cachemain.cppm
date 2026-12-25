@@ -17,6 +17,8 @@ import functools;
 
 export namespace snk::cachemain {
 
+inline constexpr const char* snk_file_ = "cachemain.py";
+
 inline ::snk::functools::CacheInfo* info{};
 inline ::snk::cachelib::Shape shape{};
 
@@ -30,7 +32,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // cachemain.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (cachemain.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (cachemain.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L3: import cachelib from cachelib import square

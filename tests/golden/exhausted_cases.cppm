@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Cases that leave no value: assert_never() after them, where class patterns capture every field they name, and after
+// Cases that leave no value: assert_never() after them, where class patterns capture every field
+//         they name, and after
 // isinstance() and `is None` tests.
 module;
 
@@ -21,11 +22,12 @@ import snakehead;
 
 export namespace snk::exhausted_cases {
 
+inline constexpr const char* snk_file_ = "exhausted_cases.py";
+
 // L30: class Color(Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -78,7 +80,8 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L8: @dataclass
@@ -133,7 +136,7 @@ struct Pair : snakehead::Object {
 inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const Pair* o) { return {o->a, o->b}; }
 inline std::uint64_t hash_key(const Pair* o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Pair* a,
-                      const Pair* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Pair* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L123: class Box[T]:
 template <class T>
@@ -160,13 +163,10 @@ template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-                                                           &snakehead::trace_object<Box<T>>,
-                                                           nullptr, false, 0, &Box<T>::descriptor};
+        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Box"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Box<T>>};
+        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Box<T>>};
 
 // L166: class Holder:
 struct Holder : snakehead::Object {
@@ -211,9 +211,9 @@ SNK_SMALL snakehead::Int optional(std::variant<snakehead::Int, std::monostate> n
 SNK_SMALL snakehead::str colors(std::variant<Circle*, Color> c);
 
 // L128: def containers(v: list[int] | dict[str, int] | Box[int]) -> str:
-SNK_SMALL snakehead::str containers(std::variant<Box<snakehead::Int>*,
-                                    snakehead::dict<snakehead::str, snakehead::Int>,
-                                    snakehead::list<snakehead::Int>> v);
+SNK_SMALL snakehead::str containers(
+        std::variant<Box<snakehead::Int>*, snakehead::dict<snakehead::str, snakehead::Int>,
+        snakehead::list<snakehead::Int>> v);
 
 // L140: def object_first(a: Circle | None) -> int:
 SNK_SMALL snakehead::Int object_first(Circle* a);
@@ -230,7 +230,8 @@ void main();
 // exhausted_cases.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exhausted_cases.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exhausted_cases.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L201: main()

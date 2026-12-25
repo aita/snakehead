@@ -13,4 +13,4 @@ def path_error(code: int, path: str) -> OSError: may raise Exception, IndexError
 def two_path_error(code: int, path: str, path2: str) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code, path, path2
 def encode_path(path: str) -> bytes: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path
 def decode_name(name: bytes) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface d8eb9b4f2e25cfbda853bb1ae45da54b
+cpp-interface a602aa8c110a4e0655845251843a11c0

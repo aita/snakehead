@@ -1,89 +1,84 @@
 snakehead-sourcemap 1
 file assign_reads_first.cppm assign_reads_first.py
 file assign_reads_first.impl.cpp assign_reads_first.py
-22 3 def bad(x: bool) -> bool:
+23 3 def bad(x: bool) -> bool:
 27 4 if x:
 29 5 raise ValueError("bad")
 32 6 return x
-f 23 33 3 bad
+f 24 33 3 bad
 36 9 def ops(p: bool, q: bool, n: int, s: str) -> None:
-41 10 a = p
-42 11 a = q and a
-47 12 print(a)
-49 13 a = p
-50 14 a = q or a
-51 15 print(a)
-53 16 a = p
-54 17 a = not q and (a or q)
-55 18 print(a)
-57 19 a = p
-58 20 try:
-62 21 a = not a and bad(not a)
-l 59 69
-l 70 71
-72 20 try:
-73 24 print(a)
-75 25 a = p
-76 26 try:
-80 27 a = q or bad(not q)
-l 77 87
-l 88 89
-90 26 try:
-91 30 print(a)
-93 31 a = p
-94 32 a = (q and a) if n > 1 else (q or a)
-95 33 print(a)
-97 34 m = n
-99 35 m = 7 if m < 0 else m * m
-100 36 print(m)
-104 37 c = p
-105 38 try:
-109 39 c = n < 5 < 10 // (n - 1)
-l 106 117
-l 118 119
-120 38 try:
-122 42 print(c)
-124 43 c = p
-125 44 c = n < 5 < (10 if c else 3)
-126 45 print(c)
-128 46 c = p
-129 47 c = n in [1, 2] and n in [2, 3] and c
-133 48 print(c)
-135 49 xs = [1, 2]
-137 50 xs = [len(xs), len(xs)] + xs
-140 51 print(xs)
-145 52 u = (1, n)
-147 53 u = (u[1], u[0])
-151 54 print(u)
-156 55 o: int | None = n
-160 56 o = None if o is None else o + 1
-165 57 print(o)
-169 58 for a in [q and a, a]:
-176 59 print(a)
-f 37 179 9 ops
-182 68 def divided(p: bool, zero: int) -> None:
-187 69 q = p
-190 70 try:
-194 71 p = 0 / p >= 0
-197 72 print(p)
-l 191 199
-203 74 print(e, p)
-l 200 212
-213 70 try:
-214 75 p = q
-215 76 try:
-219 77 p = zero != 1 > 0 % p
-227 78 print(p)
-l 216 229
-233 80 print(e, p)
-l 230 242
-243 76 try:
-f 183 244 68 divided
-247 62 for p in [False, True]:
-262 63 for q in [False, True]:
-270 64 for n in [1, 2]:
-280 65 ops(p, q, n, "s")
-291 83 divided(False, 0)
-294 84 divided(True, 0)
-f 248 296 1 <module>
-299 62 for p in [False, True]:
+40 10 a = p
+41 11 a = q and a
+46 12 print(a)
+47 13 a = p
+48 14 a = q or a
+49 15 print(a)
+50 16 a = p
+51 17 a = not q and (a or q)
+52 18 print(a)
+53 19 a = p
+54 20 try:
+56 21 a = not a and bad(not a)
+l 55 62
+l 63 63
+64 24 print(a)
+65 25 a = p
+66 26 try:
+68 27 a = q or bad(not q)
+l 67 74
+l 75 75
+76 30 print(a)
+77 31 a = p
+78 32 a = (q and a) if n > 1 else (q or a)
+79 33 print(a)
+80 34 m = n
+81 35 m = 7 if m < 0 else m * m
+82 36 print(m)
+83 37 c = p
+84 38 try:
+86 39 c = n < 5 < 10 // (n - 1)
+l 85 94
+l 95 95
+96 42 print(c)
+97 43 c = p
+98 44 c = n < 5 < (10 if c else 3)
+99 45 print(c)
+100 46 c = p
+101 47 c = n in [1, 2] and n in [2, 3] and c
+103 48 print(c)
+104 49 xs = [1, 2]
+105 50 xs = [len(xs), len(xs)] + xs
+107 51 print(xs)
+108 52 u = (1, n)
+110 53 u = (u[1], u[0])
+112 54 print(u)
+113 55 o: int | None = n
+116 56 o = None if o is None else o + 1
+119 57 print(o)
+120 58 for a in [q and a, a]:
+124 59 print(a)
+f 37 127 9 ops
+130 68 def divided(p: bool, zero: int) -> None:
+134 69 q = p
+135 70 try:
+137 71 p = 0 / p >= 0
+140 72 print(p)
+l 136 141
+143 74 print(e, p)
+l 142 145
+146 75 p = q
+147 76 try:
+149 77 p = zero != 1 > 0 % p
+157 78 print(p)
+l 148 158
+160 80 print(e, p)
+l 159 162
+f 131 163 68 divided
+166 62 for p in [False, True]:
+181 63 for q in [False, True]:
+186 64 for n in [1, 2]:
+193 65 ops(p, q, n, "s")
+204 83 divided(False, 0)
+205 84 divided(True, 0)
+f 167 206 1 <module>
+210 62 for p in [False, True]:

@@ -21,6 +21,8 @@ import snakehead;
 
 export namespace snk::written_names {
 
+inline constexpr const char* snk_file_ = "written_names.py";
+
 // L13: class Words(TypedDict):
 struct Words : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -33,7 +35,7 @@ struct Words : snakehead::Object {
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
     Words(snakehead::KeyOrder<4> snk_h_keys, snakehead::str text, snakehead::str sep,
-          snakehead::Int i, snakehead::Int keys);
+            snakehead::Int i, snakehead::Int keys);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
@@ -119,15 +121,16 @@ struct Point {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x,
-                                                                                     o.other}; }
+inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.other};
+        }
 inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
-                      const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L41: def counter(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct counter final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -140,7 +143,8 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

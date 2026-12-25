@@ -18,6 +18,12 @@ import snakehead;
 import csv;
 import csv._core;
 
+export namespace snk::std_csv_sniffer {
+
+inline constexpr const char* snk_file_ = "std_csv_sniffer.py";
+
+}  // namespace snk::std_csv_sniffer
+
 namespace snk::std_csv_sniffer {
 
 template <class... Ts>
@@ -100,7 +106,8 @@ struct Out : snakehead::Object {
 };
 
 inline snakehead::Int snk_h_class_PipesZd_quoting{};
-inline snakehead::list<snakehead::str> SAMPLES = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> SAMPLES =
+        snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L36: def main() -> None:
 void main();
@@ -115,7 +122,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_csv_sniffer.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_csv_sniffer.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_csv_sniffer.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import csv class Pipes(csv.Dialect):
@@ -123,28 +131,56 @@ void snk_h_start();
 
 // the names of class Pipes for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Pipes_attrs_[] = {
-    {"doublequote", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(Pipes::snk_h_value_doublequote); }, nullptr},
+    {"doublequote",
+        [](snakehead::Object*) -> snakehead::Any {
+         return snakehead::box(Pipes::snk_h_value_doublequote); }, nullptr},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Pipes>())); }, "Pipes", 0, nullptr, 0, &snakehead::dyn::clone_object<Pipes>};
+inline const snakehead::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Pipes>())); },
+        "Pipes", 0, nullptr, 0, &snakehead::dyn::clone_object<Pipes>};
 inline const bool snk_dyn_Pipes_registered_ = snakehead::dyn::register_class(&snk_dyn_Pipes_);
 
 // the names of class Semi for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Semi_attrs_[] = {
-    {"skipinitialspace", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(Semi::snk_h_value_skipinitialspace); }, nullptr},
+    {"skipinitialspace",
+        [](snakehead::Object*) -> snakehead::Any {
+         return snakehead::box(Semi::snk_h_value_skipinitialspace); }, nullptr},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Semi>())); }, "Semi", 0, nullptr, 0, &snakehead::dyn::clone_object<Semi>};
+inline const snakehead::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Semi>())); },
+        "Semi", 0, nullptr, 0, &snakehead::dyn::clone_object<Semi>};
 inline const bool snk_dyn_Semi_registered_ = snakehead::dyn::register_class(&snk_dyn_Semi_);
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Out_fields_[] = {
-    {"text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Out*>(o)->text); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<Out*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"text",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Out*>(o)->text); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
+        static_cast<Out*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Out_methods_[] = {
-    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Out*>(o)->init_(); return snakehead::Any(); }},
-    {"write", snk_dyn_Out_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Out*>(o)->write(a0_)); }},
+    {"__init__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         static_cast<Out*>(o)->init_(); return snakehead::Any(); }},
+    {"write", snk_dyn_Out_params1_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<Out*>(o)->write(a0_)); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1, snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Out>()))); }, "Out.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Out>};
+inline const snakehead::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1,
+        snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Out>()))); }, "Out.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Out>};
 inline const bool snk_dyn_Out_registered_ = snakehead::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::std_csv_sniffer

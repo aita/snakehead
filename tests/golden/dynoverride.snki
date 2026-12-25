@@ -45,4 +45,4 @@ class X(bases.T): heap
   def $own_3_off_X() -> Any: may raise RecursionError; noalloc
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate
-cpp-interface da54b516d05148fc56d172f8101a5ed1
+cpp-interface e61fb2147e9089d68a62a5dfc60762f9

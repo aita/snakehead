@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::constrained {
 
+inline constexpr const char* snk_file_ = "constrained.py";
+
 // L8: def main() -> None:
 void main();
 
