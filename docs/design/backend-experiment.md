@@ -2,10 +2,12 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
+**Status: experiment** (checked 2026-12-25). It is in `backend/` and connected to nothing: no HIR, no LIR, no runtime.
+
 The backend note (`backend.md`, a draft that is not in this tree yet) puts MIR after self-hosting, and that order stands. This is the
 report of an experiment made before it, to test the design of MIR while it is cheap to change:
 the language-neutral core, its interpreter, a direct WebAssembly writer and MIR to C, in
-[backend/](../../backend/README.md). It is connected to nothing: no HIR, no LIR, no runtime.
+[backend/](../../backend/README.md).
 
 The note's decided points are left as they are. What this report would change in them is under
 "Proposed", for the owner to take or refuse.
@@ -136,12 +138,13 @@ by up to a third between runs, and WebAssembly's include what node's own compile
 ## Written in Snakehead (D2)
 
 The library was typed Python from the start, yet about 30 places had to change before the compiler
-accepted it. None made the code worse. A back end's author will meet these again:
+accepted it. None made the code worse. These were met, some of them closed since:
 
 - not in the subset: the statement `type X = ...`, the `struct` module (the bits of a float are now
   computed with `frexp` and `ldexp`), `int.bit_length`, `float.hex`, `[*a, *b]`, `range()` as a
-  value, `None` in a tuple, unpacking a list, `x or y` as a value of an object type;
-- unions: an attribute that every member has cannot be read from the union, and a value cannot be
+  value, `None` in a tuple, unpacking a list, `x or y` as a value of an object type (the `type` statement,
+  `struct`, `int.bit_length`, `[*a, *b]`, `None` in a tuple, unpacking a list and `x or y` of objects are in it now);
+- unions: an attribute that every member has cannot be read from the union (it can now), and a value cannot be
   compared with one that may be None;
 - a callable in an optional field has to be read into a local before the call;
 - `__init__` may not call a method before every field is set.

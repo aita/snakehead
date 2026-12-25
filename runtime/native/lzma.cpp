@@ -225,7 +225,7 @@ Any open_decompress(Int format, Int memlimit, const bytes& filters)
         return reply(o, {});
     }
     constexpr std::uint32_t tell = LZMA_TELL_ANY_CHECK | LZMA_TELL_NO_CHECK;
-    const std::uint64_t limit = memlimit.value() < 0 ? UINT64_MAX : static_cast<std::uint64_t>(memlimit.value());
+    const std::uint64_t limit = memlimit.sign() < 0 ? UINT64_MAX : static_cast<std::uint64_t>(memlimit.clamped());
     std::uint64_t takes = (8 << 20) + 128 * 1024;   // (the default preset's dictionary: the stream says its own later)
     switch (format.value()) {
     case format_xz: (void)failed(o, lzma_stream_decoder(&s->z, limit, tell)); break;

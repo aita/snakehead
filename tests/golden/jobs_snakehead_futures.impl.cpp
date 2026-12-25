@@ -106,7 +106,7 @@ void show(snakehead::Future<Tally*>* f)
     static constexpr snakehead::Function fn_{"show", "jobs_snakehead_futures.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), Tally*);
+    SNK_ROOTS(depth_.context(), decltype(f), Tally*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::try_(
         [&] {
@@ -117,10 +117,20 @@ void show(snakehead::Future<Tally*>* f)
             snakehead::shadow::safe_point();
             snakehead::print(t->name, t->total);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(29);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Refused>([&](Refused* e) {
-            snakehead::print("refused", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L31: print("refused", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print("refused", tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

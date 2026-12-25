@@ -195,7 +195,7 @@ inline const snakehead::dyn::DataField snk_dyn_F_data_[] = {
     {"a", 7},
     {"b", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_F_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<F>(), a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[1])))); }, "F.__init__", 39, snk_dyn_F_data_, 2, &snakehead::dyn::clone_object<F>};
+inline const snakehead::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_F_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<F>(), a[0], a1_))); }, "F.__init__", 39, snk_dyn_F_data_, 2, &snakehead::dyn::clone_object<F>};
 inline const bool snk_dyn_F_registered_ = snakehead::dyn::register_class(&snk_dyn_F_);
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)
@@ -211,14 +211,14 @@ inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<M*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_M_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields},
 };
 inline const snakehead::dyn::Param snk_dyn_M_init_[] = {{"x", 0, false}, {"y", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_M_data_[] = {
     {"x", 7},
     {"y", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2, snk_dyn_M_methods_, 4, snk_dyn_M_attrs_, 1, nullptr, snk_dyn_M_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<M>(), a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(2))) : a[1])))); }, "M.__new__", 51, snk_dyn_M_data_, 2, &snakehead::dyn::clone_object<M>};
+inline const snakehead::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2, snk_dyn_M_methods_, 4, snk_dyn_M_attrs_, 1, nullptr, snk_dyn_M_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(2))) : a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<M>(), a[0], a1_))); }, "M.__new__", 51, snk_dyn_M_data_, 2, &snakehead::dyn::clone_object<M>};
 inline const bool snk_dyn_M_registered_ = snakehead::dyn::register_class(&snk_dyn_M_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
@@ -234,7 +234,7 @@ inline const snakehead::dyn::Method snk_dyn_Q_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Q_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields},
 };
 inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"k", 0, false}};
 inline const snakehead::dyn::DataField snk_dyn_Q_data_[] = {

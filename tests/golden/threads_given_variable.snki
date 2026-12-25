@@ -3,6 +3,6 @@ module threads_given_variable (threads_given_variable.py)
 imports threading
 def touch() -> None: may allocate
 def other() -> None: may allocate
-def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
-def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface 034e1f064d431b1973f0901d3c2bd94a

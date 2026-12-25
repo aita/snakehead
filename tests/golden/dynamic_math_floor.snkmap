@@ -48,47 +48,47 @@ file dynamic_math_floor.impl.cpp dynamic_math_floor.py
 75 27 def __trunc__(self):
 77 28 return "tr"
 105 35 def show(f, v):
-113 36 try:
-117 37 print(f(v))
-l 114 125
-127 39 print(type(e).__name__, e)
-l 126 130
-131 36 try:
-f 106 132 35 show
-134 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-f 135 148 43 <lambda>
-f 153 166 43 <lambda>
-f 171 184 43 <lambda>
-f 189 202 43 <lambda>
-f 207 220 43 <lambda>
-f 225 238 43 <lambda>
-243 42 def main():
-248 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 262
+114 36 try:
+118 37 print(f(v))
+l 115 127
+131 39 print(type(e).__name__, e)
+l 128 145
+146 36 try:
+f 106 147 35 show
+149 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+f 150 163 43 <lambda>
+f 168 181 43 <lambda>
+f 186 199 43 <lambda>
+f 204 217 43 <lambda>
+f 222 235 43 <lambda>
+f 240 253 43 <lambda>
+258 42 def main():
 263 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 267
-268 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 272
-273 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 g 277
 278 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 282
-283 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 287
-288 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-298 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-354 45 float("inf"), float("nan"), Own(), Plain()):
-357 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-358 45 float("inf"), float("nan"), Own(), Plain()):
-361 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
-378 46 for f in fs:
-383 47 show(f, v)
-388 48 for v in (Half(2.5), Index()):
-398 49 for f in (fs[0], fs[1], fs[3], fs[4]):
-409 50 show(f, v)
-f 244 415 42 main
-422 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-462 4 import math
-469 53 main()
-f 463 472 1 <module>
-475 4 import math
+g 283
+284 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 289
+290 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 295
+296 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 301
+302 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 307
+308 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+319 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+375 45 float("inf"), float("nan"), Own(), Plain()):
+378 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+379 45 float("inf"), float("nan"), Own(), Plain()):
+382 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
+399 46 for f in fs:
+404 47 show(f, v)
+409 48 for v in (Half(2.5), Index()):
+419 49 for f in (fs[0], fs[1], fs[3], fs[4]):
+430 50 show(f, v)
+f 259 436 42 main
+443 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+483 4 import math
+490 53 main()
+f 484 493 1 <module>
+496 4 import math

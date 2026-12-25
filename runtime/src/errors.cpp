@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime, errors: the exception classes' descriptors, the faults (each makes its exception
-// object, then jumps), the returning raises, the recovery jump, fatal errors, and what the collector
-// reports as a status. (The report of a fault is report.cpp's.)
+// Snakehead runtime, errors: the exception classes' descriptors, the raises, fatal errors, and what
+// the collector reports as a status. (The report of an exception is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/os.hpp"
 #include "snakehead/core/message.hpp"
@@ -12,6 +11,7 @@
 #include "snakehead/list.hpp"
 #include "snakehead/modules.hpp"
 #include "snakehead/str.hpp"
+#include "snakehead/threads.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "snakehead/trace.hpp"
 #endif
@@ -64,49 +64,17 @@
 
 #include "fault_state.hpp"
 
-#if defined(_MSC_VER) && !defined(__clang__)
-#define SNAKEHEAD_RETURN_ADDRESS() _ReturnAddress()
-#elif defined(__EMSCRIPTEN__)
-// WebAssembly has no addressable return address (Emscripten emulates one only
-// with -sUSE_OFFSET_CONVERTER, which is large); the location is taken from the
-// JavaScript stack instead (wasm_location).
-#define SNAKEHEAD_RETURN_ADDRESS() nullptr
-#else
-#define SNAKEHEAD_RETURN_ADDRESS() __builtin_return_address(0)
-#endif
-
 #include "message.hpp"
 
 namespace snakehead {
 
-// Fault messages made at the fault, of any length (CPython's KeyError shows the whole key):
-// the fault's, the one it replaced in a cleanup (its context), one being staged by
-// fault_built, and one a host function reported. Globals, so no longjmp skips them; one set per
-// thread, since a job's thread faults on its own (jobs.hpp).
-// (context_text, the one it replaced, is fault_state.hpp's: the report reads it.)
 namespace {
 
-thread_local std::string fault_text;
-thread_local std::string staged_text;
+// The message of the exception a host function raised (snakehead_host_fault).
 thread_local std::string host_text;
 
-}  // namespace
-
-thread_local std::string context_text;
-
-// -- the caller's state kept aside (errors.hpp, save_outer) ----------------------------------
-
-namespace {
-
-// The next fault is an int's overflow (fault_overflow), and the fault being unwound is one:
-// fault_to_pending leaves it a fault, which no except clause catches (until C9).
-thread_local bool next_fault_uncatchable = false;
-thread_local bool uncatchable_fault = false;
-
+// The caller's state while a job runs on its thread (save_outer).
 struct OuterState {
-    FaultInfo fault;
-    std::string message;   // the fault's message, copied (it may be in fault_text)
-    std::string context;   // context_text
     BaseException* raised;
     BaseException* fault_object;
     BaseException* handling;
@@ -115,14 +83,7 @@ struct OuterState {
     BaseException* (*host_fault_make)();
     BaseException* host_raised;
     std::string host_text;
-    bool for_job;
-    bool uncatchable;
-#if defined(__EMSCRIPTEN__)
-    std::string file, offset, context_file, context_offset;
-#endif
 };
-
-// (a vector of the thread's own, outside every frame: a fatal error's jump skips no destructor)
 thread_local std::vector<OuterState> outer_states;
 
 // A host function's exception not yet taken, kept aside while a host entry runs (save_host).
@@ -137,19 +98,13 @@ thread_local std::vector<HostKept> host_kept;
 // Context::repr_level.
 thread_local std::vector<const void*> repr_running;
 
-// Back to a record's count of reprs under way: those a jump left behind.
+// Back to a record's count of reprs under way: those a fatal error left behind.
 void drop_reprs(Context& c, std::uint32_t level)
 {
     if (c.repr_level != level) {
         repr_running.resize(level);
         c.repr_level = level;
     }
-}
-
-// A text nested too deep for the stack: CPython's error, where it runs out of its own.
-[[noreturn]] void fault_repr_depth()
-{
-    fault(FaultKind::RecursionError, "maximum recursion depth exceeded while getting the repr of an object");
 }
 
 }  // namespace
@@ -159,8 +114,11 @@ std::int64_t repr_enter(const void* self)
     for (const void* p : repr_running)
         if (p == self)
             return -1;
-    if (repr_running.size() >= repr_limit || stack_short(ctx())) [[unlikely]]
-        fault_repr_depth();
+    if (repr_running.size() >= repr_limit || stack_short(ctx())) [[unlikely]] {
+        // a text nested too deep for the stack: CPython's error, where it runs out of its own
+        raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded while getting the repr of an object");
+        return -1;
+    }
     const auto at = static_cast<std::int64_t>(repr_running.size());
     repr_running.push_back(self);
     ctx().repr_level = static_cast<std::uint32_t>(repr_running.size());
@@ -169,50 +127,24 @@ std::int64_t repr_enter(const void* self)
 
 void repr_leave(std::int64_t at)
 {
-    // back to the size at the guard's entry (not pop_back: nothing to pop if a jump already cut it)
+    // back to the size at the guard's entry (not pop_back: nothing to pop if a fatal error already cut it)
     if (static_cast<std::size_t>(at) < repr_running.size())
         repr_running.resize(static_cast<std::size_t>(at));
     ctx().repr_level = static_cast<std::uint32_t>(repr_running.size());
 }
 
-std::uint32_t detail::save_outer(bool for_job)
+void detail::save_outer()
 {
     Context& c = ctx();
-    OuterState& o = outer_states.emplace_back();
-    o.fault = c.fault;
-    if (c.fault.message != nullptr)
-        o.message.assign(c.fault.message, c.fault.message_size);
-    o.context = context_text;
-    o.raised = c.raised;
-    o.fault_object = c.fault_object;
-    o.handling = c.handling;
-    o.depth = depth_of(c);
-    o.host_fault = c.host_fault;
-    o.host_fault_make = c.host_fault_make;
-    o.host_raised = c.host_raised;
-    if (c.host_fault)
-        o.host_text = host_text;
-    o.for_job = for_job;
-    o.uncatchable = uncatchable_fault;
-#if defined(__EMSCRIPTEN__)
-    o.file = wasm_file;
-    o.offset = wasm_offset;
-    o.context_file = context_wasm_file;
-    o.context_offset = context_wasm_offset;
-#endif
-    c.fault.pending = false;   // (the faults inside are their own, not in the caller's cleanup)
+    outer_states.push_back(OuterState{c.raised, c.fault_object, c.handling, depth_of(c), c.host_fault, c.host_fault_make, c.host_raised, host_text});
     c.raised = nullptr;
     c.fault_object = nullptr;
+    c.handling = nullptr;
     c.host_fault = false;
     c.host_raised = nullptr;
-    if (for_job) {
-        c.handling = nullptr;   // (of the caller's heap; a job starts handling nothing)
-        set_depth(c, 0);
-        // (the reprs under way stay: a job run inline inside a generated __repr__ that prints the
-        // same object sees it under way and gives "...", where a thread of its own would not)
-    }
-    c.outer_level = static_cast<std::uint32_t>(outer_states.size());
-    return c.outer_level;
+    set_depth(c, 0);
+    // (the reprs under way stay: a job run inline inside a generated __repr__ that prints the
+    // same object sees it under way and gives "...", where a thread of its own would not)
 }
 
 std::uint32_t detail::save_host_()
@@ -235,46 +167,24 @@ void detail::restore_host_(std::uint32_t level)
     host_kept.pop_back();
 }
 
-void detail::restore_outer(std::uint32_t level)
+void detail::restore_outer()
 {
     Context& c = ctx();
-    outer_states.resize(level);   // (what a fatal error's jump left above this level)
     OuterState& o = outer_states.back();
-    c.fault = o.fault;
-    if (o.fault.message != nullptr) {
-        // the message may have been in fault_text, which a fault inside overwrote
-        fault_text = o.message;
-        c.fault.message = fault_text.c_str();
-        c.fault.message_size = fault_text.size();
-    }
-    context_text = o.context;
     c.raised = o.raised;
     c.fault_object = o.fault_object;
     c.handling = o.handling;
-    if (o.for_job)
-        set_depth(c, o.depth);
+    set_depth(c, o.depth);
     c.host_fault = o.host_fault;
     c.host_fault_make = o.host_fault_make;
     c.host_raised = o.host_raised;
-    if (o.host_fault)
-        host_text = o.host_text;
-    uncatchable_fault = o.uncatchable;
-#if defined(__EMSCRIPTEN__)
-    wasm_file = o.file;
-    wasm_offset = o.offset;
-    context_wasm_file = o.context_file;
-    context_wasm_offset = o.context_offset;
-#endif
+    host_text = std::move(o.host_text);
     outer_states.pop_back();
-    c.outer_level = static_cast<std::uint32_t>(outer_states.size());
 }
 
 // -- fatal errors ------------------------------------------------------------------------------
 
 namespace {
-
-// True while a fault makes its exception object: a fault in there makes none.
-thread_local bool making_fault_object = false;
 
 // The kind's name, as the report's first line gives it (SPEC.md 4.4).
 const char* fatal_kind_name(Fatal kind)
@@ -289,19 +199,18 @@ const char* fatal_kind_name(Fatal kind)
     return "stopped";
 }
 
-void report_fatal(Fatal kind, const char* text, const char* more)
+void report_fatal(Fatal kind, const char* text)
 {
     ctx().stopped = kind;
     snakehead::gc::set_constructing(nullptr);
-    // the kind, the text, then the program's frames where the debug information names them
-    // (SPEC.md 4.8), or the report of the fault that led to it
+    // the kind, the text, then the program's frames where the debug information names them (SPEC.md 4.8)
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::fatal_event(fatal_kind_name(kind), text);
 #endif
     // (piece by piece, as there may be no memory to put them together)
     for (const char* part : {"Fatal error: ", fatal_kind_name(kind), "\n", text, "\n"})
         detail::write_report(part, true);
-    detail::write_report(more != nullptr ? std::string_view(more) : std::string_view(fatal_frames()), true);
+    detail::write_report(fatal_frames(), true);
 }
 
 // The generators and coroutines a jump to r leaves (their next() under way): finished, as an
@@ -314,54 +223,43 @@ void finish_running(Context& c, const Recovery* r)
     c.running = r->running;
 }
 
-// To the innermost host entry, passing the cleanup records: none of their cleanups runs (4.4).
+// To the innermost host entry: no cleanup between here and it runs (4.4).
 [[noreturn]] void stop_at_entry(Fatal kind)
 {
     Context& c = ctx();
     Recovery* r = c.recovery;
-    while (r != nullptr && passes_fatal(r->role))
-        r = r->outer;
     // Stand-alone (run_main's record, or no entry at all), or a host function's frames between
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
-    if (r == nullptr || r->role == RecoveryRole::main || r->host_calls != c.host_calls)
+    if (r == nullptr || r->is_main || r->host_calls != c.host_calls)
         fatal_exit(kind);
     detail::drop_held_locks();
+#if defined(SNAKEHEAD_THREADS)
+    threading::detail::holder_stopped();
+#endif
     finish_running(c, r);
     c.recovery = r->outer;
     set_depth(c, r->depth);
     c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
-#if defined(__EMSCRIPTEN__)
-    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
-#endif
     c.raised = nullptr;
-    c.fault.pending = false;
     c.fault_object = nullptr;
-    making_fault_object = false;   // (out of memory while one was being made)
     snakehead::gc::set_unrooted_frames(r->script_depth);
-#if defined(__EMSCRIPTEN__)
-    wasm_forget_stack();
-#endif
+    snakehead::handed_now = 0;
     std::longjmp(r->jump, 2);
-}
-
-[[noreturn]] void fatal_with(Fatal kind, const char* text, const char* more)
-{
-    report_fatal(kind, text, more);
-    stop_at_entry(kind);
 }
 
 }  // namespace
 
 void fatal(Fatal kind, const char* text)
 {
-    fatal_with(kind, text, nullptr);
+    report_fatal(kind, text);
+    stop_at_entry(kind);
 }
 
 void detail::fatal_report(Fatal kind, const char* text)
 {
-    report_fatal(kind, text, nullptr);
+    report_fatal(kind, text);
 }
 
 void detail::stop_again(Fatal kind)
@@ -387,12 +285,10 @@ void detail::pending_where_none_may(const char* where)
 void restart()
 {
     Context& c = ctx();
-    making_fault_object = false;
     c.stopped = Fatal::none;
     c.raised = nullptr;
     c.handling = nullptr;
     c.fault_object = nullptr;
-    c.fault.pending = false;
     c.host_fault = false;
     c.host_raised = nullptr;
     set_depth(c, 0);
@@ -522,7 +418,7 @@ SNAKEHEAD_DESCRIBE(UserWarning, BaseException, Exception, Warning)
 
 namespace {
 
-// A new exception of a fault kind's class (not Uncaught).
+// A new exception of a kind's class.
 BaseException* make_of_kind(FaultKind kind)
 {
     switch (kind) {
@@ -543,7 +439,6 @@ BaseException* make_of_kind(FaultKind kind)
     case FaultKind::UnicodeEncodeError: return make<UnicodeEncodeError>();
     case FaultKind::LookupError: return make<LookupError>();
     case FaultKind::BufferError: return make<BufferError>();
-    case FaultKind::Uncaught: break;
     }
     return make<RuntimeError>();
 }
@@ -557,8 +452,7 @@ void shadow::HeldException::trace_held(const Frame* f, Tracer& t) noexcept
 
 namespace {
 
-// The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
-// object (the pending one is core.cpp's root).
+// The exceptions a thread holds outside the heap are roots (the pending one is core.cpp's).
 void trace_kept(Tracer& t, const Context& c, const std::vector<OuterState>& outer, const std::vector<HostKept>& host) noexcept
 {
     t.edge(c.handling);
@@ -627,7 +521,6 @@ const Descriptor* fault_class(FaultKind kind)
     case FaultKind::UnicodeEncodeError: return &UnicodeEncodeError::descriptor;
     case FaultKind::LookupError: return &LookupError::descriptor;
     case FaultKind::BufferError: return &BufferError::descriptor;
-    case FaultKind::Uncaught: break;
     }
     return nullptr;
 }
@@ -683,6 +576,8 @@ bool held_text_into(std::string& out, BaseException* e, bool as_str)
     // a container that is under way (one that is its own argument goes on to the limit, as in CPython)
     const char place = 0;
     repr_guard guard(&place);
+    if (raised())   // (nested too deep)
+        return false;
     if (str own; own_text_hook != nullptr && own_text_hook(e, as_str, own)) {
         if (raised())
             return false;
@@ -734,7 +629,7 @@ bool any_repr_into(std::string& out, const Any& a)
         repr_guard guard(list_identity(a));
         if (guard.running()) {
             out += "[...]";
-            return true;
+            return !raised();
         }
         out += '[';
         bool first = true;
@@ -750,7 +645,7 @@ bool any_repr_into(std::string& out, const Any& a)
         repr_guard guard(a.object());
         if (guard.running()) {
             out += "{...}";
-            return true;
+            return !raised();
         }
         out += '{';
         bool first = true;
@@ -770,7 +665,7 @@ bool any_repr_into(std::string& out, const Any& a)
         repr_guard guard(a.object());
         if (guard.running()) {
             out += "(...)";
-            return true;
+            return !raised();
         }
         out += '(';
         bool first = true;
@@ -830,7 +725,7 @@ bool args_repr_into(std::string& out, const BaseException* e)
     repr_guard guard(n > 0 ? static_cast<const void*>(e->args_) : &n);
     if (guard.running()) {
         out += "(...)";
-        return true;
+        return !raised();
     }
     out += '(';
     for (std::size_t i = 0; i < n; i++) {
@@ -846,7 +741,7 @@ bool args_repr_into(std::string& out, const BaseException* e)
 }
 
 // repr(e.args[0]) of an exception with one argument. The KeyError of a missing key keeps the
-// key's repr as its message (dict.hpp's fault_key, made where the key's type is known): that
+// key's repr as its message (dict.hpp's raise_key_of, made where the key's type is known): that
 // text, for a key the Any in args cannot print (an object's __repr__, a dataclass by value).
 // Whether a KeyError's kept text says that the key's repr raised (report_text): asked for by the
 // program, it is made again, and raises
@@ -854,8 +749,7 @@ bool unmade_text(const StrObject* text) { return std::string_view(text->data(), 
 
 bool arg_repr_into(std::string& out, const BaseException* e)
 {
-    if (e->fault_kind_ == FaultKind::KeyError && e->fault_text_ != nullptr && !unmade_text(static_cast<const StrObject*>(e->fault_text_))) {
-        const StrObject* kept = static_cast<const StrObject*>(e->fault_text_);
+    if (const auto* kept = static_cast<const StrObject*>(e->key_text_); kept != nullptr && !unmade_text(kept)) {
         out.append(kept->data(), static_cast<std::size_t>(kept->size));
         return true;
     }
@@ -1100,12 +994,12 @@ bool exception_str_into(std::string& out, const BaseException* e)
             out += unbox_str(arg_at(e, 0)).view();
             return true;
         }
-    } else if (const auto* kept = static_cast<const StrObject*>(e->fault_text_); kept != nullptr && e->fault_kind_ == FaultKind::KeyError) {
+    } else if (const auto* kept = static_cast<const StrObject*>(e->key_text_); kept != nullptr) {
         if (unmade_text(kept)) {   // (only a key with an int of too many digits has no text here)
             char why[160];
             const std::size_t size = detail::message(why, "Exceeds the limit (", snk_int_max_str_digits,
                                                      " digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit");
-            fault_message(FaultKind::ValueError, why, size);   // (a jump, as to_text(Int)'s)
+            return raise_kind(FaultKind::ValueError, why, size), false;
         }
         out.append(kept->data(), static_cast<std::size_t>(kept->size));
         return true;
@@ -1325,9 +1219,12 @@ void raise_kind(FaultKind kind, const char* text, std::size_t size)
 {
     BaseException* e = make_of_kind(kind);
     set_text_args(e, text, size);
+    if (kind == FaultKind::UnicodeDecodeError || kind == FaultKind::UnicodeEncodeError)
+        detail::fill_unicode_error(static_cast<UnicodeError*>(e));   // a codec's attributes, staged before
     raise(e);
 }
 void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
+void raise_store_index() { raise_kind(FaultKind::IndexError, "list assignment index out of range"); }
 void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division by zero"); }
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
@@ -1381,36 +1278,7 @@ void raise_key_error(const Any& key)
     raise_key(key);
 }
 
-const char* kind_name(FaultKind kind)
-{
-    switch (kind) {
-    case FaultKind::IndexError: return "IndexError";
-    case FaultKind::KeyError: return "KeyError";
-    case FaultKind::ZeroDivisionError: return "ZeroDivisionError";
-    case FaultKind::OverflowError: return "OverflowError";
-    case FaultKind::AssertionError: return "AssertionError";
-    case FaultKind::RecursionError: return "RecursionError";
-    case FaultKind::MemoryError: return "MemoryError";
-    case FaultKind::ValueError: return "ValueError";
-    case FaultKind::RuntimeError: return "RuntimeError";
-    case FaultKind::TypeError: return "TypeError";
-    case FaultKind::AttributeError: return "AttributeError";
-    case FaultKind::NotImplementedError: return "NotImplementedError";
-    case FaultKind::NameError: return "NameError";
-    case FaultKind::UnicodeDecodeError: return "UnicodeDecodeError";
-    case FaultKind::UnicodeEncodeError: return "UnicodeEncodeError";
-    case FaultKind::LookupError: return "LookupError";
-    case FaultKind::BufferError: return "BufferError";
-    case FaultKind::Uncaught: return "Exception";
-    }
-    return "Fault";
-}
-
-const char* fault_name()
-{
-    const Context& c = ctx();
-    return c.fault.kind == FaultKind::Uncaught ? c.fault.message : kind_name(c.fault.kind);
-}
+const char* fault_name() { return ctx().fault_object != nullptr ? descriptor_of(ctx().fault_object)->name : ""; }
 
 namespace detail {
 
@@ -1422,21 +1290,6 @@ void host_allocated()
 
 }  // namespace detail
 
-namespace {
-// Where a fault's object was raised, for the report (fault_to_pending located it): the fault's
-// place, or with `context` the context's.
-void located_at(const BaseException* e, void*& address, [[maybe_unused]] bool context)
-{
-#if defined(__EMSCRIPTEN__)
-    address = nullptr;
-    (context ? context_wasm_file : wasm_file) = e->raised_in;
-    (context ? context_wasm_offset : wasm_offset) = e->raised_offset;
-#else
-    address = load(e->raised_at);
-#endif
-}
-}  // namespace
-
 bool entry_uncaught()
 {
     Context& c = ctx();
@@ -1445,119 +1298,16 @@ bool entry_uncaught()
         return false;
     c.raised = nullptr;
     c.fault_object = e;
-    uncatchable_fault = false;   // (a pending exception: never an int's overflow)
-    if (e->fault_text_ != nullptr) {
-        // a fault's exception that a try_, a finally or a with passed on: reported as the fault
-        // it was (its kind, message and place), with the fault it replaced or that was being
-        // handled when it happened as the context
-        c.fault.kind = e->fault_kind_;
-        const StrObject* kept = static_cast<const StrObject*>(e->fault_text_);
-        fault_text.assign(kept->data(), static_cast<std::size_t>(kept->size));
-        c.fault.message = fault_text.c_str();
-        c.fault.message_size = fault_text.size();
-        located_at(e, c.fault.address, false);
-        const BaseException* x = e->context;
-        c.fault.has_context = x != nullptr && x->fault_text_ != nullptr;
-        if (c.fault.has_context) {
-            c.fault.context_kind = x->fault_kind_;
-            const StrObject* xtext = static_cast<const StrObject*>(x->fault_text_);
-            context_text.assign(xtext->data(), static_cast<std::size_t>(xtext->size));
-            located_at(x, c.fault.context_address, true);
-        }
-        return true;
-    }
-    c.fault.has_context = false;   // (E3 reports a script exception's __context__)
-    c.fault.kind = FaultKind::Uncaught;
-    c.fault.message = descriptor_of(e)->name;
-    c.fault.message_size = std::strlen(c.fault.message);
-#if defined(__EMSCRIPTEN__)
-    c.fault.address = nullptr;
-    wasm_file = e->raised_in;   // where it was first raised, for fault_report
-    wasm_offset = e->raised_offset;
-#else
-    c.fault.address = load(e->raised_at);
-#endif
     return true;
 }
 
-namespace {
-
-[[noreturn]] void unwind();
-
-}  // namespace
-
-// (errors.hpp) The pending exception becomes the fault it was again (entry_uncaught rebuilds the
-// fault from it, as for the report), and the fault goes on to the next recovery record, where a
-// try_ with a matching clause catches it.
-thread_local bool leaves_refused = false;
-
-void raise_refused()
-{
-    leaves_refused = is_instance(ctx().raised, &RecursionError::descriptor);
-    raise_onward();
-}
-
-void raise_onward()
-{
-    (void)entry_uncaught();   // (onward_if_raised calls it only when one is pending)
-    ctx().fault.pending = true;
-    unwind();
-}
-
-void onward_unless_closing_()
+void expect_only_exit_left_()
 {
     if (!is_instance(ctx().raised, &GeneratorExit::descriptor))
-        raise_onward();
+        expect_none_left();
 }
 
 namespace {
-
-// Jump to the innermost recovery record, popping it.
-[[noreturn]] void unwind()
-{
-    Context& c = ctx();
-    detail::drop_held_locks();
-    snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (make restores it only on return)
-    Recovery* r = c.recovery;
-    if (r == nullptr) {
-        // no recovery point at all (not under run_main or a host entry): nothing can catch it
-        const std::string report = fault_report_text();
-        fatal_with(Fatal::host_contract, "a fault with no host entry under way", report.c_str());
-    }
-    if (r->host_calls != c.host_calls) {
-        // the jump would skip the frames of a host function under way (specification 4.3)
-        const std::string report = fault_report_text();
-        fatal_with(Fatal::host_contract,
-                   "a fault crossed a host function: a host function that calls script code "
-                   "must be marked @reenters (and push its own host entry), and host code must not fault",
-                   report.c_str());
-    }
-    // the frames the jump leaves, for the traceback (E3), recorded while the record is
-    // still the innermost; not where the clause that takes the exception cannot show it (an
-    // uncatchable fault, an int's overflow, is taken by no clause)
-    if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
-        native_leg(c.fault_object, r);
-    leaves_refused = false;
-#if defined(__EMSCRIPTEN__)
-    wasm_forget_stack();   // (a fault's: native_leg read it, or nothing did)
-#endif
-    finish_running(c, r);
-    c.recovery = r->outer;
-    set_depth(c, r->depth);
-    c.shadow_frames = r->shadow_frames;
-    c.handling = r->handling;
-    drop_reprs(c, r->repr_level);
-#if defined(__EMSCRIPTEN__)
-    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
-#endif
-    if (c.outer_level != r->outer_level) {   // (a try_ in a cleanup the fault jumped out of)
-        outer_states.resize(r->outer_level);
-        c.outer_level = r->outer_level;
-    }
-    snakehead::gc::set_unrooted_frames(r->script_depth);
-    c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
-    std::longjmp(r->jump, 1);
-}
 
 // __context__ as CPython's _PyErr_SetObject sets it: e's context becomes `handled` (the exception
 // being handled), unless that is e itself; a link from handled's chain back to e is cut first, so
@@ -1577,136 +1327,6 @@ void set_context(BaseException* e, BaseException* handled)
     store(e->context, stored(e, handled));
 }
 
-// The exception object of a fault: of its kind's class, args = (message,) or the given tuple,
-// __context__ the fault it replaces in a cleanup (pending) or the exception being handled. None
-// while the heap is out of memory, or in a finalizer (which may not allocate).
-// The place a fault's object was raised: the fault's (fault_to_pending, or a fault replacing it
-// on its way out), unless it was located already.
-void locate(BaseException* e, [[maybe_unused]] void* address)
-{
-#if defined(__EMSCRIPTEN__)
-    if (e->raised_at == nullptr) {
-        e->raised_at = e;   // marked as located
-        detail::message(e->raised_in, wasm_file);
-        detail::message(e->raised_offset, wasm_offset);
-    }
-#else
-    if (load(e->raised_at) == nullptr)
-        store(e->raised_at, address);
-#endif
-}
-
-// The fault's kind and message kept on its object (BaseException::fault_text_). Making the str
-// may fault (out of memory): that fault then has no object and replaces this one. An object that
-// several threads raise again (a Future's) has its record already, and keeps it.
-void record_fault(BaseException* e, FaultKind kind, const char* message, std::size_t size)
-{
-    if (making_fault_object || snakehead::gc::in_finalizer() || (detail::shared_now(e) && load(e->fault_text_) != nullptr))
-        return;
-    making_fault_object = true;
-    store(e->fault_kind_, kind);
-    store(e->fault_text_, stored(e, static_cast<Object*>(str(std::string_view(message, size)).object())));
-    making_fault_object = false;
-}
-
-BaseException* make_fault_object(FaultKind kind, const char* message, std::size_t size, Object* args, BaseException* context)
-{
-    if (making_fault_object || snakehead::gc::in_finalizer()) {
-        // (a fault while making one jumps on from here: the flag is cleared for the next fault)
-        making_fault_object = false;
-        return nullptr;
-    }
-    if (kind == FaultKind::Uncaught)
-        return nullptr;
-    making_fault_object = true;
-    BaseException* e = make_of_kind(kind);
-    if (args != nullptr)
-        e->args_ = stored(e, args);
-    else
-        set_text_args(e, message, size);
-    if (kind == FaultKind::UnicodeDecodeError || kind == FaultKind::UnicodeEncodeError)
-        detail::fill_unicode_error(static_cast<UnicodeError*>(e));   // a codec's attributes, staged with the message
-    set_context(e, context);
-    making_fault_object = false;
-    return e;
-}
-
-// copy: the message is in a buffer of its caller's, copied into the fault's own. args: the
-// exception's args when they are not (message,) (a KeyError's key). size: the message's length;
-// a str may hold a NUL, so it is never taken from a C string.
-[[noreturn]] void fault_at_sized(FaultKind kind, const char* message, std::size_t size, void* address, bool copy = false,
-                                 Object* args = nullptr, BaseException* given = nullptr)
-{
-    Context& c = ctx();
-#if defined(SNAKEHEAD_DEBUG)
-    if (snakehead::gc::in_finalizer())
-        finalizer_misuse("faults");
-#endif
-    snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (before the object is made)
-    uncatchable_fault = next_fault_uncatchable;
-    next_fault_uncatchable = false;
-    // the report's context: the fault this one replaces (in a cleanup on the way out of it), or
-    // the fault's exception being handled (in the except clause, finally or __exit__ that runs
-    // with it, after fault_to_pending)
-    const BaseException* handled = c.handling;
-    if (c.fault.pending) {
-        c.fault.has_context = true;
-        c.fault.context_kind = c.fault.kind;
-        c.fault.context_address = c.fault.address;
-        if (c.fault.message != nullptr)   // it may be fault_text: copied before that changes
-            context_text.assign(c.fault.message, c.fault.message_size);
-#if defined(__EMSCRIPTEN__)
-        context_wasm_file = wasm_file;
-        context_wasm_offset = wasm_offset;
-#endif
-    } else if (handled != nullptr && handled->fault_text_ != nullptr) {
-        c.fault.has_context = true;
-        c.fault.context_kind = handled->fault_kind_;
-        const StrObject* kept = static_cast<const StrObject*>(handled->fault_text_);
-        context_text.assign(kept->data(), static_cast<std::size_t>(kept->size));
-        located_at(handled, c.fault.context_address, true);
-    } else {
-        c.fault.has_context = false;
-    }
-    if (copy) {
-        fault_text.assign(message, size);
-        message = fault_text.c_str();
-    }
-    // the object, before the fault is recorded: making it may fault (out of memory), which then
-    // replaces this one
-    // __context__: the fault this one replaces, which is pending while cleanups run on its way
-    // out, or the exception being handled
-    BaseException* context = c.fault.pending ? c.fault_object : c.handling;
-    if (c.fault.pending && context != nullptr)
-        locate(context, c.fault.address);
-    BaseException* object = given;
-    if (object != nullptr)
-        set_context(object, context);
-    else
-        object = make_fault_object(kind, message, size, args, context);
-    if (object != nullptr)
-        record_fault(object, kind, message, size);
-    c.fault_object = object;
-    c.fault.pending = true;
-    c.fault.kind = kind;
-    c.fault.message = message;
-    c.fault.message_size = size;
-    c.fault.address = address;
-#if defined(__EMSCRIPTEN__)
-    wasm_keep_stack();
-    wasm_location();
-    wasm_all_frames = false;
-#endif
-    unwind();
-}
-
-// A message that is a C string (a literal, or a host API's): its length is strlen's.
-[[noreturn]] void fault_at(FaultKind kind, const char* message, void* address, bool copy = false, Object* args = nullptr,
-                           BaseException* given = nullptr)
-{
-    fault_at_sized(kind, message, message != nullptr ? std::strlen(message) : 0, address, copy, args, given);
-}
-
 }  // namespace
 
 void raise(BaseException* e)
@@ -1716,8 +1336,6 @@ void raise(BaseException* e)
     // host_call innermost (COMPILER.md "Exceptions", question 5)
     {
         const Recovery* r = c.recovery;
-        while (r != nullptr && passes_fatal(r->role))
-            r = r->outer;
         if (r == nullptr || r->host_calls != c.host_calls) {
             char text[200];
             detail::message(text, "an exception (", descriptor_of(e)->name, ") was raised where nothing can test for it: ",
@@ -1727,58 +1345,21 @@ void raise(BaseException* e)
     }
     set_context(e, c.handling);
     c.raised = e;
-    if (load(e->raised_at) != nullptr)
-        return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
-#if defined(__EMSCRIPTEN__)
-    e->raised_at = e;   // marked as located
-    // wasm_file and wasm_offset hold a fault's location, which a cleanup on its way out (a
-    // finally, a generator's close()) may raise during: kept as they were
-    std::string fault_file = std::move(wasm_file), fault_offset = std::move(wasm_offset);
-    wasm_location();
-    detail::message(e->raised_in, wasm_file);
-    detail::message(e->raised_offset, wasm_offset);
-    wasm_file = std::move(fault_file);
-    wasm_offset = std::move(fault_offset);
-#else
-    store(e->raised_at, SNAKEHEAD_RETURN_ADDRESS());
-#endif
-}
-
-void fault(FaultKind kind, const char* message)
-{
-    fault_at(kind, message, SNAKEHEAD_RETURN_ADDRESS());
-}
-
-void fault_message(FaultKind kind, const char* text, std::size_t size)
-{
-    // staged first: fault_text may still hold the message of a fault this one replaces
-    staged_text.assign(text, size);
-    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
-}
-
-void fault_stage(const char* text, std::size_t size)
-{
-    staged_text.assign(text, size);
+    snakehead::handed_now = 0;
+    if (!load(e->was_raised))
+        store(e->was_raised, true);
 }
 
 void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out, BaseException** left)
 {
-#if defined(__EMSCRIPTEN__)
-    HolderFrame snk_holder_frame_;   // (the macro's: as a module, the runtime's sources have none)
-#endif
-    Recovery r;
-    if (setjmp(r.jump) == 0) {
-        r.role = RecoveryRole::handler;
-        push_recovery(&r);
-        make(from, out);
-        pop_recovery(&r);
-    } else if (!detail::fault_to_pending()) {
-        refault();
-    }
+    if (raised())   // (one is pending already: nothing of the program's runs)
+        return;
+    make(from, out);
     if (left != nullptr) {
-        *left = ctx().raised;
-        if (*left != nullptr && !is_instance(*left, &Exception::descriptor))
-            onward_if_raised();
+        BaseException* e = ctx().raised;
+        if (e == nullptr || !is_instance(e, &Exception::descriptor))
+            return;
+        *left = e;
         ctx().raised = nullptr;
         return;
     }
@@ -1788,14 +1369,12 @@ void report_text(void (*make)(const void* from, std::string& out), const void* f
     }
 }
 
-void fault_staged(FaultKind kind)
+void raise_key_with_text(const char* text, std::size_t size, Object* args)
 {
-    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
-}
-
-void fault_staged_args(FaultKind kind, Object* args)
-{
-    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+    BaseException* e = make<KeyError>();
+    e->args_ = stored(e, args);
+    e->key_text_ = stored(e, static_cast<Object*>(str(std::string_view(text, size)).object()));
+    raise(e);
 }
 
 void raise_missing_key(const char* key)
@@ -1804,13 +1383,6 @@ void raise_missing_key(const char* key)
     link_key_text();
 #endif
     raise_key(box(str{std::string_view(key)}));
-}
-
-void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
-{
-    staged_text.assign(text, size);
-    next_fault_uncatchable = uncatchable;
-    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, nullptr, e);
 }
 
 BaseException* detail::take_host_exception()
@@ -1853,8 +1425,8 @@ void raise_from_host()
 #endif
     BaseException* e = detail::take_host_exception();
     // an object raised before (handed on from a host entry) goes on as it is: no new __context__
-    // and its first place kept, as CPython's exception passing a frame (a re-raise, RERAISE)
-    if (load(e->raised_at) != nullptr) {
+    // as CPython's exception passing a frame (a re-raise, RERAISE)
+    if (load(e->was_raised)) {
         detail::repend(e);
         return;
     }
@@ -1886,22 +1458,17 @@ void host_raise(BaseException* e)
 
 void reentry_failed()
 {
-    if (!raised())
-        refault();
+    Context& c = ctx();
+    if (raised())
+        return;
+    if (c.stopped != Fatal::none)
+        detail::stop_again(c.stopped);
+    if (c.fault_object != nullptr)
+        detail::repend(c.fault_object);
+    else
+        raise_kind(FaultKind::RuntimeError, "a host function said that script code failed, and none did");
 }
 
-void fault_index(std::int64_t, std::int64_t)
-{
-    // The index and length could go into the message; CPython's own has neither.
-    fault_at(FaultKind::IndexError, "list index out of range", SNAKEHEAD_RETURN_ADDRESS());
-}
-
-void fault_store_index(std::int64_t, std::int64_t)
-{
-    fault_at(FaultKind::IndexError, "list assignment index out of range", SNAKEHEAD_RETURN_ADDRESS());
-}
-
-// located at the caller (narrowed_as and attr_as are inlined into the generated function)
 namespace {
 std::string narrowed_type_text(detail::NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
                                const char* object_name)
@@ -1978,106 +1545,29 @@ void detail::raise_none_store(const char* attr)
     raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
-// The return address where the program's own code called the generated method calling
-// unset_fault_in_caller: the first frame out from it, inline frames included, that is the
-// program's line (program_line), passing the runtime's templates (to_text for repr()) and the
-// other generated methods between (object's __str__ for print(x), a dataclass's __repr__ of a
-// field). Where the stack cannot be walked, or no frame qualifies, the generated method itself
-// (fallback): its class's line.
-namespace {
-#if defined(_MSC_VER) && !defined(__clang__)
-__declspec(noinline)
-#else
-[[gnu::noinline]]
-#endif
-void* caller_of_caller(void* fallback)
-{
-    // [0] here, [1] unset_fault_in_caller, [2] the generated method (with what it is inlined
-    // into), [3] ...
-    void* frames[16] = {};
-#if defined(_WIN32)
-    const int n = CaptureStackBackTrace(0, 16, frames, nullptr);
-#elif defined(__linux__) && !defined(__EMSCRIPTEN__)
-    const int n = backtrace(frames, 16);
-#else
-    const int n = 0;
-#endif
-    for (int i = 2; i < n; ++i) {
-        std::string file;
-        unsigned long line = 0;
-        if (cpp_line(frames[i], file, line, program_line))
-            return frames[i];
-    }
-    return fallback;
-}
-}  // namespace
-
-void detail::unset_fault_in_caller(const Object* o, const char* attr)
-{
-#if defined(__EMSCRIPTEN__)
-    wasm_all_frames = true;   // cleared once fault_at has taken the location
-#endif
-    void* at = caller_of_caller(SNAKEHEAD_RETURN_ADDRESS());
-    past_generated_at = at;
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string message = "'";
-        message += type_name(o);
-        message += "' object has no attribute '";
-        message += attr;
-        message += "'";
-        staged_text.assign(message);
-    }
-    fault_at_sized(FaultKind::AttributeError, staged_text.data(), staged_text.size(), at, true);
-}
-
-void fault_slice_size(std::int64_t given, std::int64_t positions)
+void raise_slice_size(std::int64_t given, std::int64_t positions)
 {
     char text[120];
-    const std::size_t n = detail::message(text, "attempt to assign sequence of size ", given, " to extended slice of size ", positions);
-    staged_text.assign(text, n);
-    fault_at_sized(FaultKind::ValueError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    raise_kind(FaultKind::ValueError, text,
+               detail::message(text, "attempt to assign sequence of size ", given, " to extended slice of size ", positions));
 }
 
-void fault_overflow()
+void detail::int_too_small()
 {
-    next_fault_uncatchable = true;   // (an int's 64 bits: CPython's int does not overflow; C9)
-    fault_at(FaultKind::OverflowError, "integer overflow", SNAKEHEAD_RETURN_ADDRESS());
+    fatal(Fatal::value, "a value past the int's size (--int) was read as an int");
 }
 
 void detail::request_refused(std::uint64_t cpython_bytes)
 {
     if (cpython_bytes > max_request)
-        fault_at(FaultKind::MemoryError, "", SNAKEHEAD_RETURN_ADDRESS());
+        return raise_kind(FaultKind::MemoryError, "");
     fatal(Fatal::memory, "out of memory: a request larger than the heap can ever hold");
-}
-
-void fault_zero_division()
-{
-    fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
-}
-
-void fault_float_division()
-{
-    fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
-}
-
-void fault_float_range()
-{
-    // the C library's text, as CPython's PyErr_SetFromErrno takes it ("Numerical result out of
-    // range" on glibc, "Result too large" on Windows)
-#if defined(_WIN32)
-    char why[96];
-    strerror_s(why, sizeof why, ERANGE);
-#else
-    const char* why = std::strerror(ERANGE);
-#endif
-    char text[128];
-    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
-    fault_at_sized(FaultKind::OverflowError, text, n, SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void raise_float_range()
 {
+    // the C library's text, as CPython's PyErr_SetFromErrno takes it ("Numerical result out of
+    // range" on glibc, "Result too large" on Windows)
 #if defined(_WIN32)
     char why[96];
     strerror_s(why, sizeof why, ERANGE);
@@ -2312,88 +1802,6 @@ void sys::set_limit_at(Int n, std::uint32_t depth)
 #endif
     follow_limit(ctx());
     reach_threads();
-}
-
-void fault_recursion()
-{
-    fault_at(FaultKind::RecursionError, "maximum recursion depth exceeded", SNAKEHEAD_RETURN_ADDRESS());
-}
-
-void refault()
-{
-    unwind();
-}
-
-bool detail::fault_uncatchable() { return uncatchable_fault; }
-
-void detail::fault_replaced()
-{
-    Context& c = ctx();
-    c.fault.pending = false;
-    c.fault_object = nullptr;
-    uncatchable_fault = false;
-}
-
-bool detail::fault_to_pending()
-{
-    Context& c = ctx();
-    BaseException* e = c.fault_object;
-    if (e == nullptr || uncatchable_fault)
-        return false;   // on outward, to the host entry (after the cleanup, if any)
-    c.fault.pending = false;
-    c.fault_object = nullptr;
-    c.raised = e;   // its __context__ was set when it was made
-    locate(e, c.fault.address);
-    return true;
-}
-
-namespace {
-
-// str(e) of an exception whose argument is an int, for the report: past 4300 digits CPython's str()
-// raises there, and the report says so
-std::string int_message(const Int& v)
-{
-#if SNAKEHEAD_BIGINT
-    if (!v.is_small()) {
-        std::string text = bigint::to_decimal(v.word());
-        if (raised()) {
-            ctx().raised = nullptr;
-            return "<exception str() failed>";
-        }
-        return text;
-    }
-#endif
-    return to_text(v);
-}
-
-}  // namespace
-
-std::string detail::uncaught_message(const BaseException* e)
-{
-    std::string text = descriptor_of(e)->name;
-    if (e->args_ == nullptr)
-        return text;
-    const auto* args = static_cast<const ListObject<Any>*>(e->args_);
-    if (args->items.size() != 1)
-        return text;   // (str() of a tuple of Any: E3)
-    const Any& a = detail::ListSlot<Any>::get(args->items[0]);
-    const bool key = is_instance(e, &KeyError::descriptor);
-    std::string arg;
-    if (any_is_str(a))
-        arg = key ? std::string(repr(unbox_str(a)).view()) : std::string(unbox_str(a).view());
-    else if (any_is_bool(a))
-        arg = unbox_bool(a) ? "True" : "False";
-    else if (any_is_int(a))
-        arg = int_message(unbox_int(a));
-    else if (any_is_float(a))
-        arg = to_text(unbox_float(a));
-    else if (a.is_none())
-        arg = "None";
-    else
-        return text;
-    if (arg.empty())
-        return text;   // CPython: the type alone when str(e) is empty
-    return text + ": " + arg;
 }
 
 // repr(a), as any_repr_into writes it (dynamic code's repr() and str() on the C++ path)

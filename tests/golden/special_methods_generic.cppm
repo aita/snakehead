@@ -158,11 +158,16 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 62};
     SNK_FRAME(V);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), V);
+    // L63: if k not in self.d:
+    //          self.d[k] = self.make()
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), V, V);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, k);
-    if (!d.contains(k)) {
-        snakehead::shadow::root<1>(snk_roots_, k);
+    bool tmp_1 = !d.contains(k);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
+    if (tmp_1) {
         // L64: self.d[k] = self.make()
         V result_1 = make();
         snakehead::shadow::root<2>(snk_roots_, result_1);
@@ -170,11 +175,15 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
         snakehead::shadow::safe_point();
         d.set(k, result_1);
         snakehead::shadow::unroot<2>(snk_roots_);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, k);
+        SNK_CHECK(64);
     }
+    // L65: return self.d[k]
+    V item_1 = snakehead::unfilled<V>();
+    SNK_REQUIRE(d.item(k, item_1), 65);
+    snakehead::shadow::root<3>(snk_roots_, item_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    return d[k];
+    return item_1;
 }
 
 // L67: def __setitem__(self, k: K, v: V) -> None:
@@ -184,6 +193,7 @@ template <class K, class V> void Table<K, V>::snk_u_ZuZusetitem_Zu(K k, V v)
     SNK_FRAME(void);
     SNK_ENTER();
     d.set(k, v);
+    SNK_CHECK(68);
 }
 
 // L70: def __repr__(self) -> str:
@@ -191,12 +201,16 @@ template <class K, class V> snakehead::str Table<K, V>::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "special_methods_generic.py", 70};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L71: return f"Table({self.d!r})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Table(", d, ")");
+    snakehead::str value_1 = snakehead::format("Table(", d, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(71);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 template <class K, class V> void Table<K, V>::trace_fields(snakehead::Tracer& t) const
@@ -354,14 +368,19 @@ template <class T> snakehead::Int Box<T>::snk_u_ZuZulen_Zu()
 template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 31};
-    return xs[i];
+    SNK_FRAME(T);
+    // L32: return self.xs[i]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(i, item_1), 32);
+    return item_1;
 }
 
 // L34: def __setitem__(self, i: int, x: T) -> None:
 template <class T> void Box<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_generic.py", 34};
-    xs.set(i, x);
+    SNK_FRAME(void);
+    SNK_REQUIRE(xs.put(i, x), 35);
 }
 
 // L37: def __contains__(self, x: T) -> bool:
@@ -387,12 +406,16 @@ template <class T> snakehead::str Box<T>::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "special_methods_generic.py", 44};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL_CALLED();
+    SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L45: return f"Box({self.xs!r})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Box(", xs, ")");
+    snakehead::str value_1 = snakehead::format("Box(", xs, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(45);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L47: def index(self, x: T) -> int:

@@ -57,10 +57,10 @@ l 159 165
 168 74 return 7
 171 75 return x.v
 l 166 172
-174 77 x = P(4)
-176 78 print(x.v)
-l 173 178
-180 69 try:
+175 77 x = P(4)
+177 78 print(x.v)
+l 173 180
+181 69 try:
 f 143 183 67 tr
 186 81 def loop() -> int:
 191 82 best: int | None = None
@@ -117,6 +117,7 @@ f 254 267 132 n
 324 110 tr(None),
 325 111 loop(),
 326 112 lam(),
-332 141 print(k(1), m(2), n(3))
-f 271 342 1 <module>
-345 103 print(
+330 103 print(
+333 141 print(k(1), m(2), n(3))
+f 271 344 1 <module>
+347 103 print(

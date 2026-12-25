@@ -751,31 +751,43 @@ template <class T> T CompletedProcess<T>::stderr_()
 template <class T> snakehead::str CompletedProcess<T>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     std::uint64_t shown_room = 0;
     shown_room = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
+    // L194: shown = f"CompletedProcess(args={self.args!r}, returncode={self.returncode}"
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str shown = snakehead::format("CompletedProcess(args=",
-                                             snakehead::str(::snk::subprocess::union_repr_(args)),
-                                             ", returncode=", returncode);
+    snakehead::str value_1 = snakehead::format("CompletedProcess(args=",
+                                               snakehead::str(::snk::subprocess::union_repr_(args)),
+                                               ", returncode=", returncode);
+    SNK_CHECK(194);
+    snakehead::str shown = value_1;
     snakehead::shadow::root<1>(snk_roots_, shown);
     if (_stdout.index() != 1) {
         // L196: shown += f", stdout={self._stdout!r}"
         SNK_REQUIRE(snakehead::holds_member<0>(_stdout, "field '_stdout' of 'CompletedProcess'", "T", "T|NoneType"),
                     196);
+        snakehead::str tmp_1 = snakehead::str(repr_text(*std::get_if<0>(&_stdout)));
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        SNK_CHECK(196);
         snakehead::shadow::root<1>(snk_roots_,
-                                   shown = snakehead::own::append(shown, shown_room, snakehead::format(", stdout=", snakehead::str(repr_text(*std::get_if<0>(&_stdout))))));
+                                   shown = snakehead::own::append(shown, shown_room, snakehead::format(", stdout=", tmp_1)));
         snakehead::shadow::root<1>(snk_roots_, shown);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
     }
     if (_stderr.index() != 1) {
         // L198: shown += f", stderr={self._stderr!r}"
         SNK_REQUIRE(snakehead::holds_member<0>(_stderr, "field '_stderr' of 'CompletedProcess'", "T", "T|NoneType"),
                     198);
+        snakehead::str tmp_2 = snakehead::str(repr_text(*std::get_if<0>(&_stderr)));
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
+        SNK_CHECK(198);
         snakehead::shadow::root<1>(snk_roots_,
-                                   shown = snakehead::own::append(shown, shown_room, snakehead::format(", stderr=", snakehead::str(repr_text(*std::get_if<0>(&_stderr))))));
+                                   shown = snakehead::own::append(shown, shown_room, snakehead::format(", stderr=", tmp_2)));
         snakehead::shadow::root<1>(snk_roots_, shown);
+        snakehead::shadow::root<3>(snk_roots_, tmp_2);
+        snakehead::shadow::unroot<3>(snk_roots_);
     }
     return shown + ")";
 }
@@ -1079,17 +1091,18 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(args), decltype(executable), decltype(cwd),
               decltype(env), decltype(pass_fds), decltype(umask), decltype(process_group),
               decltype(pipes), snakehead::list<snakehead::str>, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, snakehead::Int, snakehead::list<snakehead::bytes>,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::list<snakehead::bytes>, snakehead::str,
-              snakehead::list<snakehead::bytes>, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::bytes, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::set<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::bytes, snakehead::ffi::CData*, snakehead::list<snakehead::bytes>,
-              snakehead::str, snakehead::ffi::CData*, snakehead::Int, snakehead::ffi::CData*,
-              snakehead::Int, snakehead::bytes, snakehead::ffi::CData*, snakehead::Int,
-              snakehead::ffi::CData*, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::ffi::CData*, snakehead::Int, snakehead::Int, snakehead::Int);
+              std::monostate>, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::list<snakehead::bytes>, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::list<snakehead::bytes>, snakehead::str, snakehead::list<snakehead::bytes>,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::bytes, snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::set<snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::bytes,
+              snakehead::ffi::CData*, snakehead::list<snakehead::bytes>, snakehead::str,
+              snakehead::ffi::CData*, snakehead::Int, snakehead::ffi::CData*, snakehead::Int,
+              snakehead::bytes, snakehead::ffi::CData*, snakehead::Int, snakehead::ffi::CData*,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::ffi::CData*,
+              snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, args);
     snakehead::shadow::root<2>(snk_roots_, executable);
@@ -1115,22 +1128,33 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
             snakehead::shadow::root<10>(snk_roots_, program);
         }
     }
-    snakehead::str name = program.index() == 1 ? argv[0] : *std::get_if<0>(&program);
-    snakehead::shadow::root<11>(snk_roots_, name);
-    snakehead::shadow::root<10>(snk_roots_, program);
+    // L476: name = argv[0] if program is None else program
+    snakehead::str value_1;
+    snakehead::shadow::root<11>(snk_roots_, value_1);
+    if (program.index() == 1) {
+        snakehead::str item_1{};
+        SNK_REQUIRE(argv.item(0, item_1), 476);
+        snakehead::shadow::root<11>(snk_roots_, value_1 = item_1);
+    } else {
+        snakehead::shadow::root<11>(snk_roots_, value_1 = *std::get_if<0>(&program));
+        snakehead::shadow::root<10>(snk_roots_, program);
+    }
     snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::str name = value_1;
+    snakehead::shadow::root<12>(snk_roots_, name);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::Int how = 0;
-    snakehead::shadow::root<12>(snk_roots_, how);
+    snakehead::shadow::root<13>(snk_roots_, how);
     snakehead::list<snakehead::bytes> given;
-    snakehead::shadow::root<13>(snk_roots_, given);
+    snakehead::shadow::root<14>(snk_roots_, given);
     if (env.index() != 1) {
-        snakehead::shadow::root<12>(snk_roots_, how = how | snakehead::Int(ENV_));
+        snakehead::shadow::root<13>(snk_roots_, how = how | snakehead::Int(ENV_));
         {
             auto&& snk_held_29 = (*std::get_if<0>(&env)).items();
-            snakehead::shadow::root<14>(snk_roots_, snk_held_29);
+            snakehead::shadow::root<15>(snk_roots_, snk_held_29);
             snakehead::shadow::root<4>(snk_roots_, env);
             for (auto snk_held_28 : snk_held_29) {
-                snakehead::shadow::root<15>(snk_roots_, snk_held_28);
+                snakehead::shadow::root<16>(snk_roots_, snk_held_28);
                 auto& [k, v] = snk_held_28;
                 if (k.contains("=")) {
                     // L483: raise ValueError("illegal environment variable name")
@@ -1139,45 +1163,46 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
                 }
                 // L484: given.append(encode_path(k) + b"=" + encode_path(v))
                 snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(k);
-                snakehead::shadow::root<16>(snk_roots_, encode_path_1);
+                snakehead::shadow::root<17>(snk_roots_, encode_path_1);
                 SNK_CHECK(484);
                 snakehead::bytes tmp_1 = encode_path_1 + snakehead::bytes_literal<"=">();
-                snakehead::shadow::root<17>(snk_roots_, tmp_1);
-                snakehead::shadow::unroot<16>(snk_roots_);
+                snakehead::shadow::root<18>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<17>(snk_roots_);
                 snakehead::bytes encode_path_2 = ::snk::snakehead_files::encode_path(v);
-                snakehead::shadow::root<18>(snk_roots_, encode_path_2);
+                snakehead::shadow::root<19>(snk_roots_, encode_path_2);
                 SNK_CHECK(484);
                 given.append(tmp_1 + encode_path_2);
+                snakehead::shadow::unroot<19>(snk_roots_);
                 snakehead::shadow::unroot<18>(snk_roots_);
-                snakehead::shadow::unroot<17>(snk_roots_);
             }
         }
+        SNK_CHECK(481);
     }
     snakehead::list<snakehead::bytes> programs = snakehead::unset<snakehead::list<snakehead::bytes>>();
-    snakehead::shadow::root<19>(snk_roots_, programs);
+    snakehead::shadow::root<20>(snk_roots_, programs);
     // L485: if os.path.dirname(name):
     //           programs = [encode_path(name)]
     //       else:
     //           programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
     snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, name});
-    snakehead::shadow::root<20>(snk_roots_, dirname_1);
+    snakehead::shadow::root<21>(snk_roots_, dirname_1);
     SNK_CHECK(485);
     if (snakehead::len(dirname_1) != 0) {
         // L486: programs = [encode_path(name)]
         snakehead::bytes encode_path_3 = ::snk::snakehead_files::encode_path(name);
         SNK_CHECK(486);
-        snakehead::shadow::root<19>(snk_roots_,
+        snakehead::shadow::root<20>(snk_roots_,
                                     programs = snakehead::list<snakehead::bytes>{encode_path_3});
     } else {
         snakehead::list<snakehead::bytes> snk_h_comp_488_23;
-        snakehead::shadow::root<21>(snk_roots_, snk_h_comp_488_23);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_comp_488_23);
         // L488: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
         snakehead::list<snakehead::str> _exec_path_1 = ::snk::subprocess::_exec_path(env);
-        snakehead::shadow::root<22>(snk_roots_, _exec_path_1);
+        snakehead::shadow::root<23>(snk_roots_, _exec_path_1);
         SNK_CHECK(488);
         for (snakehead::str snk_h_v_d_488_23 : _exec_path_1) {
-            snakehead::shadow::root<23>(snk_roots_, snk_h_v_d_488_23);
+            snakehead::shadow::root<24>(snk_roots_, snk_h_v_d_488_23);
             // L488: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
             snakehead::bytes encode_path_4 = ::snk::snakehead_files::encode_path(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                        snakehead::str>{std::in_place_index<1>, snk_h_v_d_488_23},
@@ -1186,148 +1211,151 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
             SNK_CHECK(488);
             snk_h_comp_488_23.append(encode_path_4);
         }
+        snakehead::shadow::unroot<23>(snk_roots_);
+        snakehead::shadow::root<20>(snk_roots_, programs = snk_h_comp_488_23);
         snakehead::shadow::unroot<22>(snk_roots_);
-        snakehead::shadow::root<19>(snk_roots_, programs = snk_h_comp_488_23);
-        snakehead::shadow::unroot<21>(snk_roots_);
     }
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::bytes directory = snakehead::bytes_literal<"">();
-    snakehead::shadow::root<24>(snk_roots_, directory);
+    snakehead::shadow::root<25>(snk_roots_, directory);
     snakehead::str where = "";
-    snakehead::shadow::root<25>(snk_roots_, where);
+    snakehead::shadow::root<26>(snk_roots_, where);
     if (cwd.index() != 2) {
-        snakehead::shadow::root<12>(snk_roots_, how = how | snakehead::Int(CWD_));
-        snakehead::shadow::root<25>(snk_roots_,
+        snakehead::shadow::root<13>(snk_roots_, how = how | snakehead::Int(CWD_));
+        snakehead::shadow::root<26>(snk_roots_,
                                     where = ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(cwd)));
         snakehead::shadow::root<3>(snk_roots_, cwd);
-        snakehead::shadow::root<24>(snk_roots_,
+        snakehead::shadow::root<25>(snk_roots_,
                                     directory = ::snk::snakehead_files::encode_path(where));
         SNK_CHECK(494);
     }
     if (close_fds || snakehead::len(pass_fds) != 0) {
-        snakehead::shadow::root<12>(snk_roots_, how = how | snakehead::Int(CLOSE_));
+        snakehead::shadow::root<13>(snk_roots_, how = how | snakehead::Int(CLOSE_));
     }
     if (restore_signals) {
-        snakehead::shadow::root<12>(snk_roots_, how = how | snakehead::Int(SIGNALS_));
+        snakehead::shadow::root<13>(snk_roots_, how = how | snakehead::Int(SIGNALS_));
     }
     if (start_new_session) {
-        snakehead::shadow::root<12>(snk_roots_, how = how | snakehead::Int(SESSION_));
+        snakehead::shadow::root<13>(snk_roots_, how = how | snakehead::Int(SESSION_));
     }
     // L501: kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
     snakehead::list<snakehead::str> snk_h_comp_501_23;
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_501_23);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_501_23);
     // L501: (str(fd) for fd in sorted(set(pass_fds))).encode()
     snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(pass_fds);
-    snakehead::shadow::root<27>(snk_roots_, tmp_2);
+    snakehead::shadow::root<28>(snk_roots_, tmp_2);
     snakehead::shadow::root<5>(snk_roots_, pass_fds);
     SNK_CHECK(501);
     {
         auto&& snk_held_30 = tmp_2.sorted();
-        snakehead::shadow::root<28>(snk_roots_, snk_held_30);
+        snakehead::shadow::root<29>(snk_roots_, snk_held_30);
         for (snakehead::Int snk_h_v_fd_501_23 : snk_held_30) {
-            snakehead::shadow::root<29>(snk_roots_, snk_h_v_fd_501_23);
-            snk_h_comp_501_23.append(snakehead::to_str(snk_h_v_fd_501_23));
-            snakehead::shadow::root<29>(snk_roots_, snk_h_v_fd_501_23);
+            snakehead::shadow::root<30>(snk_roots_, snk_h_v_fd_501_23);
+            // L501: (str(fd) for fd in sorted(set(pass_fds))).encode()
+            snakehead::str tmp_3 = snakehead::to_str(snk_h_v_fd_501_23);
+            snakehead::shadow::root<30>(snk_roots_, snk_h_v_fd_501_23);
+            SNK_CHECK(501);
+            snk_h_comp_501_23.append(tmp_3);
         }
     }
     snakehead::bytes kept = snakehead::encode_utf8(snakehead::str(" ").join(snk_h_comp_501_23));
-    snakehead::shadow::root<30>(snk_roots_, kept);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_501_23);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::root<31>(snk_roots_, kept);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_501_23);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(501);
     // L502: r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
     //                           _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
     //                           how, umask, process_group)
     snakehead::ffi::CData* a0 = _record;
-    snakehead::shadow::root<31>(snk_roots_, a0);
+    snakehead::shadow::root<32>(snk_roots_, a0);
     snakehead::list<snakehead::bytes> snk_h_comp_502_50;
-    snakehead::shadow::root<32>(snk_roots_, snk_h_comp_502_50);
+    snakehead::shadow::root<33>(snk_roots_, snk_h_comp_502_50);
     for (snakehead::str snk_h_v_a_502_50 : argv) {
-        snakehead::shadow::root<33>(snk_roots_, snk_h_v_a_502_50);
+        snakehead::shadow::root<34>(snk_roots_, snk_h_v_a_502_50);
         // L502: [encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
         snakehead::bytes encode_path_5 = ::snk::snakehead_files::encode_path(snk_h_v_a_502_50);
         SNK_CHECK(502);
         snk_h_comp_502_50.append(encode_path_5);
     }
     snakehead::bytes _joined_1 = ::snk::subprocess::_joined(snk_h_comp_502_50);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(502);
     snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(_joined_1);
-    snakehead::shadow::root<34>(snk_roots_, a1);
+    snakehead::shadow::root<35>(snk_roots_, a1);
     snakehead::Int a2 = snakehead::len(argv);
-    snakehead::shadow::root<35>(snk_roots_, a2);
+    snakehead::shadow::root<36>(snk_roots_, a2);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::bytes _joined_2 = ::snk::subprocess::_joined(programs);
     SNK_CHECK(502);
     snakehead::ffi::CData* a3 = snakehead::ffi::of_bytes(_joined_2);
-    snakehead::shadow::root<36>(snk_roots_, a3);
+    snakehead::shadow::root<37>(snk_roots_, a3);
     snakehead::Int a4 = snakehead::len(programs);
-    snakehead::shadow::root<37>(snk_roots_, a4);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<38>(snk_roots_, a4);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::bytes _joined_3 = ::snk::subprocess::_joined(given);
-    snakehead::shadow::root<38>(snk_roots_, _joined_3);
+    snakehead::shadow::root<39>(snk_roots_, _joined_3);
     SNK_CHECK(503);
     snakehead::ffi::CData* a5 = snakehead::ffi::of_bytes(
             snakehead::line_arg(_joined_3));
-    snakehead::shadow::root<39>(snk_roots_, a5);
-    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::root<40>(snk_roots_, a5);
+    snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::Int a6 = snakehead::len(given);
-    snakehead::shadow::root<40>(snk_roots_, a6);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<41>(snk_roots_, a6);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::ffi::CData* a7 = snakehead::ffi::of_bytes(directory);
-    snakehead::shadow::root<41>(snk_roots_, a7);
-    snakehead::shadow::root<24>(snk_roots_, directory);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::root<42>(snk_roots_, a7);
+    snakehead::shadow::root<25>(snk_roots_, directory);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::Int a8 = pipes->p2cread;
-    snakehead::shadow::root<42>(snk_roots_, a8);
+    snakehead::shadow::root<43>(snk_roots_, a8);
     snakehead::Int a9 = pipes->c2pwrite;
-    snakehead::shadow::root<43>(snk_roots_, a9);
+    snakehead::shadow::root<44>(snk_roots_, a9);
     snakehead::Int a10 = pipes->errwrite;
-    snakehead::shadow::root<44>(snk_roots_, a10);
+    snakehead::shadow::root<45>(snk_roots_, a10);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::ffi::CData* a11 = snakehead::ffi::of_bytes(kept);
-    snakehead::shadow::root<45>(snk_roots_, a11);
-    snakehead::shadow::root<30>(snk_roots_, kept);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::set<snakehead::Int> tmp_3 = snakehead::set_of(pass_fds);
+    snakehead::shadow::root<46>(snk_roots_, a11);
+    snakehead::shadow::root<31>(snk_roots_, kept);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::set<snakehead::Int> tmp_4 = snakehead::set_of(pass_fds);
     snakehead::shadow::root<5>(snk_roots_, pass_fds);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(503);
-    snakehead::Int a12 = snakehead::len(tmp_3);
-    snakehead::shadow::root<46>(snk_roots_, a12);
+    snakehead::Int a12 = snakehead::len(tmp_4);
+    snakehead::shadow::root<47>(snk_roots_, a12);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_child_start_,
                                                                        a0, a1, a2, a3, a4, a5, a6,
                                                                        a7, a8, a9, a10, a11, a12,
                                                                        how, umask, process_group));
-    snakehead::shadow::root<47>(snk_roots_, r);
-    snakehead::shadow::root<31>(snk_roots_, a0);
-    snakehead::shadow::root<34>(snk_roots_, a1);
-    snakehead::shadow::root<35>(snk_roots_, a2);
-    snakehead::shadow::root<36>(snk_roots_, a3);
-    snakehead::shadow::root<37>(snk_roots_, a4);
-    snakehead::shadow::root<39>(snk_roots_, a5);
-    snakehead::shadow::root<40>(snk_roots_, a6);
-    snakehead::shadow::root<41>(snk_roots_, a7);
-    snakehead::shadow::root<42>(snk_roots_, a8);
-    snakehead::shadow::root<43>(snk_roots_, a9);
-    snakehead::shadow::root<44>(snk_roots_, a10);
-    snakehead::shadow::root<45>(snk_roots_, a11);
-    snakehead::shadow::root<46>(snk_roots_, a12);
-    snakehead::shadow::root<12>(snk_roots_, how);
+    snakehead::shadow::root<48>(snk_roots_, r);
+    snakehead::shadow::root<32>(snk_roots_, a0);
+    snakehead::shadow::root<35>(snk_roots_, a1);
+    snakehead::shadow::root<36>(snk_roots_, a2);
+    snakehead::shadow::root<37>(snk_roots_, a3);
+    snakehead::shadow::root<38>(snk_roots_, a4);
+    snakehead::shadow::root<40>(snk_roots_, a5);
+    snakehead::shadow::root<41>(snk_roots_, a6);
+    snakehead::shadow::root<42>(snk_roots_, a7);
+    snakehead::shadow::root<43>(snk_roots_, a8);
+    snakehead::shadow::root<44>(snk_roots_, a9);
+    snakehead::shadow::root<45>(snk_roots_, a10);
+    snakehead::shadow::root<46>(snk_roots_, a11);
+    snakehead::shadow::root<47>(snk_roots_, a12);
+    snakehead::shadow::root<13>(snk_roots_, how);
     snakehead::shadow::root<6>(snk_roots_, umask);
     snakehead::shadow::root<7>(snk_roots_, process_group);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<45>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    snakehead::shadow::unroot<41>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::unroot<42>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(503);
     if (r < 0) {
         snakehead::Int step = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_child_step_));
-        snakehead::shadow::root<48>(snk_roots_, step);
+        snakehead::shadow::root<49>(snk_roots_, step);
         SNK_CHECK(506);
         if (step == 0) {
             // L508: raise os_error(r)
@@ -1365,8 +1393,8 @@ template <class T> void Popen<T>::_failed(Pipes_* pipes)
                         f->close();
                         SNK_CHECK(517);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
-                    })));
+                    snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+                    }));
                 SNK_PASS
             }
         }
@@ -1378,17 +1406,22 @@ template <class T> void Popen<T>::_failed(Pipes_* pipes)
 // L522: def __repr__(self) -> str:
 template <class T> snakehead::str Popen<T>::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
+    // L523: shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str shown = snakehead::format("<Popen: returncode: ",
-                                             snakehead::str(::snk::subprocess::union_text_(returncode)),
-                                             " args: ",
+    snakehead::str tmp_1 = snakehead::str(::snk::subprocess::union_text_(returncode));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(523);
+    snakehead::str shown = snakehead::format("<Popen: returncode: ", tmp_1, " args: ",
                                              snakehead::str(::snk::subprocess::union_repr_(args)),
                                              ">");
-    snakehead::shadow::root<1>(snk_roots_, shown);
+    snakehead::shadow::root<2>(snk_roots_, shown);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     if (snakehead::len(shown) > 80) {
-        snakehead::shadow::root<1>(snk_roots_, shown = shown.slice(0, 76) + "...>");
+        snakehead::shadow::root<2>(snk_roots_, shown = shown.slice(0, 76) + "...>");
     }
     return shown;
 }
@@ -1484,8 +1517,8 @@ template <class T> void Popen<T>::_wait_politely(std::variant<double, std::monos
             _wait(std::variant<double, std::monostate>{std::in_place_index<0>, moment});
             SNK_CHECK(559);
         },
-        snakehead::quiet(snakehead::except<TimeoutExpired>([&](TimeoutExpired*) {
-        })));
+        snakehead::except<TimeoutExpired>([&](TimeoutExpired*) {
+        }));
     SNK_PASS
 }
 
@@ -1652,8 +1685,8 @@ template <class T> void Popen<T>::_close_in()
                 SNK_CHECK(619);
             }
         },
-        snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-        })));
+        snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+        }));
     SNK_PASS
 }
 
@@ -1732,28 +1765,26 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data, std::varia
         //               pass   # communicate() must ignore BrokenPipeError.
         //           if not data:
         //               self._close_in()
-        bool and_1 = _in != nullptr;
-        if (and_1) {
+        if (_in != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "closed"), 640);
             bool closed_1 = snakehead::not_none(_in)->closed();
             SNK_CHECK(640);
-            and_1 = !closed_1;
-        }
-        if (and_1) {
-            snakehead::try_(
-                [&] {
-                    SNK_LIB_FRAME(void);
-                    // L642: self._in.flush()
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "flush"), 642);
-                    snakehead::not_none(_in)->flush();
-                    SNK_CHECK(642);
-                },
-                snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                })));
-            SNK_PASS
-            if (snakehead::len(data) == 0) {
-                _close_in();
-                SNK_CHECK(646);
+            if (!closed_1) {
+                snakehead::try_(
+                    [&] {
+                        SNK_LIB_FRAME(void);
+                        // L642: self._in.flush()
+                        SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "flush"), 642);
+                        snakehead::not_none(_in)->flush();
+                        SNK_CHECK(642);
+                    },
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
+                SNK_PASS
+                if (snakehead::len(data) == 0) {
+                    _close_in();
+                    SNK_CHECK(646);
+                }
             }
         }
         _input = snakehead::stored<snakehead::bytes>(this, data);
@@ -1768,51 +1799,42 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data, std::varia
         snakehead::shadow::root<4>(snk_roots_, err);
         // L652: if self._in is not None and not self._in.closed and self._input:
         //           into = self._in.fileno()
-        bool and_2 = _in != nullptr;
-        if (and_2) {
+        if (_in != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "closed"), 652);
             bool closed_2 = snakehead::not_none(_in)->closed();
             SNK_CHECK(652);
-            and_2 = !closed_2;
-        }
-        if (and_2) {
-            and_2 = snakehead::len(_input) != 0;
-        }
-        if (and_2) {
-            // L653: into = self._in.fileno()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "fileno"), 653);
-            snakehead::shadow::root<2>(snk_roots_, into = snakehead::not_none(_in)->fileno());
-            SNK_CHECK(653);
+            if (!closed_2 && snakehead::len(_input) != 0) {
+                // L653: into = self._in.fileno()
+                SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "fileno"), 653);
+                snakehead::shadow::root<2>(snk_roots_, into = snakehead::not_none(_in)->fileno());
+                SNK_CHECK(653);
+            }
         }
         // L654: if self._out is not None and not self._out.closed:
         //           out = self._out.fileno()
-        bool and_3 = _out != nullptr;
-        if (and_3) {
+        if (_out != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "closed"), 654);
             bool closed_3 = snakehead::not_none(_out)->closed();
             SNK_CHECK(654);
-            and_3 = !closed_3;
-        }
-        if (and_3) {
-            // L655: out = self._out.fileno()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "fileno"), 655);
-            snakehead::shadow::root<3>(snk_roots_, out_ = snakehead::not_none(_out)->fileno());
-            SNK_CHECK(655);
+            if (!closed_3) {
+                // L655: out = self._out.fileno()
+                SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "fileno"), 655);
+                snakehead::shadow::root<3>(snk_roots_, out_ = snakehead::not_none(_out)->fileno());
+                SNK_CHECK(655);
+            }
         }
         // L656: if self._err is not None and not self._err.closed:
         //           err = self._err.fileno()
-        bool and_4 = _err != nullptr;
-        if (and_4) {
+        if (_err != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "closed"), 656);
             bool closed_4 = snakehead::not_none(_err)->closed();
             SNK_CHECK(656);
-            and_4 = !closed_4;
-        }
-        if (and_4) {
-            // L657: err = self._err.fileno()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "fileno"), 657);
-            snakehead::shadow::root<4>(snk_roots_, err = snakehead::not_none(_err)->fileno());
-            SNK_CHECK(657);
+            if (!closed_4) {
+                // L657: err = self._err.fileno()
+                SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "fileno"), 657);
+                snakehead::shadow::root<4>(snk_roots_, err = snakehead::not_none(_err)->fileno());
+                SNK_CHECK(657);
+            }
         }
         if (into == -1 && out_ == -1 && err == -1) {
             return;

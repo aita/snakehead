@@ -162,7 +162,9 @@ template <Sized2_protocol Sized2_extra> std::pair<snakehead::Int, snakehead::str
     SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
     SNK_ENTER();
     // L42: return (xs[0].size(), xs[0].unit)
-    snakehead::Int size_1 = xs[0]->size();
+    Sized2* item_1 = nullptr;
+    SNK_REQUIRE(xs.item(0, item_1), 42);
+    snakehead::Int size_1 = item_1->size();
     SNK_CHECK(42);
     return {size_1, xs.unchecked(0)->unit};
 }
@@ -175,7 +177,9 @@ template <class T, Sized2_protocol Sized2_extra> snakehead::Int larger(snakehead
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L46: return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-    snakehead::Int size_1 = xs[0]->size();
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 46);
+    snakehead::Int size_1 = item_1->size();
     SNK_CHECK(46);
     snakehead::Int size_2 = xs[-1]->size();
     SNK_CHECK(46);

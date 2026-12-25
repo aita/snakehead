@@ -45,24 +45,24 @@ f 154 180 43 build
 212 52 try:
 216 53 p = build(name, size, seen)
 219 54 print("made", p.name, p.size, p.parts)
-l 213 220
-222 56 print("refused", e.why)
-l 221 223
-224 52 try:
-227 57 for p in seen:
-232 58 print(p.name, p.size, p.parts)
-235 59 strict = [p for p in seen if isinstance(p, Strict)]
-249 60 print([s.limit for s in strict])
-262 61 seen.clear()
-264 62 refused = 0
-265 63 for i in range(20000):
-271 64 try:
-274 65 build("s" + str(i), i % 40, seen)
-l 272 278
-280 67 refused += 1
-l 279 281
-282 64 try:
-283 68 if i % 100 != 0:
-284 69 seen.pop()
-290 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-f 184 317 49 main
+l 213 221
+224 56 print("refused", e.why)
+l 222 226
+227 52 try:
+230 57 for p in seen:
+235 58 print(p.name, p.size, p.parts)
+239 59 strict = [p for p in seen if isinstance(p, Strict)]
+253 60 print([s.limit for s in strict])
+267 61 seen.clear()
+269 62 refused = 0
+270 63 for i in range(20000):
+276 64 try:
+279 65 build("s" + str(i), i % 40, seen)
+l 277 283
+285 67 refused += 1
+l 284 286
+287 64 try:
+288 68 if i % 100 != 0:
+289 69 seen.pop()
+295 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+f 184 323 49 main

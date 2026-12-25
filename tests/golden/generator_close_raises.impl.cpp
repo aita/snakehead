@@ -75,18 +75,6 @@ bool fragile::body_1(snakehead::Int& out)
     return false;
 }
 
-// L16: finally: (when an error that stays a fault unwinds the try)
-void fragile::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
-                                                              "generator_close_raises.py", 15};
-    snakehead::print("fragile finally");
-    // L21: raise Oops()
-    snakehead::raise(snakehead::make<Oops>());
-    snakehead::tb_here(&fn_, 21);
-    return;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool fragile::snk_h_step(snakehead::Int& out)
 {
@@ -103,8 +91,7 @@ bool fragile::snk_h_step(snakehead::Int& out)
     case 0:
         // L16: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -113,8 +100,16 @@ bool fragile::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("fragile finally");
         snakehead::shadow::safe_point();
+        // L21: raise Oops()
+        snakehead::raise(snakehead::make<Oops>());
+        snakehead::shadow::safe_point();
+        snakehead::tb_here(&fn_, 21);
+        snakehead::shadow::safe_point();
+        state = -1;
+        return snakehead::raised_out(this);
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -197,6 +192,7 @@ void main()
                 SNK_SAFEPOINT(25);
                 snakehead::print(n);
                 snakehead::shadow::root<0>(snk_roots_, n);
+                SNK_CHECK(26);
                 break;
             }
             snakehead::shadow::root<0>(snk_roots_, n);
@@ -226,6 +222,7 @@ void main()
                         SNK_SAFEPOINT(30);
                         snakehead::print(n);
                         snakehead::shadow::root<0>(snk_roots_, n);
+                        SNK_CHECK(31);
                         // L32: raise Stop()
                         SNK_RAISE(snakehead::make<Stop>(), 32);
                     }
@@ -239,10 +236,10 @@ void main()
                 }));
             SNK_PASS
         },
-        snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
+        snakehead::except<Stop>([&](Stop*) {
             snakehead::print("stop, not oops");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 

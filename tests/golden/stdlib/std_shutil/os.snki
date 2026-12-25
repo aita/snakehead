@@ -48,8 +48,8 @@ class terminal_size: heap
   field columns: int
   field lines: int
   def __init__(size: tuple[int, int]) -> None: noalloc; escapes size
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 def get_terminal_size(fd: int) -> terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 50fe84a66e143fc4c4ff92745a410079
+cpp-interface 7207fe7ffb2c75022a17d9004afebe60

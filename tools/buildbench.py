@@ -67,7 +67,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 from oracle import require_oracle  # noqa: E402
 
-DEFAULT_SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+DEFAULT_SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 SHAPES = ("chain", "wide")
 FRAMES = 12
 BEGIN, END = "<!-- buildbench -->", "<!-- /buildbench -->"

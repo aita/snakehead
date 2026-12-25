@@ -172,10 +172,12 @@ void snk_h_top()
                                     bool>{snk_h_v_k_53_12, snk_h_v_v_53_12()});
         }
     }
+    SNK_CHECK(53);
     snk_h_comp_53_12.sort(false);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_53_12);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_53_12);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::o = snakehead::stored_global<Opts*>(snakehead::init_rooted(snakehead::make<Opts>(),
                                                                                                 ::snk::callable_module_function::yes,
@@ -196,9 +198,11 @@ void snk_h_top()
     bool snk_u_3 = ::snk::callable_module_function::c->f();
     bool snk_u_4 = ::snk::callable_module_function::c->f();
     snakehead::print(snk_u_3, snk_u_4, ::snk::callable_module_function::k->n);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::g = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::callable_module_function::ident<snakehead::Int>);
     snakehead::print(::snk::callable_module_function::g(snakehead::Int(4)));
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::h = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>>(snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>{::snk::callable_module_function::ident<snakehead::str>,
                                                                                                                                                                                                  ::snk::callable_module_function::ident<snakehead::str>});
@@ -206,6 +210,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(::snk::callable_module_function::h.unchecked(1)("s"));
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
 }
 

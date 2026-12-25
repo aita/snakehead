@@ -97,6 +97,10 @@ async def faulting(xs: list[int]) -> None:
         print("fault ahead", xs[5])
     finally:
         print("faulting cleanup", frame())
+        try:   # (suspended with the IndexError held)
+            print("faulting waits", await sleep(1), await twice("f"))
+        finally:
+            print("faulting inner", frame())
 
 
 async def waiter(name: str, t: Task) -> None:
@@ -218,7 +222,6 @@ async def scorer(sc: Score) -> None:
     except Oops as e:
         print("scorer caught", e.code, frame())
     finally:
-        # an await in a finally (a fault unwinding would stop it here)
         w = await sleep(1)
         print("scorer finally", w, frame())
     print("scorer twice", await twice("ab"), await twice(3), frame())

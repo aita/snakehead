@@ -89,10 +89,16 @@ SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> v)
     static constexpr snakehead::Function fn_{"show", "features_generics_unions.py", 60};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0) {
-        return snakehead::format("int ", *std::get_if<0>(&v) + 1);
+        // L62: return "int " + str(v + 1)
+        snakehead::str value_1 = snakehead::format("int ", *std::get_if<0>(&v) + 1);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(62);
+        snakehead::shadow::safe_point();
+        return value_1;
     }
     return "str " + (*std::get_if<1>(&v)).upper();
 }
@@ -118,10 +124,16 @@ SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::
     if (v.index() == 2) {
         return "none";
     }
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0) {
-        return snakehead::format("int ", *std::get_if<0>(&v) * 2);
+        // L76: return "int " + str(v * 2)
+        snakehead::str value_1 = snakehead::format("int ", *std::get_if<0>(&v) * 2);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(76);
+        snakehead::shadow::safe_point();
+        return value_1;
     }
     return "str " + *std::get_if<1>(&v);
 }
@@ -133,7 +145,10 @@ SNK_SMALL snakehead::str lookup(snakehead::dict<std::variant<snakehead::Int, sna
     static constexpr snakehead::Function fn_{"lookup", "features_generics_unions.py", 80};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return d[k];
+    // L81: return d[k]
+    snakehead::str item_1{};
+    SNK_REQUIRE(d.item(k, item_1), 81);
+    return item_1;
 }
 
 // L84: def main() -> None:
@@ -179,6 +194,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, first_1);
     snakehead::shadow::root<7>(snk_roots_, first_2);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b1 = snakehead::init(box_obj.make(), 10);
     snakehead::shadow::root<8>(snk_roots_, b1);
@@ -189,6 +205,7 @@ void main()
     snakehead::print(b1->get() + 1, b2->get().upper());
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
     Box<double>* b3 = snakehead::init(box_obj_2.make(), 1.5);
     snakehead::shadow::root<10>(snk_roots_, b3);
@@ -211,6 +228,7 @@ void main()
     SNK_CHECK(91);
     snakehead::print(double_1, double_2, describe_1);
     snakehead::shadow::root<11>(snk_roots_, double_1);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<double, double>> p{std::pair<double, double>{1.0, 2.0},
                                                  std::pair<double, double>{3.0, 4.0}};
@@ -232,6 +250,7 @@ void main()
     snakehead::print(show_1, show_2);
     snakehead::shadow::root<13>(snk_roots_, show_1);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     // L96: print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
     double maybe_area_1 = ::snk::features_generics_unions::maybe_area(nullptr);
@@ -269,6 +288,7 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, kind_2);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str> d = snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str>{{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, "one"},
                                                                                                                                                                     {std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "two"}, "two"}};
@@ -282,6 +302,7 @@ void main()
                                                                       snakehead::str>{std::in_place_index<1>, "two"});
     SNK_CHECK(100);
     snakehead::print(lookup_1, lookup_2);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<snakehead::Int, snakehead::str>> vals{std::variant<snakehead::Int,
                                                                        snakehead::str>{std::in_place_index<0>, 1},
@@ -292,6 +313,7 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, vals);
     snakehead::print(vals);
     snakehead::shadow::root<17>(snk_roots_, vals);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     for (std::variant<snakehead::Int, snakehead::str> v : vals) {
         snakehead::shadow::root<18>(snk_roots_, v);
@@ -300,10 +322,12 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print("n", *std::get_if<0>(&v) + 10);
             snakehead::shadow::root<18>(snk_roots_, v);
+            SNK_CHECK(105);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("s", (*std::get_if<1>(&v)).upper());
             snakehead::shadow::root<18>(snk_roots_, v);
+            SNK_CHECK(107);
         }
     }
     snakehead::shadow::unroot<17>(snk_roots_);
@@ -317,6 +341,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<20>(snk_roots_, result_1);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, snakehead::str> u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                                                                   5};

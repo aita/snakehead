@@ -56,6 +56,7 @@ SNK_SMALL void show(snakehead::str f, snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(f, k);
+    SNK_CHECK(25);
 }
 
 // L28: def a1() -> int:
@@ -68,27 +69,23 @@ SNK_SMALL snakehead::Int a1()
                                                                                      1));
     // L31: if cur is not None and clear():
     //          return -1
-    bool and_1 = ::snk::global_narrowed_calls::cur != nullptr;
-    if (and_1) {
+    if (::snk::global_narrowed_calls::cur != nullptr) {
         bool clear_1 = ::snk::global_narrowed_calls::clear();
-        and_1 = clear_1;
-    }
-    if (and_1) {
-        return -1;
+        if (clear_1) {
+            return -1;
+        }
     }
     ::snk::global_narrowed_calls::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
                                                                                      2));
     // L34: if cur is not None and clear():
     //          return cur.n
-    bool and_2 = ::snk::global_narrowed_calls::cur != nullptr;
-    if (and_2) {
+    if (::snk::global_narrowed_calls::cur != nullptr) {
         bool clear_2 = ::snk::global_narrowed_calls::clear();
-        and_2 = clear_2;
-    }
-    if (and_2) {
-        // L35: return cur.n
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 35);
-        return snakehead::not_none(::snk::global_narrowed_calls::cur)->n;
+        if (clear_2) {
+            // L35: return cur.n
+            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 35);
+            return snakehead::not_none(::snk::global_narrowed_calls::cur)->n;
+        }
     }
     return 0;
 }
@@ -216,6 +213,7 @@ snakehead::Int a7()
                 SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"),
                             96);
                 snakehead::print(snakehead::not_none(::snk::global_narrowed_calls::cur)->n);
+                SNK_CHECK(96);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS
@@ -230,7 +228,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::global_narrowed_calls::cur = snakehead::stored_global<N*>(nullptr);
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int()>);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int()>,
+              snakehead::fn<snakehead::Int()>);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::global_narrowed_calls::a1,
                                                                              ::snk::global_narrowed_calls::a2,
@@ -250,12 +249,21 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L102: print(f())
-                    snakehead::Int result_1 = ::snk::global_narrowed_calls::f();
+                    snakehead::fn<snakehead::Int()> f_1 = ::snk::global_narrowed_calls::f;
+                    snakehead::shadow::root<2>(snk_roots_, f_1);
+                    snakehead::Int result_1 = f_1();
+                    snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(102);
                     snakehead::print(result_1);
+                    SNK_CHECK(102);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-                    snakehead::print("AE", snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L104: print("AE", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(104);
+                    snakehead::print("AE", tmp_1);
+                    SNK_CHECK(104);
                 }));
             SNK_PASS
         }

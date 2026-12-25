@@ -67,8 +67,7 @@ void LogRecord::init_(snakehead::str name, snakehead::Int level, snakehead::Any 
     snakehead::Int tmp_1 = snakehead::dyn::len(args);
     snakehead::shadow::root<8>(snk_roots_, tmp_1);
     SNK_CHECK(80);
-    bool and_1 = tmp_1 == 1;
-    if (and_1) {
+    if (tmp_1 == 1) {
         snakehead::Any tmp_2 = snakehead::dyn::getitem(args, snakehead::box(snakehead::Int(0)));
         snakehead::shadow::root<9>(snk_roots_, tmp_2);
         SNK_CHECK(80);
@@ -77,30 +76,29 @@ void LogRecord::init_(snakehead::str name, snakehead::Int level, snakehead::Any 
                                                                  {tmp_2, snakehead::box(snakehead::str("dict"))}));
         snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(80);
-        and_1 = tmp_3;
+        if (tmp_3) {
+            snakehead::Any tmp_4 = snakehead::dyn::getitem(args, snakehead::box(snakehead::Int(0)));
+            SNK_CHECK(80);
+            bool tmp_5 = snakehead::dyn::truth(tmp_4);
+            SNK_CHECK(80);
+            if (tmp_5) {
+                snakehead::shadow::root<4>(snk_roots_,
+                                           args = snakehead::dyn::getitem(args, snakehead::box(snakehead::Int(0))));
+                SNK_CHECK(81);
+            }
+        }
     }
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    if (and_1) {
-        snakehead::Any tmp_4 = snakehead::dyn::getitem(args, snakehead::box(snakehead::Int(0)));
-        SNK_CHECK(80);
-        bool tmp_5 = snakehead::dyn::truth(tmp_4);
-        SNK_CHECK(80);
-        and_1 = tmp_5;
-    }
-    if (and_1) {
-        snakehead::shadow::root<4>(snk_roots_,
-                                   args = snakehead::dyn::getitem(args, snakehead::box(snakehead::Int(0))));
-        SNK_CHECK(81);
-    }
     this->args = snakehead::stored<snakehead::Any>(this, args);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L83: now = datetime.datetime.now()
     ::snk::datetime::datetime* now_1 = snakehead::class_object<::snk::datetime::datetime>()->now(nullptr);
     SNK_CHECK(83);
     snakehead::shadow::root<6>(snk_roots_, now = snakehead::box(now_1));
+    SNK_CHECK(83);
     created = snakehead::stored<snakehead::Any>(this, now);
     // L85: self.msecs = now.microsecond // 1000
     snakehead::Any tmp_6 = snakehead::dyn::getattr(site_microsecond_1, now);
@@ -816,6 +814,7 @@ void Logger::addHandler(snakehead::Any hdlr)
     SNK_CHECK(231);
     if (tmp_1) {
         handlers.append(hdlr);
+        SNK_CHECK(232);
     }
 }
 
@@ -1159,44 +1158,43 @@ void Logger::handle(snakehead::Any record)
     bool tmp_10 = snakehead::dyn::eq(found, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(280);
-    bool and_1 = tmp_10;
-    if (and_1) {
+    if (tmp_10) {
         snakehead::Any tmp_11 = snakehead::dyn::getattr(site_levelno_2, record);
         snakehead::shadow::root<10>(snk_roots_, tmp_11);
         SNK_CHECK(280);
         bool tmp_12 = snakehead::dyn::ge(tmp_11, snakehead::box(::snk::logging::WARNING));
         snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(280);
-        and_1 = tmp_12;
-    }
-    if (and_1) {
-        // L281: print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-        snakehead::Any tmp_13 = snakehead::dyn::callmethod(site_getMessage_1, record, {});
-        snakehead::shadow::root<11>(snk_roots_, tmp_13);
-        SNK_CHECK(281);
-        snakehead::Any tmp_14 = snakehead::dyn::getattr(site_exc_text_1, record);
-        SNK_CHECK(281);
-        bool tmp_15 = snakehead::dyn::truth(tmp_14);
-        SNK_CHECK(281);
-        snakehead::Any value_2;
-        snakehead::shadow::root<12>(snk_roots_, value_2);
-        if (tmp_15) {
-            snakehead::Any snk_u = snakehead::box(snakehead::str("\n"));
-            snakehead::shadow::root<13>(snk_roots_, snk_u);
-            snakehead::Any tmp_16 = snakehead::dyn::getattr(site_exc_text_2, record);
+        if (tmp_12) {
+            // L281: print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+            snakehead::Any tmp_13 = snakehead::dyn::callmethod(site_getMessage_1, record, {});
+            snakehead::shadow::root<11>(snk_roots_, tmp_13);
             SNK_CHECK(281);
-            snakehead::Any tmp_17 = snakehead::dyn::add(snk_u, tmp_16);
-            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::Any tmp_14 = snakehead::dyn::getattr(site_exc_text_1, record);
             SNK_CHECK(281);
-            snakehead::shadow::root<12>(snk_roots_, value_2 = tmp_17);
-        } else {
-            snakehead::shadow::root<12>(snk_roots_, value_2 = snakehead::box(snakehead::str("")));
+            bool tmp_15 = snakehead::dyn::truth(tmp_14);
+            SNK_CHECK(281);
+            snakehead::Any value_2;
+            snakehead::shadow::root<12>(snk_roots_, value_2);
+            if (tmp_15) {
+                snakehead::Any snk_u = snakehead::box(snakehead::str("\n"));
+                snakehead::shadow::root<13>(snk_roots_, snk_u);
+                snakehead::Any tmp_16 = snakehead::dyn::getattr(site_exc_text_2, record);
+                SNK_CHECK(281);
+                snakehead::Any tmp_17 = snakehead::dyn::add(snk_u, tmp_16);
+                snakehead::shadow::unroot<13>(snk_roots_);
+                SNK_CHECK(281);
+                snakehead::shadow::root<12>(snk_roots_, value_2 = tmp_17);
+            } else {
+                snakehead::shadow::root<12>(snk_roots_,
+                                            value_2 = snakehead::box(snakehead::str("")));
+            }
+            snakehead::Any tmp_18 = snakehead::dyn::add(tmp_13, value_2);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(281);
+            snakehead::print_stderr(tmp_18);
         }
-        snakehead::Any tmp_18 = snakehead::dyn::add(tmp_13, value_2);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        SNK_CHECK(281);
-        snakehead::print_stderr(tmp_18);
     }
 }
 
@@ -1576,8 +1574,8 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     //           return root
     bool or_1 = name.index() == 1;
     SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, Logger*,
-              snakehead::str, snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              Logger*, snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, logger);
@@ -1610,9 +1608,13 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     if (::snk::logging::_loggers.contains(*std::get_if<0>(&name))) {
         snakehead::shadow::root<0>(snk_roots_, name);
         // L336: return _loggers[name]
-        Logger* tmp_4 = snakehead::dyn::to_object<Logger>(::snk::logging::_loggers[*std::get_if<0>(&name)],
-                                                          false);
+        snakehead::Any item_1{};
+        SNK_REQUIRE(::snk::logging::_loggers.item(*std::get_if<0>(&name), item_1), 336);
+        snakehead::shadow::root<8>(snk_roots_, item_1);
         snakehead::shadow::root<0>(snk_roots_, name);
+        Logger* tmp_4 = snakehead::dyn::to_object<Logger>(item_1, false);
+        snakehead::shadow::root<8>(snk_roots_, item_1);
+        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(336);
         return tmp_4;
     } else {
@@ -1621,11 +1623,11 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     // L337: logger = Logger(name)
     Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), *std::get_if<0>(&name),
                                               ::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
-    snakehead::shadow::root<8>(snk_roots_, logger_1);
+    snakehead::shadow::root<9>(snk_roots_, logger_1);
     snakehead::shadow::root<0>(snk_roots_, name);
     SNK_CHECK(337);
     snakehead::shadow::root<1>(snk_roots_, logger = snakehead::box(logger_1));
-    snakehead::shadow::root<8>(snk_roots_, logger_1);
+    snakehead::shadow::root<9>(snk_roots_, logger_1);
     ::snk::logging::_loggers.set(*std::get_if<0>(&name), logger);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::dyn::setattr(site_parent_1, logger, ::snk::logging::root);
@@ -1651,22 +1653,22 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
         //           logger.parent = _loggers[above]
         //           break
         snakehead::str tmp_6 = snakehead::dyn::to_str(above);
-        snakehead::shadow::root<9>(snk_roots_, tmp_6);
+        snakehead::shadow::root<10>(snk_roots_, tmp_6);
         SNK_CHECK(344);
         if (::snk::logging::_loggers.contains(tmp_6)) {
-            snakehead::shadow::root<9>(snk_roots_, tmp_6);
+            snakehead::shadow::root<10>(snk_roots_, tmp_6);
             // L345: logger.parent = _loggers[above]
             snakehead::str tmp_7 = snakehead::dyn::to_str(above);
-            snakehead::shadow::root<10>(snk_roots_, tmp_7);
             SNK_CHECK(345);
-            snakehead::dyn::setattr(site_parent_2, logger, ::snk::logging::_loggers[tmp_7]);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::Any item_2{};
+            SNK_REQUIRE(::snk::logging::_loggers.item(tmp_7, item_2), 345);
+            snakehead::dyn::setattr(site_parent_2, logger, item_2);
             SNK_CHECK(345);
             break;
         } else {
-            snakehead::shadow::root<9>(snk_roots_, tmp_6);
+            snakehead::shadow::root<10>(snk_roots_, tmp_6);
         }
-        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::root<2>(snk_roots_,
                                    i = snakehead::dyn::callmethod(site_rfind_1, snakehead::box(*std::get_if<0>(&name)), {snakehead::box(snakehead::str(".")), snakehead::box(snakehead::Int(0)), i}));
         snakehead::shadow::root<0>(snk_roots_, name);
@@ -1674,7 +1676,7 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::root<4>(snk_roots_, prefix = snakehead::box(*std::get_if<0>(&name) + "."));
     snakehead::shadow::root<0>(snk_roots_, name);
     {
@@ -1687,15 +1689,16 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
             // L350: child = _loggers[other]
             snakehead::str tmp_8 = snakehead::dyn::to_str(other);
             SNK_CHECK(350);
-            snakehead::shadow::root<6>(snk_roots_, child = ::snk::logging::_loggers[tmp_8]);
+            snakehead::Any item_3{};
+            SNK_REQUIRE(::snk::logging::_loggers.item(tmp_8, item_3), 350);
+            snakehead::shadow::root<6>(snk_roots_, child = item_3);
             // L351: if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
             //           child.parent = logger
             snakehead::Any tmp_9 = snakehead::dyn::callmethod(site_startswith_1, other, {prefix});
             SNK_CHECK(351);
             bool tmp_10 = snakehead::dyn::truth(tmp_9);
             SNK_CHECK(351);
-            bool and_1 = tmp_10;
-            if (and_1) {
+            if (tmp_10) {
                 snakehead::Any tmp_11 = snakehead::dyn::getattr(site_parent_3, child);
                 SNK_CHECK(351);
                 snakehead::Any tmp_12 = snakehead::dyn::getattr(site_name_2, tmp_11);
@@ -1705,23 +1708,22 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
                 SNK_CHECK(351);
                 bool tmp_14 = snakehead::dyn::truth(tmp_13);
                 SNK_CHECK(351);
-                and_1 = !tmp_14;
-            }
-            if (and_1) {
-                snakehead::Any tmp_15 = snakehead::dyn::getattr(site_parent_4, child);
-                SNK_CHECK(351);
-                snakehead::Any tmp_16 = snakehead::dyn::getattr(site_name_3, tmp_15);
-                snakehead::shadow::root<13>(snk_roots_, tmp_16);
-                SNK_CHECK(351);
-                bool tmp_17 = snakehead::dyn::ne(tmp_16, snakehead::box(*std::get_if<0>(&name)));
-                snakehead::shadow::root<0>(snk_roots_, name);
-                snakehead::shadow::unroot<13>(snk_roots_);
-                SNK_CHECK(351);
-                and_1 = tmp_17;
-            }
-            if (and_1) {
-                snakehead::dyn::setattr(site_parent_5, child, logger);
-                SNK_CHECK(352);
+                if (!tmp_14) {
+                    snakehead::Any tmp_15 = snakehead::dyn::getattr(site_parent_4, child);
+                    SNK_CHECK(351);
+                    snakehead::Any tmp_16 = snakehead::dyn::getattr(site_name_3, tmp_15);
+                    snakehead::shadow::root<13>(snk_roots_, tmp_16);
+                    SNK_CHECK(351);
+                    bool tmp_17 = snakehead::dyn::ne(tmp_16,
+                                                     snakehead::box(*std::get_if<0>(&name)));
+                    snakehead::shadow::root<0>(snk_roots_, name);
+                    snakehead::shadow::unroot<13>(snk_roots_);
+                    SNK_CHECK(351);
+                    if (tmp_17) {
+                        snakehead::dyn::setattr(site_parent_5, child, logger);
+                        SNK_CHECK(352);
+                    }
+                }
             }
         }
     }
@@ -1772,26 +1774,27 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
     //           root.handlers.clear()
     SNK_ROOTS(snakehead::ctx(), decltype(kwargs), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any,
-              StreamHandler*, snakehead::Any, std::variant<snakehead::str, std::monostate>,
-              snakehead::Any, std::variant<snakehead::str, std::monostate>, snakehead::str,
-              Formatter*, snakehead::Any, snakehead::Iterator<snakehead::Any>*, snakehead::Any);
+              snakehead::Any, StreamHandler*, snakehead::Any, std::variant<snakehead::str,
+              std::monostate>, snakehead::Any, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, Formatter*, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, kwargs);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, handlers);
     snakehead::shadow::root<3>(snk_roots_, fmt);
     snakehead::shadow::root<4>(snk_roots_, h);
-    bool and_1 = kwargs.contains("force");
-    if (and_1) {
-        bool tmp_1 = snakehead::dyn::truth(kwargs["force"]);
+    if (kwargs.contains("force")) {
+        snakehead::Any item_1{};
+        SNK_REQUIRE(kwargs.item("force", item_1), 364);
+        bool tmp_1 = snakehead::dyn::truth(item_1);
         SNK_CHECK(364);
-        and_1 = tmp_1;
-    }
-    if (and_1) {
-        // L365: root.handlers.clear()
-        snakehead::Any tmp_2 = snakehead::dyn::getattr(site_handlers_1, ::snk::logging::root);
-        SNK_CHECK(365);
-        snakehead::dyn::callmethod(site_clear_1, tmp_2, {});
-        SNK_CHECK(365);
+        if (tmp_1) {
+            // L365: root.handlers.clear()
+            snakehead::Any tmp_2 = snakehead::dyn::getattr(site_handlers_1, ::snk::logging::root);
+            SNK_CHECK(365);
+            snakehead::dyn::callmethod(site_clear_1, tmp_2, {});
+            SNK_CHECK(365);
+        }
     }
     for (snakehead::str _dyn_key_366_4 : kwargs) {
         snakehead::shadow::root<5>(snk_roots_, _dyn_key_366_4);
@@ -1833,43 +1836,41 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
         //           raise ValueError("Unrecognised argument(s): " + key)
         bool tmp_9 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("force")));
         SNK_CHECK(369);
-        bool and_2 = tmp_9;
-        if (and_2) {
+        if (tmp_9) {
             bool tmp_10 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("level")));
             SNK_CHECK(369);
-            and_2 = tmp_10;
-        }
-        if (and_2) {
-            bool tmp_11 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("format")));
-            SNK_CHECK(369);
-            and_2 = tmp_11;
-        }
-        if (and_2) {
-            bool tmp_12 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("datefmt")));
-            SNK_CHECK(369);
-            and_2 = tmp_12;
-        }
-        if (and_2) {
-            bool tmp_13 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("style")));
-            SNK_CHECK(369);
-            and_2 = tmp_13;
-        }
-        if (and_2) {
-            bool tmp_14 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("stream")));
-            SNK_CHECK(369);
-            and_2 = tmp_14;
-        }
-        if (and_2) {
-            bool tmp_15 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("handlers")));
-            SNK_CHECK(369);
-            and_2 = tmp_15;
-        }
-        if (and_2) {
-            // L370: raise ValueError("Unrecognised argument(s): " + key)
-            snakehead::Any tmp_16 = snakehead::dyn::add(snakehead::box(snakehead::str("Unrecognised argument(s): ")),
-                                                        key);
-            SNK_CHECK(370);
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(tmp_16), 370);
+            if (tmp_10) {
+                bool tmp_11 = snakehead::dyn::ne(key, snakehead::box(snakehead::str("format")));
+                SNK_CHECK(369);
+                if (tmp_11) {
+                    bool tmp_12 = snakehead::dyn::ne(key,
+                                                     snakehead::box(snakehead::str("datefmt")));
+                    SNK_CHECK(369);
+                    if (tmp_12) {
+                        bool tmp_13 = snakehead::dyn::ne(key,
+                                                         snakehead::box(snakehead::str("style")));
+                        SNK_CHECK(369);
+                        if (tmp_13) {
+                            bool tmp_14 = snakehead::dyn::ne(key,
+                                                             snakehead::box(snakehead::str("stream")));
+                            SNK_CHECK(369);
+                            if (tmp_14) {
+                                bool tmp_15 = snakehead::dyn::ne(key,
+                                                                 snakehead::box(snakehead::str("handlers")));
+                                SNK_CHECK(369);
+                                if (tmp_15) {
+                                    // L370: raise ValueError("Unrecognised argument(s): " + key)
+                                    snakehead::Any tmp_16 = snakehead::dyn::add(snakehead::box(snakehead::str("Unrecognised argument(s): ")),
+                                                                                key);
+                                    SNK_CHECK(370);
+                                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(tmp_16),
+                                              370);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     // L371: if root.handlers:
@@ -1891,49 +1892,61 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
     snakehead::Any value_1;
     snakehead::shadow::root<8>(snk_roots_, value_1);
     if (kwargs.contains("handlers")) {
-        snakehead::shadow::root<8>(snk_roots_, value_1 = kwargs["handlers"]);
+        snakehead::Any item_2{};
+        SNK_REQUIRE(kwargs.item("handlers", item_2), 375);
+        snakehead::shadow::root<8>(snk_roots_, value_1 = item_2);
     } else {
+        snakehead::Any value_2;
+        snakehead::shadow::root<9>(snk_roots_, value_2);
+        if (kwargs.contains("stream")) {
+            snakehead::Any item_3{};
+            SNK_REQUIRE(kwargs.item("stream", item_3), 375);
+            snakehead::shadow::root<9>(snk_roots_, value_2 = item_3);
+        } else {
+            snakehead::shadow::root<9>(snk_roots_, value_2 = snakehead::Any());
+        }
         StreamHandler* streamhandler_1 = snakehead::init_rooted(snakehead::make<StreamHandler>(),
-                                                                kwargs.contains("stream") ? kwargs["stream"] : snakehead::Any());
-        snakehead::shadow::root<9>(snk_roots_, streamhandler_1);
+                                                                value_2);
+        snakehead::shadow::root<10>(snk_roots_, streamhandler_1);
+        snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(375);
         snakehead::shadow::root<8>(snk_roots_,
                                    value_1 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(streamhandler_1)}));
-        snakehead::shadow::root<9>(snk_roots_, streamhandler_1);
-        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::root<10>(snk_roots_, streamhandler_1);
+        snakehead::shadow::unroot<10>(snk_roots_);
     }
     snakehead::shadow::root<2>(snk_roots_, handlers = value_1);
     // L376: fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
     snakehead::Any tmp_19 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                 {kwargs.get("format", ::snk::logging::BASIC_FORMAT), snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<10>(snk_roots_, tmp_19);
+    snakehead::shadow::root<11>(snk_roots_, tmp_19);
     SNK_CHECK(376);
     std::variant<snakehead::str, std::monostate> tmp_20 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_19,
                                                                                                                                  "str | None");
-    snakehead::shadow::root<11>(snk_roots_, tmp_20);
-    snakehead::shadow::root<10>(snk_roots_, tmp_19);
+    snakehead::shadow::root<12>(snk_roots_, tmp_20);
+    snakehead::shadow::root<11>(snk_roots_, tmp_19);
     SNK_CHECK(376);
     snakehead::Any tmp_21 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                 {kwargs.get("datefmt", snakehead::Any()), snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<12>(snk_roots_, tmp_21);
+    snakehead::shadow::root<13>(snk_roots_, tmp_21);
     SNK_CHECK(376);
     std::variant<snakehead::str, std::monostate> tmp_22 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_21,
                                                                                                                                  "str | None");
-    snakehead::shadow::root<13>(snk_roots_, tmp_22);
-    snakehead::shadow::root<12>(snk_roots_, tmp_21);
+    snakehead::shadow::root<14>(snk_roots_, tmp_22);
+    snakehead::shadow::root<13>(snk_roots_, tmp_21);
     SNK_CHECK(376);
     snakehead::str tmp_23 = snakehead::dyn::to_str(kwargs.get("style",
                                                               snakehead::box(snakehead::str("%"))));
-    snakehead::shadow::root<14>(snk_roots_, tmp_23);
+    snakehead::shadow::root<15>(snk_roots_, tmp_23);
     SNK_CHECK(376);
     Formatter* formatter_1 = snakehead::init_rooted(snakehead::make<Formatter>(), tmp_20, tmp_22,
                                                     tmp_23);
-    snakehead::shadow::root<15>(snk_roots_, formatter_1);
+    snakehead::shadow::root<16>(snk_roots_, formatter_1);
     SNK_CHECK(376);
     snakehead::shadow::root<3>(snk_roots_, fmt = snakehead::box(formatter_1));
-    snakehead::shadow::root<15>(snk_roots_, formatter_1);
+    snakehead::shadow::root<16>(snk_roots_, formatter_1);
     snakehead::Any _dyn_h_377_4;
-    snakehead::shadow::root<16>(snk_roots_, _dyn_h_377_4);
+    snakehead::shadow::root<17>(snk_roots_, _dyn_h_377_4);
     // L377: for h in handlers:
     //           if h.formatter is None:
     //               h.setFormatter(fmt)
@@ -1941,43 +1954,46 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
     snakehead::Iterator<snakehead::Any>* tmp_24 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {handlers}));
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(377);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_24;
-    snakehead::shadow::root<17>(snk_roots_, generator_1);
+    snakehead::shadow::root<18>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_h_377_4)) {
-        snakehead::shadow::root<16>(snk_roots_, _dyn_h_377_4);
+        snakehead::shadow::root<17>(snk_roots_, _dyn_h_377_4);
         snakehead::shadow::root<4>(snk_roots_, h = _dyn_h_377_4);
         // L378: if h.formatter is None:
         //           h.setFormatter(fmt)
         snakehead::Any tmp_25 = snakehead::dyn::getattr(site_formatter_1, h);
-        snakehead::shadow::root<18>(snk_roots_, tmp_25);
+        snakehead::shadow::root<19>(snk_roots_, tmp_25);
         SNK_CHECK(378);
         if (tmp_25.is_none()) {
             snakehead::dyn::callmethod(site_setFormatter_1, h, {fmt});
             SNK_CHECK(379);
         }
-        snakehead::shadow::unroot<18>(snk_roots_);
+        snakehead::shadow::unroot<19>(snk_roots_);
         snakehead::dyn::callmethod(site_addHandler_1, ::snk::logging::root, {h});
         SNK_CHECK(380);
     }
-    snakehead::shadow::root<16>(snk_roots_, _dyn_h_377_4);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, _dyn_h_377_4);
     snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(377);
     if (kwargs.contains("level")) {
-        snakehead::dyn::callmethod(site_setLevel_1, ::snk::logging::root, {kwargs["level"]});
+        // L382: root.setLevel(kwargs["level"])
+        snakehead::Any item_4{};
+        SNK_REQUIRE(kwargs.item("level", item_4), 382);
+        snakehead::dyn::callmethod(site_setLevel_1, ::snk::logging::root, {item_4});
         SNK_CHECK(382);
     }
 }

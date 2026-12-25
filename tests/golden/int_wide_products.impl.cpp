@@ -36,6 +36,7 @@ void main()
                      x * -std::int64_t{2654435761});
     snakehead::print(x * GOLDEN, GOLDEN * x);
     snakehead::print(::snk::int_wide_products::mix(1), ::snk::int_wide_products::mix(12345));
+    SNK_CHECK(20);
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
         snakehead::print(i * x, x * i, 3 * i, i * 3);
     }

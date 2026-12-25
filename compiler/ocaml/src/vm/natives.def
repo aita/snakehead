@@ -1,0 +1,554 @@
+# The natives of the register VM, one on a line: a function of the VM (native_table in runtime/vm/vm.cpp) that an image calls
+# by its name. After "=", the runtime's C++ functions whose call is a call of the native with the same arguments, whatever
+# they are: a new such function needs its line here and its entry in vm.cpp. A native that takes other arguments, or is
+# chosen by their types, has its case in vmgen.ml (and compiler/python/vm/vm_builtin.py).
+#
+# "sys:" are the natives of stdlib/'s own C functions (runtime/vm/system.py).
+#
+# The compiler reads this file when it is built (natives.ml); `python tools/natives.py` sorts it and writes the port's table,
+# compiler/python/vm/vm_native_table.py. A merge keeps the lines of both sides (.gitattributes): run the tool after one.
+
+arr.add
+arr.append
+arr.byteswap
+arr.clear
+arr.contains
+arr.count
+arr.eq
+arr.erase
+arr.erase_slice
+arr.extend
+arr.extend_array
+arr.extend_ints
+arr.frombytes
+arr.ge
+arr.get
+arr.gt
+arr.iadd
+arr.imul
+arr.index
+arr.insert
+arr.itemsize
+arr.le
+arr.len
+arr.lt
+arr.mul
+arr.ne
+arr.new
+arr.of_array
+arr.of_bytes
+arr.of_list
+arr.pop
+arr.remove
+arr.reverse
+arr.set
+arr.set_slice
+arr.slice
+arr.tobytes
+arr.tolist
+arr.typecode
+attr.get
+attr.set
+b.add
+b.append
+b.clear
+b.cmp
+b.contains
+b.contains_i
+b.copy
+b.count
+b.count_i
+b.decode_ascii
+b.decode_latin1
+b.decode_named
+b.decode_utf8
+b.delete_bytes
+b.endswith
+b.eq
+b.erase
+b.erase_slice
+b.extend
+b.extend_ints
+b.find
+b.find_i
+b.get
+b.hex
+b.iadd
+b.imul
+b.index
+b.index_i
+b.insert
+b.join
+b.len
+b.lower
+b.lstrip
+b.mul
+b.pop
+b.remove
+b.replace
+b.reverse
+b.rstrip
+b.set
+b.set_slice
+b.slice
+b.split
+b.split_whitespace
+b.startswith
+b.strip
+b.to_list
+b.translate
+b.upper
+bit_count = enum_bit_count_
+bytearray.fromhex
+bytearray.new = snakehead::bytearray
+bytearray.of_count
+bytearray.of_ints
+bytearray.of_view
+bytes.fromhex
+bytes.maketrans = snakehead::bytes_maketrans
+bytes.new = snakehead::bytes
+bytes.of_count
+bytes.of_ints
+bytes.of_view
+chr
+decimal.thread_number = snakehead::decimal::thread_number
+decline = snakehead::decline
+dict.clear
+dict.copy
+dict.end_pos
+dict.get
+dict.get_t
+dict.item_at
+dict.iter_check
+dict.merge
+dict.next_pos
+dict.no_key
+dict.pop
+dict.pop_none
+dict.pop_t
+dict.popitem
+dict.prev_pos
+dict.setdefault
+dict.update
+divmod_f
+dyn.hand = snakehead::dyn::hand
+dyn.handed = snakehead::dyn::handed_over
+encode_ascii = snakehead::encode_ascii
+encode_latin1 = snakehead::encode_latin1
+encode_named = snakehead::encode_named
+encode_utf8 = snakehead::encode_utf8
+enum.all_t
+enum.name_t
+enum.named_t
+enum.of_t
+enum.value_t
+exc.add_note = snakehead::exception_add_note
+exc.args = snakehead::exception_args
+exc.cause = snakehead::exception_cause
+exc.code = snakehead::exception_code
+exc.context = snakehead::exception_context
+exc.enter
+exc.handling = snakehead::handling
+exc.leave
+exc.notes = snakehead::exception_notes
+exc.own_repr
+exc.own_str
+exc.report_str = snakehead::exception_report_str
+exc.repr = snakehead::exception_repr
+exc.repr_or_none = snakehead::exception_repr_or_none
+exc.reraise
+exc.setargs = snakehead::set_exception_args
+exc.str_or_none = snakehead::exception_str_or_none
+exc.suppress_context = snakehead::exception_suppress_context
+exc.system_exit = snakehead::system_exit
+exc.traceback = snakehead::exception_traceback_read
+exc.type_name = snakehead::exception_type_name
+exc.value = snakehead::exception_value
+exc.with_cause = snakehead::with_cause
+exc.with_tb = snakehead::with_traceback
+exec.new
+exec.shutdown
+fixed.f32
+fixed.op
+flag.contains = enum_contains_
+flag.invert
+flag.members
+flag.name_t
+flag.of
+flush = snakehead::flush_printed
+format_bool = snakehead::format_bool
+format_float = snakehead::format_float
+format_int = snakehead::format_int snakehead::format_u64
+format_str = snakehead::format_str
+free_var
+gen.check_sent
+hash
+hash_result = snakehead::hash_result
+heap.collect = snakehead::heap::collect
+heap.collect_for = snakehead::collect_for
+heap.collections = snakehead::heap::collections
+heap.held = snakehead::heap::held
+heap.hold = snakehead::heap::hold
+heap.last_pause = snakehead::heap::last_pause
+heap.live_bytes = snakehead::heap::live_bytes
+heap.longest_pause = snakehead::heap::longest_pause
+heap.shared_bytes = snakehead::heap::shared_bytes
+heap.shared_collections = snakehead::heap::shared_collections
+heap.used_bytes = snakehead::heap::used_bytes
+id
+int.bit_count = snakehead::int_bit_count
+int.bit_length = snakehead::int_bit_length
+int.from_bytes = snakehead::int_from_bytes
+int.to_bytes = snakehead::int_to_bytes
+int_base
+job.done
+job.fail
+job.new
+job.result
+job.set
+len_result = snakehead::len_result
+list.as_floats = snakehead::list_as_floats
+list.boxed_t = snakehead::list_boxed
+list.clear
+list.copy = snakehead::to_tuple
+list.erase
+list.erase_slice
+list.extend
+list.insert
+list.irepeat
+list.own = snakehead::dyn::own_list
+list.pop
+list.repeat
+list.reverse
+list.set_slice
+list.sort_by_f
+list.sort_by_i
+list.sort_by_s
+list.sort_by_t
+list.sort_f
+list.sort_i
+list.sort_less
+list.sort_s
+list.sort_t
+log.clean = snakehead::log::clean
+log.complain = snakehead::log::complain
+log.converted
+log.emit
+log.emit_bound
+log.enter_sink = snakehead::log::enter_sink
+log.error_text = snakehead::log::error_text
+log.file_plan = snakehead::log::file_plan
+log.format = snakehead::log::format
+log.leave_sink = snakehead::log::leave_sink
+log.now = snakehead::log::now
+log.on = snakehead::log::on
+log.plan = snakehead::log::plan
+log.pop_route = snakehead::log::pop_route
+log.push_route = snakehead::log::push_route
+log.same_function
+log.set_deliver
+log.set_level = snakehead::log::set_level
+log.set_levels = snakehead::log::set_levels
+log.set_redact = snakehead::log::set_redact
+log.set_route = snakehead::log::set_route
+log.set_values = snakehead::log::set_values
+log.tee_plan = snakehead::log::tee_plan
+log.thread = snakehead::log::thread
+log.wanted = snakehead::log::wanted
+log.write = snakehead::log::write
+math.acos
+math.acosh
+math.asin
+math.asinh
+math.atan
+math.atan2
+math.atanh
+math.cbrt
+math.ceil
+math.copysign
+math.cos
+math.cosh
+math.erf
+math.erfc
+math.exp
+math.exp2
+math.expm1
+math.fabs
+math.floor
+math.fma
+math.fmod
+math.frexp_exponent
+math.frexp_mantissa
+math.gamma
+math.gcd2
+math.hypot2
+math.hypot3
+math.isfinite
+math.isinf
+math.isnan
+math.ldexp
+math.lgamma
+math.log
+math.log10
+math.log1p
+math.log2
+math.modf_fraction
+math.modf_integer
+math.nextafter
+math.nextafter_steps
+math.pow
+math.remainder
+math.sin
+math.sinh
+math.sqrt
+math.tan
+math.tanh
+math.trunc
+math.ulp
+math.vector_norm = snakehead::math::vector_norm
+max2_f
+max2_i
+max2_s
+max2_t
+max_by_f
+max_by_i
+max_by_s
+max_by_t
+max_f
+max_i
+max_less
+max_or_f
+max_or_i
+max_or_s
+max_or_t
+max_s
+max_t
+min2_f
+min2_i
+min2_s
+min2_t
+min_by_f
+min_by_i
+min_by_s
+min_by_t
+min_f
+min_i
+min_less
+min_or_f
+min_or_i
+min_or_s
+min_or_t
+min_s
+min_t
+module_var
+narrowed
+object.field_set
+object.format
+ord
+ose.errno
+ose.filename
+ose.filename2
+ose.strerror
+ose.winerror
+percent_chr = snakehead::percent_chr
+percent_spec = snakehead::percent_spec
+pow_mod
+put_aside = snakehead::put_aside
+put_back = snakehead::put_back
+random.entropy = snakehead::random::entropy
+random.random = snakehead::random::random
+random.seed = snakehead::random::seed
+random.word = snakehead::random::word
+range_count
+range_last
+re.after
+re.before
+re.bytes_start
+re.code_at
+re.find_byte
+re.find_part
+re.flag
+re.has_at
+re.in_category
+re.index_of_offset
+re.iscased
+re.load
+re.lower
+re.lower_char
+re.offset_of_index
+re.part_of
+re.poll
+re.rfind_byte
+re.same_bytes
+re.skip
+re.span
+re.str_size
+re.str_start
+re.text_of_bytes
+re.text_of_str
+re.upper_char
+reflect.fields
+reflect.get
+reflect.get_dict
+reflect.get_list
+reflect.get_optional
+reflect.getattr
+reflect.getattr_or
+reflect.hasattr
+reflect.set
+reflect.setattr
+reflect.tag
+reflect.tags
+reflect.vars
+reflected_first = snakehead::reflected_first
+round
+round_f_digits
+round_i_digits
+set.inplace
+slice3
+sorted_by_f
+sorted_by_i
+sorted_by_s
+sorted_by_t
+sorted_f
+sorted_i
+sorted_less
+sorted_s
+sorted_t
+str.capitalize
+str.casefold
+str.center
+str.chars
+str.count
+str.count_at
+str.endswith
+str.endswith_any
+str.endswith_at
+str.expandtabs
+str.find
+str.find_at
+str.index
+str.index_at
+str.isalnum
+str.isalpha
+str.isascii
+str.isdecimal
+str.isdigit
+str.isidentifier
+str.islower
+str.isnumeric
+str.isprintable
+str.isspace
+str.istitle
+str.isupper
+str.join
+str.ljust
+str.lower
+str.lstrip
+str.maketrans
+str.maketrans_d
+str.partition
+str.removeprefix
+str.removesuffix
+str.replace
+str.rfind
+str.rfind_at
+str.rindex
+str.rindex_at
+str.rjust
+str.rpartition
+str.rsplit
+str.rstrip
+str.split
+str.split_whitespace
+str.splitlines
+str.startswith
+str.startswith_any
+str.startswith_at
+str.strip
+str.swapcase
+str.title
+str.translate
+str.upper
+str.zfill
+struct.byte_length = snakehead::structs::byte_length
+struct.native_long = snakehead::structs::native_long
+struct.native_pointer = snakehead::structs::native_pointer
+struct.number = snakehead::structs::number
+struct.read_bool = snakehead::structs::read_bool
+struct.read_bytes = snakehead::structs::read_bytes
+struct.read_float = snakehead::structs::read_float
+struct.read_int = snakehead::structs::read_int
+struct.read_pascal = snakehead::structs::read_pascal
+struct.read_uint = snakehead::structs::read_uint
+struct.snapshot = snakehead::structs::snapshot
+struct.write_bytes = snakehead::structs::write_bytes
+struct.write_float = snakehead::structs::write_float
+struct.write_int = snakehead::structs::write_int
+struct.write_pascal = snakehead::structs::write_pascal
+sum_f
+sum_i
+sys.argv
+sys.getrecursionlimit = snakehead::sys::getrecursionlimit
+sys.setrecursionlimit = snakehead::sys::setrecursionlimit
+sys:$buffer = snakehead::ffi::buffer
+sys:$buffer_bytes = snakehead::ffi::buffer_bytes
+sys:$check_signals = snakehead::check_signals
+sys:$fill = snakehead::ffi::memmove
+sys:$flush_output = snakehead::flush_output
+sys:$of_bytes = snakehead::ffi::of_bytes
+sys:$output_lines = snakehead::output_lines
+sys:$platform = snakehead::sys_platform
+sys:$program_file = snakehead::program_file
+sys:$write_output = snakehead::write_output
+tb.filename = snakehead::traceback_filename
+tb.lineno = snakehead::traceback_lineno
+tb.name = snakehead::traceback_name
+tb.next = snakehead::traceback_next
+tb.source = snakehead::traceback_source
+td.add = snakehead::key_add
+td.check = snakehead::key_check
+td.count = snakehead::key_count
+td.del = snakehead::del_key
+td.has = snakehead::has_key
+td.init
+tdesc.module = snakehead::type_attr_module
+tdesc.name
+tdesc.qualname = snakehead::type_attr_qualname
+tdesc.repr = snakehead::type_repr
+tdesc.sub = snakehead::is_subtype
+third_party_notices
+time.local_name = snakehead::time::local_name_of
+time.local_offset = snakehead::time::local_offset
+time.perf_counter = snakehead::time::perf_counter
+time.perf_counter_ns = snakehead::time::perf_counter_ns
+time.sleep = snakehead::time::sleep_float
+time.sleep_any = snakehead::time::sleep snakehead::time::sleep_int
+time.time = snakehead::time::time
+time.time_ns = snakehead::time::time_ns
+tuple.at
+tupleof.get
+type.enum
+type.form = snakehead::type_form
+type.generic
+type.name
+type.of
+type.ref
+type.repr
+ue.decode_object
+ue.encode_object
+ue.encoding
+ue.end
+ue.reason
+ue.start
+undeclined = snakehead::undeclined
+view.copied = snakehead::views::copied
+view.dict
+view.item = snakehead::views::item
+view.new
+view.put = snakehead::views::put
+view.store = snakehead::views::store
+view.store_word = snakehead::views::store_word
+view.word = snakehead::views::word
+vm.collect = snakehead::request_collection
+vm.live_bytes

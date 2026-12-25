@@ -27,9 +27,9 @@ SNK_SMALL bool T::eq_(T* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_optional.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::print("eq", n);
+    SNK_CHECK(14);
     return n == other->n;
 }
 
@@ -130,6 +130,7 @@ SNK_SMALL T* make(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("make", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     if (n < 0) {
         return nullptr;
@@ -550,16 +551,14 @@ void snk_h_top()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
     bool snk_h_part_compared_2_71_3 = value_4;
-    bool and_1 = snk_h_part_compared_2_71_3;
-    if (and_1) {
+    if (snk_h_part_compared_2_71_3) {
         T* snk_h_part_compared_0_71_23 = ::snk::eq_optional::make(-1);
         SNK_CHECK(71);
         bool snk_h_part_compared_2_71_23 = snk_h_part_compared_0_71_23 == nullptr == true;
-        and_1 = snk_h_part_compared_2_71_23;
-    }
-    if (and_1) {
-        snakehead::print("done");
-        snakehead::shadow::safe_point();
+        if (snk_h_part_compared_2_71_23) {
+            snakehead::print("done");
+            snakehead::shadow::safe_point();
+        }
     }
 }
 

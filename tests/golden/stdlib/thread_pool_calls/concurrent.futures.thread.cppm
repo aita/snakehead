@@ -7,7 +7,7 @@
 // Implements ThreadPoolExecutor.
 //
 // Snakehead: submit(f, a, b) and map(f, xs) are calls of _submit2 and _map1 below, which are generic in the
-// arguments' types, so that they are checked against f's parameters (compiler/lib/semantic/check.ml): up to six
+// arguments' types, so that they are checked against f's parameters (compiler/ocaml/src/semantic/check.ml): up to six
 // arguments, by position, and up to three iterables. There is no initializer=, and a map() submits all its calls
 // at once (no buffersize=). An executor that is not shut down keeps its threads until the program ends, where
 // CPython lets them end once it is collected.
@@ -243,6 +243,8 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     double end_time;
     ::snk::concurrent::futures::_base::Future<T>* future = nullptr;
     T result = snakehead::unset<T>();
+    snakehead::list<::snk::concurrent::futures::_base::Future<T>*> future_seq_1;
+    snakehead::iterator_of<snakehead::list<::snk::concurrent::futures::_base::Future<T>*>> future_it_1;
     ::snk::concurrent::futures::_base::Future<T>* tmp_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -254,9 +256,6 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
 
     // L317: try (finally): the body, to its next yield (false when it ends)
     bool body_1(T& out);
-
-    // L317: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
@@ -331,17 +330,6 @@ template <class T> bool _results<T>::body_1(T& out)
     return false;
 }
 
-// L317: finally: (when an error that stays a fault unwinds the try)
-template <class T> void _results<T>::finally_1()
-{
-    for (::snk::concurrent::futures::_base::Future<T>* future_item_1 : futures) {
-        future = future_item_1;
-        future->cancel();
-        if (snakehead::raised())
-            return;
-    }
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool _results<T>::snk_h_step(T& out)
 {
@@ -357,14 +345,24 @@ template <class T> bool _results<T>::snk_h_step(T& out)
         futures.reverse();
         // L317: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
         snakehead::generator_handle(this, held_1, fprev_1);
-        finally_1();
+        // finally:
+        future_seq_1 = futures;
+        future_it_1 = future_seq_1.begin();
+        while (future_it_1 != future_seq_1.end()) {
+            future = *future_it_1;
+            ++future_it_1;
+            future->cancel();
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+        }
         snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -413,6 +411,8 @@ template <class T> void _results<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->end_time);
     snakehead::trace(t, this->future);
     snakehead::trace(t, this->result);
+    snakehead::trace(t, this->future_seq_1);
+    snakehead::trace(t, this->future_it_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

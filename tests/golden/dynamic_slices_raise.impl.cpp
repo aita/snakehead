@@ -158,7 +158,8 @@ void tries(snakehead::Any f, snakehead::Any a, snakehead::Any v)
     static constexpr snakehead::Function fn_{"tries", "dynamic_slices_raise.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(a), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(f), decltype(a), decltype(v), snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::root<2>(snk_roots_, v);
@@ -170,16 +171,25 @@ void tries(snakehead::Any f, snakehead::Any a, snakehead::Any v)
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e), a);
+            SNK_FRAME(void);
+            // L34: print(type(e).__name__, e, a)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(34);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_1, a);
             snakehead::shadow::root<1>(snk_roots_, a);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L37: def s1(a, v):
@@ -249,7 +259,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
+              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any);
     ::snk::dynamic_slices_raise::f = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
@@ -261,18 +271,22 @@ void snk_h_top()
     snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s1>, snakehead::fn<void(snakehead::Any,
                                                                                                                                              snakehead::Any)>>(::snk::dynamic_slices_raise::s1, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"s1", ps, 2}; return &info; }(), [](const snakehead::fn<void(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f(a[0], a[1]); return snakehead::Any(); });
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s2>, snakehead::fn<void(snakehead::Any,
                                                                                                                                              snakehead::Any)>>(::snk::dynamic_slices_raise::s2, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"s2", ps, 2}; return &info; }(), [](const snakehead::fn<void(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f(a[0], a[1]); return snakehead::Any(); });
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s3>, snakehead::fn<void(snakehead::Any,
                                                                                                                                              snakehead::Any)>>(::snk::dynamic_slices_raise::s3, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"s3", ps, 2}; return &info; }(), [](const snakehead::fn<void(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f(a[0], a[1]); return snakehead::Any(); });
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_4 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s4>, snakehead::fn<void(snakehead::Any,
                                                                                                                                              snakehead::Any)>>(::snk::dynamic_slices_raise::s4, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"s4", ps, 2}; return &info; }(), [](const snakehead::fn<void(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f(a[0], a[1]); return snakehead::Any(); });
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_4};
@@ -283,35 +297,42 @@ void snk_h_top()
             ::snk::dynamic_slices_raise::_dyn_f_53_0 = _dyn_f_53_0_item_1;
             SNK_SAFEPOINT(53);
             ::snk::dynamic_slices_raise::snk_h_set_Zudyn_f_53_0 = true;
-            ::snk::dynamic_slices_raise::f = snakehead::stored_global<snakehead::Any>(::snk::dynamic_slices_raise::_dyn_f_53_0);
+            // L53: f in (s1, s2, s3, s4):
+            snakehead::Any _dyn_f_53_0_1 = ::snk::dynamic_slices_raise::_dyn_f_53_0;
+            snakehead::shadow::root<6>(snk_roots_, _dyn_f_53_0_1);
+            ::snk::dynamic_slices_raise::f = snakehead::stored_global<snakehead::Any>(_dyn_f_53_0_1);
             // L54: for v in (g, Bad, Bad2):
             //          tries(f, [1, 2, 3, 4], v())
             snakehead::Any tmp_5 = snakehead::dyn::module_function<::snk::dynamic_slices_raise::g, snakehead::fn<snakehead::Iterator<snakehead::Any>*()>>(+[]() -> snakehead::Iterator<snakehead::Any>* { return snakehead::make<::snk::dynamic_slices_raise::g>(); },
                                                                                                                                                           []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
                                                                                                                                                           [](const snakehead::fn<snakehead::Iterator<snakehead::Any>*()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(f()); });
-            snakehead::shadow::root<6>(snk_roots_, tmp_5);
+            snakehead::shadow::root<7>(snk_roots_, tmp_5);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(54);
             {
                 auto&& snk_held_2 = snakehead::list<snakehead::Any>{tmp_5,
                                                                     snakehead::box(&Bad::descriptor),
                                                                     snakehead::box(&Bad2::descriptor)};
-                snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<8>(snk_roots_, snk_held_2);
                 for (snakehead::Any _dyn_v_54_4_item_1 : snk_held_2) {
-                    snakehead::shadow::root<8>(snk_roots_, _dyn_v_54_4_item_1);
+                    snakehead::shadow::root<9>(snk_roots_, _dyn_v_54_4_item_1);
                     snakehead::shadow::safe_point();
                     ::snk::dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;
                     SNK_SAFEPOINT(54);
                     ::snk::dynamic_slices_raise::snk_h_set_Zudyn_v_54_4 = true;
-                    ::snk::dynamic_slices_raise::v = snakehead::stored_global<snakehead::Any>(::snk::dynamic_slices_raise::_dyn_v_54_4);
+                    // L54: v in (g, Bad, Bad2):
+                    snakehead::Any _dyn_v_54_4_1 = ::snk::dynamic_slices_raise::_dyn_v_54_4;
+                    ::snk::dynamic_slices_raise::v = snakehead::stored_global<snakehead::Any>(_dyn_v_54_4_1);
                     // L55: tries(f, [1, 2, 3, 4], v())
                     snakehead::Any a = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
                                                                                       snakehead::box(snakehead::Int(2)),
                                                                                       snakehead::box(snakehead::Int(3)),
                                                                                       snakehead::box(snakehead::Int(4))});
-                    snakehead::shadow::root<9>(snk_roots_, a);
+                    snakehead::shadow::root<10>(snk_roots_, a);
                     snakehead::Any tmp_6 = snakehead::dyn::call(::snk::dynamic_slices_raise::v, {});
                     SNK_CHECK(55);
                     ::snk::dynamic_slices_raise::tries(::snk::dynamic_slices_raise::f, a, tmp_6);
-                    snakehead::shadow::unroot<9>(snk_roots_);
+                    snakehead::shadow::unroot<10>(snk_roots_);
                     SNK_CHECK(55);
                 }
             }

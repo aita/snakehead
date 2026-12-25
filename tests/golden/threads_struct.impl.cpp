@@ -117,10 +117,10 @@ void reader(snakehead::bytearray buf, snakehead::list<snakehead::Int> bad,
                     snakehead::shadow::root<11>(snk_roots_, values_2);
                     snakehead::shadow::unroot<11>(snk_roots_);
                 },
-                snakehead::quiet(snakehead::except<::snk::struct_::error>([&](::snk::struct_::error*) {
+                snakehead::except<::snk::struct_::error>([&](::snk::struct_::error*) {
                     continuing_1 = true;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            SNK_PASS
             if (continuing_1)
                 continue;
             if (!(a == b && b == c && c == d && d == 1799)) {
@@ -192,10 +192,10 @@ void reader(snakehead::bytearray buf, snakehead::list<snakehead::Int> bad,
                         snakehead::shadow::root<12>(snk_roots_, values_1);
                         snakehead::shadow::unroot<12>(snk_roots_);
                     },
-                    snakehead::quiet(snakehead::except<::snk::struct_::error>([&](::snk::struct_::error*) {
+                    snakehead::except<::snk::struct_::error>([&](::snk::struct_::error*) {
                         continuing = true;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                SNK_PASS
                 if (continuing)
                     continue;
                 if (!(a == b && b == c && c == d && d == 1799)) {
@@ -380,6 +380,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, bad);
     snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

@@ -4,7 +4,7 @@
 // shvm is built with it and the hosts' sources. The glue's natives take the VM's words and give
 // one back, converting them to and from the types generated code passes the host, and call the
 // host as generated code does (snakehead::host_call): the same conversions at the boundary, the
-// same faults.
+// same exceptions.
 //
 // Included by the glue after the runtime (its headers, or `import snakehead;`): this header
 // names only the runtime's public types, and the words' encoding, which vm.cpp defines too.
@@ -210,7 +210,7 @@ void add_item(std::uint64_t c, std::uint64_t k, std::uint64_t v);
 std::uint64_t new_items(int what, int kind);
 void adopt_items(std::uint64_t c, int what, int kind);
 // (vm.cpp) a function value of the program called with these arguments' words: its result's
-// word (an exception leaving it goes on as a fault)
+// word (an exception leaving it stays pending)
 std::uint64_t call_value_word(std::uint64_t fn, const std::uint64_t* args, std::uint32_t n);
 // (vm.cpp) a script field of an object of the program, by name: its word, and a new one
 std::uint64_t get_field(const snakehead::Object* o, const char* name);

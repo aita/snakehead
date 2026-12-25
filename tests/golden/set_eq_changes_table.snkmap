@@ -8,36 +8,36 @@ file set_eq_changes_table.impl.cpp set_eq_changes_table.py
 38 8 def __hash__(self) -> int:
 40 9 return 7
 44 11 def __eq__(self, o: object) -> bool:
-51 12 LOG.append(self.n)
-55 15 if self.act == 1:
-56 16 self.act = 0
-57 17 S.clear()
-59 18 S.add(K(9, 0))
+50 12 LOG.append(self.n)
+54 15 if self.act == 1:
+55 16 self.act = 0
+56 17 S.clear()
+58 18 S.add(K(9, 0))
 61 19 return True
 63 20 if self.act == 2:
 64 21 self.act = 0
 65 22 S.discard(self)
-67 23 S.add(K(8, 0))
-69 24 return True
-71 25 return self.n == o.n
-f 45 72 11 __eq__
-75 32 def main() -> None:
-81 33 for act in range(3):
-87 34 for wanted in (9, 8, 1, 5):
-94 35 for how in range(3):
-100 36 S.clear()
-101 37 S.add(K(1, act))
-104 38 LOG.clear()
-105 39 r = "-"
-107 40 if how == 0:
-108 41 r = str(K(wanted, 0) in S)
-110 42 elif how == 1:
-111 43 S.add(K(wanted, 0))
-114 45 S.discard(K(wanted, 0))
-117 46 print(act, wanted, how, r, len(S), LOG)
-f 76 129 32 main
-132 28 S: set[K] = set()
-139 29 LOG: list[int] = []
-141 49 main()
-f 133 143 1 <module>
-146 28 S: set[K] = set()
+68 23 S.add(K(8, 0))
+71 24 return True
+73 25 return self.n == o.n
+f 45 74 11 __eq__
+77 32 def main() -> None:
+83 33 for act in range(3):
+89 34 for wanted in (9, 8, 1, 5):
+96 35 for how in range(3):
+102 36 S.clear()
+103 37 S.add(K(1, act))
+107 38 LOG.clear()
+108 39 r = "-"
+110 40 if how == 0:
+112 41 r = str(K(wanted, 0) in S)
+118 42 elif how == 1:
+119 43 S.add(K(wanted, 0))
+123 45 S.discard(K(wanted, 0))
+128 46 print(act, wanted, how, r, len(S), LOG)
+f 78 142 32 main
+145 28 S: set[K] = set()
+152 29 LOG: list[int] = []
+154 49 main()
+f 146 156 1 <module>
+159 28 S: set[K] = set()

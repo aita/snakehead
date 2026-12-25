@@ -63,6 +63,7 @@ void snk_h_top()
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::global_narrowed_noraise::f());
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

@@ -107,7 +107,8 @@ void show(snakehead::Any f, snakehead::Any v)
     static constexpr snakehead::Function fn_{"show", "dynamic_math_floor.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(v), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(f), decltype(v), snakehead::Any, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::try_(
@@ -121,11 +122,25 @@ void show(snakehead::Any f, snakehead::Any v)
             snakehead::print(tmp_1);
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(37);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L39: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(39);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -261,31 +276,37 @@ void main()
                                                                                                                                                                                                []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"floor", ps, 1}; return &info; }(),
                                                                                                                                                                                                [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_floor::snk_h_called_ceil_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_math_floor::snk_h_called_ceil_of_math,
                                                                                                                                                                                               []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"ceil", ps, 1}; return &info; }(),
                                                                                                                                                                                               [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_floor::snk_h_called_trunc_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_math_floor::snk_h_called_trunc_of_math,
                                                                                                                                                                                                []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"trunc", ps, 1}; return &info; }(),
                                                                                                                                                                                                [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<3>(snk_roots_, tmp_3);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_4 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_3{}),
                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info; }(),
                                                     [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<4>(snk_roots_, tmp_4);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_5 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_4{}),
                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info; }(),
                                                     [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<5>(snk_roots_, tmp_5);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_6 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_5{}),
                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"v", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info; }(),
                                                     [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<6>(snk_roots_, tmp_6);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> fs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};
     snakehead::shadow::root<7>(snk_roots_, fs);

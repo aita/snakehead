@@ -197,6 +197,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L115: print(total([1, 2, 3, 4]))
     snakehead::Int total_1 = ::snk::generic_features::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
@@ -205,6 +206,7 @@ void main()
                                                                                                             4});
     SNK_CHECK(115);
     snakehead::print(total_1);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     // L116: print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
     snakehead::Int twice_1 = ::snk::generic_features::twice<snakehead::Int>(21);
@@ -220,6 +222,7 @@ void main()
     SNK_CHECK(116);
     snakehead::print(twice_1, twice_2, biggest_1, biggest_2, biggest_3);
     snakehead::shadow::root<6>(snk_roots_, twice_1);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
     // L117: print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
     snakehead::list<snakehead::Int> pad_1 = ::snk::generic_features::pad<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2},
@@ -244,6 +247,7 @@ void main()
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(117);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::str(snakehead::list<snakehead::str>)> pick = ::snk::generic_features::first<snakehead::str>;
     snakehead::shadow::root<10>(snk_roots_, pick);
@@ -256,6 +260,7 @@ void main()
     snakehead::print(result_1);
     snakehead::shadow::root<11>(snk_roots_, result_1);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> get_int = ::snk::generic_features::first<snakehead::Int>;
     // L121: print(apply(get_int, [4, 5]))
@@ -263,6 +268,7 @@ void main()
                                                                                                              snakehead::list<snakehead::Int>{4, 5});
     SNK_CHECK(121);
     snakehead::print(apply_1);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"a", "b", "a"};
     snakehead::shadow::root<12>(snk_roots_, words);
@@ -274,15 +280,18 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, result_2);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
-    snakehead::Int result_3 = c(words[1]);
+    snakehead::str item_1{};
+    SNK_REQUIRE(words.item(1, item_1), 124);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::Int result_3 = c(item_1);
     snakehead::shadow::root<15>(snk_roots_, result_3);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(124);
     snakehead::shadow::safe_point();
     snakehead::print(result_2, result_3);
     snakehead::shadow::root<14>(snk_roots_, result_2);
     snakehead::shadow::root<15>(snk_roots_, result_3);
+    SNK_CHECK(124);
     snakehead::shadow::safe_point();
     // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 2};
@@ -301,6 +310,7 @@ void main()
     snakehead::print(map_with_1, map_with_2);
     snakehead::shadow::root<16>(snk_roots_, map_with_1);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(125);
     snakehead::shadow::safe_point();
     Labeler* lab = snakehead::init(labeler_obj.make(), "#");
     snakehead::shadow::root<17>(snk_roots_, lab);
@@ -324,12 +334,14 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> empty;
     // L129: print(first(empty))
     snakehead::Int first_1 = ::snk::generic_features::first<snakehead::Int>(empty);
     SNK_CHECK(129);
     snakehead::print(first_1);
+    SNK_CHECK(129);
     snakehead::shadow::safe_point();
 }
 

@@ -7,4 +7,4 @@ file new_types_dynamic.impl.cpp new_types_dynamic.py
 29 12 return UserId(u * 2)
 f 24 31 11 g
 34 15 print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
-f 35 63 1 <module>
+f 35 64 1 <module>

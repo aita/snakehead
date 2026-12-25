@@ -187,7 +187,7 @@ void safe_points()
                          (unsigned long long)without);
         expect(with >= without + big, "the slot kept the list through the marks, which then freed it");
     };
-    const Outcome out = detail::enter_as(RecoveryRole::main, program);
+    const Outcome out = detail::enter_as(true, program);
     expect(static_cast<bool>(out), "the main entry returned");
     expect(ctx().rooted_depth == ~std::uint32_t{0}, "no rooted depth after the main entry");
 }

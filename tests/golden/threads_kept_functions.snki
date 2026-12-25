@@ -26,7 +26,7 @@ class Work: heap
   field key: Callable[[int], int]
   def __init__() -> None: may raise ValueError, RecursionError, RuntimeError, IndexError, KeyError; may allocate
 def work(w: Work) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError, queue.ShutDown, queue.Empty; may allocate
-def main() -> None: may raise ValueError, RuntimeError, RecursionError, IndexError, KeyError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def main() -> None: may raise RuntimeError, ValueError, RecursionError, IndexError, KeyError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
 def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
 cpp-interface 82a49ee8056c9851b2840d7b935279d3

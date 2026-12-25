@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads the register VM's image as far as its functions (compiler/lib/vm/vmgen.ml, write_image) to
+"""Reads the register VM's image as far as its functions (compiler/ocaml/src/vm/vmgen.ml, write_image) to
 say where two images first differ: a table and an index, or a function, an instruction and its line."""
 from __future__ import annotations
 

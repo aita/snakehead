@@ -25,14 +25,14 @@ SNK_SMALL void Item::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    // L8: self.word = f"w{n}"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(this, word,
-                     snakehead::stored<snakehead::str>(this, snakehead::format("w", n)));
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str value_1 = snakehead::format("w", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
+    snakehead::store(this, word, snakehead::stored<snakehead::str>(this, value_1));
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -134,8 +134,8 @@ void sorts(snakehead::list<Item*> xs, snakehead::Int rounds)
                     xs.sort_by(lambda_closure_0{i}, false);
                     SNK_CHECK(20);
                 },
-                snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-                })));
+                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+                }));
             SNK_PASS
         }
         snakehead::shadow::safe_point();
@@ -153,8 +153,8 @@ void sorts(snakehead::list<Item*> xs, snakehead::Int rounds)
                         xs.sort_by(lambda_closure_0{i}, false);
                         SNK_CHECK(20);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-                    })));
+                    snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+                    }));
                 SNK_PASS
             }
         }
@@ -185,7 +185,7 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(lock), decltype(out_), snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide, Item*,
-              snakehead::shadow::ErasedWide);
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, lock);
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -213,12 +213,22 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
                     snakehead::shadow::root<10>(snk_roots_, x);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(29);
-                    if (snakehead::load(x->word) != snakehead::format("w", snakehead::load(x->n))) {
+                    // L30: if x.word != f"w{x.n}":
+                    //          wrong += 1
+                    snakehead::str tmp_1 = snakehead::load(x->word);
+                    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+                    snakehead::str value_1 = snakehead::format("w", snakehead::load(x->n));
+                    SNK_CHECK(30);
+                    if (tmp_1 != value_1) {
                         snakehead::shadow::root<3>(snk_roots_, wrong += 1);
                     }
+                    snakehead::shadow::unroot<11>(snk_roots_);
                 }
             }
-            made.append(snakehead::str("m") * (i_big_1 % 50), snakehead::Asked{made_own_1});
+            // L32: made.append("m" * (i % 50))
+            snakehead::str value_2 = snakehead::str("m") * (i_big_1 % 50);
+            SNK_CHECK(32);
+            made.append(value_2, snakehead::Asked{made_own_1});
         }
         snakehead::shadow::safe_point();
     } else {
@@ -230,19 +240,27 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
                 snakehead::shadow::safe_point();
                 {
                     auto snk_held_3 = xs.copy();
-                    snakehead::shadow::root<11>(snk_roots_, snk_held_3);
+                    snakehead::shadow::root<12>(snk_roots_, snk_held_3);
                     for (Item* x : snk_held_3) {
                         snakehead::shadow::root<10>(snk_roots_, x);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(29);
-                        if (snakehead::load(x->word) != snakehead::format("w",
-                                                                          snakehead::load(x->n))) {
+                        // L30: if x.word != f"w{x.n}":
+                        //          wrong += 1
+                        snakehead::str tmp_2 = snakehead::load(x->word);
+                        snakehead::shadow::root<13>(snk_roots_, tmp_2);
+                        snakehead::str value_3 = snakehead::format("w", snakehead::load(x->n));
+                        SNK_CHECK(30);
+                        if (tmp_2 != value_3) {
                             snakehead::shadow::root<3>(snk_roots_, wrong += 1);
                         }
+                        snakehead::shadow::unroot<13>(snk_roots_);
                     }
                 }
-                made.append(snakehead::str("m") * (snakehead::Int(i) % 50),
-                            snakehead::Asked{made_own_1});
+                // L32: made.append("m" * (i % 50))
+                snakehead::str value_4 = snakehead::str("m") * (snakehead::Int(i) % 50);
+                SNK_CHECK(32);
+                made.append(value_4, snakehead::Asked{made_own_1});
             }
         }
     }
@@ -462,8 +480,9 @@ void main()
               snakehead::list<::snk::threading::Thread*>,
               snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
               ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
-              snakehead::shadow::ErasedWide, Item*, Shelf*, snakehead::fn<void()>,
-              snakehead::list<Item*>, snakehead::Int, snakehead::str, snakehead::str, Item*);
+              snakehead::shadow::ErasedWide, Item*, snakehead::str, Shelf*, snakehead::fn<void()>,
+              snakehead::list<Item*>, snakehead::Int, snakehead::str, snakehead::str, Item*,
+              snakehead::str);
     snakehead::stack<Shelf> shelf_obj;
     snakehead::shadow::root<0>(snk_roots_, shelf_obj);
     Shelf* shelf = snakehead::init_rooted(shelf_obj.make());
@@ -578,29 +597,35 @@ void main()
             snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_71_15);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(71);
-            if (!(snakehead::load(snk_h_v_x_71_15->word) == snakehead::format("w",
-                                                                              snakehead::load(snk_h_v_x_71_15->n)))) {
+            // L71: all(x.word == f"w{x.n}" for x in shelf.items))
+            snakehead::str tmp_1 = snakehead::load(snk_h_v_x_71_15->word);
+            snakehead::shadow::root<15>(snk_roots_, tmp_1);
+            snakehead::str value_1 = snakehead::format("w", snakehead::load(snk_h_v_x_71_15->n));
+            SNK_CHECK(71);
+            if (!(tmp_1 == value_1)) {
                 snk_h_comp_71_15 = false;
                 break;
             }
+            snakehead::shadow::unroot<15>(snk_roots_);
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(out_, snk_h_comp_71_15);
     snakehead::shadow::root<4>(snk_roots_, out_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     Shelf* other = snakehead::init_rooted(snakehead::make<Shelf>());
-    snakehead::shadow::root<15>(snk_roots_, other);
+    snakehead::shadow::root<16>(snk_roots_, other);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: t = Thread(target=own, args=(other, 20))
     snakehead::fn<void()> _call2_2 = ::snk::threading::_call2<Shelf*, snakehead::Int>(::snk::threads_sort::own,
                                                                                       other, 20);
-    snakehead::shadow::root<16>(snk_roots_, _call2_2);
+    snakehead::shadow::root<17>(snk_roots_, _call2_2);
     snakehead::shadow::root<10>(snk_roots_,
                                 t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_2, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "own"));
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     t->start();
@@ -612,35 +637,48 @@ void main()
     SNK_CHECK(77);
     ::snk::threads_sort::churn(20000);
     SNK_CHECK(78);
-    snakehead::list<Item*> last = snakehead::load(other->lists)[0];
-    snakehead::shadow::root<17>(snk_roots_, last);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    // L79: last = other.lists[0]
+    snakehead::list<Item*> item_2 = snakehead::unfilled<snakehead::list<Item*>>();
+    SNK_REQUIRE(snakehead::load(other->lists).item(0, item_2), 79);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::list<Item*> last = item_2;
+    snakehead::shadow::root<18>(snk_roots_, last);
     // L80: print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
     snakehead::Int snk_u = snakehead::len(last);
-    snakehead::shadow::root<18>(snk_roots_, snk_u);
-    snakehead::str snk_u_1 = snakehead::load(last[0]->word);
-    snakehead::shadow::root<19>(snk_roots_, snk_u_1);
-    snakehead::str snk_u_2 = snakehead::load(last[-1]->word);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<19>(snk_roots_, snk_u);
+    Item* item_3 = nullptr;
+    SNK_REQUIRE(last.item(0, item_3), 80);
+    snakehead::str snk_u_1 = snakehead::load(item_3->word);
+    snakehead::shadow::root<20>(snk_roots_, snk_u_1);
+    Item* item_4 = nullptr;
+    SNK_REQUIRE(last.item(-1, item_4), 80);
+    snakehead::str snk_u_2 = snakehead::load(item_4->word);
+    snakehead::shadow::root<21>(snk_roots_, snk_u_2);
     bool snk_h_comp_80_50 = true;
     const bool last_own_1 = last.unshared();
     for (Item* snk_h_v_x_80_50 : last.each_asked(last_own_1)) {
-        snakehead::shadow::root<21>(snk_roots_, snk_h_v_x_80_50);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_80_50);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
-        if (!(snakehead::load(snk_h_v_x_80_50->word) == snakehead::format("w",
-                                                                          snakehead::load(snk_h_v_x_80_50->n)))) {
+        // L80: all(x.word == f"w{x.n}" for x in last))
+        snakehead::str tmp_2 = snakehead::load(snk_h_v_x_80_50->word);
+        snakehead::shadow::root<23>(snk_roots_, tmp_2);
+        snakehead::str value_2 = snakehead::format("w", snakehead::load(snk_h_v_x_80_50->n));
+        SNK_CHECK(80);
+        if (!(tmp_2 == value_2)) {
             snk_h_comp_80_50 = false;
             break;
         }
+        snakehead::shadow::unroot<23>(snk_roots_);
     }
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_h_comp_80_50);
-    snakehead::shadow::root<18>(snk_roots_, snk_u);
-    snakehead::shadow::root<19>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<19>(snk_roots_, snk_u);
+    snakehead::shadow::root<20>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<21>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
 }
 

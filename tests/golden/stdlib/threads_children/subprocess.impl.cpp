@@ -1716,7 +1716,6 @@ void TimeoutExpired::init_(std::variant<snakehead::list<snakehead::str>, snakehe
 snakehead::str TimeoutExpired::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     double t = snakehead::load(timeout);
     // L135: seconds = str(int(t)) if t == int(t) else str(t)
@@ -1730,7 +1729,9 @@ snakehead::str TimeoutExpired::str_()
     if (t == tmp_1) {
         snakehead::Int tmp_2 = snakehead::to_int(t);
         SNK_CHECK(135);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(tmp_2));
+        snakehead::str tmp_3 = snakehead::to_str(tmp_2);
+        SNK_CHECK(135);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_3);
     } else {
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(t));
     }
@@ -2299,8 +2300,8 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
                         snakehead::shadow::unroot<4>(snk_roots_);
                         SNK_CHECK(798);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                    })));
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
                 SNK_PASS
             } else {
                 snakehead::shadow::root<1>(snk_roots_, input);
@@ -2693,8 +2694,8 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
                         snakehead::shadow::unroot<4>(snk_roots_);
                         SNK_CHECK(897);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                    })));
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
                 SNK_PASS
             } else {
                 snakehead::shadow::root<1>(snk_roots_, input);

@@ -140,6 +140,8 @@ struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snak
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
+    snakehead::str tmp_1;
+    snakehead::str value_1;
 
     explicit chunks(snakehead::Int n);
 
@@ -168,6 +170,8 @@ struct pairs final : snakehead::Generator<std::pair<snakehead::str, snakehead::l
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
+    snakehead::str value_1;
+    snakehead::list<snakehead::Int> value_2;
 
     explicit pairs(snakehead::Int n);
 

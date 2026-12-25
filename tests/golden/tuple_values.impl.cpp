@@ -58,12 +58,14 @@ void main()
     snakehead::print(t, snakehead::len(t), t[0], t[-1], t.contains(1), t.contains(4),
                      !t.contains(4));
     snakehead::shadow::root<1>(snk_roots_, t);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     xs.append(9);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(t, snakehead::len(t));
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::str> words = snakehead::to_tuple(snakehead::list<snakehead::str>{"a",
                                                                                                     "b"});
@@ -72,6 +74,7 @@ void main()
     snakehead::print(words, words.contains("b"), words.contains("z"));
     snakehead::shadow::root<2>(snk_roots_, words);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>> pairs = snakehead::to_tuple(snakehead::list<std::pair<snakehead::Int,
                                                                                                snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{3, 4}});
@@ -81,6 +84,7 @@ void main()
                      snakehead::len(pairs));
     snakehead::shadow::root<3>(snk_roots_, pairs);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> u = std::pair<snakehead::Int, snakehead::Int>{1, 2};
     snakehead::shadow::root<4>(snk_roots_, u);
@@ -89,6 +93,7 @@ void main()
                      std::tuple<>{});
     snakehead::shadow::root<4>(snk_roots_, u);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     std::int64_t one = 1;
     std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};

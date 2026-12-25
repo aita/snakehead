@@ -44,18 +44,24 @@ void work(snakehead::Int k)
         auto snk_held_2 = snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_lock);
         snakehead::shadow::root<1>(snk_roots_, snk_held_2);
         snakehead::with_(snk_fn_, 19, snk_held_2, [&](bool) {
+            SNK_FRAME(void);
             if (snakehead::load_global(::snk::decorators_paramspec_threads::STEP) > 0) {
                 snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls,
                                         snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) + snakehead::load_global(::snk::decorators_paramspec_threads::STEP)));
             }
             snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen).set("work",
                                                                                                            snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls));
-            snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).set(0,
-                                                                                                           snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair)[0] + 1);
+            // L25: pair[0] += 1
+            snakehead::Int item_1{};
+            SNK_REQUIRE(snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).item(0, item_1),
+                        25);
+            SNK_REQUIRE(snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).put(0, item_1 + 1),
+                        25);
             if (snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) % 50 == 0) {
                 snakehead::print("work",
                                  snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen),
                                  snakehead::load_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair));
+                SNK_CHECK(27);
                 snakehead::shadow::safe_point();
             }
         });
@@ -88,11 +94,15 @@ SNK_SMALL snakehead::str _decorated_other(snakehead::Int k, snakehead::Int pair,
                                           snakehead::str total)
 {
     static constexpr snakehead::Function fn_{"other", "decorators_paramspec_threads.py", 46};
+    SNK_FRAME(snakehead::str);
+    // L48: return total * (k + pair)
     SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(pair), decltype(total));
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, pair);
     snakehead::shadow::root<2>(snk_roots_, total);
-    return total * (k + pair);
+    snakehead::str value_1 = total * (k + pair);
+    SNK_CHECK(48);
+    return value_1;
 }
 
 }  // namespace snk::decorators_paramspec_threads
@@ -118,18 +128,24 @@ snakehead::str other(snakehead::Int k, snakehead::Int pair, snakehead::str total
         auto snk_held_3 = snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_lock);
         snakehead::shadow::root<4>(snk_roots_, snk_held_3);
         snakehead::with_(snk_fn_, 19, snk_held_3, [&](bool) {
+            SNK_FRAME(void);
             if (snakehead::load_global(::snk::decorators_paramspec_threads::STEP) > 0) {
                 snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls,
                                         snakehead::stored_own_global<snakehead::Int>(snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) + snakehead::load_global(::snk::decorators_paramspec_threads::STEP)));
             }
             snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen).set("other",
                                                                                                                 snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls));
-            snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).set(0,
-                                                                                                                snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair)[0] + 1);
+            // L25: pair[0] += 1
+            snakehead::Int item_1{};
+            SNK_REQUIRE(snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).item(0, item_1),
+                        25);
+            SNK_REQUIRE(snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).put(0, item_1 + 1),
+                        25);
             if (snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) % 50 == 0) {
                 snakehead::print("other",
                                  snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen),
                                  snakehead::load_own_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair));
+                SNK_CHECK(27);
                 snakehead::shadow::safe_point();
             }
         });
@@ -239,6 +255,7 @@ void main()
     snakehead::str other_1 = ::snk::decorators_paramspec_threads::other(1, 1, "x");
     SNK_CHECK(66);
     snakehead::print(other_1, snakehead::load_global(::snk::decorators_paramspec_threads::done));
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
 }
 

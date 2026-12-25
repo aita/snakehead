@@ -155,7 +155,8 @@ snakehead::list<bool> waits()
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::threading::Event>,
               snakehead::stack<::snk::threading::Condition>,
               snakehead::stack<::snk::threading::RLock>, ::snk::threading::Event*,
-              snakehead::list<bool>, ::snk::threading::Condition*, ::snk::threading::RLock*);
+              snakehead::list<bool>, ::snk::threading::Condition*, ::snk::threading::RLock*,
+              snakehead::str);
     snakehead::stack<::snk::threading::Event> event_obj;
     snakehead::shadow::root<0>(snk_roots_, event_obj);
     snakehead::stack<::snk::threading::Condition> condition_obj;
@@ -228,11 +229,19 @@ snakehead::list<bool> waits()
             SNK_CHECK(56);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L58: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            SNK_CHECK(58);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(58);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     return out_;
 }
 
@@ -267,10 +276,10 @@ snakehead::Int queued()
             q->put(3, false, std::variant<double, std::monostate>{std::in_place_index<1>});
             SNK_CHECK(67);
         },
-        snakehead::quiet(snakehead::except<::snk::queue::Full>([&](::snk::queue::Full*) {
+        snakehead::except<::snk::queue::Full>([&](::snk::queue::Full*) {
             snakehead::print("full");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     // L70: return q.get() + q.get() + q.get()
     snakehead::Int get_1 = q->get(true, std::variant<double,
@@ -327,9 +336,11 @@ void snk_h_top()
             snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_73_21);
         }
     }
+    SNK_CHECK(73);
     snakehead::print(fill_1, snk_h_sum_of_comp_73_21);
     snakehead::shadow::root<0>(snk_roots_, fill_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_73_21);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(waits(), queued(), threading.get_ident() == threading.get_ident())
     snakehead::list<bool> waits_1 = ::snk::threads_alone::waits();
@@ -348,6 +359,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, queued_1);
     snakehead::shadow::root<4>(snk_roots_, waits_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
 }
 

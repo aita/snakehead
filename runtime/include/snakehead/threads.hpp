@@ -30,6 +30,9 @@ Record* current() noexcept;
 
 // The program's main entry begins (run_main): the calling thread is the main one.
 void open_main();
+// The same of a thread that a host made, before it touches an object the first time (its first entry, its first Handle): it has a heap of
+// its own from there on, whose objects are handed over when the thread ends.
+void open_other();
 // Its end: waits for every thread to end, as CPython's threading._shutdown does. False: Ctrl+C cut
 // the wait short, and threads are running yet.
 bool wait_all();
@@ -73,6 +76,20 @@ public:
 private:
     Record* r_;
 };
+}  // namespace snakehead::threading
+SNAKEHEAD_EXPORT namespace snakehead {
+// For a host, around what takes long and touches nothing of the program's (drawing, the wait for the screen, a sleep), outside every
+// entry: the thread neither reads nor makes an object, a Handle included, until the scope ends, and the heap that threads
+// share is collected without it meanwhile.
+class HostWaits {
+public:
+    SNAKEHEAD_INLINE HostWaits() noexcept {}
+
+private:
+    threading::Blocked blocked_;
+};
+}  // namespace snakehead
+SNAKEHEAD_EXPORT namespace snakehead::threading {
 
 // The program's code called from inside a wait (a C function's callback), from here to the end of the
 // scope: the thread runs, once no stop is under way, and is in its wait again afterwards. Nothing where the
@@ -132,6 +149,8 @@ inline Word& word_of(Int& field) noexcept
 }
 
 namespace detail {
+// The calling thread was stopped by a fatal error, and its host goes on: the locks it holds are anyone's.
+void holder_stopped() noexcept;
 void start(Object* thread, Word& started, Word& ident, Word& done, const str& name, fn<void()> run);
 bool acquire(Word& w, bool blocking, double timeout, bool interruptible = true);
 void release(Word& w);
@@ -154,7 +173,8 @@ T* object_of(const snakehead::gc::Ref<T>& p) noexcept { return p.get(); }
 template <class T>
 using WaitedOn = snakehead::shadow::Kept<T*>;
 
-// threading.Lock's: its state is the field _state (0 free, 1 held, 2 held and waited for).
+// threading.Lock's: its state is the field _state (0 free; bit 0 held, bit 1 waited for, above them the number of who holds
+// it: a thread that a fatal error stopped lets go of nothing, and who waits takes over what it held).
 // acquire: false when it was not taken (not blocking, or the time ran out), or with
 // KeyboardInterrupt pending. timeout < 0: none.
 template <class L>
@@ -223,6 +243,7 @@ private:
     bool begin_slow();
     std::atomic<std::uint8_t> state_{fresh};
     Record* owner_ = nullptr;   // (while it runs; under the imports' lock)
+    std::int64_t owner_number_ = 0;   // (as a lock's holder)
 };
 
 // A number of the calling thread's own, never 0 (threading.get_ident()).
@@ -271,6 +292,14 @@ SNAKEHEAD_INLINE void unclaim_now(const F& file)
 }
 
 #else   // a program without threads
+}
+SNAKEHEAD_EXPORT namespace snakehead {
+class HostWaits {
+public:
+    SNAKEHEAD_INLINE HostWaits() noexcept {}
+};
+}
+SNAKEHEAD_EXPORT namespace snakehead::threading {
 
 struct Blocked {
     inline Blocked() noexcept {}

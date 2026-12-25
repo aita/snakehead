@@ -29,7 +29,13 @@ bool indexing::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L11: yield xs[0]
-        out = xs[0];
+        item_1 = snakehead::Int{};
+        if (!xs.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 11);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -41,16 +47,6 @@ bool indexing::body_1(snakehead::Int& out)
     }
     tstate_1 = 0;
     return false;
-}
-
-// L10: finally: (when an error that stays a fault unwinds the try)
-void indexing::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"indexing",
-                                                              "generator_dropped_fault.py", 9};
-    snakehead::print("indexing finally");
-    snakehead::print(xs[3]);
-    snakehead::print("never");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
@@ -69,8 +65,7 @@ bool indexing::snk_h_step(snakehead::Int& out)
     case 0:
         // L10: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -79,7 +74,26 @@ bool indexing::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("indexing finally");
+        snakehead::shadow::safe_point();
+        // L14: print(xs[3])
+        item_2 = snakehead::Int{};
+        if (!xs.item(3, item_2)) {
+            snakehead::tb_here(&fn_, 14);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print(item_2);
+        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 14);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print("never");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -130,6 +144,8 @@ void indexing::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->item_2);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -167,22 +183,6 @@ bool dividing::body_1(snakehead::Int& out)
     return false;
 }
 
-// L19: finally: (when an error that stays a fault unwinds the try)
-void dividing::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"dividing",
-                                                              "generator_dropped_fault.py", 18};
-    snakehead::print("dividing finally");
-    // L23: print(10 // d)
-    snakehead::Int floordiv_1{};
-    if (!snakehead::floordiv(snakehead::Int(10), d, floordiv_1)) {
-        snakehead::tb_here(&fn_, 23);
-        return;
-    }
-    snakehead::print(floordiv_1);
-    snakehead::print("never");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool dividing::snk_h_step(snakehead::Int& out)
 {
@@ -199,8 +199,7 @@ bool dividing::snk_h_step(snakehead::Int& out)
     case 0:
         // L19: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -209,7 +208,20 @@ bool dividing::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("dividing finally");
+        snakehead::shadow::safe_point();
+        // L23: print(10 // d)
+        floordiv_1 = snakehead::Int{};
+        if (!snakehead::floordiv(snakehead::Int(10), d, floordiv_1)) {
+            snakehead::tb_here(&fn_, 23);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print(floordiv_1);
+        snakehead::shadow::safe_point();
+        snakehead::print("never");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -260,6 +272,7 @@ void dividing::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->d);
+    snakehead::trace(t, this->floordiv_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -297,14 +310,6 @@ bool calm::body_1(snakehead::Int& out)
     return false;
 }
 
-// L28: finally: (when an error that stays a fault unwinds the try)
-void calm::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"calm", "generator_dropped_fault.py",
-                                                              27};
-    snakehead::print("calm finally", name);
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool calm::snk_h_step(snakehead::Int& out)
 {
@@ -321,8 +326,7 @@ bool calm::snk_h_step(snakehead::Int& out)
     case 0:
         // L28: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -331,8 +335,15 @@ bool calm::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("calm finally", name);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 31);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -410,6 +421,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* d = snakehead::make<::snk::generator_dropped_fault::dividing>(0);
     // L38: print(next(d))
@@ -419,6 +431,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_fault::calm>("between");
     // L40: print(next(c))
@@ -428,6 +441,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3);
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* i = snakehead::make<::snk::generator_dropped_fault::indexing>(snakehead::list<snakehead::Int>{1,
                                                                                                                                        2});
@@ -438,6 +452,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_4);
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::print("main ends");
     snakehead::shadow::safe_point();

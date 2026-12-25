@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+FULL_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 
@@ -208,12 +208,15 @@ JOBS = [
     Job("threads-clang", FULL, FFI, [
         py("tests/stop_model_test.py"),
         py("tests/threads_alone_test.py"),
+        py("tests/host_shares_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
+    ]),
+    Job("threads-clang-builds", FULL, FFI, [
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),

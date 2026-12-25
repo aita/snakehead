@@ -214,7 +214,7 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
-// A typed module's Enum that dynamic code uses (compiler/lib/semantic/enum_twins.ml), which has an
+// A typed module's Enum that dynamic code uses (compiler/ocaml/src/semantic/enum_twins.ml), which has an
 // enum_twin_ giving the name its members are known by there: in an Any it is dynamic code's object for the
 // member. (dynamic.cpp; None before that code has given them)
 namespace dyn {
@@ -426,8 +426,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
     }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
-// A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
-// all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
+// A dict of dynamic code (of any keys) where a dict[str, Any] is read, when its keys are all strs: it is
+// that dict from then on (dynamic.cpp sets the hook when such a dict can be); false for another value
 extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
 // What snakehead.log looks into of dynamic code's: a dict of any keys, each pair given to [pair] ('d'; a key
 // that is no str is a TypeError), a set ('s'), or
@@ -550,8 +550,8 @@ inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
     e->encoding_ = stored(e, static_cast<Object*>(unbox_str(encoding).object()));
     e->object_ = stored(e, static_cast<Object*>(unbox_str(object).object()));
     e->reason_ = stored(e, static_cast<Object*>(unbox_str(reason).object()));
-    e->start_ = unbox_int(start).value();
-    e->end_ = unbox_int(end).value();
+    e->start_ = unbox_int(start).clamped();
+    e->end_ = unbox_int(end).clamped();
     e->filled_ = true;
 }
 }  // namespace detail

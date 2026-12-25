@@ -225,6 +225,8 @@ bool verify_shared_mark(Region *regions, Status *st) noexcept
 
 }  // namespace
 
+void several_threads_are(bool several) noexcept { detail::several_threads.store(several, std::memory_order_release); }
+
 void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept
 {
     g_lock_wait.store(wait, std::memory_order_release);

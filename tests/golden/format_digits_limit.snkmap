@@ -4,22 +4,22 @@ file format_digits_limit.impl.cpp format_digits_limit.py
 21 6 def show(v: float, spec: str) -> None:
 28 7 try:
 32 8 print(f"{v:{spec}}")
-l 29 41
-43 10 print("ValueError", e)
-l 42 45
-47 7 try:
-f 22 49 6 show
-52 13 def main() -> None:
-57 14 show(1.5, "8.2f")
-60 15 show(1.5, "9999999999999999999")
-62 16 show(1.5, ".99999999999999999999f")
-64 17 show(1.5, "9223372036854775808")
-66 18 try:
-68 19 print(f"{2.5:.9000000000000000000f}")
-l 67 71
-73 21 print("ValueError", e)
-l 72 75
-76 18 try:
-f 53 78 13 main
-81 24 main()
-f 82 89 1 <module>
+l 29 42
+46 10 print("ValueError", e)
+l 43 55
+56 7 try:
+f 22 57 6 show
+60 13 def main() -> None:
+66 14 show(1.5, "8.2f")
+69 15 show(1.5, "9999999999999999999")
+71 16 show(1.5, ".99999999999999999999f")
+73 17 show(1.5, "9223372036854775808")
+75 18 try:
+78 19 print(f"{2.5:.9000000000000000000f}")
+l 76 82
+86 21 print("ValueError", e)
+l 83 95
+96 18 try:
+f 61 97 13 main
+100 24 main()
+f 101 108 1 <module>

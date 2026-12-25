@@ -110,8 +110,17 @@ template <class T> void Body<T>::init_(Vec<T>* at, Vec<T>* speed, T mass)
 template <class T> snakehead::str Body<T>::repr_() const
 {
     using snakehead::repr_text;
-    return snakehead::format("Body(at=", at->repr_(), ", speed=", speed->repr_(), ", mass=",
-                             repr_text(mass), ")");
+    const auto snk_h_text_at = at->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_speed = speed->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_mass = repr_text(mass);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Body(at=", snk_h_text_at, ", speed=", snk_h_text_speed, ", mass=",
+                             snk_h_text_mass, ")");
 }
 
 // (object.__str__: its __repr__)

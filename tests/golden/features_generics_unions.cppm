@@ -96,7 +96,11 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "features_generics_unions.py", 34};
-    return xs[0];
+    SNK_FRAME(T);
+    // L35: return xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 35);
+    return item_1;
 }
 
 // L38: def pair[T, U](a: T, b: U) -> tuple[T, U]:

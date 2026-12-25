@@ -171,15 +171,19 @@ JH(h_calln)
 JH(h_dget)
 {
     Object* d = R[opB(ins)].p;
-    R[opA(ins)] = is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d))[as_str(R[opC(ins)])]
-                               : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[iv(R[opC(ins)])];
+    Word v;
+    if (!(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).item(as_str(R[opC(ins)]), v)
+          : is_a_dict(d) ? dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).item(AnyKey{R[opC(ins)]}, v)
+                         : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).item(iv(R[opC(ins)]), v)))
+        return 1;
+    R[opA(ins)] = v;
     return 0;
 }
 JH(h_dset)
 {
     Object* d = R[opA(ins)].p;
-    if (is_dict_s(d))
-        dict<str, Word>::of_object(static_cast<VDictS*>(d)).set(as_str(R[opB(ins)]), R[opC(ins)]);
+    if (has_strs(d))
+        with_strs(d, [&](auto o) { o.set(as_str(R[opB(ins)]), R[opC(ins)]); });
     else
         dict<Int, Word>::of_object(static_cast<VDictI*>(d)).set(iv(R[opB(ins)]), R[opC(ins)]);
     return 0;
@@ -187,17 +191,31 @@ JH(h_dset)
 JH(h_din)
 {
     Object* d = R[opC(ins)].p;
-    R[opA(ins)] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).contains(as_str(R[opB(ins)]))
+    R[opA(ins)] = wi(has_strs(d) ? with_strs(d, [&](auto o) { return o.contains(as_str(R[opB(ins)])); })
                                   : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).contains(iv(R[opB(ins)])));
     return 0;
 }
 JH(h_eqs) { R[opA(ins)] = wi(as_str(R[opB(ins)]) == as_str(R[opC(ins)])); return 0; }
 JH(h_nes) { R[opA(ins)] = wi(!(as_str(R[opB(ins)]) == as_str(R[opC(ins)]))); return 0; }
 JH(h_strlen) { R[opA(ins)] = wi(as_str(R[opB(ins)]).size().value()); return 0; }
-JH(h_sget) { R[opA(ins)] = of_str(as_str(R[opB(ins)])[iv(R[opC(ins)])]); return 0; }
+JH(h_sget)
+{
+    str c = snakehead::unfilled<str>();
+    if (!as_str(R[opB(ins)]).item(iv(R[opC(ins)]), c))
+        return 1;
+    R[opA(ins)] = of_str(c);
+    return 0;
+}
 JH(h_concat) { R[opA(ins)] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); return 0; }
-JH(h_lgetv) { R[opA(ins)] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); return 0; }
-JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return 0; }
+JH(h_lgetv)
+{
+    const Word v = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)]));
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return raised() ? 1 : 0; }
 JH(h_is) { R[opA(ins)] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); return 0; }
 JH(h_newtup)
 {
@@ -214,7 +232,14 @@ JH(h_isinst)
     R[opA(ins)] = wi(o != nullptr && is_instance(o, im->classrefs[ip[1]].desc));
     return 0;
 }
-JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1], opC(ins) != 0); return 0; }
+JH(h_box)
+{
+    const Word v = opC(ins) == 2 ? box_field(R[opB(ins)], im, ip[1]) : box_as(R[opB(ins)], im, ip[1], opC(ins) != 0);
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
 JH(h_dynto)
 {
     const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
@@ -238,6 +263,8 @@ JH(h_resume)
         R[a] = x;
         R[a + 1] = wi(0);
     } else {
+        if (raised())
+            return 1;
         R[a].u = 0;
         R[a + 1] = wi(1);
     }
@@ -271,7 +298,7 @@ JH(h_attr)
     const std::string_view name = const_name(im, w >> 8);
     fill_attr(cell, pair[0], name);
     if (script_class(pair[0]) != nullptr && dyn_attr_fast(op, pair, name, nullptr, &R[opA(ins)]))
-        return 0;
+        return raised() ? 1 : 0;
     const Word v = dyn_exec(op, name, pair, two ? 2 : opC(ins));
     if (raised())
         return 1;
@@ -327,7 +354,12 @@ JH(h_callf)
 JH(h_callm)
 {
     const std::uint32_t a = opA(ins);
-    return pushed(method_by_name(R[a].p, ip + 2, im->consts[ip[1]]), R + a, a, ip + 2, M_NEXT, nullptr, cell);
+    const Func* f = method_by_name(R[a].p, ip + 2, im->consts[ip[1]]);
+    if (f == nullptr) {   // (AttributeError pending)
+        frames[nframes - 1].ip = ip + 2;
+        return 2;
+    }
+    return pushed(f, R + a, a, ip + 2, M_NEXT, nullptr, cell);
 }
 // a function value called by dynamic code, its arguments taken as they are
 JH(h_dyncall)
@@ -779,13 +811,19 @@ void Compiler::instruction(std::uint32_t pc)
     case LGET: case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
     case LGETB: { static constexpr StencilId t[] = T6(LGETB); binary(pc, t, b, c); wrote_t(a); break; }
-    case LSET: case LSETI: case LSETR: case LSETF: {
+    case LSET: {
+        const bool i = now.in_t(b);
+        emit(now.in_f(c) ? (i ? ST_LSETW_TF : ST_LSETW_MF) : i ? ST_LSETW_TM : now.in_t(c) ? ST_LSETW_MT : ST_LSETW_MM, pc);
+        break;
+    }
+    case LSETI: case LSETR: case LSETF: {
         const bool i = now.in_t(b);
         emit(now.in_f(c) ? (i ? ST_LSET_TF : ST_LSET_MF) : i ? ST_LSET_TM : now.in_t(c) ? ST_LSET_MT : ST_LSET_MM, pc);
         break;
     }
     case LSETB: emit(now.in_t(b) ? ST_LSETB_TM : now.in_t(c) ? ST_LSETB_MT : ST_LSETB_MM, pc); break;
-    case LAPPEND: case LAPPENDI: case LAPPENDR: case LAPPENDF:
+    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); break;
+    case LAPPENDI: case LAPPENDR: case LAPPENDF:
         emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc);
         break;
     case LAPPENDB: emit(ST_LAPPENDB_M, pc); break;
@@ -967,11 +1005,12 @@ bool Compiler::run(FnCode* out)
 
 void print_stats()
 {
-    std::fprintf(stderr, "jit: %llu functions, %llu instructions, %zu bytes of code (%llu hot), %.3f ms; %llu by a helper, %llu left to the interpreter\n",
-                 static_cast<unsigned long long>(cache.functions), static_cast<unsigned long long>(cache.instructions), cache.used,
-                 static_cast<unsigned long long>(cache.hot), static_cast<double>(cache.nanoseconds) / 1e6,
-                 static_cast<unsigned long long>(cache.helpers), static_cast<unsigned long long>(cache.exits_static));
-    std::fprintf(stderr, "jit: entered %llu times; left at:", static_cast<unsigned long long>(cache.entered));
+    const auto n = [](std::uint64_t v) { return std::to_string(v); };
+    const std::uint64_t us = cache.nanoseconds / 1000;
+    const std::string part = n(us % 1000);
+    snakehead::write_line(snakehead::Stream::err, "jit: " + n(cache.functions) + " functions, " + n(cache.instructions) + " instructions, " + n(cache.used) + " bytes of code (" + n(cache.hot)
+                          + " hot), " + n(us / 1000) + "." + std::string(3 - part.size(), '0') + part + " ms; " + n(cache.helpers) + " by a helper, " + n(cache.exits_static) + " left to the interpreter");
+    std::string left = "jit: entered " + n(cache.entered) + " times; left at:";
     static const char* const names[] = {
 #define OP(name) #name,
 #include "../opcodes.def"
@@ -979,8 +1018,8 @@ void print_stats()
     };
     for (int k = 0; k < op_count; k++)
         if (cache.left_at[k] != 0)
-            std::fprintf(stderr, " %s %llu", names[k], static_cast<unsigned long long>(cache.left_at[k]));
-    std::fputc('\n', stderr);
+            left += " " + std::string(names[k]) + " " + n(cache.left_at[k]);
+    snakehead::write_line(snakehead::Stream::err, left);
 }
 
 // Whether a list's block, count and capacity are where the stencils read them
@@ -1015,7 +1054,7 @@ void start()
     }
     const std::vector<unsigned char> constants(std::begin(stencil_rodata), std::end(stencil_rodata));
     if (!layout_ok() || !reserve() || !install(constants)) {
-        std::fputs("shvm: the JIT cannot run here; interpreting\n", stderr);
+        snakehead::write_line(snakehead::Stream::err, "shvm: the JIT cannot run here; interpreting");
         threshold = ~0u;
         return;
     }

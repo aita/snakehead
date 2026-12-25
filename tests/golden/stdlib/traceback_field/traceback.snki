@@ -11,7 +11,7 @@ class FrameSummary: heap
   field line: str | None
   def __init__(filename: str, lineno: int | None, name: str, line: str | None) -> None: may raise ValueError; may allocate; escapes filename, lineno, name
   def __eq__(other: FrameSummary) -> bool: noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 def extract_tb(tb: TracebackType | None, limit: int | None) -> list[FrameSummary]: may raise ValueError; may allocate; escapes limit
 def $init() -> None: noalloc
 cpp-interface 39d8bddb81394890944656316fc21251

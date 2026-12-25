@@ -20,13 +20,16 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_keyword.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+              snakehead::str);
     ::snk::keyword::snk_h_init();
     SNK_CHECK(2);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::keyword::kwlist);
+    SNK_CHECK(4);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::keyword::softkwlist);
+    SNK_CHECK(5);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = [] {
@@ -49,9 +52,18 @@ void snk_h_top()
             ::snk::std_keyword::word = word_item_1;
             SNK_SAFEPOINT(6);
             ::snk::std_keyword::snk_h_set_word = true;
-            snakehead::print(::snk::std_keyword::word,
-                             ::snk::keyword::iskeyword(::snk::std_keyword::word),
-                             ::snk::keyword::issoftkeyword(::snk::std_keyword::word));
+            // L7: print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
+            snakehead::str word_1 = ::snk::std_keyword::word;
+            snakehead::shadow::root<2>(snk_roots_, word_1);
+            snakehead::str word_2 = ::snk::std_keyword::word;
+            bool snk_u = ::snk::keyword::iskeyword(word_2);
+            snakehead::str word_3 = ::snk::std_keyword::word;
+            snakehead::shadow::root<3>(snk_roots_, word_3);
+            snakehead::print(word_1, snk_u, ::snk::keyword::issoftkeyword(word_3));
+            snakehead::shadow::root<2>(snk_roots_, word_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(7);
         }
     }
 }

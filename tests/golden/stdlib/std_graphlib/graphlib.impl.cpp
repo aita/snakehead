@@ -178,8 +178,7 @@ bool TopologicalSorter_static_order::snk_h_step(snakehead::Any& out)
             }
             generator_1 = tmp_2;
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -476,6 +475,7 @@ void TopologicalSorter::prepare()
                 SNK_CHECK(116);
                 snk_h_comp_115_32.append(
                         snakehead::line_arg(tmp_6));
+                SNK_CHECK(116);
             }
         }
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_115_32);

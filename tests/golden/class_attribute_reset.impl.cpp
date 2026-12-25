@@ -102,16 +102,19 @@ void snk_h_top()
     snakehead::Int a_2 = ::snk::class_attribute_reset::a();
     SNK_CHECK(32);
     snakehead::print(a_1, a_2);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     ::snk::class_attribute_reset::b();
     SNK_CHECK(33);
     snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur == nullptr,
                      ::snk::class_attribute_reset::union_text_(::snk::class_attribute_reset::snk_h_class_CZd_lim));
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
                                                                                                      4));
     if (::snk::class_attribute_reset::snk_h_class_CZd_cur != nullptr) {
         snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur->k);
+        SNK_CHECK(37);
         snakehead::shadow::safe_point();
         ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
     }

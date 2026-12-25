@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**For Snakehead 0.4. `memoryview` of a `bytes`, a `bytearray` and an `mmap` is built** (sections 3 and 4); the rest is proposed.
+**Status: built in part** (checked 2026-12-25). `memoryview` of a `bytes`, a `bytearray` and an `mmap` is built (sections 3 and 4); the rest is proposed.
 It joins three plans: the writable `memoryview` with slices and `cast`, `Span[T]` of [records.md](records.md) (section 9), and `mmap`. [memoryview.md](memoryview.md) is the read-only view of a `bytes`; this
 note widens it and takes back its section 1's "A bytearray: not now".
 

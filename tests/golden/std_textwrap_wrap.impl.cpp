@@ -23,9 +23,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::std_textwrap_wrap::TEXT_ = snakehead::stored_global<snakehead::str>("Look, goof-ball -- use the -b option!  It's a well-known e-mail-like  thing.\tSee \"here.\" And 'there'? Yes! supercalifragilisticexpialidocious café-au-lait and x--y, a---b, --foo, -1-2, I'm done.\n");
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::str, snakehead::str);
     {
         auto&& snk_held_4 = snakehead::list<snakehead::Int>{3, 7, 10, 16, 30, 70};
         snakehead::shadow::root<0>(snk_roots_, snk_held_4);
@@ -36,48 +36,53 @@ void snk_h_top()
             SNK_SAFEPOINT(7);
             ::snk::std_textwrap_wrap::snk_h_set_width = true;
             // L8: print(wrap(TEXT, width))
+            snakehead::Int width_1 = ::snk::std_textwrap_wrap::width;
             snakehead::list<snakehead::str> wrap_1 = ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_,
-                                                                           ::snk::std_textwrap_wrap::width,
-                                                                           "", "", true, true,
-                                                                           false, true, true, true,
-                                                                           8,
+                                                                           width_1, "", "", true,
+                                                                           true, false, true, true,
+                                                                           true, 8,
                                                                            std::variant<snakehead::Int,
                                                                            std::monostate>{std::in_place_index<1>},
                                                                            " [...]");
             SNK_CHECK(8);
             snakehead::print(wrap_1);
+            SNK_CHECK(8);
             // L9: print(wrap(TEXT, width, break_long_words=False))
+            snakehead::Int width_2 = ::snk::std_textwrap_wrap::width;
             snakehead::list<snakehead::str> wrap_2 = ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_,
-                                                                           ::snk::std_textwrap_wrap::width,
-                                                                           "", "", true, true,
-                                                                           false, false, true, true,
-                                                                           8,
+                                                                           width_2, "", "", true,
+                                                                           true, false, false, true,
+                                                                           true, 8,
                                                                            std::variant<snakehead::Int,
                                                                            std::monostate>{std::in_place_index<1>},
                                                                            " [...]");
             SNK_CHECK(9);
             snakehead::print(wrap_2);
+            SNK_CHECK(9);
             // L10: print(wrap(TEXT, width, break_on_hyphens=False, fix_sentence_endings=True))
+            snakehead::Int width_3 = ::snk::std_textwrap_wrap::width;
             snakehead::list<snakehead::str> wrap_3 = ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_,
-                                                                           ::snk::std_textwrap_wrap::width,
-                                                                           "", "", true, true, true,
-                                                                           true, true, false, 8,
+                                                                           width_3, "", "", true,
+                                                                           true, true, true, true,
+                                                                           false, 8,
                                                                            std::variant<snakehead::Int,
                                                                            std::monostate>{std::in_place_index<1>},
                                                                            " [...]");
             SNK_CHECK(10);
             snakehead::print(wrap_3);
+            SNK_CHECK(10);
             // L11: print(wrap(TEXT, width, drop_whitespace=False, expand_tabs=False))
+            snakehead::Int width_4 = ::snk::std_textwrap_wrap::width;
             snakehead::list<snakehead::str> wrap_4 = ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_,
-                                                                           ::snk::std_textwrap_wrap::width,
-                                                                           "", "", false, true,
-                                                                           false, true, false, true,
-                                                                           8,
+                                                                           width_4, "", "", false,
+                                                                           true, false, true, false,
+                                                                           true, 8,
                                                                            std::variant<snakehead::Int,
                                                                            std::monostate>{std::in_place_index<1>},
                                                                            " [...]");
             SNK_CHECK(11);
             snakehead::print(wrap_4);
+            SNK_CHECK(11);
             {
                 auto&& snk_held_5 = snakehead::list<snakehead::Int>{1, 2, 4};
                 snakehead::shadow::root<2>(snk_roots_, snk_held_5);
@@ -91,8 +96,11 @@ void snk_h_top()
                         [&] {
                             SNK_FRAME(void);
                             // L14: print(wrap(TEXT, width, max_lines=lines))
+                            snakehead::Int width_5 = ::snk::std_textwrap_wrap::width;
+                            snakehead::Int lines_1 = ::snk::std_textwrap_wrap::lines;
+                            snakehead::shadow::root<4>(snk_roots_, lines_1);
                             snakehead::list<snakehead::str> wrap_5 = ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_,
-                                                                                           ::snk::std_textwrap_wrap::width,
+                                                                                           width_5,
                                                                                            "", "",
                                                                                            true,
                                                                                            true,
@@ -101,13 +109,19 @@ void snk_h_top()
                                                                                            true,
                                                                                            true, 8,
                                                                                            std::variant<snakehead::Int,
-                                                                                           std::monostate>{std::in_place_index<0>, ::snk::std_textwrap_wrap::lines},
+                                                                                           std::monostate>{std::in_place_index<0>, lines_1},
                                                                                            " [...]");
                             SNK_CHECK(14);
                             snakehead::print(wrap_5);
+                            SNK_CHECK(14);
                         },
                         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                            snakehead::print(snakehead::exception_str(e));
+                            SNK_FRAME(void);
+                            // L16: print(e)
+                            snakehead::str tmp_1 = snakehead::exception_str(e);
+                            SNK_CHECK(16);
+                            snakehead::print(tmp_1);
+                            SNK_CHECK(16);
                         }));
                     SNK_PASS
                 }
@@ -120,30 +134,32 @@ void snk_h_top()
                                                   std::variant<snakehead::Int,
                                                   std::monostate>{std::in_place_index<1>},
                                                   " [...]");
-    snakehead::shadow::root<4>(snk_roots_, fill_1);
+    snakehead::shadow::root<5>(snk_roots_, fill_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::print(fill_1);
-    snakehead::shadow::root<4>(snk_roots_, fill_1);
+    snakehead::shadow::root<5>(snk_roots_, fill_1);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!", width=11, placeholder="..."))
     snakehead::str shorten_1 = ::snk::textwrap::shorten(::snk::std_textwrap_wrap::TEXT_, 30, "", "",
                                                         true, true, false, true, true, true, 8,
                                                         " [...]");
-    snakehead::shadow::root<5>(snk_roots_, shorten_1);
+    snakehead::shadow::root<6>(snk_roots_, shorten_1);
     SNK_CHECK(18);
     snakehead::str shorten_2 = ::snk::textwrap::shorten("Hello  world!", 12, "", "", true, true,
                                                         false, true, true, true, 8, " [...]");
-    snakehead::shadow::root<6>(snk_roots_, shorten_2);
+    snakehead::shadow::root<7>(snk_roots_, shorten_2);
     SNK_CHECK(18);
     snakehead::str shorten_3 = ::snk::textwrap::shorten("Hello  world!", 11, "", "", true, true,
                                                         false, true, true, true, 8, "...");
-    snakehead::shadow::root<7>(snk_roots_, shorten_3);
+    snakehead::shadow::root<8>(snk_roots_, shorten_3);
     SNK_CHECK(18);
     snakehead::print(shorten_1, shorten_2, shorten_3);
-    snakehead::shadow::root<5>(snk_roots_, shorten_1);
-    snakehead::shadow::root<6>(snk_roots_, shorten_2);
-    snakehead::shadow::root<7>(snk_roots_, shorten_3);
+    snakehead::shadow::root<6>(snk_roots_, shorten_1);
+    snakehead::shadow::root<7>(snk_roots_, shorten_2);
+    snakehead::shadow::root<8>(snk_roots_, shorten_3);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     ::snk::std_textwrap_wrap::w = snakehead::stored_global<::snk::textwrap::TextWrapper*>(snakehead::init(snakehead::make<::snk::textwrap::TextWrapper>(),
                                                                                                           20,
@@ -159,15 +175,16 @@ void snk_h_top()
                                                                                                           std::variant<snakehead::Int,
                                                                                                           std::monostate>{std::in_place_index<0>, 3},
                                                                                                           " (more)"));
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     // L20: print(w.wrap(TEXT))
     snakehead::list<snakehead::str> wrap_6 = ::snk::std_textwrap_wrap::w->wrap(::snk::std_textwrap_wrap::TEXT_);
     SNK_CHECK(20);
     snakehead::print(wrap_6);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::std_textwrap_wrap::w->max_lines = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(::snk::std_textwrap_wrap::w,
                                                                                                              std::variant<snakehead::Int,
@@ -177,6 +194,7 @@ void snk_h_top()
     snakehead::str fill_2 = ::snk::std_textwrap_wrap::w->fill(::snk::std_textwrap_wrap::TEXT_);
     SNK_CHECK(23);
     snakehead::print(fill_2);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)), textwrap.wrap("a\u00a0b c", 2))
     snakehead::list<snakehead::str> wrap_7 = ::snk::textwrap::wrap("", 70, "", "", true, true,
@@ -184,19 +202,19 @@ void snk_h_top()
                                                                    std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<1>},
                                                                    " [...]");
-    snakehead::shadow::root<8>(snk_roots_, wrap_7);
+    snakehead::shadow::root<9>(snk_roots_, wrap_7);
     SNK_CHECK(24);
     snakehead::str fill_3 = ::snk::textwrap::fill("   ", 70, "", "", true, true, false, true, true,
                                                   true, 8, std::variant<snakehead::Int,
                                                   std::monostate>{std::in_place_index<1>},
                                                   " [...]");
-    snakehead::shadow::root<9>(snk_roots_, fill_3);
+    snakehead::shadow::root<10>(snk_roots_, fill_3);
     SNK_CHECK(24);
     snakehead::str shorten_4 = ::snk::textwrap::shorten("", 10, "", "", true, true, false, true,
                                                         true, true, 8, " [...]");
     SNK_CHECK(24);
     snakehead::str snk_u = snakehead::repr(shorten_4);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> wrap_8 = ::snk::textwrap::wrap("a b c", 2, "", "", true, true,
                                                                    false, true, true, true, 8,
@@ -205,12 +223,13 @@ void snk_h_top()
                                                                    " [...]");
     SNK_CHECK(24);
     snakehead::print(wrap_7, fill_3, snk_u, wrap_8);
-    snakehead::shadow::root<9>(snk_roots_, fill_3);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::root<8>(snk_roots_, wrap_7);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, fill_3);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    snakehead::shadow::root<9>(snk_roots_, wrap_7);
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -221,7 +240,16 @@ void snk_h_top()
             SNK_CHECK(26);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L28: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<12>(snk_roots_, tmp_2);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<12>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(28);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

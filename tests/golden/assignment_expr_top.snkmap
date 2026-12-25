@@ -7,15 +7,15 @@ f 21 29 15 use
 32 4 data = [3, 1, 2]
 42 5 if (n := len(data)) > 2:
 48 6 print("long", n)
-52 7 print(n + (n := 7) + n)
-62 8 while (item := data.pop()) != 3:
-73 9 print(item)
-75 10 print(item)
-77 11 total = 0
-79 12 print([total := total + v for v in range(4)], total)
-98 20 print(use(), total)
-103 21 print(total + (total := 1) + use())
-115 22 if (k := total) > 1 or (k := 0) == 0:
-124 23 print(k)
-f 33 127 1 <module>
-130 4 data = [3, 1, 2]
+53 7 print(n + (n := 7) + n)
+64 8 while (item := data.pop()) != 3:
+75 9 print(item)
+78 10 print(item)
+81 11 total = 0
+83 12 print([total := total + v for v in range(4)], total)
+103 20 print(use(), total)
+109 21 print(total + (total := 1) + use())
+122 22 if (k := total) > 1 or (k := 0) == 0:
+131 23 print(k)
+f 33 135 1 <module>
+138 4 data = [3, 1, 2]

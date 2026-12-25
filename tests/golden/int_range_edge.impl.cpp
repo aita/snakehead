@@ -269,6 +269,7 @@ void main()
     snakehead::print(walk_1, walk_2, walk_3);
     snakehead::shadow::root<1>(snk_roots_, walk_1);
     snakehead::shadow::root<2>(snk_roots_, walk_2);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     // L49: print(down(-edge + 3, -edge - 4), down(5, 0))
     snakehead::list<snakehead::Int> down_1 = ::snk::int_range_edge::down((-edge).value() + 3,
@@ -281,6 +282,7 @@ void main()
     snakehead::print(down_1, down_2);
     snakehead::shadow::root<3>(snk_roots_, down_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: print(nested(3, edge + 2), nested(2, 10))
     snakehead::Int nested_1 = ::snk::int_range_edge::nested(3, edge + 2);
@@ -290,6 +292,7 @@ void main()
     SNK_CHECK(50);
     snakehead::print(nested_1, nested_2);
     snakehead::shadow::root<4>(snk_roots_, nested_1);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     // L51: print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
     snakehead::list<snakehead::Int> snk_h_comp_51_15;
@@ -328,6 +331,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_51_46);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(early(edge - 1, edge + 10), early(0, 5))
     snakehead::Int early_1 = ::snk::int_range_edge::early(edge - 1, edge + 10);
@@ -337,12 +341,14 @@ void main()
     SNK_CHECK(52);
     snakehead::print(early_1, early_2);
     snakehead::shadow::root<11>(snk_roots_, early_1);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(walk(-(2**70), -(2**70) + 4))
     snakehead::Int walk_4 = ::snk::int_range_edge::walk(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
                                                         ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1073741820u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }()));
     SNK_CHECK(53);
     snakehead::print(walk_4);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 

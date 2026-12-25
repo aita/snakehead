@@ -1,8 +1,13 @@
 # The performance budget
 
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-25). Of the ranked list at the end, 2 is built, and of 4 the part for functions
+that call nothing ([recursion-limit.md](recursion-limit.md)); the others are for choosing, 1 with a design of its own.
+
 Where the instructions of a release build go that the same program written in C++ does not spend,
 mechanism by mechanism, and what could take each away. The goal is C++'s and Rust's speed with
-CPython's semantics. Nothing here is built; the list at the end is for choosing.
+CPython's semantics. The tables are from before 2 was built.
 
 ## The programs
 
@@ -139,7 +144,7 @@ a part of it. "Semantics" is what of CPython's behaviour or of the safety it tou
 | 1 | **Ranges across functions**: a parameter's, a field's and a result's range from every place in the program that writes it (designed in [program-ranges.md](program-ranges.md), where a simulation gives less: spectral 7% while its products take 128 bits, entities 0, tiles only by its lists' elements) | ints: spectral 45%, lcg 26%, tiles 20%, entities 13%; part of fannkuch's 66% | large: a fixed point over the program, its ports, and what an extension or a host may call stays without | none |
 | 2 | **A frame of the shadow stack only where a collection steps** (built since: `without_frame` in [memory.md](../memory.md); fannkuch 13.6%, pool 3%, tiles 2%): in a function whose only steps are its own safe points, the slots are filled in the safe point's cold branch | fannkuch 14%, tiles 2% | small: `shadow.ml` | none |
 | 3 | **More bounds from relations**: `x % len(xs)` through a function's result, `y * W + x` under a field's length, a list's element read under a test in another function | tiles 22%, lcg 15%, fannkuch 5% | middle: on the relations there are; most of it after 1 | none |
-| 4 | **Only functions on a cycle of calls count the depth** | entities 14%, tiles 8% | small to middle: the graph of calls, a reserve of stack for the longest chain that does not count | the depth at which RecursionError comes |
+| 4 | **Only functions on a cycle of calls count the depth** (now all count but those that call nothing) | entities 14%, tiles 8% | small to middle: the graph of calls, a reserve of stack for the longest chain that does not count | the depth at which RecursionError comes |
 | 5 | **Objects made while a mark is under way are marked at once**, instead of logged and traced | not measured: a part of the log's 9% and the marking's 22% of bintrees (the stores' share of the barrier is 14%) | middle: the collector and its model | none; memory freed one collection later |
 | 6 | **What the compiler knows of memory told to clang**: a list's length and storage held in locals over a loop that cannot change them, a field over one that writes it alone, alias scopes for the rest | the last 7 of lcg's 46 instructions, much of what is left in tiles and spectral (an estimate) | middle to large | none with one thread; a shared object's fields must still be read |
 | 7 | **One flag for the interrupt and the collector's step**, tested once a round, and in counted loops once in some rounds | one flag: entities 3.6% and at most 1 to 2% elsewhere (below); once in some rounds: nbody 5%, and loops clang can then vectorise | middle: a signal or another thread must raise the program's flag, and none may be lost as it is lowered; then middle | Ctrl-C comes up to that many rounds later |

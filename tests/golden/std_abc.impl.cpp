@@ -197,8 +197,10 @@ void main()
         snakehead::str describe_1 = s->describe();
         SNK_CHECK(56);
         snakehead::print(describe_1);
+        SNK_CHECK(56);
     }
     snakehead::print(tag_obj.make()->label());
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     snakehead::print(shapes.unchecked(0) != nullptr);
     snakehead::shadow::unroot<1>(snk_roots_);

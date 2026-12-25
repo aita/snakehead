@@ -41,6 +41,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_9_17);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::str s = "q\001\002r";
     snakehead::shadow::root<4>(snk_roots_, s);
@@ -62,6 +63,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_12_19);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     // L14: print(len("a\x011\x02b"), ord("\x01"), ord("\x02"))
     snakehead::Int snk_u_1 = snakehead::len("a\0011\002b");

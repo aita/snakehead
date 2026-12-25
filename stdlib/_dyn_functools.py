@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
 """functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
-(compiler/lib/syntax/twins.ml).
+(compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz
 Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

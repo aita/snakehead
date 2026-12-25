@@ -16,37 +16,37 @@ f 39 46 17 __floordiv__
 f 50 57 20 __mod__
 60 23 def __pow__(self, k: int) -> "M":
 65 24 return M(self.x**k)
-f 61 68 23 __pow__
-71 26 def __and__(self, o: "M") -> bool:
-73 27 return self.x > 0 and o.x > 0
-77 29 def __or__(self, o: "M") -> bool:
-79 30 return self.x > 0 or o.x > 0
-83 32 def __xor__(self, o: "M") -> bool:
-85 33 return (self.x > 0) != (o.x > 0)
-89 35 def __lshift__(self, k: int) -> "M":
-94 36 return M(self.x * 2**k)
-f 90 97 35 __lshift__
-100 38 def __rshift__(self, k: int) -> "M":
-105 39 return M(self.x / 2**k)
-f 101 110 38 __rshift__
-113 41 def __rmatmul__(self, k: float) -> "M":
-115 42 return M(k * self.x)
-119 44 def __radd__(self, k: float) -> "M":
-121 45 return M(k + self.x)
-133 49 def __init__(self) -> None:
-138 50 self.m = M(3.0)
-139 51 self.ms = [M(1.0), M(2.0)]
-f 134 140 49 __init__
-156 54 def main() -> None:
-165 55 a, b = M(2.0), M(5.0)
-169 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
-195 57 a @= b
-197 58 a <<= 1
-200 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
-203 60 h = Holder()
-207 61 h.m @= b
-213 62 h.ms[1] @= h.m
-220 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
-f 157 223 54 main
-226 66 main()
-f 227 234 1 <module>
+f 61 70 23 __pow__
+73 26 def __and__(self, o: "M") -> bool:
+75 27 return self.x > 0 and o.x > 0
+79 29 def __or__(self, o: "M") -> bool:
+81 30 return self.x > 0 or o.x > 0
+85 32 def __xor__(self, o: "M") -> bool:
+87 33 return (self.x > 0) != (o.x > 0)
+91 35 def __lshift__(self, k: int) -> "M":
+96 36 return M(self.x * 2**k)
+f 92 101 35 __lshift__
+104 38 def __rshift__(self, k: int) -> "M":
+109 39 return M(self.x / 2**k)
+f 105 116 38 __rshift__
+119 41 def __rmatmul__(self, k: float) -> "M":
+121 42 return M(k * self.x)
+125 44 def __radd__(self, k: float) -> "M":
+127 45 return M(k + self.x)
+139 49 def __init__(self) -> None:
+144 50 self.m = M(3.0)
+145 51 self.ms = [M(1.0), M(2.0)]
+f 140 146 49 __init__
+162 54 def main() -> None:
+171 55 a, b = M(2.0), M(5.0)
+175 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
+202 57 a @= b
+204 58 a <<= 1
+207 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
+211 60 h = Holder()
+215 61 h.m @= b
+221 62 h.ms[1] @= h.m
+231 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
+f 163 235 54 main
+238 66 main()
+f 239 246 1 <module>

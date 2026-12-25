@@ -241,12 +241,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_roots.cppm threads_roots.py
 0 211 main()
 25 10 class Node:
@@ -412,18 +412,18 @@ f 560 581 162 held_up
 697 202 ys = make(200, 1000)
 700 203 got = total(xs)
 704 204 if got != want or len(ys) != 200:
-705 205 bad.append(f"round {r}, {which}: {got} for {want}")
-711 206 t.join()
-721 207 print(bad)
-f 585 725 169 main
-728 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-736 20 GATE = Lock()
-738 21 AGAIN = RLock()
-741 22 ROUNDS = 12
-743 23 BOX = Box()
-750 24 EMPTY: list[Node] = []
-753 159 SHARED: list[Box] = []
-f 729 756 1 <module>
-759 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-776 169 def main() -> None:
-781 211 main()
+706 205 bad.append(f"round {r}, {which}: {got} for {want}")
+714 206 t.join()
+724 207 print(bad)
+f 585 729 169 main
+732 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+740 20 GATE = Lock()
+742 21 AGAIN = RLock()
+745 22 ROUNDS = 12
+747 23 BOX = Box()
+754 24 EMPTY: list[Node] = []
+757 159 SHARED: list[Box] = []
+f 733 760 1 <module>
+763 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+780 169 def main() -> None:
+785 211 main()

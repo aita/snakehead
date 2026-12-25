@@ -14,9 +14,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #endif
-#if defined(_MSC_VER) && !defined(__clang__)
-#include <intrin.h>   // _ReturnAddress
-#endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #endif
@@ -62,19 +59,8 @@ std::atomic<const void*> interrupt_poll_thread{nullptr};
 // Whether this thread takes requests (interrupt.hpp: all but a job's workers).
 thread_local bool interrupt_taker = true;
 
-// KeyboardInterrupt() with no args, as CPython's signal handler raises it, first raised at [at]:
-// the safe point in the generated code that called safepoint_slow (the report of an uncaught one
-// names its line, not this file's).
-void raise_keyboard_interrupt([[maybe_unused]] void* at)
-{
-    KeyboardInterrupt* e = make<KeyboardInterrupt>();
-#if defined(__EMSCRIPTEN__)
-    e->raised_at = e;   // located, with no place (WebAssembly finds a frame by its own walk)
-#else
-    e->raised_at = at;   // raise() keeps a place already set
-#endif
-    raise(e);
-}
+// KeyboardInterrupt() with no args, as CPython's signal handler raises it
+void raise_keyboard_interrupt() { raise(make<KeyboardInterrupt>()); }
 
 }  // namespace
 
@@ -115,13 +101,6 @@ void set_stand_alone()
 
 bool detail::safepoint_slow()
 {
-#if defined(_MSC_VER) && !defined(__clang__)
-    void* const at = _ReturnAddress();
-#elif defined(__EMSCRIPTEN__)
-    void* const at = nullptr;
-#else
-    void* const at = __builtin_return_address(0);
-#endif
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::safepoint_seen();
 #endif
@@ -133,19 +112,13 @@ bool detail::safepoint_slow()
 #if defined(SNAKEHEAD_HOST_TRACE)
         host_trace::interrupted();
 #endif
-        raise_keyboard_interrupt(at);
+        raise_keyboard_interrupt();
         return false;
     }
 #if !defined(SNAKEHEAD_OUTPUT_CANNOT_FAIL)
     if ((state & interrupt_output) != 0 && interrupt_taker) {
         if (const int code = take_output_error(1); code != 0) {
-            BaseException* e = system_error(code);
-#if defined(__EMSCRIPTEN__)
-            e->raised_at = e;
-#else
-            e->raised_at = at;
-#endif
-            raise(e);
+            raise(system_error(code));
             return false;
         }
     }
@@ -165,7 +138,7 @@ bool detail::safepoint_slow()
 #if defined(SNAKEHEAD_HOST_TRACE)
             host_trace::interrupted();
 #endif
-            raise_keyboard_interrupt(at);
+            raise_keyboard_interrupt();
             return false;
         }
     }

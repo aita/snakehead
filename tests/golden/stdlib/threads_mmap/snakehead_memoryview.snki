@@ -69,8 +69,8 @@ class memoryview: heap
   def _window_from(at: int) -> int: may allocate
   def _place(at: int) -> int: may allocate
   def _packed(at: int, data: bytearray) -> None: may raise ValueError, ZeroDivisionError; may allocate; escapes at, data
-  def _writable(size: int) -> bytearray: may raise TypeError, ValueError, MemoryError; may allocate; escapes size
-  def _filled_by(readinto: Callable[[bytearray], int]) -> int: may raise TypeError, ZeroDivisionError, ValueError, MemoryError; may allocate
+  def _writable(size: int) -> bytearray: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate; escapes size
+  def _filled_by(readinto: Callable[[bytearray], int]) -> int: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError; may allocate
   def release() -> None: may raise Exception; noalloc
   def __enter__() -> memoryview: may raise ValueError; noalloc; escapes self
   def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: may raise Exception; noalloc

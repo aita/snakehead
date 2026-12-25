@@ -34,6 +34,7 @@ void main()
     snakehead::print(::snk::generic_partial_constrained::twice<snakehead::Int,
                      snakehead::str>(3, "a"), ::snk::generic_partial_constrained::twice<double,
                      snakehead::Int>(1.5, 2));
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
     snakehead::Int total_1 = ::snk::generic_partial_constrained::total<snakehead::Int, snakehead::str>(snakehead::list<snakehead::Int>{1, 2, 3},
@@ -45,6 +46,7 @@ void main()
     SNK_CHECK(54);
     snakehead::print(total_1, total_2);
     snakehead::shadow::root<0>(snk_roots_, total_1);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print(countdown(3, "a"), countdown(2.5, 7))
     snakehead::Int countdown_1 = ::snk::generic_partial_constrained::countdown<snakehead::Int, snakehead::str>(3,
@@ -56,6 +58,7 @@ void main()
     SNK_CHECK(55);
     snakehead::print(countdown_1, countdown_2);
     snakehead::shadow::root<1>(snk_roots_, countdown_1);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
     std::pair<double, snakehead::str> scaled_1 = ::snk::generic_partial_constrained::scaled<snakehead::Int, snakehead::Int, snakehead::str>(2,
@@ -67,6 +70,7 @@ void main()
                                                                                                                                     5);
     SNK_CHECK(56);
     snakehead::print(scaled_1, scaled_2);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(bumped(3, "z"), bumped(1.5, 2, base=4))
     snakehead::Int bumped_1 = ::snk::generic_partial_constrained::bumped<snakehead::Int, snakehead::str>(3,
@@ -76,6 +80,7 @@ void main()
     double bumped_2 = ::snk::generic_partial_constrained::bumped<double, snakehead::Int>(1.5, 2, 4);
     SNK_CHECK(57);
     snakehead::print(bumped_1, bumped_2);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(withargs(3, 4), withargs(1.5, 2))
     snakehead::Int withargs_1 = ::snk::generic_partial_constrained::withargs<snakehead::Int>(3,
@@ -85,6 +90,7 @@ void main()
                                                                              snakehead::tuple_of<snakehead::Int>{2});
     SNK_CHECK(58);
     snakehead::print(withargs_1, withargs_2);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> out_;
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -92,6 +98,7 @@ void main()
     snakehead::print(out_);
     snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::list<double> out2;
     snakehead::shadow::root<3>(snk_roots_, out2);
@@ -111,11 +118,13 @@ void main()
     snakehead::print(closed_1, closed_2);
     snakehead::shadow::root<4>(snk_roots_, closed_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::generic_partial_constrained::keep<snakehead::Int,
                      snakehead::list<snakehead::Int>>(1, snakehead::list<snakehead::Int>{2, 3}),
                      ::snk::generic_partial_constrained::keep<double,
                      std::tuple<snakehead::str>>(2.5, std::tuple<snakehead::str>{"q"}));
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int,
                                  snakehead::str)> g = ::snk::generic_partial_constrained::countdown<snakehead::Int, snakehead::str>;
@@ -128,6 +137,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<6>(snk_roots_, result_1);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int,
                                  snakehead::str)> h = ::snk::generic_partial_constrained::twice<snakehead::Int, snakehead::str>;
@@ -140,6 +150,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(result_2);
     snakehead::shadow::root<8>(snk_roots_, result_2);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 

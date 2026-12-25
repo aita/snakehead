@@ -28,7 +28,7 @@ void error(snakehead::str what, snakehead::fn<snakehead::Any()> f)
     static constexpr snakehead::Function fn_{"error", "struct_memoryview.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(f));
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::try_(
@@ -39,12 +39,26 @@ void error(snakehead::str what, snakehead::fn<snakehead::Any()> f)
             snakehead::shadow::safe_point();
             snakehead::print(what, "raised nothing");
             snakehead::shadow::root<0>(snk_roots_, what);
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError, snakehead::IndexError, ::snk::struct_::error>([&](snakehead::Exception* e) {
-            snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L13: print(what, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(13);
+            snakehead::shadow::safe_point();
+            snakehead::print(what, snk_u, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -443,6 +457,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
     ::snk::snakehead_memoryview::memoryview* snk_h_part_struct_buffer_28_10 = v->_part(std::variant<snakehead::Int,
@@ -559,6 +574,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print(struct.unpack_from("4s3p?", v[2:], 1))
     ::snk::snakehead_memoryview::memoryview* snk_h_part_struct_buffer_29_10 = v->_part(std::variant<snakehead::Int,
@@ -613,6 +629,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::print(snk_h_part_struct_struct_29_10);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_11 = snakehead::list<snakehead::Int>{17, -21, -2,
@@ -757,6 +774,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(total);
     snakehead::shadow::root<26>(snk_roots_, total);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 
@@ -1018,6 +1036,7 @@ void writes(snakehead::bytearray a)
     SNK_CHECK(42);
     bool snk_h_part_struct_struct_42_4 = true;
     snakehead::print(a.hex());
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: struct.pack_into("<I", v[4:], 0, 7)
     ::snk::snakehead_memoryview::memoryview* snk_h_part_struct_buffer_44_4 = v->_part(std::variant<snakehead::Int,
@@ -1212,6 +1231,7 @@ void writes(snakehead::bytearray a)
     SNK_CHECK(47);
     bool snk_h_part_struct_struct_47_4 = true;
     snakehead::print(a.hex());
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_14 = snakehead::list<snakehead::Int>{18, -3, -30};
@@ -1229,6 +1249,7 @@ void writes(snakehead::bytearray a)
     ::snk::struct_memoryview::error("value", lambda_closure_3{v});
     SNK_CHECK(51);
     snakehead::print(a.hex());
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     ::snk::struct_memoryview::error("large", lambda_closure_4{v});
     SNK_CHECK(53);
@@ -1253,6 +1274,7 @@ void writes(snakehead::bytearray a)
     SNK_CHECK(60);
     snakehead::print(a.hex());
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
 }
 

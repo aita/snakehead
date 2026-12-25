@@ -7,8 +7,8 @@ Loud.__lt__: noraise; may allocate: line 32 calls Loud.__str__, which allocates 
 Picky.__init__: noraise; noalloc
 Picky.__gt__: may raise ValueError; noalloc
 fresh: noraise; may allocate: line 59 allocates a list
-$init: may raise ValueError; may allocate: line 62 allocates a V object (it escapes: stored in a literal at line 62)
-$start: may raise ValueError; may allocate: line 7 calls $init, which allocates a V object (it escapes: stored in a literal at line 62) (line 62)
+$init: may raise ValueError, NameError; may allocate: line 62 allocates a V object (it escapes: stored in a literal at line 62)
+$start: may raise ValueError, NameError; may allocate: line 7 calls $init, which allocates a V object (it escapes: stored in a literal at line 62) (line 62)
 lambda (line 63): noraise; may allocate: line 63 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
 lambda (line 63): noraise; may allocate: line 63 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
 lambda (line 64): noraise; may allocate: line 64 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)

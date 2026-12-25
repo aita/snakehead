@@ -17,13 +17,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "build" / "bench" / "relations"
-CHECKED = ["selfhost/print_cpp.py", "tests/cases/std_itertools.py", "bench/relations/index.py", "tests/corpus/aobench.py"]
+CHECKED = ["compiler/python/print_cpp.py", "tests/cases/std_itertools.py", "bench/relations/index.py", "tests/corpus/aobench.py"]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--old", type=Path, required=True)
-    ap.add_argument("--new", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--new", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--runs", type=int, default=9)
     ap.add_argument("--scale", type=int, default=4)
     args = ap.parse_args()

@@ -57,11 +57,14 @@ void main()
     SNK_CHECK(33);
     snakehead::print(hash32_1, hash32_2, ::snk::shift_constants::masked(-3),
                      ::snk::shift_constants::masked(std::int64_t{1125899906842624}));
+    SNK_CHECK(33);
     std::int64_t a = -1;
     snakehead::print(snakehead::lshift64(a, 63), snakehead::lshift64(a * 2, 62),
                      snakehead::rshift64(a, 63));
+    SNK_CHECK(35);
     std::int64_t k = 0;
     snakehead::print(snakehead::lshift64(k, 100), 5 & HIGH, std::int64_t{1374389534720} & HIGH);
+    SNK_CHECK(37);
 }
 
 }  // namespace snk::shift_constants

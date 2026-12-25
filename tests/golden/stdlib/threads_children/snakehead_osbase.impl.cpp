@@ -1856,6 +1856,7 @@ snakehead::Iterator<snakehead::str>* Environ::snk_u_ZuZuiter_Zu()
 // L182: def __repr__(self) -> str:
 snakehead::str Environ::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
     snakehead::list<snakehead::str> snk_h_comp_183_25;
@@ -1874,6 +1875,7 @@ snakehead::str Environ::repr_()
                                      snakehead::Asked{snk_h_comp_183_25_own_1});
         }
     }
+    SNK_CHECK(183);
     snakehead::str shown = snakehead::str(", ").join(snk_h_comp_183_25);
     snakehead::shadow::root<4>(snk_roots_, shown);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_183_25);
@@ -1989,6 +1991,7 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
             SNK_CHECK(219);
         }
     }
+    SNK_CHECK(218);
 }
 
 }  // namespace snk::snakehead_osbase

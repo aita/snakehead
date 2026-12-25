@@ -98,6 +98,7 @@ snakehead::Int f1(N* a)
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(38);
         snakehead::shadow::safe_point();
         return ::snk::global_narrowed_silent::cur->n + snakehead::small(t);
     }
@@ -164,6 +165,7 @@ void snk_h_top()
     SNK_CHECK(61);
     snakehead::print(f1_1, f2_1, ::snk::global_narrowed_silent::a->hits);
     snakehead::shadow::root<1>(snk_roots_, f1_1);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
 }
 

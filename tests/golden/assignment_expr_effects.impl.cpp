@@ -60,13 +60,11 @@ snakehead::Int low(snakehead::Int x)
     // L10: if (y := x & 7) > 3 and (z := y & 3) != 0:
     //          return y + z
     y = static_cast<std::int64_t>(x.low_bits() & 7ULL);
-    bool and_1 = y > 3;
-    if (and_1) {
+    if (y > 3) {
         z = y & 3;
-        and_1 = z != 0;
-    }
-    if (and_1) {
-        return snakehead::small(y + z);
+        if (z != 0) {
+            return snakehead::small(y + z);
+        }
     }
     return snakehead::small(y);
 }
@@ -111,7 +109,7 @@ void late()
     snakehead::Cell<bool>* snk_h_bound_value = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> show = show_closure_0{value, snk_h_bound_value};
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
-              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
+              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, value);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_value);
     snakehead::shadow::root<2>(snk_roots_, show);
@@ -125,10 +123,20 @@ void late()
             snakehead::shadow::safe_point();
             snakehead::print(result_1);
             snakehead::shadow::root<3>(snk_roots_, result_1);
+            SNK_CHECK(33);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L35: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -141,12 +149,13 @@ void late()
     value->value = snakehead::stored<snakehead::Int>(value, snk_h_walrus37_11);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int result_2 = show();
-    snakehead::shadow::root<4>(snk_roots_, result_2);
+    snakehead::shadow::root<5>(snk_roots_, result_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_walrus37_11, result_2);
-    snakehead::shadow::root<4>(snk_roots_, result_2);
+    snakehead::shadow::root<5>(snk_roots_, result_2);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 
@@ -178,6 +187,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, low_1);
     snakehead::shadow::root<2>(snk_roots_, low_2);
     snakehead::shadow::root<3>(snk_roots_, run_1);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::assignment_expr_effects::late();
     SNK_CHECK(41);

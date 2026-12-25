@@ -64,9 +64,6 @@ struct _contextmanager_tag_2 final : snakehead::Generator<snakehead::str, snakeh
     // L17: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L17: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
@@ -91,6 +88,7 @@ struct _contextmanager_swallow final : snakehead::Generator<snakehead::NoneType,
     static constexpr bool holds_exc = true;
     snakehead::tuple_of<snakehead::str> kinds;
     snakehead::KeyError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -123,6 +121,7 @@ struct _contextmanager_reraise final : snakehead::Generator<snakehead::Int, snak
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     snakehead::ValueError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -323,6 +322,7 @@ struct _contextmanager_first final : snakehead::Generator<T, snakehead::NoneType
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::list<T> items;
+    T item_1 = snakehead::unset<T>();
 
     explicit _contextmanager_first(snakehead::list<T> items);
 
@@ -358,7 +358,14 @@ template <class T> bool _contextmanager_first<T>::snk_h_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         // L85: yield items[0]
-        snakehead::shadow::root<1>(snk_roots_, out = items[0]);
+        item_1 = snakehead::unfilled<T>();
+        if (!items.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 85);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::shadow::root<1>(snk_roots_, out = item_1);
         state = 1;
         return true;
     case 1:;
@@ -401,6 +408,7 @@ template <class T> void _contextmanager_first<T>::trace_fields(snakehead::Tracer
 {
     snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->items);
+    snakehead::trace(t, this->item_1);
 }
 
 template <class T> const snakehead::GcType _contextmanager_first<T>::gc_type{sizeof(_contextmanager_first<T>),
@@ -543,9 +551,6 @@ struct Account_Zucontextmanager_transaction final : snakehead::Generator<snakehe
     // L140: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L140: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // L140: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
@@ -586,9 +591,6 @@ struct _contextmanager_plain_gen final : snakehead::Generator<snakehead::Int, sn
     // L112: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L112: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -614,6 +616,8 @@ struct _contextmanager_captured_gen final : snakehead::Generator<snakehead::str,
     snakehead::str prefix;
     snakehead::Int n;
     snakehead::KeyError* e = nullptr;
+    snakehead::str tmp_1;
+    snakehead::str value_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;

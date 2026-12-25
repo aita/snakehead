@@ -154,7 +154,8 @@ snakehead::Any row(snakehead::Int n)
     snakehead::range_bounds(snk_h_v_i_49_17_from_1, snk_h_v_i_49_17_to_1, 1, snk_h_v_i_49_17_a_1,
                             snk_h_v_i_49_17_b_1, nullptr, &snk_h_v_i_49_17_cut_1);
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Any>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any);
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_49_17);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_49_17_from_1);
@@ -174,8 +175,21 @@ snakehead::Any row(snakehead::Int n)
             snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_49_17_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
-            snk_h_comp_49_17.append(static_cast<std::int64_t>(snk_h_v_i_49_17_big_1.low_bits() & 1ULL) != 0 ? snakehead::box(snk_h_v_i_49_17_big_1 * snk_h_v_i_49_17_big_1) : snakehead::box(snakehead::to_str(snk_h_v_i_49_17_big_1)));
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
+            // L49: [i * i if i % 2 else str(i) for i in range(n)])
+            snakehead::Any value_1;
+            snakehead::shadow::root<6>(snk_roots_, value_1);
+            if (static_cast<std::int64_t>(snk_h_v_i_49_17_big_1.low_bits() & 1ULL) != 0) {
+                snakehead::shadow::root<6>(snk_roots_,
+                                           value_1 = snakehead::box(snk_h_v_i_49_17_big_1 * snk_h_v_i_49_17_big_1));
+            } else {
+                snakehead::str tmp_1 = snakehead::to_str(snk_h_v_i_49_17_big_1);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
+                SNK_CHECK(49);
+                snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::box(tmp_1));
+            }
+            snk_h_comp_49_17.append(value_1);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(49);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -188,18 +202,19 @@ snakehead::Any row(snakehead::Int n)
             for (; snk_h_v_i_49_17 < snk_h_v_i_49_17_end_1; snk_h_v_i_49_17++) {
                 snakehead::shadow::safe_point();
                 snk_h_comp_49_17.append(static_cast<std::int64_t>(static_cast<std::uint64_t>(snk_h_v_i_49_17) & 1ULL) != 0 ? snakehead::box(snakehead::Int(snk_h_v_i_49_17) * snakehead::Int(snk_h_v_i_49_17)) : snakehead::box(snakehead::to_str(snakehead::Int(snk_h_v_i_49_17))));
+                SNK_CHECK(49);
             }
         }
     }
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
                                                {snakehead::box(snk_h_comp_49_17)});
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
+    snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_49_17);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
-    return tmp_1;
+    return tmp_2;
 }
 
 // L52: def other(n: int) -> Any:

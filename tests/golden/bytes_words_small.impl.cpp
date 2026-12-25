@@ -24,8 +24,8 @@ void read(snakehead::bytes data, snakehead::Int i)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(data), decltype(i), snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::try_(
@@ -84,6 +84,7 @@ void read(snakehead::bytes data, snakehead::Int i)
             snakehead::print(i, snk_h_part_struct_item_8_17, snk_h_part_struct_item_8_55,
                              snk_h_part_struct_struct_8_93);
             snakehead::shadow::root<1>(snk_roots_, i);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
             // L9: print(i, struct.unpack_from("<i", data, i)[0], struct.unpack_from(">i", data, i)[0], struct.unpack_from("<I", data, i)[0])
             snakehead::Int snk_h_part_struct_at_9_17;
@@ -134,15 +135,24 @@ void read(snakehead::bytes data, snakehead::Int i)
             snakehead::print(i, snk_h_part_struct_item_9_17, snk_h_part_struct_item_9_55,
                              snk_h_part_struct_item_9_93);
             snakehead::shadow::root<1>(snk_roots_, i);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
-            snakehead::print(i, snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L11: print(i, e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            SNK_CHECK(11);
+            snakehead::shadow::safe_point();
+            snakehead::print(i, tmp_3);
             snakehead::shadow::root<1>(snk_roots_, i);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     // L12: print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
     //            int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little", signed=True))
     std::int64_t snk_h_part_bytes_word_12_13;
@@ -150,21 +160,21 @@ void read(snakehead::bytes data, snakehead::Int i)
         snk_h_part_bytes_word_12_13 = snakehead::structs::read_uint(data, i, 2, true).value();
     } else {
         // L12: int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
-        snakehead::Int tmp_3 = snakehead::int_from_bytes(data.slice(i, i + 2), "little", false);
-        snakehead::shadow::root<8>(snk_roots_, tmp_3);
+        snakehead::Int tmp_4 = snakehead::int_from_bytes(data.slice(i, i + 2), "little", false);
+        snakehead::shadow::root<9>(snk_roots_, tmp_4);
         snakehead::shadow::root<1>(snk_roots_, i);
         SNK_CHECK(12);
         snakehead::shadow::safe_point();
-        snk_h_part_bytes_word_12_13 = static_cast<std::int64_t>(tmp_3.low_bits() & 65535ULL);
+        snk_h_part_bytes_word_12_13 = static_cast<std::int64_t>(tmp_4.low_bits() & 65535ULL);
     }
     snakehead::Int snk_h_part_bytes_word_12_56;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_part_bytes_word_12_56);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_part_bytes_word_12_56);
     if (0 <= i && 0 <= snakehead::small(snakehead::len(data).value() - 2) - i) {
-        snakehead::shadow::root<9>(snk_roots_,
-                                   snk_h_part_bytes_word_12_56 = snakehead::structs::read_int(data, i, 2, false));
+        snakehead::shadow::root<10>(snk_roots_,
+                                    snk_h_part_bytes_word_12_56 = snakehead::structs::read_int(data, i, 2, false));
     } else {
-        snakehead::shadow::root<9>(snk_roots_,
-                                   snk_h_part_bytes_word_12_56 = snakehead::int_from_bytes(data.slice(i, i + 2), "big", true));
+        snakehead::shadow::root<10>(snk_roots_,
+                                    snk_h_part_bytes_word_12_56 = snakehead::int_from_bytes(data.slice(i, i + 2), "big", true));
         snakehead::shadow::root<1>(snk_roots_, i);
         SNK_CHECK(12);
         snakehead::shadow::safe_point();
@@ -174,20 +184,20 @@ void read(snakehead::bytes data, snakehead::Int i)
         snk_h_part_bytes_word_13_10 = snakehead::structs::read_uint(data, i, 3, false).value();
     } else {
         // L13: int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little", signed=True))
-        snakehead::Int tmp_4 = snakehead::int_from_bytes(data.slice(i, i + 3), "big", false);
-        snakehead::shadow::root<10>(snk_roots_, tmp_4);
+        snakehead::Int tmp_5 = snakehead::int_from_bytes(data.slice(i, i + 3), "big", false);
+        snakehead::shadow::root<11>(snk_roots_, tmp_5);
         snakehead::shadow::root<1>(snk_roots_, i);
         SNK_CHECK(13);
         snakehead::shadow::safe_point();
-        snk_h_part_bytes_word_13_10 = static_cast<std::int64_t>(tmp_4.low_bits() & 16777215ULL);
+        snk_h_part_bytes_word_13_10 = static_cast<std::int64_t>(tmp_5.low_bits() & 16777215ULL);
     }
     snakehead::Int snk_h_part_bytes_word_13_50;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_part_bytes_word_13_50);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_bytes_word_13_50);
     if (0 <= i && 0 <= snakehead::small(snakehead::len(data).value() - 4) - i) {
-        snakehead::shadow::root<11>(snk_roots_,
+        snakehead::shadow::root<12>(snk_roots_,
                                     snk_h_part_bytes_word_13_50 = snakehead::structs::read_int(data, i, 4, true));
     } else {
-        snakehead::shadow::root<11>(snk_roots_,
+        snakehead::shadow::root<12>(snk_roots_,
                                     snk_h_part_bytes_word_13_50 = snakehead::int_from_bytes(data.slice(i, i + 4), "little", true));
         snakehead::shadow::root<1>(snk_roots_, i);
         SNK_CHECK(13);
@@ -197,9 +207,10 @@ void read(snakehead::bytes data, snakehead::Int i)
     snakehead::print(i, snk_h_part_bytes_word_12_13, snk_h_part_bytes_word_12_56,
                      snk_h_part_bytes_word_13_10, snk_h_part_bytes_word_13_50);
     snakehead::shadow::root<1>(snk_roots_, i);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_part_bytes_word_12_56);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_part_bytes_word_13_50);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_part_bytes_word_12_56);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_part_bytes_word_13_50);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
 }
 
@@ -211,7 +222,7 @@ void write(snakehead::bytearray out_, snakehead::Int i, snakehead::Int v)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(out_), decltype(i), decltype(v), snakehead::bytearray,
               snakehead::Int, snakehead::Int, snakehead::bytearray, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, v);
@@ -311,9 +322,18 @@ void write(snakehead::bytearray out_, snakehead::Int i, snakehead::Int v)
             bool snk_h_part_struct_struct_19_8 = true;
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
-            snakehead::print(i, v, snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L21: print(i, v, e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_1);
+            SNK_CHECK(21);
+            snakehead::shadow::safe_point();
+            snakehead::print(i, v, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, i);
+            snakehead::shadow::root<10>(snk_roots_, tmp_1);
             snakehead::shadow::root<2>(snk_roots_, v);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(21);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -321,6 +341,7 @@ void write(snakehead::bytearray out_, snakehead::Int i, snakehead::Int v)
     SNK_PASS
     snakehead::print(out_.hex());
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
 
@@ -486,6 +507,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, total_1);
     snakehead::shadow::root<10>(snk_roots_, total_2);
     snakehead::shadow::root<11>(snk_roots_, total_3);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
 

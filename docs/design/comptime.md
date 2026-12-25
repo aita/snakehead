@@ -2,8 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Proposed, for Snakehead 0.4; nothing is built, and nothing of it goes into 0.3.** What is said of
-mypy was tried with mypy `--strict`. Today's compiler refuses a metaclass and `__init_subclass__`,
+**Status: proposed** (checked 2026-12-25). For Snakehead 0.4; nothing is built.
+
+What is said of mypy was tried with mypy `--strict`. Today's compiler refuses a metaclass and `__init_subclass__`,
 and calls an unmarked class decorator after the class statement (decorators.md, section 4).
 
 **Goal.** Library code that works on classes when the program is compiled: it reads a class's
@@ -162,7 +163,7 @@ start, as CPython runs it. What follows:
 |---|---|---|
 | CPython | the whole language at once | the compiler must work with no Python installed; another version would give another program; arbitrary code runs in every build |
 | The register VM | the whole typed subset | a VM for the build machine in every compiler install, cross builds included; a decorator's module must be compiled and run before its users are even declared, so none could be in the module it is used in; values must come back as trees (decorators.md, section 3, "not chosen"); the self-hosted compiler would carry a VM |
-| **An evaluator over the syntax tree** | no dependency; deterministic; a pass like `Syntax.Decorate` and `Syntax.Memo`, portable to `selfhost/` in the same way | a small language |
+| **An evaluator over the syntax tree** | no dependency; deterministic; a pass like `Syntax.Decorate` and `Syntax.Memo`, portable to `compiler/python/` in the same way | a small language |
 
 The plan's language: assignments of compile-time values (numbers, strs, bools, None, tuples and
 lists of them, types, fields, functions), `for` over such a list, `if`, comparisons, f-strings,
@@ -183,7 +184,7 @@ loop's variable is a compile error; a helper called once per field binds afresh 
 **Declared methods only (C3).** Tried: a decorator typed `type[T] -> type[T]` that adds `to_json`
 leaves mypy saying `"J" has no attribute "to_json"`; with a base class that declares it, the call
 passes. Section 8 has the other doors. The cost is the one base class a class has; explicit
-Protocol bases (types.md, "not yet") would lift it.
+Protocol bases (not supported yet: types.md, "Protocols") would lift it.
 
 **The constructor is given, not written.** A `def` cannot have one parameter per field without
 `exec` (how `dataclasses` does it). `comptime.constructor` is the one primitive: parameters in
@@ -257,7 +258,7 @@ the price of a step before checking. Editors want a language server, later. Not 
 | 5 | `constructor`, `dataclass_transform` read by the checker | 400 lines |
 | 6 | `@comptime.base`: `Class`, `build` before the class, class keywords; the metaclass in the support package; the refusals (`Enum`, `@dataclass`) | 300 lines of Python, 500 of OCaml |
 | 7 | Clients: `total_ordering`, then `Record`'s methods; as a test, a small library of checked models (records.md, section 9) | 400 lines of Python |
-| 8 | The port of 3 and 4 to `selfhost/`, compared tree for tree with the OCaml | as `decorate.py` was |
+| 8 | The port of 3 and 4 to `compiler/python/`, compared tree for tree with the OCaml | as `decorate.py` was |
 
 Open, for the owner:
 

@@ -65,6 +65,7 @@ SNK_SMALL bool Loud::snk_u_ZuZugt_Zu(V* other)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("Loud.gt", tag, other->tag);
+    SNK_CHECK(28);
     return n > other->n;
 }
 
@@ -86,11 +87,11 @@ bool Bad::snk_u_ZuZult_Zu(V* other)
 {
     static constexpr snakehead::Function fn_{"__lt__", "ordered_sorting.py", 33};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L34: raise ValueError(f"bad {self.n}")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("bad ", n))),
-              34);
+    snakehead::str value_1 = snakehead::format("bad ", n);
+    SNK_CHECK(34);
+    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 34);
 }
 
 void Bad::trace_fields(snakehead::Tracer& t) const
@@ -223,11 +224,12 @@ void snk_h_top()
     //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
     //      )
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::str, D*, snakehead::str,
-              snakehead::str, std::pair<double, double>, snakehead::str, snakehead::Int,
-              snakehead::str, V*, snakehead::str, snakehead::Int, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, V*, snakehead::list<snakehead::Int>, SubBag<V*>*,
-              snakehead::shadow::ErasedWide, V*, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::list<V*>, V*);
+              snakehead::str, snakehead::str, std::pair<double, double>, snakehead::str,
+              snakehead::Int, snakehead::str, V*, snakehead::str, snakehead::Int,
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, V*,
+              snakehead::list<snakehead::Int>, SubBag<V*>*, snakehead::shadow::ErasedWide, V*,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::list<V*>, V*,
+              snakehead::str, snakehead::str);
     snakehead::Int outer_1 = ::snk::ordered_sorting::outer<snakehead::Int>(snakehead::list<snakehead::Int>{3,
                                                                                                            1,
                                                                                                            2});
@@ -249,15 +251,19 @@ void snk_h_top()
     snakehead::shadow::root<3>(snk_roots_, outer_4);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_1 =
-            outer_4->str_();
+    snakehead::str _str_1 = outer_4->str_();
+    snakehead::shadow::root<4>(snk_roots_, _str_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::print(
             snakehead::line_arg(outer_1), snk_u,
-            snakehead::line_arg(outer_3), snk_u_1);
+            snakehead::line_arg(outer_3),
+            snakehead::line_arg(_str_1));
     snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L98: lo, hi = ends(vs)
     std::pair<V*, V*> values_1 = ::snk::ordered_sorting::ends<V*>(::snk::ordered_sorting::vs);
@@ -272,73 +278,76 @@ void snk_h_top()
     //          larger(4, 5),
     //          larger("a", "b"),
     //      )
-    snakehead::str snk_u_2 =
+    snakehead::str snk_u_1 =
             ::snk::ordered_sorting::lo->tag;
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
-    snakehead::str snk_u_3 =
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::str snk_u_2 =
             ::snk::ordered_sorting::hi->tag;
-    snakehead::shadow::root<5>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
     std::pair<double, double> ends_1 = ::snk::ordered_sorting::ends<double>(snakehead::list<double>{2.5,
                                                                                                     1.5});
-    snakehead::shadow::root<6>(snk_roots_, ends_1);
+    snakehead::shadow::root<7>(snk_roots_, ends_1);
     SNK_CHECK(102);
     V* larger_1 = ::snk::ordered_sorting::larger<V*>(snakehead::init(snakehead::make<V>(), 1, "p"),
                                                      snakehead::init(snakehead::make<V>(), 1, "q"));
     SNK_CHECK(103);
-    snakehead::str snk_u_4 =
+    snakehead::str snk_u_3 =
             larger_1->tag;
-    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
     snakehead::Int larger_2 = ::snk::ordered_sorting::larger<snakehead::Int>(4, 5);
-    snakehead::shadow::root<8>(snk_roots_, larger_2);
+    snakehead::shadow::root<9>(snk_roots_, larger_2);
     SNK_CHECK(104);
     snakehead::str larger_3 = ::snk::ordered_sorting::larger<snakehead::str>("a", "b");
-    snakehead::shadow::root<9>(snk_roots_, larger_3);
+    snakehead::shadow::root<10>(snk_roots_, larger_3);
     SNK_CHECK(105);
-    snakehead::print(snk_u_2, snk_u_3,
-            snakehead::line_arg(ends_1), snk_u_4,
+    snakehead::print(snk_u_1, snk_u_2,
+            snakehead::line_arg(ends_1), snk_u_3,
             snakehead::line_arg(larger_2),
             snakehead::line_arg(larger_3));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     // L107: print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
     V* least_1 = ::snk::ordered_sorting::least<V*>(::snk::ordered_sorting::vs.slice(0, 0),
                                                    snakehead::init(snakehead::make<V>(), 9, "dflt"));
-    snakehead::shadow::root<10>(snk_roots_, least_1);
+    snakehead::shadow::root<11>(snk_roots_, least_1);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_5 = least_1->tag;
-    snakehead::shadow::root<11>(snk_roots_, snk_u_5);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::str snk_u_4 = least_1->tag;
+    snakehead::shadow::root<12>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::Int least_2 = ::snk::ordered_sorting::least<snakehead::Int>(snakehead::list<snakehead::Int>{1, 0},
                                                                            7);
-    snakehead::shadow::root<12>(snk_roots_, least_2);
+    snakehead::shadow::root<13>(snk_roots_, least_2);
     SNK_CHECK(107);
-    V* least_3 = ::snk::ordered_sorting::least<V*>(::snk::ordered_sorting::vs,
-                                                   ::snk::ordered_sorting::vs[0]);
+    V* item_1 = nullptr;
+    SNK_REQUIRE(::snk::ordered_sorting::vs.item(0, item_1), 107);
+    V* least_3 = ::snk::ordered_sorting::least<V*>(::snk::ordered_sorting::vs, item_1);
     SNK_CHECK(107);
-    snakehead::str snk_u_6 = least_3->tag;
-    snakehead::print(snk_u_5, least_2, snk_u_6);
-    snakehead::shadow::root<12>(snk_roots_, least_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_5);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::str snk_u_5 = least_3->tag;
+    snakehead::print(snk_u_4, least_2, snk_u_5);
+    snakehead::shadow::root<13>(snk_roots_, least_2);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     ::snk::ordered_sorting::down<V*>(::snk::ordered_sorting::vs);
     SNK_CHECK(108);
     // L109: print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
     snakehead::list<snakehead::str> snk_h_comp_109_6;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_109_6);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_109_6);
     {
         auto&& snk_held_1 = ::snk::ordered_sorting::vs;
-        snakehead::shadow::root<14>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<15>(snk_roots_, snk_held_1);
         for (V* snk_h_v_v_109_6 : snk_held_1) {
-            snakehead::shadow::root<15>(snk_roots_, snk_h_v_v_109_6);
+            snakehead::shadow::root<16>(snk_roots_, snk_h_v_v_109_6);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(109);
             snk_h_comp_109_6.append(snk_h_v_v_109_6->tag);
@@ -347,16 +356,17 @@ void snk_h_top()
     snakehead::list<snakehead::Int> only_ints_1 = ::snk::ordered_sorting::only_ints<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                                                     3,
                                                                                                                                     2});
-    snakehead::shadow::root<16>(snk_roots_, only_ints_1);
+    snakehead::shadow::root<17>(snk_roots_, only_ints_1);
     SNK_CHECK(109);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> only_ints_2 = ::snk::ordered_sorting::only_ints<std::pair<snakehead::Int, snakehead::str>>(snakehead::list<std::pair<snakehead::Int,
                                                                                                                                                           snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{2, "b"}});
     SNK_CHECK(109);
     snakehead::print(snk_h_comp_109_6, only_ints_1, only_ints_2);
-    snakehead::shadow::root<16>(snk_roots_, only_ints_1);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_109_6);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, only_ints_1);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_109_6);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     ::snk::ordered_sorting::ns = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                            5,
@@ -364,53 +374,57 @@ void snk_h_top()
     ::snk::ordered_sorting::down<snakehead::Int>(::snk::ordered_sorting::ns);
     SNK_CHECK(111);
     snakehead::print(::snk::ordered_sorting::ns);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     // L113: b = SubBag[V]()
     SubBag<V*>* subbag_1 = snakehead::init_rooted(snakehead::make<SubBag<V*>>());
-    snakehead::shadow::root<17>(snk_roots_, subbag_1);
+    snakehead::shadow::root<18>(snk_roots_, subbag_1);
     SNK_CHECK(113);
     snakehead::shadow::safe_point();
     ::snk::ordered_sorting::b = snakehead::stored_global<SubBag<V*>*>(subbag_1);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(113);
     {
         auto&& snk_held_2 = ::snk::ordered_sorting::vs;
-        snakehead::shadow::root<18>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<19>(snk_roots_, snk_held_2);
         for (V* v_item_1 : snk_held_2) {
-            snakehead::shadow::root<19>(snk_roots_, v_item_1);
+            snakehead::shadow::root<20>(snk_roots_, v_item_1);
             snakehead::shadow::safe_point();
             ::snk::ordered_sorting::v = v_item_1;
             SNK_SAFEPOINT(114);
             ::snk::ordered_sorting::snk_h_set_v = true;
-            ::snk::ordered_sorting::b->add(::snk::ordered_sorting::v);
+            // L115: b.add(v)
+            V* v_1 = ::snk::ordered_sorting::v;
+            ::snk::ordered_sorting::b->add(v_1);
         }
     }
     // L116: print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
     V* low_1 = ::snk::ordered_sorting::b->low();
     SNK_CHECK(116);
-    snakehead::str snk_u_7 = low_1->tag;
-    snakehead::shadow::root<20>(snk_roots_, snk_u_7);
+    snakehead::str snk_u_6 = low_1->tag;
+    snakehead::shadow::root<21>(snk_roots_, snk_u_6);
     snakehead::list<snakehead::str> snk_h_comp_116_19;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_116_19);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_116_19);
     // L116: [v.tag for v in b.take()], b.top().tag)
     snakehead::list<V*> take_1 = ::snk::ordered_sorting::b->take();
-    snakehead::shadow::root<22>(snk_roots_, take_1);
+    snakehead::shadow::root<23>(snk_roots_, take_1);
     SNK_CHECK(116);
     for (V* snk_h_v_v_116_19 : take_1) {
-        snakehead::shadow::root<23>(snk_roots_, snk_h_v_v_116_19);
+        snakehead::shadow::root<24>(snk_roots_, snk_h_v_v_116_19);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(116);
         snk_h_comp_116_19.append(snk_h_v_v_116_19->tag);
     }
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     V* top_1 = ::snk::ordered_sorting::b->top();
     SNK_CHECK(116);
-    snakehead::str snk_u_8 = top_1->tag;
-    snakehead::print(snk_u_7, snk_h_comp_116_19, snk_u_8);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_116_19);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_7);
+    snakehead::str snk_u_7 = top_1->tag;
+    snakehead::print(snk_u_6, snk_h_comp_116_19, snk_u_7);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_116_19);
+    snakehead::shadow::root<21>(snk_roots_, snk_u_6);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -421,7 +435,16 @@ void snk_h_top()
             SNK_CHECK(118);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L120: print("ValueError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<25>(snk_roots_, tmp_1);
+            SNK_CHECK(120);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_1);
+            snakehead::shadow::root<25>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<25>(snk_roots_);
+            SNK_CHECK(120);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -431,11 +454,22 @@ void snk_h_top()
             ::snk::ordered_sorting::empty = snakehead::stored_global<snakehead::list<V*>>(snakehead::list<V*>());
             snakehead::shadow::safe_point();
             ::snk::ordered_sorting::snk_h_set_empty = true;
-            ::snk::ordered_sorting::ends<V*>(::snk::ordered_sorting::empty);
+            // L123: ends(empty)
+            snakehead::list<V*> empty_1 = ::snk::ordered_sorting::empty;
+            ::snk::ordered_sorting::ends<V*>(empty_1);
             SNK_CHECK(123);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L125: print("ValueError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<26>(snk_roots_, tmp_2);
+            SNK_CHECK(125);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_2);
+            snakehead::shadow::root<26>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<26>(snk_roots_);
+            SNK_CHECK(125);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

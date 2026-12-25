@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
 """collections for dynamic code: defaultdict, Counter, OrderedDict and ChainMap, whose keys and
-values may be anything (compiler/lib/syntax/twins.ml). Each is a class that holds a dict; isinstance(x,
+values may be anything (compiler/ocaml/src/syntax/twins.ml). Each is a class that holds a dict; isinstance(x,
 dict) is True of one as in CPython, which the runtime knows by the base class DictBase.
 
 The methods of Counter, OrderedDict and ChainMap are adapted from CPython 3.14's

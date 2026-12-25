@@ -56,8 +56,8 @@ snakehead::str shown(snakehead::Any o)
     SNK_FRAME(snakehead::str);
     SNK_ENTER_POLL();
     bool snk_h_matched_15_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int, snakehead::str, snakehead::bytes,
-              snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::bytes, snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>, snakehead::Any,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
@@ -78,13 +78,19 @@ snakehead::str shown(snakehead::Any o)
         snakehead::shadow::root<0>(snk_roots_, o);
         SNK_CHECK(16);
         snakehead::shadow::safe_point();
-        return snakehead::to_str(n);
+        // L17: return str(n)
+        snakehead::str tmp_1 = snakehead::to_str(n);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, n);
+        SNK_CHECK(17);
+        snakehead::shadow::safe_point();
+        return tmp_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, o);
         if (snakehead::any_is_str(o)) {
             snakehead::shadow::root<0>(snk_roots_, o);
             snakehead::str s = snakehead::unbox_str(o, nullptr);
-            snakehead::shadow::root<2>(snk_roots_, s);
+            snakehead::shadow::root<3>(snk_roots_, s);
             snakehead::shadow::root<0>(snk_roots_, o);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
@@ -103,7 +109,7 @@ snakehead::str shown(snakehead::Any o)
                 if (snakehead::any_is_bytes(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
                     snakehead::bytes b = snakehead::unbox_bytes(o, nullptr);
-                    snakehead::shadow::root<3>(snk_roots_, b);
+                    snakehead::shadow::root<4>(snk_roots_, b);
                     snakehead::shadow::root<0>(snk_roots_, o);
                     SNK_CHECK(22);
                     snakehead::shadow::safe_point();
@@ -114,45 +120,45 @@ snakehead::str shown(snakehead::Any o)
                         snakehead::shadow::root<0>(snk_roots_, o);
                         // L24: []:
                         snakehead::list<snakehead::Any> value_1 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                        snakehead::shadow::root<4>(snk_roots_, value_1);
+                        snakehead::shadow::root<5>(snk_roots_, value_1);
                         if (snakehead::any_is_list(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_list(o,
+                            snakehead::list<snakehead::Any> tmp_2 = snakehead::unbox_list(o,
                                                                                           nullptr);
-                            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+                            snakehead::shadow::root<6>(snk_roots_, tmp_2);
                             snakehead::shadow::root<0>(snk_roots_, o);
                             SNK_CHECK(24);
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_1);
-                            snakehead::shadow::unroot<5>(snk_roots_);
+                            snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_2);
+                            snakehead::shadow::unroot<6>(snk_roots_);
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, o);
                             snakehead::list<snakehead::Any> value_2 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                            snakehead::shadow::root<6>(snk_roots_, value_2);
+                            snakehead::shadow::root<7>(snk_roots_, value_2);
                             if (snakehead::any_is_tuple(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> tmp_2 = snakehead::unbox_tuple(o,
+                                snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_tuple(o,
                                                                                                nullptr);
-                                snakehead::shadow::root<7>(snk_roots_, tmp_2);
+                                snakehead::shadow::root<8>(snk_roots_, tmp_3);
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 SNK_CHECK(24);
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<6>(snk_roots_, value_2 = tmp_2.copy());
-                                snakehead::shadow::unroot<7>(snk_roots_);
+                                snakehead::shadow::root<7>(snk_roots_, value_2 = tmp_3.copy());
+                                snakehead::shadow::unroot<8>(snk_roots_);
                                 snakehead::shadow::safe_point();
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::shadow::root<6>(snk_roots_,
+                                snakehead::shadow::root<7>(snk_roots_,
                                                            value_2 = snakehead::list<snakehead::Any>());
                                 snakehead::shadow::safe_point();
                             }
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<4>(snk_roots_, value_1 = value_2);
-                            snakehead::shadow::unroot<6>(snk_roots_);
+                            snakehead::shadow::root<5>(snk_roots_, value_1 = value_2);
+                            snakehead::shadow::unroot<7>(snk_roots_);
                         }
                         snakehead::shadow::safe_point();
                         snakehead::list<snakehead::Any> snk_h_part_sequence_24_13 = value_1;
-                        snakehead::shadow::unroot<4>(snk_roots_);
+                        snakehead::shadow::unroot<5>(snk_roots_);
                         if (snakehead::len(snk_h_part_sequence_24_13) == 0) {
                             snk_h_matched_15_4 = true;
                             return "[]";
@@ -163,53 +169,53 @@ snakehead::str shown(snakehead::Any o)
                     snakehead::shadow::safe_point();
                     if (!snk_h_matched_15_4) {
                         snakehead::Any a;
-                        snakehead::shadow::root<8>(snk_roots_, a);
+                        snakehead::shadow::root<9>(snk_roots_, a);
                         if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
                             // L26: [a]:
                             snakehead::list<snakehead::Any> value_3 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                            snakehead::shadow::root<9>(snk_roots_, value_3);
+                            snakehead::shadow::root<10>(snk_roots_, value_3);
                             if (snakehead::any_is_list(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_list(o,
+                                snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_list(o,
                                                                                               nullptr);
-                                snakehead::shadow::root<10>(snk_roots_, tmp_3);
+                                snakehead::shadow::root<11>(snk_roots_, tmp_4);
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 SNK_CHECK(26);
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<9>(snk_roots_, value_3 = tmp_3);
-                                snakehead::shadow::unroot<10>(snk_roots_);
+                                snakehead::shadow::root<10>(snk_roots_, value_3 = tmp_4);
+                                snakehead::shadow::unroot<11>(snk_roots_);
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 snakehead::list<snakehead::Any> value_4 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                                snakehead::shadow::root<11>(snk_roots_, value_4);
+                                snakehead::shadow::root<12>(snk_roots_, value_4);
                                 if (snakehead::any_is_tuple(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_tuple(o,
+                                    snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_tuple(o,
                                                                                                    nullptr);
-                                    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+                                    snakehead::shadow::root<13>(snk_roots_, tmp_5);
                                     snakehead::shadow::root<0>(snk_roots_, o);
                                     SNK_CHECK(26);
                                     snakehead::shadow::safe_point();
-                                    snakehead::shadow::root<11>(snk_roots_, value_4 = tmp_4.copy());
-                                    snakehead::shadow::unroot<12>(snk_roots_);
+                                    snakehead::shadow::root<12>(snk_roots_, value_4 = tmp_5.copy());
+                                    snakehead::shadow::unroot<13>(snk_roots_);
                                     snakehead::shadow::safe_point();
                                 } else {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    snakehead::shadow::root<11>(snk_roots_,
+                                    snakehead::shadow::root<12>(snk_roots_,
                                                                 value_4 = snakehead::list<snakehead::Any>());
                                     snakehead::shadow::safe_point();
                                 }
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<9>(snk_roots_, value_3 = value_4);
-                                snakehead::shadow::unroot<11>(snk_roots_);
+                                snakehead::shadow::root<10>(snk_roots_, value_3 = value_4);
+                                snakehead::shadow::unroot<12>(snk_roots_);
                             }
                             snakehead::shadow::safe_point();
                             snakehead::list<snakehead::Any> snk_h_part_sequence_26_13 = value_3;
-                            snakehead::shadow::root<13>(snk_roots_, snk_h_part_sequence_26_13);
-                            snakehead::shadow::unroot<9>(snk_roots_);
+                            snakehead::shadow::root<14>(snk_roots_, snk_h_part_sequence_26_13);
+                            snakehead::shadow::unroot<10>(snk_roots_);
                             if (snakehead::len(snk_h_part_sequence_26_13) == 1) {
-                                snakehead::shadow::root<8>(snk_roots_,
+                                snakehead::shadow::root<9>(snk_roots_,
                                                            a = snk_h_part_sequence_26_13.unchecked(0));
                                 snk_h_matched_15_4 = true;
                                 // L27: return f"[{shown(a)}]"
@@ -217,7 +223,7 @@ snakehead::str shown(snakehead::Any o)
                                 SNK_CHECK(27);
                                 return snakehead::format("[", shown_1, "]");
                             }
-                            snakehead::shadow::unroot<13>(snk_roots_);
+                            snakehead::shadow::unroot<14>(snk_roots_);
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, o);
                         }
@@ -227,182 +233,186 @@ snakehead::str shown(snakehead::Any o)
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 // L28: [a, *rest]:
                                 snakehead::list<snakehead::Any> value_5 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                                snakehead::shadow::root<14>(snk_roots_, value_5);
+                                snakehead::shadow::root<15>(snk_roots_, value_5);
                                 if (snakehead::any_is_list(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_list(o,
+                                    snakehead::list<snakehead::Any> tmp_6 = snakehead::unbox_list(o,
                                                                                                   nullptr);
-                                    snakehead::shadow::root<15>(snk_roots_, tmp_5);
+                                    snakehead::shadow::root<16>(snk_roots_, tmp_6);
                                     snakehead::shadow::root<0>(snk_roots_, o);
                                     SNK_CHECK(28);
                                     snakehead::shadow::safe_point();
-                                    snakehead::shadow::root<14>(snk_roots_, value_5 = tmp_5);
-                                    snakehead::shadow::unroot<15>(snk_roots_);
+                                    snakehead::shadow::root<15>(snk_roots_, value_5 = tmp_6);
+                                    snakehead::shadow::unroot<16>(snk_roots_);
                                 } else {
                                     snakehead::shadow::root<0>(snk_roots_, o);
                                     snakehead::list<snakehead::Any> value_6 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                                    snakehead::shadow::root<16>(snk_roots_, value_6);
+                                    snakehead::shadow::root<17>(snk_roots_, value_6);
                                     if (snakehead::any_is_tuple(o)) {
                                         snakehead::shadow::root<0>(snk_roots_, o);
-                                        snakehead::list<snakehead::Any> tmp_6 = snakehead::unbox_tuple(o,
+                                        snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_tuple(o,
                                                                                                        nullptr);
-                                        snakehead::shadow::root<17>(snk_roots_, tmp_6);
+                                        snakehead::shadow::root<18>(snk_roots_, tmp_7);
                                         snakehead::shadow::root<0>(snk_roots_, o);
                                         SNK_CHECK(28);
                                         snakehead::shadow::safe_point();
-                                        snakehead::shadow::root<16>(snk_roots_,
-                                                                    value_6 = tmp_6.copy());
-                                        snakehead::shadow::unroot<17>(snk_roots_);
+                                        snakehead::shadow::root<17>(snk_roots_,
+                                                                    value_6 = tmp_7.copy());
+                                        snakehead::shadow::unroot<18>(snk_roots_);
                                         snakehead::shadow::safe_point();
                                     } else {
                                         snakehead::shadow::root<0>(snk_roots_, o);
-                                        snakehead::shadow::root<16>(snk_roots_,
+                                        snakehead::shadow::root<17>(snk_roots_,
                                                                     value_6 = snakehead::list<snakehead::Any>());
                                         snakehead::shadow::safe_point();
                                     }
                                     snakehead::shadow::safe_point();
-                                    snakehead::shadow::root<14>(snk_roots_, value_5 = value_6);
-                                    snakehead::shadow::unroot<16>(snk_roots_);
+                                    snakehead::shadow::root<15>(snk_roots_, value_5 = value_6);
+                                    snakehead::shadow::unroot<17>(snk_roots_);
                                 }
                                 snakehead::shadow::safe_point();
                                 snakehead::list<snakehead::Any> snk_h_part_sequence_28_13 = value_5;
-                                snakehead::shadow::root<18>(snk_roots_, snk_h_part_sequence_28_13);
-                                snakehead::shadow::unroot<14>(snk_roots_);
+                                snakehead::shadow::root<19>(snk_roots_, snk_h_part_sequence_28_13);
+                                snakehead::shadow::unroot<15>(snk_roots_);
                                 if (snakehead::len(snk_h_part_sequence_28_13) >= 1) {
-                                    snakehead::shadow::root<8>(snk_roots_,
+                                    snakehead::shadow::root<9>(snk_roots_,
                                                                a = snk_h_part_sequence_28_13.unchecked(0));
                                     snakehead::list<snakehead::Any> rest = snk_h_part_sequence_28_13.slice(1,
                                                                                                            snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                                    snakehead::shadow::root<19>(snk_roots_, rest);
+                                    snakehead::shadow::root<20>(snk_roots_, rest);
                                     snakehead::shadow::safe_point();
                                     snk_h_matched_15_4 = true;
                                     // L29: return f"{shown(a)}, " + shown(rest)
                                     snakehead::str shown_2 = ::snk::match_object_sequences::shown(a);
-                                    snakehead::shadow::root<20>(snk_roots_, shown_2);
+                                    snakehead::shadow::root<21>(snk_roots_, shown_2);
                                     SNK_CHECK(29);
                                     snakehead::str shown_3 = ::snk::match_object_sequences::shown(snakehead::box(rest));
-                                    snakehead::shadow::root<21>(snk_roots_, shown_3);
-                                    snakehead::shadow::root<19>(snk_roots_, rest);
-                                    snakehead::shadow::unroot<19>(snk_roots_);
+                                    snakehead::shadow::root<22>(snk_roots_, shown_3);
+                                    snakehead::shadow::root<20>(snk_roots_, rest);
+                                    snakehead::shadow::unroot<20>(snk_roots_);
                                     SNK_CHECK(29);
                                     snakehead::shadow::safe_point();
                                     return snakehead::format(shown_2, ", ", shown_3);
                                 }
-                                snakehead::shadow::unroot<18>(snk_roots_);
+                                snakehead::shadow::unroot<19>(snk_roots_);
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
                             }
                             snakehead::shadow::safe_point();
                             if (!snk_h_matched_15_4) {
                                 // L30: {"k": [p, q]}:
-                                bool and_1 = snakehead::any_is_dict(o);
-                                snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::shadow::safe_point();
-                                if (and_1) {
-                                    snakehead::dict<snakehead::str, snakehead::Any> tmp_7 = snakehead::unbox_dict(o,
-                                                                                                                  nullptr);
-                                    snakehead::shadow::root<22>(snk_roots_, tmp_7);
+                                if (snakehead::any_is_dict(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    SNK_CHECK(30);
-                                    snakehead::shadow::safe_point();
-                                    and_1 = tmp_7.contains("k");
-                                    snakehead::shadow::unroot<22>(snk_roots_);
-                                    snakehead::shadow::safe_point();
-                                }
-                                if (and_1) {
-                                    // L30: [p, q]}:
                                     snakehead::dict<snakehead::str, snakehead::Any> tmp_8 = snakehead::unbox_dict(o,
                                                                                                                   nullptr);
                                     snakehead::shadow::root<23>(snk_roots_, tmp_8);
                                     snakehead::shadow::root<0>(snk_roots_, o);
                                     SNK_CHECK(30);
                                     snakehead::shadow::safe_point();
-                                    snakehead::Any snk_h_part_value_30_19 = tmp_8["k"];
-                                    snakehead::shadow::root<24>(snk_roots_, snk_h_part_value_30_19);
-                                    snakehead::shadow::unroot<23>(snk_roots_);
-                                    if (snakehead::any_is_list(snk_h_part_value_30_19) || snakehead::any_is_tuple(snk_h_part_value_30_19)) {
-                                        snakehead::shadow::root<24>(snk_roots_,
-                                                                    snk_h_part_value_30_19);
+                                    if (tmp_8.contains("k")) {
                                         // L30: [p, q]}:
-                                        snakehead::list<snakehead::Any> value_7 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                                        snakehead::shadow::root<25>(snk_roots_, value_7);
-                                        if (snakehead::any_is_list(snk_h_part_value_30_19)) {
-                                            snakehead::shadow::root<24>(snk_roots_,
-                                                                        snk_h_part_value_30_19);
-                                            snakehead::list<snakehead::Any> tmp_9 = snakehead::unbox_list(snk_h_part_value_30_19,
-                                                                                                          nullptr);
-                                            snakehead::shadow::root<26>(snk_roots_, tmp_9);
-                                            snakehead::shadow::root<24>(snk_roots_,
-                                                                        snk_h_part_value_30_19);
-                                            SNK_CHECK(30);
-                                            snakehead::shadow::safe_point();
+                                        snakehead::dict<snakehead::str, snakehead::Any> tmp_9 = snakehead::unbox_dict(o,
+                                                                                                                      nullptr);
+                                        snakehead::shadow::root<24>(snk_roots_, tmp_9);
+                                        snakehead::shadow::root<0>(snk_roots_, o);
+                                        SNK_CHECK(30);
+                                        snakehead::shadow::safe_point();
+                                        snakehead::Any item_1{};
+                                        SNK_REQUIRE(tmp_9.item("k", item_1), 30);
+                                        snakehead::shadow::unroot<24>(snk_roots_);
+                                        snakehead::Any snk_h_part_value_30_19 = item_1;
+                                        snakehead::shadow::root<25>(snk_roots_,
+                                                                    snk_h_part_value_30_19);
+                                        if (snakehead::any_is_list(snk_h_part_value_30_19) || snakehead::any_is_tuple(snk_h_part_value_30_19)) {
                                             snakehead::shadow::root<25>(snk_roots_,
-                                                                        value_7 = tmp_9);
-                                            snakehead::shadow::unroot<26>(snk_roots_);
-                                        } else {
-                                            snakehead::shadow::root<24>(snk_roots_,
                                                                         snk_h_part_value_30_19);
-                                            snakehead::list<snakehead::Any> value_8 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                                            snakehead::shadow::root<27>(snk_roots_, value_8);
-                                            if (snakehead::any_is_tuple(snk_h_part_value_30_19)) {
-                                                snakehead::shadow::root<24>(snk_roots_,
+                                            // L30: [p, q]}:
+                                            snakehead::list<snakehead::Any> value_7 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                                            snakehead::shadow::root<26>(snk_roots_, value_7);
+                                            if (snakehead::any_is_list(snk_h_part_value_30_19)) {
+                                                snakehead::shadow::root<25>(snk_roots_,
                                                                             snk_h_part_value_30_19);
-                                                snakehead::list<snakehead::Any> tmp_10 = snakehead::unbox_tuple(snk_h_part_value_30_19,
-                                                                                                                nullptr);
-                                                snakehead::shadow::root<28>(snk_roots_, tmp_10);
-                                                snakehead::shadow::root<24>(snk_roots_,
+                                                snakehead::list<snakehead::Any> tmp_10 = snakehead::unbox_list(snk_h_part_value_30_19,
+                                                                                                               nullptr);
+                                                snakehead::shadow::root<27>(snk_roots_, tmp_10);
+                                                snakehead::shadow::root<25>(snk_roots_,
                                                                             snk_h_part_value_30_19);
                                                 SNK_CHECK(30);
                                                 snakehead::shadow::safe_point();
-                                                snakehead::shadow::root<27>(snk_roots_,
-                                                                            value_8 = tmp_10.copy());
-                                                snakehead::shadow::unroot<28>(snk_roots_);
-                                                snakehead::shadow::safe_point();
+                                                snakehead::shadow::root<26>(snk_roots_,
+                                                                            value_7 = tmp_10);
+                                                snakehead::shadow::unroot<27>(snk_roots_);
                                             } else {
-                                                snakehead::shadow::root<24>(snk_roots_,
+                                                snakehead::shadow::root<25>(snk_roots_,
                                                                             snk_h_part_value_30_19);
-                                                snakehead::shadow::root<27>(snk_roots_,
-                                                                            value_8 = snakehead::list<snakehead::Any>());
+                                                snakehead::list<snakehead::Any> value_8 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                                                snakehead::shadow::root<28>(snk_roots_, value_8);
+                                                if (snakehead::any_is_tuple(snk_h_part_value_30_19)) {
+                                                    snakehead::shadow::root<25>(snk_roots_,
+                                                                                snk_h_part_value_30_19);
+                                                    snakehead::list<snakehead::Any> tmp_11 = snakehead::unbox_tuple(snk_h_part_value_30_19,
+                                                                                                                    nullptr);
+                                                    snakehead::shadow::root<29>(snk_roots_, tmp_11);
+                                                    snakehead::shadow::root<25>(snk_roots_,
+                                                                                snk_h_part_value_30_19);
+                                                    SNK_CHECK(30);
+                                                    snakehead::shadow::safe_point();
+                                                    snakehead::shadow::root<28>(snk_roots_,
+                                                                                value_8 = tmp_11.copy());
+                                                    snakehead::shadow::unroot<29>(snk_roots_);
+                                                    snakehead::shadow::safe_point();
+                                                } else {
+                                                    snakehead::shadow::root<25>(snk_roots_,
+                                                                                snk_h_part_value_30_19);
+                                                    snakehead::shadow::root<28>(snk_roots_,
+                                                                                value_8 = snakehead::list<snakehead::Any>());
+                                                    snakehead::shadow::safe_point();
+                                                }
                                                 snakehead::shadow::safe_point();
+                                                snakehead::shadow::root<26>(snk_roots_,
+                                                                            value_7 = value_8);
+                                                snakehead::shadow::unroot<28>(snk_roots_);
                                             }
                                             snakehead::shadow::safe_point();
-                                            snakehead::shadow::root<25>(snk_roots_,
-                                                                        value_7 = value_8);
-                                            snakehead::shadow::unroot<27>(snk_roots_);
-                                        }
-                                        snakehead::shadow::safe_point();
-                                        snakehead::list<snakehead::Any> snk_h_part_sequence_30_19 = value_7;
-                                        snakehead::shadow::root<29>(snk_roots_,
-                                                                    snk_h_part_sequence_30_19);
-                                        snakehead::shadow::unroot<25>(snk_roots_);
-                                        if (snakehead::len(snk_h_part_sequence_30_19) == 2) {
-                                            snakehead::Any p = snk_h_part_sequence_30_19.unchecked(0);
-                                            snakehead::Any q = snk_h_part_sequence_30_19.unchecked(1);
-                                            snakehead::shadow::root<30>(snk_roots_, q);
-                                            snk_h_matched_15_4 = true;
-                                            // L31: return f"map {shown(p)} {shown(q)}"
-                                            snakehead::str shown_4 = ::snk::match_object_sequences::shown(p);
-                                            snakehead::shadow::root<31>(snk_roots_, shown_4);
-                                            SNK_CHECK(31);
-                                            snakehead::str shown_5 = ::snk::match_object_sequences::shown(q);
+                                            snakehead::list<snakehead::Any> snk_h_part_sequence_30_19 = value_7;
+                                            snakehead::shadow::root<30>(snk_roots_,
+                                                                        snk_h_part_sequence_30_19);
+                                            snakehead::shadow::unroot<26>(snk_roots_);
+                                            if (snakehead::len(snk_h_part_sequence_30_19) == 2) {
+                                                snakehead::Any p = snk_h_part_sequence_30_19.unchecked(0);
+                                                snakehead::Any q = snk_h_part_sequence_30_19.unchecked(1);
+                                                snakehead::shadow::root<31>(snk_roots_, q);
+                                                snk_h_matched_15_4 = true;
+                                                // L31: return f"map {shown(p)} {shown(q)}"
+                                                snakehead::str shown_4 = ::snk::match_object_sequences::shown(p);
+                                                snakehead::shadow::root<32>(snk_roots_, shown_4);
+                                                SNK_CHECK(31);
+                                                snakehead::str shown_5 = ::snk::match_object_sequences::shown(q);
+                                                snakehead::shadow::unroot<31>(snk_roots_);
+                                                SNK_CHECK(31);
+                                                return snakehead::format("map ", shown_4, " ",
+                                                                         shown_5);
+                                            }
                                             snakehead::shadow::unroot<30>(snk_roots_);
-                                            SNK_CHECK(31);
-                                            return snakehead::format("map ", shown_4, " ", shown_5);
+                                        } else {
+                                            snakehead::shadow::root<25>(snk_roots_,
+                                                                        snk_h_part_value_30_19);
                                         }
-                                        snakehead::shadow::unroot<29>(snk_roots_);
-                                    } else {
-                                        snakehead::shadow::root<24>(snk_roots_,
-                                                                    snk_h_part_value_30_19);
+                                        snakehead::shadow::unroot<25>(snk_roots_);
+                                        snakehead::shadow::safe_point();
                                     }
-                                    snakehead::shadow::unroot<24>(snk_roots_);
+                                    snakehead::shadow::unroot<23>(snk_roots_);
                                     snakehead::shadow::safe_point();
+                                } else {
+                                    snakehead::shadow::root<0>(snk_roots_, o);
                                 }
+                                snakehead::shadow::safe_point();
                                 if (!snk_h_matched_15_4) {
                                     return "other";
                                 }
                             }
                         }
-                        snakehead::shadow::unroot<8>(snk_roots_);
+                        snakehead::shadow::unroot<9>(snk_roots_);
                     }
                 }
                 snakehead::shadow::safe_point();
@@ -427,13 +437,14 @@ snakehead::str kind(snakehead::Any o)
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>, snakehead::Any,
-              snakehead::Any, snakehead::Int, snakehead::str, snakehead::list<snakehead::Any>,
+              snakehead::Any, snakehead::Int, snakehead::str, snakehead::Int, snakehead::str,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
-              snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>, snakehead::Any,
-              snakehead::Any, snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
+              snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
+              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any,
+              snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
+              snakehead::str, snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
@@ -506,7 +517,18 @@ snakehead::str kind(snakehead::Any o)
                     SNK_CHECK(38);
                     snakehead::shadow::safe_point();
                     snk_h_matched_37_4 = true;
-                    return snakehead::format("pair ", snakehead::int_text(a + 1), " ", b.upper());
+                    // L39: return f"pair {a + 1} {b.upper()}"
+                    snakehead::Int tmp_3 = snakehead::int_text(a + 1);
+                    snakehead::shadow::root<10>(snk_roots_, tmp_3);
+                    SNK_CHECK(39);
+                    snakehead::shadow::safe_point();
+                    snakehead::str value_3 = snakehead::format("pair ", tmp_3, " ", b.upper());
+                    snakehead::shadow::root<11>(snk_roots_, value_3);
+                    snakehead::shadow::root<10>(snk_roots_, tmp_3);
+                    snakehead::shadow::unroot<9>(snk_roots_);
+                    SNK_CHECK(39);
+                    snakehead::shadow::safe_point();
+                    return value_3;
                 } else {
                     snakehead::shadow::root<7>(snk_roots_, snk_h_part_item_38_22);
                 }
@@ -527,134 +549,139 @@ snakehead::str kind(snakehead::Any o)
         if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
             snakehead::shadow::root<0>(snk_roots_, o);
             // L40: (int(x), [int(y), *_]):
-            snakehead::list<snakehead::Any> value_3 = snakehead::unset<snakehead::list<snakehead::Any>>();
-            snakehead::shadow::root<10>(snk_roots_, value_3);
+            snakehead::list<snakehead::Any> value_4 = snakehead::unset<snakehead::list<snakehead::Any>>();
+            snakehead::shadow::root<12>(snk_roots_, value_4);
             if (snakehead::any_is_list(o)) {
                 snakehead::shadow::root<0>(snk_roots_, o);
-                snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_list(o, nullptr);
-                snakehead::shadow::root<11>(snk_roots_, tmp_3);
+                snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_list(o, nullptr);
+                snakehead::shadow::root<13>(snk_roots_, tmp_4);
                 snakehead::shadow::root<0>(snk_roots_, o);
                 SNK_CHECK(40);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<10>(snk_roots_, value_3 = tmp_3);
-                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::shadow::root<12>(snk_roots_, value_4 = tmp_4);
+                snakehead::shadow::unroot<13>(snk_roots_);
             } else {
                 snakehead::shadow::root<0>(snk_roots_, o);
-                snakehead::list<snakehead::Any> value_4 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                snakehead::shadow::root<12>(snk_roots_, value_4);
+                snakehead::list<snakehead::Any> value_5 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                snakehead::shadow::root<14>(snk_roots_, value_5);
                 if (snakehead::any_is_tuple(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
-                    snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_tuple(o, nullptr);
-                    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+                    snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_tuple(o, nullptr);
+                    snakehead::shadow::root<15>(snk_roots_, tmp_5);
                     snakehead::shadow::root<0>(snk_roots_, o);
                     SNK_CHECK(40);
                     snakehead::shadow::safe_point();
-                    snakehead::shadow::root<12>(snk_roots_, value_4 = tmp_4.copy());
-                    snakehead::shadow::unroot<13>(snk_roots_);
+                    snakehead::shadow::root<14>(snk_roots_, value_5 = tmp_5.copy());
+                    snakehead::shadow::unroot<15>(snk_roots_);
                     snakehead::shadow::safe_point();
                 } else {
                     snakehead::shadow::root<0>(snk_roots_, o);
-                    snakehead::shadow::root<12>(snk_roots_,
-                                                value_4 = snakehead::list<snakehead::Any>());
+                    snakehead::shadow::root<14>(snk_roots_,
+                                                value_5 = snakehead::list<snakehead::Any>());
                     snakehead::shadow::safe_point();
                 }
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<10>(snk_roots_, value_3 = value_4);
-                snakehead::shadow::unroot<12>(snk_roots_);
+                snakehead::shadow::root<12>(snk_roots_, value_4 = value_5);
+                snakehead::shadow::unroot<14>(snk_roots_);
             }
             snakehead::shadow::safe_point();
-            snakehead::list<snakehead::Any> snk_h_part_sequence_40_13 = value_3;
-            snakehead::shadow::root<14>(snk_roots_, snk_h_part_sequence_40_13);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::list<snakehead::Any> snk_h_part_sequence_40_13 = value_4;
+            snakehead::shadow::root<16>(snk_roots_, snk_h_part_sequence_40_13);
+            snakehead::shadow::unroot<12>(snk_roots_);
             if (snakehead::len(snk_h_part_sequence_40_13) == 2) {
                 snakehead::Any snk_h_part_item_40_14 = snk_h_part_sequence_40_13.unchecked(0);
-                snakehead::shadow::root<15>(snk_roots_, snk_h_part_item_40_14);
+                snakehead::shadow::root<17>(snk_roots_, snk_h_part_item_40_14);
                 if (snakehead::any_is_int(snk_h_part_item_40_14)) {
-                    snakehead::shadow::root<15>(snk_roots_, snk_h_part_item_40_14);
+                    snakehead::shadow::root<17>(snk_roots_, snk_h_part_item_40_14);
                     snakehead::Any snk_h_part_item_40_22 = snk_h_part_sequence_40_13.unchecked(1);
-                    snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
+                    snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
                     if (snakehead::any_is_list(snk_h_part_item_40_22) || snakehead::any_is_tuple(snk_h_part_item_40_22)) {
-                        snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
+                        snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
                         // L40: [int(y), *_]):
-                        snakehead::list<snakehead::Any> value_5 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                        snakehead::shadow::root<17>(snk_roots_, value_5);
+                        snakehead::list<snakehead::Any> value_6 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                        snakehead::shadow::root<19>(snk_roots_, value_6);
                         if (snakehead::any_is_list(snk_h_part_item_40_22)) {
-                            snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
-                            snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_list(snk_h_part_item_40_22,
+                            snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
+                            snakehead::list<snakehead::Any> tmp_6 = snakehead::unbox_list(snk_h_part_item_40_22,
                                                                                           nullptr);
-                            snakehead::shadow::root<18>(snk_roots_, tmp_5);
-                            snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
+                            snakehead::shadow::root<20>(snk_roots_, tmp_6);
+                            snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
                             SNK_CHECK(40);
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<17>(snk_roots_, value_5 = tmp_5);
-                            snakehead::shadow::unroot<18>(snk_roots_);
+                            snakehead::shadow::root<19>(snk_roots_, value_6 = tmp_6);
+                            snakehead::shadow::unroot<20>(snk_roots_);
                         } else {
-                            snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
-                            snakehead::list<snakehead::Any> value_6 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                            snakehead::shadow::root<19>(snk_roots_, value_6);
+                            snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
+                            snakehead::list<snakehead::Any> value_7 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                            snakehead::shadow::root<21>(snk_roots_, value_7);
                             if (snakehead::any_is_tuple(snk_h_part_item_40_22)) {
-                                snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
-                                snakehead::list<snakehead::Any> tmp_6 = snakehead::unbox_tuple(snk_h_part_item_40_22,
+                                snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
+                                snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_tuple(snk_h_part_item_40_22,
                                                                                                nullptr);
-                                snakehead::shadow::root<20>(snk_roots_, tmp_6);
-                                snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
+                                snakehead::shadow::root<22>(snk_roots_, tmp_7);
+                                snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
                                 SNK_CHECK(40);
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<19>(snk_roots_, value_6 = tmp_6.copy());
-                                snakehead::shadow::unroot<20>(snk_roots_);
+                                snakehead::shadow::root<21>(snk_roots_, value_7 = tmp_7.copy());
+                                snakehead::shadow::unroot<22>(snk_roots_);
                                 snakehead::shadow::safe_point();
                             } else {
-                                snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
-                                snakehead::shadow::root<19>(snk_roots_,
-                                                            value_6 = snakehead::list<snakehead::Any>());
+                                snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
+                                snakehead::shadow::root<21>(snk_roots_,
+                                                            value_7 = snakehead::list<snakehead::Any>());
                                 snakehead::shadow::safe_point();
                             }
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<17>(snk_roots_, value_5 = value_6);
-                            snakehead::shadow::unroot<19>(snk_roots_);
+                            snakehead::shadow::root<19>(snk_roots_, value_6 = value_7);
+                            snakehead::shadow::unroot<21>(snk_roots_);
                         }
                         snakehead::shadow::safe_point();
-                        snakehead::list<snakehead::Any> snk_h_part_sequence_40_22 = value_5;
-                        snakehead::shadow::root<21>(snk_roots_, snk_h_part_sequence_40_22);
-                        snakehead::shadow::unroot<17>(snk_roots_);
+                        snakehead::list<snakehead::Any> snk_h_part_sequence_40_22 = value_6;
+                        snakehead::shadow::root<23>(snk_roots_, snk_h_part_sequence_40_22);
+                        snakehead::shadow::unroot<19>(snk_roots_);
                         if (snakehead::len(snk_h_part_sequence_40_22) >= 1) {
                             snakehead::Any snk_h_part_item_40_23 = snk_h_part_sequence_40_22.unchecked(0);
-                            snakehead::shadow::root<22>(snk_roots_, snk_h_part_item_40_23);
+                            snakehead::shadow::root<24>(snk_roots_, snk_h_part_item_40_23);
                             if (snakehead::any_is_int(snk_h_part_item_40_23)) {
-                                snakehead::shadow::root<22>(snk_roots_, snk_h_part_item_40_23);
+                                snakehead::shadow::root<24>(snk_roots_, snk_h_part_item_40_23);
                                 snakehead::Int x = snakehead::unbox_int(snk_h_part_item_40_14,
                                                                         nullptr);
-                                snakehead::shadow::root<23>(snk_roots_, x);
-                                snakehead::shadow::root<15>(snk_roots_, snk_h_part_item_40_14);
+                                snakehead::shadow::root<25>(snk_roots_, x);
+                                snakehead::shadow::root<17>(snk_roots_, snk_h_part_item_40_14);
                                 SNK_CHECK(40);
                                 snakehead::shadow::safe_point();
                                 snakehead::Int y = snakehead::unbox_int(snk_h_part_item_40_23,
                                                                         nullptr);
-                                snakehead::shadow::root<24>(snk_roots_, y);
-                                snakehead::shadow::root<22>(snk_roots_, snk_h_part_item_40_23);
+                                snakehead::shadow::root<26>(snk_roots_, y);
+                                snakehead::shadow::root<24>(snk_roots_, snk_h_part_item_40_23);
                                 SNK_CHECK(40);
                                 snakehead::shadow::safe_point();
                                 snk_h_matched_37_4 = true;
-                                return snakehead::format("nested ", x + y);
+                                // L41: return f"nested {x + y}"
+                                snakehead::str value_8 = snakehead::format("nested ", x + y);
+                                snakehead::shadow::root<27>(snk_roots_, value_8);
+                                SNK_CHECK(41);
+                                snakehead::shadow::safe_point();
+                                return value_8;
                             } else {
-                                snakehead::shadow::root<22>(snk_roots_, snk_h_part_item_40_23);
+                                snakehead::shadow::root<24>(snk_roots_, snk_h_part_item_40_23);
                             }
-                            snakehead::shadow::unroot<22>(snk_roots_);
+                            snakehead::shadow::unroot<24>(snk_roots_);
                             snakehead::shadow::safe_point();
                         }
-                        snakehead::shadow::unroot<21>(snk_roots_);
+                        snakehead::shadow::unroot<23>(snk_roots_);
                     } else {
-                        snakehead::shadow::root<16>(snk_roots_, snk_h_part_item_40_22);
+                        snakehead::shadow::root<18>(snk_roots_, snk_h_part_item_40_22);
                     }
-                    snakehead::shadow::unroot<16>(snk_roots_);
+                    snakehead::shadow::unroot<18>(snk_roots_);
                     snakehead::shadow::safe_point();
                 } else {
-                    snakehead::shadow::root<15>(snk_roots_, snk_h_part_item_40_14);
+                    snakehead::shadow::root<17>(snk_roots_, snk_h_part_item_40_14);
                 }
-                snakehead::shadow::unroot<15>(snk_roots_);
+                snakehead::shadow::unroot<17>(snk_roots_);
                 snakehead::shadow::safe_point();
             }
-            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
         } else {
             snakehead::shadow::root<0>(snk_roots_, o);
         }
@@ -663,50 +690,50 @@ snakehead::str kind(snakehead::Any o)
             if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                 snakehead::shadow::root<0>(snk_roots_, o);
                 // L42: [*_, None]:
-                snakehead::list<snakehead::Any> value_7 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                snakehead::shadow::root<25>(snk_roots_, value_7);
+                snakehead::list<snakehead::Any> value_9 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                snakehead::shadow::root<28>(snk_roots_, value_9);
                 if (snakehead::any_is_list(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
-                    snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_list(o, nullptr);
-                    snakehead::shadow::root<26>(snk_roots_, tmp_7);
+                    snakehead::list<snakehead::Any> tmp_8 = snakehead::unbox_list(o, nullptr);
+                    snakehead::shadow::root<29>(snk_roots_, tmp_8);
                     snakehead::shadow::root<0>(snk_roots_, o);
                     SNK_CHECK(42);
                     snakehead::shadow::safe_point();
-                    snakehead::shadow::root<25>(snk_roots_, value_7 = tmp_7);
-                    snakehead::shadow::unroot<26>(snk_roots_);
+                    snakehead::shadow::root<28>(snk_roots_, value_9 = tmp_8);
+                    snakehead::shadow::unroot<29>(snk_roots_);
                 } else {
                     snakehead::shadow::root<0>(snk_roots_, o);
-                    snakehead::list<snakehead::Any> value_8 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                    snakehead::shadow::root<27>(snk_roots_, value_8);
+                    snakehead::list<snakehead::Any> value_10 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                    snakehead::shadow::root<30>(snk_roots_, value_10);
                     if (snakehead::any_is_tuple(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
-                        snakehead::list<snakehead::Any> tmp_8 = snakehead::unbox_tuple(o, nullptr);
-                        snakehead::shadow::root<28>(snk_roots_, tmp_8);
+                        snakehead::list<snakehead::Any> tmp_9 = snakehead::unbox_tuple(o, nullptr);
+                        snakehead::shadow::root<31>(snk_roots_, tmp_9);
                         snakehead::shadow::root<0>(snk_roots_, o);
                         SNK_CHECK(42);
                         snakehead::shadow::safe_point();
-                        snakehead::shadow::root<27>(snk_roots_, value_8 = tmp_8.copy());
-                        snakehead::shadow::unroot<28>(snk_roots_);
+                        snakehead::shadow::root<30>(snk_roots_, value_10 = tmp_9.copy());
+                        snakehead::shadow::unroot<31>(snk_roots_);
                         snakehead::shadow::safe_point();
                     } else {
                         snakehead::shadow::root<0>(snk_roots_, o);
-                        snakehead::shadow::root<27>(snk_roots_,
-                                                    value_8 = snakehead::list<snakehead::Any>());
+                        snakehead::shadow::root<30>(snk_roots_,
+                                                    value_10 = snakehead::list<snakehead::Any>());
                         snakehead::shadow::safe_point();
                     }
                     snakehead::shadow::safe_point();
-                    snakehead::shadow::root<25>(snk_roots_, value_7 = value_8);
-                    snakehead::shadow::unroot<27>(snk_roots_);
+                    snakehead::shadow::root<28>(snk_roots_, value_9 = value_10);
+                    snakehead::shadow::unroot<30>(snk_roots_);
                 }
                 snakehead::shadow::safe_point();
-                snakehead::list<snakehead::Any> snk_h_part_sequence_42_13 = value_7;
-                snakehead::shadow::root<29>(snk_roots_, snk_h_part_sequence_42_13);
-                snakehead::shadow::unroot<25>(snk_roots_);
+                snakehead::list<snakehead::Any> snk_h_part_sequence_42_13 = value_9;
+                snakehead::shadow::root<32>(snk_roots_, snk_h_part_sequence_42_13);
+                snakehead::shadow::unroot<28>(snk_roots_);
                 if (snakehead::len(snk_h_part_sequence_42_13) >= 1 && snk_h_part_sequence_42_13[-1].is_none()) {
                     snk_h_matched_37_4 = true;
                     return "ends in None";
                 }
-                snakehead::shadow::unroot<29>(snk_roots_);
+                snakehead::shadow::unroot<32>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::shadow::root<0>(snk_roots_, o);
@@ -716,71 +743,71 @@ snakehead::str kind(snakehead::Any o)
                 if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                     snakehead::shadow::root<0>(snk_roots_, o);
                     // L44: [(str() | bytes()) as s, _, *more] if len(more) < 2:
-                    snakehead::list<snakehead::Any> value_9 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                    snakehead::shadow::root<30>(snk_roots_, value_9);
+                    snakehead::list<snakehead::Any> value_11 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                    snakehead::shadow::root<33>(snk_roots_, value_11);
                     if (snakehead::any_is_list(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
-                        snakehead::list<snakehead::Any> tmp_9 = snakehead::unbox_list(o, nullptr);
-                        snakehead::shadow::root<31>(snk_roots_, tmp_9);
+                        snakehead::list<snakehead::Any> tmp_10 = snakehead::unbox_list(o, nullptr);
+                        snakehead::shadow::root<34>(snk_roots_, tmp_10);
                         snakehead::shadow::root<0>(snk_roots_, o);
                         SNK_CHECK(44);
                         snakehead::shadow::safe_point();
-                        snakehead::shadow::root<30>(snk_roots_, value_9 = tmp_9);
-                        snakehead::shadow::unroot<31>(snk_roots_);
+                        snakehead::shadow::root<33>(snk_roots_, value_11 = tmp_10);
+                        snakehead::shadow::unroot<34>(snk_roots_);
                     } else {
                         snakehead::shadow::root<0>(snk_roots_, o);
-                        snakehead::list<snakehead::Any> value_10 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                        snakehead::shadow::root<32>(snk_roots_, value_10);
+                        snakehead::list<snakehead::Any> value_12 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                        snakehead::shadow::root<35>(snk_roots_, value_12);
                         if (snakehead::any_is_tuple(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::list<snakehead::Any> tmp_10 = snakehead::unbox_tuple(o,
+                            snakehead::list<snakehead::Any> tmp_11 = snakehead::unbox_tuple(o,
                                                                                             nullptr);
-                            snakehead::shadow::root<33>(snk_roots_, tmp_10);
+                            snakehead::shadow::root<36>(snk_roots_, tmp_11);
                             snakehead::shadow::root<0>(snk_roots_, o);
                             SNK_CHECK(44);
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<32>(snk_roots_, value_10 = tmp_10.copy());
-                            snakehead::shadow::unroot<33>(snk_roots_);
+                            snakehead::shadow::root<35>(snk_roots_, value_12 = tmp_11.copy());
+                            snakehead::shadow::unroot<36>(snk_roots_);
                             snakehead::shadow::safe_point();
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::shadow::root<32>(snk_roots_,
-                                                        value_10 = snakehead::list<snakehead::Any>());
+                            snakehead::shadow::root<35>(snk_roots_,
+                                                        value_12 = snakehead::list<snakehead::Any>());
                             snakehead::shadow::safe_point();
                         }
                         snakehead::shadow::safe_point();
-                        snakehead::shadow::root<30>(snk_roots_, value_9 = value_10);
-                        snakehead::shadow::unroot<32>(snk_roots_);
+                        snakehead::shadow::root<33>(snk_roots_, value_11 = value_12);
+                        snakehead::shadow::unroot<35>(snk_roots_);
                     }
                     snakehead::shadow::safe_point();
-                    snakehead::list<snakehead::Any> snk_h_part_sequence_44_13 = value_9;
-                    snakehead::shadow::root<34>(snk_roots_, snk_h_part_sequence_44_13);
-                    snakehead::shadow::unroot<30>(snk_roots_);
+                    snakehead::list<snakehead::Any> snk_h_part_sequence_44_13 = value_11;
+                    snakehead::shadow::root<37>(snk_roots_, snk_h_part_sequence_44_13);
+                    snakehead::shadow::unroot<33>(snk_roots_);
                     if (snakehead::len(snk_h_part_sequence_44_13) >= 2) {
                         snakehead::Any snk_h_part_item_44_14 = snk_h_part_sequence_44_13.unchecked(0);
-                        snakehead::shadow::root<35>(snk_roots_, snk_h_part_item_44_14);
+                        snakehead::shadow::root<38>(snk_roots_, snk_h_part_item_44_14);
                         if (snakehead::any_is_str(snk_h_part_item_44_14) || snakehead::any_is_bytes(snk_h_part_item_44_14)) {
-                            snakehead::shadow::root<35>(snk_roots_, snk_h_part_item_44_14);
+                            snakehead::shadow::root<38>(snk_roots_, snk_h_part_item_44_14);
                             snakehead::Any s = snk_h_part_item_44_14;
-                            snakehead::shadow::root<36>(snk_roots_, s);
+                            snakehead::shadow::root<39>(snk_roots_, s);
                             snakehead::list<snakehead::Any> more = snk_h_part_sequence_44_13.slice(2,
                                                                                                    snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                            snakehead::shadow::root<37>(snk_roots_, more);
+                            snakehead::shadow::root<40>(snk_roots_, more);
                             snakehead::shadow::safe_point();
                             if (snakehead::len(more) < 2) {
                                 snk_h_matched_37_4 = true;
                                 return snakehead::format(snakehead::any_is_str(s), " ",
                                                          snakehead::len(more));
                             }
-                            snakehead::shadow::unroot<37>(snk_roots_);
-                            snakehead::shadow::unroot<36>(snk_roots_);
+                            snakehead::shadow::unroot<40>(snk_roots_);
+                            snakehead::shadow::unroot<39>(snk_roots_);
                         } else {
-                            snakehead::shadow::root<35>(snk_roots_, snk_h_part_item_44_14);
+                            snakehead::shadow::root<38>(snk_roots_, snk_h_part_item_44_14);
                         }
-                        snakehead::shadow::unroot<35>(snk_roots_);
+                        snakehead::shadow::unroot<38>(snk_roots_);
                         snakehead::shadow::safe_point();
                     }
-                    snakehead::shadow::unroot<34>(snk_roots_);
+                    snakehead::shadow::unroot<37>(snk_roots_);
                 } else {
                     snakehead::shadow::root<0>(snk_roots_, o);
                 }
@@ -789,46 +816,46 @@ snakehead::str kind(snakehead::Any o)
                     if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                         snakehead::shadow::root<0>(snk_roots_, o);
                         // L46: [_, _, _]:
-                        snakehead::list<snakehead::Any> value_11 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                        snakehead::shadow::root<38>(snk_roots_, value_11);
+                        snakehead::list<snakehead::Any> value_13 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                        snakehead::shadow::root<41>(snk_roots_, value_13);
                         if (snakehead::any_is_list(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::list<snakehead::Any> tmp_11 = snakehead::unbox_list(o,
+                            snakehead::list<snakehead::Any> tmp_12 = snakehead::unbox_list(o,
                                                                                            nullptr);
-                            snakehead::shadow::root<39>(snk_roots_, tmp_11);
+                            snakehead::shadow::root<42>(snk_roots_, tmp_12);
                             snakehead::shadow::root<0>(snk_roots_, o);
                             SNK_CHECK(46);
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<38>(snk_roots_, value_11 = tmp_11);
-                            snakehead::shadow::unroot<39>(snk_roots_);
+                            snakehead::shadow::root<41>(snk_roots_, value_13 = tmp_12);
+                            snakehead::shadow::unroot<42>(snk_roots_);
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, o);
-                            snakehead::list<snakehead::Any> value_12 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                            snakehead::shadow::root<40>(snk_roots_, value_12);
+                            snakehead::list<snakehead::Any> value_14 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                            snakehead::shadow::root<43>(snk_roots_, value_14);
                             if (snakehead::any_is_tuple(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> tmp_12 = snakehead::unbox_tuple(o,
+                                snakehead::list<snakehead::Any> tmp_13 = snakehead::unbox_tuple(o,
                                                                                                 nullptr);
-                                snakehead::shadow::root<41>(snk_roots_, tmp_12);
+                                snakehead::shadow::root<44>(snk_roots_, tmp_13);
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 SNK_CHECK(46);
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<40>(snk_roots_, value_12 = tmp_12.copy());
-                                snakehead::shadow::unroot<41>(snk_roots_);
+                                snakehead::shadow::root<43>(snk_roots_, value_14 = tmp_13.copy());
+                                snakehead::shadow::unroot<44>(snk_roots_);
                                 snakehead::shadow::safe_point();
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::shadow::root<40>(snk_roots_,
-                                                            value_12 = snakehead::list<snakehead::Any>());
+                                snakehead::shadow::root<43>(snk_roots_,
+                                                            value_14 = snakehead::list<snakehead::Any>());
                                 snakehead::shadow::safe_point();
                             }
                             snakehead::shadow::safe_point();
-                            snakehead::shadow::root<38>(snk_roots_, value_11 = value_12);
-                            snakehead::shadow::unroot<40>(snk_roots_);
+                            snakehead::shadow::root<41>(snk_roots_, value_13 = value_14);
+                            snakehead::shadow::unroot<43>(snk_roots_);
                         }
                         snakehead::shadow::safe_point();
-                        snakehead::list<snakehead::Any> snk_h_part_sequence_46_13 = value_11;
-                        snakehead::shadow::unroot<38>(snk_roots_);
+                        snakehead::list<snakehead::Any> snk_h_part_sequence_46_13 = value_13;
+                        snakehead::shadow::unroot<41>(snk_roots_);
                         if (snakehead::len(snk_h_part_sequence_46_13) == 3) {
                             snk_h_matched_37_4 = true;
                             return "three";
@@ -841,52 +868,52 @@ snakehead::str kind(snakehead::Any o)
                         if (snakehead::any_is_list(o) || snakehead::any_is_tuple(o)) {
                             snakehead::shadow::root<0>(snk_roots_, o);
                             // L48: [*all_]:
-                            snakehead::list<snakehead::Any> value_13 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                            snakehead::shadow::root<42>(snk_roots_, value_13);
+                            snakehead::list<snakehead::Any> value_15 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                            snakehead::shadow::root<45>(snk_roots_, value_15);
                             if (snakehead::any_is_list(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> tmp_13 = snakehead::unbox_list(o,
+                                snakehead::list<snakehead::Any> tmp_14 = snakehead::unbox_list(o,
                                                                                                nullptr);
-                                snakehead::shadow::root<43>(snk_roots_, tmp_13);
+                                snakehead::shadow::root<46>(snk_roots_, tmp_14);
                                 snakehead::shadow::root<0>(snk_roots_, o);
                                 SNK_CHECK(48);
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<42>(snk_roots_, value_13 = tmp_13);
-                                snakehead::shadow::unroot<43>(snk_roots_);
+                                snakehead::shadow::root<45>(snk_roots_, value_15 = tmp_14);
+                                snakehead::shadow::unroot<46>(snk_roots_);
                             } else {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::list<snakehead::Any> value_14 = snakehead::unset<snakehead::list<snakehead::Any>>();
-                                snakehead::shadow::root<44>(snk_roots_, value_14);
+                                snakehead::list<snakehead::Any> value_16 = snakehead::unset<snakehead::list<snakehead::Any>>();
+                                snakehead::shadow::root<47>(snk_roots_, value_16);
                                 if (snakehead::any_is_tuple(o)) {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    snakehead::list<snakehead::Any> tmp_14 = snakehead::unbox_tuple(o,
+                                    snakehead::list<snakehead::Any> tmp_15 = snakehead::unbox_tuple(o,
                                                                                                     nullptr);
-                                    snakehead::shadow::root<45>(snk_roots_, tmp_14);
+                                    snakehead::shadow::root<48>(snk_roots_, tmp_15);
                                     snakehead::shadow::root<0>(snk_roots_, o);
                                     SNK_CHECK(48);
                                     snakehead::shadow::safe_point();
-                                    snakehead::shadow::root<44>(snk_roots_,
-                                                                value_14 = tmp_14.copy());
-                                    snakehead::shadow::unroot<45>(snk_roots_);
+                                    snakehead::shadow::root<47>(snk_roots_,
+                                                                value_16 = tmp_15.copy());
+                                    snakehead::shadow::unroot<48>(snk_roots_);
                                     snakehead::shadow::safe_point();
                                 } else {
                                     snakehead::shadow::root<0>(snk_roots_, o);
-                                    snakehead::shadow::root<44>(snk_roots_,
-                                                                value_14 = snakehead::list<snakehead::Any>());
+                                    snakehead::shadow::root<47>(snk_roots_,
+                                                                value_16 = snakehead::list<snakehead::Any>());
                                     snakehead::shadow::safe_point();
                                 }
                                 snakehead::shadow::safe_point();
-                                snakehead::shadow::root<42>(snk_roots_, value_13 = value_14);
-                                snakehead::shadow::unroot<44>(snk_roots_);
+                                snakehead::shadow::root<45>(snk_roots_, value_15 = value_16);
+                                snakehead::shadow::unroot<47>(snk_roots_);
                             }
                             snakehead::shadow::safe_point();
-                            snakehead::list<snakehead::Any> snk_h_part_sequence_48_13 = value_13;
-                            snakehead::shadow::root<46>(snk_roots_, snk_h_part_sequence_48_13);
-                            snakehead::shadow::unroot<42>(snk_roots_);
+                            snakehead::list<snakehead::Any> snk_h_part_sequence_48_13 = value_15;
+                            snakehead::shadow::root<49>(snk_roots_, snk_h_part_sequence_48_13);
+                            snakehead::shadow::unroot<45>(snk_roots_);
                             snakehead::list<snakehead::Any> all_ = snk_h_part_sequence_48_13.slice(0,
                                                                                                    snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                            snakehead::shadow::root<47>(snk_roots_, all_);
-                            snakehead::shadow::unroot<46>(snk_roots_);
+                            snakehead::shadow::root<50>(snk_roots_, all_);
+                            snakehead::shadow::unroot<49>(snk_roots_);
                             snakehead::shadow::safe_point();
                             return snakehead::format("any ", snakehead::len(all_));
                         } else {
@@ -1116,6 +1143,7 @@ void snk_h_top()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     // L66: print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
     snakehead::str shown_9 = ::snk::match_object_sequences::shown(snakehead::box(snakehead::dict<snakehead::str,
@@ -1140,6 +1168,7 @@ void snk_h_top()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     ::snk::match_object_sequences::vs = snakehead::stored_global<snakehead::list<snakehead::Any>>(snakehead::list<snakehead::Any>{snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("z"))}),
                                                                                                                                   snakehead::box(std::pair<snakehead::Int, snakehead::str>{1, "z"}),
@@ -1167,9 +1196,11 @@ void snk_h_top()
             SNK_SAFEPOINT(68);
             ::snk::match_object_sequences::snk_h_set_v = true;
             // L69: print(kind(v))
-            snakehead::str kind_1 = ::snk::match_object_sequences::kind(::snk::match_object_sequences::v);
+            snakehead::Any v_1 = ::snk::match_object_sequences::v;
+            snakehead::str kind_1 = ::snk::match_object_sequences::kind(v_1);
             SNK_CHECK(69);
             snakehead::print(kind_1);
+            SNK_CHECK(69);
         }
     }
     // L70: print(walk([1, [2, 3, [4]], (5, 6), "s"]))
@@ -1182,6 +1213,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(walk_1);
     snakehead::shadow::root<13>(snk_roots_, walk_1);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 

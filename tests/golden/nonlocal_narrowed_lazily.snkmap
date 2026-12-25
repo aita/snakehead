@@ -47,13 +47,13 @@ f 123 153 34 f
 197 59 return x + 1
 f 169 199 48 g
 202 17 print(outer(None), outer(3))
-222 31 print(two(3))
-227 62 for h in [f, g]:
-237 63 try:
-241 64 print(h())
-l 238 244
-246 66 print("TypeError")
-l 245 247
-248 63 try:
-f 203 251 1 <module>
-254 17 print(outer(None), outer(3))
+223 31 print(two(3))
+229 62 for h in [f, g]:
+239 63 try:
+243 64 print(h())
+l 240 250
+252 66 print("TypeError")
+l 251 253
+254 63 try:
+f 203 257 1 <module>
+260 17 print(outer(None), outer(3))

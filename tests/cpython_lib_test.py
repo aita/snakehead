@@ -546,7 +546,6 @@ SUITES: dict[str, Suite] = {
         "TestGzip.test_fileobj_from_fdopen": FD_NAME,
         "TestGzip.test_bytes_filename": BYTES_NAME,
         "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
-        "TestGzip.test_compress_mtime": "an int where a float or None is expected, in a call with *args: the VM does not convert it",
         "TestOpen.test_bad_params": WRONG_TYPE,
         "TestOpen.test_encoding": UTF16,
         "TestCommandLine.*": "the command line",
@@ -564,7 +563,6 @@ SUITES: dict[str, Suite] = {
             "ReadMonkeyMultiStream DecompressLimited").split()},
         **{f"BZ2FileTest.test{t}": LINES_ANY for t in (
             "WriteLines WriteMethodsOnReadOnlyFile").split()},
-        "BZ2FileTest.testBadArgs": "a wrong argument of a class made through a value, where a union is expected: the VM does not check it",
         "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
         "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
         "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
@@ -918,7 +916,6 @@ class Pieces:
         "TestNormalDist.test_slots": "vars() of an object",
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
-        "TestNormalDist.test_translation_and_scaling": "an int right of a NormalDist in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
         "TestNormalDist.test_pickle": "no pickle"}),
@@ -1533,7 +1530,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_follow_symlinks"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "pathlib.windows": {
@@ -1574,7 +1571,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_follow_symlinks"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "pathlib": {
@@ -1657,7 +1654,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "with_name_empty with_stem_empty"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "shutil": {
@@ -2116,7 +2113,7 @@ def main() -> int:
     ap.add_argument("--cpp", action="store_true", help="build the tests through the C++ path too")
     ap.add_argument("-k", default="", help="only the tests whose Class.test holds this text")
     ap.add_argument("-v", action="store_true", help="name each test")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     require_oracle("tests/cpython_lib_test.py")
     exe = str(args.snakehead.resolve())

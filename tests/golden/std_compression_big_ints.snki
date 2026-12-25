@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_compression_big_ints (std_compression_big_ints.py)
+imports lzma compression compression.zstd
+def one(k: int, n: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes n
+def $init() -> None: may raise NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, LookupError, OSError, EOFError, KeyboardInterrupt, BaseException, ValueError; may allocate
+def $start() -> None: may raise NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, LookupError, OSError, EOFError, KeyboardInterrupt, BaseException, ValueError; may allocate
+cpp-interface 7fec44051787cce2c579586fb59cbc5b

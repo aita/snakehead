@@ -197,6 +197,7 @@ void main()
     SNK_CHECK(54);
     snakehead::print(apply_int_1, apply_str_1);
     snakehead::shadow::root<0>(snk_roots_, apply_int_1);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2),
                                    snakehead::make<Circle>(), snakehead::make<Shape>()};
@@ -204,6 +205,7 @@ void main()
     snakehead::Int total_1 = ::snk::recursion_values::total(shapes);
     SNK_CHECK(56);
     snakehead::print(total_1);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }
 

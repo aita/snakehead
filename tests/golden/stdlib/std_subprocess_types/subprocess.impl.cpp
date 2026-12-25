@@ -1681,7 +1681,6 @@ SNK_SMALL void CalledProcessError::init_(snakehead::Int returncode,
 snakehead::str CalledProcessError::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::bytes, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1698,15 +1697,26 @@ snakehead::str CalledProcessError::str_()
         snakehead::shadow::unroot<1>(snk_roots_);
         SNK_CHECK(105);
         if (snakehead::len(name) != 0) {
-            return snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
-                                     "' died with <Signals.", name, ": ", -returncode, ">.");
+            // L107: return f"Command '{_shown(self.cmd)}' died with <Signals.{name}: {-self.returncode}>."
+            snakehead::str value_1 = snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
+                                                       "' died with <Signals.", name, ": ",
+                                                       -returncode, ">.");
+            snakehead::shadow::root<2>(snk_roots_, name);
+            SNK_CHECK(107);
+            return value_1;
         }
         snakehead::shadow::unroot<2>(snk_roots_);
-        return snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
-                                 "' died with unknown signal ", -returncode, ".");
+        // L108: return f"Command '{_shown(self.cmd)}' died with unknown signal {-self.returncode}."
+        snakehead::str value_2 = snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
+                                                   "' died with unknown signal ", -returncode, ".");
+        SNK_CHECK(108);
+        return value_2;
     }
-    return snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
-                             "' returned non-zero exit status ", returncode, ".");
+    // L109: return f"Command '{_shown(self.cmd)}' returned non-zero exit status {self.returncode}."
+    snakehead::str value_3 = snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
+                                               "' returned non-zero exit status ", returncode, ".");
+    SNK_CHECK(109);
+    return value_3;
 }
 
 // L112: def stdout(self) -> _Output:
@@ -1786,7 +1796,6 @@ void TimeoutExpired::init_(std::variant<snakehead::list<snakehead::str>, snakehe
 snakehead::str TimeoutExpired::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     double t = timeout;
     // L135: seconds = str(int(t)) if t == int(t) else str(t)
@@ -1800,7 +1809,9 @@ snakehead::str TimeoutExpired::str_()
     if (t == tmp_1) {
         snakehead::Int tmp_2 = snakehead::to_int(t);
         SNK_CHECK(135);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(tmp_2));
+        snakehead::str tmp_3 = snakehead::to_str(tmp_2);
+        SNK_CHECK(135);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_3);
     } else {
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(t));
     }
@@ -2350,8 +2361,8 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
                         snakehead::shadow::root<1>(snk_roots_, input);
                         SNK_CHECK(798);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                    })));
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
                 SNK_PASS
             } else {
                 snakehead::shadow::root<1>(snk_roots_, input);
@@ -2727,8 +2738,8 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
                         snakehead::shadow::root<1>(snk_roots_, input);
                         SNK_CHECK(897);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                    })));
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
                 SNK_PASS
             } else {
                 snakehead::shadow::root<1>(snk_roots_, input);

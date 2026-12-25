@@ -63,15 +63,15 @@ f 186 199 90 total
 214 105 sq = Square(2.0)
 216 106 c = Circle("circle", 1.0)
 220 107 print(describe(sq), describe(c), label(sq), label(c))
-239 108 scene = Scene(sq)
-243 109 scene.add(c)
-244 110 scene.add(Ring(5.0))
-246 111 print(total(scene.all), describe(scene.main))
-252 112 g = grow(c)
-255 113 print(g.name, c.name, c.r, g.area())
-263 114 first: Shape = scene.all[0]
-267 115 print(label(first), describe(first))
-278 116 print(safe_area(Fragile()), safe_area(sq))
-286 117 shapes: list[Shape] = [Square(1.0), Fragile()]
-290 118 print(safe_area(shapes[1]), len(shapes))
-f 203 295 104 main
+240 108 scene = Scene(sq)
+244 109 scene.add(c)
+245 110 scene.add(Ring(5.0))
+247 111 print(total(scene.all), describe(scene.main))
+254 112 g = grow(c)
+257 113 print(g.name, c.name, c.r, g.area())
+267 114 first: Shape = scene.all[0]
+273 115 print(label(first), describe(first))
+285 116 print(safe_area(Fragile()), safe_area(sq))
+293 117 shapes: list[Shape] = [Square(1.0), Fragile()]
+297 118 print(safe_area(shapes[1]), len(shapes))
+f 203 302 104 main

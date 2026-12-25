@@ -87,10 +87,12 @@ void snk_h_top()
     snakehead::Int f_1 = ::snk::decorplaces::f(1);
     SNK_CHECK(16);
     snakehead::print(f_1);
+    SNK_CHECK(16);
     // L17: print(f(2))
     snakehead::Int f_2 = ::snk::decorplaces::f(2);
     SNK_CHECK(17);
     snakehead::print(f_2);
+    SNK_CHECK(17);
 }
 
 // The module's initialisation (decorplaces.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -25,8 +25,10 @@ void snk_h_top()
                                                                                                                        2,
                                                                                                                        3});
     snakehead::print(::snk::module_var_t::t);
+    SNK_CHECK(4);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::module_var_t::t.unchecked(0) + ::snk::module_var_t::t.unchecked(2));
+    SNK_CHECK(5);
     snakehead::shadow::safe_point();
 }
 

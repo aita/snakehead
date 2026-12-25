@@ -1,15 +1,19 @@
-# The extent of mini-C++ (the core decided, the rest proposed)
+# The extent of mini-C++
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-Mini-C++ is the closed, typed subset of C++ that the C++ backend writes. The backend design note
-decides what it is for and when its tools are built: a reader with a checking interpreter,
+**Status: built in part** (checked 2026-12-25). Built are the system profile's operations (`snakehead/low.hpp`),
+the core's first parts ([c-core.md](c-core.md)) and section 7's test. Not built are the reader, the interpreter,
+the translation to C, `SNK_COLLECTS` and `store_ref` (section 4), and the port layer.
+
+Mini-C++ is the closed, typed subset of C++ that the C++ backend writes. The backend's design
+note (a draft that is not in this tree) decides what it is for and when its tools are built: a reader with a checking interpreter,
 lowering to MIR, translation to C, the first of them in 0.5. This note fixes only **what is in the
 language**, so that code can be written in it before those tools exist. Mini-C++ is C++20: until
 then clang, GCC, MSVC and Emscripten compile it as they compile everything else.
 
-**Decided (owner, 2026-12-23):** the runtime's core is written in mini-C++, not in C (section 6). The
-rest is proposed, and nothing here is built.
+**Decided (2026-12-23):** the runtime's core is written in mini-C++, not in C (section 6). What is not
+built is proposed.
 
 ## 1. Two profiles
 
@@ -79,7 +83,8 @@ sequence of MIR. A container cannot be written without them; the collector needs
 **What they mean.** Memory is blocks of bytes, as in Clight. A pointer is a block and an offset, and a byte
 remembers whether it was written and whether it holds part of a pointer. So the interpreter reports an
 access outside its block, after the block was freed, of a byte never written, or of misaligned data by
-`load`. `load` and `store` move bytes (`memcpy` in C++), so a block has no "effective type" and
+`load`. `load` and `store` move bytes (in C++ an access through a type that
+may alias any other, and `memcpy` for `load_at` and `store_at`: [c-core.md](c-core.md)), so a block has no "effective type" and
 strict aliasing cannot be broken. `pointer(a)` is defined for an address that came from
 `address()`, with arithmetic that stays in that block's alignment; anything else is reported.
 
@@ -101,7 +106,7 @@ the object header's fields by name.
 
 **What runs inside the collector** must have none of them. A function of the system profile therefore
 does not allocate from the collected heap, reach a safe point or run user code, and may call only
-functions that do not either. One that does is marked `SNK_COLLECTS` in its declaration; there every
+functions that do not either. One that does will be marked `SNK_COLLECTS` in its declaration; there every
 reference live across the call must be a root, as in a program. A container's `append` that may grow
 is marked; its element access is not.
 
@@ -111,7 +116,7 @@ reads the stacks and the registers conservatively and moves nothing they point i
 only allocates therefore has no mark, and holds what it made in plain locals ([c-core.md](c-core.md),
 "Collection", names the places that would need roots if this changed).
 
-The barrier is the same: a system function that stores a reference into a heap object uses
+The barrier is the same: a system function that stores a reference into a heap object will use
 `store_ref(owner, p, i, v)`, which has the barrier; a plain `store` of a reference is for memory that
 is not visible to the collector yet, and for the collector itself (`SNK_UNBARRIERED`).
 
@@ -153,7 +158,7 @@ differs by system goes into the port layer. The collector has some 90 `#if`s now
   translation, which now needs a fixed place in the order of the work; until now it was "any time
   after the reader".
 
-**Later: the VM and its JIT in Python** (the owner's direction, 2026-12-23; after the compiler compiles
+**Later: the VM and its JIT in Python** (the direction, 2026-12-23; after the compiler compiles
 itself). The register VM, C++ today, and a JIT would be written in the Python subset like the
 compiler. What that needs beyond the subset is this note's system profile: raw words, a frame's
 registers, atomic operations, and the port layer for executable memory. The hot loop is the
@@ -168,7 +173,8 @@ The rules are kept by the build, as far as a compiler can:
 - system files are compiled with `-fno-exceptions -fno-rtti -fno-threadsafe-statics` and linked, in a
   test, by the C driver without a C++ library;
 - a test reads their undefined symbols: only the port layer's, the core's own and a short list
-  of C's (`memcpy`, `memmove`, `memset`, `memcmp`);
+  of C's (`memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `malloc`, `free`, and `bcmp`, which clang makes of
+  some `memcmp`);
 - a test refuses the words that have no place there (`template`, `new`, `reinterpret_cast`, `goto`, `std::`, `[&]`)
   outside `low.hpp`.
 
@@ -188,12 +194,12 @@ How far today's sources are from it, by lines that match (0.2):
 | destructors | 11 | 0 | 0 |
 
 The big-integer library is nearly inside. The two container headers stay in the C++ layer; their
-counterparts are the Python ones. The collector is rebuilt for threads in 0.3, which is when
-writing it in the system profile costs least.
+counterparts are the Python ones. The collector was rebuilt for threads in 0.3 in C++,
+not in the system profile.
 
 ## 8. To decide
 
-1. The system profile and its closed set of operations (sections 1 and 3).
+1. ~~The system profile and its closed set of operations~~ (sections 1 and 3): in use, for the core.
 2. ~~The core in mini-C++ or in C~~: mini-C++ (2026-12-23).
 3. The place of the translation to C in the order of the work. Proposed: directly
    after the reader and the interpreter.

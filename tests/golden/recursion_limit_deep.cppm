@@ -88,10 +88,10 @@ struct Sum : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Sum* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(Sum* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(Sum* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
+                                                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(Sum* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                                                          o->right); }
 inline bool key_equal(Sum* a, Sum* b) { return snakehead::py_eq(a, b); }
 
 // L36: def count(n: int) -> Iterator[int]:

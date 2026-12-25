@@ -24,6 +24,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print_with(" ", "", s);
+    SNK_CHECK(8);
     return snakehead::len(s);
 }
 
@@ -44,6 +45,7 @@ SNK_SMALL ::snk::_snakehead_log::Record* unchanged(::snk::_snakehead_log::Record
     SNK_ROOTS(depth_.context(), decltype(r));
     snakehead::shadow::root<0>(snk_roots_, r);
     snakehead::print("seen", r->msg, snakehead::sorted(r->values.keys_view().list(), false));
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     return r;
 }
@@ -61,17 +63,17 @@ SNK_SMALL ::snk::_snakehead_log::Record* adds(::snk::_snakehead_log::Record* r)
     SNK_FRAME(::snk::_snakehead_log::Record*);
     SNK_ENTER();
     // L22: return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
-    SNK_ROOTS(depth_.context(), decltype(r), ::snk::_snakehead_log::Record*);
+    SNK_ROOTS(depth_.context(), decltype(r), snakehead::dict<snakehead::str, snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, r);
-    ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(snakehead::log::converted("password host items a",
-                                                                                              "added",
-                                                                                              "h1",
-                                                                                              snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3))})},
-                                                                                              0));
-    snakehead::shadow::root<1>(snk_roots_, _with_values_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::log::converted("password host items a",
+                                                                                      "added", "h1",
+                                                                                      snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3))})},
+                                                                                      0);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
+    ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(tmp_1);
+    SNK_CHECK(22);
     return _with_values_1;
 }
 
@@ -122,7 +124,10 @@ SNK_SMALL snakehead::Int number(::snk::_snakehead_log::Record* r, snakehead::str
     static constexpr snakehead::Function fn_{"number", "log_pipe.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Any v = r->values[key];
+    // L36: v = r.values[key]
+    snakehead::Any item_1{};
+    SNK_REQUIRE(r->values.item(key, item_1), 36);
+    snakehead::Any v = item_1;
     // L37: return v if isinstance(v, int) else -1
     snakehead::Int value_1;
     if (snakehead::any_is_int(v)) {
@@ -354,6 +359,7 @@ void main()
                                                                                                                          snakehead::dict<snakehead::str,
                                                                                                                          snakehead::Any>{{"STRAẞE", snakehead::box(snakehead::Int(1))}, {"B", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))})}});
         snakehead::shadow::root<8>(snk_roots_, made_52_79_);
+        SNK_CHECK(52);
         snakehead::shadow::safe_point();
         if (made_52_79_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_52_79_), "log_pipe", 20,
@@ -431,7 +437,10 @@ void main()
     }
     SNK_PASS
     // L57: r = cap.records[0].with_values(b=3, c=4)
-    ::snk::_snakehead_log::Record* logger_57_44_ = cap->records[0];
+    // L57: cap.records[0].with_values(b=3, c=4)
+    ::snk::_snakehead_log::Record* item_1 = nullptr;
+    SNK_REQUIRE(cap->records.item(0, item_1), 57);
+    ::snk::_snakehead_log::Record* logger_57_44_ = item_1;
     snakehead::shadow::root<14>(snk_roots_, logger_57_44_);
     ::snk::_snakehead_log::Record* snk_h_part_log_made_57_44 = logger_57_44_->_with_values(snakehead::log::converted("b c",
                                                                                                                      3,
@@ -453,7 +462,9 @@ void main()
     snakehead::Int number_2 = ::snk::log_pipe::number(r, "b");
     snakehead::shadow::root<19>(snk_roots_, number_2);
     SNK_CHECK(58);
-    snakehead::Int number_3 = ::snk::log_pipe::number(cap->records[0], "b");
+    ::snk::_snakehead_log::Record* item_2 = nullptr;
+    SNK_REQUIRE(cap->records.item(0, item_2), 58);
+    snakehead::Int number_3 = ::snk::log_pipe::number(item_2, "b");
     snakehead::shadow::root<20>(snk_roots_, number_3);
     SNK_CHECK(58);
     snakehead::print(snk_u, number_1, number_2, number_3, r->msg == "kept",
@@ -465,6 +476,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 

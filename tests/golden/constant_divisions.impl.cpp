@@ -64,6 +64,7 @@ void snk_h_top()
     snakehead::print(::snk::constant_divisions::f(Y, Z_, W), Y, Z_, W, A, B, C, D, F, G,
                      ::snk::constant_divisions::H, I,
                      snakehead::init_rooted(k_obj.make(), Y, snakehead::truediv(1, 8))->str_());
+    SNK_CHECK(29);
 }
 
 // The module's initialisation (constant_divisions.py's top): it runs once, at the first import of the module (again after one that raised).

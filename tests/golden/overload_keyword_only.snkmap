@@ -13,7 +13,7 @@ file overload_keyword_only.impl.cpp overload_keyword_only.py
 61 33 a = op("x", enc="utf-8")
 66 34 b: B = op("x", "rb")
 72 35 print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
-104 36 print(must(1, k=2), must("s"), must("s", k=4))
-f 55 126 32 main
-129 39 main()
-f 130 137 1 <module>
+105 36 print(must(1, k=2), must("s"), must("s", k=4))
+f 55 128 32 main
+131 39 main()
+f 132 139 1 <module>

@@ -1,0 +1,2 @@
+"""How the program is built: the script and its driver, which has main()."""
+build(main="waits_run.cpp")

@@ -1,39 +1,37 @@
-# Exceptions (planned)
+# Exceptions
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**What is built (E1, step 1 of question 1).** The runtime part: `exceptions.hpp` has
-`Function`, `Traceback`, `BaseException` with question 2's fields and CPython 3.14's built-in
-classes (no groups); `fault()` and its family make the object of their kind's class
-(`args = (message,)`, a `KeyError`'s `(key,)`) and still jump; cleanup records go on outward as
-before, a host entry returns the object (`Outcome`, `enter`, `enter_each`; `guarded_call` and
-`guarded_loop` stay, on top of them); the guards match by class (`except<A, B>`), set and put
-back `handling`, and pass `__exit__` `(type, value, traceback)` where its `exit_` takes three;
-`raise()` sets `__context__`; the returning raise family, `tb_here`, `enter()` / `activation`
-and `snakehead/check.hpp`'s macros exist for C1; `fatal()` replaces the runtime's `abort` and
-`exit` calls (status 1 for every kind, as an uncaught exception: the decision of
-under a host the entry returns "stopped"; `restart()`). The
-compiler is unchanged, so nothing a program does differs but the exit status of a fatal error.
-Where E1 differs from the text below: a class's own attributes (`StopIteration.value`,
-`SystemExit.code`, `OSError`'s) wait for C2, since `Any` is defined after the classes; `args`
-and `notes` are kept as their heap objects (`args_`, `notes_`); a `MemoryError` fault has no
-object (making one would allocate; M1 makes exhaustion fatal); the exception's own fields are
-traced by `trace_object` for every subclass, since a class the compiler writes does not call its
-built-in base's `trace_fields`; a fatal error on a pool worker ends the process (what a waiter
-gets is not decided), and one in a job run on the caller's thread stops the caller's host
-entry; script code run inside the caller's state (a job on the caller's thread, a host entry
-entered from a cleanup while a fault unwinds) has the caller's fault, its object, the handled
-exception and, for a job, the depth kept aside and put back (`save_outer`); `Job::result()`
-raises the job's fault with its own object (a `KeyError` keeps its key); `host.h` gains `snakehead_stopped()` and `snakehead_restart()`, and
-`snakehead_host_raise` is left for H1.
+**Status: built in part** (checked 2026-12-25). Not built: (d) of question 4 (a second copy of a function, which counts
+no depth), the order of two operands that can only fail (question 6), worker tasks and `terminate_script()`.
 
-**What is built (C1, part 1: errors of operations are catchable; step 2 of question 1).**
-`try_` holds a recovery record of its own (`detail::catching_faults`) and `try_finally` and
-`with_entered` hold theirs as before: a fault that lands on one makes its object the pending
-exception there (`detail::fault_to_pending`), so the except clauses, the finally and `__exit__`
-see it as any other. The object keeps the fault's kind and message (`fault_kind_`,
-`fault_text_`): an uncaught one is reported as the fault (its kind, message and place), and a
-fault while it is handled has it as the report's context ("During handling"). The compiler knows CPython 3.14's whole built-in hierarchy (no groups): an except
+**As it is now.** An operation that fails makes the exception object of CPython's class
+(`raise_kind`, `raise_built`, `raise_text<E>`, `raise_key_error`), leaves it pending
+(`Context::raised`) and returns; its caller tests. Nothing jumps for an exception: the one
+`longjmp` is a fatal error's, to the innermost host entry (`fatal()`; question 5), and the one
+`setjmp` beside it spills registers for the mini collector.
+
+- *The generated code* tests after each operation that may raise (question 7's macros), and writes
+  each as a statement of its own (question 6). `Effects` says which: `op_tested` (the operation's
+  own result says whether it failed), `result_tested` (a temporary, then `SNK_CHECK`) and
+  `call_raises` (what the callee, the arguments' values and the methods the runtime calls raise).
+- *The runtime's functions.* One that may raise is marked `SNAKEHEAD_RAISES`. A function with a
+  result to give says in it whether to go on (false, null, an empty object); one whose result
+  cannot say it leaves `raised()` for the caller. In the helpers of dynamic code and of the VM
+  that say whether they *handled* a value (`binary`, `getitem`, `contains`, ...) true with an
+  exception pending means "stop here", so `if (f(...)) return` is right at every caller. The first
+  exception stays: a raise while one is pending keeps it (`raise_built`, `type_error`), and the
+  functions that make texts and compare values return at once when one is pending, so the loops
+  over their items need no test.
+- *A test that is missing* is found in a debug build by `expect_clear()` at the next function's
+  entry, and after a guard that `Effects` says lets nothing out by `snakehead::expect_none_left()`
+  in every build: a fatal error that names the class, never an exception that goes unseen.
+- *The guards* (`try_`, `try_finally`, `with_`, `region_step`) are plain code: the body returns with
+  the exception pending, the clauses look at it. They hold no record.
+- *A host entry* (`enter`, `enter_each`, `guarded_call`) has a record, for a fatal error alone, and
+  takes what is pending at its end (`Outcome::raised`, `fault_exception()`, `fault_name()`).
+
+**What is built (C1: errors of operations are catchable).** The compiler knows CPython 3.14's whole built-in hierarchy (no groups): an except
 names any class, a tuple of classes or nothing (bare: `BaseException`); `except ()` and a
 clause that names no class are rejected at compile time; a built-in class is raised and
 constructed with any positional arguments, boxed as `Any` (`snakehead::exception_with`;
@@ -52,13 +50,9 @@ test, whose callees are what they run on the fields, and count their depth on a 
 1: a dataclass nested through its fields raises RecursionError instead of overflowing the stack);
 `x in s` hashes `x` on an empty set or dict as CPython does (item 5). The tables are a
 claim the compiler trusts: after a `try`, a `with` or a generator loop, the test of the pending
-exception is emitted only when Effects finds one may escape. So a class missing from a table
-would leave a fault's exception pending where nothing tests it; the safety net is
-`snakehead::onward_if_raised()`, emitted in place of that test, which sends such an exception on
-outward as the fault it was (`raise_onward`: one cold branch). A missing class then changes only
-the `--effects` report and what `@noraise` accepts. In a generator's body the net is
-`onward_unless_closing()`, which leaves pending the `GeneratorExit` that `close()` delivers at a
-yield (Effects does not count it); the net also follows a loop over a generator. Snakehead's own errors, not CPython's: a nan
+exception is emitted only when Effects finds one may escape, and otherwise the safety net
+`snakehead::expect_none_left()` (in a generator's body `expect_only_exit_left()`, which lets pass the
+`GeneratorExit` that `close()` delivers at a yield, which Effects does not count). Snakehead's own errors, not CPython's: a nan
 hashed (`hash()`, a dict key, a set or frozenset element, alone or in a tuple) raises ValueError
 (CPython tells a nan by its object, which compiled code cannot); a tuple holding a nan compared by
 `sorted`, `list.sort`, `min` or `max` compares by value, with no error (since V1). `sum()` of floats without a float start is a
@@ -66,9 +60,7 @@ compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case ra
 out of the compiler: the flag that an operation can fail (one of its raise set's classes, or a
 conversion to int past 64 bits) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's
 `@cpp(faults=...)` is `@cpp(raises=...)`, and the compiler's comments and the C++ comments it
-writes say "error" (a "jump" in a generator's regions, where the runtime still longjmps); the
-runtime's own names (`snakehead::fault`, `FaultKind`, `cleanup_on_fault`, `refault`) wait for the
-conversion and C3. Every test is a macro of question 7 on a line of its own: `SNK_CHECK(line)`
+writes say "error"; the runtime keeps `FaultKind` as the numbers of its own classes. Every test is a macro of question 7 on a line of its own: `SNK_CHECK(line)`
 after a call or an operation the flag reports, `SNK_RAISE(object, line)` for `raise X`, `SNK_PASS`
 after a guard and after a bare `raise`; a user function, method, closure and module top with a
 test has `static constexpr snakehead::Function fn_{name, file, def line}` (`"<module>"`,
@@ -83,47 +75,27 @@ exception passing a frame's test gets the frame's traceback entry (question 3; n
 them before E3). `SNK_FRAME` and `SNK_LIB_FRAME` take `...` (a type's template arguments hold
 commas), and the lowering puts an object with a comma outside brackets in parentheses for
 `SNK_RAISE`. The names the macros declare are escaped in a program (`fn_`, `snk_ret_`,
-`snk_fn_`, `depth_`, `snk_onward_`, the macros' own). A generator's machines (`next()`, `body_k`, `finally_k`)
-keep `if (snakehead::raised())`, whose exit also marks the generator finished, until C3 rewrites
-them. **Part 4** (C1): every function, method, closure and lambda of the program and the
+`snk_fn_`, `depth_`, the macros' own). A generator's machines (`next()`, `body_k`)
+keep `if (snakehead::raised())`, whose exit also marks the generator finished.
+**Part 4** (C1): every function, method, closure and lambda of the program and the
 module's top count their depth, `SNK_ENTER()` under the frame (so such a function has
 `fn_` and `SNK_FRAME` with no other test), and every generator's `next()` with
 `snakehead::resume()`, which tests only the depth (close() and throw() resume a generator with
 an exception pending); `Effects.counts_func` and `counts_meth` say which (not `stdlib/`, the
-host's methods, `$start`; a function of `stdlib/` on a call cycle still counts). Each of them
+host's methods, `$start`, nor a small function without a loop that calls nothing: [recursion-limit.md](recursion-limit.md);
+a function of `stdlib/` on a call cycle still counts). Each of them
 has `RecursionError` in its raise set, so every call of one is followed by its test;
 `--effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
 `recursion_guard` is left only in the methods a dataclass generates, on a cycle (they are
-runtime code and still fault). Until Q1, the runtime calls some of the program's code without a
-test after it: a method of the list `Decls.runtime_called` (`__eq__`, `__hash__`, `__lt__`,
-the text dunders, a value struct's operators) declares `snakehead::runtime_called snk_onward_;`
-under its frame, before `SNK_ENTER()`, whose destructor sends an exception pending at its
-return on as a fault (`onward_if_raised`): the exception then reaches the innermost guard as an
-error of a runtime operation does, instead of the runtime going on with it pending (and calling
-the program's code again, whose `enter()` would find it pending: a fatal error in a debug
-build). The exception may be of the program's own classes too
-(`tests/cases/runtime_called_raises.py`). Transitional, until Q1: that jump skips the destructors of the runtime frames it passes
-(the `std::string` a container's repr builds in `str.hpp`, a dict probe's state), against 5.2
-I1, as the runtime's own faults there already do; Q1 makes those loops test and return. A key
+runtime code). A key
 function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
 each call and return with the exception pending, the list as it was (`sort_keyed_`), as
-`map()` and `filter()` do after their function. (d) of question 4 is not built: every function counts. Transitional: a conversion to int past 64 bits (`int(1e300)`, until C9; int arithmetic wraps,
-SPEC.md 3.3) stays a fault that no except clause catches: `fault_to_pending` leaves it one, the cleanups
-run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
-would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
-sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise
-KeyboardInterrupt` (or a subclass) was rejected at compile time until 4.6 was built (C8), as
-`raise SystemExit` was until C6; the `__str__` and host-virtual rules check
-user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
-`MemoryError` fault has no object and goes on
-outward everywhere; the uncaught report gives `Type: arg` for one
-`str`, `int`, `float`, `bool` or `None` argument only (E3); a tuple clause's `as` variable has
-the classes' nearest common base as its type.
+`map()` and `filter()` do after their function. (d) of question 4 is not built. A tuple clause's `as` variable has the classes' nearest common base as its type.
 
 **The text of an int past 4300 digits** (`str(n)`, `print(n)`, an f-string's piece, the same inside a
-container's or a dataclass's repr) raises CPython's ValueError as those text dunders do: `to_text(Int)`
-sends it to the innermost guard at once (`onward_if_raised`), so the code that makes texts has no test
-and it is in no raise set. An f-string makes each piece's text before the next piece is evaluated:
+container's or a dataclass's repr) raises CPython's ValueError: the text made so far is given up and
+the statement's test follows (`Effects.argument_raises`; an int known to be short by its form or its
+range has none). An f-string makes each piece's text before the next piece is evaluated:
 where a later piece may have effects or raise, an int not proven to fit in 64 bits is tested in its
 place (`snakehead::int_text`). `@noraise` refuses it (`Effects.check_noraise_texts`) unless the int is
 of a fixed width, a constant, or in a range the rules of 3.3 prove. The text of an exception whose args
@@ -168,26 +140,17 @@ is narrowed), and OSError's `[Errno n]` text.
 
 **What is built (C3: generators).** The plan, as built:
 
-- *An exception through a finally that yields suspends there.* The region machines already held
-  a raised exception in `held_k` across a finally that is code of the machine; what could not
-  be held was an operation's error, which the runtime still raises by a jump, caught by
-  `cleanup_on_fault`, which ran the finally as a callback. `snakehead::region_step` replaces it:
-  its record turns the jump into the pending exception (`fault_to_pending`, as `try_`'s record
-  does), resets the region's `tstate_k` (the body's machine was left mid-way) and returns "the
-  body ended", so the except clauses, the finally (which suspends with the error held),
-  `__exit__` (given the error) and an inner generator's close act on it as on a raise. A try
-  with only except clauses gets the record too (an operation's error raised where it was
-  suspended in the try was not caught by its clauses before). Only an error that stays a fault
-  (a conversion to int past 64 bits until C9; a `MemoryError` with no object) runs the old cleanup inside
-  `region_step` and goes on outward.
+- *An exception through a finally that yields suspends there.* A region's body (`body_k`) ends with
+  the exception pending, `snakehead::region_step` says "the body ended", and the except clauses, the
+  finally (code of the enclosing machine, which holds the exception in `held_k` and may suspend),
+  `__exit__` and an inner generator's close act on it.
 - *A resumed generator gets back the exception it handles.* Each generator keeps `exc_`
   (CPython's `gi_exc_state`); an except clause or a finally with an exception that is code of its
   machine sets it and `handling`, and puts back the earlier value (`hprev_k`, `fprev_k`) when it
   ends, before a `break` or `continue` leaving it, and when a region's body ends (`hexc_k`);
   `resuming()` makes `exc_` the one being handled (or leaves the caller's, where it is null, as
   CPython's `_PyErr_GetTopmostException` walks past an empty frame) and `suspending()` puts the
-  caller's back. A fault that lands on a region's record also puts back `hexc_k`, and the record
-  itself `handling`. C2's compile error for a bare `raise` after such a yield is gone.
+  caller's back. C2's compile error for a bare `raise` after such a yield is gone.
   `throw_into` raises the thrown exception with `exc_` as the one being handled (none before
   the generator starts, after it finished, or where it handles nothing: never the caller's, as
   CPython's `_PyErr_ChainStackItem`), so its `__context__` is what the generator handles where it
@@ -195,14 +158,13 @@ is narrowed), and OSError's `[Errno n]` text.
   and its regions' and clauses' exceptions (`hexc_k`, `hprev_k`, `held_k`, `fprev_k`):
   `suspending()` calls its generated `snk_h_release()` (`holds_exc`). Past the depth limit a
   running generator is left running, so a re-entry there still raises ValueError.
-- *Running, finished and the jumps.* While `snk_h_step` runs the state is `running_state`, so a
+- *Running and finished.* While `snk_h_step` runs the state is `running_state`, so a
   resumption raises ValueError: the machine's first case (`case snakehead::running_state:`), not
   a test before it, which kept a loop over an inlined generator from keeping its shape (0.4 ns a
-  resumption against 2.9). A jump past a generator's `next()` (an error caught further out) would
+  resumption against 2.9). A fatal error jumps past a generator's `next()`, which would
   leave it "running" for ever: each `next()` under way links itself, by a `RunningLink` in its
-  frame, to the one running when it was resumed (`Context::running`), every recovery record
-  notes the innermost, and a jump to a record marks those above it finished (`finish_running`)
-  before `longjmp`, as an exception leaving them does. The link is two stores to the thread's
+  frame, to the one running when it was resumed (`Context::running`), and the jump marks those
+  above the host entry's finished (`finish_running`). The link is two stores to the thread's
   context, which also kept an inlined loop from keeping its shape: a loop over a generator call
   calls `snk_h_next`, without it.
 - *StopIteration and PEP 479*: `raised_out()`, where the machine leaves with an exception (a
@@ -215,13 +177,10 @@ is narrowed), and OSError's `[Errno n]` text.
 - *Values.* The field `sent` is an `S | None` (`sent_slot_t<S>`), None until `send()` sets it
   and after the yield takes it; `NothingSent<S>` is gone. (`x = yield v` was an `S | None`
   here; since the decision it is an `S`, `take_sent` raising TypeError for a
-  None the target cannot hold.) `send()`'s
-  TypeError, the ValueError of a running generator and `close()`'s RuntimeError are raised in
-  the returning form, not faults.
-- Not done: a user class's `__next__` (and `__iter__`) is not called by `next()` or `for` yet
-  (calling `__next__` by name is rejected too), so "a user `__next__` may raise StopIteration"
-  waits for the iterator protocol of classes. The machines still test `if
-  (snakehead::raised())` and are not framed (C1 part 3), so their traceback entries wait for E3.
+  None the target cannot hold.)
+- Built since: `next()` and `for` call a user class's `__next__` and `__iter__`, and a user `__next__`
+  may raise StopIteration (docs/classes.md, "Iterator classes"). The machines test `if
+  (snakehead::raised())` and add their traceback entries themselves (E3, below).
   Dropped generators are G1's.
 - Cost (clang 21 on Linux, release, ns a resumption, a micro-benchmark of 10^7 resumptions,
   the code before against this): a loop over a generator call 0.42 against 0.42; through an
@@ -288,11 +247,7 @@ is narrowed), and OSError's `[Errno n]` text.
   `round_float_digits`), `pow(a, b, m)` (`pow_mod`), `hash()` of a float, `divmod()`, `int()`
   of a str or a float (`parse_int`, `parse_int_base`, `to_int`), every `math` function that
   can raise (`math_1`, `log_of`, `whole` and the rest) and `time.sleep` leave their error
-  pending and return the type's zero (`raise_kind`, and `raise_built` for a text built on the
-  cold path, fault_built's returning form); each is marked `SNAKEHEAD_RAISES` and checks
-  `expect_clear()` first. The lowering already tested after each of them (C1). A result past
-  64 bits (`round(1e300)`, `int(1e300)`, `math.floor` of one) still jumps
-  (`fault_overflow`, uncatchable until C9).
+  pending and return the type's zero; each checks `expect_clear()` first.
 - *The operators* (`int.hpp`): `//`, `%`, `**`, `<<`, `>>` of ints and of the fixed widths,
   `/`, `//`, `%`, `**` of floats and int `/` have the fused form, `f(a, b, out)`, false with
   the error pending and `out` untouched; the two-operand form gives 0 with the error pending,
@@ -328,49 +283,52 @@ is narrowed), and OSError's `[Errno n]` text.
   of a local not assigned yet (`free_var`, NameError, which `Effects` now names) raise and
   return.
 
-Not yet: `check_step` (a slice's zero step) waits for R2 with the containers. Three stay
-faults, uncatchable, as none of them is seen by `Effects` as raising yet: a module variable
-the top may leave unassigned (`module_var`), the fields a dataclass's generated methods read
-(`require_set`, reported at their caller), and a result past 64 bits (C9).
+- *The elements* (R2's steps 1 and 2): an element of a list, a `tuple[T, ...]`, a str, a bytes, a
+  bytearray, an array or a dict, read by an index or a key that is not proven to be there, is read into
+  a temporary by `item(i, out)`, tested at once (`snakehead::Int item{}; SNK_REQUIRE(xs.item(i, item),
+  13);`), and stored by `put(i, value)`, tested too; `d[k] += x` in one lookup by `update()`. An index
+  past 64 bits, a byte out of range and a nan as a key leave their errors the same way. `s[i]` compared
+  with a character reads its code point (`code(i, out)`), and an index proven in range keeps
+  `unchecked`, with no test. The temporary of a container is declared by `snakehead::unfilled<T>()`, no
+  object, as `T{}` would make one. `xs[i][0]` of a list of tuples reads the one value
+  (`item_part<0>(xs, i, out)`; with threads the whole tuple, in one read). `Effects.element_tested` says which elements, and both the lowering and
+  `Cpp_shape.needs_pre` read it. A loop over a dict that finds it changed ends
+  with the RuntimeError ("changed size") pending; where its body or another thread may change it
+  (`Effects.loop_may_change`), it is tested for after the loop.
+  Measured (instructions, x86-64, clang, release; before and after): `bench/host_frames`' tiles 810,970
+  and 835,709 a frame (+3.1%: the same checks, but a slow path that returns leaves fewer values in
+  registers), lcg -2.0%, entities -1.0%, churn +0.2%, pool 0.0%; `bench/relations/index.py` +0.5%,
+  `bench/shadow_stack/interp.py` +1.6%, words -0.9%.
 
-**What still jumps (R2's list, counted at 0.3's merge of the threads).** The sites that call `fault()` or
-one of its family (a `[[noreturn]]` helper such as `type_error` counts as a site where it is called).
-The counts are a script's, by name, and so approximate.
+- *The rest* (R2's steps 3 to 7): the conversions of an int to a machine integer say whether it fits
+  (`value_fits`, `index_fits`, `count_fits`, with CPython's text for each); `Int::value()` of one past
+  64 bits, which nothing asked first, is a fatal error, as is a value past the ints of `--int 64` or
+  `32` that the runtime itself meets (`Int::fit`). The containers' and the texts' methods, dynamic
+  code (`dynamic*.cpp`), reflection and the VM's natives return with the exception pending. A field set
+  or a method called by dynamic code converts its arguments first and tests, so a refused one neither
+  stores nor calls. In the VM an instruction that leaves an exception pending ends the dispatch loop, which
+  finds the handler in its tables; only its outermost loop, or one a host function calls, opens a
+  host entry. The list of the locks a thread holds stays (`HeldLock`, lock.hpp): a fatal error under an
+  object's lock lets go of it.
+  Measured (as above, after steps 1 and 2 and after the rest): a loop of `with lock:` 167 and 49
+  instructions an iteration; `try`/`except`, `with` and `try`/`finally` in loops -41%; tiles 0.0%, index +0.2%,
+  interp +0.8%, `bench/vm_jit/typed.py` +0.2%, words 0.3% (its collections' timing moves it by 2%).
+  All of it against the same tree with the jumps: index +0.4%, interp +1.3%, words +0.2%, typed +0.3%,
+  tiles +3.0%; loops of `try`, `with` and `finally` -45%, `with lock:` -70%. Game Boy Advance cartridges (ROM
+  bytes, before and after): `print("hi")` 45,404 and 41,252, each operation of the language once 85,280 and 81,464, a shooter
+  87,496 and 83,632.
+- *The methods a dataclass generates* have no body for `Effects` to read: what their `__repr__` raises (a field not set, a long
+  int's text, a deep nesting) counts for the default `__str__` and `__format__` too (`generated_text_raises`).
+- *A log call* (`snakehead.log`): what a value's `__repr__` raises stays in the record. A set in dynamic data and a dict's key
+  that is no str (TypeError), and a `__repr__` that raises no `Exception` (SystemExit), are pending after the call, and no
+  record is written (`Convert::any`, `Call::written`).
 
-| Kind | Where | Sites | What a pending exception needs there |
-|---|---|---|---|
-| Containers | `list.hpp` | 22 | `xs[i]`, `xs.set` and `x op= y` of an element have **no test after them today**: the fused form in a temporary (`SNK_REQUIRE(xs.at(i, out), line)`), written by the lowering as `floordiv` is. `pop`, `erase`, `remove`, `index`, `insert`, the slices, `min` and `max` are tested already (`SNK_CHECK`): only the runtime changes. |
-| | `dict.hpp` | 33 | The same: `d[k]`, `d.update(k, op, x)` and the `_u64` forms need the tested form, the methods have it. `for k in d` ("changed size"): the iterator ends the loop with the error pending, and the lowering tests after the loop. The lookups of keys with the program's `__hash__` and `__eq__` leave those errors pending already. |
-| Text | `str.hpp`, `str.cpp` | 30 | `s[i]` and a slice's zero step need the tested form; the methods are tested. `repeat_overflows`, `request_bytes` and `check_request` are asked before an allocation: they return whether to go on. |
-| Bytes | `bytes.hpp`, `bytes.cpp` | 17 | As the list; and `byte_of`, which is called for an argument, before the operation. |
-| Integers | `int.hpp`, `bigint.cpp` | 14 | `value()`, `index()` and `repeat_count()` of an int past 64 bits jump out of whatever converts one, inside any operation above: the operation converts first, with a form that says whether it fits, and returns. This is the kind that is easy to miss, as no name at the call says that it can fail. |
-| Dynamic code | `dynamic.cpp`, `dynamic_str.cpp`, `dynamic.hpp` | 276 | 117 are `type_error`. Each helper returns `Any{}` or false with the error pending, and **each caller inside the file tests**, several calls deep; the generated code tests its call of `dyn::` already. |
-| VM | `dynamic.inc`, `vm.cpp` | 77 | A native reports by its status as now (`NE`); 29 are `raise_onward`, which turns a pending exception into a jump because the caller is not converted: they go as their callers do. |
-| Glue | `errors.hpp`, `errors.cpp`, `reflect.hpp`, `core.hpp`, `jobs.hpp`, `modules.hpp`, `builtins.hpp`, `builtins.cpp`, `threads.cpp` | about 60 | `reflect.hpp`'s 15 as dynamic code. The rest is the mechanism itself (`refault`, the staged texts) and is deleted last. |
-
-*What catches a jump* and goes with the last one: the records of `try_`, `try_finally` and `with_`
-(`errors.hpp`), `region_step` (`generators.hpp`), `cleanup_on_fault`, and in a program with threads the
-list of the locks a jump lets go (`HeldLocks`). The host entries keep theirs, for `fatal()` alone.
-
-*Order.* (1) A list's, tuple's, str's and bytes' element, read and stored, with the lowering's form and
-the port of the effects pass; measure here, as this is the only step on a hot path. (2) A dict's
-element, and the loops over a dict or a set. (3) The conversions of an int, operation by operation, and the
-slices. (4) The rest of the containers' and the text's methods, where only the runtime changes. (5) Dynamic code.
-(6) The VM's natives. (7) The records, `HeldLocks`, `fault()`.
-
-*Two at once.* (1) to (4) are one line of work (`list`, `dict`, `str`, `bytes`, `int`, and
-`lexpr.ml`, `lstmt.ml`, `effects.ml`, `cpp_shape.ml`), (5) is the other (`dynamic*`, `any.hpp`), with no file
-in common if the first **adds** the returning forms and leaves the jumping ones until the second has
-no caller of them left. (6) follows both, (7) is one change at the end. Until (7) a missed site
-still works as today, so each step can be merged by itself; what must not be merged is a returning form
-whose caller does not test, which `expect_clear()` finds in a debug build only if the next operation
-asks.
-
-The rest is a design note, not a description of what is built. It is task P1,
-for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
+The rest is the design that the work followed, with its reasons and measurements; the parts marked "Built" and
+section 8 describe what is built. "Today" in it is the code before the work, when an operation's error jumped.
+It is task P1, for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18
 and the nan sort until Q1, since resolved: CPython's sort, `listsort.hpp`; generators alive at a normal program end are closed; `dict`, `set`,
-`list` and `str` are Snakehead's, SPEC 5). The tasks E1, E3 and C1 to C3 follow it; "What
+`list` and `str` are Snakehead's, SPEC 5). The tasks E1, E3 and C1 to C3 followed it; "What
 each task takes" at the end says how. Section numbers are SPEC.md's. The file names
 `errors.hpp`, `errors.cpp`, `report.cpp` and `generators.hpp` are those task A0 gives
 the parts of `core.hpp` and `core.cpp`.
@@ -417,10 +375,10 @@ microseconds), so a WSL row is compared only inside one session.
 
 The variants:
 
-- **today**: the generated code as it is. Errors of operations jump (`longjmp`), functions on a
-  call-graph cycle count depth, a `try` without `finally` has no recovery record.
+- **today**: the generated code as it was then. Errors of operations jumped (`longjmp`), functions on a
+  call-graph cycle counted depth, a `try` without `finally` had no recovery record.
 - **count**: a depth count in every function (the shape of `snakehead::recursion_guard`), errors
-  still jump. Question 4 alone.
+  still jumped. Question 4 alone.
 - **frames**: the jump model with a traceback: a frame record pushed and popped in every
   function (an array of `{function, line}`, whose height is the depth), the line stored into it
   before each statement that calls or can raise, and a recovery record in every `try`.
@@ -429,8 +387,8 @@ The variants:
   every user call and every operation that can raise, operations that return at a failure, no
   record in any `try`, `with` or generator region.
 - **pending, leaf rule**: the same, but a function that can start no other activation counts
-  nothing, and a call of such a function that raises nothing has no test (open
-  point 2).
+  nothing, and a call of such a function that raises nothing has no test (since
+  built: `Effects.leaves`).
 - **tests only**: the pending model's tests without any count.
 - **(d)**: the copy of each function that option (d) of question 4 runs when the nesting is
   proven: no count, and no test after a call that can raise nothing but `RecursionError`. In
@@ -548,8 +506,8 @@ unwinder and costs 800 ns or more (measured 800 to 1430 with the three Windows c
 5.2 I1 already forbids what that unwinding would be for, so the cost is avoidable, and it is
 not held against the jump model here. (In the runtime as it was, the one line in `push_recovery` takes
 nodes from 49.5 to 35.4 microseconds a frame; it writes a field of the C runtime's
-`_JUMP_BUFFER`, which is declared in `<setjmp.h>` but is no documented interface: open
-point 11.)
+`_JUMP_BUFFER`, which is declared in `<setjmp.h>` but is no documented
+interface.)
 
 **The driver's default build** (`-g -DSNAKEHEAD_DEBUG`, tail merging off; clang 18, Windows), where
 the pending model's debug check runs at every function entry and before every operation that
@@ -632,16 +590,16 @@ cost of the test after a user method in a real container operation (only the loo
 
 **Memory (M1, SPEC.md 4.3).** `core.hpp` has the rule's two pieces. `check_request(cpython_bytes,
 own_bytes)`, inline at the operation's line: above `max_request` (`2**60`) bytes as 64-bit CPython
-asks for them, `MemoryError()` with no message (`detail::request_refused`, reported at the caller's
-line as `fault_overflow` is); beyond `snakehead::gc::space_bytes` (the collector's reserved range,
+asks for them, `MemoryError()` with no message (`detail::request_refused`, left pending, so that the
+caller's test names its line); beyond `snakehead::gc::space_bytes` (the collector's reserved range,
 the largest object it could ever make) the fatal error `out of memory` at once. Sizes are
 `request_bytes(count, unit)`, which saturates at `UINT64_MAX`, so no product wraps under a limit.
 The repetitions call it before they allocate and then reserve the whole result in one step (a
 list no longer doubles its way up): `list` (8 bytes an element for CPython, the slot's size for
 the heap), `str` (an inline test on the UTF-8 bytes against the heap's range, then the out-of-line
 `detail::repeat_overflows` for CPython's `OverflowError` past 2\*\*63 - 1 code points and the
-PEP 393 width), `bytes` and `bytearray` (`bytes_fit` in `bytes.cpp`, its fault deferred as the
-other construction errors are). The collector's `out_of_memory` status (`gc_failed`) is the fatal
+PEP 393 width), `bytes` and `bytearray` (`bytes_fit` in `bytes.cpp`, false with
+the exception pending). The collector's `out_of_memory` status (`gc_failed`) is the fatal
 error, so a fault never lacks its object for memory any more. The low-memory warning is
 `set_low_memory` / `memory_figures` / `check_low_memory` (`core.cpp`; C entries in `host.h`):
 `collect_step()` and `collect()` check after their work, once for each finished mark, at depth 0.
@@ -675,7 +633,7 @@ Effects (`effects.ml`, `arith_raises`): `s * n` and `b * n` raise `MemoryError` 
   each under (a)** (4.5 to 6 ns). That decides ops, the one program here that has them in its
   loops: pending is 18% to 26% faster than today's code natively (6% on WebAssembly), the jump
   model with its frames 20% to 31% slower (14%). `try: d[k]` / `except KeyError` in a loop is
-  ordinary code since .
+  ordinary code.
 - **The traceback is free under (b) and costs every call under (a).** An exception that leaves
   every frame through a test can record that frame there, on the cold path (question 3). The
   jump model's frame records cost 13% to 27% on aobench natively (7% on WebAssembly) and 5% to
@@ -689,7 +647,7 @@ Effects (`effects.ml`, `arith_raises`): `s * n` and `b * n` raise `MemoryError` 
   about the same on call-heavy code, and (a) is the cheaper one on WebAssembly.
 - **Generators:** an exception that passes a `finally` with a `yield` must suspend there
   (7.4). Under (a) that `finally` runs as a callback inside the guard that caught the jump
-  (`cleanup_on_fault`), which cannot suspend; names it as C3's risk. Under (b) the
+  (`cleanup_on_fault`), which cannot suspend. Under (b) the
   `finally` is code of the enclosing machine, as it already is for user exceptions
   (`genregions.ml` holds one across a `finally` in `held_k` today), and `cleanup_on_fault`,
   `finally_on_unwind` and the fault path of every region go away.
@@ -710,8 +668,8 @@ Effects (`effects.ml`, `arith_raises`): `s * n` and `b * n` raise `MemoryError` 
   over files that tracks Q and C own, and with the containers' design open (SPEC 5) the part of it in `list.hpp`, `dict.hpp` and `str.hpp` is no longer a
   mechanical edit of Snakehead's headers but part of how the containers report a failure.
 - **A test left out is silent in a release build** (the code runs on with the unused value),
-  where a jump cannot be missed. Three rules bound it, and what a release build does beyond
-  them is open point 8:
+  where a jump cannot be missed. Three rules bound it, and in every build
+  `expect_none_left()` stands after a guard that lets nothing out (the top of this page):
   1. **The test follows the operation before any use of its result** (question 6, rule 2),
      and where the operation yields a value, the unused value is the type's zero, never read
      before the test; where it yields a place (an element, a slot), the failure is a null
@@ -793,7 +751,7 @@ jump are converted, so E3's comparison of whole reports waits; a generator can h
 at a `yield` in a `finally` only without `cleanup_on_fault`, so C3 waits. What does not: C1's
 `except` clauses and C2's objects work in step 2, given step 1's `fault_key` and the other
 sites whose `args` are not one `str` (there are few: `KeyError`'s key at four sites of
-`dict.hpp`; the rest carry a text). has no task for step 3: see "What each task takes".
+`dict.hpp`; the rest carry a text). Step 3 is the tasks R1 and R2: see "What each task takes".
 
 ## 2. The exception object
 
@@ -831,7 +789,7 @@ struct BaseException : Object {
 - A class's own attributes are fields of its class (`StopIteration::value` and
   `SystemExit::code`, each an `Any`; `OSError`'s), and every built-in class is a C++ class with
   a descriptor, in CPython's hierarchy, so that `except LookupError` is today's `is_instance`.
-  The exceptions that are Snakehead's own since (4.3's rows 7, 10 to 12, 14, 15, 20 to 23) are
+  The exceptions that are Snakehead's own (4.3's rows 7, 10 to 12, 14, 15, 20 to 23) are
   objects of CPython's classes with the texts 4.3 proposes: nothing sets them apart here.
 - `str(e)` and `repr(e)` are computed from `args` by CPython's rules when asked for; no text
   is kept. A raise of the runtime therefore only makes `args`: `KeyError(key)` boxes the key
@@ -926,48 +884,25 @@ no longer mislabel them, since each passes its own constants: `-mllvm
 -enable-tail-merge=false` and GCC's two flags are needed only for a fatal error's native
 frames. A shipped binary contains its scripts' function names, file names and line numbers.
 
-**Built (E3).** Two kinds of entries make an exception's traceback. The constant ones
-are (c) above: `SNK_CHECK`, `SNK_RAISE` and `SNK_REQUIRE` add them with `tb_here(&fn_, line)`, in
-framed functions and, since E3, in the generator machines too (`body_k`, `finally_k` and
-`snk_h_step` have a `fn_` of the generator's name, and their unframed tests add the entry). A
-fault, an operation's error that still jumps to its recovery record (4.7), leaves frames with
-no test, so the jump records them as native entries: `unwind()` walks the stack from the
-faulting frame up to the frame holding the record (`_Unwind_Backtrace` on Linux,
-`RtlVirtualUnwind` on Windows: on the raise path only) and
-keeps each return address in a `Traceback` entry (`pc`, the innermost marked `leg`). Nothing is
-symbolised until a report is written: then each address becomes C++ frames (with their inline
-frames: DbgHelp, or `llvm-symbolizer` once per object file), and the source map's frame records
-(7.5: `f` for a function's braces, `c` for a generator machine's, `l` for a guard's lambda,
-which belongs to the function around it) turn those into the program's frames, a function's
-Python name, line and source text. The main guard's call is the `<module>` frame: `main()`
+**Built (E3).** A traceback's entries are the constant ones of (c) above: `SNK_CHECK`, `SNK_RAISE` and
+`SNK_REQUIRE` add them with `tb_here(&fn_, line)`, in framed functions and in the generator machines
+too (`body_k` and `snk_h_step` have a `fn_` of the generator's name, and their unframed tests add the
+entry). A fatal error's report has no such entries: `fatal_frames()` walks the native stack
+(`_Unwind_Backtrace` on Linux, `RtlVirtualUnwind` on Windows, V8's stack under node), each address
+becomes C++ frames (with their inline frames: DbgHelp, or `llvm-symbolizer` once per object file), and
+the source map's frame records (7.5: `f` for a function's braces, `c` for a generator machine's, `l`
+for a guard's lambda, which belongs to the function around it) turn those into the program's frames,
+a function's Python name, line and source text. The main guard's call is the `<module>` frame: `main()`
 passes its line to `run_main`. The report (`format_exception_text`) is CPython's: the chain
 from the first cause or context with its two sentences, `[Previous line repeated N more
 times]` after three repeats, the last line and the notes; an unraisable exception's report is
-CPython's too, without the chain or the notes. On WebAssembly the native leg is not walked: a jumped fault's
-frames come from `snakehead run`'s rewrite, as before.
+CPython's too, without the chain or the notes.
 
 **Built (E3, part 2).** `e.__traceback__` (a `TracebackType | None`) is
 `snakehead::exception_traceback_read`, `tb.tb_next` and `tb.tb_lineno` are `traceback_next` and
 `traceback_lineno`; `tb_frame` and `tb_lasti` are rejected, `tb_next` cannot be assigned, and
 `e.__traceback__ = tb` (of a name) is `with_traceback(tb)`. A script sees one entry per frame, as
-CPython's: reading `__traceback__`, and handing it to an `__exit__` (`detail::call_exit`),
-resolves the chain's native entries in place (`materialize` in `report.cpp`, the report's own
-`resolve` telling which entry each frame came from), each becoming the constant entries of its
-frames, the first in the entry itself and the others linked after it, so that an entry a script
-or an `__exit__` already holds keeps its place. The other readers (`tb_next`, the traceback
-module's helpers) do not resolve: they skip an entry with no frame of the program, so walking a
-chain stays linear. A native entry whose addresses the symboliser could not answer is left as it
-is (the report still resolves it, and a later read tries again). Resolving looks each address up
-in a per-process cache of its located frames (the source-map section, function and lambda
-records found by binary search over sorted records, `map_index`); an address the symboliser
-failed on is not cached. A resolved frame's `Function` constant is made once per function (name,
-file, def line) and kept for the process. Neither cache knows of a module unloaded or loaded
-again at the same addresses (a later host-module reload would have to clear both), and the
-`__str__` registry below is not unregistered at unload either. `materialize` changes the chain
-when it is read, which is safe while one thread runs a script; shared heap two
-threads reading one exception's traceback would race on it, and it will need a compare-and-swap
-of each entry or a lock then. The raise and the quiet clause pay nothing for this: the walk at a
-jump is part 1's, and nothing is resolved until a script reads the traceback (measured: below).
+CPython's.
 A class that defines `__str__` registers a call of it with the runtime beside its descriptor (a
 `static const bool <class>_str_registered_ = snakehead::register_exception_str(...)` of internal
 linkage, decls.ml, which `split.ml` keeps in the implementation unit; the registry is guarded by
@@ -975,38 +910,13 @@ a mutex; the C++ call is virtual for overrides below); a generic exception class
 or `__repr__` is rejected, as it has no one descriptor to register with. The text of an exception
 held in another's args (`raise B(e)`) goes through the same registry. The report's last line, the
 unraisable report and the `traceback` module use it (`exception_text`), run under an entry of its
-own with the pending exception and the fault's state kept aside, and write CPython's
+own with the pending exception kept aside, and write CPython's
 `<exception str() failed>` when it raises or is stopped (in a finalizer, BaseException's own
 text). A fatal error inside it still stops the script: the traceback module's call stops again
 at the innermost host entry after the state is restored (`exception_report_str`), and the report
 of an uncaught exception writes the fatal error's message, then the report with `<exception str()
 failed>`, and exits with status 1 (`tests/expect/memory/str_fatal_*`). The `traceback` module is
-`stdlib/traceback.py` (Standard modules). On WebAssembly under node the jump walks V8's
-JavaScript stack instead: its wasm offsets are the native entry's addresses, and
-`llvm-symbolizer`, run by node, resolves them when the report or a script reads them. An
-address counts from the start of the `.wasm` in the symboliser of Emscripten 7.0.5 and from its
-code section in 4.0.9's (`--adjust-vma` gives that section's offset), and one read the wrong way
-names another function's line: each run also asks for the address of the runtime's own call,
-whose line it knows, and the way that finds it is kept. The release link stops at `-O1`, since
-from `-O2` Binaryen rewrites the DWARF and loses the ranges of inlined functions (a function
-named twice, a line of its region's start): aobench is about 5% slower for it, and a build with
-`--no-debug` keeps `-O2`. That stack has no addresses to
-compare with the record's, so the walk ends at the frame of a function holding a record (each
-`SNAKEHEAD_NOINLINE`, a wasm function of its own) found by count: `Context::holders` counts the
-holders' frames alive (`HolderFrame`; a finally or `__exit__` runs in its holder's frame after
-the pop), a record keeps the count when it is pushed, and the frame holding it is the holder
-past those entered since. Where the symboliser cannot run (a browser), `__traceback__` and the
-module hold only the constant entries, and the report keeps its `in <function> (wasm offset
-...)` line for `snakehead run` and `snakehead symbolize` to rewrite; a table from code offsets
-to frames built with the web export could fill them in there (review, question B). Measured
-(WSL, clang 21,
-`--release`, 5 runs interleaved, against the code before): a `KeyError` taken by a quiet clause 188
-to 237 ns before, 184 to 222 ns with this; by a clause with `as e`, 886 to 1293 ns and 862 to
-989 ns; a raise whose clause reads `e.__traceback__.tb_lineno`, 2.9 to 3.5 us once the addresses
-are cached. The first read in a process pays for the symboliser: 27 to 32 ms on Linux, where
-`llvm-symbolizer` is started as a process for each batch of new addresses (on Windows, DbgHelp's
-first `SymInitialize` and the loading of the program's PDB); each later read of new addresses
-starts it again.
+`stdlib/traceback.py` (Standard modules).
 
 ## 4. The depth count
 
@@ -1027,7 +937,7 @@ only when the first cannot prove the limit is out of reach.
 changes no behaviour, so it needs no word of the specification; after the measurements it is
 no longer an optional extra but what makes question 1's choice cheap, so it belongs in the
 plan (as its own step after C1, which can start with the plain count). It is a compiler pass
-of its own, which emits two copies of each function that qualifies: open point 10.
+of its own, which emits two copies of each function that qualifies.
 
 ```cpp
 if (!snakehead::enter()) [[unlikely]]     // count_in(): nothing is counted, and
@@ -1078,8 +988,8 @@ snakehead::activation depth_;             // its line. The destructor is --depth
   to 0, and the slow path tells the two apart and puts the limit back. A copy that does not
   count has no compare at its entry and so no check there; it is a chain without a cycle, so
   it ends or reaches a loop's back edge, which needs a test of its own in every copy. Where
-  the interrupt arrives is a listed difference (8.1 item 7), so C8 may use this. Built (C8): every function counts (no copies yet), so its entry tests the shared flag
-  beside the depth in the same unlikely branch (`enter_and_poll`) instead: the limit is per
+  the interrupt arrives is a listed difference (8.1 item 7), so C8 may use this. Built (C8): there are no copies, so the entry of a function that counts and is on a cycle of calls
+  tests the shared flag beside the depth in the same unlikely branch (`enter_and_poll`) instead: the limit is per
   thread and a request comes from another thread or a signal handler, which cannot reach it.
 
 ## 5. Fatal errors
@@ -1112,8 +1022,8 @@ What it does, in order:
    entry out; no host frame is ever jumped over (5.2 I3).
 5. **With a host function's frames between the stop and the nearest entry** (a host function
    that does not re-enter and called a runtime operation that ran out of memory, 5.2 B15):
-   there is no jump that I3 allows, so the process ends with the kind's status, as today's
-   `abort()` ends it.
+   there is no jump that I3 allows, so the process ends with status 1, as
+   under 3.
 
 **What the host entry returns:**
 
@@ -1127,7 +1037,7 @@ template <class F> Outcome enter(F&& f);                       // guarded_call's
 template <class B, class E> Fatal enter_each(std::int64_t n, B&& body, E&& on_raised);
 ```
 
-- **`enter()` pushes a record**, as `guarded_call` does today, because a fatal error must have
+- **`enter()` pushes a record**, as `guarded_call` does, because a fatal error must have
   somewhere to land without crossing the host's frames: 4.5 to 5 ns a call. It is what a host
   function that re-enters script code uses, and a host that calls `update()` object by object.
 - **`enter_each`** is `guarded_loop`'s successor: one record for the batch, and
@@ -1146,7 +1056,7 @@ template <class B, class E> Fatal enter_each(std::int64_t n, B&& body, E&& on_ra
 - **`snakehead::restart()`**, which the host calls at script depth 0 after it dropped what it
   throws away: it clears `stopped`, `raised`, `handling`, the depth and the count of entries.
   It touches neither the heap nor any module's globals. Whether a host may go on with the
-  modules' state as the fatal error left it, or must make them anew, 4.4 does not say (open point 9).
+  modules' state as the fatal error left it, or must make them anew, 4.4 does not say.
 
 **A raise where nothing can test.** Under the pending model a raise is only as good as the
 test after it, and host C++ has none. The rule: `raise()` is `fatal(host_contract)` when no
@@ -1168,10 +1078,10 @@ raising operation to call. That is for the containers' design (Q0), not decided 
 nothing. Its report takes its lines from the native stack, with today's code: the return
 addresses (the system's stack walk on Windows and Linux, the JavaScript stack on WebAssembly),
 the symboliser, then the source map. That names every user frame only in a build with debug
-information, and on WebAssembly only after `snakehead run` or `snakehead symbolize` rewrote it. (Open
-point 1.)
+information, and on WebAssembly only after `snakehead run` or `snakehead symbolize` rewrote it.
 
-**Native stack exhaustion is not designed here**: it was not
+**Native stack exhaustion** was not designed here. It is built since: a `RecursionError` before the
+stack's end ([recursion-limit.md](recursion-limit.md)). At the time of this note it was not
 prototyped, and 4.3's sentence "the runtime has native stack for that depth on every target"
 may not be keepable, since a frame's size is the C++ compiler's choice, grows with the objects
 the escape analysis puts in it (5.1), and under a host the stack is the host's thread. What
@@ -1197,8 +1107,9 @@ merged with one that passes other arguments.
    empty is evaluated into a temporary by a statement of its own, in Python's order, followed
    by its test. The lowering already does this for calls that raise and for operands with
    effects (`Lexpr`, `Temps`, `seq`); "can raise" becomes one more reason, with the same
-   machinery. No two such operations ever share a full expression, so there is nothing left
-   for the C++ compiler to order.
+   machinery. No two such operations share a full expression, so there is nothing left
+   for the C++ compiler to order. (Not kept yet for two operands that can only fail: "What an order of
+   two failing operands would cost" above.)
 2. **The test dominates every use** of the operation's result: nothing reads the unused value
    of a failed operation, and a null place is read by nothing but its test.
 3. **Operands are evaluated before the operation's own check, in Python's order, and a store
@@ -1241,8 +1152,8 @@ audited line by line for a moved one. C1 does that audit.
 
 ## 7. The spelling of a test
 
-**[Decided]** (the macros, in the return form, with the prefix `SNK_` and a
-test on a line of its own; points 12 to 14 below). The section was added after the reviews
+**[Decided; built]** (the macros, in the return form, with the prefix `SNK_` and a
+test on a line of its own). The section was added after the reviews
 above, which did not see it. It changes no choice of questions 1 to 6: the same operations, the
 same tests, in the same order. It changes how a test is written in the generated C++.
 
@@ -1269,8 +1180,8 @@ snakehead::Int area(const snakehead::list<snakehead::Int>& xs, snakehead::Int i,
 }
 ```
 
-**The macros.** Seven, with fixed meanings; the lowering writes nothing else for a test, the
-test at a function's entry included.
+**The macros.** Seven, with fixed meanings, and those of the interrupt checks (section 8); the lowering
+writes nothing else for a test in a function with a frame, the test at a function's entry included.
 
 | Macro | Where the lowering writes it | Expands to |
 |---|---|---|
@@ -1312,9 +1223,9 @@ no exit has more to do than return. The line is the Python line, the constant of
   it already includes there; the header form includes it directly.
 - **The prefix is `SNK_`**, not the runtime's `SNAKEHEAD_`: these names stand on every second
   line of a function that can raise, and `snk` is already Snakehead's short form in file names
-  (`.snkmap`, `.snkstub`, `.snki`). Open point 13.
+  (`.snkmap`, `.snkstub`, `.snki`).
 - **A test is a line of its own, directly under its operation** (rule 2 of question 6: it
-  dominates every use). Open point 14 has the other layout.
+  dominates every use).
 - **What the macros do not hide:** the operation, its temporary, the guards and the order
   (question 6, rule 1) stay as written C++. A macro hides only the failure path, which is the
   same few statements everywhere.
@@ -1416,7 +1327,8 @@ the header and of two lines per function, not of the tests.
   of an uncaught one names a line of the program. `request_interrupt()` is one `fetch_or`,
   async-signal-safe. `interrupt_pending()` reads the bit.
 - **Which thread takes it:** as CPython delivers a signal to its main thread only, every thread
-  but a job's worker (jobs.cpp calls `set_takes_interrupts(false)` on its workers): the thread
+  but a job's worker and a `threading.Thread`'s (jobs.cpp and threads.cpp call
+  `set_takes_interrupts(false)` on them): the thread
   of `run_main`, or a host's threads that enter script code. A worker passes its safe points
   (through the slow path while a request waits) and leaves the request to the main thread. So a
   job that loops while the main thread waits in its `result()` is not interrupted by the first
@@ -1442,20 +1354,18 @@ the header and of two lines per function, not of the tests.
   Ctrl+C at the terminal reaches the program alone, which reports and ends; it gives 130 for a
   program SIGINT ended.
 - **Methods the runtime calls** (`__eq__`, `__hash__`, `__repr__`, `__str__`, `__lt__`, ...,
-  `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and a
-  `KeyboardInterrupt` pending where it returns into the runtime takes the transitional path
-  of those methods until Q1 (`onward_if_raised`: it goes on as a fault to the innermost guard,
-  skipping the runtime frames' destructors), as any exception they raise does today.
+  `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and the runtime returns
+  with a `KeyboardInterrupt` pending there as with any exception they raise.
 - **Shipping builds:** the generated C++ is the same; `snakehead build --shipping` (and
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
   (the depth alone) and `SNK_POLL()` into `true`, in a build directory of its own
-  (`<toolchain>-<profile>-shipping`). The runtime is the same in both (nothing of it
-  reads the macro).
+  (`<toolchain>-<profile>-shipping`). The runtime's library is the same in both (of its
+  headers, `re.hpp` reads the macro too: a match's safe point).
 - **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",
-  which is 4.4 and 4.8's report, track R); a `time.sleep` cut short by Ctrl+C (CPython's sleep
-  returns early and raises; here the sleep finishes, then the next safe point raises).
+  which is 4.4 and 4.8's report, track R). Built since: Ctrl+C cuts a `time.sleep` short, as in
+  CPython (`sleep_seconds`, `modules.cpp`; not on a microcontroller).
 - **Cost** (release, clang 21, Linux, median of 5 against the base, the machine shared): aobench
   +1%; a tight range loop of arithmetic with a dependency +0.3%; a range loop of calls to an
   inlined function +8%; a nest of range loops clang folds to a closed form stays folded (2 ms);
@@ -1468,8 +1378,8 @@ the header and of two lines per function, not of the tests.
 measured for it.) Two questions: does a pending exception kept in the thread's
 context get in the way of a host's task system, and can the design be one that does not hold back an
 asyncio implementation later. Read for it: SPEC.md 4.2, 5.3 and 9.4. No choice
-of questions 1 to 7 changes; three rules are made explicit, and three points are left open.
-Point 15 was decided. Points 16 and 17 are deferred: asyncio comes later.
+of questions 1 to 7 changes; three rules are made explicit, and what crosses
+from a job to its waiter is settled (the exception object itself). Exception groups are deferred: asyncio comes later.
 
 **The pending exception is the thread's, and it never survives a suspension.** `raised` is one
 field of the per-thread context (question 2), and any number of tasks, generators and
@@ -1499,12 +1409,9 @@ test stays a load of a thread-local.
 
 - **A job is entered through `enter()`** (question 5) like any script code the host runs, and
   what it leaves is the `Outcome`'s exception.
-- **What crosses to the waiter is decided only in part.** The job model (SPEC.md 5.3) has: "same type,
-  `args` copied when sendable, else their `repr()`". The object itself does not cross (a job
-  has a heap of its own), so identity is lost at that boundary, and that rule says nothing of the
-  traceback, the notes, the cause and the context. Decided
-  (point 15): the traceback entries and the notes are copied too, and the cause and the
-  context are converted by the same rule.
+- **What crosses to the waiter** is the exception object itself: the caller's heap adopts the job's (SPEC.md
+  5.3 J2; `jobs.hpp`), so its `args`, traceback, notes, cause and context come with it, and each `result()`
+  raises that object. (This note had them copied.)
 - **A kernel over `SoA[T]`** has its rule already: the first block in block order
   with a violation is replayed row by row and raises, the same exception at the same row for
   any number of threads. Where the replay runs is the job runtime's to say; if on a worker,
@@ -1518,10 +1425,10 @@ test stays a load of a thread-local.
   each resumption, and a suspension ends the activations of the step, so a resumption counts
   from the depth of the thread that runs it. A worker task may move between workers at its
   `await`s; its heap moving with it is the job runtime's matter, not this note's.
-- Worker tasks are not built, so none of this can be tested today.
+- Worker tasks are not built. Jobs are (`tests/runtime/jobs_exceptions.cpp`).
 
-**asyncio.** SPEC.md does not have it (3.4's allowlist stops at `contextlib` and `traceback`),
-and nothing here plans it; asyncio comes later. What
+**asyncio.** SPEC.md plans it for after 0.4, on an I/O runtime of its own (section 10); nothing of it is
+built, and nothing here plans it. What
 follows is what an asyncio written in Snakehead, or a host's task system taking its shape,
 needs of exceptions, and where each stands:
 
@@ -1534,8 +1441,8 @@ needs of exceptions, and where each stands:
 | The loop catches everything a callback raises and lets `SystemExit` and `KeyboardInterrupt` through | CPython's hierarchy (E1), `except BaseException` | in the plan |
 | "Task exception was never retrieved": a report of an exception that is **not pending**, from a finalizer | the report's formatter takes an object (E3; G1 uses it for "Exception ignored") | rule 3 below |
 | A coroutine's return value | `StopIteration.value` (4.2) | rule 2 below |
-| `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred: point 17 |
-| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), and the object does not cross; its type, `args`, traceback and notes do (point 15, decided) | a difference from CPython |
+| `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred |
+| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), whose exception object the caller's heap adopts | as in CPython |
 
 The rules this makes explicit, for E1, C3 and C4 to keep:
 
@@ -1556,7 +1463,8 @@ What was not looked at: `contextvars` (not a matter of exceptions), how deep a c
 
 ## What each task takes
 
-Files as gives them.
+The tasks the work was cut into. They are done, but for (d) of question 4 (after C1) and the worker tasks; C4 is a
+prototype against a mock host (`tests/hosts/tasks`).
 
 - **E1** (`errors.hpp`, `errors.cpp`, `host.h`, `check.hpp`): `Function`, `Traceback` and
   `BaseException` as in question 2, and the built-in hierarchy as classes; in the context, `raised`,
@@ -1572,7 +1480,7 @@ Files as gives them.
   records go on outward as today; `detail::fault_key` in `dict.hpp` passes the key (one
   function of a file E1 does not own: before K5 starts, or K5 makes it). Measure
   aobench, ops and nodes before and after.
-- **The conversion** (step 3 of question 1) is in no task. Proposed as two tasks
+- **The conversion** (step 3 of question 1), built as two tasks,
   each with its part of the lowering's new forms:
   **R1, outside the containers**, right after C1: the about 60 sites in what A0 leaves of
   `core.hpp` (`Int`'s operators, the narrowing checks), `int.hpp`, `any.hpp`, `builtins.hpp`
@@ -1592,7 +1500,7 @@ Files as gives them.
   `SNK_ENTER()` (`enter()` and `activation`) in every user function and every generator's
   `next()`, in place of `recursion_guard` on cycles; no `raise_fault<>`; the audit of
   question 6. With C1, README.md's "How the generated C++ looks" and SPEC.md 4.7's example are
-  rewritten in the macros (point 12); 4.7's "no `goto`" stands. With C1, `try_`
+  rewritten in the macros; 4.7's "no `goto`" stands. With C1, `try_`
   and the cleanup records turn a jump into the pending exception (step 2). **After C1,** as a
   step of its own: (d) of question 4, and the new forms of question 1 as the conversion
   reaches each operation.
@@ -1616,7 +1524,7 @@ Files as gives them.
   failed task's own object by `raise(e)` at its suspension: `e` keeps the traceback it has and
   gains the waiter's frames in front, at each waiter in turn, as CPython's does when several
   tasks await one failed task; its `__context__` is not set to itself. `TaskCancelled` is a
-  class under `BaseException` in E1's hierarchy, with no fields of its own (point 16). Rules 1
+  class of the host's under `BaseException`, declared in its stub (SPEC.md 9.4 C6). Rules 1
   and 2 of "Tasks, jobs and asyncio" hold for a coroutine as for a generator: `expect_clear()`
   at each suspension and at the start of each resumption, before the waiter's `raise(e)` or a
   cancellation is thrown in; no `StopIteration` object for an `await` that consumes it.
@@ -1640,14 +1548,13 @@ Files as gives them.
   checks of 4.3 are returning raises (`OverflowError`,
   `MemoryError`: the operation yields an empty value and leaves the exception pending);
   exhaustion is `fatal(memory)`, which may come out of any allocation (question 2's I1).
-- **Q1** (user methods that raise inside containers and sorts; after K5, K6, E1 and C1, as 
-  has it): rule 5 of question 6. A user `__eq__`, `__hash__`, `__lt__` or `key=` is called
-  through a form whose result says whether it raised (`KeyOps` and `less`); the container's
+- **Q1** (user methods that raise inside containers and sorts; after K5, K6, E1 and C1): rule 5 of question 6. A user `__eq__`, `__hash__`, `__lt__` or `key=` is called
+  through a form whose result says whether it raised; the container's
   operation stops at the first that did, leaves the container as CPython leaves it and reports
   *failed* in its own result, and Snakehead's wrapper finds the exception pending. Every such call
   can raise at least `RecursionError`, so none is exempt. Measured in a loop at 0.05 to 0.5 ns
   per call; not measured in a real `sort` or dict probe.
-- **V1** (`any.hpp`, `str.hpp`, the narrowing checks): since these rows raise ordinary
+- **V1** (`any.hpp`, `str.hpp`, the narrowing checks): the rows 10 to 12 of 4.3's table raise ordinary
   exceptions, so `union_cast`, `narrowed_member`, `not_none` and the overload checks become
   operations that can raise, in the returning form, with a test after them in generated code
   (they are in question 6's list); only rows 17 and 18 (and no longer the nan sort, now CPython's) call
@@ -1660,6 +1567,4 @@ Files as gives them.
   after a `SystemExit`, and after the report of an uncaught exception; after a fatal error
   `stopped` is set and `_Exit` runs, so none is closed.
 - **Worker tasks** (the job runtime and sendable types; not a task): a job
-  is entered through `enter()`, and what crosses to its waiter is point 15's: the type, `args`
-  by the job rule, the traceback entries and the notes copied, the cause and the context
-  converted by the same rule.
+  is entered through `enter()`, and its exception object is adopted with its heap (above).

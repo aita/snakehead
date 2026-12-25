@@ -5,29 +5,29 @@ file literal_in_comprehension.impl.cpp literal_in_comprehension.py
 28 15 return [c for c in cs if c is Color.RED]
 f 24 37 14 reds
 40 18 def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-56 19 if c == "a":
-58 20 return "".join([c for _ in range(n)])
-106 21 if c == "b":
-107 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
-156 23 both.append("c")
-157 24 some: set[Literal["b", "c"]] = {c for _ in range(n)}
-208 25 some.add("c")
-210 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
-259 27 by["c"] = "a"
-260 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
-263 29 return c
-f 41 264 18 repeated
-267 32 def main() -> None:
-272 33 cs = [Color.RED, Color.BLUE, Color.RED]
-280 34 print(reds(cs))
-289 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-316 36 print([c for c in cs if c == Color.BLUE])
-330 37 only = {c for c in cs if c is Color.RED}
-344 38 print(len(only), Color.RED in only)
-348 39 print({c: c for c in cs if c is Color.BLUE})
-363 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-390 41 print(len(list(c for c in cs if c is Color.RED)))
-401 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
-f 268 415 32 main
-418 45 main()
-f 419 426 1 <module>
+55 19 if c == "a":
+57 20 return "".join([c for _ in range(n)])
+105 21 if c == "b":
+106 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
+155 23 both.append("c")
+156 24 some: set[Literal["b", "c"]] = {c for _ in range(n)}
+207 25 some.add("c")
+209 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
+257 27 by["c"] = "a"
+259 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
+270 29 return c
+f 41 271 18 repeated
+274 32 def main() -> None:
+279 33 cs = [Color.RED, Color.BLUE, Color.RED]
+287 34 print(reds(cs))
+297 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
+325 36 print([c for c in cs if c == Color.BLUE])
+340 37 only = {c for c in cs if c is Color.RED}
+354 38 print(len(only), Color.RED in only)
+358 39 print({c: c for c in cs if c is Color.BLUE})
+374 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
+402 41 print(len(list(c for c in cs if c is Color.RED)))
+414 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
+f 275 429 32 main
+432 45 main()
+f 433 440 1 <module>

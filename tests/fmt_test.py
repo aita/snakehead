@@ -87,7 +87,7 @@ def show_diff(expected: str, got: str, name: str, limit: int) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--ruff", default=shutil.which("ruff") or "ruff")
     ap.add_argument("-v", "--verbose", action="store_true", help="show the whole diff of each failure")
     ap.add_argument("files", nargs="*", type=Path)

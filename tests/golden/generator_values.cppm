@@ -112,6 +112,7 @@ struct averager final : snakehead::Generator<double, double, snakehead::Int> {
     snakehead::Int n;
     double avg;
     double x;
+    double value_1;
 
     averager();
 
@@ -148,9 +149,6 @@ struct guarded final : snakehead::Generator<snakehead::str, snakehead::NoneType,
 
     // L36: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
-
-    // L36: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // L36: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
@@ -301,9 +299,6 @@ struct outer_close final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     // L75: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L75: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -381,6 +376,7 @@ struct leaves final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     snakehead::Int n;
     snakehead::str s;
     ::snk::generator_values::leaves* leaves_1 = nullptr;
+    snakehead::str tmp_1;
 
     explicit leaves(snakehead::Int n);
 
@@ -482,6 +478,8 @@ struct Tree_lines final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::Int depth;
     Tree* k = nullptr;
     snakehead::str line;
+    snakehead::str value_2;
+    snakehead::str value_1;
     snakehead::list<Tree*> k_seq_1;
     snakehead::iterator_of<snakehead::list<Tree*>> k_it_1;
     ::snk::generator_values::Tree_lines* Tree_lines_1 = nullptr;

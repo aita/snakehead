@@ -1,7 +1,7 @@
 """snakehead.ffi (tier 1 step 1): an int argument that does not fit its C
 type is cffi's OverflowError, with cffi's message, at the line of the call (tests/ffi_test.py
-runs `args.py WHAT N` compiled and under CPython and compares; the error is a fault in compiled
-code, which cannot be caught)."""
+runs `args.py WHAT N` compiled and under CPython and compares; the error is left
+uncaught here; tests/ffi/constants.py catches it)."""
 import sys
 
 from _tiny import lib

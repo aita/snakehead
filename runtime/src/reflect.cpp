@@ -287,7 +287,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         if (is_float(v))
             store(*reinterpret_cast<double*>(p), v.float_value());
         else if (convert && is_int(v))
-            store(*reinterpret_cast<double*>(p), to_float_pending(v.int_value()));
+            store(*reinterpret_cast<double*>(p), to_float(v.int_value()));
         else
             return Status::wrong_type;
         return Status::ok;
@@ -302,7 +302,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             if (is_float(v))
                 x = v.float_value();
             else if (convert && is_int(v))
-                x = to_float_pending(v.int_value());
+                x = to_float(v.int_value());
             else
                 return Status::wrong_type;
             if (t->width == 9) {
@@ -628,7 +628,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         if (is_float(v) && (any || t->kind == snakehead::Kind::Float || t->kind == snakehead::Kind::Fixed))
             *out = v;
         else if (is_int(v) && (any || t->kind == snakehead::Kind::Int || t->kind == snakehead::Kind::Fixed))
-            *out = Any::of_float(to_float_pending(v.int_value()));   // float(x), on both sides
+            *out = Any::of_float(to_float(v.int_value()));   // float(x), on both sides
         else
             return Status::not_wanted;
         return Status::ok;
@@ -653,7 +653,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             if (is_float(v))
                 x = v.float_value();
             else if (is_int(v) && t->kind != snakehead::Kind::Bool)
-                x = to_float_pending(v.int_value());
+                x = to_float(v.int_value());
             else
                 return Status::not_wanted;
             if (want.width == 8) {
@@ -731,7 +731,7 @@ static Status class_vars_status(const Object* o, dict<str, Any>* out)
         return result;
     }
     // by the stamps 1, 2, ... the object gave its fields as it first set them, then any set field
-    // without one in the table's order; nothing is allocated (a fault may jump out of here)
+    // without one in the table's order; nothing is allocated
     std::uint16_t count;
     std::memcpy(&count, reinterpret_cast<const char*>(o) + t->order_offset, sizeof count);
     for (unsigned stamp = 1; stamp <= count && result == Status::ok; ++stamp)
@@ -855,8 +855,8 @@ namespace detail {
 
 namespace {
 
-// The staged message, for the fatal error and FrozenInstanceError (fault_stage copies it too)
-thread_local std::string message;
+// What a bad status becomes.
+enum class Outcome : std::uint8_t { raise, frozen, fatal };
 
 // A value's type, as type(v).__name__ gives it
 std::string type_text(const Descriptor* d)
@@ -895,17 +895,13 @@ const FieldType* field_type_of(const Object* o, std::string_view name)
     return f.m->type;
 }
 
-}  // namespace
-
-const std::string& staged() { return message; }
-
-BaseException* frozen_error() { return exception_of<FrozenInstanceError>(message.data(), message.size()); }
-
-Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* kind)
+// What a bad status becomes
+enum class Becomes : std::uint8_t { raise, frozen, fatal };
+// The message of a bad status, its kind, and what to do with them
+Becomes message_of(Status s, const Object* o, const str& name, bool raw, FaultKind* kind, std::string& m)
 {
-    Outcome outcome = Outcome::raise;
+    Becomes outcome = Becomes::raise;
     *kind = FaultKind::TypeError;
-    std::string& m = message;
     {
         const std::string cls = o != nullptr ? std::string(type_short_name(descriptor_of(o))) : std::string(name.view());
         const std::string n(name.view());
@@ -937,7 +933,7 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             m = "'" + cls + "' object attribute " + q + " is read-only";
             break;
         case Status::frozen:
-            outcome = Outcome::frozen;
+            outcome = Becomes::frozen;
             m = "cannot assign to field " + q;
             break;
         case Status::maybe_unset:
@@ -951,7 +947,7 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             break;
         // the steps of 3.6 not built yet (rows 17 and 18): the fatal error for the raw calls
         case Status::property:
-            outcome = Outcome::fatal;
+            outcome = Becomes::fatal;
             m = q + " is a property of '" + cls + "' whose type reflection does not read by name yet (reflection's step 2)";
             break;
         case Status::no_setter:
@@ -959,12 +955,12 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             m = "property " + q + " of '" + cls + "' object has no setter";
             break;
         case Status::method:
-            outcome = Outcome::fatal;
+            outcome = Becomes::fatal;
             m = q + " is a method of '" + cls + "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)";
             break;
         case Status::unreadable:
             if (raw)
-                outcome = Outcome::fatal;
+                outcome = Becomes::fatal;
             if (raw)
                 m = (n.empty() ? "vars() of a '" + cls + "' reaches " + (field.empty() ? std::string("a field") : "field '" + field + "'") + ","
                                : "field " + q + " of '" + cls + "' is") +
@@ -974,7 +970,7 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             break;
         case Status::unwritable:
             if (raw)
-                outcome = Outcome::fatal;
+                outcome = Becomes::fatal;
             m = "field " + q + " of '" + cls + "' is of a type reflection " +
                 (raw ? std::string("does not write by name yet (reflection's step 2)") : std::string("writes by name from step 2 on (4.3)"));
             break;
@@ -1015,8 +1011,20 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
         case Status::ok: m = "reflection"; break;
         }
     }
-    fault_stage(m.data(), m.size());
     return outcome;
+}
+
+}  // namespace
+
+void raise_status(Status s, const Object* o, const str& name, bool raw)
+{
+    FaultKind kind;
+    std::string message;
+    switch (message_of(s, o, name, raw, &kind, message)) {
+    case Becomes::fatal: fatal(Fatal::value, message.c_str());
+    case Becomes::frozen: raise(exception_of<FrozenInstanceError>(message.data(), message.size())); break;
+    case Becomes::raise: raise_kind(kind, message.data(), message.size()); break;
+    }
 }
 
 }  // namespace detail

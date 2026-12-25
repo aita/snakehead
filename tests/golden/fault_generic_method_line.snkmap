@@ -14,5 +14,5 @@ file fault_generic_method_line.impl.cpp fault_generic_method_line.py
 35 15 def main() -> None:
 41 16 b = Box(5)
 43 17 print(b.pick("s", 10))
-47 18 print(b.pick(2.5, 1))
-f 36 50 15 main
+48 18 print(b.pick(2.5, 1))
+f 36 51 15 main

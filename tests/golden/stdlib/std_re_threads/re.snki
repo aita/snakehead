@@ -40,8 +40,8 @@ class Match: heap
   def expand(template: AnyStr) -> AnyStr: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate; escapes template
   def _expand(t: _Template[AnyStr]) -> AnyStr: may raise IndexError; may allocate
   def regs() -> tuple[tuple[int, int], ...]: may raise IndexError; may allocate
-  def lastgroup() -> str | None: noalloc
-  def __repr__() -> str: may raise IndexError, RecursionError, KeyboardInterrupt; may allocate
+  def lastgroup() -> str | None: may raise RuntimeError; noalloc
+  def __repr__() -> str: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 class Pattern: heap
   field pattern: AnyStr
   field flags: int
@@ -63,7 +63,7 @@ class Pattern: heap
   def search(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
   def finditer(string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: may allocate; escapes self, string, pos, endpos
   def findall(string: AnyStr, pos: int, endpos: int) -> list[Any]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
-  def _counted(right: bool) -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError; noalloc
+  def _counted(right: bool) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; noalloc
   def _findall_texts(string: AnyStr, pos: int, endpos: int) -> list[AnyStr]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
   def _findall_groups(string: AnyStr, pos: int, endpos: int) -> list[tuple[AnyStr, ...]]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
   def split(string: AnyStr, maxsplit: int) -> list[AnyStr | Any]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string
@@ -73,7 +73,7 @@ class Pattern: heap
   def _template(repl: AnyStr) -> _Template[AnyStr]: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate; escapes repl
   def __eq__(other: Pattern[AnyStr]) -> bool: noalloc
   def __hash__() -> int: may allocate
-  def __repr__() -> str: may raise RecursionError, KeyboardInterrupt; may allocate
+  def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def _is_text[AnyStr](s: AnyStr) -> bool: noalloc
 def _state_of[AnyStr](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State: may raise MemoryError; may allocate; escapes program, st, pos, endpos
 def _cut[AnyStr](string: AnyStr, a: i64, b: i64) -> AnyStr: may allocate; escapes string, a, b
@@ -86,9 +86,9 @@ def sub[AnyStr](pattern: Pattern[AnyStr] | AnyStr, repl: Callable[[Match[AnyStr]
 def compile[AnyStr](pattern: Pattern[AnyStr] | AnyStr, flags: int) -> Pattern[AnyStr]: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, flags
 const _MAXCACHE: int = 512
 const _MAXTEMPLATES: int = 512
-def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]: may raise KeyError; noalloc
+def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]: may raise RuntimeError, KeyError; noalloc
 def _compile[AnyStr](pattern: AnyStr, flags: int) -> Pattern[AnyStr]: may raise KeyboardInterrupt, IndexError, re.PatternError, ValueError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, flags
 def _make[AnyStr](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]: may raise KeyboardInterrupt, IndexError, re.PatternError, ValueError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, text, flags
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface 674a5908cd0ec8c30ce49ea677dc2adb
+cpp-interface 9659661f8f7a7e367395e2d833718303

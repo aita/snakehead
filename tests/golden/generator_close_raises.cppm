@@ -51,9 +51,6 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L16: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L16: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 

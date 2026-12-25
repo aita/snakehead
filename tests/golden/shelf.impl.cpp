@@ -131,6 +131,7 @@ void main()
     snakehead::print(::snk::colors::RED, ::snk::colors::GREEN,
                      ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN),
                      ::snk::colors::Shade::DARK, enum_value_(::snk::colors::Shade::LIGHT));
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
     snakehead::Int snk_u = ::snk::tools::double_(4);
@@ -145,6 +146,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, bump_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
     snakehead::Int count_items_1 = ::snk::shelf::count_items(snakehead::list<snakehead::Int>{1, 2,
@@ -167,6 +169,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, count_items_1);
     snakehead::shadow::root<6>(snk_roots_, lazy_module_1);
     snakehead::shadow::root<5>(snk_roots_, shadowed_1);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
     snakehead::list<snakehead::Int> snk_h_comp_59_10;
@@ -193,6 +196,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_45);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::measures::UNIT, ::snk::measures::area(1.0, 2.0),
                      ::snk::measures::Box{2.0}.volume());

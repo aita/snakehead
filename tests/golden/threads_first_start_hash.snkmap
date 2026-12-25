@@ -73,56 +73,56 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start_hash.cppm threads_first_start_hash.py
 25 26 class W:
 file threads_first_start_hash.impl.cpp threads_first_start_hash.py
 23 27 def __init__(self, n: int) -> None:
 25 28 self.n = n
 29 30 def __hash__(self) -> int:
-38 31 start()
-41 32 return self.n
-f 30 42 30 __hash__
-57 12 def grow() -> None:
-62 13 while not STOP[0]:
-65 14 TABLE.append(1)
-66 15 if len(TABLE) > 3000:
-67 16 del TABLE[8:]
-f 58 71 12 grow
-74 19 def start() -> None:
-80 20 if not STARTED:
-82 21 t = Thread(target=grow)
-94 22 STARTED.append(t)
-95 23 t.start()
-f 75 98 19 start
-101 35 def work(ws: list[W]) -> int:
-106 36 xs = TABLE
-107 37 bad = 0
-111 38 for i in range(200000):
-119 39 if i == 1000 and len(set(ws)) != 1:
-127 40 bad += 1
-129 41 xs[0] = i
-130 42 if xs[0] != i:
-131 43 bad += 1
-135 44 return bad
-f 102 136 35 work
-139 47 def main() -> None:
-144 48 w = W(1)
-149 49 print(work([w]))
-157 50 STOP[0] = True
-158 51 for t in STARTED:
-165 52 t.join()
-169 53 print(len(STARTED))
-f 140 171 47 main
-174 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
-181 7 TABLE: list[int] = [0] * 8
-184 8 STOP: list[bool] = [False]
-186 9 STARTED: list[Thread] = []
-189 56 main()
-f 175 191 1 <module>
-194 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
+37 31 start()
+40 32 return self.n
+f 30 41 30 __hash__
+56 12 def grow() -> None:
+65 13 while not STOP[0]:
+73 14 TABLE.append(1)
+74 15 if len(TABLE) > 3000:
+75 16 del TABLE[8:]
+f 57 79 12 grow
+82 19 def start() -> None:
+88 20 if not STARTED:
+90 21 t = Thread(target=grow)
+102 22 STARTED.append(t)
+103 23 t.start()
+f 83 106 19 start
+109 35 def work(ws: list[W]) -> int:
+114 36 xs = TABLE
+115 37 bad = 0
+119 38 for i in range(200000):
+127 39 if i == 1000 and len(set(ws)) != 1:
+134 40 bad += 1
+137 41 xs[0] = i
+140 42 if xs[0] != i:
+143 43 bad += 1
+147 44 return bad
+f 110 148 35 work
+151 47 def main() -> None:
+156 48 w = W(1)
+161 49 print(work([w]))
+169 50 STOP[0] = True
+171 51 for t in STARTED:
+178 52 t.join()
+182 53 print(len(STARTED))
+f 152 184 47 main
+187 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
+194 7 TABLE: list[int] = [0] * 8
+197 8 STOP: list[bool] = [False]
+199 9 STARTED: list[Thread] = []
+202 56 main()
+f 188 204 1 <module>
+207 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a

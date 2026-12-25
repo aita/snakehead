@@ -22,5 +22,5 @@ twice: noraise; may allocate: line 72 calls head, which calls Text.read, which m
 same: noraise; noalloc
 finish: noraise; noalloc
 shut: noraise; noalloc
-$init: noraise; may allocate: line 92 allocates a Text object (it escapes: stored in a module variable at line 92)
-$start: noraise; may allocate: line 92 calls $init, which allocates a Text object (it escapes: stored in a module variable at line 92) (line 92)
+$init: may raise NameError; may allocate: line 92 allocates a Text object (it escapes: stored in a module variable at line 92)
+$start: may raise NameError; may allocate: line 92 calls $init, which allocates a Text object (it escapes: stored in a module variable at line 92) (line 92)

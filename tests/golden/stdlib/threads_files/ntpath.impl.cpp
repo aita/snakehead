@@ -1965,7 +1965,8 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     auto snk_held_21 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::snakehead_files::fspath(path).replace("/", "\\")});
@@ -1995,10 +1996,19 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             continue;
         }
         if (part == "..") {
-            if (snakehead::len(kept) != 0 && kept.at_asked(kept_own_1, -1) != "..") {
-                kept.pop(snakehead::Asked{kept_own_1});
-                SNK_CHECK(299);
-                continue;
+            // L298: if kept and kept[-1] != "..":
+            //           kept.pop()
+            //           continue
+            if (snakehead::len(kept) != 0) {
+                snakehead::str item_1{};
+                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 298);
+                snakehead::shadow::root<6>(snk_roots_, item_1);
+                if (item_1 != "..") {
+                    kept.pop(snakehead::Asked{kept_own_1});
+                    SNK_CHECK(299);
+                    continue;
+                }
+                snakehead::shadow::unroot<6>(snk_roots_);
             }
             if (snakehead::len(root) != 0) {
                 continue;

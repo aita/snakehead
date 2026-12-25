@@ -16,7 +16,7 @@ its own, so that nothing of the program is left but the file:
 - `snakehead vm --from-hir`: the same image for the register VM, or the same error.
 
 Then, of the format itself: every node and key the writer has is in the specification and every
-node is read by the reader (compiler/tests/hirjson tests that each constructor of the HIR is written
+node is read by the reader (compiler/ocaml/tests/hirjson tests that each constructor of the HIR is written
 and read), the graph is as the specification says (every index in its table, a type after the
 types it names), and files the reader must refuse get its error.
 """
@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "docs" / "design" / "hir-json.md"
-CODEC = ROOT / "compiler" / "lib" / "hirjson"
+CODEC = ROOT / "compiler" / "ocaml" / "src" / "hirjson"
 
 # keys that hold an index (or a list of them), by the table they index
 REFS = {
@@ -161,7 +161,7 @@ def refused(snakehead: str) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("names", nargs="*", help="only the programs whose path holds one of these")
     args = ap.parse_args()

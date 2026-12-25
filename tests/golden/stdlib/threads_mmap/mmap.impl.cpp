@@ -2094,7 +2094,9 @@ std::variant<snakehead::bytes, snakehead::Int> mmap::snk_u_ZuZugetitem_Zu(std::v
         SNK_CHECK(171);
         snakehead::bytes _copy_1 = _copy(_place_1, 1);
         SNK_CHECK(171);
-        return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, _copy_1[0]};
+        snakehead::Int item_1{};
+        SNK_REQUIRE(_copy_1.item(0, item_1), 171);
+        return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, item_1};
     }
     auto snk_held_8 = _bounds(*std::get_if<1>(&key));
     snakehead::shadow::root<2>(snk_roots_, snk_held_8);
@@ -2346,7 +2348,9 @@ snakehead::Int mmap::read_byte()
     // L252: x = self._copy(self._pos, 1)[0]
     snakehead::bytes _copy_1 = _copy(snakehead::load(_pos), 1);
     SNK_CHECK(252);
-    snakehead::Int x = _copy_1[0];
+    snakehead::Int item_1{};
+    SNK_REQUIRE(_copy_1.item(0, item_1), 252);
+    snakehead::Int x = item_1;
     snakehead::store(this, _pos,
                      snakehead::stored<snakehead::Int>(this, snakehead::load(_pos) + 1));
     return x;
@@ -2643,7 +2647,6 @@ bool mmap::exit_(snakehead::BaseException*)
 snakehead::str mmap::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L355: if self.closed:
     //           return "<mmap.mmap closed=True>"
@@ -2659,9 +2662,13 @@ snakehead::str mmap::repr_()
                                                    snakehead::str>{"ACCESS_DEFAULT", "ACCESS_READ", "ACCESS_WRITE", "ACCESS_COPY"},
                                                    snakehead::load(_access));
     SNK_CHECK(357);
-    return snakehead::format("<mmap.mmap closed=False, access=", access, ", length=",
-                             snakehead::load(_length), ", pos=", snakehead::load(_pos), ", offset=",
-                             snakehead::load(_offset), ">");
+    // L358: return f"<mmap.mmap closed=False, access={access}, length={self._length}, pos={self._pos}, offset={self._offset}>"
+    snakehead::str value_1 = snakehead::format("<mmap.mmap closed=False, access=", access,
+                                               ", length=", snakehead::load(_length), ", pos=",
+                                               snakehead::load(_pos), ", offset=",
+                                               snakehead::load(_offset), ">");
+    SNK_CHECK(358);
+    return value_1;
 }
 
 // ../../stdlib/mmap.py's top, which the initialisation runs.

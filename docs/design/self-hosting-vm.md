@@ -1,18 +1,23 @@
 # Porting the VM's generator: modules, order, comparison
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). Why this pass:
-[self-hosting.md](self-hosting.md), "The next pass". **Started** (December 2026): the first part is ported, below; the OCaml is the one in use.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-`compiler/lib/vm/vmgen.ml` (4,565 lines) makes the image of a checked program (`runtime/vm`). The port reads the
+**Status: built in part** (checked 2026-12-25). Not ported: the host glue (`host_glue.ml`) and `reflect.fields()`. The OCaml
+is the one in use.
+
+Why this pass: [self-hosting.md](self-hosting.md), "The next pass: the VM's generator".
+
+`compiler/ocaml/src/vm/vmgen.ml` (4,792 lines) makes the image of a checked program (`runtime/vm`). The port reads the
 HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`chunk.ml`,
-`repl_chunk.ml`; in `vmgen.ml` `chunk_line`, `late_bind`, echo and the device's names are asked, and give a whole program nothing)
+`repl_chunk.ml`; in `vmgen.ml` `late_bind`, echo and the device's names are asked, and give a whole program nothing)
 and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 871 of the 913 documents' images, each byte for byte the OCaml's, under CPython and
-compiled. Of the other 42 it refuses 35 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
-`reflect.fields()`, whose record classes no document describes, and 3 as the OCaml does.
+`compiler/python/vm/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
+CPython and compiled (`tests/selfhost_vm_same.txt` lists 1,199 programs now). Of the other 42 it refused 35 for a host
+(the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for `reflect.fields()`, whose record classes no
+document describes, and 3 as the OCaml does.
 
 **Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
 follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from
@@ -32,7 +37,7 @@ an alias of a union with a class of another module (`P = D | other.C`); `d.get(k
 function, by far the most often. Two are closed: `case Not(a) | Test("is_none", a)`, where the last alternative takes a part out and
 tests another, and `is` between two lists.
 
-## Modules (`selfhost/`)
+## Modules (`compiler/python/`)
 
 | Module | From `vmgen.ml` | Holds |
 |---|---|---|
@@ -43,10 +48,10 @@ tests another, and `is` between two lists.
 | `vm_builtin.py` | `builtin` | the calls, by far the most arms |
 | `vm_iter.py` | `dict_walk_head`, `iter_generator`, `request_iter` | dicts walked by position; the generators of `iter()`, `map()`, `zip()` and their like |
 | `vm_layout.py`, `qualname.py`, `texts.py` | `vtable_names`, `field_index`, the links; `Unset`; `closure_qualnames`; `exception_texts` | what the classes, closures and exceptions of a program are, asked by the arms |
-| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; the natives are in `vm_native_table.py`, which `tools/natives.py` writes from `compiler/lib/vm/natives.def` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
+| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; the natives are in `vm_native_table.py`, which `tools/natives.py` writes from `compiler/ocaml/src/vm/natives.def` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
 | `defassign.py` | `semantic/defassign.ml` | dynamic code's locals that may be read before they are assigned (the checker's own run is not in the document) |
 | `vm_class.py` | `emit_class`, `compile_dc_init`, `class_fields`, `tag_value` | the classes' records |
-| `vmgen.py` | `compile`, the instances' queue | the program, and `main()`: documents in, images out |
+| `vmgen.py`, `run_vmgen.py` | `compile`, the instances' queue | the program; documents in, images out |
 
 - **State** is one object (`Gen`) passed on, where the OCaml has references at the top level (`img`, `cur_self`,
   `pending_instances`): a program's run must not see another's, and a module cannot assign another's variable.
@@ -76,8 +81,8 @@ port gives its own (as hex digits, below) or says what it does not take yet, or 
   or function, instruction and source line), from a reader of the image (`tests/vm_image.py`). An arm not ported must
   refuse, never guess, so that this count is zero from the first day.
 
-Of the 618 documents of today (the corpus and `tests/ffi`), 611 have an image, 5.4 MB together; the 7 the
-VM refuses, all of `snakehead.ffi`, must be refused by the port as well. Run under CPython and compiled, as the
+When this was planned, 611 of the 618 documents (the corpus and `tests/ffi`) had an image, 5.4 MB together; the 7 the
+VM refused, all of `snakehead.ffi`, must be refused by the port as well. Run under CPython and compiled, as the
 other ports are. A function's bytes depend on the tables' order, and so on every function before it: a program is the
 same as a whole or not at all, and small programs come first.
 
@@ -95,8 +100,9 @@ is ported from a version that has settled; the comparison finds each arm added a
 
 ## What it will cost
 
-Measured with the two parts ported so far (December 2026, clang 18, release, one machine; the documents of
-`tests/selfhost_test.py`, the fastest of three passes for each program):
+The estimate made before the port; "Where it stands" has the time measured since. Measured with the two parts ported
+then (December 2026, clang 18, release, one machine; the documents of `tests/selfhost_test.py`, the fastest of three
+passes for each program):
 
 | | OCaml | Snakehead | CPython |
 |---|---|---|---|
@@ -133,6 +139,7 @@ In reading, half of the reader's own part is the lookup of keys in the JSON's di
 ## What it needed first
 
 Done for it: `int.to_bytes`, `[a, *xs]`, `next(... for ...)`, the records' keys. `struct` is not needed: the document
-gives a float's bits, and the image takes words. Still missing: writing bytes to a file (one function of `hostio`
-until the language has it). Two things are written another way: a table keyed by an object is keyed by its index in the
-document, and the type tables' keys are the types themselves, where the OCaml makes a str of each.
+gives a float's bits, and the image takes words. The language can write bytes to a file since (`open()`), but the port
+still writes an image as hex digits through `hostio`. Two things are written another way: a table keyed by an object is
+keyed by its index in the document, and the type tables' keys are the types themselves, where the OCaml makes a str of
+each.

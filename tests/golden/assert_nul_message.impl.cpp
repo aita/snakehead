@@ -22,6 +22,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "assert_nul_message.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -31,13 +32,27 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError* e) {
-            snakehead::print(snakehead::repr(snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L9: print(repr(str(e)))
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
-            snakehead::print(snakehead::len(snakehead::exception_str(e)));
+            snakehead::print(snakehead::repr(tmp_1));
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(9);
+            snakehead::shadow::safe_point();
+            // L10: print(len(str(e)))
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(10);
+            snakehead::shadow::safe_point();
+            snakehead::print(snakehead::len(tmp_2));
+            snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 }  // namespace snk::assert_nul_message

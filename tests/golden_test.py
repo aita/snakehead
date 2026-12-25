@@ -81,7 +81,7 @@ def golden_path(golden_dir: Path, program: str, name: str) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names by their paths, one a line (tests/affected.py)")
     args = ap.parse_args()

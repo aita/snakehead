@@ -2,8 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Proposed, for Snakehead 0.4; nothing is built, and nothing of it goes into 0.3.** The facts
-about CPython in section 7 were measured with CPython 3.14 and mypy `--strict`.
+**Status: proposed** (checked 2026-12-25). For Snakehead 0.4; nothing is built.
+
+The facts about CPython in section 7 were measured with CPython 3.14 and mypy `--strict`.
 
 **Goal.** A type whose values are laid out as a C struct, declared in Python alone, with no C
 header: mutable by default, nested inline, in contiguous arrays, read and written in place, given

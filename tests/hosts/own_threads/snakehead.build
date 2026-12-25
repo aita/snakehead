@@ -1,0 +1,2 @@
+"""How the program is built: the script and its driver, which has main()."""
+build(host_shares=True, main="own_threads_run.cpp")

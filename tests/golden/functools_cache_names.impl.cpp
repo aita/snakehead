@@ -172,7 +172,10 @@ snakehead::Int snk_h_cached_h(snakehead::Int snk_h_how, snakehead::str x)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_names::snk_h_hits_h += 1;
         ::snk::functools_cache_names::snk_h_hits_h = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_names::snk_h_hits_h);
-        return ::snk::functools_cache_names::snk_h_cache_h[snk_h_key];
+        // L12: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_names::snk_h_cache_h.item(snk_h_key, item_1), 12);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -240,7 +243,10 @@ SNK_SMALL snakehead::Int g(snakehead::dict<snakehead::Int, snakehead::Int> cache
     static constexpr snakehead::Function fn_{"g", "functools_cache_names.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return cache[k];
+    // L22: return cache[k]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(cache.item(k, item_1), 22);
+    return item_1;
 }
 
 // L25: def local() -> int:
@@ -322,6 +328,7 @@ void snk_h_top()
     snakehead::shadow::root<6>(snk_roots_, snk_h_cached_h_1);
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(g({1: 5}, 1), C(4).cache, local())
     snakehead::Int g_1 = ::snk::functools_cache_names::g(snakehead::dict<snakehead::Int,
@@ -336,8 +343,10 @@ void snk_h_top()
     snakehead::print(g_1, snk_u_1, local_1);
     snakehead::shadow::root<7>(snk_roots_, g_1);
     snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::functools_cache_names::snk_h_info_f()->currsize);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

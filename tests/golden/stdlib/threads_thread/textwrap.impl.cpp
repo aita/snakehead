@@ -97,8 +97,21 @@ snakehead::str dedent(snakehead::str text)
     snakehead::str l2 = value_2;
     snakehead::shadow::unroot<7>(snk_roots_);
     std::int64_t margin = 0;
-    while (snakehead::small(margin) < snakehead::len(l1) && l1.unchecked(margin) == l2[margin] && snakehead::text_has(" \t",
-                                                                                                                      l1.code_unchecked(margin))) {
+    // L359: while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+    //           margin += 1
+    while (true) {
+        bool and_1 = snakehead::small(margin) < snakehead::len(l1);
+        if (and_1) {
+            snakehead::str tmp_3 = l1.unchecked(margin);
+            snakehead::str item_1{};
+            SNK_REQUIRE(l2.item(margin, item_1), 359);
+            and_1 = tmp_3 == item_1;
+        }
+        if (and_1) {
+            and_1 = snakehead::text_has(" \t", l1.code_unchecked(margin));
+        }
+        if (!and_1)
+            break;
         margin += 1;
     }
     snakehead::shadow::unroot<6>(snk_roots_);

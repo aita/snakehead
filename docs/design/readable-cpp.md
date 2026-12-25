@@ -1,0 +1,119 @@
+# Generated C++ that reads like the program
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: decided, not built** (2026-12-25). For 0.4, and before the lowering is ported to Python.
+
+SPEC.md 1 says that the output is readable C++. Since the shadow stack (0.2) and the exceptions that are
+tested after each call (0.3) it is not: the management of roots, safe points and exceptions hides the program.
+Of the lines in the 1,138 golden `.impl.cpp` files that are not blank, a brace or a comment 52% are
+management (the collector's 30.5%, exceptions 10.8%, the functions' heads 5.8%, the classes' tables 5.1%), and
+20.5% of the characters are the prefix `snakehead::`.
+
+## The aim
+
+- **The C++ that is compiled is the readable one.** A second file for reading is not the answer.
+- **Beside the `.py` one sees at a glance which few lines belong to which few lines.** Likeness line by line or
+  word by word is not asked for: C++'s own statements (`for`, `if`, `while`, `return`) stay plain.
+- **Nothing gets slower.** A form is taken if it gives the same machine code, or measures no more instructions.
+- No `using namespace`.
+
+## The form
+
+```cpp
+// L16: def add(self, item: Item, n: int = 1) -> None:
+void Cart::add(Item* item, Int n)
+{
+    SNK_DEF("add", 16, void);  SNK_ROOTS(this, item, n, (str) text);
+
+    if (n <= 0) {
+        // L18: raise ValueError(f"bad count: {n}")
+        str text = py::format("bad count: ", n);  SNK_KEEP(text); SNK_CHECK_GC(18);
+        SNK_RAISE(py::exception<ValueError>(text), 18);
+    }
+    this->items.append(item);
+    py::item_or(this->count, item->name, 0) += n;  SNK_DROP(item, n); SNK_GC();
+}
+```
+
+- **Management has one place.** All that belongs to a statement is one group after it: stores, drops, test,
+  safe point, in that order. It stands on the statement's line if the whole fits in 100 columns, else on the next line,
+  indented by 8 more. It is never at a statement's own indentation, and never the cause of a blank line.
+- **Few words.** `SNK_CHECK(line)` tests for an exception, `SNK_GC()` is a safe point, `SNK_POLL(line)` a loop's
+  poll; `SNK_CHECK_GC` and `SNK_GC_POLL` are the pairs. Each is one statement, so that it may stand under an
+  `if` without braces. `SNK_KEEP(x)` and `SNK_DROP(x)` write and empty a root.
+- **Roots have names, not numbers.** `SNK_ROOTS(this, item, (str) text)`: a bare name is a parameter or a local
+  declared above, stored at once; `(T) name` is a later local. The frame's type is today's. A root's name is unique
+  in its function.
+- **Blank lines** are the source's, and one after the function's head. A statement that became several lines stands
+  under its `// L<n>` comment without a blank line inside.
+- **Names.** `namespace py = snakehead;` and using-declarations of single runtime types (`str`, `Int`, `list`).
+  Runtime functions stay qualified (`py::print`): an unqualified call would look into `std` and other modules by its
+  arguments. A name that the module itself declares anywhere stays `snakehead::` in the whole file. A local has the
+  program's name (`i`, not `snk_h_v_i_26_15`); a field is read through `this->`.
+- **Expressions.** `x != none` for every type, `Optional<T>` (an alias of today's variant: hosts see no change), `*x` for a
+  value known not to be None, `py::truthy(x)`. `none`, as X11's headers define `None`.
+- **`try`** is `SNK_TRY { } SNK_EXCEPT(T, e) { } SNK_END_TRY`, with a word for each other form of today (`except` of
+  several types, `else`, `finally`, `with`). A `return` inside is written as today, by a result that is read after it.
+- **The classes' tables and the module's initialisation** stand at the file's end.
+- The printer's own long lines are broken with an indentation of 8, not at the open bracket: 37,853 golden lines are
+  over 100 columns today.
+
+`Shadow` and `lexpr.ml` match the text of the tree (`std::get_if`, `.index()`, `nullptr`), so **new spellings are
+written by the printer, after `Shadow`**. Spelled in `lexpr.ml`, `*x` would no longer be seen as a call, and roots
+and safe points would go with it.
+
+`py::new_kept<T>(a, b)` makes the object after its arguments, today's `init_rooted(make<T>(), a, b)` before: it is used only
+where no argument can show the difference.
+
+## Measured
+
+Two programs (`shop.py`, `n.py`, 40 lines each) written by hand in this form, clang 18 and GCC 13, `-O3`:
+
+| | today | the form |
+|---|---|---|
+| lines of a function's body that stand for the program | 39%, 46% | 82%, 79% |
+| instructions, clang | 4,350, 2,445 | 4,297, 2,390 |
+| instructions, GCC (hot part and `.cold`) | 4,950, 4,297 | 4,901, 4,258 |
+
+- The compile time did not change. `SNK_ROOTS` and `SNK_KEEP` go over their arguments by a chain of one-line macros; the
+  usual rescanning loop took 7 ms a use.
+- The gain in instructions is from roots that are no longer written: 29% of the stores repeat a name that has not changed, as
+  `Shadow.outs` takes every argument given by name as written.
+- **Not measured:** generics, generators, closures, threads, the module form, MSVC (it needs `/Zc:preprocessor`), the
+  stress mode, and the time of any larger program.
+
+## The steps
+
+Each is made in both printers at once (`cpp/emit.ml`, `compiler/python/cpp/emit.py`; `selfhost_test` compares them), and changes
+the golden files.
+
+1. Layout and words, roots by name, the tables at the end, `SNK_TRY`. The generated files' tokens mean what they meant: the
+   object code is the same.
+2. `none`, `Optional`, `*x`, `truthy`, in the printer.
+3. Names: the alias, using-declarations, the module's own names, locals.
+4. A mark on arguments that the callee writes; no store of an unchanged name, no store before its drop, no `else` that holds
+   only a store. Needs `corpus_test.py --stress`, as a missing root is what can go wrong.
+5. Later, each measured: tuples unpacked by declarations, `for (auto [k, v] : d.items())`. The second drops the root of the view, and
+   is right only where the body cannot put another dict in its place.
+
+**A test keeps it** (`tests/readability_test.py`, over the golden files): the share of windows of three statements that take at most six
+lines has a floor (15.5% today; about 35% by step 1), no management stands at a statement's indentation outside a head, and the number of
+lines over 100 columns only falls.
+
+## Two levels, one language
+
+Roots, safe points and tests could be put in by a stage of their own, from a tree that says only what the program does. As
+levels of the tree inside the compiler that is right, and for the roots it is so today: the tree that enters `Shadow` has
+none. MIR and other back ends branch off there. It is not a second language: mini-C++ ([mini-cpp.md](mini-cpp.md)) stays the
+subset of C++ in which management is written out, as the runtime's core is written in it. The reader of the output gains nothing
+by the stage itself.
+
+## Rejected
+
+- Locals that are their own roots (a declaration and no store): 4.6% more instructions in a loop, as each local is read again after every call.
+- A wrapper type that stores on assignment: templates deduce the wrapper, and an out parameter writes past it.
+- Management at a right margin: lines wrap. Management always on its own line: 21.5% on the yardstick, against 35.2%.
+- A preprocessor of our own: the text it writes would be the one that is compiled.
+- C++'s stack scanned for roots instead of the shadow stack: the only way for the roots to leave the text, and faster, but not on
+  WebAssembly, and against SPEC.md 5.3 T5.

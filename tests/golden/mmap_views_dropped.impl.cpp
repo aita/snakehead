@@ -178,6 +178,7 @@ void main()
     SNK_CHECK(17);
     snakehead::print(total_1, total_2);
     snakehead::shadow::root<2>(snk_roots_, total_1);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: views = [kept(m), kept(m)]
     ::snk::snakehead_memoryview::memoryview* kept_1 = ::snk::mmap_views_dropped::kept(m);
@@ -209,10 +210,15 @@ void main()
                     // L24: print(e, m.closed, len(views))
                     bool snk_h_print_arg1_24_12 = m->closed();
                     SNK_CHECK(24);
-                    std::int64_t snk_h_print_arg2_24_12 = snakehead::len(views).value();
+                    // L24: print(e, m.closed, len(views))
+                    snakehead::Int tmp_1 = snakehead::len(views);
+                    SNK_CHECK(24);
+                    std::int64_t snk_h_print_arg2_24_12 = tmp_1.value();
                     snakehead::str snk_h_print_text0_24_12 = snakehead::exception_str(e);
+                    SNK_CHECK(24);
                     snakehead::print(snk_h_print_text0_24_12, snk_h_print_arg1_24_12,
                                      snk_h_print_arg2_24_12);
+                    SNK_CHECK(24);
                     views.pop();
                     SNK_CHECK(25);
                 }));

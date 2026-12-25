@@ -51,7 +51,7 @@ class mmap(snakehead_memoryview.Memory): heap
   def close() -> None: may raise Exception, ValueError, KeyboardInterrupt, BufferError; may allocate
   def __enter__() -> mmap: may raise Exception, ValueError; may allocate; escapes self
   def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: may raise Exception, ValueError, KeyboardInterrupt, BufferError; may allocate
-  def __repr__() -> str: may raise Exception, IndexError; may allocate
+  def __repr__() -> str: may raise Exception, IndexError, ValueError; may allocate
 def mmap___iter__(self: mmap) -> Iterator[bytes]: generator; may raise ValueError, Exception; may allocate; escapes self
 def $init() -> None: may raise Exception; may allocate
 cpp-interface 457c5c32d16f887d70d4b4dc1eaa51ab

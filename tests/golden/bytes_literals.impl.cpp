@@ -159,8 +159,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "bytes_literals.py", 37};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Packet>, snakehead::stack<Packet>,
-              snakehead::bytes, snakehead::list<snakehead::bytes>,
+    SNK_ROOTS(depth_.context(), snakehead::stack<Packet>, snakehead::stack<Packet>, snakehead::Int,
+              snakehead::Int, snakehead::bytes, snakehead::list<snakehead::bytes>,
               snakehead::list<snakehead::bytes>, snakehead::list<snakehead::bytes>,
               snakehead::list<snakehead::bytes>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::dict<snakehead::bytes, snakehead::Int>, Packet*, snakehead::str,
@@ -172,18 +172,27 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, packet_obj);
     snakehead::stack<Packet> packet_obj_1;
     snakehead::shadow::root<1>(snk_roots_, packet_obj_1);
-    snakehead::print(::snk::bytes_literals::MAGIC, snakehead::len(::snk::bytes_literals::MAGIC),
-                     ::snk::bytes_literals::MAGIC[0], ::snk::bytes_literals::MAGIC.slice(1, 4));
+    // L38: print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
+    snakehead::Int snk_u = snakehead::len(::snk::bytes_literals::MAGIC);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::bytes_literals::MAGIC.item(0, item_1), 38);
+    snakehead::shadow::root<3>(snk_roots_, item_1);
+    snakehead::print(::snk::bytes_literals::MAGIC, snk_u, item_1,
+                     ::snk::bytes_literals::MAGIC.slice(1, 4));
+    snakehead::shadow::root<3>(snk_roots_, item_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L39: print(joined(9))
     snakehead::bytes joined_1 = ::snk::bytes_literals::joined(9);
-    snakehead::shadow::root<2>(snk_roots_, joined_1);
+    snakehead::shadow::root<4>(snk_roots_, joined_1);
     SNK_CHECK(39);
     snakehead::print(joined_1);
-    snakehead::shadow::root<2>(snk_roots_, joined_1);
+    snakehead::shadow::root<4>(snk_roots_, joined_1);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::bytes> snk_h_comp_40_11;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_40_11);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_40_11);
     for (std::int64_t snk_h_v_k_40_11 = 0; snk_h_v_k_40_11 < 6; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
@@ -195,7 +204,7 @@ void main()
         }
     }
     snakehead::list<snakehead::bytes> kept = snk_h_comp_40_11;
-    snakehead::shadow::root<4>(snk_roots_, kept);
+    snakehead::shadow::root<6>(snk_roots_, kept);
     for (std::int64_t _ = 0; _ < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(41);
@@ -203,34 +212,38 @@ void main()
         for (; _ < _end_1; _++) {
             snakehead::shadow::safe_point();
             snakehead::list<snakehead::bytes> snk_h_comp_42_18;
-            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_42_18);
+            snakehead::shadow::root<7>(snk_roots_, snk_h_comp_42_18);
             for (std::int64_t snk_h_v_ZuZu42_18 = 0; snk_h_v_ZuZu42_18 < 2000; snk_h_v_ZuZu42_18++) {
                 snakehead::shadow::safe_point();
                 snk_h_comp_42_18.append(snakehead::bytes_literal<"x">() * 1000);
             }
             snakehead::list<snakehead::bytes> garbage = snk_h_comp_42_18;
-            snakehead::shadow::root<6>(snk_roots_, garbage);
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::root<8>(snk_roots_, garbage);
+            snakehead::shadow::unroot<7>(snk_roots_);
             kept.append(garbage[-1].slice(0, 2));
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
         }
     }
     snakehead::print(kept, kept.unchecked(0) == kept.unchecked(3),
                      ::snk::bytes_literals::pick(0) == snakehead::bytes_literal<"zero">());
-    snakehead::shadow::root<4>(snk_roots_, kept);
+    snakehead::shadow::root<6>(snk_roots_, kept);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in range(5)})
-    snakehead::Int snk_u = ::snk::bytes_literals::TABLE[snakehead::bytes_literal<"on">() + snakehead::bytes_literal<"e">()];
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::Int item_2{};
+    SNK_REQUIRE(::snk::bytes_literals::TABLE.item(snakehead::bytes_literal<"on">() + snakehead::bytes_literal<"e">(), item_2),
+                45);
+    snakehead::shadow::root<9>(snk_roots_, item_2);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_1 = ::snk::bytes_literals::TABLE[::snk::bytes_literals::pick(1)];
-    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-    snakehead::Int snk_u_2 = ::snk::bytes_literals::TABLE.get(snakehead::bytes_literal<"none">(),
+    snakehead::Int item_3{};
+    SNK_REQUIRE(::snk::bytes_literals::TABLE.item(::snk::bytes_literals::pick(1), item_3), 45);
+    snakehead::shadow::root<10>(snk_roots_, item_3);
+    snakehead::Int snk_u_1 = ::snk::bytes_literals::TABLE.get(snakehead::bytes_literal<"none">(),
                                                               9);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::bytes, snakehead::Int> snk_h_comp_45_70;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_45_70);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_45_70);
     for (std::int64_t snk_h_v_k_45_70 = 0; snk_h_v_k_45_70 < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(45);
@@ -242,15 +255,16 @@ void main()
                                  snk_h_v_k_45_70);
         }
     }
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_h_comp_45_70);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_45_70);
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+    snakehead::print(item_2, item_3, snk_u_1, snk_h_comp_45_70);
+    snakehead::shadow::root<9>(snk_roots_, item_2);
+    snakehead::shadow::root<10>(snk_roots_, item_3);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_45_70);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     Packet* p = snakehead::init_rooted(packet_obj.make(), snakehead::bytes_literal<"h">(),
                                        snakehead::bytes_literal<"\377\000\"\?\\">());
-    snakehead::shadow::root<11>(snk_roots_, p);
+    snakehead::shadow::root<13>(snk_roots_, p);
     snakehead::shadow::safe_point();
     // L47: print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
     bool snk_h_print_arg1_47_4 = p->eq_(snakehead::init_rooted(packet_obj_1.make(),
@@ -260,51 +274,52 @@ void main()
     bool snk_h_print_arg2_47_4 = snakehead::hash_bytes(p->body) == snakehead::hash_bytes(snakehead::bytes_literal<"\377\000\"\?\\">());
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_47_4 = p->str_();
-    snakehead::shadow::root<12>(snk_roots_, snk_h_print_text0_47_4);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_print_text0_47_4);
     snakehead::print(snk_h_print_text0_47_4, snk_h_print_arg1_47_4, snk_h_print_arg2_47_4);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_print_text0_47_4);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_print_text0_47_4);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::bytearray changed = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<13>(snk_roots_, changed);
+    snakehead::shadow::root<15>(snk_roots_, changed);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<13>(snk_roots_, changed += snakehead::bytes_literal<"def">());
+    snakehead::shadow::root<15>(snk_roots_, changed += snakehead::bytes_literal<"def">());
+    SNK_REQUIRE(changed.put(0, 90), 50);
     snakehead::shadow::safe_point();
-    changed.set(0, 90);
     snakehead::print(changed, snakehead::bytes_literal<"abc">(),
                      snakehead::bytes_literal<"trigraph\?\?/">(),
                      snakehead::bytes_literal<"{}'%s'\177\200">());
-    snakehead::shadow::root<13>(snk_roots_, changed);
+    snakehead::shadow::root<15>(snk_roots_, changed);
     snakehead::shadow::safe_point();
     snakehead::Executor* snk_h_executor_52_9 = snakehead::make_executor(2);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_executor_52_9);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_executor_52_9);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::Executor* pool = snk_h_executor_52_9;
-            snakehead::shadow::root<15>(snk_roots_, pool);
+            snakehead::shadow::root<17>(snk_roots_, pool);
             snakehead::list<snakehead::Future<snakehead::str>*> snk_h_comp_53_15;
-            snakehead::shadow::root<16>(snk_roots_, snk_h_comp_53_15);
+            snakehead::shadow::root<18>(snk_roots_, snk_h_comp_53_15);
             for (std::int64_t snk_h_v_k_53_15 = 0; snk_h_v_k_53_15 < 4; snk_h_v_k_53_15++) {
                 snakehead::shadow::safe_point();
                 // L53: [pool.submit(in_a_job, k) for k in range(4)]
                 snakehead::Future<snakehead::str>* tmp_1 = snakehead::submit_job(pool,
                                                                                  +[](snakehead::Int a0) -> snakehead::str { return ::snk::bytes_literals::in_a_job(a0); },
                                                                                  snk_h_v_k_53_15);
-                snakehead::shadow::root<15>(snk_roots_, pool);
+                snakehead::shadow::root<17>(snk_roots_, pool);
                 SNK_CHECK(53);
                 snk_h_comp_53_15.append(tmp_1);
             }
-            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::unroot<17>(snk_roots_);
             snakehead::list<snakehead::Future<snakehead::str>*> jobs = snk_h_comp_53_15;
-            snakehead::shadow::root<17>(snk_roots_, jobs);
-            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::root<19>(snk_roots_, jobs);
+            snakehead::shadow::unroot<18>(snk_roots_);
             // L54: print([j.result() for j in jobs])
             snakehead::list<snakehead::str> snk_h_comp_54_14;
-            snakehead::shadow::root<18>(snk_roots_, snk_h_comp_54_14);
+            snakehead::shadow::root<20>(snk_roots_, snk_h_comp_54_14);
             for (snakehead::Future<snakehead::str>* snk_h_v_j_54_14 : jobs) {
-                snakehead::shadow::root<19>(snk_roots_, snk_h_v_j_54_14);
+                snakehead::shadow::root<21>(snk_roots_, snk_h_v_j_54_14);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(54);
                 // L54: [j.result() for j in jobs])
@@ -312,10 +327,11 @@ void main()
                 SNK_CHECK(54);
                 snk_h_comp_54_14.append(tmp_2);
             }
-            snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::shadow::unroot<19>(snk_roots_);
             snakehead::print(snk_h_comp_54_14);
-            snakehead::shadow::root<18>(snk_roots_, snk_h_comp_54_14);
-            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::root<20>(snk_roots_, snk_h_comp_54_14);
+            snakehead::shadow::unroot<20>(snk_roots_);
+            SNK_CHECK(54);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {

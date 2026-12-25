@@ -15,40 +15,40 @@ file heapq.cppm ../../stdlib/heapq.py
 75 87 for i in reversed(range(n // 2)):
 89 88 _siftup(heap, i)
 99 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-102 290 newitem = heap[pos]
-103 291 while pos > startpos:
-104 292 parentpos = (pos - 1) >> 1
-105 293 parent = heap[parentpos]
-106 294 if newitem < parent:
-107 295 heap[pos] = parent
-108 296 pos = parentpos
-109 297 continue
-111 298 break
-113 299 heap[pos] = newitem
-117 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-120 303 endpos = len(heap)
-121 304 startpos = pos
-122 305 newitem = heap[pos]
-123 306 childpos = 2 * pos + 1
-124 307 while childpos < endpos:
-125 308 rightpos = childpos + 1
-126 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-127 310 childpos = rightpos
-129 311 heap[pos] = heap[childpos]
-130 312 pos = childpos
-131 313 childpos = 2 * pos + 1
-133 314 heap[pos] = newitem
-134 315 _siftdown(heap, startpos, pos)
+104 290 newitem = heap[pos]
+107 291 while pos > startpos:
+108 292 parentpos = (pos - 1) >> 1
+110 293 parent = heap[parentpos]
+113 294 if newitem < parent:
+114 295 heap[pos] = parent
+115 296 pos = parentpos
+116 297 continue
+118 298 break
+120 299 heap[pos] = newitem
+124 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+127 303 endpos = len(heap)
+128 304 startpos = pos
+130 305 newitem = heap[pos]
+133 306 childpos = 2 * pos + 1
+134 307 while childpos < endpos:
+135 308 rightpos = childpos + 1
+138 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+144 310 childpos = rightpos
+148 311 heap[pos] = heap[childpos]
+151 312 pos = childpos
+152 313 childpos = 2 * pos + 1
+154 314 heap[pos] = newitem
+155 315 _siftdown(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file snakehead_types.cppm snakehead_types.py
 19 12 class Quiet:
 34 20 def largest[T: Ordered](xs: list[T]) -> T:
-39 21 best = xs[0]
-40 22 for x in xs:
-42 23 if best < x:
-43 24 best = x
-46 25 return best
-f 35 47 20 largest
+40 21 best = xs[0]
+43 22 for x in xs:
+45 23 if best < x:
+46 24 best = x
+49 25 return best
+f 35 50 20 largest
 file snakehead_types.impl.cpp snakehead_types.py
 20 13 def __enter__(self) -> i32:
 25 14 return i32(7)
@@ -61,18 +61,18 @@ f 21 26 13 __enter__
 53 33 return "text" if n else 4
 58 36 def main() -> None:
 69 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-83 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
-87 39 with Quiet() as n:
-93 40 print(n)
-96 41 raise ValueError("kept")
-l 91 98
-100 39 with Quiet() as n:
-102 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
-117 43 heap = [i32(3), i32(1)]
-119 44 heapq.heapify(heap)
-122 45 print(heapq.heappop(heap))
-f 59 127 36 main
-130 4 import heapq
-135 48 main()
-f 131 138 1 <module>
-141 4 import heapq
+84 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
+88 39 with Quiet() as n:
+94 40 print(n)
+97 41 raise ValueError("kept")
+l 92 99
+101 39 with Quiet() as n:
+103 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
+119 43 heap = [i32(3), i32(1)]
+121 44 heapq.heapify(heap)
+124 45 print(heapq.heappop(heap))
+f 59 129 36 main
+132 4 import heapq
+137 48 main()
+f 133 140 1 <module>
+143 4 import heapq

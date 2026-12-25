@@ -93,6 +93,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dict_display_probes::LOG);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     ::snk::dict_display_probes::LOG.clear();
     snakehead::shadow::safe_point();
@@ -100,6 +101,7 @@ void main()
           3);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dict_display_probes::LOG);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     ::snk::dict_display_probes::LOG.clear();
     snakehead::shadow::safe_point();
@@ -108,6 +110,7 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dict_display_probes::LOG);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ::snk::dict_display_probes::LOG.clear();
     snakehead::shadow::safe_point();
@@ -126,6 +129,7 @@ void main()
     snakehead::dict<P*, snakehead::Int> d2 = snk_h_comp_40_9;
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(::snk::dict_display_probes::LOG);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
 

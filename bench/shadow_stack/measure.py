@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The cost of a shadow stack (docs/memory.md, "A shadow stack, measured"): each program built
 in each mode of MODES (default "off live alloc all"; "ctx" too), as SNAKEHEAD_SHADOW_STACK
-(compiler/lib/lower/shadow.ml), its outputs checked equal, its time measured (the median of
+(compiler/ocaml/src/lower/shadow.ml), its outputs checked equal, its time measured (the median of
 RUNS runs, the modes interleaved), its peak resident memory taken from one more run, and its
 instructions counted under valgrind at a small size. Since the safe points (Snakehead 0.2,
 step 2), a mode with frames also collects while the program runs, which "off" never does: the
@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 S = Path(__file__).resolve().parent
 BUILD = ROOT / "build" / ("shadow_stack" + os.environ.get("BUILD_SUFFIX", ""))
-SNK = Path(os.environ.get("SNK", ROOT / "_build/default/compiler/bin/main.exe"))
+SNK = Path(os.environ.get("SNK", ROOT / "_build/default/compiler/ocaml/src/cli/main.exe"))
 L = ROOT / "tools/bench_drafts/langs/snakehead"
 TIME = re.compile(r"(?:render|step|time): ([\d.]+) s")
 # name, source, project, timed args, small args (valgrind)

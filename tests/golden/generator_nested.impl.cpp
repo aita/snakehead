@@ -149,14 +149,6 @@ bool walk_gen::body_1(snakehead::str& out)
     return false;
 }
 
-// L22: finally: (when an error that stays a fault unwinds the try)
-void walk_gen::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_gen", "generator_nested.py",
-                                                              21};
-    snakehead::print("walk closed");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool walk_gen::snk_h_step(snakehead::str& out)
 {
@@ -173,8 +165,7 @@ bool walk_gen::snk_h_step(snakehead::str& out)
     case 0:
         // L22: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -183,7 +174,8 @@ bool walk_gen::snk_h_step(snakehead::str& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("walk closed");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -447,8 +439,18 @@ bool avg_gen::snk_h_step(double& out)
                 return snakehead::raised_out(this);
             }
             // L65: x = yield total / n * scale if n > 0 else 0.0
-            snakehead::shadow::root<1>(snk_roots_,
-                                       out = n > 0 ? total / snakehead::to_float(n) * scale : 0.0);
+            if (n > 0) {
+                value_1 = double{};
+                if (!snakehead::to_float(n, value_1)) {
+                    snakehead::tb_here(&fn_, 65);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
+                value_2 = total / value_1 * scale;
+            } else {
+                value_2 = 0.0;
+            }
+            snakehead::shadow::root<1>(snk_roots_, out = value_2);
             state = 1;
             return true;
         case 1:;
@@ -501,6 +503,8 @@ void avg_gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->value_2);
+    snakehead::trace(t, this->value_1);
 }
 
 const snakehead::GcType avg_gen::gc_type{sizeof(avg_gen), &snakehead::trace_object<avg_gen>,
@@ -627,6 +631,7 @@ void first_two(snakehead::list<snakehead::str> xs)
                 SNK_SAFEPOINT(29);
                 snakehead::print(s);
                 snakehead::shadow::root<2>(snk_roots_, s);
+                SNK_CHECK(30);
                 snakehead::shadow::root<1>(snk_roots_,
                                            n = snakehead::own::add<1>(n, snakehead::Int(1)));
                 if (n == 2) {
@@ -711,6 +716,7 @@ void middle_closure_4::operator()()
                 SNK_SAFEPOINT(52);
                 snakehead::print(s);
                 snakehead::shadow::root<1>(snk_roots_, s);
+                SNK_CHECK(53);
             }
             snakehead::shadow::root<1>(snk_roots_, s);
         },
@@ -820,6 +826,7 @@ void main()
     snakehead::print(scaled_1);
     snakehead::shadow::root<0>(snk_roots_, scaled_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     ::snk::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
     SNK_CHECK(77);
@@ -847,6 +854,7 @@ void main()
                 SNK_SAFEPOINT(79);
                 snakehead::print("count", v);
                 snakehead::shadow::root<2>(snk_roots_, v);
+                SNK_CHECK(80);
             }
             snakehead::shadow::root<2>(snk_roots_, v);
         },

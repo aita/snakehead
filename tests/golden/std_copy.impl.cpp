@@ -209,6 +209,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::root<6>(snk_roots_, snk_u_2);
     snakehead::shadow::root<7>(snk_roots_, snk_u_3);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: d = copy.deepcopy(a)
     snakehead::Any deepcopy_1 = ::snk::copy::deepcopy(snakehead::box(a), snakehead::Any());
@@ -245,6 +246,7 @@ void main()
         }
     }
     snakehead::print(a->tags, d->tags, b->name, d->name, d->color, d->at);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: leaf = copy.deepcopy(Leaf("leaf"))
     Leaf* leaf_1 = snakehead::init_rooted(snakehead::make<Leaf>(), "leaf");
@@ -263,6 +265,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(leaf->name, leaf->weight, leaf->tags,
                      snakehead::type_attr_name(snakehead::type_of(leaf)));
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     // L64: print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
     snakehead::Any copy_2 = ::snk::copy::copy(snakehead::box(snakehead::init(snakehead::make<Counted>(),
@@ -292,6 +295,7 @@ void main()
     snakehead::print(snk_u_4, snk_u_5);
     snakehead::shadow::root<17>(snk_roots_, snk_u_4);
     snakehead::shadow::root<20>(snk_roots_, snk_u_5);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     Frozen* f = snakehead::init_rooted(snakehead::make<Frozen>(), 1,
                                        snakehead::list<snakehead::str>{"x"});
@@ -324,6 +328,7 @@ void main()
     snakehead::shadow::root<21>(snk_roots_, f);
     snakehead::shadow::root<23>(snk_roots_, g);
     snakehead::shadow::root<25>(snk_roots_, tmp_3);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> numbers{3, 1, 2};
     snakehead::shadow::root<26>(snk_roots_, numbers);
@@ -392,6 +397,7 @@ void main()
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
 }
 

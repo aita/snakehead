@@ -125,10 +125,10 @@ std::variant<snakehead::bytes, std::monostate> LzmaDecoder_::follows(snakehead::
             snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, decompress_1});
         },
-        snakehead::quiet(snakehead::except<::snk::_lzma::LZMAError>([&](::snk::_lzma::LZMAError*) {
+        snakehead::except<::snk::_lzma::LZMAError>([&](::snk::_lzma::LZMAError*) {
             snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<1>});
-        })));
+        }));
     SNK_PASS
     return result;
 }

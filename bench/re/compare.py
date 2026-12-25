@@ -30,7 +30,7 @@ def compiled(a: argparse.Namespace) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     ap.add_argument("--size", type=int, default=2000)
     ap.add_argument("--dev", action="store_true", help="the dev profile, not --release")
     ap.add_argument("--vm", action="store_true", help="on the register VM, not compiled")

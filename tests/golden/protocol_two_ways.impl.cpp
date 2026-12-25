@@ -110,6 +110,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, measure_1);
     snakehead::shadow::root<6>(snk_roots_, measure_2);
     snakehead::shadow::root<7>(snk_roots_, measure_3);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
     snakehead::str units_1 = ::snk::protocol_two_ways::units<Bag*>(snakehead::list<Sized2*>{snakehead::make<Sized2_of<Bag*>>(b), snakehead::make<Sized2_of<Rope*>>(snakehead::init(snakehead::make<Rope>(), "abc"))},
@@ -126,6 +127,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, units_2);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(first([Rope("abc")], b), first([b], Rope("abc")))
     std::pair<snakehead::Int, snakehead::str> first_1 = ::snk::protocol_two_ways::first<Bag*>(snakehead::list<Sized2*>{snakehead::make<Sized2_of<Rope*>>(snakehead::init(snakehead::make<Rope>(), "abc"))},
@@ -142,6 +144,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, first_2);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
     snakehead::Int larger_1 = ::snk::protocol_two_ways::larger<Bag*, Rope*>(snakehead::list<Bag*>{b, snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>())},
@@ -155,6 +158,7 @@ void main()
     SNK_CHECK(54);
     snakehead::print(larger_1, larger_2);
     snakehead::shadow::root<12>(snk_roots_, larger_1);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 

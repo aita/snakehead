@@ -16,30 +16,30 @@ file with_swallow_narrowing.impl.cpp with_swallow_narrowing.py
 83 24 if v is None:
 85 25 raise ValueError("none")
 88 26 print("in", v + 1)
-l 81 91
-93 23 with Guard(True):
-94 27 if isinstance(v, int):
-95 28 print("int", v)
-99 30 print("none", v)
-f 72 102 22 raised
-105 33 def asserted(v: int | None) -> str:
-113 34 with Guard(True), Guard(False):
-123 35 assert v is not None
-l 121 128
-130 34 with Guard(True), Guard(False):
-l 116 131
-134 36 return "none" if v is None else str(v)
-f 106 135 33 asserted
-138 39 def field(x: Node) -> str:
-145 40 with Guard(True):
-150 41 if x.n is None:
-152 42 raise ValueError("field")
-l 148 155
-157 40 with Guard(True):
-159 43 return "none" if x.n is None else str(x.n)
-f 139 170 39 field
-173 46 raised(None)
-183 47 raised(3)
-187 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
-f 174 212 1 <module>
-215 46 raised(None)
+l 81 92
+94 23 with Guard(True):
+95 27 if isinstance(v, int):
+96 28 print("int", v)
+101 30 print("none", v)
+f 72 105 22 raised
+108 33 def asserted(v: int | None) -> str:
+116 34 with Guard(True), Guard(False):
+126 35 assert v is not None
+l 124 131
+133 34 with Guard(True), Guard(False):
+l 119 134
+138 36 return "none" if v is None else str(v)
+f 109 151 33 asserted
+154 39 def field(x: Node) -> str:
+162 40 with Guard(True):
+167 41 if x.n is None:
+169 42 raise ValueError("field")
+l 165 172
+174 40 with Guard(True):
+176 43 return "none" if x.n is None else str(x.n)
+f 155 190 39 field
+193 46 raised(None)
+203 47 raised(3)
+207 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
+f 194 233 1 <module>
+236 46 raised(None)

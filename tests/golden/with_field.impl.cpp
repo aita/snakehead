@@ -74,7 +74,7 @@ snakehead::Int Holder::use()
             g = snakehead::init(snakehead::make<Gate>());
         });
     }
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     return snakehead::own::add<1>(snakehead::own::add<1>(first * 10, old->n), g->n);
 }
@@ -111,18 +111,21 @@ void main()
     SNK_CHECK(32);
     snakehead::print(use_1, g->n);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = h->g;
         snakehead::shadow::root<3>(snk_roots_, snk_held_2);
-        snakehead::with_(snk_held_2, [&](bool entered) {
+        snakehead::with_(snk_fn_, 33, snk_held_2, [&](bool entered) {
+            SNK_FRAME(void);
             snakehead::print(entered, h->g->n);
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
         });
     }
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::print(h->g->n);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
 }
 

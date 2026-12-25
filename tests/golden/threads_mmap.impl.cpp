@@ -130,7 +130,7 @@ void read(::snk::mmap::mmap* m, snakehead::list<snakehead::str> out_, snakehead:
                     or_1 = find_1 != 0;
                 }
                 if (or_1) {
-                    out_.set(at, "wrong");
+                    SNK_REQUIRE(out_.put(at, "wrong"), 16);
                     returning = true;
                     return;
                 }
@@ -139,8 +139,12 @@ void read(::snk::mmap::mmap* m, snakehead::list<snakehead::str> out_, snakehead:
             }
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             returning = false;
-            out_.set(at, snakehead::exception_str(e));
+            // L20: out[at] = str(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            SNK_CHECK(20);
+            SNK_REQUIRE(out_.put(at, tmp_3), 20);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -410,6 +414,7 @@ void main()
             snakehead::print(out_, closed_2);
             snakehead::shadow::root<2>(snk_roots_, out_);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(47);
         }
     }
 }

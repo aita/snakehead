@@ -7,5 +7,5 @@ _v: noraise; noalloc
 rgb_to_hsv: may raise ZeroDivisionError; noalloc
 hsv_to_rgb: may raise ValueError, OverflowError, AssertionError; may allocate: line 153 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 [std_colorsys.py]
-$init: may raise ValueError, OverflowError, AssertionError, ZeroDivisionError; may allocate: line 4 allocates a list
-$start: may raise ValueError, OverflowError, AssertionError, ZeroDivisionError; may allocate: line 2 calls $init, which allocates a list (line 4)
+$init: may raise NameError, ValueError, OverflowError, AssertionError, ZeroDivisionError; may allocate: line 4 allocates a list
+$start: may raise NameError, ValueError, OverflowError, AssertionError, ZeroDivisionError; may allocate: line 2 calls $init, which allocates a list (line 4)

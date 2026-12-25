@@ -2024,14 +2024,14 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_101_12);
     std::int64_t snk_h_count101_51_101_12 = 0;
     {
-        auto&& snk_held_77 = ::snk::errno_::_names;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_77);
-        for (snakehead::str snk_h_counted101_51_101_12 : snk_held_77) {
+        auto&& snk_held_75 = ::snk::errno_::_names;
+        snakehead::shadow::root<1>(snk_roots_, snk_held_75);
+        for (snakehead::str snk_h_counted101_51_101_12 : snk_held_75) {
             snakehead::shadow::root<2>(snk_roots_, snk_h_counted101_51_101_12);
-            auto snk_held_78 = std::pair<snakehead::Int, snakehead::str>{snk_h_count101_51_101_12,
+            auto snk_held_76 = std::pair<snakehead::Int, snakehead::str>{snk_h_count101_51_101_12,
                                                                          snk_h_counted101_51_101_12};
-            snakehead::shadow::root<3>(snk_roots_, snk_held_78);
-            auto& [snk_h_v_i_101_12, snk_h_v_name_101_12] = snk_held_78;
+            snakehead::shadow::root<3>(snk_roots_, snk_held_76);
+            auto& [snk_h_v_i_101_12, snk_h_v_name_101_12] = snk_held_76;
             snk_h_count101_51_101_12 += 1;
             // L101: {lib.sys_errno(i): name for i, name in enumerate(_names)}
             snakehead::Int sys_errno_70 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_errno_,

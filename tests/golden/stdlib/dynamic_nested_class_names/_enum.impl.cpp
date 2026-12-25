@@ -7,7 +7,7 @@
 // _enum: the base class of an Enum in dynamic code.
 //
 // `from enum import Enum` in a dynamic module (and at the REPL's prompt) means this class: a class
-// derived from it is an ordinary one whose members are its objects (compiler/lib/semantic/dynamic.ml
+// derived from it is an ordinary one whose members are its objects (compiler/ocaml/src/semantic/dynamic.ml
 // writes them as class attributes, and `__members__`, the dict of them by name). In typed code an
 // Enum is a value of the compiler's own. The names in `_x_` are for the code the compiler writes.
 module;
@@ -55,7 +55,6 @@ SNK_SMALL snakehead::Any Enum::value()
 SNK_SMALL snakehead::str Enum::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L27: return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::str);
@@ -76,7 +75,6 @@ SNK_SMALL snakehead::str Enum::repr_()
 snakehead::str Enum::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L30: return f"{type(self).__name__}.{self._name_}"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
@@ -93,7 +91,6 @@ snakehead::str Enum::str_()
 snakehead::Int Enum::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L33: return hash(self._name_)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -108,13 +105,21 @@ snakehead::Int Enum::hash_()
 // L35: def __copy__(self):
 SNK_SMALL snakehead::Any Enum::snk_u_ZuZucopy_Zu()
 {
-    return snakehead::box(this);
+    SNK_LIB_FRAME(snakehead::Any);
+    // L36: return self
+    snakehead::Any tmp_1 = snakehead::box(this);
+    SNK_CHECK(36);
+    return tmp_1;
 }
 
 // L38: def __deepcopy__(self, memo):
 SNK_SMALL snakehead::Any Enum::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
 {
-    return snakehead::box(this);
+    SNK_LIB_FRAME(snakehead::Any);
+    // L39: return self
+    snakehead::Any tmp_1 = snakehead::box(this);
+    SNK_CHECK(39);
+    return tmp_1;
 }
 
 // L42: def _add_(members, member):
@@ -305,7 +310,6 @@ const snakehead::Descriptor Enum::descriptor{"_enum.Enum", nullptr, &Enum::gc_ty
 SNK_SMALL snakehead::str IntEnum::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L79: return str(self._value_)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -320,7 +324,6 @@ SNK_SMALL snakehead::str IntEnum::str_()
 SNK_SMALL snakehead::str IntEnum::format_(snakehead::str spec)
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L82: return format(self._value_, spec)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(spec));
@@ -383,7 +386,6 @@ SNK_SMALL bool IntEnum::snk_u_ZuZubool_Zu()
 SNK_SMALL snakehead::Int IntEnum::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L97: return hash(self._value_)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -472,7 +474,6 @@ SNK_SMALL snakehead::Any IntEnum::snk_u_ZuZuround_Zu(snakehead::Any ndigits)
 SNK_SMALL bool IntEnum::eq_(snakehead::Any other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L124: return self._value_ == plain(other)
     snakehead::Any snk_u = _value_;
@@ -504,7 +505,6 @@ SNK_SMALL bool IntEnum::ne_(snakehead::Any other)
 bool IntEnum::snk_u_ZuZult_Zu(snakehead::Any other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L130: return self._value_ < plain(other) if number(other) else NotImplemented
     bool value_1;
@@ -610,7 +610,6 @@ bool IntEnum::snk_u_ZuZuge_Zu(snakehead::Any other)
 snakehead::Any IntEnum::operator+(snakehead::Any other)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L142: return self._value_ + plain(other) if number(other) else NotImplemented
     snakehead::Any value_1;
@@ -660,7 +659,6 @@ SNK_SMALL snakehead::Any IntEnum::snk_u_ZuZuradd_Zu(snakehead::Any other)
 snakehead::Any IntEnum::operator-(snakehead::Any other)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L148: return self._value_ - plain(other) if number(other) else NotImplemented
     snakehead::Any value_1;
@@ -710,7 +708,6 @@ SNK_SMALL snakehead::Any IntEnum::snk_u_ZuZursub_Zu(snakehead::Any other)
 SNK_SMALL snakehead::Any IntEnum::operator*(snakehead::Any other)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L154: return self._value_ * plain(other)
     snakehead::Any snk_u = _value_;
@@ -739,7 +736,6 @@ SNK_SMALL snakehead::Any IntEnum::snk_u_ZuZurmul_Zu(snakehead::Any other)
 snakehead::Any IntEnum::operator/(snakehead::Any other)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L160: return self._value_ / plain(other) if number(other) else NotImplemented
     snakehead::Any value_1;
@@ -1341,7 +1337,6 @@ const snakehead::Descriptor IntEnum::descriptor{"_enum.IntEnum", &Enum::descript
 SNK_SMALL snakehead::str StrEnum::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     // L258: return self._value_
     snakehead::str tmp_1 = snakehead::dyn::to_str(_value_);
     SNK_CHECK(258);
@@ -1352,7 +1347,6 @@ SNK_SMALL snakehead::str StrEnum::str_()
 SNK_SMALL snakehead::str StrEnum::format_(snakehead::str spec)
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L261: return format(self._value_, spec)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(spec));
@@ -1371,7 +1365,6 @@ SNK_SMALL snakehead::str StrEnum::format_(snakehead::str spec)
 SNK_SMALL snakehead::Int StrEnum::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L264: return hash(self._value_)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -1440,7 +1433,6 @@ SNK_SMALL snakehead::Any StrEnum::snk_u_ZuZugetitem_Zu(snakehead::Any key)
 SNK_SMALL bool StrEnum::eq_(snakehead::Any other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L279: return self._value_ == plain(other)
     snakehead::Any snk_u = _value_;
@@ -1472,7 +1464,6 @@ SNK_SMALL bool StrEnum::ne_(snakehead::Any other)
 SNK_SMALL bool StrEnum::snk_u_ZuZult_Zu(snakehead::Any other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L285: return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
     bool value_1;
@@ -1592,7 +1583,6 @@ SNK_SMALL bool StrEnum::snk_u_ZuZuge_Zu(snakehead::Any other)
 SNK_SMALL snakehead::Any StrEnum::operator+(snakehead::Any other)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L301: return self._value_ + plain(other)
     snakehead::Any snk_u = _value_;
@@ -1633,7 +1623,6 @@ SNK_SMALL snakehead::Any StrEnum::snk_u_ZuZuradd_Zu(snakehead::Any other)
 SNK_SMALL snakehead::Any StrEnum::operator*(snakehead::Any n)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L307: return self._value_ * n
     SNK_ROOTS(snakehead::ctx(), decltype(this));

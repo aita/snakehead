@@ -80,7 +80,10 @@ template <class T> T largest(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"largest", "ordered_value_classes.py", 34};
     SNK_FRAME(T);
     SNK_ENTER();
-    T best = xs[0];
+    // L35: best = xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 35);
+    T best = item_1;
     for (T x : xs) {
         SNK_SAFEPOINT(36);
         // L37: if x > best:

@@ -240,7 +240,7 @@ def zlib_crc() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--fetch", action="store_true", help="fetch the sources (without SNAKEHEAD_NATIVE_SOURCES)")
     args = ap.parse_args()

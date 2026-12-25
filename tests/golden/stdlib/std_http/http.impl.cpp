@@ -8,8 +8,8 @@
 //
 // CPython 3.14's HTTPStatus and HTTPMethod, with their phrases and descriptions. Snakehead: the two
 // enums only (no http.client, http.server or http.cookies: a program has no network), and an enum
-// class is not a value (no list(HTTPStatus), no `in`); `for s in HTTPStatus` does not build in C++
-// yet, the VM runs it.
+// class is not a value (no `in`), but the iterable of a loop or a built-in (`for s in HTTPStatus`,
+// `list(HTTPStatus)`).
 //
 // The members, their texts and the properties are CPython 3.14's Lib/http/__init__.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -32,13 +32,21 @@ namespace snk::http {
 // L234: def phrase(self) -> str:
 SNK_SMALL snakehead::str HTTPStatus_phrase(HTTPStatus self)
 {
-    return ::snk::http::PHRASES_[enum_value_(self)];
+    SNK_LIB_FRAME(snakehead::str);
+    // L235: return _PHRASES[self.value]
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::http::PHRASES_.item(enum_value_(self), item_1), 235);
+    return item_1;
 }
 
 // L238: def description(self) -> str:
 SNK_SMALL snakehead::str HTTPStatus_description(HTTPStatus self)
 {
-    return ::snk::http::DESCRIPTIONS_[enum_value_(self)];
+    SNK_LIB_FRAME(snakehead::str);
+    // L239: return _DESCRIPTIONS[self.value]
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::http::DESCRIPTIONS_.item(enum_value_(self), item_1), 239);
+    return item_1;
 }
 
 // L242: def is_informational(self) -> bool:
@@ -84,7 +92,14 @@ SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self)
 // L279: def description(self) -> str:
 SNK_SMALL snakehead::str HTTPMethod_description(HTTPMethod self)
 {
-    return ::snk::http::METHODS_[enum_value_(self)];
+    SNK_LIB_FRAME(snakehead::str);
+    // L280: return _METHODS[self.value]
+    snakehead::str item_1{};
+    SNK_ROOTS(snakehead::ctx(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    SNK_REQUIRE(::snk::http::METHODS_.item(enum_value_(self), item_1), 280);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    return item_1;
 }
 
 // L275: def __repr__(self) -> str:

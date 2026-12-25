@@ -40,7 +40,7 @@ void empty()
               snakehead::shadow::ErasedWide, std::variant<snakehead::str, std::monostate>,
               snakehead::str, std::variant<snakehead::bytes, snakehead::str>, snakehead::bytes,
               std::variant<snakehead::bytes, snakehead::str>, snakehead::bytes,
-              std::variant<snakehead::bytes, snakehead::str>);
+              std::variant<snakehead::bytes, snakehead::str>, snakehead::str);
     std::variant<snakehead::bytes, snakehead::str> check_output_1 = ::snk::subprocess::check_output(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                     snakehead::list<snakehead::str>,
                                                                                                     snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}},
@@ -164,6 +164,7 @@ void empty()
     snakehead::print(tmp_1, snakehead::repr(tmp_2));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_28 = snakehead::list<std::variant<snakehead::bytes, std::monostate>>{std::variant<snakehead::bytes,
@@ -307,6 +308,7 @@ void empty()
             snakehead::print(snakehead::repr(tmp_4));
             snakehead::shadow::root<8>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(15);
         }
     }
     // L16: print(subprocess.check_output(["cat"], stdin=subprocess.DEVNULL), subprocess.check_output(["cat"], input=b"x"))
@@ -501,7 +503,16 @@ void empty()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_own_str(e));
+            SNK_FRAME(void);
+            // L20: print(e)
+            snakehead::str tmp_7 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<14>(snk_roots_, tmp_7);
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_7);
+            snakehead::shadow::root<14>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -522,7 +533,8 @@ void shown()
               std::variant<snakehead::bytes, snakehead::str, std::monostate>, snakehead::str,
               ::snk::subprocess::TimeoutExpired*, ::snk::subprocess::TimeoutExpired*,
               snakehead::shadow::ErasedWide, ::snk::subprocess::TimeoutExpired*, snakehead::str,
-              std::variant<snakehead::bytes, snakehead::str, std::monostate>, snakehead::str);
+              std::variant<snakehead::bytes, snakehead::str, std::monostate>, snakehead::str,
+              snakehead::str, snakehead::str);
     ::snk::subprocess::CalledProcessError* calledprocesserror_1 = snakehead::init_rooted(snakehead::make<::snk::subprocess::CalledProcessError>(),
                                                                                          1,
                                                                                          std::variant<snakehead::list<snakehead::str>,
@@ -572,6 +584,7 @@ void shown()
             snakehead::str snk_h_print_arg0_25_8 = snakehead::exception_own_repr(e);
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_25_8);
             snakehead::shadow::root<4>(snk_roots_, e);
+            SNK_CHECK(25);
             std::int64_t snk_h_print_arg2_25_8 = snakehead::len(snakehead::exception_args(e)).value();
             snakehead::shadow::root<4>(snk_roots_, e);
             std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg3_25_8 = e->output;
@@ -590,6 +603,7 @@ void shown()
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(25);
         }
     }
     // L26: for t in [TimeoutExpired(["sleep", "9"], 0.5), TimeoutExpired("sleep 9", 2)]:
@@ -632,6 +646,7 @@ void shown()
             snakehead::str snk_h_print_arg0_27_8 = snakehead::exception_own_repr(t);
             snakehead::shadow::root<13>(snk_roots_, snk_h_print_arg0_27_8);
             snakehead::shadow::root<12>(snk_roots_, t);
+            SNK_CHECK(27);
             std::int64_t snk_h_print_arg2_27_8 = snakehead::len(snakehead::exception_args(t)).value();
             snakehead::shadow::root<12>(snk_roots_, t);
             std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg3_27_8 = t->output;
@@ -646,6 +661,7 @@ void shown()
             snakehead::shadow::unroot<13>(snk_roots_);
             snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::shadow::unroot<15>(snk_roots_);
+            SNK_CHECK(27);
         }
     }
     snakehead::try_(
@@ -717,7 +733,16 @@ void shown()
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::subprocess::CalledProcessError>([&](::snk::subprocess::CalledProcessError* e) {
-            snakehead::print(snakehead::exception_own_repr(e));
+            SNK_FRAME(void);
+            // L31: print(repr(e))
+            snakehead::str tmp_1 = snakehead::exception_own_repr(e);
+            snakehead::shadow::root<16>(snk_roots_, tmp_1);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<16>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -790,7 +815,16 @@ void shown()
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::subprocess::TimeoutExpired>([&](::snk::subprocess::TimeoutExpired* e) {
-            snakehead::print(snakehead::exception_own_repr(e));
+            SNK_FRAME(void);
+            // L35: print(repr(e))
+            snakehead::str tmp_2 = snakehead::exception_own_repr(e);
+            snakehead::shadow::root<17>(snk_roots_, tmp_2);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<17>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<17>(snk_roots_);
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1326,8 +1360,9 @@ void leaks()
                                     SNK_CHECK(64);
                                     snakehead::shadow::root<4>(snk_roots_, value_2 = _str_2);
                                 } else {
-                                    snakehead::shadow::root<4>(snk_roots_,
-                                                               value_2 = snakehead::exception_own_str(e));
+                                    snakehead::str tmp_2 = snakehead::exception_own_str(e);
+                                    SNK_CHECK(64);
+                                    snakehead::shadow::root<4>(snk_roots_, value_2 = tmp_2);
                                 }
                                 snakehead::shadow::root<3>(snk_roots_, value_1 = value_2);
                                 snakehead::shadow::unroot<4>(snk_roots_);
@@ -1353,6 +1388,7 @@ void leaks()
             snakehead::shadow::root<1>(snk_roots_, told);
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(65);
         }
     }
 }

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""typing for dynamic code: TypeVar(), whose value only hints name (compiler/lib/syntax/twins.ml)."""
+"""typing for dynamic code: TypeVar(), whose value only hints name (compiler/ocaml/src/syntax/twins.ml)."""
 
 
 class TypeVar:

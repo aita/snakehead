@@ -48,22 +48,22 @@ f 175 192 55 describe
 201 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
 232 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
 252 68 print([describe(k) for k in keys])
-268 69 shade: Color | int = Color.RED
-271 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-278 71 flag: bool | str = True
-281 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-286 73 c = Counter()
-288 74 c.bump()
-290 75 c.bump()
-292 76 print(c.count)
-294 77 c.relabel()
-296 78 print(c.label)
-298 79 c.label = "x"
-301 80 c.relabel()
-303 81 c.relabel()
-306 82 print(c.label)
-310 83 c.head = Node("a", Node("b", None))
-313 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-322 85 a = Tagged(1, [1, "x"])
-328 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 196 334 65 main
+269 69 shade: Color | int = Color.RED
+272 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+279 71 flag: bool | str = True
+282 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+287 73 c = Counter()
+289 74 c.bump()
+291 75 c.bump()
+293 76 print(c.count)
+296 77 c.relabel()
+298 78 print(c.label)
+301 79 c.label = "x"
+304 80 c.relabel()
+306 81 c.relabel()
+309 82 print(c.label)
+314 83 c.head = Node("a", Node("b", None))
+317 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+327 85 a = Tagged(1, [1, "x"])
+333 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 196 339 65 main

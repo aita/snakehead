@@ -6,8 +6,8 @@ class Item: heap
   field next: Item | None
   def __init__(n: int) -> None: noalloc; escapes n
 def fill(n: int) -> int: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError; may allocate
-def waits() -> list[bool]: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
+def waits() -> list[bool]: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, UnicodeEncodeError, RecursionError; may allocate
 def queued() -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
-def $init() -> None: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError, ValueError, OverflowError, AssertionError, KeyError, IndexError, queue.ShutDown, queue.Full, queue.Empty; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError, ValueError, OverflowError, AssertionError, KeyError, IndexError, queue.ShutDown, queue.Full, queue.Empty; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError, ValueError, OverflowError, AssertionError, KeyError, IndexError, UnicodeEncodeError, queue.ShutDown, queue.Full, queue.Empty; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError, ValueError, OverflowError, AssertionError, KeyError, IndexError, UnicodeEncodeError, queue.ShutDown, queue.Full, queue.Empty; may allocate
 cpp-interface 90244d8e789e3385f8da1d8ffd902f6c

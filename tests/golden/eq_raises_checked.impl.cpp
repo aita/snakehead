@@ -28,8 +28,7 @@ bool Strict::eq_(Strict* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_raises_checked.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     if (other->v < 0) {
         // L15: raise ValueError("negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),
@@ -46,16 +45,14 @@ bool Strict::ne_(snakehead::Any other)
     SNK_ENTER();
     // L19: if isinstance(other, Strict) and other.v == 0:
     //          raise KeyError("zero")
-    bool and_1 = snakehead::any_is_object<Strict>(other);
-    if (and_1) {
+    if (snakehead::any_is_object<Strict>(other)) {
         Strict* tmp_1 = snakehead::unbox_object<Strict>(other, nullptr);
         SNK_CHECK(19);
-        and_1 = tmp_1->v == 0;
-    }
-    if (and_1) {
-        // L20: raise KeyError("zero")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("zero"))),
-                  20);
+        if (tmp_1->v == 0) {
+            // L20: raise KeyError("zero")
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("zero"))),
+                      20);
+        }
     }
     // L21: return not isinstance(other, Strict) or self.v != other.v
     bool or_1 = !snakehead::any_is_object<Strict>(other);
@@ -101,8 +98,8 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Strict>, snakehead::stack<Strict>,
               snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
-              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
-              Strict*);
+              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>, Strict*,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::stack<Strict> strict_obj;
     snakehead::shadow::root<0>(snk_roots_, strict_obj);
     snakehead::stack<Strict> strict_obj_1;
@@ -133,7 +130,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("caught", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L33: print("caught", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            SNK_CHECK(33);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_1);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            SNK_CHECK(33);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -149,7 +155,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            snakehead::print("caught", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L38: print("caught", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_2);
+            SNK_CHECK(38);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_2);
+            snakehead::shadow::root<10>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -178,7 +193,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("caught in call", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L43: print("caught in call", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<11>(snk_roots_, tmp_3);
+            SNK_CHECK(43);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught in call", tmp_3);
+            snakehead::shadow::root<11>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -4,65 +4,65 @@ file generic_key_raises.cppm generic_key_raises.py
 21 5 class Key:
 41 20 def holds[T](d: dict[T, int], k: T) -> bool:
 46 21 found = k in d
-47 22 print("looked")
-48 23 return found
-f 42 49 20 holds
-52 26 def member[T](s: set[T], k: T) -> bool:
-57 27 found = k in s
-58 28 print("searched")
-59 29 return found
-f 53 60 26 member
+48 22 print("looked")
+49 23 return found
+f 42 50 20 holds
+53 26 def member[T](s: set[T], k: T) -> bool:
+58 27 found = k in s
+60 28 print("searched")
+61 29 return found
+f 54 62 26 member
 file generic_key_raises.impl.cpp generic_key_raises.py
 0 68 main()
 21 6 def __init__(self, n: int) -> None:
 23 7 self.n = n
 27 9 def __hash__(self) -> int:
-33 10 if self.n == 4:
-35 11 raise KeyError("four")
-38 12 return 1
-f 28 39 9 __hash__
-42 14 def __eq__(self, o: object) -> bool:
-48 15 if self.n == 3:
-50 16 raise OverflowError("three")
-53 17 return isinstance(o, Key) and self.n == o.n
-f 43 54 14 __eq__
-70 32 def quiet(k: Key) -> bool:
-75 34 r = False
-78 35 try:
-82 36 r = holds({Key(3): 1}, k)
-l 79 87
-89 38 print("value")
-l 88 91
-93 35 try:
-94 39 print("done")
-96 40 return r
-f 71 97 32 quiet
-100 43 def main() -> None:
-116 44 for n in (1, 4):
-124 45 try:
-128 46 print(quiet(Key(n)))
-l 125 132
-134 48 print("passed on", e)
-l 133 135
-136 45 try:
-139 49 d = {Key(3): 1}
-142 50 s = {Key(1), Key(2)}
-145 51 for n in (1, 3, 4):
-153 52 try:
-157 53 print(holds(d, Key(n)))
-l 154 161
-163 55 print("overflow", e)
-l 162 164
-166 57 print("key", e)
-l 165 167
-168 52 try:
-169 58 try:
-173 59 print(member(s, Key(n)))
-l 170 177
-179 61 print("key", e)
-l 178 180
-182 63 print("overflow", e)
-l 181 183
-184 58 try:
-190 64 print(holds({"a": 1}, "a"))
-f 101 195 43 main
+32 10 if self.n == 4:
+34 11 raise KeyError("four")
+37 12 return 1
+f 28 38 9 __hash__
+41 14 def __eq__(self, o: object) -> bool:
+46 15 if self.n == 3:
+48 16 raise OverflowError("three")
+51 17 return isinstance(o, Key) and self.n == o.n
+f 42 52 14 __eq__
+68 32 def quiet(k: Key) -> bool:
+73 34 r = False
+76 35 try:
+80 36 r = holds({Key(3): 1}, k)
+l 77 86
+88 38 print("value")
+l 87 90
+92 35 try:
+93 39 print("done")
+95 40 return r
+f 69 96 32 quiet
+99 43 def main() -> None:
+115 44 for n in (1, 4):
+123 45 try:
+127 46 print(quiet(Key(n)))
+l 124 131
+135 48 print("passed on", e)
+l 132 139
+140 45 try:
+143 49 d = {Key(3): 1}
+147 50 s = {Key(1), Key(2)}
+151 51 for n in (1, 3, 4):
+159 52 try:
+163 53 print(holds(d, Key(n)))
+l 160 167
+171 55 print("overflow", e)
+l 168 175
+179 57 print("key", e)
+l 176 183
+184 52 try:
+185 58 try:
+189 59 print(member(s, Key(n)))
+l 186 193
+197 61 print("key", e)
+l 194 201
+205 63 print("overflow", e)
+l 202 209
+210 58 try:
+216 64 print(holds({"a": 1}, "a"))
+f 100 221 43 main

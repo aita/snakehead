@@ -75,11 +75,13 @@ SNK_SMALL snakehead::Int joined(std::variant<snakehead::Int, snakehead::str> v)
     if (v.index() == 0) {
         snakehead::print(*std::get_if<0>(&v));
         snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(32);
         snakehead::shadow::safe_point();
     }
     if (v.index() == 1) {
         snakehead::print((*std::get_if<1>(&v)).upper());
         snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(34);
         snakehead::shadow::safe_point();
     }
     return *std::get_if<0>(&v) + 1;
@@ -149,6 +151,7 @@ SNK_SMALL void displays(std::variant<snakehead::Int, snakehead::str> v)
                      snakehead::list<snakehead::Int>{*std::get_if<0>(&v)});
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 
@@ -220,6 +223,7 @@ void snk_h_top()
                                                                                             snakehead::str>{std::in_place_index<1>, "a"}), ::snk::narrowed_by_assignment_asked::operands(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}), ::snk::narrowed_by_assignment_asked::three(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L101: print(compared(None, None), subclass(None, 1), floats(None))
     snakehead::Int compared_1 = ::snk::narrowed_by_assignment_asked::compared(nullptr,
@@ -236,6 +240,7 @@ void snk_h_top()
                      ::snk::narrowed_by_assignment_asked::floats(std::variant<double, std::monostate>{std::in_place_index<1>}));
     snakehead::shadow::root<3>(snk_roots_, compared_1);
     snakehead::shadow::root<4>(snk_roots_, subclass_1);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     ::snk::narrowed_by_assignment_asked::displays(std::variant<snakehead::Int,
                                                   snakehead::str>{std::in_place_index<1>, "a"});
@@ -255,6 +260,7 @@ void snk_h_top()
     snakehead::print(looked_up_1, looked_up_2);
     snakehead::shadow::root<5>(snk_roots_, looked_up_1);
     snakehead::shadow::root<6>(snk_roots_, looked_up_2);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
 }
 

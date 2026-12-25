@@ -3,7 +3,7 @@
 
     The compiler gives every int expression a range, from which it takes what is computed in a
     machine integer, tested nowhere, and what [@noalloc] accepts (docs/design/integers.md, section 2;
-    [compiler/lib/semantic/ranges.ml]). This file has its bounds and its rule for each operation, as
+    [compiler/ocaml/src/semantic/ranges.ml]). This file has its bounds and its rule for each operation, as
     that file computes them, and proves each: where the operands are in their ranges and the operation
     has a value, the value is in the range the rule gives ([binop_sound] and the rest). [Ranges.v] does
     the same for a function.

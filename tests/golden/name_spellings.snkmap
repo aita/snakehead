@@ -47,35 +47,35 @@ f 170 198 18 pairs
 218 47 n__ = 2
 219 49 def inner() -> int:
 222 52 print(inner())
-f 213 225 44 nested
-228 55 def params(__a: int, a__: int) -> int:
-230 56 return __a * 100 + a__
-238 59 def _Foo() -> int:
-240 60 return 1
-248 63 def Foo_() -> int:
-250 64 return 2
-254 67 def escapes() -> None:
-259 69 __x = 1
-260 70 snk_u_ZuZux = 2
-261 71 a__b = 3
-262 72 a_Zub = 4
-263 73 snk_u_a_Zub = 5
-264 74 Z__ = 6
-265 75 ZZ_Zu = 7
-266 76 snk_h_x = 8
-267 77 snk_ret_ = 9
-268 78 __init__ = 10
-269 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
-f 255 271 67 escapes
-274 100 def classes() -> None:
-283 101 s = _Shape(4, 3)
-287 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-322 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 275 352 100 classes
-355 106 def main() -> None:
-360 107 pairs()
-362 108 nested()
-365 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-368 110 escapes()
-370 111 classes()
-f 356 372 106 main
+f 213 226 44 nested
+229 55 def params(__a: int, a__: int) -> int:
+231 56 return __a * 100 + a__
+239 59 def _Foo() -> int:
+241 60 return 1
+249 63 def Foo_() -> int:
+251 64 return 2
+255 67 def escapes() -> None:
+260 69 __x = 1
+261 70 snk_u_ZuZux = 2
+262 71 a__b = 3
+263 72 a_Zub = 4
+264 73 snk_u_a_Zub = 5
+265 74 Z__ = 6
+266 75 ZZ_Zu = 7
+267 76 snk_h_x = 8
+268 77 snk_ret_ = 9
+269 78 __init__ = 10
+270 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
+f 256 272 67 escapes
+275 100 def classes() -> None:
+284 101 s = _Shape(4, 3)
+288 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+325 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 276 356 100 classes
+359 106 def main() -> None:
+364 107 pairs()
+366 108 nested()
+369 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+373 110 escapes()
+375 111 classes()
+f 360 377 106 main

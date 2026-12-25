@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**The direction is decided (section 11); built are the words in bytes of section 3 and `--cpu` of section 4.
-The rest is proposed.** It is written against the branch `0.3` (e7c603593), whose
+**Status: built in part** (checked 2026-12-25). The direction is decided (section 11). Built are the words in bytes of section 3,
+`--cpu` of section 4, and `memoryview` and `mmap` ([span.md](span.md)). The rest is proposed. It is written against the branch `0.3` (e7c603593), whose
 notes `docs/design/records.md`, `memoryview.md`, `relations.md` and `threads-owner.md` it uses.
 
 **Goal.** Any program can be written in Snakehead, those included that are written in C++ or Rust

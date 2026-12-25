@@ -114,8 +114,12 @@ SNK_SMALL void tick()
 SNK_SMALL bool is_ready()
 {
     static constexpr snakehead::Function fn_{"is_ready", "threads_kept_functions.py", 28};
+    SNK_FRAME(bool);
     snakehead::load_global(::snk::threads_kept_functions::at_wait).append(1);
-    return snakehead::load_global(::snk::threads_kept_functions::ready)[0];
+    // L30: return ready[0]
+    bool item_1{};
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_kept_functions::ready).item(0, item_1), 30);
+    return item_1;
 }
 
 // L33: def sink(r: log.Record) -> None:
@@ -381,7 +385,8 @@ void main()
         snakehead::shadow::root<7>(snk_roots_, snk_held_28);
         snakehead::with_(snk_fn_, 112, snk_held_28, [&](bool) {
             SNK_FRAME(void);
-            snakehead::load_global(::snk::threads_kept_functions::ready).set(0, true);
+            SNK_REQUIRE(snakehead::load_global(::snk::threads_kept_functions::ready).put(0, true),
+                        113);
             snakehead::load(w->cond)->notify_all();
             SNK_CHECK(114);
         });
@@ -405,11 +410,13 @@ void main()
                      snakehead::load_global(::snk::threads_kept_functions::in_field),
                      snakehead::load_global(::snk::threads_kept_functions::in_default),
                      snakehead::load_global(::snk::threads_kept_functions::in_closure));
+    SNK_CHECK(118);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::load_global(::snk::threads_kept_functions::in_queue),
                      snakehead::load_global(::snk::threads_kept_functions::in_list),
                      snakehead::load_global(::snk::threads_kept_functions::at_key),
                      snakehead::load_own_global(::snk::threads_kept_functions::main_only));
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
 }
 

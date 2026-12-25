@@ -44,25 +44,28 @@ void encode(snakehead::str s, snakehead::str enc, snakehead::str errors)
             snakehead::shadow::root<1>(snk_roots_, enc);
             snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L18: def decode(b: bytes, enc: str, errors: str = "strict") -> None:
@@ -99,25 +102,28 @@ void decode(snakehead::bytes b, snakehead::str enc, snakehead::str errors)
             snakehead::shadow::root<4>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(24);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L29: def main() -> None:
@@ -248,7 +254,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(50);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -272,6 +280,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
 }
 

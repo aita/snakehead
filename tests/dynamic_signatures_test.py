@@ -308,7 +308,7 @@ def check(args: argparse.Namespace, work: Path, form: Form, t: str, v: str) -> t
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cc", default="clang")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path, help="run each on the register VM too")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("-k", help="only the forms whose name has this in it")

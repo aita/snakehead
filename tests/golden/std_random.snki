@@ -5,10 +5,10 @@ class Card: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
 def floats(xs: list[float]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def shared(seed: int) -> None: may raise KeyboardInterrupt, RecursionError, OverflowError, ValueError, IndexError, TypeError, ZeroDivisionError; may allocate
-def binomial(seed: int) -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
-def own(seed: int) -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, ZeroDivisionError; may allocate; escapes seed
-def errors() -> None: may raise TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, ValueError, RecursionError; may allocate
-def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
+def shared(seed: int) -> None: may raise UnicodeEncodeError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, IndexError, TypeError, ZeroDivisionError; may allocate
+def binomial(seed: int) -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate; escapes seed
+def own(seed: int) -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, ZeroDivisionError, UnicodeEncodeError; may allocate; escapes seed
+def errors() -> None: may raise TypeError, OverflowError, IndexError, ZeroDivisionError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, ValueError; may allocate
+def $init() -> None: may raise ValueError, NameError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
+def $start() -> None: may raise ValueError, NameError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
 cpp-interface 14a387eef26bb3fea20f63e30f35099d

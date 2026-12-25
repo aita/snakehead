@@ -6,7 +6,7 @@
 // writes a local into its slot where the local is declared or assigned (root<k>). Objects do
 // not move, so a slot is only written, never read back by the program.
 //
-// Built by the compiler by default (compiler/lib/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
+// Built by the compiler by default (compiler/ocaml/src/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
 // its environment builds without frames or safe points, as Snakehead 0.1 did).
 #pragma once
 
@@ -187,7 +187,7 @@ template <class... Ts>
 using Roots = FrameOf<std::index_sequence_for<Ts...>, std::remove_cvref_t<Ts>...>;
 
 // The frame's link, also kept in a local of its own whose address does not escape, so that
-// unlinking is one store and reads nothing back. A fault's or a fatal error's jump runs no
+// unlinking is one store and reads nothing back. A fatal error's jump runs no
 // destructor of the frames it leaves: the record it lands on (Recovery::shadow_frames) puts the
 // head back, as it puts back the depth.
 struct Unlink {
@@ -207,7 +207,7 @@ struct Unlink {
 #endif
 
 // A value the runtime holds while it runs user code (a copy of a container another thread may
-// change, an element out of one), kept in a frame of its own. A jump past it drops the frame, as
+// change, an element out of one), kept in a frame of its own. A fatal error past it drops the frame, as
 // it drops generated code's. In a program without threads what it would keep is in the container,
 // which its caller keeps: nothing.
 template <class T>
@@ -283,7 +283,7 @@ SNAKEHEAD_INLINE void unroot(Held<K, S>& f) noexcept
 
 // A function the compiler gave no frame, as no collection can run while it does: a frame whose
 // tracing ends the program. Only in the code SNAKEHEAD_SHADOW_STACK=check makes, for the stress mode,
-// whose collections at every safe point then test that claim. In the list of frames, so that a fault's jump
+// whose collections at every safe point then test that claim. In the list of frames, so that a fatal error
 // past it takes it out as any other.
 struct NoStep : Frame {
     SNAKEHEAD_INLINE explicit NoStep(const char* name) noexcept : Frame{static_cast<Frame*>(ctx().shadow_frames), &found}, name_(name)
@@ -343,7 +343,7 @@ inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, null
 
 // A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
 // at the head of each loop's body and on each path that makes a call, in a function that may
-// allocate: compiler/lib/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
+// allocate: compiler/ocaml/src/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
 // allocation that makes a step due raises (snakehead::gc::step_wanted()); step() takes the step if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
@@ -377,7 +377,7 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 }
 
 // The two in a function that has no frame, as no collection runs under it but at its own safe points
-// (compiler/lib/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
+// (compiler/ocaml/src/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
 // later. Only a step puts them into a frame, so that the way past the test stores none.
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept

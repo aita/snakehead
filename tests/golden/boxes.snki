@@ -18,5 +18,5 @@ class Point: value dataclass frozen
   dataclass eq hash repr; init(n: int)
   def scaled(x: T) -> T: may raise OverflowError; may allocate
   def tagged(v: V, x: T) -> T: may raise OverflowError, RecursionError; may allocate; escapes v
-def local_use() -> None: may raise RecursionError, OverflowError; may allocate
-cpp-interface 5ca3d6fb0bc9337e7a6d98f31b681987
+def local_use() -> None: may raise ValueError, RecursionError, OverflowError; may allocate
+cpp-interface 693c4cd5a52472d964f5a90b4ce11693

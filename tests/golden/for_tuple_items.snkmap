@@ -15,19 +15,19 @@ file for_tuple_items.impl.cpp for_tuple_items.py
 f 55 69 14 total
 72 21 def main() -> None:
 82 22 print(total(1, 2, 3))
-89 23 for s in ("a", "b"):
-96 24 print(s)
-100 25 r = R(1)
-102 26 for o in (r, S(2), None):
-110 27 print(o is None)
-113 28 for i in (1, None, 3):
-125 29 print(i)
-128 30 for x in (r, S(5)):
-135 31 print(x.n)
-138 32 for f in (1.5, 2.5):
-144 33 print(f)
-147 34 n = 0
-148 35 for _ in (n, n + 1):
-154 36 n += 1
-157 37 print(n)
-f 73 159 21 main
+90 23 for s in ("a", "b"):
+97 24 print(s)
+102 25 r = R(1)
+104 26 for o in (r, S(2), None):
+112 27 print(o is None)
+115 28 for i in (1, None, 3):
+127 29 print(i)
+131 30 for x in (r, S(5)):
+138 31 print(x.n)
+142 32 for f in (1.5, 2.5):
+148 33 print(f)
+151 34 n = 0
+152 35 for _ in (n, n + 1):
+158 36 n += 1
+161 37 print(n)
+f 73 163 21 main

@@ -1,5 +1,5 @@
 # The line a traceback names for an error in a rewritten comprehension or chain of strs over several
-# lines (compiler/lib/opt): the element's, the int's
+# lines (compiler/ocaml/src/opt): the element's, the int's
 import traceback
 
 

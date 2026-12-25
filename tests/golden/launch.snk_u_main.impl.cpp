@@ -35,6 +35,7 @@ SNK_SMALL void main()
     snakehead::str describe_1 = ::snk::launch::parts::describe(2);
     SNK_CHECK(9);
     snakehead::print(describe_1, ::snk::launch::STEPS);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
 }
 

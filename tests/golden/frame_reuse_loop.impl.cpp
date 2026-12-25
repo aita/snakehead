@@ -190,6 +190,7 @@ void plain()
             snakehead::shadow::root<3>(snk_roots_,
                                        a = snakehead::init(snakehead::make<Acc>(), snakehead::own::add<1>(a->n * 2, snakehead::small(i)), snakehead::format(a->name, i)));
             snakehead::print(a->n, a->name);
+            SNK_CHECK(49);
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -205,6 +206,7 @@ void plain()
             snakehead::shadow::root<4>(snk_roots_,
                                        b = snakehead::init(snakehead::make<Acc>(), ::snk::frame_reuse_loop::larger(b, snakehead::small(i)), b->name));
             snakehead::print(b->n, b->name);
+            SNK_CHECK(53);
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -220,6 +222,7 @@ void plain()
             snakehead::shadow::root<5>(snk_roots_,
                                        d = snakehead::init_rooted(snakehead::make<D>(), d->n + snakehead::small(i), d->name));
             snakehead::print(d->n, d->name);
+            SNK_CHECK(57);
         }
     }
 }
@@ -248,6 +251,7 @@ void fresh()
         snakehead::shadow::root<2>(snk_roots_, p = snakehead::init(snakehead::make<Peek>(), p, i));
         SNK_CHECK(64);
         snakehead::print(p->k, p->seen);
+        SNK_CHECK(65);
         snakehead::shadow::root<3>(snk_roots_, i += 1);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -265,6 +269,7 @@ void fresh()
                                        s = snakehead::init(snakehead::make<Sub>(), s, snakehead::small(j)));
             SNK_CHECK(69);
             snakehead::print(s->k, s->last);
+            SNK_CHECK(70);
         }
     }
 }
@@ -292,6 +297,7 @@ void swap()
             q = snakehead::init(peek_obj_3.make(), p, snakehead::small(i + 10));
             SNK_CHECK(78);
             snakehead::print(p->seen, q->seen);
+            SNK_CHECK(79);
         }
     }
 }
@@ -325,14 +331,17 @@ void raised()
                     SNK_CHECK(93);
                     snakehead::shadow::root<1>(snk_roots_, e = even_1);
                 },
-                snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+                    SNK_FRAME(void);
                     snakehead::print("kept", e->n);
-                })));
+                    SNK_CHECK(95);
+                }));
             SNK_PASS
         }
     }
     snakehead::print(e->n);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
 }
 
@@ -359,6 +368,7 @@ void fresh_each()
     }
     snakehead::print(total);
     snakehead::shadow::root<1>(snk_roots_, total);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
 }
 
@@ -385,6 +395,7 @@ void cond()
                                        p = snakehead::init(snakehead::make<Peek>(), snakehead::mod64(i, 2) == 0 ? p : nullptr, snakehead::small(i)));
             SNK_CHECK(110);
             snakehead::print(p->seen);
+            SNK_CHECK(111);
         }
     }
 }

@@ -3,7 +3,7 @@
 
     The compiler gives each int local of a function one range for the whole function, and each int
     expression the range its operands give it where it stands (docs/design/integers.md, section 2;
-    [compiler/lib/semantic/ranges.ml]). This file checks what it found, given the ranges of the
+    [compiler/ocaml/src/semantic/ranges.ml]). This file checks what it found, given the ranges of the
     locals; the operations are [Bounds.v]'s.
 
     - *Facts*: a comparison on the branch taken cuts the range of the locals compared, until one of

@@ -1228,27 +1228,50 @@ void main()
         };
         return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
-              snakehead::Int>, snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, ints);
-    snakehead::shadow::root<1>(snk_roots_, codes);
-    snakehead::shadow::root<2>(snk_roots_, pairs);
-    snakehead::shadow::root<3>(snk_roots_, some);
-    snakehead::shadow::root<4>(snk_roots_, strs);
-    snakehead::print(snakehead::len(::snk::big_displays::NAMES), ::snk::big_displays::NAMES[149],
-                     snakehead::len(ints), snakehead::list_sum(ints), codes["k139"],
-                     codes.keys_view().list().slice(70, 73));
-    snakehead::shadow::root<0>(snk_roots_, ints);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    // L120: print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
+    snakehead::Int snk_u = snakehead::len(::snk::big_displays::NAMES);
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::big_displays::NAMES.item(149, item_1), 120);
+    snakehead::Int snk_u_1 = snakehead::len(ints);
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>,
+              snakehead::set<snakehead::Int>, snakehead::list<snakehead::str>, snakehead::Int,
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, codes);
+    snakehead::shadow::root<1>(snk_roots_, pairs);
+    snakehead::shadow::root<2>(snk_roots_, some);
+    snakehead::shadow::root<3>(snk_roots_, strs);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, item_1);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::Int snk_u_2 = snakehead::list_sum(ints);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
-    snakehead::print(pairs[std::pair<snakehead::Int, snakehead::Int>{139, 1}],
-                     snakehead::len(pairs), snakehead::len(some), some.contains(13),
+    snakehead::Int item_2{};
+    SNK_REQUIRE(codes.item("k139", item_2), 120);
+    snakehead::shadow::root<8>(snk_roots_, item_2);
+    snakehead::print(snk_u, item_1, snk_u_1, snk_u_2, item_2,
+                     codes.keys_view().list().slice(70, 73));
+    snakehead::shadow::root<5>(snk_roots_, item_1);
+    snakehead::shadow::root<8>(snk_roots_, item_2);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(120);
+    snakehead::shadow::safe_point();
+    // L121: print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
+    snakehead::Int item_3{};
+    SNK_REQUIRE(pairs.item(std::pair<snakehead::Int, snakehead::Int>{139, 1}, item_3), 121);
+    snakehead::shadow::root<9>(snk_roots_, item_3);
+    snakehead::print(item_3, snakehead::len(pairs), snakehead::len(some), some.contains(13),
                      some.contains(311), strs.unchecked(299), snakehead::len(strs));
+    snakehead::shadow::root<9>(snk_roots_, item_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
 }
 

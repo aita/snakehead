@@ -88,7 +88,7 @@ def run(name: str, command: list[str], env: dict[str, str] | None = None, cwd: P
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    suffix = "_build/default/compiler/bin/main.exe"
+    suffix = "_build/default/compiler/ocaml/src/cli/main.exe"
     parser.add_argument("--snakehead", default=str(ROOT / suffix))
     options = parser.parse_args()
     good = run("demos/deferred, snakehead check", [options.snakehead, "check", "main.py"])

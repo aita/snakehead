@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""The port of the passes over the syntax tree that run right after the parse (selfhost/cpython_warnings.py, walrus.py,
-suspend.py, ctxmgr.py, threads.py, decorate.py, mangle.py, dynamic.py) against the OCaml ones (compiler/lib/syntax, semantic/dynamic.ml): of each program's tree, which the OCaml
+"""The port of the passes over the syntax tree that run right after the parse (compiler/python/syntax/cpython_warnings.py, walrus.py,
+suspend.py, ctxmgr.py, threads.py, decorate.py, mangle.py, dynamic.py) against the OCaml ones (compiler/ocaml/src/syntax, semantic/dynamic.ml): of each program's tree, which the OCaml
 parser makes, each pass must give the same tree, every place included, or the same error at the same place
-(compiler/tests/syntax_passes/passes.ml and selfhost/print_passes.py write them). The programs are those of
+(compiler/ocaml/tests/syntax_passes/passes.ml and compiler/python/print_passes.py write them). The programs are those of
 tests/lexer_test.py that parse, and CASES below.
 
     python tests/syntax_passes_test.py                # the port under CPython
@@ -119,18 +119,18 @@ CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *KEPT, *CACHES, *DYNAMIC] + [
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    build = ROOT / "_build" / "default" / "compiler"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    build = ROOT / "_build" / "default" / "compiler" / "ocaml"
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--passes", type=Path, default=build / "tests" / "syntax_passes" / "passes.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--stdlib", action="store_true", help="the files of this Python's library too")
     ap.add_argument("--damaged", type=int, default=2000, metavar="N", help="how many damaged programs")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_passes.py")
+    port = str(ROOT / "compiler" / "python" / "print_passes.py")
     ports = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")

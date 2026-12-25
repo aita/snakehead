@@ -164,6 +164,7 @@ void snk_h_top()
             ::snk::dynamic_when_run_mixed::m = snakehead::stored_global<snakehead::Any>(tmp_1);
             SNK_CHECK(42);
             snakehead::print(::snk::dynamic_when_run_mixed::m);
+            SNK_CHECK(43);
         }
     }
     ::snk::dynamic_when_run_mixed::m = snakehead::stored_global<snakehead::Any>(snakehead::Any());
@@ -224,6 +225,7 @@ void snk_h_top()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L46: print(code(a), code(b), code(c), code(d))
     snakehead::Any code_1 = ::snk::dynamic_when_run_mixed::code(::snk::dynamic_when_run_mixed::a);
@@ -244,6 +246,7 @@ void snk_h_top()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

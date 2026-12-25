@@ -152,6 +152,7 @@ SNK_SMALL snakehead::Int tick(snakehead::str label, snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("tick", label);
+    SNK_CHECK(27);
     return n;
 }
 
@@ -233,7 +234,10 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
     static constexpr snakehead::Function fn_{"minmax", "mixed.py", 53};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     SNK_ENTER();
-    snakehead::Int lo = xs[0];
+    // L54: lo = xs[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 54);
+    snakehead::Int lo = item_1;
     snakehead::Int hi = xs.unchecked(0);
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(56);
@@ -265,10 +269,14 @@ void main()
     // L76: print(a, b, c)
     snakehead::str snk_h_print_text0_76_4 = a->str_();
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::str snk_h_print_text1_76_4 = b->str_();
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::str snk_h_print_text2_76_4 = c->str_();
+    SNK_CHECK(76);
     snakehead::print(snk_h_print_text0_76_4, snk_h_print_text1_76_4, snk_h_print_text2_76_4);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     snakehead::Int tick_1 = ::snk::mixed::tick("ab", 2);
@@ -281,6 +289,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, tick_3);
     SNK_CHECK(77);
     snakehead::print(snakehead::own::add<2>(tick_1, tick_2 * tick_3));
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     // L78: print(length(chain(5)), length(None))
     Node* chain_1 = ::snk::mixed::chain(5);
@@ -292,12 +301,14 @@ void main()
     SNK_CHECK(78);
     snakehead::print(length_1, length_2);
     snakehead::shadow::root<5>(snk_roots_, length_1);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     auto snk_held_5 = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
     snakehead::shadow::root<6>(snk_roots_, snk_held_5);
     auto& [lo, hi] = snk_held_5;
     SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_6 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
@@ -308,6 +319,7 @@ void main()
             SNK_SAFEPOINT(81);
             snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,
                              snakehead::own::floordiv<1>(-x, snakehead::Int(3)), x % -4);
+            SNK_CHECK(82);
         }
     }
     snakehead::Int v;
@@ -320,6 +332,7 @@ void main()
         SNK_SAFEPOINT(83);
         snakehead::print("even", v);
         snakehead::shadow::root<9>(snk_roots_, v);
+        SNK_CHECK(84);
     }
     snakehead::shadow::root<9>(snk_roots_, v);
     snakehead::shadow::unroot<10>(snk_roots_);
@@ -354,7 +367,14 @@ void main()
         SNK_SAFEPOINT(99);
         s += it->weight;
     }
-    snakehead::print("items", snakehead::len(items), s, items[-1]->str_());
+    // L101: print("items", len(items), s, items[-1])
+    snakehead::Int snk_u = snakehead::len(items);
+    Item* item_1 = nullptr;
+    SNK_REQUIRE(items.item(-1, item_1), 101);
+    snakehead::str _str_1 = item_1->str_();
+    SNK_CHECK(101);
+    snakehead::print("items", snk_u, s, _str_1);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     bool flag = snakehead::len(items) > 3 && s > 1.0 || snakehead::len(items) == 0;
     snakehead::shadow::unroot<11>(snk_roots_);

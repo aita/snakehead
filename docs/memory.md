@@ -4,18 +4,21 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## The collector
 
-A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). It runs only when the
-host calls `snakehead::collect_step()` (or `snakehead::collect_within(ns)`, a step of a given time, or `snakehead::collect()`, a whole collection) at script depth
-0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
+A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). A stand-alone program
+and a job run it in steps at the safe points of their compiled code, whose references are in a shadow stack
+("The shadow stack", below). Under a host it runs only when the host calls `snakehead::collect_step()` (or
+`snakehead::collect_within(ns)`, a step of a given time, or `snakehead::collect()`, a whole collection) at script depth
+0: an idle point, where no compiled frame is live. The C++ stack is never scanned.
 
-A second implementation of the same API, the mini conservative collector, is selected with
-`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers and scans stacks and
-static data. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
+A second implementation of the same API, the mini collector, is selected with
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
+code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
+an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section describes the default collector.
 
-The collector is Snakehead's `snakehead::gc`, in the runtime's tree (it was a directory of its
-own, `gc/`, until): `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
-and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snakehead::gc`, plain
+The collector is Snakehead's `snakehead::gc`, in the runtime's tree:
+`runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
+and `runtime/src/gc/gc.cpp` (with `space.inc`, `shared.inc` and `world.inc`; namespace `snakehead::gc`, plain
 C++20 on the standard library, including nothing else of the runtime; the driver compiles `gc.cpp`
 beside the runtime, and a host that does not take the runtime builds it alone). Its contract (no
 stack scanning, idle points, roots) is the comment at the top of `gc.hpp`; its own tests are
@@ -56,7 +59,7 @@ every heap class
   hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
-  count them, and a fault's unwind puts the count back.
+  count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
@@ -110,9 +113,10 @@ every heap class
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
   (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 256 bytes) come from malloc.
-- An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed
-  (large objects from calloc), `make<T>` writes the type (`&T::gc_type`) into the cell and records the
+  the inline allocation takes first. Large objects (over 256 bytes) come from pages of a
+  medium size class, or from runs of pages of their own.
+- An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
+  `make<T>` writes the type (`&T::gc_type`) into the cell and records the
   object before placement-new, and `Object`'s constructor takes the type from the
   collector (`snakehead::gc::constructing()`) rather than clearing it. A constructor that faults part-way
   leaves a typed object with zero in its unset fields; `tests/hosts/churn` makes such objects
@@ -160,7 +164,7 @@ every heap class
 
 SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
 with no GIL-like lock (T1, T2, T7), and jobs on private heaps that behave
-like sub-interpreters (J1 to J3; concurrency.md). Both are built. A program that imports
+like sub-interpreters (J1 to J3; concurrency.md). Both are built, but for J3. A program that imports
 `threading` is built with `SNAKEHEAD_THREADS`, its runtime included; in any other the generated
 code and the runtime have nothing of what follows. How the threads' side works:
 
@@ -172,7 +176,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **May stop.** A loop's interrupt check is a stopping point, so the effects pass computes which
   functions reach one, and gives those that hold references a frame, also where nothing allocates.
   A function's entry check is not one: its arguments may be in no slot there.
-- **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed; under `--threads=racy`
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3; under `--threads=racy`
   only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
@@ -184,11 +188,11 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **Proofs about objects that have not escaped stand across those calls.** An object made in
   the frame that escape analysis (SPEC.md 5.1) shows has not escaped is reachable by no other
   thread, so a range proof about a list the function made and still owns alone survives a
-  synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
-  compute (user classes only): designed with the shared heap.
+  synchronisation point. `Semantic.Relations` finds such a list by itself (`owned_vars`;
+  design/relations.md, section 3), as the escape analysis of 5.1 places objects of user classes only.
 - **The collector on the shared heap** (SPEC.md 5.3 T5; `gc/shared.hpp`, "the same cycle, marked
   while the threads run"; docs/design/threads-gc.md): two short stops, and between them pieces of
-  the marking at the threads' safe points. A shared object's trace holds its lock byte. A field's
+  the marking at the threads' safe points. A shared object's trace holds its lock. A field's
   store shades the value it overwrites; an operation that replaces or removes a value shades it
   (`detail::dropping`), one that moves an array's elements down shades those that pass the place its trace
   has come to (`list::moving_down`), one that changes their order has the trace start anew
@@ -200,18 +204,20 @@ code and the runtime have nothing of what follows. How the threads' side works:
   region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
-  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
+  made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
+  until `share()` promoted what it holds. (A host that calls it says `build(host_shares=True)`: SPEC.md 9.3 rule 1.)
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other
-  thread can reach and takes no lock. Promoted objects lock: one byte beside the page's promotion
-  bits; under it no user code, no raise or fault (a jump would leave it taken) and no other lock
-  but the second of a two-object operation, in address order. Reads take it too in 0.3. The
+  thread can reach and takes no lock. Promoted objects lock: a word of 32 bits with a
+  count of the changes, right after the header in a container and beside the page's promotion bits otherwise; under it no user code, no raise and no other lock
+  but the second of a two-object operation, in address order. `xs[i]`, `len`, a loop's step and a dict's lookup read
+  without it where they can, and while one thread is left nobody takes it (design/threads-gc.md, sections 9 and 10). The
   containers and iterators give values instead of references into their storage (built: Lists,
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
   reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
-  when the loop starts and not published by it; a narrowed field is loaded once into a local.
+  when the loop starts and not published by it; a narrowed field is read again at each use and tested there (SPEC.md 5.3 T7).
   Generators stay on the thread that made them: one that another thread took out of a shared object is
   in its region's inbound set while anything refers to it, on whichever thread.
 - **What holds a collection up.** A thread that waits (a `Lock`, `join`, `result()`) under a frame of
@@ -224,8 +230,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
   when the holder is shared (`snakehead::gc::shared_at`, which takes any address inside the
   object: a field's, a container's member), publishes each object `v` refers to with
   `snakehead::gc::promote_graph`: that object and every unpromoted data object it reaches are
-  promoted and marked scanned, a generator it reaches goes into the inbound set, and a local
-  object is refused (the fatal error). `stored_global(v)` is for a module variable, which every
+  promoted and marked scanned, a generator it reaches goes into the inbound set, and an
+  object marked local, which no program has today, is refused (the fatal error). `stored_global(v)` is for a module variable, which every
   thread can read. Generated code stores fields, globals and closure cells through them
   (`Lexpr.stored`, naming the target's type, so that a conversion that makes an object, a
   function to a `snakehead::fn`, runs before the publication and not after); the containers' own stores (`list::set`, `Table::insert`, `dict::update`,
@@ -238,8 +244,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
   `tests/runtime_test.py --store-entry` builds the runtime's tests with it
   (`tests/runtime/store_entry.cpp`: the containers, and a raw store the cycle counts).
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
-  collector) and the bare-metal one, behind a common API where that helps. Which API and
-  how much code they share are open (C2, C3).
+  collector) and the bare-metal one, behind a common API where that helps. The API and
+  the code they share are SPEC.md 5.3 C2 and C3.
 
 #### The pauses of threads
 
@@ -331,11 +337,11 @@ The five loads of `bench/host_frames`, time of a frame against the same load wit
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
-| `+started`: another thread was started and has ended | 1.03 | 1.10 | 1.02 | 0.92 | 1.10 |
-| `+held`: a second thread was given all the data and has read it | 1.53 | 1.16 | 3.77 | 3.78 | 1.97 |
+| nothing shared | 1.01 | 1.01 | 0.96 | 0.95 | 1.04 |
+| `+held`: a second thread was given all the data, has read it and has ended | 1.42 | 1.20 | 1.58 | 3.12 | 1.70 |
 
-So data that no other thread reaches costs little, and what a container's operation costs is the lock and the atomic accesses
-of a shared one. Counted in instructions: docs/design/threads-gc.md, section 9.
+So data that no other thread reaches costs next to nothing. Shared data costs its lookups, and an object made in each frame that goes into
+a shared container costs most (churn). While a second thread is alive each change of a shared container takes its lock as well: some 20 ns. Counted in instructions: docs/design/threads-gc.md, section 9.
 
 #### A shadow stack, measured
 
@@ -378,10 +384,10 @@ are the firmer figure.
   reach an allocation or a safe point) and the lowering's temporaries (`seq`), which already
   name a value that lives across a call.
 
-**Measured in the compiler.** The compiler emits the frames itself when its environment sets
-`SNAKEHEAD_SHADOW_STACK` (`compiler/lib/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`;
-for measuring only, off otherwise, and the default output is unchanged). A slot is one word,
-written where its local is declared or assigned; nothing reads the slots yet. Three modes, and
+**Measured in the compiler**, before the collector read the slots (what is built now is in the next section). The compiler
+then made the frames only where its environment set `SNAKEHEAD_SHADOW_STACK`
+(`compiler/ocaml/src/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`). A slot was one word,
+written where its local is declared or assigned. Three modes, and
 a fourth, `ctx`, below:
 
 - **all**: a frame in every function that has a reference to keep;
@@ -434,16 +440,14 @@ The corpus gives the same results in every mode (`tests/corpus_test.py`, "All eq
   included (334,510 frames at depth 12: +5.36M instructions live, +4.36M ctx). Instructions
   +4.6% instead of +5.7%; the time does not move (+2.7% against +2.8% in that run): the
   program waits on memory, not on these instructions. The other programs stay at +0.6% or
-  less. A fault's or a fatal error's jump puts the head back: the frames it jumps past
-  run no destructor, so each record (`Recovery`) keeps the head when it is pushed, as it keeps
-  the depth, and the jump restores it (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`,
-  `shadow_frames_after_jumps`, which fails without it). That costs a store at each `try` and
-  host entry, and nothing in the frames.
+  less. A fatal error's jump puts the head back: the frames it jumps past
+  run no destructor, so each host entry's record (`Recovery`) keeps the head, as it keeps
+  the depth (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`, `shadow_frames`).
 - **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
   with its frame pushed). A long loop that allocates nothing, in a function with no frame,
   delays a stop-the-world collection by its length, as Go's loops without calls did before Go
-  1.14. Under SPEC.md 5.3 T5's global idle point this does not arise; for the later step it is
-  measured when threads are built.
+  1.14. In a program with threads a loop therefore stops at its interrupt check too
+  ("The pauses of threads", above).
 
 So exact roots by a shadow stack cost a few per cent in the worst case measured (about 2.5%
 time, 4.6% instructions with (1) to (3)) and nothing elsewhere. They are the way taken (SPEC.md 5.3 T5): exact
@@ -457,7 +461,7 @@ kept in registers, but clang offers them to no C++ source, so the compiler would
 second backend. WasmGC, where the engine keeps the roots, is left as a later choice for
 WebAssembly alone, since the object model would change with it.
 
-#### The shadow stack (Snakehead 0.2)
+#### The shadow stack
 
 SPEC.md 10 puts collection while compiled code runs in Snakehead 0.2, with the frames measured
 above. Built (the four steps of its order), and on by default: the compiler builds `live` (which
@@ -480,7 +484,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
 - **The roots.** `core.cpp` registers `snakehead::shadow::trace_frames`, which traces every frame
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
-- **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`), in a function that may
+- **Safe points** (`compiler/ocaml/src/lower/shadow.ml`, `with_safe_points`), in a function that may
   allocate and counts its depth (below): `snakehead::shadow::safe_point()` at the head of each
   loop's body that calls anything, before its statements (step 4), and outside loops after the
   first statement on each path that makes a call which may come back to the function (a call of
@@ -500,7 +504,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   not take for megabytes.) When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
-  `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
+  `run_main`'s and puts back after it), or up to a job's entry (`run_job_here` sets it
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
   outside any entry, it lowers the flag alone (`decline_step()`): the next
   allocation raises it again, and so does the end of an unrooted frame, where the step may be taken. Where
@@ -605,10 +609,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   the parameter of its body's lambda, has a slot of its own (`snk_as_N`), stored first in the
   body. A name an except clause's or a with's lambda binds shadows the local of the same name
   inside it.
-- **A generator's body** (its machine, `step_`) has a frame of its own, pushed before its
+- **A generator's body** (its machine, `snk_h_step`) has a frame of its own, pushed before its
   switch: `this` (its locals are its fields, traced through it, rescanned at a mark's end),
   `out` (the yield's value: the caller's slot keeps it only once the call has returned, and a
-  safe point follows the yield's assignment) and the C++ locals of the body. `next_`, which
+  safe point follows the yield's assignment) and the C++ locals of the body. `snk_h_next`, which
   compiled code calls from a loop that holds the generator in its frame, runs the body rooted;
   `next()`, the runtime's way in (`list(g)`, `sum(...)`, `yield from`), counts as an unrooted
   frame, as a frame of the runtime may hold what it made in no root.
@@ -620,7 +624,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
-  lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
+  lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a
   host entry. On: the iterators of `map`,
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the
@@ -935,7 +939,7 @@ the sweep freed a live node; `gc_a_vacant_page_taken_before_the_next_sweep_reach
 
 ## Objects in their function's frame (escape analysis)
 
-The rules are SPEC.md 5.1. The pass is `compiler/lib/semantic/escape.ml`; it runs after the effects pass
+The rules are SPEC.md 5.1. The pass is `compiler/ocaml/src/semantic/escape.ml`; it runs after the effects pass
 and before the @noalloc classification, which uses its result. Generated code declares the
 storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in place,
 `Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.

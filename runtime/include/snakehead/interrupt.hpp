@@ -10,7 +10,7 @@
 //   clears it and raises KeyboardInterrupt there; a request made while no script code runs is
 //   delivered at the first safe point of the next host entry. Each request raises once.
 // - Which threads take it: as CPython delivers a signal to its main thread only, every thread
-//   but a job's worker (jobs.cpp calls set_takes_interrupts(false) on its workers): the thread
+//   but a job's worker and a threading.Thread's (set_takes_interrupts(false) in both): the thread
 //   of run_main, or a host's threads that enter script code. A worker passes its safe points
 //   with the request left for the main thread (the slow path, while it waits). So a job that
 //   loops while the main thread waits in its result() is not interrupted by the first Ctrl+C;

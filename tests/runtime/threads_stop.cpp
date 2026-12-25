@@ -208,7 +208,7 @@ void body()
     {
         SNK_ROOTS(ctx(), Thread*);
         Thread* t = shadow::root<0>(snk_roots_, spawn(Waits{false}));
-        while (threading::word_of(gate->_state).load() != Int(2).word())   // (until it waits)
+        while ((Int::of_word(threading::word_of(gate->_state).load()).value() & 2) == 0)   // (until it waits)
             time::sleep_seconds(0.001);
         const threading::PauseStats before = threading::pause_stats();
         CHECK(!threading::collect_shared());

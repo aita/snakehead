@@ -849,7 +849,11 @@ snakehead::list<snakehead::Int> memoryview::tolist()
 // L324: def _code(self) -> str:
 snakehead::str memoryview::_code()
 {
-    return snakehead::load(_format)[-1];
+    SNK_LIB_FRAME(snakehead::str);
+    // L325: return self._format[-1]
+    snakehead::str item_1{};
+    SNK_REQUIRE(snakehead::load(_format).item(-1, item_1), 325);
+    return item_1;
 }
 
 // L327: def cast(self, format: str) -> memoryview:
@@ -894,7 +898,6 @@ memoryview* memoryview::cast(snakehead::str format)
     snakehead::Int _length_1 = _length();
     SNK_CHECK(339);
     snakehead::Int mod_1{};
-    snakehead::shadow::root<4>(snk_roots_, mod_1);
     SNK_REQUIRE(snakehead::own::mod<1>(_length_1 * _width(), size, mod_1), 339);
     snakehead::shadow::root<4>(snk_roots_, mod_1);
     if (mod_1 != 0) {
@@ -1027,7 +1030,11 @@ snakehead::Int memoryview::index(snakehead::Int value, snakehead::Int start,
             for (; i_range_1.next(i); ) {
                 snakehead::shadow::root<7>(snk_roots_, i);
                 snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
-                if (items.at_asked(items_own_1, i) == value) {
+                // L370: if items[i] == value:
+                //           return i
+                snakehead::Int item_1{};
+                SNK_REQUIRE(items.item_asked(items_own_1, i, item_1), 370);
+                if (item_1 == value) {
                     return i;
                 }
             }
@@ -1119,11 +1126,13 @@ memoryview* memoryview::toreadonly()
 bool memoryview::eq_(memoryview* other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL_CALLED();
+    SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     if (snakehead::load(_released) || snakehead::load(other->_released)) {
-        return snakehead::same_object(this, other);
+        // L393: return self is other
+        bool tmp_1 = snakehead::same_object(this, other);
+        SNK_CHECK(393);
+        return tmp_1;
     }
     // L394: return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str, snakehead::str,
@@ -1233,7 +1242,6 @@ bool memoryview::_same_as_left(std::variant<snakehead::bytearray, snakehead::byt
 snakehead::Int memoryview::hash_()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     std::variant<snakehead::Int, std::monostate> h = snakehead::load(_hash);
     SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::Int, std::monostate>,

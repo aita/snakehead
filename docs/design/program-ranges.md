@@ -1,6 +1,10 @@
 # Ranges over the whole program
 
-A design note for 0.4; nothing here is built. The range rules ([integers.md](integers.md) section 2)
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: proposed** (checked 2026-12-25). For 0.4; nothing here is built, and the points at the end are open.
+
+The range rules ([integers.md](integers.md) section 2)
 stop at a function's border: a parameter, a field, an element and a call's result of plain `int`
 have no range, however few places write them. [performance-budget.md](performance-budget.md) ranks a
 range found from every place that writes one as the largest change left for programs that count.
@@ -117,7 +121,7 @@ the list of writers, which no proof covers.
 
 ## The ports, the formal gate, the VM
 
-- **The port** (`selfhost/ranges.py`) gets the fixed point with the same order and thresholds, compared
+- **The port** (`compiler/python/semantic/ranges.py`) gets the fixed point with the same order and thresholds, compared
   place by place as the analyses are now. `leaves`, `Effects` and the rest read nothing of it.
 - **The gate** need not know how a fact was found. The facts are a certificate, a range for each place; the checker
   goes once over every write and shows its range, by the rules already proved and given the facts, to be
@@ -131,7 +135,7 @@ the list of writers, which no proof covers.
 ## Cost
 
 One more walk of the ranges for each function, and again for those whose places grew; to be measured on
-`selfhost/print_cpp.py`, with 1.05 times today's analyses as the bound to stay under. An edit in one
+`compiler/python/print_cpp.py`, with 1.05 times today's analyses as the bound to stay under. An edit in one
 module can change a fact, and so the code, of another, which is then compiled again: with the first way
 above only its bodies, not its interface. In the dev profile, where nothing is gained, the analysis is not run,
 so that an edit there recompiles what it does today. "What is tested is what ships" is then kept by the release

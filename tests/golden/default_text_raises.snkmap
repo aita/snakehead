@@ -1,0 +1,85 @@
+snakehead-sourcemap 1
+file default_text_raises.cppm default_text_raises.py
+20 7 class A:
+41 17 class B(A):
+53 25 class P:
+76 31 class Q(P):
+file default_text_raises.impl.cpp default_text_raises.py
+g 21
+g 27
+33 8 def __init__(self, n: int) -> None:
+35 9 self.n = n
+39 11 def __repr__(self) -> str:
+47 12 if self.n > 2:
+49 13 raise ValueError(f"n {self.n}")
+56 14 return f"A{self.n}"
+f 40 61 11 __repr__
+76 18 def __str__(self) -> str:
+84 19 t = repr(self)
+88 20 print("after", self.n)
+91 21 return "B:" + t
+f 77 92 18 __str__
+g 114
+g 130
+g 136
+g 162
+178 32 def __str__(self) -> str:
+186 33 t = repr(self)
+190 34 print("after q")
+192 35 return "Q:" + t
+f 179 193 32 __str__
+208 38 def show(b: A) -> None:
+215 39 try:
+219 40 t = f"{b}"
+224 41 print("made", t)
+229 42 t = str(b)
+232 43 print("made", t)
+l 216 237
+241 45 print("error", e)
+l 238 250
+251 39 try:
+f 209 252 38 show
+255 48 def showp(b: P) -> None:
+264 49 try:
+268 50 t = f"{b}"
+272 51 print("made", t)
+l 265 276
+279 53 print("error", type(e).__name__)
+l 277 282
+283 49 try:
+284 54 try:
+288 55 t = str(b)
+294 56 print("made", t)
+l 285 298
+301 58 print("error", type(e).__name__)
+l 299 304
+305 54 try:
+306 59 try:
+310 60 t = repr(b)
+317 61 print("made", t)
+l 307 321
+324 63 print("error", type(e).__name__)
+l 322 327
+328 59 try:
+f 256 329 48 showp
+332 66 show(A(1))
+361 67 show(A(3))
+364 68 show(B(1))
+367 69 show(B(3))
+370 70 showp(P(1))
+373 71 showp(P(10**5000))
+378 72 showp(P(1, P(10**5000)))
+382 73 showp(Q(1))
+385 74 showp(Q(10**5000))
+390 75 deep = P(0)
+394 76 for i in range(20000):
+403 77 deep = P(i, deep)
+410 78 try:
+414 79 s = f"{deep}"
+422 80 print("made")
+l 411 424
+426 82 print("deep")
+l 425 428
+429 78 try:
+f 333 430 1 <module>
+433 66 show(A(1))

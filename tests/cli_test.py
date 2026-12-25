@@ -422,9 +422,56 @@ def static_cxx(snakehead: Path) -> int:
     return failed
 
 
+REGISTRY = """
+#include <cstdio>
+// a registry that code finds by its section's bounds alone
+__attribute__((section("numbers"), used)) static int one = 40;
+__attribute__((section("numbers"), used)) static int two = 2;
+extern int __start_numbers[], __stop_numbers[];
+__attribute__((constructor)) static void sum() {
+    int n = 0;
+    for (int* p = __start_numbers; p != __stop_numbers; ++p) n += *p;
+    std::printf("registry %d\\n", n);
+    std::fflush(stdout);
+}
+"""
+
+
+def no_debug_link(snakehead: Path) -> int:
+    """--release --no-debug leaves the symbol table and what nothing refers to out of the program
+    (Linux): not a library's registry, and the program's reports are the same."""
+    if not sys.platform.startswith("linux"):
+        return 0
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "app.py").write_text("def f(n: int) -> int:\n    return 1 // n\n\nprint(f(1))\nf(0)\n", encoding="utf-8")
+        (t / "registry.cpp").write_text(REGISTRY, encoding="utf-8")
+        (t / "snakehead.build").write_text('build(libraries=["registry.o"])\n', encoding="utf-8")
+        for cc, driver in (("clang", "clang++"), ("gcc", "g++")):
+            if not shutil.which(driver):
+                continue
+            subprocess.run([driver, "-c", "registry.cpp", "-o", "registry.o"], cwd=t, check=True)
+            for debug in (True, False):
+                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "-o", str(t / "out"), *([] if debug else ["--no-debug"])],
+                                   capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+                if r.returncode != 0:
+                    print(f"FAIL --no-debug link, {cc}, debug {debug}: {r.stderr}")
+                    failed += 1
+                    continue
+                exe = t / r.stdout.split("\n")[-2]
+                symbols = b".symtab" in exe.read_bytes()
+                ran = subprocess.run([str(exe)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                error = ran.stderr.strip().split("\n")[-1]
+                if symbols != debug or (ran.returncode, ran.stdout, error) != (1, "registry 42\n1\n", "ZeroDivisionError: division by zero"):
+                    print(f"FAIL --no-debug link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     failed = 0
     for argv, expected in CASES:
@@ -443,6 +490,7 @@ def main() -> int:
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
+    failed += no_debug_link(args.snakehead)
     failed += small(args.snakehead)
     failed += cpu(args.snakehead)
     return 1 if failed else 0

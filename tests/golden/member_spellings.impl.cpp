@@ -187,10 +187,12 @@ void run()
     snakehead::shadow::root<4>(snk_roots_, w);
     snakehead::shadow::safe_point();
     snakehead::print(w->gc_type_, w->trace_fields_, w->snk_u_init_, w->descriptor_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str(repr_text(w)), w->str_(), w->snk_u_repr_(), w->snk_u_str_());
     snakehead::shadow::root<4>(snk_roots_, w);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(NoInit().init_(), K().make()())
     snakehead::str snk_u = noinit_obj.make()->snk_u_init_();
@@ -207,6 +209,7 @@ void run()
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::root<7>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     P* p = snakehead::init_rooted(p_obj.make(), 1, 2, "a");
     snakehead::shadow::root<8>(snk_roots_, p);
@@ -215,6 +218,7 @@ void run()
                      p->snk_u_eq_ + p->snk_u_hash_, p->snk_u_lt_, p->snk_u_format_());
     snakehead::shadow::root<8>(snk_roots_, p);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
 }
 

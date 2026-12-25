@@ -51,6 +51,7 @@ def code_lines(d: Path) -> list[str]:
                     # is inserted; the lowering comparison ignores them (golden/corpus check them)
                     line = re.sub(r'(\bFunction fn_\{"[^"]*", "[^"]*", )\d+', r"\1L", line)
                     line = re.sub(r"\b(SNK_(?:SAFEPOINT|CHECK))\(\d+\)", r"\1(L)", line)
+                    line = re.sub(r"\b(SNK_REQUIRE\(.*, )\d+\);", r"\1L);", line)
                     # location arguments of the runtime's helpers: a Python line
                     for marker in ("snakehead::tb_here(", "snakehead::run_main("):
                         if marker in line:
@@ -116,7 +117,7 @@ def types_imported(snakehead: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     snakehead = str(args.snakehead)
     failed = 0

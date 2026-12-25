@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Which programs that import threading are built for one thread (compiler/lib/semantic/thread_vars.ml, find_alone).
+"""Which programs that import threading are built for one thread (compiler/ocaml/src/semantic/thread_vars.ml, find_alone).
 
     python tests/threads_alone_test.py [--snakehead PATH]
 
@@ -76,7 +76,7 @@ t.join()
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:

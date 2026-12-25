@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (** * The core HIR
 
-    A slice of the compiler's HIR ([compiler/lib/hir/hir.ml]): the constructors keep the HIR's
+    A slice of the compiler's HIR ([compiler/ocaml/src/hir/hir.ml]): the constructors keep the HIR's
     names where they exist. Locals are numbered (the HIR's [vid]); a function's locals are its
     parameters followed by its other locals; functions and classes are numbered in the program.
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, core: the descriptors of the built-in types, the heap's entry points, int division, slices.
-// (The faults are errors.cpp's, their report report.cpp's.)
+// (The exceptions are errors.cpp's, their report report.cpp's.)
 // slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and
 // PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase), and neumaier's last step (the
 // compensation added only when it is non-zero and finite) from Python/bltinmodule.c
@@ -19,6 +19,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
 #if defined(SNAKEHEAD_GC_MINI)
+#include "snakehead/gc/mini.hpp"
 #endif
 #include <cctype>
 #include <cmath>
@@ -207,6 +208,13 @@ void detail::begin_sharing(bool all)
     threads_met.store(true, std::memory_order_seq_cst);
 }
 
+#if defined(SNAKEHEAD_HOST_KEEPS)
+void detail::sharing_not_declared()
+{
+    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say build(host_shares=True) in its snakehead.build");
+}
+#endif
+
 void detail::not_the_main_thread()
 {
     fatal(Fatal::host_contract, "a started thread touches a module variable that was left to the main thread (the compiler's Thread_vars)");
@@ -227,14 +235,20 @@ void detail::share_sometimes()
 void detail::other_thread_entered(const Context* c)
 {
     const Context* first = nullptr;
-    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || all_shared.load(std::memory_order_acquire))
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || threading::current() != nullptr)
         return;
-    // (a started thread's own entries; and a program that leaves no variable to the main thread)
-    if (!one_thread_yet() && (threading::current() != nullptr || module_roots(true).empty()))
-        return;
+    // (a started thread's own entries; and, once a host shared an object, of a program that leaves no variable to the main thread)
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;
-    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before");
+    if (all_shared.load(std::memory_order_acquire) || (others_came() && module_roots(true).empty())) {
+        threading::open_other();   // (a heap and a record of its own)
+        return;
+    }
+    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before"
+#if defined(SNAKEHEAD_HOST_KEEPS)
+          ", and say build(host_shares=True) in the program's snakehead.build"
+#endif
+    );
 }
 #endif
 
@@ -287,6 +301,17 @@ void shared_boundary(bool force)
 }
 }  // namespace
 
+void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
+{
+    const auto* const d = static_cast<const Descriptor*>(o->type->extension);
+    char text[320];
+    message(text, "an object of the class ", d != nullptr ? d->name : "?", " becomes any thread's, which the compiler had proven impossible (Thread_types)"
+#if defined(SNAKEHEAD_HOST_KEEPS)
+            ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
+#endif
+    );
+    fatal(Fatal::host_contract, text);
+}
 void detail::new_holder_shared()
 {
     fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
@@ -651,6 +676,20 @@ void shadow::step()
         detail::run_cleanups(false);
 }
 
+namespace {
+// A collection at a safe point, where every frame under way is rooted: the mini collector scans no stack for it
+struct RootsKnown {
+#if defined(SNAKEHEAD_GC_MINI)
+    RootsKnown() { snakehead::gc::mini::set_roots_known(true); }
+    ~RootsKnown() { snakehead::gc::mini::set_roots_known(false); }
+#else
+    RootsKnown() {}
+#endif
+    RootsKnown(const RootsKnown&) = delete;
+    RootsKnown& operator=(const RootsKnown&) = delete;
+};
+}  // namespace
+
 static void collector_step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
@@ -694,6 +733,7 @@ static void collector_step()
     }
     const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
+    const RootsKnown roots_known;
     whole_collection_asked = false;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
@@ -738,12 +778,30 @@ bool host_step(F&& f)
         gc_failed(status);
     return true;
 }
+#if defined(SNAKEHEAD_THREADS)
+// What is left of a step for the shared heap, of the thread that runs script code. Without it nobody would collect that in a
+// program whose host takes the steps: the thread's own heap is never due at a safe point then, which is
+// where a thread gives the shared one its time.
+void shared_part(std::int64_t until)
+{
+    if (threading::current() == nullptr || snakehead::gc::now_ns() >= until)
+        return;
+    detail::PauseTimer pause;
+    const bool under_way = detail::collecting();
+    threading::shared_step(until);
+    if (!under_way && !detail::collecting())
+        pause.drop();
+}
+#endif
 }  // namespace
 
 bool collect_step()
 {
     if (!host_step([] { return snakehead::gc::collect_step(); }))
         return false;
+#if defined(SNAKEHEAD_THREADS)
+    shared_part(threading::step_until());
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -751,8 +809,15 @@ bool collect_step()
 
 bool collect_within(std::int64_t ns)
 {
+#if defined(SNAKEHEAD_THREADS)
+    const std::int64_t until = snakehead::gc::now_ns() + ns;
+    if (!host_step([until] { return snakehead::gc::collect_within(threading::region_share(until)); }))
+        return false;
+    shared_part(until);
+#else
     if (!host_step([ns] { return snakehead::gc::collect_within(ns); }))
         return false;
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -772,16 +837,11 @@ bool collect_for(Int us)
         const std::int64_t until = snakehead::gc::now_ns() + ns;
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([ns] { return snakehead::gc::collect_within(ns); });
         snakehead::gc::set_unrooted_frames(depth);
 #if defined(SNAKEHEAD_THREADS)
-        if (snakehead::gc::now_ns() < until) {
-            detail::PauseTimer pause;
-            const bool under_way = detail::collecting();
-            threading::shared_step(until);
-            if (!under_way && !detail::collecting())
-                pause.drop();
-        }
+        shared_part(until);
 #endif
     }
     if (!safepoint()) [[unlikely]]   // (it may take a while: KeyboardInterrupt, as a sleep's)
@@ -809,6 +869,7 @@ void heap::collect()
         }
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([] { return snakehead::gc::collect(); });
         snakehead::gc::set_unrooted_frames(depth);
     }
@@ -861,13 +922,7 @@ void close_dropped(snakehead::gc::Object* o)
         return;
     }
     auto close = [g] { g->close_dropped(); };
-    const Outcome out = enter(close);
-    // An exception its cleanups raise close_generator reports as ignored; one the runtime raises
-    // by a jump (an operation's error in a finally: IndexError, ZeroDivisionError, ...) lands in
-    // the entry instead, and is reported the same way here. After a fatal error nothing more (its
-    // report was written).
-    if (!out && out.stopped == Fatal::none)
-        detail::close_fault_ignored(descriptor_of(g)->name);
+    (void)enter(close);   // (close_generator reports what its cleanups raise as ignored)
     g->state = -1;
 }
 
@@ -1243,4 +1298,10 @@ extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigne
 
 #ifdef SNAKEHEAD_INT_SIZE_NAME   // the int's size for the linker (int.hpp)
 extern "C" const char SNAKEHEAD_INT_SIZE_NAME = 0;
+#endif
+#ifdef SNAKEHEAD_THREADS_NAME   // and how it is built with threads (lock.hpp)
+extern "C" const char SNAKEHEAD_THREADS_NAME = 0;
+#if defined(SNAKEHEAD_THREADS)
+extern "C" const char SNAKEHEAD_SHARES_NAME = 0;
+#endif
 #endif

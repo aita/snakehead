@@ -11,7 +11,7 @@ class _Call(_Work): heap
   field call: Callable[[], T]
   def __init__(future: Future[T], call: Callable[[], T]) -> None: noalloc; escapes future, call
   def run() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, UnicodeEncodeError, LookupError, Exception, io.UnsupportedOperation, RecursionError, TypeError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, BaseException; may allocate
-  def cancel() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, BaseException, UnicodeEncodeError, LookupError, Exception, io.UnsupportedOperation, RecursionError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def cancel() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, BaseException, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
 class ThreadPoolExecutor: heap
   field _max_workers: int
   field _work: deque[_Work]

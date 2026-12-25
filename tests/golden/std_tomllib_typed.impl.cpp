@@ -31,13 +31,17 @@ void main()
               snakehead::str, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
               snakehead::dict<snakehead::str, snakehead::Any>, ::snk::io::BufferedReader*,
               ::snk::io::BufferedReader*, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str, snakehead::str);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::dict<snakehead::str, snakehead::Any> d = ::snk::tomllib::_parser::loads("title = \"x\"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n",
                                                                                        ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
     snakehead::shadow::root<0>(snk_roots_, d);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
-    snakehead::Any title = d["title"];
+    // L9: title = d["title"]
+    snakehead::Any item_1{};
+    SNK_REQUIRE(d.item("title", item_1), 9);
+    snakehead::Any title = item_1;
     snakehead::shadow::root<1>(snk_roots_, title);
     if (snakehead::any_is_str(title)) {
         snakehead::shadow::root<1>(snk_roots_, title);
@@ -49,6 +53,7 @@ void main()
         snakehead::shadow::safe_point();
         snakehead::print(tmp_1.upper());
         snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(11);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<1>(snk_roots_, title);
@@ -135,6 +140,7 @@ void main()
             SNK_CHECK(21);
         },
         snakehead::except<::snk::tomllib::_parser::TOMLDecodeError>([&](::snk::tomllib::_parser::TOMLDecodeError* e) {
+            SNK_FRAME(void);
             // L23: print(e, e.pos, e.lineno, e.colno, e.msg)
             snakehead::Int snk_h_print_arg1_23_8 = e->pos;
             snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg1_23_8);
@@ -146,6 +152,7 @@ void main()
             snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg4_23_8);
             snakehead::str snk_h_print_text0_23_8 = snakehead::exception_own_str(e);
             snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_23_8);
+            SNK_CHECK(23);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_23_8, snk_h_print_arg1_23_8, snk_h_print_arg2_23_8,
                              snk_h_print_arg3_23_8, snk_h_print_arg4_23_8);
@@ -156,10 +163,20 @@ void main()
             snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_23_8);
             snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::unroot<13>(snk_roots_);
+            SNK_CHECK(23);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("ValueError", snakehead::exception_own_str(e));
+            SNK_FRAME(void);
+            // L25: print("ValueError", e)
+            snakehead::str tmp_4 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<14>(snk_roots_, tmp_4);
+            SNK_CHECK(25);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_4);
+            snakehead::shadow::root<14>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

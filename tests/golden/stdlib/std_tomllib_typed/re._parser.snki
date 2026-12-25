@@ -34,7 +34,7 @@ class State: heap
   field grouprefpos: dict[int, int]
   def __init__() -> None: may allocate
   def groups() -> int: noalloc
-  def opengroup(name: str | None) -> int: may raise re.PatternError; may allocate; escapes name
+  def opengroup(name: str | None) -> int: may raise ValueError, re.PatternError; may allocate; escapes name
   def closegroup(gid: int, p: SubPattern) -> None: may raise AssertionError, KeyboardInterrupt, ZeroDivisionError, IndexError, RecursionError; may allocate
   def checkgroup(gid: int) -> bool: may raise IndexError; noalloc
   def checklookbehindgroup(gid: int, source: Tokenizer) -> None: may raise IndexError, UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, re.PatternError; noalloc
@@ -45,24 +45,24 @@ class SubPattern: heap
   field lo: int
   field hi: int
   def __init__(state: State, data: list[Item]) -> None: noalloc; escapes state, data
-  def dump(level: int) -> None: may raise MemoryError, OverflowError, IndexError, AssertionError, KeyboardInterrupt, RecursionError; may allocate
+  def dump(level: int) -> None: may raise UnicodeEncodeError, MemoryError, OverflowError, IndexError, AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
   def getwidth() -> tuple[int, int]: may raise AssertionError, KeyboardInterrupt, ZeroDivisionError, IndexError, RecursionError; may allocate
-def _shown(item: Item) -> str: may raise IndexError; may allocate
+def _shown(item: Item) -> str: may raise ValueError, IndexError; may allocate
 class Tokenizer: heap
   field istext: bool
   field string: str
   field index: int
   field next: str | None
-  def __init__(string: str, istext: bool) -> None: may raise IndexError, UnicodeEncodeError, re.PatternError; may allocate; escapes string, istext
-  def _advance() -> None: may raise IndexError, UnicodeEncodeError, re.PatternError; may allocate
-  def match(char: str) -> bool: may raise IndexError, UnicodeEncodeError, re.PatternError; may allocate
+  def __init__(string: str, istext: bool) -> None: may raise IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate; escapes string, istext
+  def _advance() -> None: may raise IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate
+  def match(char: str) -> bool: may raise IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate
   def next_in(charset: str) -> bool: noalloc
-  def get() -> str | None: may raise IndexError, UnicodeEncodeError, re.PatternError; may allocate
-  def take() -> str: may raise AssertionError, IndexError, UnicodeEncodeError, re.PatternError; may allocate
-  def getwhile(n: int, charset: str) -> str: may raise AssertionError, IndexError, UnicodeEncodeError, re.PatternError; may allocate
+  def get() -> str | None: may raise IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate
+  def take() -> str: may raise AssertionError, IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate
+  def getwhile(n: int, charset: str) -> str: may raise AssertionError, IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate
   def getuntil(terminator: str, name: str) -> str: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate
   def tell() -> int: may allocate
-  def seek(index: int) -> None: may raise IndexError, UnicodeEncodeError, re.PatternError; may allocate; escapes index
+  def seek(index: int) -> None: may raise IndexError, UnicodeEncodeError, ValueError, re.PatternError; may allocate; escapes index
   def error(msg: str, offset: int) -> PatternError: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate; escapes msg
   def checkgroupname(name: str, offset: int) -> None: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, re.PatternError; noalloc
 def _ascii(text: str) -> str: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate; escapes text
@@ -84,4 +84,4 @@ def _parse_flags(source: Tokenizer, state: State, char: str) -> tuple[int, int] 
 def fix_flags(istext: bool, flags: int) -> int: may raise ValueError; may allocate; escapes flags
 def parse(string: str, istext: bool, flags: int) -> SubPattern: may raise IndexError, UnicodeEncodeError, re.PatternError, KeyboardInterrupt, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, RecursionError, ZeroDivisionError, RuntimeError, MemoryError; may allocate; escapes string, istext, flags
 def parse_template(source: str, istext: bool, groups: int, groupindex: dict[str, int]) -> tuple[list[str], list[int]]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate; escapes source, istext
-cpp-interface 195477a345f41e4c5e7acd07768f72ca
+cpp-interface 7c9000c64d4e50c34cad0063fd246a61

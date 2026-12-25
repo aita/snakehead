@@ -30,11 +30,11 @@ f 55 63 21 __init__
 f 82 95 27 values
 98 36 ring = Link(0)
 108 37 print(values(ring), ring.next is ring)
-117 38 for i in range(5):
-125 39 ring.prev.add(i * i)
-130 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
-136 42 named = Named("n")
-140 43 named.add(7)
-143 44 print(named.owner is named, named.name, values(named), values(named.owner))
-f 99 169 1 <module>
-172 36 ring = Link(0)
+118 38 for i in range(5):
+127 39 ring.prev.add(i * i)
+139 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
+146 42 named = Named("n")
+150 43 named.add(7)
+153 44 print(named.owner is named, named.name, values(named), values(named.owner))
+f 99 180 1 <module>
+183 36 ring = Link(0)

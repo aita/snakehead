@@ -7,4 +7,4 @@ file type_statement_dynamic.impl.cpp type_statement_dynamic.py
 28 11 return f(x, ["a", "b"])
 f 24 29 10 g
 32 14 print(g(1), f(2, []))
-f 33 46 1 <module>
+f 33 47 1 <module>

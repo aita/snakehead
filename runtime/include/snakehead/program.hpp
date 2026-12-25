@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The program as a host finds it by name (build(register=True) in snakehead.build; docs/hosts.md, "A
-// program's functions and classes by name"): its modules, their functions and their classes, one constant
+// host that finds its script classes by name"): its modules, their functions and their classes, one constant
 // record that the compiler writes, reached through snakehead::program().
 //
 //     const auto* c = snakehead::program().find_class("game.Player");

@@ -1,24 +1,27 @@
 # Relations between values
 
-For Snakehead 0.3; built on its branch. The range rules (integers.md, section 2; SPEC.md 3.3) keep one numeric
-range per value, so after
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). Contracts (section 7) are not.
+
+The range rules (integers.md, section 2; SPEC.md 3.3) keep one numeric range per value, so after
 
 ```python
 if 0 <= lo and lo < hi and hi <= len(xs):
     return xs[lo]
 ```
 
-nothing connects `lo` with `len(xs)`, and the index is still an operation that may raise
+they alone do not connect `lo` with `len(xs)`, and the index would be an operation that may raise
 `IndexError`. This note adds relations: linear inequalities between the values of a function, and
 a small prover that answers whether one follows from others. It is also the base of contracts
-(`pre:`, `post:`, `inv:` in docstrings), which come later and are not designed here.
+(`pre:`, `post:`, `inv:` in docstrings), which come later ([contracts.md](contracts.md)).
 
 | Module | |
 |---|---|
-| `compiler/lib/semantic/linear.ml` | the prover: linear inequalities over integers, certificates, their checker. It knows nothing of Python |
-| `compiler/lib/semantic/certificates.ml` | the proofs written as JSON, for a checker outside the compiler (section 8) |
-| `compiler/lib/semantic/touches.ml` | what a call of each function may change: lengths, fields, elements |
-| `compiler/lib/semantic/relations.ml` | the walk over the HIR that collects the facts and asks the prover |
+| `compiler/ocaml/src/semantic/linear.ml` | the prover: linear inequalities over integers, certificates, their checker. It knows nothing of Python |
+| `compiler/ocaml/src/semantic/certificates.ml` | the proofs written as JSON, for a checker outside the compiler (section 8) |
+| `compiler/ocaml/src/semantic/touches.ml` | what a call of each function may change: lengths, fields, elements |
+| `compiler/ocaml/src/semantic/relations.ml` | the walk over the HIR that collects the facts and asks the prover |
 
 ## 1. Values, not variables
 
@@ -240,9 +243,10 @@ statement may end.
 
 - **Bounds checks.** For `xs[i]` of a list, a str, a bytes or a bytearray, and a store into a list:
   `0 <= i < len(xs)` proven compiles to `xs.unchecked(i)`. `-len(xs) <= i < len(xs)` proven keeps the
-  checked form, which cannot fail. This replaces the proofs of the lowering, which knew `range()`
-  counters and `n = len(xs)`. They kept the check of a list in a field, for the threads;
-  here a field is as good as a local, in a program without threads (section 3).
+  checked form, which cannot fail, and so does a proven index of a `tuple[T, ...]`. This replaces
+  the proofs of the lowering, which knew `range()` counters and `n = len(xs)`. They kept the check
+  of a list in a field, for the threads; here a field is as good as a local, in a program without
+  threads (section 3).
 - **The raise sets**, and with them `@noraise`: a proven index raises no `IndexError`, a `//`,
   `/` or `%` by a value proven not to be 0 no `ZeroDivisionError`, a shift by a count proven not
   negative no `ValueError`, `xs.pop()` of a list proven not empty no `IndexError`. The walk therefore
@@ -296,13 +300,9 @@ What it does not cover: that the lowering writes `unchecked` only where the goal
 that where the program runs (`tests/corpus_test.py --assert-ranges`; `tests/runtime/proven_checks.cpp`: that a wrong
 proof stops there).
 
-**What is proved so far.** `snakehead-formal relations` does not read these certificates: a walk of its own, proved sound
-(`formal/theories/Relations.v`), follows each function's int locals and lengths and proves the answers of section 6 again,
-with proofs an unverified search finds. Which functions leave every length as it was it finds itself, as a table checked to be
-closed under calls, and does not read `Touches`. It knows nothing of fields and elements, and takes no program with threads; `formal/README.md` has how much it proves, `tests/formal/relations_left.txt` what it does not. The other checks of
-`snakehead-formal` take the program with relations, as a build does: an answer the walk proves is used in them as proven, one it does not as
-the compiler's word (the verdict says `given`). Such an answer is checked by `tests/certificates.py` and `tests/relations_test.py`
-alone, neither of which is proved.
+**What is proved so far.** `snakehead-formal relations` does not read these certificates: a walk of its own, proved sound,
+proves the answers of section 6 again for int locals and lengths; [formal/README.md](../../formal/README.md) says what it covers,
+how much it proves, and what is taken on the compiler's word.
 
 ### The certificate's format
 
@@ -443,7 +443,7 @@ Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this w
 |---|---|---|---|
 | `tests/corpus` | 16 | 14 | 4 |
 | `tests/cases` (332 programs) | 560 | 530 | 309 |
-| `selfhost/` (3,500 lines) | 65 | 65 | 31 |
+| `compiler/python/` (3,500 lines) | 65 | 65 | 31 |
 | `bench/shadow_stack/interp.py` | 6 | 6 | 3 |
 | `tools/bench_drafts/langs/snakehead/nbody.py` | 6 | 2 | 1 |
 | `bench/relations/index.py` | 52 | 48 | 5 |
@@ -451,11 +451,11 @@ Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this w
 What stays, in `tests/cases`: a list that came from a call or was changed by one, a list a function
 value may have changed, a generator's after its `yield`, an index that is an element of another list.
 
-**Why the others stay.** Counted with 0.2 at `731d4c82` merged, over `selfhost/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
+**Why the others stay.** Counted with 0.2 at `731d4c82` merged, over `compiler/python/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
 parts of `stdlib/` that they and `tests/cases` use, each index once: 244 of 422 keep their check. The reasons were
 given by hand from `--checks` and the source, one for each index, the first where several hold:
 
-| Reason | programs | `selfhost/` | `stdlib/` | all |
+| Reason | programs | `compiler/python/` | `stdlib/` | all |
 |---|---|---|---|---|
 | the index was read from a list or a field, or is a call's result (`values[h[0]]`, a number of a JSON file) | 11 | 65 | 24 | 100 |
 | something between may change the list: a comparison of a type parameter's values, a `yield`, a call | 0 | 3 | 44 | 47 |
@@ -466,7 +466,7 @@ given by hand from `--checks` and the source, one for each index, the first wher
 | the index may be outside, and the program catches the `IndexError` | 1 | 0 | 0 | 1 |
 | **kept, of the indexes** | 35 of 116 | 116 of 171 | 93 of 135 | 244 of 422 |
 
-39 of `selfhost/`'s are the reader of the HIR's JSON, whose indexes are data; 64 of `stdlib/`'s are `heapq`, where
+39 of `compiler/python/`'s are the reader of the HIR's JSON, whose indexes are data; 64 of `stdlib/`'s are `heapq`, where
 each `<` of two elements may run code that holds the list.
 
 **Speed**, release build, medians of 9 runs of `bench/relations/index.py 4` (`measure.py`), whose loops
@@ -492,15 +492,15 @@ not in list indexes).
 
 | | before, ms | now, ms |
 |---|---|---|
-| `selfhost/print_cpp.py` (11 modules, 3,500 lines) | 155 | 209 |
+| `compiler/python/print_cpp.py` (11 modules, 3,500 lines) | 155 | 209 |
 | `tests/cases/std_itertools.py` | 39 | 54 |
 | `bench/relations/index.py` | 19 | 33 |
 | `tests/corpus/aobench.py` | 26 | 29 |
 
-A whole build of `selfhost/print_cpp.py` from nothing takes 8.6 to 9.0 s before and 8.7 to 9.6 s now: the
+A whole build of `compiler/python/print_cpp.py` from nothing takes 8.6 to 9.0 s before and 8.7 to 9.6 s now: the
 C++ compiler's time hides the difference. The worst made on purpose: 6,000 statements of `if`s over 20
 ints, 238 ms before and 326 ms now; eight `while` loops inside each other, 16 ms and 523 ms, which the
-limits of section 5 bound.
+limits of section 4 bound.
 
 **The tests of the answers.** `tests/relations_test.py --fuzz` on 3,000 random programs (17,000 goals proven,
 3.2 million answers tested as they ran): no wrong answer. On the way it found two, both of a loop's
@@ -519,7 +519,7 @@ changes no answer it can show (candidates about atoms that change with a pass), 
 
 1. **Lists in fields** lose their check where the program has no threads (section 3, which also says how that is
    known). `build(host_threads=True)` is a new word of the project file, for the proofs only.
-2. **The limits are part of the language** by SPEC.md 3.3's rule, since `@noalloc` and `@noraise` accept
+2. **The limits are part of the language** (decided: SPEC.md 3.3), since `@noalloc` and `@noraise` accept
    by them. Until 0.3 is out they are free to move.
 3. **An ordinary function that is accepted under `@noraise` may stop being so** when a call in it starts to
    change more (the callee now shortens a list): the claim's error names that call.

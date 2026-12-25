@@ -13,7 +13,7 @@ class Environ: heap
   def __contains__(key: str) -> bool: may allocate; escapes key
   def __len__() -> int: noalloc
   def __iter__() -> Iterator[str]: may allocate; escapes self
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise RuntimeError; may allocate
   def get(key: str, default: str | None) -> str | None: may allocate; escapes key, default
   def keys() -> list[str]: may allocate
   def values() -> list[str]: may allocate

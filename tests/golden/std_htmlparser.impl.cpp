@@ -39,6 +39,7 @@ SNK_SMALL void P::handle_starttag(snakehead::str tag, snakehead::list<std::pair<
     snakehead::shadow::root<1>(snk_roots_, tag);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
 }
 
@@ -49,6 +50,7 @@ SNK_SMALL void P::handle_endtag(snakehead::str tag)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("end", tag);
+    SNK_CHECK(11);
 }
 
 // L13: def handle_data(self, data: str) -> None:
@@ -62,6 +64,7 @@ SNK_SMALL void P::handle_data(snakehead::str data)
     snakehead::print("data", snakehead::repr(data));
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 
@@ -76,6 +79,7 @@ SNK_SMALL void P::handle_comment(snakehead::str data)
     snakehead::print("comment", snakehead::repr(data));
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
 }
 
@@ -90,6 +94,7 @@ SNK_SMALL void P::handle_decl(snakehead::str decl)
     snakehead::print("decl", snakehead::repr(decl));
     snakehead::shadow::root<0>(snk_roots_, decl);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 
@@ -104,6 +109,7 @@ SNK_SMALL void P::handle_pi(snakehead::str data)
     snakehead::print("pi", snakehead::repr(data));
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
 }
 
@@ -118,6 +124,7 @@ SNK_SMALL void P::unknown_decl(snakehead::str data)
     snakehead::print("unknown", snakehead::repr(data));
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 
@@ -128,6 +135,7 @@ SNK_SMALL void P::handle_charref(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("charref", name);
+    SNK_CHECK(29);
 }
 
 // L31: def handle_entityref(self, name: str) -> None:
@@ -137,6 +145,7 @@ SNK_SMALL void P::handle_entityref(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("entityref", name);
+    SNK_CHECK(32);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -161,6 +170,7 @@ SNK_SMALL void Q::handle_startendtag(snakehead::str tag, snakehead::list<std::pa
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("startend", tag, attrs);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 
@@ -268,6 +278,7 @@ void run(snakehead::str doc, bool convert, snakehead::Int step)
     snakehead::shadow::safe_point();
     snakehead::print(p->getpos());
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 
@@ -281,15 +292,15 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::Int, Q*, snakehead::str);
     {
-        auto&& snk_held_36 = snakehead::list<bool>{true, false};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_36);
-        for (bool convert : snk_held_36) {
+        auto&& snk_held_34 = snakehead::list<bool>{true, false};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_34);
+        for (bool convert : snk_held_34) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(58);
             {
-                auto&& snk_held_37 = snakehead::list<snakehead::Int>{1, 7, 1000};
-                snakehead::shadow::root<1>(snk_roots_, snk_held_37);
-                for (snakehead::Int step : snk_held_37) {
+                auto&& snk_held_35 = snakehead::list<snakehead::Int>{1, 7, 1000};
+                snakehead::shadow::root<1>(snk_roots_, snk_held_35);
+                for (snakehead::Int step : snk_held_35) {
                     snakehead::shadow::root<2>(snk_roots_, step);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(59);
@@ -331,12 +342,15 @@ void main()
                     std::int64_t mod64_1{};
                     SNK_REQUIRE(snakehead::mod64(snakehead::rshift64(state_, 16), snakehead::len(::snk::std_htmlparser::PIECES).value(), mod64_1),
                                 69);
+                    snakehead::str item_1{};
+                    SNK_REQUIRE(::snk::std_htmlparser::PIECES.item(mod64_1, item_1), 69);
                     snakehead::shadow::root<4>(snk_roots_,
-                                               doc = snakehead::own::append(doc, doc_room, ::snk::std_htmlparser::PIECES[mod64_1]));
+                                               doc = snakehead::own::append(doc, doc_room, item_1));
                     snakehead::shadow::root<4>(snk_roots_, doc);
                 }
             }
             snakehead::print(snakehead::repr(snakehead::own::share(doc, doc_room)));
+            SNK_CHECK(70);
             ::snk::std_htmlparser::run(snakehead::own::share(doc, doc_room),
                                        snakehead::mod64(n, 2) == 0,
                                        snakehead::mod64(n, 3) != 0 ? snakehead::Int(snakehead::mod64(n, 5) + 1) : snakehead::Int(1000));

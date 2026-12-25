@@ -1,5 +1,9 @@
 # array.array: the element's width at run time
 
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). The last section, the width in the type, is not built.
+
 `snakehead::array<T>` (runtime/include/snakehead/array.hpp) is `array.array`: `array<Int>` for the
 typecodes b B h H i I l L q Q, `array<double>` for f d. The typecode, and so the width, is the
 object's own: each element access switches on it. The elements lie side by side, for struct,

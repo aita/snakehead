@@ -151,6 +151,7 @@ void main()
               snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::Int, snakehead::str);
     snakehead::print(m, speed_1, speed_2);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::str x = ::snk::literals::pick(5);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -159,11 +160,13 @@ void main()
     SNK_CHECK(77);
     snakehead::print(x, speed_3);
     snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, x = ::snk::literals::pick(1));
     snakehead::print(x, snakehead::len(x), x.upper());
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = enum_members_(Color{});
@@ -177,6 +180,7 @@ void main()
             snakehead::str shade_1 = ::snk::literals::shade(c);
             SNK_CHECK(81);
             snakehead::print(shade_1);
+            SNK_CHECK(81);
         }
     }
     {
@@ -201,17 +205,21 @@ void main()
             snakehead::print(value_1);
             snakehead::shadow::root<5>(snk_roots_, value_1);
             snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(83);
         }
     }
     snakehead::print(::snk::literals::warm(Color::RED), ::snk::literals::warm(Color::GREEN),
                      ::snk::literals::flag(true));
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::literals::first_word("b"), ::snk::literals::first_word("c"));
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     Job* j = snakehead::init_rooted(snakehead::make<Job>(), "build", "slow");
     snakehead::shadow::root<6>(snk_roots_, j);
     snakehead::shadow::safe_point();
     snakehead::print(j->str_());
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
     j->mode = snakehead::stored<snakehead::str>(j, "fast");
     // L89: print(j.mode, speed(j.mode))
@@ -220,6 +228,7 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(89);
     snakehead::print(snk_u, speed_4);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> modes{"fast", "slow"};
     snakehead::shadow::root<7>(snk_roots_, modes);
@@ -241,11 +250,13 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_92_17);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast",
                                                                                                               0}};
     counts.set("slow", LIMIT);
     snakehead::print(counts);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::Int level = 2;
     snakehead::shadow::root<10>(snk_roots_, level);
@@ -257,6 +268,7 @@ void main()
     snakehead::print(choice);
     snakehead::shadow::root<11>(snk_roots_, choice);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
 }
 

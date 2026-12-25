@@ -202,7 +202,9 @@ template <class T> void Sorted<T>::add(T x)
         bool and_1 = i > 0;
         if (and_1) {
             snakehead::shadow::safe_point();
-            bool order_1 = snakehead::param_lt<T>(x, items[i - 1]);
+            T item_1 = snakehead::unfilled<T>();
+            SNK_REQUIRE(items.item(i - 1, item_1), 116);
+            bool order_1 = snakehead::param_lt<T>(x, item_1);
             snakehead::shadow::root<1>(snk_roots_, x);
             SNK_CHECK(116);
             and_1 = order_1;
@@ -310,7 +312,10 @@ template <class T> T largest(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"largest", "ordered_objects.py", 80};
     SNK_FRAME(T);
     SNK_ENTER();
-    T best = xs[0];
+    // L81: best = xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 81);
+    T best = item_1;
     for (T x : xs) {
         SNK_SAFEPOINT(82);
         // L83: if best < x:
@@ -366,7 +371,10 @@ template <class T> T largest_by(snakehead::list<T> xs, snakehead::fn<bool(T, T)>
     static constexpr snakehead::Function fn_{"largest_by", "ordered_objects.py", 92};
     SNK_FRAME(T);
     SNK_ENTER();
-    T best = xs[0];
+    // L93: best = xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 93);
+    T best = item_1;
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(before), T, snakehead::shadow::ErasedWide,
               T);
     snakehead::shadow::root<0>(snk_roots_, xs);

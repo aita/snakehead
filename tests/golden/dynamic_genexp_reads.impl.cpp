@@ -417,7 +417,7 @@ bool _genexpr_6_6_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -580,7 +580,7 @@ bool _genexpr_112_12_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -733,7 +733,7 @@ bool _genexpr_14_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -882,7 +882,7 @@ bool _genexpr_22_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1038,7 +1038,7 @@ bool _genexpr_31_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1189,7 +1189,7 @@ bool _genexpr_44_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1363,7 +1363,7 @@ bool _genexpr_46_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1531,7 +1531,7 @@ bool _genexpr_54_18_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1733,7 +1733,7 @@ bool _genexpr_61_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1875,6 +1875,11 @@ bool _genexpr_69_8_gen::body_1(snakehead::Any& out)
                     return false;
                 }
                 snk_h_comp_70_8.append(tmp_2);
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 70);
+                    tstate_1 = 0;
+                    return false;
+                }
             }
             tmp_5 = lambda_closure_19{};
             result_2 = tmp_5(snakehead::box(snakehead::Int(5)));
@@ -1936,7 +1941,7 @@ bool _genexpr_69_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2075,6 +2080,10 @@ bool _genexpr_73_8_gen::body_1(snakehead::Any& out)
                                 return;
                             }
                             snk_h_comp_73_12.append(tmp_2);
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 73);
+                                return;
+                            }
                         }
                     }
                 },
@@ -2146,7 +2155,7 @@ bool _genexpr_73_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2298,7 +2307,7 @@ bool _genexpr_74_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2419,6 +2428,10 @@ bool _genexpr_81_8_gen::body_1(snakehead::Any& out)
                                 return;
                             }
                             snk_h_comp_81_14.append(tmp_3);
+                            if (snakehead::raised()) {
+                                snakehead::tb_here(&fn_, 81);
+                                return;
+                            }
                         }
                     }
                 },
@@ -2485,7 +2498,7 @@ bool _genexpr_81_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2636,7 +2649,7 @@ bool _genexpr_87_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2799,7 +2812,7 @@ bool _genexpr_94_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -2944,7 +2957,7 @@ bool _genexpr_104_40_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -3093,7 +3106,7 @@ bool _genexpr_120_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -3236,7 +3249,7 @@ bool _genexpr_127_11_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -3385,7 +3398,7 @@ bool _genexpr_148_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -3542,7 +3555,7 @@ bool _genexpr_151_8_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -3693,7 +3706,7 @@ bool _genexpr_160_12_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -3843,7 +3856,7 @@ bool _genexpr_163_13_gen::snk_h_step(snakehead::Any& out)
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -4001,6 +4014,7 @@ void after()
     snakehead::print(tmp_2);
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
 }
 
@@ -4094,6 +4108,7 @@ void step()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(24);
         out_.append(v);
+        SNK_CHECK(25);
         n->value += 1;
     }
     snakehead::shadow::root<8>(snk_roots_, v);
@@ -4104,6 +4119,7 @@ void step()
     snakehead::shadow::root<7>(snk_roots_, out_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
 }
 
@@ -4190,6 +4206,7 @@ void parameter(snakehead::Int a_arg, snakehead::Int b)
     snakehead::print(tmp_3);
     snakehead::shadow::root<8>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -4318,6 +4335,7 @@ void by_nonlocal()
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::root<9>(snk_roots_, tmp_3);
     snakehead::shadow::root<11>(snk_roots_, tmp_4);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L46: h = (n * 100 + bump() + n for _ in range(3))
     snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::Any,
@@ -4379,6 +4397,7 @@ void by_nonlocal()
     snakehead::shadow::root<20>(snk_roots_, tmp_9);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
 }
 
@@ -4461,6 +4480,7 @@ void loop()
             SNK_CHECK(54);
             snakehead::Any genexpr_54_18 = snakehead::dyn::from_iterator(result_1);
             gs.append(genexpr_54_18);
+            SNK_CHECK(54);
         }
     }
     // L55: print([list(g) for g in gs])
@@ -4475,6 +4495,7 @@ void loop()
                                                    {snk_h_v_g_55_10});
         SNK_CHECK(55);
         snk_h_comp_55_10.append(tmp_4);
+        SNK_CHECK(55);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -4482,6 +4503,7 @@ void loop()
     snakehead::print(snakehead::box(snk_h_comp_55_10));
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_55_10);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }
 
@@ -4593,6 +4615,7 @@ void clauses()
     snakehead::print(tmp_5);
     snakehead::shadow::root<10>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
 }
 
@@ -4820,6 +4843,7 @@ void inside()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
 }
 
@@ -4896,6 +4920,7 @@ void nested()
     snakehead::print(tmp_2);
     snakehead::shadow::root<6>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
 }
 
@@ -4983,6 +5008,7 @@ void later()
     snakehead::print(tmp_3);
     snakehead::shadow::root<7>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
 }
 
@@ -5102,6 +5128,7 @@ void unpacked()
     snakehead::print(tmp_4);
     snakehead::shadow::root<11>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
 }
 
@@ -5154,6 +5181,7 @@ void used_at_once()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(101);
                     snk_h_comp_101_14.append(snakehead::box(snk_h_v_x_101_14 + snakehead::small(snk_h_v_i_101_8)));
+                    SNK_CHECK(101);
                 }
             }
             snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
@@ -5162,6 +5190,7 @@ void used_at_once()
             snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(101);
             snk_h_comp_101_8.append(tmp_1);
+            SNK_CHECK(101);
         }
     }
     snakehead::Any snk_u = snakehead::box(snk_h_comp_101_8);
@@ -5190,6 +5219,7 @@ void used_at_once()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(102);
                     snk_h_comp_102_15.append(snakehead::box(snk_h_v_x_102_15 * snakehead::small(snk_h_v_i_102_8)));
+                    SNK_CHECK(102);
                 }
             }
             snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
@@ -5202,6 +5232,7 @@ void used_at_once()
                                                    snakehead::Any>{tmp_2, tmp_3}));
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(102);
         }
     }
     snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
@@ -5213,6 +5244,7 @@ void used_at_once()
     snakehead::print(snk_u,
             snakehead::line_arg(tmp_4));
     snakehead::shadow::root<4>(snk_roots_, snk_u);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     // L104: print([y for i in range(2) for y in (x + i for x in [1, 2])])
     snakehead::list<snakehead::Any> snk_h_comp_104_10;
@@ -5258,6 +5290,7 @@ void used_at_once()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(104);
                 snk_h_comp_104_10.append(snk_h_v_y_104_10);
+                SNK_CHECK(104);
             }
             snakehead::shadow::root<13>(snk_roots_, snk_h_v_y_104_10);
             snakehead::shadow::unroot<18>(snk_roots_);
@@ -5272,6 +5305,7 @@ void used_at_once()
     snakehead::print(snakehead::box(snk_h_comp_104_10));
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_104_10);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
 }
 
@@ -5346,6 +5380,7 @@ void exhausted()
     snakehead::print(tmp_2, tmp_3);
     snakehead::shadow::root<6>(snk_roots_, tmp_2);
     snakehead::shadow::root<7>(snk_roots_, tmp_3);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
     n->value = 2;
     // L123: print(next(g, "end"))
@@ -5365,6 +5400,7 @@ void exhausted()
     snakehead::print(tmp_4);
     snakehead::shadow::root<8>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
 }
 
@@ -5511,6 +5547,7 @@ void handler()
             snakehead::print(tmp_2);
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(161);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -5558,6 +5595,7 @@ void handler()
         n->value = 9;
         snakehead::print(q);
         snakehead::shadow::root<7>(snk_roots_, q);
+        SNK_CHECK(165);
     }
     snakehead::shadow::root<7>(snk_roots_, q);
     SNK_CHECK(163);
@@ -5625,6 +5663,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     ::snk::dynamic_genexp_reads::after();
     SNK_CHECK(130);
@@ -5654,6 +5693,7 @@ void snk_h_top()
     SNK_CHECK(141);
     snakehead::print(go_1);
     snakehead::shadow::root<5>(snk_roots_, go_1);
+    SNK_CHECK(141);
     snakehead::shadow::safe_point();
     ::snk::dynamic_genexp_reads::exhausted();
     SNK_CHECK(142);
@@ -5675,6 +5715,7 @@ void snk_h_top()
     snakehead::print(tmp_3, tmp_4);
     snakehead::shadow::root<7>(snk_roots_, tmp_3);
     snakehead::shadow::root<9>(snk_roots_, tmp_4);
+    SNK_CHECK(143);
     snakehead::shadow::safe_point();
     // L168: print(list(generator(1)))
     snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
@@ -5695,6 +5736,7 @@ void snk_h_top()
     snakehead::print(tmp_5);
     snakehead::shadow::root<10>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(168);
     snakehead::shadow::safe_point();
     ::snk::dynamic_genexp_reads::handler();
     SNK_CHECK(169);

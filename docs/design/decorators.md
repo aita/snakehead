@@ -1,7 +1,9 @@
 # User-defined decorators
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). The design the
-work was done from, with what is built and what is left, in order, at the end.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-25). What is not built, for 0.4, is listed in section 6. What is supported is in
+[types.md](../types.md), "Decorators".
 
 Goal: `@d` on a function (and on a class whose type it keeps), with `d` written in the program,
 behaving as CPython 3.14 and typed as mypy `--strict` types it, on the C++ path and in the VM.
@@ -117,12 +119,11 @@ statement and calls `d(C)` after it. It takes `type[Base]`, and `type[T]` of a t
 ## 5. The VM as the fallback
 
 Both forms are the same tree for both back ends. What neither takes is dynamic: a module marked
-`# snakehead: dynamic` decorates with functions of any type (`*args` and `**kwargs` excepted, which
-dynamic code does not pass on yet), as values.
+`# snakehead: dynamic` decorates with functions of any type, as values.
 
 ## 6. Built, and left
 
-Built: sections 2 to 5 and 7, methods included, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
+Built: sections 2 to 5 and 7, methods included, in `compiler/ocaml/src/syntax/decorate.ml` (types.md, "Decorators", says what is
 supported). Measured, a decorator with one comparison around a function of one line, 10^8 calls in
 the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
 0.73 s (clang 18; the function's modulo is most of it).

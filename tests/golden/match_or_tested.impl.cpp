@@ -254,6 +254,7 @@ void snk_h_top()
     }
     snakehead::print(snk_h_comp_61_6);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_61_6);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print([first(e) for e in nodes])
     snakehead::list<snakehead::Int> snk_h_comp_62_6;
@@ -273,6 +274,7 @@ void snk_h_top()
     }
     snakehead::print(snk_h_comp_62_6);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_62_6);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print([three(e) for e in nodes], three(None))
     snakehead::list<snakehead::Int> snk_h_comp_63_6;
@@ -300,6 +302,7 @@ void snk_h_top()
     snakehead::print(snk_h_comp_63_6, three_2);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_63_6);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
 }
 

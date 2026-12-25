@@ -1961,6 +1961,7 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
             SNK_CHECK(219);
         }
     }
+    SNK_CHECK(218);
 }
 
 }  // namespace snk::snakehead_osbase

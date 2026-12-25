@@ -23,7 +23,7 @@ struct IteratorBase : Object {
 inline constexpr int running_state = -2;
 
 // A generator's next() under way: a link in its frame, in the thread's list of running generators
-// (Context::running, innermost first). A jump to a recovery record finishes the generators it
+// (Context::running, innermost first). A fatal error's jump to a host entry finishes the generators it
 // leaves (errors.cpp, finish_running), as an exception leaving them does; their frames are still
 // there when it walks the list, before the longjmp.
 struct RunningLink {
@@ -320,36 +320,18 @@ SNAKEHEAD_INLINE void generator_unhandle(G* g, BaseException* prev)
 // there, or false when the body ended (normally, by return, break or continue, or with an
 // exception pending, which the generator acts on after this: its except clauses, its finally,
 // which may suspend at a yield with the exception held, __exit__, the inner generator's close()).
-// An operation's error, which the runtime still raises by a jump (COMPILER.md "Exceptions",
-// question 1), lands here and is pending as any exception: the body's machine starts again the
-// next time (tstate 0), and the generator handles what it handled when the region began. An error
-// that stays a fault (an int's overflow, a MemoryError with no object) runs cleanup() here, where
-// a yield does not suspend, and goes on outward, as before C3.
 //
 // hexc is the region's field holding what the generator handled when the region began (tstate 0):
 // when the body ends, by an exception too, the except clauses inside it have ended, and that is
 // what it handles again.
-template <class G, class Body, class Cleanup>
-SNAKEHEAD_NOINLINE bool region_step(G* g, int& tstate, BaseException*& hexc, Body&& body, Cleanup&& cleanup)
+template <class G, class Body>
+SNAKEHEAD_INLINE bool region_step(G* g, const int& tstate, BaseException*& hexc, Body&& body)
 {
-    SNAKEHEAD_HOLDER_FRAME();
     if constexpr (G::handles_exc) {
         if (tstate == 0)
             hexc = g->exc_;
     }
-    Recovery r;
-    if (setjmp(r.jump) != 0) {
-        tstate = 0;
-        if constexpr (G::handles_exc)
-            generator_unhandle(g, hexc);
-        if (detail::fault_to_pending())
-            return false;
-        detail::cleanup_on_the_way(cleanup);
-    }
-    r.role = RecoveryRole::handler;
-    push_recovery(&r);
     const bool yielded = body();
-    pop_recovery(&r);
     if constexpr (G::handles_exc) {
         if (!yielded)
             generator_unhandle(g, hexc);
@@ -369,7 +351,7 @@ extern bool finalizing_globals;
 }  // namespace detail
 
 // What CPython does when a for loop lets go of a generator before it finished (break,
-// return, an exception or a fault leaving the loop): the generator is dropped, and its
+// return, an exception leaving the loop): the generator is dropped, and its
 // close() raises GeneratorExit where it is suspended, so its finally clauses and __exit__
 // calls run. An exception they leave, or a yield instead of finishing, is reported as
 // "Exception ignored" and dropped, as CPython does; an exception pending when the loop was
@@ -490,6 +472,8 @@ bool is_none_value(const T& v)
         return v == nullptr;
     else if constexpr (holds_none_v<T>)
         return std::holds_alternative<std::monostate>(v);
+    else if constexpr (requires { v.is_none(); })   // (an Any)
+        return v.is_none();
     else
         return false;
 }
@@ -628,7 +612,7 @@ bool delegate(G* sub, Y& out)
 }
 
 // After `await w` of a host awaitable suspended (or found it ready): true, with its error
-// pending, when the wait failed (the waited task failed, faulted, or was cancelled).
+// pending, when the wait failed (the waited task failed, or was cancelled).
 inline bool await_failed(Awaitable* w)
 {
     if (w->error == nullptr)

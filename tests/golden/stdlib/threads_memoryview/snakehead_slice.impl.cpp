@@ -60,13 +60,20 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> slice::step()
 // L32: def __repr__(self) -> str:
 SNK_SMALL snakehead::str slice::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L33: return f"slice({self._start}, {self._stop}, {self._step})"
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("slice(", ::snk::snakehead_slice::union_text_(snakehead::load(_start)),
-                             ", ", ::snk::snakehead_slice::union_text_(snakehead::load(_stop)),
-                             ", ", ::snk::snakehead_slice::union_text_(snakehead::load(_step)),
-                             ")");
+    snakehead::str value_1 = snakehead::format("slice(",
+                                               ::snk::snakehead_slice::union_text_(snakehead::load(_start)),
+                                               ", ",
+                                               ::snk::snakehead_slice::union_text_(snakehead::load(_stop)),
+                                               ", ",
+                                               ::snk::snakehead_slice::union_text_(snakehead::load(_step)),
+                                               ")");
+    SNK_CHECK(33);
+    return value_1;
 }
 
 // L35: def __eq__(self, other: object) -> bool:
