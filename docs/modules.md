@@ -91,6 +91,10 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   compiling: a name bound in only some branch or deleted, a module of an import cycle still being imported, a name of
   Windows alone (`os.startfile`), and, compiling on another system than Linux, the names of `os`, `sys`, `errno`, `mmap`,
   `subprocess`, `time` and `stat`.
+- **Dynamic code** (`# snakehead: dynamic`) that reads a name which its module does not have, in CPython either, gets
+  CPython's AttributeError where that runs (`module 'pkg.m' has no attribute 'x'`), with a warning when compiling; a
+  name that Snakehead lacks, `from m import x` of a missing `x`, and typed code stay errors. What a dynamic module
+  imports, others may take from it (`from .host import board`), without `as` or `__all__`.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import

@@ -268,6 +268,8 @@ PROGRAMS += [
     # CPython's built-in/frozen modules (sys, math, time, itertools, abc) are not shadowed by a file
     # beside the program; the standard modules keep their own math too
     ("shadow_math", "tests/modules/shadow_math/main.py", "tests/modules/shadow_math/main.py", []),
+    # dynamic code: a module that another one passes on, asked for names it lacks
+    ("dynmodname", "tests/modules/dynmodname/app", "tests/modules/dynmodname/app", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
     ("log_names", "tests/modules/log_names/shop", "tests/modules/log_names/shop", []),
