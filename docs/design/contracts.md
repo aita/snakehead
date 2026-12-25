@@ -2,10 +2,12 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
+**Status: proposed** (checked 2026-12-25). The prover (section 4) is built, the contracts are not. The notation, what
+happens to a condition that is not proven, the kind of prover and the order are decided; the rules C1 to C12
+are proposed.
+
 A function says what it needs from its caller and what it promises back; a class says what is always true
-of its objects. The compiler proves them, so an accepted program pays nothing at run time. Nothing of
-this is built. The notation, what happens to a condition that is not proven, the kind of prover and the
-order are decided; the rules C1 to C12 are proposed.
+of its objects. The compiler proves them, so an accepted program pays nothing at run time.
 
 ## 1. The notation (decided)
 
@@ -57,8 +59,8 @@ a known fact afterwards.
 - **C8. Under CPython** a contract is text. The run-time check of C6 is therefore a listed difference.
 - **C9. Places.** An error has the expression's own line and column inside the string. A line that looks
   like a misspelled marker (`per:`) is a warning.
-- **C10. Counts.** `append` adds 1, `pop` takes 1, `extend(ys)` adds `len(ys)`, `clear` makes 0;
-  `d[k] = v` adds 0 when `k in d` is known, 1 when `k not in d` is, else 0 or 1. A call that may change
+- **C10. Counts.** What an operation does to a length is known already ([relations.md](relations.md),
+  section 2). `d[k] = v` adds 0 when `k in d` is known, 1 when `k not in d` is, else 0 or 1. A call that may change
   the container drops what was known, unless its `post:` says it; the same container under another name
   counts as changed.
 - **C11. Membership.** `k in d` and `k not in d` are allowed where hashing and equality are pure, and
@@ -66,30 +68,21 @@ a known fact afterwards.
 - **C12. Types.** An annotation stays the place of a type that always holds. A contract adds one that
   depends on a value, and narrows as an `if` does.
 
-Refined types (SPEC.md 3.7) stay as they are: they speak of one value, contracts of relations between
+Refined types (SPEC.md 3.7, proposed) stay as they are: they speak of one value, contracts of relations between
 values. `Range(0, 256)` acts as a `pre:` on its parameter.
 
-**With threads** (SPEC.md 5.3) one more rule is needed: what is known about a field or a count of an object
-that another thread can reach ends at every point where that thread may write it. Under the atomic mode
-that is between any two operations, so `inv:` and C10 hold only for objects that are not promoted, or
-while the lock that guards them is held. To be settled with the shared heap's rules, before C3 and C10.
+**With threads** (SPEC.md 5.3) what is known about a field or a count of an object that another thread can
+reach would end at every point where that thread may write it. The relations have the rule already
+([relations.md](relations.md), section 3): there such a field or length has no value, but of an object made in
+the function and never let out of it, or one that cannot change. So `inv:` and C10 hold only for those.
+Whether they may hold too while the lock that guards an object is held is to be settled before C3 and C10.
 
 ## 4. The prover
 
-A small one of our own (decided), with no SMT solver: linear inequalities over integers (sums of
-variables with constant factors), with a fixed limit on its work, so that the same program has the same
-answer on every machine. Python's ints do not overflow, so the arithmetic is the mathematical one. `x // k`
-and `x % n` enter as new variables with their defining facts. Products of two variables stay out.
-
-Today `ranges.ml` keeps one range per value and no relation between two:
-
-```python
-if 0 <= lo and lo < hi and hi <= len(xs):
-    return xs[lo]      # still reported as may raise IndexError, and still checked
-```
-
-So the base is useful without contracts: such checks go, and `@noraise` accepts more. Relations of the
-form `a - b <= c` alone would not do: `mid` above needs a sum of two variables.
+A small one of our own (decided), with no SMT solver, and built: linear inequalities over integers, with a
+fixed limit on its work ([relations.md](relations.md), sections 1 to 5). It serves without contracts too: index
+checks go, and `@noraise` accepts more. Relations of the form `a - b <= c` alone would not do: `mid` above needs
+a sum of two variables.
 
 ## 5. Later candidates (none decided)
 
@@ -106,5 +99,4 @@ version on, not an error: existing docstrings use them as prose.
 
 1. Relations between values in the range analysis. 2. `pre:`. 3. `post:` and `old`. 4. `inv:`.
 
-Step 1 is Snakehead 0.3's; it moves back if it would delay 0.3's threads. The contracts themselves,
-steps 2 to 4, come after 0.3.
+Step 1 is built, in Snakehead 0.3. The contracts themselves, steps 2 to 4, come after 0.3.
