@@ -126,6 +126,7 @@ void MimeTypes::init_(std::variant<snakehead::list<snakehead::str>, std::monosta
             SNK_CHECK(325);
         }
     }
+    SNK_CHECK(324);
     {
         auto&& snk_held_42 = ::snk::mimetypes::_common_types_default.items();
         snakehead::shadow::root<6>(snk_roots_, snk_held_42);
@@ -144,6 +145,7 @@ void MimeTypes::init_(std::variant<snakehead::list<snakehead::str>, std::monosta
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(326);
     if (filenames.index() != 1) {
         {
             auto&& snk_held_43 = *std::get_if<0>(&filenames);
@@ -176,26 +178,34 @@ void MimeTypes::init_(std::variant<snakehead::list<snakehead::str>, std::monosta
 // Valid extensions are empty or start with a '.'.
 void MimeTypes::add_type(snakehead::str type_, snakehead::str ext, bool strict)
 {
+    SNK_LIB_FRAME(void);
     if (snakehead::len(type_) == 0) {
         return;
     }
     std::int64_t which = (strict ? snakehead::Int(1) : snakehead::Int(0)).value();
-    types_map[which].set(ext, type_);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(type_), decltype(ext),
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, type_);
-    snakehead::shadow::root<2>(snk_roots_, ext);
-    snakehead::list<snakehead::str> exts = types_map_inv[which].setdefault(type_,
-                                                                           snakehead::list<snakehead::str>());
+    // L349: self.types_map[which][ext] = type
+    snakehead::dict<snakehead::str, snakehead::str> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::str>>();
+    SNK_REQUIRE(types_map.item(which, item_1), 349);
+    item_1.set(ext, type_);
+    // L350: exts = self.types_map_inv[which].setdefault(type, [])
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_2 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
+    SNK_REQUIRE(types_map_inv.item(which, item_2), 350);
+    SNK_ROOTS(snakehead::ctx(), decltype(type_), decltype(ext), snakehead::dict<snakehead::str,
+              snakehead::list<snakehead::str>>, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, type_);
+    snakehead::shadow::root<1>(snk_roots_, ext);
+    snakehead::shadow::root<2>(snk_roots_, item_2);
+    snakehead::list<snakehead::str> exts = item_2.setdefault(type_,
+                                                             snakehead::list<snakehead::str>());
     snakehead::shadow::root<3>(snk_roots_, exts);
-    snakehead::shadow::root<1>(snk_roots_, type_);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<0>(snk_roots_, type_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     if (!exts.contains(ext)) {
-        snakehead::shadow::root<2>(snk_roots_, ext);
+        snakehead::shadow::root<1>(snk_roots_, ext);
         exts.append(ext);
     } else {
-        snakehead::shadow::root<2>(snk_roots_, ext);
+        snakehead::shadow::root<1>(snk_roots_, ext);
     }
 }
 
@@ -308,7 +318,7 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
                   std::variant<snakehead::str, std::monostate>>);
     // L411: base, ext = splitext(path)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(splitext), snakehead::shadow::ErasedWide,
-              snakehead::str, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, snakehead::str, std::variant<snakehead::str, std::monostate>,
               snakehead::dict<snakehead::str, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, splitext);
@@ -327,7 +337,11 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
             break;
         snakehead::shadow::root<3>(snk_roots_, ext_lower);
         // L413: base, ext = splitext(base + self.suffix_map[ext_lower])
-        std::pair<snakehead::str, snakehead::str> result_2 = splitext(base + suffix_map[ext_lower]);
+        snakehead::str item_1{};
+        SNK_REQUIRE(suffix_map.item(ext_lower, item_1), 413);
+        snakehead::shadow::root<4>(snk_roots_, item_1);
+        std::pair<snakehead::str, snakehead::str> result_2 = splitext(base + item_1);
+        snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(413);
         std::pair<snakehead::str, snakehead::str> values_1 = result_2;
         base = values_1.first;
@@ -337,10 +351,13 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     std::variant<snakehead::str, std::monostate> encoding = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-    snakehead::shadow::root<4>(snk_roots_, encoding);
+    snakehead::shadow::root<5>(snk_roots_, encoding);
     if (encodings_map.contains(ext)) {
-        snakehead::shadow::root<4>(snk_roots_, encoding = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<0>, encodings_map[ext]});
+        // L417: encoding = self.encodings_map[ext]
+        snakehead::str item_2{};
+        SNK_REQUIRE(encodings_map.item(ext, item_2), 417);
+        snakehead::shadow::root<5>(snk_roots_, encoding = std::variant<snakehead::str,
+                                   std::monostate>{std::in_place_index<0>, item_2});
         // L418: base, ext = splitext(base)
         std::pair<snakehead::str, snakehead::str> result_3 = splitext(base);
         SNK_CHECK(418);
@@ -352,18 +369,27 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
     }
     ext = ext.lower();
     snakehead::shadow::root<2>(snk_roots_, snk_held_44);
-    snakehead::dict<snakehead::str, snakehead::str> types_map = this->types_map[1];
-    snakehead::shadow::root<5>(snk_roots_, types_map);
+    // L420: types_map = self.types_map[1]
+    snakehead::dict<snakehead::str, snakehead::str> item_3 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::str>>();
+    SNK_REQUIRE(this->types_map.item(1, item_3), 420);
+    snakehead::dict<snakehead::str, snakehead::str> types_map = item_3;
+    snakehead::shadow::root<6>(snk_roots_, types_map);
     if (types_map.contains(ext)) {
-        return {std::variant<snakehead::str,
-                std::monostate>{std::in_place_index<0>, types_map[ext]}, encoding};
+        // L422: return types_map[ext], encoding
+        snakehead::str item_4{};
+        SNK_REQUIRE(types_map.item(ext, item_4), 422);
+        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, item_4},
+                encoding};
     } else if (strict) {
         return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, encoding};
     }
-    snakehead::shadow::root<5>(snk_roots_, types_map = this->types_map.unchecked(0));
+    snakehead::shadow::root<6>(snk_roots_, types_map = this->types_map.unchecked(0));
     if (types_map.contains(ext)) {
-        return {std::variant<snakehead::str,
-                std::monostate>{std::in_place_index<0>, types_map[ext]}, encoding};
+        // L427: return types_map[ext], encoding
+        snakehead::str item_5{};
+        SNK_REQUIRE(types_map.item(ext, item_5), 427);
+        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, item_5},
+                encoding};
     } else {
         return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, encoding};
     }
@@ -381,28 +407,35 @@ std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::
 // but non-standard types.
 snakehead::list<snakehead::str> MimeTypes::guess_all_extensions(snakehead::str type_, bool strict)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(type_), snakehead::list<snakehead::str>,
+    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(type_), snakehead::dict<snakehead::str,
+              snakehead::list<snakehead::str>>, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, type_);
     snakehead::shadow::root<1>(snk_roots_, type_ = type_.lower());
-    snakehead::list<snakehead::str> extensions = types_map_inv[1].get(type_,
-                                                                      snakehead::list<snakehead::str>()).copy();
-    snakehead::shadow::root<2>(snk_roots_, extensions);
+    // L443: extensions = list(self.types_map_inv[1].get(type, []))
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
+    SNK_REQUIRE(types_map_inv.item(1, item_1), 443);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    snakehead::list<snakehead::str> extensions = item_1.get(type_,
+                                                            snakehead::list<snakehead::str>()).copy();
+    snakehead::shadow::root<3>(snk_roots_, extensions);
     snakehead::shadow::root<1>(snk_roots_, type_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (!strict) {
         {
             auto&& snk_held_45 = types_map_inv.unchecked(0).get(type_,
                                                                 snakehead::list<snakehead::str>());
-            snakehead::shadow::root<3>(snk_roots_, snk_held_45);
+            snakehead::shadow::root<4>(snk_roots_, snk_held_45);
             snakehead::shadow::root<1>(snk_roots_, type_);
             for (snakehead::str ext : snk_held_45) {
-                snakehead::shadow::root<4>(snk_roots_, ext);
+                snakehead::shadow::root<5>(snk_roots_, ext);
                 if (!extensions.contains(ext)) {
-                    snakehead::shadow::root<4>(snk_roots_, ext);
+                    snakehead::shadow::root<5>(snk_roots_, ext);
                     extensions.append(ext);
                 } else {
-                    snakehead::shadow::root<4>(snk_roots_, ext);
+                    snakehead::shadow::root<5>(snk_roots_, ext);
                 }
             }
         }
@@ -502,8 +535,8 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
     //               self.add_type(type, '.' + suff, strict)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(fp), snakehead::str,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::str);
+              snakehead::RangeLoop<true>, snakehead::Int, char32_t, char32_t,
+              snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, fp);
     snakehead::shadow::root<2>(snk_roots_, line);
@@ -538,20 +571,34 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<7>(snk_roots_, i_big_1);
                 snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
-                if (words.unchecked(i_big_1.value()).code_at(0) == U'#') {
+                // L490: if words[i][0] == '#':
+                //           del words[i:]
+                //           break
+                char32_t code_1{};
+                snakehead::shadow::root<8>(snk_roots_, code_1);
+                SNK_REQUIRE(words.unchecked(i_big_1.value()).code(0, code_1), 490);
+                if (code_1 == U'#') {
                     words.erase_slice(i_big_1, nullptr);
                     snakehead::shadow::root<7>(snk_roots_, i_big_1);
                     SNK_CHECK(491);
                     break;
                 }
+                snakehead::shadow::unroot<8>(snk_roots_);
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                if (words.unchecked(i).code_at(0) == U'#') {
+                // L490: if words[i][0] == '#':
+                //           del words[i:]
+                //           break
+                char32_t code_2{};
+                snakehead::shadow::root<9>(snk_roots_, code_2);
+                SNK_REQUIRE(words.unchecked(i).code(0, code_2), 490);
+                if (code_2 == U'#') {
                     words.erase_slice(i, nullptr);
                     SNK_CHECK(491);
                     break;
                 }
+                snakehead::shadow::unroot<9>(snk_roots_);
             }
         }
         if (snakehead::len(words) == 0) {
@@ -559,11 +606,11 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
         }
         auto snk_held_46 = std::pair<snakehead::str, snakehead::list<snakehead::str>>{words.unchecked(0),
                                                                                       words.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_46);
+        snakehead::shadow::root<10>(snk_roots_, snk_held_46);
         snakehead::shadow::unroot<3>(snk_roots_);
         auto& [type_, suffixes] = snk_held_46;
         for (snakehead::str suff : suffixes) {
-            snakehead::shadow::root<9>(snk_roots_, suff);
+            snakehead::shadow::root<11>(snk_roots_, suff);
             add_type(type_, "." + suff, strict);
             SNK_CHECK(497);
         }
@@ -784,7 +831,10 @@ void init(std::variant<snakehead::list<snakehead::str>, std::monostate> files)
     }
     ::snk::mimetypes::encodings_map = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(db->encodings_map);
     ::snk::mimetypes::suffix_map = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(db->suffix_map);
-    ::snk::mimetypes::types_map = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(db->types_map[1]);
+    // L597: types_map = db.types_map[1]
+    snakehead::dict<snakehead::str, snakehead::str> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::str>>();
+    SNK_REQUIRE(db->types_map.item(1, item_1), 597);
+    ::snk::mimetypes::types_map = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(item_1);
     ::snk::mimetypes::common_types = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(db->types_map.unchecked(0));
     ::snk::mimetypes::_db = snakehead::stored_global<MimeTypes*>(db);
 }
@@ -853,12 +903,12 @@ std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> re
             SNK_CHECK(613);
             snakehead::shadow::root<3>(snk_roots_, f = tmp_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<2>(snk_roots_,
                                        result = std::variant<snakehead::dict<snakehead::str,
                                        snakehead::str>, std::monostate>{std::in_place_index<1>});
             returning = true;
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     if (returning)
@@ -875,10 +925,13 @@ std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> re
             SNK_CHECK(617);
             db->readfp(f, true);
             SNK_CHECK(618);
+            // L619: return db.types_map[1]
+            snakehead::dict<snakehead::str, snakehead::str> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::str>>();
+            SNK_REQUIRE(db->types_map.item(1, item_1), 619);
             snakehead::shadow::root<2>(snk_roots_,
                                        result = std::variant<snakehead::dict<snakehead::str,
                                        snakehead::str>,
-                                       std::monostate>{std::in_place_index<0>, db->types_map[1]});
+                                       std::monostate>{std::in_place_index<0>, item_1});
         });
     }
     SNK_PASS

@@ -12,13 +12,13 @@ class Node: heap
   field value: int
   field next: Node | None
   def __init__(value: int) -> None: noalloc; escapes value
-def tick(label: str, n: int) -> int: may raise RecursionError; noalloc; escapes n
+def tick(label: str, n: int) -> int: may raise UnicodeEncodeError, RecursionError; noalloc; escapes n
 def make(n: int, weight: float, tag: int) -> Item: may allocate; escapes n, weight, tag
 def chain(n: int) -> Node: may raise KeyboardInterrupt, RecursionError; may allocate
 def length(node: Node | None) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def minmax(xs: list[int]) -> tuple[int, int]: may raise IndexError, KeyboardInterrupt, RecursionError; noalloc
 def evens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate
+def main() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, IndexError; may allocate
 def $init() -> None: may raise ValueError, IndexError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
 cpp-interface 7fb3b2c9a96dd1214442642d8163b4f6

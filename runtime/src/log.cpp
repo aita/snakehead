@@ -1344,7 +1344,7 @@ Value Convert::integer(Int v)
         else {
             BaseException* raised = nullptr;
             report_text([](const void* n, std::string& out) { out = to_text(*static_cast<const Int*>(n)); }, &v, text, &raised);
-            if (raised != nullptr)
+            if (raised != nullptr || snakehead::raised())
                 return this->text("<int of " + std::to_string(bits) + " bits>");
         }
         return Value::of(store.copy(text), Value::Kind::digits);
@@ -1358,6 +1358,8 @@ Value Convert::shown(void (*make)(const void* from, std::string& out), const voi
     std::string out;
     BaseException* raised = nullptr;
     report_text(make, from, out, &raised);
+    if (snakehead::raised())   // (no Exception: a KeyboardInterrupt, a SystemExit)
+        return Value();
     if (raised != nullptr) {
         out = "<repr failed: ";
         out += type_short_name(descriptor_of(raised));
@@ -1386,6 +1388,8 @@ const Descriptor* moment_class(const Descriptor* d)
 Value Convert::moment(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from)
 {
     Value v = shown(make, from);
+    if (raised())
+        return v;
     const char* name = type_short_name(d);
     std::string text(v.text());
     if (std::strcmp(name, "datetime") == 0) {
@@ -1445,6 +1449,8 @@ Value Convert::member(std::string_view repr)
 
 Value Convert::exception(const BaseException* e, int depth)
 {
+    if (raised())
+        return Value();
     if (path != nullptr && path->holds(e))
         return text("<cycle>");
     if (depth > 8 || this->depth >= deepest)
@@ -1517,6 +1523,8 @@ Value Convert::dynamic_dict(const Any& a, char (*pairs)(const Any& a, DynPair pa
 
 Value Convert::any(const Any& a)
 {
+    if (raised())   // (by an item before it: the record is not made)
+        return Value();
     if (a.is_none())
         return Value();
     if (any_is_bool(a))
@@ -1544,7 +1552,7 @@ Value Convert::any(const Any& a)
     if (const auto pairs = dyn_pairs_hook.load(std::memory_order_relaxed); pairs != nullptr) {
         const char kind = pairs(a, nullptr, nullptr);
         if (kind == 's')
-            fault(FaultKind::TypeError, "log: a set has no order; pass sorted(s)");
+            return raise_kind(FaultKind::TypeError, "log: a set has no order; pass sorted(s)"), Value();
         if (kind == 'd')
             return dynamic_dict(a, pairs);
     }
@@ -1694,6 +1702,8 @@ bool Call::dropped() const
 
 bool Call::written()
 {
+    if (raised())   // (by a value: there is no record)
+        return true;
     const Config& c = config();
     if (c.values != nullptr)
         values_.add_all(*c.values);
@@ -1741,7 +1751,8 @@ dict<str, Any> clean(const dict<str, Any>& values)
 {
     Store store;
     Convert convert(store);
-    return to_dict(clean(store, read(convert, values)));
+    const Value v = read(convert, values);
+    return raised() ? dict<str, Any>() : to_dict(clean(store, v));
 }
 
 namespace {
@@ -1783,7 +1794,7 @@ void set_redact(Text keys)
 
 void set_values(const Value& values)
 {
-    const auto kept = std::make_shared<Store>();
+    const std::shared_ptr<Store> kept(new Store);   // (make_shared asks for type_info, which a board's link has not)
     Value* all = kept->values(1);
     *all = deep_copy(*kept, values);
     change([&](Config& c) {
@@ -1796,7 +1807,8 @@ void set_values(const dict<str, Any>& values)
 {
     Store store;
     Convert convert(store);
-    set_values(read(convert, values));
+    if (const Value v = read(convert, values); !raised())
+        set_values(v);
 }
 
 Int plan(Int kind, Int stream, bool color, bool time)
@@ -1945,9 +1957,12 @@ void write(Int plan, Int time_ns, Int level, Text logger, Text msg, const dict<s
 {
     Store store;
     Convert convert(store);
+    const Value converted = read(convert, values);
+    if (raised())
+        return;
     write(plan, {number(time_ns), level_number(level), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(), span_id.view(),
                  number(line), number(thread), true, nullptr},
-          read(convert, values));
+          converted);
 }
 
 str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func,
@@ -1955,10 +1970,13 @@ str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger,
 {
     Store store;
     Convert convert(store);
+    const Value converted = read(convert, values);
+    if (raised())
+        return str();
     return str(std::string_view(format(kind, color, time,
                                        {number(time_ns), level_number(level), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(),
                                         span_id.view(), number(line), number(thread), true, nullptr},
-                                       read(convert, values))));
+                                       converted)));
 }
 
 // -- a host's ---------------------------------------------------------------------------------------

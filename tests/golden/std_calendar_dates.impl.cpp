@@ -24,8 +24,8 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::calendar::Calendar_itermonthdates*,
               ::snk::datetime::snk_h_type_date*, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any,
-              ::snk::datetime::snk_h_type_date*, snakehead::shadow::ErasedWide,
+              snakehead::Any, snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any,
+              snakehead::Any, ::snk::datetime::snk_h_type_date*, snakehead::shadow::ErasedWide,
               std::pair<snakehead::Int, snakehead::Int>, ::snk::calendar::Calendar_itermonthdates*,
               snakehead::str, snakehead::str);
     ::snk::calendar::snk_h_init();
@@ -44,15 +44,21 @@ void snk_h_top()
         SNK_SAFEPOINT(6);
         ::snk::std_calendar_dates::snk_h_set_d = true;
         // L7: print(d, d.weekday(), end="; ")
-        ::snk::datetime::snk_h_type_date* snk_h_print_arg0_7_4 = ::snk::std_calendar_dates::d;
+        // L7: print(d, d.weekday(), end="; ")
+        ::snk::datetime::snk_h_type_date* d_1 = ::snk::std_calendar_dates::d;
+        ::snk::datetime::snk_h_type_date* snk_h_print_arg0_7_4 = d_1;
         snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_7_4);
-        snakehead::Int snk_h_print_arg1_7_4 = ::snk::std_calendar_dates::d->weekday();
+        // L7: print(d, d.weekday(), end="; ")
+        ::snk::datetime::snk_h_type_date* d_2 = ::snk::std_calendar_dates::d;
+        snakehead::Int snk_h_print_arg1_7_4 = d_2->weekday();
         snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_7_4);
         SNK_CHECK(7);
         snakehead::str snk_h_print_text0_7_4 = snk_h_print_arg0_7_4->str_();
         snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(7);
         snakehead::print_with(" ", "; ", snk_h_print_text0_7_4, snk_h_print_arg1_7_4);
         snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_7_4);
+        SNK_CHECK(7);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(6);
@@ -75,33 +81,56 @@ void snk_h_top()
             ::snk::std_calendar_dates::week = week_item_1;
             SNK_SAFEPOINT(11);
             ::snk::std_calendar_dates::snk_h_set_week = true;
-            if (snakehead::any_is_list(::snk::std_calendar_dates::week)) {
+            // L12: if isinstance(week, list):
+            //          for one in week:
+            //              if isinstance(one, datetime.date):
+            //                  print(one.isoformat(), end=" ")
+            //          print()
+            snakehead::Any week_1 = ::snk::std_calendar_dates::week;
+            snakehead::shadow::root<5>(snk_roots_, week_1);
+            if (snakehead::any_is_list(week_1)) {
+                snakehead::shadow::root<5>(snk_roots_, week_1);
                 // L13: for one in week:
                 //          if isinstance(one, datetime.date):
                 //              print(one.isoformat(), end=" ")
-                snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_list(::snk::std_calendar_dates::week,
-                                                                              nullptr);
-                snakehead::shadow::root<5>(snk_roots_, tmp_1);
+                snakehead::Any week_2 = ::snk::std_calendar_dates::week;
+                snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_list(week_2, nullptr);
+                snakehead::shadow::root<6>(snk_roots_, tmp_1);
                 SNK_CHECK(13);
                 for (snakehead::Any one_item_1 : tmp_1) {
-                    snakehead::shadow::root<6>(snk_roots_, one_item_1);
+                    snakehead::shadow::root<7>(snk_roots_, one_item_1);
                     snakehead::shadow::safe_point();
                     ::snk::std_calendar_dates::one = one_item_1;
                     SNK_SAFEPOINT(13);
                     ::snk::std_calendar_dates::snk_h_set_one = true;
-                    if (snakehead::any_is_object<::snk::datetime::snk_h_type_date>(::snk::std_calendar_dates::one)) {
+                    // L14: if isinstance(one, datetime.date):
+                    //          print(one.isoformat(), end=" ")
+                    snakehead::Any one_1 = ::snk::std_calendar_dates::one;
+                    snakehead::shadow::root<8>(snk_roots_, one_1);
+                    if (snakehead::any_is_object<::snk::datetime::snk_h_type_date>(one_1)) {
+                        snakehead::shadow::root<8>(snk_roots_, one_1);
                         // L15: print(one.isoformat(), end=" ")
-                        ::snk::datetime::snk_h_type_date* tmp_2 = snakehead::unbox_object<::snk::datetime::snk_h_type_date>(::snk::std_calendar_dates::one,
+                        snakehead::Any one_2 = ::snk::std_calendar_dates::one;
+                        ::snk::datetime::snk_h_type_date* tmp_2 = snakehead::unbox_object<::snk::datetime::snk_h_type_date>(one_2,
                                                                                                                             nullptr);
-                        snakehead::shadow::root<7>(snk_roots_, tmp_2);
+                        snakehead::shadow::root<9>(snk_roots_, tmp_2);
                         SNK_CHECK(15);
-                        snakehead::print_with(" ", " ", tmp_2->isoformat());
-                        snakehead::shadow::unroot<7>(snk_roots_);
+                        snakehead::str isoformat_1 = tmp_2->isoformat();
+                        snakehead::shadow::unroot<9>(snk_roots_);
+                        SNK_CHECK(15);
+                        snakehead::print_with(" ", " ", isoformat_1);
+                        SNK_CHECK(15);
+                    } else {
+                        snakehead::shadow::root<8>(snk_roots_, one_1);
                     }
+                    snakehead::shadow::unroot<8>(snk_roots_);
                 }
-                snakehead::shadow::unroot<5>(snk_roots_);
+                snakehead::shadow::unroot<6>(snk_roots_);
                 snakehead::print();
+            } else {
+                snakehead::shadow::root<5>(snk_roots_, week_1);
             }
+            snakehead::shadow::unroot<5>(snk_roots_);
         }
     }
     // L17: year = calendar.Calendar().yeardatescalendar(2023, 4)
@@ -117,9 +146,9 @@ void snk_h_top()
                                                                                         snakehead::Int>{1, 6},
                                                                                         std::pair<snakehead::Int,
                                                                                         snakehead::Int>{9999, 0}};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_45);
+        snakehead::shadow::root<10>(snk_roots_, snk_held_45);
         for (std::pair<snakehead::Int, snakehead::Int> snk_h_item19_4 : snk_held_45) {
-            snakehead::shadow::root<9>(snk_roots_, snk_h_item19_4);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_item19_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
             // L19: for y, start in [(1, 6), (9999, 0)]:
@@ -133,10 +162,17 @@ void snk_h_top()
                     SNK_FRAME(void);
                     ::snk::std_calendar_dates::n = 0;
                     ::snk::std_calendar_dates::snk_h_set_n = true;
-                    ::snk::calendar::Calendar_itermonthdates* Calendar_itermonthdates_2 = snakehead::make<::snk::calendar::Calendar_itermonthdates>(snakehead::init(snakehead::make<::snk::calendar::Calendar>(), ::snk::std_calendar_dates::start),
-                                                                                                                                                    ::snk::std_calendar_dates::y,
-                                                                                                                                                    ::snk::std_calendar_dates::y == 1 ? snakehead::Int(1) : snakehead::Int(12));
-                    snakehead::shadow::root<10>(snk_roots_, Calendar_itermonthdates_2);
+                    // L22: for d in calendar.Calendar(start).itermonthdates(y, 1 if y == 1 else 12):
+                    //          n += 1
+                    snakehead::Int start_1 = ::snk::std_calendar_dates::start;
+                    ::snk::calendar::Calendar* calendar_1 = snakehead::init(snakehead::make<::snk::calendar::Calendar>(),
+                                                                            start_1);
+                    snakehead::Int y_1 = ::snk::std_calendar_dates::y;
+                    snakehead::Int y_2 = ::snk::std_calendar_dates::y;
+                    ::snk::calendar::Calendar_itermonthdates* Calendar_itermonthdates_2 = snakehead::make<::snk::calendar::Calendar_itermonthdates>(calendar_1,
+                                                                                                                                                    y_1,
+                                                                                                                                                    y_2 == 1 ? snakehead::Int(1) : snakehead::Int(12));
+                    snakehead::shadow::root<12>(snk_roots_, Calendar_itermonthdates_2);
                     while (Calendar_itermonthdates_2->snk_h_next(::snk::std_calendar_dates::d)) {
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(22);
@@ -144,40 +180,45 @@ void snk_h_top()
                         ::snk::std_calendar_dates::n += 1;
                         ::snk::std_calendar_dates::n = snakehead::stored_global<snakehead::Int>(::snk::std_calendar_dates::n);
                     }
-                    snakehead::shadow::unroot<10>(snk_roots_);
+                    snakehead::shadow::unroot<12>(snk_roots_);
                     SNK_CHECK(22);
-                    snakehead::print(::snk::std_calendar_dates::n);
+                    // L24: print(n)
+                    snakehead::Int n_1 = ::snk::std_calendar_dates::n;
+                    snakehead::print(n_1);
+                    SNK_CHECK(24);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     SNK_FRAME(void);
                     // L26: print(e)
                     snakehead::str value_1;
-                    snakehead::shadow::root<11>(snk_roots_, value_1);
+                    snakehead::shadow::root<13>(snk_roots_, value_1);
                     if (snakehead::is<::snk::calendar::IllegalMonthError>(e)) {
                         SNK_REQUIRE((snakehead::narrowed_ok<::snk::calendar::IllegalMonthError, snakehead::ValueError>(e, nullptr)),
                                     26);
                         snakehead::str _str_1 = snakehead::narrowed_cast<::snk::calendar::IllegalMonthError, snakehead::ValueError>(e)->str_();
                         SNK_CHECK(26);
-                        snakehead::shadow::root<11>(snk_roots_, value_1 = _str_1);
+                        snakehead::shadow::root<13>(snk_roots_, value_1 = _str_1);
                     } else {
                         snakehead::str value_2;
-                        snakehead::shadow::root<12>(snk_roots_, value_2);
+                        snakehead::shadow::root<14>(snk_roots_, value_2);
                         if (snakehead::is<::snk::calendar::IllegalWeekdayError>(e)) {
                             SNK_REQUIRE((snakehead::narrowed_ok<::snk::calendar::IllegalWeekdayError, snakehead::ValueError>(e, nullptr)),
                                         26);
                             snakehead::str _str_2 = snakehead::narrowed_cast<::snk::calendar::IllegalWeekdayError, snakehead::ValueError>(e)->str_();
                             SNK_CHECK(26);
-                            snakehead::shadow::root<12>(snk_roots_, value_2 = _str_2);
+                            snakehead::shadow::root<14>(snk_roots_, value_2 = _str_2);
                         } else {
-                            snakehead::shadow::root<12>(snk_roots_,
-                                                        value_2 = snakehead::exception_own_str(e));
+                            snakehead::str tmp_3 = snakehead::exception_own_str(e);
+                            SNK_CHECK(26);
+                            snakehead::shadow::root<14>(snk_roots_, value_2 = tmp_3);
                         }
-                        snakehead::shadow::root<11>(snk_roots_, value_1 = value_2);
-                        snakehead::shadow::unroot<12>(snk_roots_);
+                        snakehead::shadow::root<13>(snk_roots_, value_1 = value_2);
+                        snakehead::shadow::unroot<14>(snk_roots_);
                     }
                     snakehead::print(value_1);
-                    snakehead::shadow::root<11>(snk_roots_, value_1);
-                    snakehead::shadow::unroot<11>(snk_roots_);
+                    snakehead::shadow::root<13>(snk_roots_, value_1);
+                    snakehead::shadow::unroot<13>(snk_roots_);
+                    SNK_CHECK(26);
                 }));
             SNK_PASS
         }

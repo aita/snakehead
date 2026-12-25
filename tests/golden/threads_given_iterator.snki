@@ -5,7 +5,7 @@ def add(x: int) -> int: may allocate
 def keep(x: int) -> bool: noalloc
 def scale(x: int) -> int: may allocate
 def total(it: Iterator[int]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
-def totals(its: dict[str, Iterator[int]]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
+def totals(its: dict[str, Iterator[int]]) -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def pairs(it: Iterator[tuple[int, int]]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate

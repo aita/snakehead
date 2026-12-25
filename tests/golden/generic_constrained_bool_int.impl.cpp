@@ -43,6 +43,7 @@ void snk_h_top()
     snakehead::Int both_4 = ::snk::generic_constrained_bool_int::both<snakehead::Int>(2, 3);
     SNK_CHECK(15);
     snakehead::print(both_1, both_2, both_3, both_4);
+    SNK_CHECK(15);
 }
 
 // The module's initialisation (generic_constrained_bool_int.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -1,25 +1,20 @@
-// Jobs and the process's output and fault reporting (COMPILER.md, Jobs): print
+// Jobs and the process's output and its reports (COMPILER.md, Jobs): print
 // from any thread goes to the one line sink the host set (set_line_sink), each line whole, even
 // a line one thread writes in pieces (print(end=...)) while others print theirs, and the start
-// of a line a job never ended, given as a line when the job ends; and faults on
-// several threads at once (an attribute read before it is set, whose report is located past the
-// methods CPython generates; a fault's location read from the source map) keep to their own
-// thread's state. Built and run by tests/runtime_test.py; the race checks are TSan's
+// of a line a job never ended, given as a line when the job ends; and exceptions
+// raised and reported on several threads at once keep to their own thread's state. Built and run by tests/runtime_test.py; the race checks are TSan's
 // (-fsanitize=thread), which runs it too.
 // runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
+#include <chrono>
 #include <cstdio>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace snakehead;
-
-namespace snakehead {
-// (core.cpp: a fault's location as the traceback prints it)
-std::string location_lines(void* address);
-}  // namespace snakehead
 
 namespace {
 
@@ -61,21 +56,21 @@ Int chatter(Int job)
     return job;
 }
 
-// a job that faults: an attribute read before it is set, then its location read
+// a job that raises: an attribute read before it is set, and its report
 Int unset_read(Int job)
 {
-    (void)location_lines(reinterpret_cast<void*>(&chatter));
     list<Int> l;
-    detail::unset_fault_in_caller(l.object(), "field");
+    detail::raise_no_attribute(l.object(), "field");
+    (void)format_exception(ctx().raised);
     return job;
 }
 
-std::vector<Future<Int>*> printing, faulting;
+std::vector<Future<Int>*> printing, raising;
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
     for (Future<Int>* j : printing)
         t.mark(j);
-    for (Future<Int>* j : faulting)
+    for (Future<Int>* j : raising)
         t.mark(j);
 }
 
@@ -90,25 +85,31 @@ int main()
     const std::int64_t count = 12;
     for (std::int64_t j = 1; j <= count; ++j) {
         printing.push_back(submit_job(&chatter, Int(j)));
-        faulting.push_back(submit_job(&unset_read, Int(j)));
+        raising.push_back(submit_job(&unset_read, Int(j)));
     }
-    // the main thread faults too, meanwhile
+    // the main thread raises too, meanwhile
     for (int k = 0; k < 20; ++k) {
         const bool faulted = guarded_call([] {
-            (void)location_lines(reinterpret_cast<void*>(&chatter));
             list<Int> l;
-            detail::unset_fault_in_caller(l.object(), "other");
+            detail::raise_no_attribute(l.object(), "other");
         });
-        if (!faulted)
+        char report[200];
+        fault_report(report, sizeof report);
+        if (!faulted || std::string(report).find("has no attribute 'other'") == std::string::npos)
             ++failures;
     }
-    for (Future<Int>* j : printing)
+    // (the workers', every one: result() would run a job still queued on this thread, whose unended line
+    // is this thread's)
+    for (Future<Int>* j : printing) {
+        while (!j->done())
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
         (void)j->result();
-    for (Future<Int>* j : faulting) {
-        detail::wait_job(j->state);
-        if (!j->state->faulted || j->state->fault_kind != FaultKind::AttributeError ||
-            j->state->fault_message.find("'field'") == std::string::npos) {
-            std::printf("FAIL a job's fault: %s\n", j->state->fault_message.c_str());
+    }
+    for (Future<Int>* j : raising) {
+        const Outcome o = enter([j] { (void)j->result(); });
+        if (o.raised == nullptr || descriptor_of(o.raised) != &AttributeError::descriptor ||
+            exception_str(o.raised).view().find("'field'") == std::string_view::npos) {
+            std::printf("FAIL a job's exception\n");
             ++failures;
         }
     }

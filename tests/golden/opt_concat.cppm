@@ -55,6 +55,10 @@ struct lines final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     snakehead::Int k_from_1;
     snakehead::Int k_to_1;
     snakehead::RangeLoop<true> k_range_1;
+    snakehead::Int tmp_1;
+    snakehead::str value_2;
+    snakehead::str value_1;
+    snakehead::str value_3;
 
     explicit lines(snakehead::Int n);
 
@@ -114,10 +118,13 @@ template <> inline snakehead::str total<snakehead::Int>(snakehead::list<snakehea
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(105);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, snakehead::to_str(x), " "));
-        snakehead::shadow::root<1>(snk_roots_, out_);
+        // L106: out = out + str(x) + " "
+        snakehead::str tmp_1 = snakehead::to_str(x);
         snakehead::shadow::root<2>(snk_roots_, x);
+        SNK_CHECK(106);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   out_ = snakehead::own::append(out_, out_room, tmp_1, " "));
+        snakehead::shadow::root<1>(snk_roots_, out_);
     }
     return snakehead::format("(", out_, ")", snakehead::len(xs));
 }

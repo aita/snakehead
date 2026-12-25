@@ -49,9 +49,6 @@ struct fragile final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     // L13: try (finally): the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
-    // L13: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
 
@@ -102,19 +99,6 @@ template <class T> bool fragile<T>::body_1(T& out)
     return false;
 }
 
-// L13: finally: (when an error that stays a fault unwinds the try)
-template <class T> void fragile<T>::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
-                                                              "generator_generic_close_raises.py",
-                                                              12};
-    snakehead::print("fragile finally");
-    // L18: raise Oops()
-    snakehead::raise(snakehead::make<Oops>());
-    snakehead::tb_here(&fn_, 18);
-    return;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool fragile<T>::snk_h_step(T& out)
 {
@@ -132,8 +116,7 @@ template <class T> bool fragile<T>::snk_h_step(T& out)
     case 0:
         // L13: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -142,8 +125,16 @@ template <class T> bool fragile<T>::snk_h_step(T& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("fragile finally");
         snakehead::shadow::safe_point();
+        // L18: raise Oops()
+        snakehead::raise(snakehead::make<Oops>());
+        snakehead::shadow::safe_point();
+        snakehead::tb_here(&fn_, 18);
+        snakehead::shadow::safe_point();
+        state = -1;
+        return snakehead::raised_out(this);
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {

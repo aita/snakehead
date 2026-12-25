@@ -41,25 +41,25 @@ f 36 49 41 read
 61 51 return self.pos
 65 53 def close(self) -> None:
 70 54 print("close", self.name)
-f 66 71 53 close
-74 56 def flush(self) -> None:
-79 57 print("flush")
-f 75 80 56 flush
-98 61 def read(self, n: int) -> str:
-105 62 print("read", n)
-109 63 return super().read(n)
-f 99 112 61 read
-128 92 t = Text("abcdef")
-140 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
-157 94 print(twice(Loud("xyzw")))
-166 95 files: list[File] = [Text("12345"), Loud("6789")]
-168 96 for f in files:
-178 97 print(twice(f), head(f), finish(f))
-190 98 kept: ReadSeeker = files[1]
-191 99 kept.name = "kept"
-193 100 kept.seek(0)
-195 101 closers: list[Closable] = [t, files[0], files[1]]
-198 102 for c in closers:
-205 103 c.close()
-f 129 209 1 <module>
-212 92 t = Text("abcdef")
+f 66 72 53 close
+75 56 def flush(self) -> None:
+80 57 print("flush")
+f 76 81 56 flush
+99 61 def read(self, n: int) -> str:
+106 62 print("read", n)
+111 63 return super().read(n)
+f 100 114 61 read
+130 92 t = Text("abcdef")
+142 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
+160 94 print(twice(Loud("xyzw")))
+170 95 files: list[File] = [Text("12345"), Loud("6789")]
+172 96 for f in files:
+182 97 print(twice(f), head(f), finish(f))
+198 98 kept: ReadSeeker = files[1]
+199 99 kept.name = "kept"
+201 100 kept.seek(0)
+203 101 closers: list[Closable] = [t, files[0], files[1]]
+206 102 for c in closers:
+214 103 c.close()
+f 131 219 1 <module>
+222 92 t = Text("abcdef")

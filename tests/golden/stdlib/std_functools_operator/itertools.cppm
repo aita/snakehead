@@ -170,7 +170,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         // L103: for element in it:
         generator_1 = it;
     case 2:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 2;
             return true;
         }

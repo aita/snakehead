@@ -86,6 +86,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, reduce_1);
     snakehead::shadow::root<2>(snk_roots_, reduce_2);
     snakehead::shadow::root<4>(snk_roots_, reduce_3);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
     snakehead::str reduce_4 = ::snk::functools::reduce<snakehead::str>(::snk::operator_::add<snakehead::str>,
@@ -108,6 +109,7 @@ void main()
     snakehead::print(reduce_4, reduce_5, reduce_6);
     snakehead::shadow::root<5>(snk_roots_, reduce_4);
     snakehead::shadow::root<6>(snk_roots_, reduce_6);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> empty;
     snakehead::shadow::root<7>(snk_roots_, empty);
@@ -121,6 +123,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(reduce_7);
     snakehead::shadow::root<8>(snk_roots_, reduce_7);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     // L16: print([x for x in accumulate(xs, operator.mul)])
     snakehead::list<snakehead::Int> snk_h_comp_16_10;
@@ -154,6 +157,7 @@ void main()
     SNK_PASS
     snakehead::print(snk_h_comp_16_10);
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_16_10);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::operator_::lt<snakehead::Int>(1, 2),
                      ::snk::operator_::le<snakehead::str>("b", "a"),
@@ -169,6 +173,7 @@ void main()
                      ::snk::operator_::add<snakehead::str>("x", "y"),
                      ::snk::operator_::sub<snakehead::Int>(7, 10),
                      ::snk::operator_::mul<double>(2.5, 4.0));
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
     double truediv_1 = ::snk::operator_::truediv<snakehead::Int>(7, 2);
@@ -186,11 +191,13 @@ void main()
     snakehead::print(truediv_1, truediv_2, floordiv_1, mod_1, mod_2);
     snakehead::shadow::root<12>(snk_roots_, floordiv_1);
     snakehead::shadow::root<13>(snk_roots_, mod_1);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::operator_::neg<snakehead::Int>(5), ::snk::operator_::neg<double>(-0.0),
                      ::snk::operator_::and_<snakehead::Int>(12, 10),
                      ::snk::operator_::or_<snakehead::Int>(12, 10),
                      ::snk::operator_::xor_<snakehead::Int>(12, 10));
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::operator_::and_<bool>(true, false),
                      ::snk::operator_::or_<bool>(true, false),
@@ -200,11 +207,13 @@ void main()
     snakehead::print(::snk::operator_::and_<snakehead::Int>(1, 3),
                      ::snk::operator_::or_<snakehead::Int>(2, 8),
                      ::snk::operator_::xor_<snakehead::Int>(5, 3));
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::operator_::and_<snakehead::Int>(1, 1),
                      ::snk::operator_::and_<snakehead::Int>(1, 1),
                      ::snk::operator_::or_<snakehead::Int>(0, 2),
                      ::snk::operator_::xor_<snakehead::Int>(1, 3));
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
     bool reduce_8 = ::snk::functools::reduce<bool>(::snk::operator_::and_<bool>,
@@ -228,6 +237,7 @@ void main()
                      ::snk::operator_::add<double>(2.5, 1.0),
                      ::snk::operator_::add<snakehead::Int>(1, 2),
                      ::snk::operator_::add<double>(1.0, 2.5));
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     bool b = true;
     bool c = false;
@@ -275,6 +285,7 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, lshift_1);
     snakehead::shadow::root<19>(snk_roots_, rshift_1);
     snakehead::shadow::root<17>(snk_roots_, snk_u);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789",
                      "0123456789abcdefABCDEF", "01234567");
@@ -295,6 +306,7 @@ void main()
                      ::snk::operator_::pos<double>(-0.0), ::snk::operator_::abs<snakehead::Int>(-3),
                      ::snk::operator_::abs<snakehead::Int>(0), ::snk::operator_::abs<double>(-0.0),
                      ::snk::operator_::abs<double>(-2.5));
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::operator_::abs<double>(0.0), ::snk::operator_::abs<double>(1.0 - 1.0),
                      ::snk::operator_::abs<double>(-0.0) + 0.0);
@@ -307,6 +319,7 @@ void main()
     snakehead::print(::snk::operator_::countOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 1}, 1),
                      ::snk::operator_::countOf<snakehead::str>(snakehead::list<snakehead::str>{"x"}, "y"),
                      ::snk::operator_::countOf<double>(snakehead::list<double>{0.0, -0.0}, 0.0));
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
     snakehead::Int indexOf_1 = ::snk::operator_::indexOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 2},
@@ -322,6 +335,7 @@ void main()
                                                                          0);
     SNK_CHECK(44);
     snakehead::print(indexOf_1, indexOf_2, getitem_1, getitem_2);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> stored{10, 20, 30};
     snakehead::shadow::root<20>(snk_roots_, stored);
@@ -331,17 +345,23 @@ void main()
     SNK_CHECK(47);
     snakehead::print(stored);
     snakehead::shadow::root<20>(snk_roots_, stored);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     ::snk::operator_::delitem<snakehead::Int>(stored, 1);
     SNK_CHECK(49);
     snakehead::print(stored);
     snakehead::shadow::root<20>(snk_roots_, stored);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    ::snk::operator_::setitem<snakehead::Int>(stored, 0, stored[1]);
+    // L51: operator.setitem(stored, 0, stored[1])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(stored.item(1, item_1), 51);
+    ::snk::operator_::setitem<snakehead::Int>(stored, 0, item_1);
     SNK_CHECK(51);
     snakehead::print(stored);
     snakehead::shadow::root<20>(snk_roots_, stored);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
     snakehead::str capwords_1 = ::snk::string::capwords("hello  world  ",
@@ -371,6 +391,7 @@ void main()
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 

@@ -9,5 +9,5 @@ a4: may raise AttributeError; may allocate: line 62 allocates a N object (it esc
 a5: may raise AttributeError; may allocate: line 70 allocates a N object (it escapes: stored in a module variable at line 70)
 a6: may raise AttributeError; may allocate: line 80 allocates a N object (it escapes: stored in a module variable at line 80)
 a7: may raise AttributeError; may allocate: line 91 allocates a N object (it escapes: stored in a module variable at line 91)
-$init: noraise; may allocate: line 100 makes a function value, which allocates
-$start: noraise; may allocate: line 15 calls $init, which makes a function value, which allocates (line 100)
+$init: may raise NameError; may allocate: line 100 makes a function value, which allocates
+$start: may raise NameError; may allocate: line 15 calls $init, which makes a function value, which allocates (line 100)

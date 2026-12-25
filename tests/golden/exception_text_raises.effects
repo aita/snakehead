@@ -1,0 +1,5 @@
+after: noraise; noalloc
+quiet: noraise; may allocate: line 11 allocates a str
+show: noraise; may allocate: line 18 allocates a str
+$init: noraise; may allocate: line 36 allocates a ValueError
+$start: noraise; may allocate: line 36 calls $init, which allocates a ValueError (line 36)

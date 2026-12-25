@@ -1,9 +1,9 @@
 snakehead-interface 1
 module shadow_roots (shadow_roots.py)
 imports textwrap
-def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def chunks(n: int) -> Iterator[list[str]]: generator; may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes n
-def pairs(n: int) -> Iterator[tuple[str, list[int]]]: generator; may raise MemoryError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+def churn(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def chunks(n: int) -> Iterator[list[str]]: generator; may raise MemoryError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+def pairs(n: int) -> Iterator[tuple[str, list[int]]]: generator; may raise ValueError, MemoryError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 class Resource: heap
   field name: str
   field closed: int
@@ -13,16 +13,16 @@ class Resource: heap
 class Boom(Exception): heap
   field tag: str
   def __init__(tag: str) -> None: may raise RecursionError; may allocate; escapes tag
-def inner(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def inner(i: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def both(a: list[int], b: list[int]) -> int: may raise IndexError; may allocate
-def made(i: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate; escapes i
+def made(i: int) -> list[int]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes i
 def generators() -> int: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
-def withs() -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
-def excepts() -> int: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
-def calls() -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
-def big(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def bigints() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def dead(n: int, first: Resource) -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes n
+def withs() -> int: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def excepts() -> int: may raise MemoryError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def calls() -> int: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def big(i: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def bigints() -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def dead(n: int, first: Resource) -> int: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes n
 class Quiet: heap
   def __enter__() -> str: noalloc
   def __exit__(a: Any, b: Any, c: Any) -> None: noalloc
@@ -32,27 +32,27 @@ class Res: heap
 class Mgr: heap
   def __enter__() -> Res: may raise RecursionError; may allocate
   def __exit__(a: Any, b: Any, c: Any) -> None: noalloc
-def nested(q: Quiet, m: Mgr, flag: bool) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
+def nested(q: Quiet, m: Mgr, flag: bool) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 class Named: heap
   field name: str
   def __init__(name: str) -> None: noalloc; escapes name
   def __enter__() -> str: noalloc
-  def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; may allocate
-def text_first(q: Quiet, m: Mgr, flag: bool) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def replaced() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
+  def __exit__(a: Any, b: Any, c: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def text_first(q: Quiet, m: Mgr, flag: bool) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def replaced() -> str: may raise UnicodeEncodeError, RecursionError, ValueError, KeyboardInterrupt; may allocate
 class Box: heap
   field items: list[str]
   def __init__() -> None: may raise RecursionError; may allocate
-def fresh(k: int) -> list[str]: may raise RecursionError; may allocate
-def local() -> str: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate
-def closure() -> str: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate
+def fresh(k: int) -> list[str]: may raise ValueError, RecursionError; may allocate
+def local() -> str: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
+def closure() -> str: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
 def swap_global() -> None: may raise RecursionError; may allocate
-def module_var() -> str: may raise RecursionError, KeyboardInterrupt; may allocate
+def module_var() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def swap_field(b: Box) -> None: may raise RecursionError; may allocate
-def field(b: Box) -> str: may raise RecursionError, KeyboardInterrupt; may allocate
-def mapping() -> int: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError; may allocate
-def text() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def numbered() -> str: may raise RecursionError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, RuntimeError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, RuntimeError; may allocate
-cpp-interface a9529f786adc751deef713e4900b62f7
+def field(b: Box) -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def mapping() -> int: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError; may allocate
+def text() -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def numbered() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, UnicodeEncodeError, RuntimeError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, UnicodeEncodeError, RuntimeError; may allocate
+cpp-interface 9a827551990cb3c1d15ad18fba94aba5

@@ -32,6 +32,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::print_with(" ", "", "{" + s.slice(tmp_1 + 1, snakehead::len(s)));
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     return snakehead::len(s);
 }
@@ -259,6 +260,7 @@ void order()
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::print(a->name(), b->name());
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"", 20>() && snakehead::log::wanted(a->_name, 20)) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_27_15_ = snakehead::log::emit_bound(a->_values,
@@ -385,6 +387,7 @@ SNK_SMALL snakehead::Int calls(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("called", n);
+    SNK_CHECK(35);
     return n;
 }
 
@@ -700,6 +703,7 @@ void places()
     SNK_CHECK(63);
     snakehead::print(snk_h_sum_of_comp_63_14);
     snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_63_14);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     // L64: print([calls(i) for i in range(2)])
     snakehead::list<snakehead::Int> snk_h_comp_64_10;
@@ -720,6 +724,7 @@ void places()
     snakehead::print(snk_h_comp_64_10);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_64_10);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_bind", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_67_18_ = snakehead::log::emit("log_bind",

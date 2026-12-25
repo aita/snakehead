@@ -105,9 +105,15 @@ SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, s
     static constexpr snakehead::Function fn_{"describe", "typing_cast.py", 39};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    // L40: return f"{v}"
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
-    return snakehead::format(::snk::typing_cast::union_text_(v));
+    snakehead::str value_1 = snakehead::format(::snk::typing_cast::union_text_(v));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(40);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L43: def as_square(s: Shape) -> Square:
@@ -141,10 +147,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Square>, std::variant<snakehead::Int,
-              snakehead::str>, snakehead::str, Square*, Shape*, snakehead::Any, snakehead::Int,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::str,
-              snakehead::Any, snakehead::list<snakehead::Any>, std::variant<snakehead::Int,
-              snakehead::str>, snakehead::str, snakehead::Any, Square*);
+              snakehead::str>, snakehead::str, Square*, snakehead::str, Shape*, snakehead::str,
+              snakehead::Any, snakehead::Int, snakehead::list<snakehead::Any>, snakehead::Any,
+              snakehead::Any, snakehead::str, snakehead::Any, snakehead::list<snakehead::Any>,
+              std::variant<snakehead::Int, snakehead::str>, snakehead::str, snakehead::str,
+              snakehead::Any, Square*, snakehead::str);
     snakehead::stack<Square> square_obj;
     snakehead::shadow::root<0>(snk_roots_, square_obj);
     // L52: print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
@@ -152,6 +159,7 @@ void main()
                                                              2.0))->area();
     snakehead::print(area_1,
                      snakehead::type_attr_name(snakehead::type_of(::snk::typing_cast::pick(snakehead::init(snakehead::make<Square>(), 1.0)))));
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::typing_cast::maybe(snakehead::init(snakehead::make<Square>(),
                                                                3.0)) != nullptr);
@@ -173,6 +181,7 @@ void main()
     snakehead::print(describe_1, describe_2);
     snakehead::shadow::root<2>(snk_roots_, describe_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(as_square(Square(1.5)).side)
     Square* as_square_1 = ::snk::typing_cast::as_square(snakehead::init(snakehead::make<Square>(),
@@ -189,44 +198,62 @@ void main()
             SNK_CHECK(58);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L60: print("TypeError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(60);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     Shape* o = nullptr;
-    snakehead::shadow::root<4>(snk_roots_, o);
+    snakehead::shadow::root<5>(snk_roots_, o);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::narrow_object<Shape, Shape>(o);
-            snakehead::shadow::root<4>(snk_roots_, o);
+            snakehead::shadow::root<5>(snk_roots_, o);
             SNK_CHECK(63);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L65: print("TypeError:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            SNK_CHECK(65);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_2);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_PASS
     snakehead::Any box = snakehead::box(snakehead::Int(41));
-    snakehead::shadow::root<5>(snk_roots_, box);
+    snakehead::shadow::root<7>(snk_roots_, box);
     snakehead::shadow::safe_point();
     // L67: print(as_int(box) + 1)
     snakehead::Int as_int_1 = ::snk::typing_cast::as_int(box);
-    snakehead::shadow::root<6>(snk_roots_, as_int_1);
+    snakehead::shadow::root<8>(snk_roots_, as_int_1);
     SNK_CHECK(67);
     snakehead::print(as_int_1 + 1);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> values{snakehead::box(snakehead::str("s")), snakehead::box(2.5),
                                            snakehead::Any(),
                                            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}),
                                            snakehead::box(snakehead::init(snakehead::make<Square>(), 1.0))};
-    snakehead::shadow::root<7>(snk_roots_, values);
+    snakehead::shadow::root<9>(snk_roots_, values);
     snakehead::shadow::safe_point();
     for (snakehead::Any a : values) {
-        snakehead::shadow::root<8>(snk_roots_, a);
+        snakehead::shadow::root<10>(snk_roots_, a);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(69);
         snakehead::try_(
@@ -236,93 +263,115 @@ void main()
                 SNK_CHECK(71);
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-                snakehead::print("TypeError:", snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L73: print("TypeError:", e)
+                snakehead::str tmp_3 = snakehead::exception_str(e);
+                SNK_CHECK(73);
+                snakehead::print("TypeError:", tmp_3);
+                SNK_CHECK(73);
             }));
         SNK_PASS
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::Any s = snakehead::box(snakehead::str("text"));
-    snakehead::shadow::root<9>(snk_roots_, s);
+    snakehead::shadow::root<11>(snk_roots_, s);
     snakehead::shadow::safe_point();
     // L75: print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-    snakehead::str tmp_1 = snakehead::narrow_any_str(s);
-    snakehead::shadow::root<10>(snk_roots_, tmp_1);
-    snakehead::shadow::root<9>(snk_roots_, s);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::str tmp_4 = snakehead::narrow_any_str(s);
+    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+    snakehead::shadow::root<11>(snk_roots_, s);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_1.upper(), 2.5 * 2.0);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::print(tmp_4.upper(), 2.5 * 2.0);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::Any xs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
                                                                        snakehead::box(snakehead::str("a"))});
-    snakehead::shadow::root<11>(snk_roots_, xs);
+    snakehead::shadow::root<13>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     // L77: print(len(narrow(list, xs)))
-    snakehead::list<snakehead::Any> tmp_2 = snakehead::narrow_any_list(xs);
-    snakehead::shadow::root<12>(snk_roots_, tmp_2);
-    snakehead::shadow::root<11>(snk_roots_, xs);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::list<snakehead::Any> tmp_5 = snakehead::narrow_any_list(xs);
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
+    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(tmp_2));
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::print(snakehead::len(tmp_5));
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, snakehead::str> u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                                                   "u"};
-    snakehead::shadow::root<13>(snk_roots_, u);
+    snakehead::shadow::root<15>(snk_roots_, u);
     // L79: print(narrow(str, u) + "!")
-    snakehead::str tmp_3 = snakehead::narrow_member<1>(u);
-    snakehead::shadow::root<14>(snk_roots_, tmp_3);
-    snakehead::shadow::root<13>(snk_roots_, u);
+    snakehead::str tmp_6 = snakehead::narrow_member<1>(u);
+    snakehead::shadow::root<16>(snk_roots_, tmp_6);
+    snakehead::shadow::root<15>(snk_roots_, u);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_3 + "!");
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::print(tmp_6 + "!");
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::narrow_member<0>(u);
-            snakehead::shadow::root<13>(snk_roots_, u);
+            snakehead::shadow::root<15>(snk_roots_, u);
             SNK_CHECK(81);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L83: print("TypeError:", e)
+            snakehead::str tmp_7 = snakehead::exception_str(e);
+            snakehead::shadow::root<17>(snk_roots_, tmp_7);
+            SNK_CHECK(83);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_7);
+            snakehead::shadow::root<17>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<17>(snk_roots_);
+            SNK_CHECK(83);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_PASS
     snakehead::Any sq = snakehead::box(snakehead::init(square_obj.make(), 2.0));
-    snakehead::shadow::root<15>(snk_roots_, sq);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<18>(snk_roots_, sq);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L85: print(narrow(Square, sq).area())
-    Square* tmp_4 = snakehead::narrow_any_object<Square>(sq);
-    snakehead::shadow::root<16>(snk_roots_, tmp_4);
-    snakehead::shadow::root<15>(snk_roots_, sq);
+    Square* tmp_8 = snakehead::narrow_any_object<Square>(sq);
+    snakehead::shadow::root<19>(snk_roots_, tmp_8);
+    snakehead::shadow::root<18>(snk_roots_, sq);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_4->area());
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::print(tmp_8->area());
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::narrow_any_object<Circle>(sq);
-            snakehead::shadow::root<15>(snk_roots_, sq);
+            snakehead::shadow::root<18>(snk_roots_, sq);
             SNK_CHECK(87);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L89: print("TypeError:", e)
+            snakehead::str tmp_9 = snakehead::exception_str(e);
+            snakehead::shadow::root<20>(snk_roots_, tmp_9);
+            SNK_CHECK(89);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_9);
+            snakehead::shadow::root<20>(snk_roots_, tmp_9);
+            snakehead::shadow::unroot<20>(snk_roots_);
+            SNK_CHECK(89);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // typing_cast.py's top, which the initialisation runs.

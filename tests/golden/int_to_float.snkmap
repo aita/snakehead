@@ -20,31 +20,31 @@ file int_to_float.impl.cpp int_to_float.py
 87 29 return n / 2
 f 80 90 26 half
 93 32 def maybe(n: int) -> float | None:
-96 33 if n < 0:
-97 34 return None
-99 35 return n
-f 94 100 32 maybe
-103 38 def main() -> None:
-114 39 x: float = 2
-115 40 x += 0.5
-117 41 print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
-125 42 m = Mover(1)
-128 43 m.step(1.0)
-129 44 m.step(0.5)
-130 45 print(m.x + 0.0, m.y * 1.0, m.vx * 1.0)
-133 46 xs: list[float] = [1, 2.5, 3]
-135 47 xs.append(4)
-136 48 xs[0] = 7
-138 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
-153 50 d: dict[str, float] = {"a": 1}
-155 51 d["b"] = 2
-156 52 print(d["a"] + d["b"] + 0.0)
-159 53 b = Body(5)
-163 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
-169 55 print(maybe(-1), maybe(4) is None)
-179 56 t: tuple[float, float] = (1, 2)
-181 57 print(t[0] + t[1] + 0.0)
-185 58 n = 7
-186 59 y: float = n
-187 60 print(y * 1.0)
-f 104 189 38 main
+97 33 if n < 0:
+98 34 return None
+101 35 return n
+f 94 104 32 maybe
+107 38 def main() -> None:
+117 39 x: float = 2
+118 40 x += 0.5
+120 41 print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
+128 42 m = Mover(1)
+131 43 m.step(1.0)
+132 44 m.step(0.5)
+133 45 print(m.x + 0.0, m.y * 1.0, m.vx * 1.0)
+136 46 xs: list[float] = [1, 2.5, 3]
+138 47 xs.append(4)
+139 48 xs[0] = 7
+141 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
+156 50 d: dict[str, float] = {"a": 1}
+157 51 d["b"] = 2
+159 52 print(d["a"] + d["b"] + 0.0)
+165 53 b = Body(5)
+169 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
+175 55 print(maybe(-1), maybe(4) is None)
+186 56 t: tuple[float, float] = (1, 2)
+188 57 print(t[0] + t[1] + 0.0)
+192 58 n = 7
+193 59 y: float = n
+194 60 print(y * 1.0)
+f 108 196 38 main

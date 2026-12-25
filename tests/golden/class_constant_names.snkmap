@@ -25,11 +25,11 @@ f 133 140 55 __init__
 147 61 return Tag.made
 151 31 b = B()
 169 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
-173 34 b.x = 5
-174 36 print(b.x, B.x)
-176 49 print(Low(1, 9).b, Low.b)
-178 53 made = 0
-180 64 print(Tag().id, Tag().id)
-196 71 print(Own.Own)
-f 152 198 1 <module>
-201 31 b = B()
+174 34 b.x = 5
+175 36 print(b.x, B.x)
+178 49 print(Low(1, 9).b, Low.b)
+181 53 made = 0
+183 64 print(Tag().id, Tag().id)
+200 71 print(Own.Own)
+f 152 202 1 <module>
+205 31 b = B()

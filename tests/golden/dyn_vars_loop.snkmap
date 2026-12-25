@@ -27,39 +27,39 @@ f 81 90 15 __init__
 f 108 119 21 __init__
 122 25 def shown(self):
 128 26 return [f"{k}={v!r}" for k, v in vars(self).items()]
-f 123 186 25 shown
-222 35 def pairs(o):
-229 36 out = []
-249 37 for k, v in vars(o).items():
-278 38 out.append((k, v))
-283 37 for k, v in vars(o).items():
-284 39 return out
-f 223 285 35 pairs
-288 0 
-318 13 z = 1
-321 42 n = N(a=1, b="x")
-329 43 n.c = 3
-333 44 print(pairs(n), pairs(N()))
-351 45 m = M()
-358 46 m.q = 2
-361 47 setattr(m, "r", [3])
-365 48 m.a = "changed"
-370 49 print(pairs(m), pairs(M()))
-387 50 k = K()
-394 51 k.extra = (1, 2)
-399 52 print(k.shown(), pairs(P(1)))
-414 53 for name in vars(n):
-432 54 print(name)
-434 53 for name in vars(n):
-437 55 for v in vars(k).values():
-475 56 print(v)
-478 55 for v in vars(k).values():
-479 57 for bad in (3, "s", [1], None):
-493 58 try:
-496 59 pairs(bad)
-l 494 498
-500 61 print(e)
-l 499 501
-502 58 try:
-f 289 505 1 <module>
-508 0 
+f 123 187 25 shown
+223 35 def pairs(o):
+230 36 out = []
+250 37 for k, v in vars(o).items():
+279 38 out.append((k, v))
+284 37 for k, v in vars(o).items():
+285 39 return out
+f 224 286 35 pairs
+289 0 
+319 13 z = 1
+322 42 n = N(a=1, b="x")
+330 43 n.c = 3
+334 44 print(pairs(n), pairs(N()))
+353 45 m = M()
+360 46 m.q = 2
+363 47 setattr(m, "r", [3])
+367 48 m.a = "changed"
+372 49 print(pairs(m), pairs(M()))
+390 50 k = K()
+397 51 k.extra = (1, 2)
+402 52 print(k.shown(), pairs(P(1)))
+418 53 for name in vars(n):
+438 54 print(name)
+441 53 for name in vars(n):
+444 55 for v in vars(k).values():
+484 56 print(v)
+488 55 for v in vars(k).values():
+489 57 for bad in (3, "s", [1], None):
+505 58 try:
+508 59 pairs(bad)
+l 506 510
+514 61 print(e)
+l 511 518
+519 58 try:
+f 290 522 1 <module>
+525 0 

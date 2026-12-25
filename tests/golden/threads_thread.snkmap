@@ -246,12 +246,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file textwrap.cppm ../../stdlib/textwrap.py
 file textwrap.impl.cpp ../../stdlib/textwrap.py
 46 335 def dedent(text: str) -> str:
@@ -260,9 +260,9 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 72 354 l1 = min(non_blank_lines) if non_blank_lines else ""
 86 355 l2 = max(non_blank_lines) if non_blank_lines else ""
 99 356 margin = 0
-100 359 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-102 360 margin += 1
-106 361 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+102 359 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+115 360 margin += 1
+119 361 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
 file threads_thread.cppm threads_thread.py
 0 78 main()
 21 6 class Selfish(Thread):
@@ -274,73 +274,73 @@ file threads_thread.impl.cpp threads_thread.py
 f 24 37 7 __init__
 40 11 def run(self) -> None:
 46 12 self.said.append(f"{self.ident == get_ident()} {self.is_alive()}")
-57 13 try:
-60 14 self.join()
-l 58 62
-64 16 self.said.append(str(e))
-l 63 66
-67 13 try:
-f 41 68 11 run
-87 19 def nothing() -> None:
-90 23 def one(x: str) -> None:
-93 27 def said(e: BaseException) -> str:
-100 29 return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
-f 94 103 27 said
-106 32 def main() -> None:
-130 33 for _ in range(50):
-136 34 s = Selfish()
-139 35 assert s.ident is None and not s.is_alive()
-143 36 s.start()
-145 37 s.join()
-147 38 assert s.said == ["True True", "cannot join current thread"], str(s.said)
-155 40 lock = Lock()
-158 41 a = Thread(target=nothing, name="")
-171 42 b = Thread(target=one, args=("x",), name="mine")
-183 43 c = Thread(target=last_part, args=("x",))
-194 44 b.name += "!"
-198 45 print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
-220 47 big = 1e30
-221 48 a.start()
-240 49 for timeout in (big, float("nan"), float("inf")):
-252 50 try:
-255 51 a.join(timeout)
-l 253 257
-261 53 print(said(e))
-l 258 264
-265 50 try:
-266 54 try:
-269 55 lock.acquire(True, timeout)
-l 267 271
-275 57 print(said(e))
-l 272 278
-279 54 try:
-280 58 try:
-283 59 RLock().acquire(True, timeout)
-l 281 285
-289 61 print(said(e))
-l 286 292
-293 58 try:
-294 62 try:
-297 63 Event().wait(timeout)
-l 295 300
-304 65 print(said(e))
-l 301 307
-308 62 try:
-311 66 a.join(-5.0)
-314 67 try:
-317 68 lock.acquire(False, big)
-l 315 319
-323 70 print(said(e))
-l 320 327
-328 67 try:
-329 71 cond = Condition(lock)
-335 72 with cond:
-338 73 print(cond.wait(0.001), lock.locked())
-l 335 343
-344 72 with cond:
-345 74 print(lock.locked())
-f 107 348 32 main
-351 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
-f 352 358 1 <module>
-372 32 def main() -> None:
-377 78 main()
+58 13 try:
+61 14 self.join()
+l 59 63
+67 16 self.said.append(str(e))
+l 64 74
+75 13 try:
+f 41 76 11 run
+95 19 def nothing() -> None:
+98 23 def one(x: str) -> None:
+101 27 def said(e: BaseException) -> str:
+107 29 return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
+f 102 130 27 said
+133 32 def main() -> None:
+157 33 for _ in range(50):
+163 34 s = Selfish()
+166 35 assert s.ident is None and not s.is_alive()
+170 36 s.start()
+172 37 s.join()
+174 38 assert s.said == ["True True", "cannot join current thread"], str(s.said)
+182 40 lock = Lock()
+185 41 a = Thread(target=nothing, name="")
+198 42 b = Thread(target=one, args=("x",), name="mine")
+210 43 c = Thread(target=last_part, args=("x",))
+221 44 b.name += "!"
+225 45 print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
+251 47 big = 1e30
+252 48 a.start()
+271 49 for timeout in (big, float("nan"), float("inf")):
+283 50 try:
+286 51 a.join(timeout)
+l 284 288
+292 53 print(said(e))
+l 289 296
+297 50 try:
+298 54 try:
+301 55 lock.acquire(True, timeout)
+l 299 303
+307 57 print(said(e))
+l 304 311
+312 54 try:
+313 58 try:
+316 59 RLock().acquire(True, timeout)
+l 314 318
+322 61 print(said(e))
+l 319 326
+327 58 try:
+328 62 try:
+331 63 Event().wait(timeout)
+l 329 334
+338 65 print(said(e))
+l 335 342
+343 62 try:
+346 66 a.join(-5.0)
+349 67 try:
+352 68 lock.acquire(False, big)
+l 350 354
+358 70 print(said(e))
+l 355 363
+364 67 try:
+365 71 cond = Condition(lock)
+371 72 with cond:
+374 73 print(cond.wait(0.001), lock.locked())
+l 371 379
+380 72 with cond:
+381 74 print(lock.locked())
+f 134 384 32 main
+387 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
+f 388 394 1 <module>
+408 32 def main() -> None:
+413 78 main()

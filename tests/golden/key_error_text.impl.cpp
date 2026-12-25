@@ -71,8 +71,7 @@ SNK_SMALL snakehead::Int Named::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "key_error_text.py", 30};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     return snakehead::hash_str(name);
 }
 
@@ -81,8 +80,7 @@ SNK_SMALL snakehead::str Named::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "key_error_text.py", 33};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -113,29 +111,37 @@ void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snak
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::try_(
         [&] {
-            snakehead::print(d[Color::BLUE]);
+            SNK_FRAME(void);
+            // L39: print(d[Color.BLUE])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(Color::BLUE, item_1), 39);
+            snakehead::print(item_1);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
+            SNK_FRAME(void);
             // L41: print(k, repr(k), len(k.args))
             snakehead::str snk_h_print_arg1_41_8 = snakehead::exception_repr(k);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_41_8);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
             std::int64_t snk_h_print_arg2_41_8 = snakehead::len(snakehead::exception_args(k)).value();
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text0_41_8 = snakehead::exception_str(k);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_41_8);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_41_8, snk_h_print_arg1_41_8, snk_h_print_arg2_41_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_41_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_41_8);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -144,18 +150,22 @@ void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snak
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
+            SNK_FRAME(void);
             // L45: print(k, repr(k))
             snakehead::str snk_h_print_arg1_45_8 = snakehead::exception_repr(k);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_45_8);
+            SNK_CHECK(45);
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text0_45_8 = snakehead::exception_str(k);
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_text0_45_8);
+            SNK_CHECK(45);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_45_8, snk_h_print_arg1_45_8);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_45_8);
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_text0_45_8);
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(45);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -167,9 +177,16 @@ SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d)
     static constexpr snakehead::Function fn_{"spots", "key_error_text.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(d));
+    // L49: return d[Spot(2, "é")]
+    snakehead::Int item_1{};
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, d);
-    return d[snakehead::init_rooted(snakehead::make<Spot>(), 2, "é")];
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    SNK_REQUIRE(d.item(snakehead::init_rooted(snakehead::make<Spot>(), 2, "é"), item_1), 49);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return item_1;
 }
 
 // L52: def deeper(n: int) -> int:
@@ -215,7 +232,7 @@ void objects()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::dict<Named*, snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::set<Spot*>);
+              snakehead::str, snakehead::set<Spot*>, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -227,6 +244,7 @@ void objects()
             snakehead::shadow::safe_point();
             snakehead::print(spots_1);
             snakehead::shadow::root<0>(snk_roots_, spots_1);
+            SNK_CHECK(59);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
@@ -238,25 +256,30 @@ void objects()
             snakehead::shadow::safe_point();
             snakehead::print(deeper_1);
             snakehead::shadow::root<1>(snk_roots_, deeper_1);
+            SNK_CHECK(61);
             snakehead::shadow::safe_point();
             // L62: print(k, repr(k))
             snakehead::str snk_h_print_arg1_62_8 = snakehead::exception_repr(k);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_62_8);
+            SNK_CHECK(62);
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text0_62_8 = snakehead::exception_str(k);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_62_8);
+            SNK_CHECK(62);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_62_8, snk_h_print_arg1_62_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_62_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_62_8);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(62);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::dict<Named*, snakehead::Int> d = snakehead::dict<Named*, snakehead::Int>{{snakehead::init(snakehead::make<Named>(), "a"),
                                                                                          1}};
     snakehead::shadow::root<4>(snk_roots_, d);
+    SNK_CHECK(63);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -267,6 +290,7 @@ void objects()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
             snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
@@ -278,15 +302,24 @@ void objects()
             snakehead::shadow::safe_point();
             snakehead::print(deeper_2);
             snakehead::shadow::root<6>(snk_roots_, deeper_2);
+            SNK_CHECK(67);
             snakehead::shadow::safe_point();
-            snakehead::print(snakehead::exception_str(k));
+            // L68: print(k)
+            snakehead::str tmp_2 = snakehead::exception_str(k);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(68);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(68);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_PASS
     snakehead::set<Spot*> s = snakehead::set<Spot*>{snakehead::init_rooted(snakehead::make<Spot>(),
                                                                            1, "a")};
-    snakehead::shadow::root<7>(snk_roots_, s);
+    snakehead::shadow::root<8>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -296,7 +329,16 @@ void objects()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
-            snakehead::print(snakehead::exception_str(k));
+            SNK_FRAME(void);
+            // L73: print(k)
+            snakehead::str tmp_3 = snakehead::exception_str(k);
+            snakehead::shadow::root<9>(snk_roots_, tmp_3);
+            SNK_CHECK(73);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<9>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            SNK_CHECK(73);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -308,40 +350,69 @@ void bytes_and_enum_tuples()
     static constexpr snakehead::Function fn_{"bytes_and_enum_tuples", "key_error_text.py", 76};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::bytes, snakehead::Int>,
-              snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::bytes, snakehead::Int>, snakehead::Int,
+              snakehead::str, snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>,
+              snakehead::str);
     snakehead::dict<snakehead::bytes, snakehead::Int> b = snakehead::dict<snakehead::bytes, snakehead::Int>{{snakehead::bytes_literal<"a">(),
                                                                                                              1}};
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(b[snakehead::bytes_literal<"\377">()]);
+            SNK_FRAME(void);
+            // L79: print(b[b"\xff"])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(b.item(snakehead::bytes_literal<"\377">(), item_1), 79);
+            snakehead::shadow::root<1>(snk_roots_, item_1);
+            snakehead::shadow::safe_point();
+            snakehead::print(item_1);
+            snakehead::shadow::root<1>(snk_roots_, item_1);
+            SNK_CHECK(79);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
-            snakehead::print(snakehead::exception_str(k));
+            SNK_FRAME(void);
+            // L81: print(k)
+            snakehead::str tmp_1 = snakehead::exception_str(k);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(81);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(81);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int> t = snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>{{std::pair<Color,
                                                                                                                                              snakehead::Int>{Color::RED, 1},
                                                                                                                                              1}};
-    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::root<3>(snk_roots_, t);
     snakehead::try_(
         [&] {
-            snakehead::print(t[std::pair<Color, snakehead::Int>{Color::BLUE, 2}]);
+            SNK_FRAME(void);
+            // L84: print(t[(Color.BLUE, 2)])
+            snakehead::Int item_2{};
+            SNK_REQUIRE(t.item(std::pair<Color, snakehead::Int>{Color::BLUE, 2}, item_2), 84);
+            snakehead::print(item_2);
+            SNK_CHECK(84);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
-            snakehead::print(snakehead::exception_str(k));
+            SNK_FRAME(void);
+            // L86: print(k)
+            snakehead::str tmp_2 = snakehead::exception_str(k);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(86);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(86);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // key_error_text.py's top, which the initialisation runs.

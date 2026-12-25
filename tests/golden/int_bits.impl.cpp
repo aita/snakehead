@@ -62,11 +62,13 @@ void main()
             snakehead::print(x, bits_1, snakehead::int_bit_length(x));
             snakehead::shadow::root<2>(snk_roots_, bits_1);
             snakehead::shadow::root<1>(snk_roots_, x);
+            SNK_CHECK(15);
         }
     }
     snakehead::print(snakehead::int_bit_length(snakehead::Int(true)),
                      snakehead::int_bit_length(snakehead::Int(false)),
                      snakehead::int_bit_length(5));
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<265> k{&snakehead::bigint::Big::gc_type,
                                                                                               265,
@@ -89,6 +91,7 @@ void main()
     SNK_CHECK(18);
     snakehead::print(snk_u, isqrt_1 % 1000003, snk_u_1, isqrt_3);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::int_bits::HUGE_,
                      snakehead::floordiv(::snk::int_bits::HUGE_, snakehead::Int(7)),
@@ -96,6 +99,7 @@ void main()
                      snakehead::int_bit_length(::snk::int_bits::HUGE_),
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {1073741823u, 1073741823u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }()),
                      snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }()), ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())});
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
 }
 

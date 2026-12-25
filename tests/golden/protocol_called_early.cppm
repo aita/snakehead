@@ -196,7 +196,12 @@ template <Named_protocol Named_a, Sized2_protocol Sized2_b> snakehead::str both(
     SNK_CHECK(53);
     snakehead::Int size_1 = b->size();
     SNK_CHECK(53);
-    return snakehead::format(name_1, " ", size_1);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(name_1, " ", size_1);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(53);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // protocol_called_early.py's top, which the initialisation runs.

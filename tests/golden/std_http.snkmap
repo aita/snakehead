@@ -2,58 +2,58 @@ snakehead-sourcemap 1
 file http.cppm ../../stdlib/http/__init__.py
 file http.impl.cpp ../../stdlib/http/__init__.py
 33 234 def phrase(self) -> str:
-35 235 return _PHRASES[self.value]
-39 238 def description(self) -> str:
-41 239 return _DESCRIPTIONS[self.value]
-45 242 def is_informational(self) -> bool:
-48 243 return 100 <= self.value <= 199
-53 246 def is_success(self) -> bool:
-56 247 return 200 <= self.value <= 299
-61 250 def is_redirection(self) -> bool:
-64 251 return 300 <= self.value <= 399
-69 254 def is_client_error(self) -> bool:
-72 255 return 400 <= self.value <= 499
-77 258 def is_server_error(self) -> bool:
-80 259 return 500 <= self.value <= 599
-85 279 def description(self) -> str:
-87 280 return _METHODS[self.value]
-91 275 def __repr__(self) -> str:
-93 276 return "<HTTPMethod." + self.name + ">"
-97 20 _PHRASES: dict[int, str] = {
-166 85 _DESCRIPTIONS: dict[int, str] = {
-236 150 _METHODS: dict[str, str] = {
-253 20 _PHRASES: dict[int, str] = {
+37 235 return _PHRASES[self.value]
+43 238 def description(self) -> str:
+47 239 return _DESCRIPTIONS[self.value]
+53 242 def is_informational(self) -> bool:
+56 243 return 100 <= self.value <= 199
+61 246 def is_success(self) -> bool:
+64 247 return 200 <= self.value <= 299
+69 250 def is_redirection(self) -> bool:
+72 251 return 300 <= self.value <= 399
+77 254 def is_client_error(self) -> bool:
+80 255 return 400 <= self.value <= 499
+85 258 def is_server_error(self) -> bool:
+88 259 return 500 <= self.value <= 599
+93 279 def description(self) -> str:
+97 280 return _METHODS[self.value]
+106 275 def __repr__(self) -> str:
+108 276 return "<HTTPMethod." + self.name + ">"
+112 20 _PHRASES: dict[int, str] = {
+181 85 _DESCRIPTIONS: dict[int, str] = {
+251 150 _METHODS: dict[str, str] = {
+268 20 _PHRASES: dict[int, str] = {
 file std_http.cppm std_http.py
 file std_http.impl.cpp std_http.py
 22 6 def show() -> None:
-34 8 for code in [100, 101, 102, 103, 200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304,
-108 12 s = HTTPStatus(code)
-120 13 print(int(s), s, s.name, s.phrase, s.description, repr(s))
-142 14 print(s.is_informational, s.is_success, s.is_redirection, s.is_client_error, s.is_server_error)
-150 15 for m in HTTPMethod:
-159 16 print(m, m.name, m.value, m.description, repr(m), f"{m}")
-180 17 ok = HTTPStatus(200)
-191 18 print(ok == 200, ok == HTTPStatus.OK, ok is HTTPStatus.OK, ok < 300, ok + 1, f"{ok}", f"{ok:5d}|")
-199 19 print(HTTPStatus["NOT_FOUND"].phrase, http.HTTPStatus.IM_A_TEAPOT.value)
-207 20 print(HTTPStatus.CONTENT_TOO_LARGE, HTTPStatus(422).name, HTTPStatus(416).name, HTTPStatus(413).name)
-249 21 print(HTTPMethod("GET") == "GET", HTTPMethod["POST"] is HTTPMethod.POST, HTTPMethod.PUT.lower())
-260 22 codes: dict[int, str] = {200: "fine"}
-263 23 print(codes.get(HTTPStatus.OK), codes.get(HTTPStatus.NOT_FOUND, "none"))
-267 24 for bad in [999, 0]:
-274 25 try:
-278 26 HTTPStatus(bad)
-l 275 288
-290 28 print(e)
-l 289 291
-292 25 try:
-295 29 try:
-299 30 HTTPMethod("get")
-l 296 309
-311 32 print(e)
-l 310 313
-314 29 try:
-f 23 316 6 show
-319 2 import http
-326 35 show()
-f 320 328 1 <module>
-331 2 import http
+35 8 for code in [100, 101, 102, 103, 200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304,
+109 12 s = HTTPStatus(code)
+121 13 print(int(s), s, s.name, s.phrase, s.description, repr(s))
+144 14 print(s.is_informational, s.is_success, s.is_redirection, s.is_client_error, s.is_server_error)
+152 15 for m in HTTPMethod:
+161 16 print(m, m.name, m.value, m.description, repr(m), f"{m}")
+183 17 ok = HTTPStatus(200)
+195 18 print(ok == 200, ok == HTTPStatus.OK, ok is HTTPStatus.OK, ok < 300, ok + 1, f"{ok}", f"{ok:5d}|")
+227 19 print(HTTPStatus["NOT_FOUND"].phrase, http.HTTPStatus.IM_A_TEAPOT.value)
+236 20 print(HTTPStatus.CONTENT_TOO_LARGE, HTTPStatus(422).name, HTTPStatus(416).name, HTTPStatus(413).name)
+279 21 print(HTTPMethod("GET") == "GET", HTTPMethod["POST"] is HTTPMethod.POST, HTTPMethod.PUT.lower())
+291 22 codes: dict[int, str] = {200: "fine"}
+294 23 print(codes.get(HTTPStatus.OK), codes.get(HTTPStatus.NOT_FOUND, "none"))
+299 24 for bad in [999, 0]:
+306 25 try:
+310 26 HTTPStatus(bad)
+l 307 320
+324 28 print(e)
+l 321 328
+329 25 try:
+332 29 try:
+336 30 HTTPMethod("get")
+l 333 346
+350 32 print(e)
+l 347 359
+360 29 try:
+f 23 361 6 show
+364 2 import http
+371 35 show()
+f 365 373 1 <module>
+376 2 import http

@@ -32,7 +32,13 @@ struct steps final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     snakehead::KeyError* e_1 = nullptr;
     snakehead::list<snakehead::str> w_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> w_it_1;
+    snakehead::str tmp_3;
+    snakehead::str tmp_5;
+    snakehead::str tmp_6;
     snakehead::Int tmp_1;
+    snakehead::str tmp_2;
+    snakehead::Int item_1;
+    snakehead::str tmp_4;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;

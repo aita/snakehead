@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_http (std_http.py)
 imports http
-def show() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def show() -> None: may raise ValueError, KeyError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface 7921f16e6cade3664397cf2ecae13d9f

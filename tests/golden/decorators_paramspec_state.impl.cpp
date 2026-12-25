@@ -66,6 +66,7 @@ snakehead::Int Shape::area()
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n = snakehead::stored_global<snakehead::Int>(::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n);
     snakehead::print("area", "call",
                      ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n);
+    SNK_CHECK(17);
     return _decorated_decorators_paramspec_state_5_Shape_area();
 }
 
@@ -75,9 +76,14 @@ snakehead::str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
     static constexpr snakehead::Function fn_{"label", "decorators_paramspec_state.py", 129};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L132: return f"side {self.side}"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("side ", side);
+    snakehead::str value_1 = snakehead::format("side ", side);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(132);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L130: once def label(self) -> str:
@@ -148,6 +154,7 @@ snakehead::Int Cube::area()
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n = snakehead::stored_global<snakehead::Int>(::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n);
     snakehead::print("area", "call",
                      ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n);
+    SNK_CHECK(17);
     // L18: return f(*args, **kwargs)
     snakehead::Int _decorated_decorators_paramspec_state_4_Cube_area_1 = _decorated_decorators_paramspec_state_4_Cube_area();
     SNK_CHECK(18);
@@ -177,6 +184,7 @@ SNK_SMALL snakehead::Int add(snakehead::Int x, snakehead::Int y, snakehead::Int 
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n += 1;
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n = snakehead::stored_global<snakehead::Int>(::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n);
     snakehead::print("add", "call", ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n);
+    SNK_CHECK(17);
     return ::snk::decorators_paramspec_state::_decorated_add(x, y, n);
 }
 
@@ -207,6 +215,7 @@ SNK_SMALL snakehead::str snk_u_Zudecorated_shoutZd_2(snakehead::str s)
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print("shout", "call",
                      ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: return f(*args, **kwargs)
     snakehead::str _decorated_shout_1 = ::snk::decorators_paramspec_state::_decorated_shout(s);
@@ -244,6 +253,7 @@ SNK_SMALL snakehead::Int _decorated_compute(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("computing", k);
+    SNK_CHECK(87);
     return k * k;
 }
 
@@ -312,6 +322,7 @@ double half(double x)
                      ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_results.slice(-::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                      left);
     snakehead::shadow::root<1>(snk_roots_, left);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_first = snakehead::stored_global<snakehead::str>(::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label);
     return r;
@@ -325,7 +336,11 @@ namespace snk::decorators_paramspec_state {
 SNK_SMALL snakehead::str _decorated_name(snakehead::str first, snakehead::Int results)
 {
     static constexpr snakehead::Function fn_{"name", "decorators_paramspec_state.py", 96};
-    return first * results;
+    SNK_FRAME(snakehead::str);
+    // L99: return first * results
+    snakehead::str value_1 = first * results;
+    SNK_CHECK(99);
+    return value_1;
 }
 
 // L97: count def name(first: str, results: int) -> str:
@@ -340,6 +355,7 @@ SNK_SMALL snakehead::str snk_u_Zudecorated_nameZd_2(snakehead::str first, snakeh
     snakehead::shadow::root<0>(snk_roots_, first);
     snakehead::shadow::root<1>(snk_roots_, results);
     snakehead::print("name", "call", ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: return f(*args, **kwargs)
     snakehead::str _decorated_name_1 = ::snk::decorators_paramspec_state::_decorated_name(first,
@@ -386,6 +402,7 @@ snakehead::str name(snakehead::str first, snakehead::Int results)
                      ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.slice(-::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                      left);
     snakehead::shadow::root<2>(snk_roots_, left);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_first = snakehead::stored_global<snakehead::str>(::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label);
     return r;
@@ -426,6 +443,7 @@ void nothing(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("nothing", "call",
                      ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     ::snk::decorators_paramspec_state::_decorated_nothing(n);
     SNK_CHECK(18);
@@ -478,6 +496,7 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str);
     snakehead::print(::snk::decorators_paramspec_state::order);
+    SNK_CHECK(147);
     snakehead::shadow::safe_point();
     // L148: print(add(1), add(1, y=5), add(x=2, n=10))
     snakehead::Int add_1 = ::snk::decorators_paramspec_state::add(1, 2, 0);
@@ -487,6 +506,7 @@ void main()
     snakehead::Int add_3 = ::snk::decorators_paramspec_state::add(2, 2, 10);
     SNK_CHECK(148);
     snakehead::print(add_1, add_2, add_3);
+    SNK_CHECK(148);
     snakehead::shadow::safe_point();
     // L149: print(shout("a"), shout(s="b"))
     snakehead::str shout_1 = ::snk::decorators_paramspec_state::shout("a");
@@ -497,6 +517,7 @@ void main()
     snakehead::print(shout_1, shout_2);
     snakehead::shadow::root<0>(snk_roots_, shout_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(149);
     snakehead::shadow::safe_point();
     // L150: print(compute(3), compute(4))
     snakehead::Int compute_1 = ::snk::decorators_paramspec_state::compute(3);
@@ -504,6 +525,7 @@ void main()
     snakehead::Int compute_2 = ::snk::decorators_paramspec_state::compute(4);
     SNK_CHECK(150);
     snakehead::print(compute_1, compute_2);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
     // L151: print([half(x) for x in (1.0, 2.0, 3.0)])
     snakehead::list<double> snk_h_comp_151_10;
@@ -533,6 +555,7 @@ void main()
     snakehead::print(name_1, name_2);
     snakehead::shadow::root<3>(snk_roots_, name_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
     ::snk::decorators_paramspec_state::nothing(2);
     SNK_CHECK(153);
@@ -548,6 +571,7 @@ void main()
     snakehead::Int area_3 = a->area();
     SNK_CHECK(155);
     snakehead::print(area_1, area_2, area_3);
+    SNK_CHECK(155);
     snakehead::shadow::safe_point();
     // L157: print(a.label, b.label)
     snakehead::str label_1 = a->label();
@@ -558,6 +582,7 @@ void main()
     snakehead::print(label_1, label_2);
     snakehead::shadow::root<5>(snk_roots_, label_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(157);
     snakehead::shadow::safe_point();
     // L158: print(a.scale(2), b.scale(2), a.scale(2), a.side)
     snakehead::Int scale_1 = a->scale(2);
@@ -567,6 +592,7 @@ void main()
     snakehead::Int scale_3 = a->scale(2);
     SNK_CHECK(158);
     snakehead::print(scale_1, scale_2, scale_3, a->side);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
 }
 
@@ -586,6 +612,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_paramspec_state.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     ::snk::decorators_paramspec_state::order = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n = 0;
@@ -599,20 +626,30 @@ void snk_h_top()
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label = snakehead::stored_global<snakehead::str>("h");
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_results = snakehead::stored_global<snakehead::list<double>>(snakehead::list<double>());
     snakehead::shadow::safe_point();
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_first = snakehead::stored_global<snakehead::str>(snakehead::format(::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label,
-                                                                                                                                   ":",
-                                                                                                                                   ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit));
+    // L91:
+    snakehead::str value_1 = snakehead::format(::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label,
+                                               ":",
+                                               ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
+    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_first = snakehead::stored_global<snakehead::str>(value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_room = snakehead::stored_global<snakehead::Int>(::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit * 2);
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n = 0;
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit = 1;
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label = snakehead::stored_global<snakehead::str>("names");
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_results = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_first = snakehead::stored_global<snakehead::str>(snakehead::format(::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label,
-                                                                                                                                   ":",
-                                                                                                                                   ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit));
+    // L96:
+    snakehead::str value_2 = snakehead::format(::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label,
+                                               ":",
+                                               ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit);
+    snakehead::shadow::root<1>(snk_roots_, value_2);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
+    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_first = snakehead::stored_global<snakehead::str>(value_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_room = snakehead::stored_global<snakehead::Int>(::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit * 2);
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n = 0;
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n = 0;

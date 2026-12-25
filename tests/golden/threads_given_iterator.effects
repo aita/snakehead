@@ -30,7 +30,7 @@ add: noraise; may allocate: line 15 makes an int that has no range (`x` is a par
 keep: noraise; noalloc
 scale: noraise; may allocate: line 23 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 total: may raise ValueError, RuntimeError; may allocate: line 27 allocates a list
-totals: may raise ValueError, RuntimeError; may allocate: line 32 allocates a list
+totals: may raise RuntimeError, ValueError; may allocate: line 32 allocates a list
 pairs: may raise ValueError, RuntimeError; may allocate: line 36 allocates a list
 main: may raise RuntimeError, ValueError, OverflowError; may allocate: line 40 makes a function value, which allocates
 $init: may raise RuntimeError, ValueError, OverflowError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

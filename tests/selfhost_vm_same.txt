@@ -170,11 +170,13 @@ decorators_values
 decorators_wrappers
 decorplaces
 deep
+default_text_raises
 default_values_computed
 defaults
 del_module_top
 dict_changed_in_eq
 dict_changed_in_loop
+dict_changed_raises
 dict_comp_order
 dict_display_probes
 dict_dunder_calls
@@ -195,6 +197,7 @@ dict_reversed
 dict_union_other_keys
 dict_unpack
 dict_views
+dict_views_key_errors
 display_tables
 driven
 dyn_compressed_files
@@ -289,6 +292,7 @@ dyntyped
 dyntyped_refusals
 dynvalueclasses
 dynvalues
+element_errors
 entry
 enum_as_iterable
 enum_crossing
@@ -417,6 +421,7 @@ generator_except_as_twice
 generator_expressions
 generator_fault_inside
 generator_fault_outside
+generator_finally_delegates
 generator_finally_suspends
 generator_generic
 generator_generic_close_raises
@@ -427,6 +432,7 @@ generator_local_rename_collision
 generator_method_later
 generator_nested
 generator_over_enum
+generator_range_edge
 generator_regions
 generator_scope_exit
 generator_send_type
@@ -572,6 +578,7 @@ isinstance_value_call
 item_aug_values
 items_contains
 iterator_classes
+job_errors_caught
 jobs_basic
 jobs_generic
 jobs_many
@@ -620,6 +627,7 @@ log_names
 log_pipe
 log_sinks
 log_values
+log_values_raise
 long_chain
 long_line_string_brackets
 loop_else_print
@@ -819,6 +827,7 @@ rtti
 runtime_called_raises
 runtime_calls_order
 runtime_calls_ordered
+runtime_errors_caught
 runtime_hunt
 selfmodules
 sepmain
@@ -875,6 +884,7 @@ std_chainmap
 std_collections
 std_collections_more
 std_colorsys
+std_compression_big_ints
 std_compressed_files
 std_configparser
 std_copy
@@ -1006,6 +1016,7 @@ taken_after_arguments
 taken_source_first
 text
 text_changes_container
+text_dunders_raise_caught
 timeclash
 toplevel
 total_ordering

@@ -149,6 +149,7 @@ void snk_h_top()
     SNK_CHECK(24);
     snakehead::print(size_1, size_2);
     snakehead::shadow::root<4>(snk_roots_, size_1);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     ::snk::types_closable_files::shut(snakehead::list<::snk::_snakehead_protocols::Closable*>{snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BufferedReader*>>(::snk::types_closable_files::r),
                                                                                               snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::TextIOWrapper*>>(::snk::types_closable_files::t)});

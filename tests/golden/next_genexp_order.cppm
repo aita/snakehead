@@ -100,6 +100,7 @@ struct fail_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::list<snakehead::Int> fail_list_1;
+    snakehead::Int item_1;
 
     explicit fail_gen(snakehead::Int n);
 

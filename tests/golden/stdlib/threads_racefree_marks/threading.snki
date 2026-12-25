@@ -19,14 +19,14 @@ class Lock: heap
   def locked() -> bool: noalloc
   def __enter__() -> bool: may raise KeyboardInterrupt; noalloc
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; noalloc
-def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
+def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate
 class Thread: heap
   field _target: Callable[[], None] | None
   field name: str
   field _ident: int
   field _started: int
   field _done: int
-  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
+  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate; escapes target, name
   def start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ZeroDivisionError, KeyError, ValueError, RuntimeError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ZeroDivisionError, KeyError, ValueError, RuntimeError; may allocate
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout

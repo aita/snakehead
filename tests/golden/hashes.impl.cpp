@@ -46,6 +46,7 @@ void numbers()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(6);
             snakehead::print(snakehead::hash_int(n));
+            SNK_CHECK(7);
         }
     }
     double x;
@@ -78,6 +79,7 @@ void numbers()
             snakehead::Int tmp_2 = snakehead::hash_float(-x);
             SNK_CHECK(9);
             snakehead::print(tmp_1, tmp_2);
+            SNK_CHECK(9);
         }
     }
     x = 1.0;
@@ -93,6 +95,7 @@ void numbers()
             snakehead::Int tmp_4 = snakehead::hash_float(y * 3.0);
             SNK_CHECK(16);
             snakehead::print(tmp_3, tmp_4);
+            SNK_CHECK(16);
         }
     }
     // L17: print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) == hash(12345678901))
@@ -118,6 +121,7 @@ void numbers()
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::root<3>(snk_roots_, tmp_6);
     snakehead::shadow::root<4>(snk_roots_, tmp_8);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
 }
 
@@ -165,7 +169,10 @@ void texts()
                     snakehead::shadow::root<3>(snk_roots_, n);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(23);
-                    snakehead::str s = unit * n;
+                    // L24: s = unit * n
+                    snakehead::str value_1 = unit * n;
+                    SNK_CHECK(24);
+                    snakehead::str s = value_1;
                     snakehead::shadow::root<4>(snk_roots_, s);
                     // L25: print(hash(s), hash(s.encode("utf-8")))
                     snakehead::Int snk_u = snakehead::hash_str(s);
@@ -180,6 +187,7 @@ void texts()
                     snakehead::shadow::root<5>(snk_roots_, snk_u);
                     snakehead::shadow::root<6>(snk_roots_, tmp_1);
                     snakehead::shadow::unroot<6>(snk_roots_);
+                    SNK_CHECK(25);
                 }
             }
         }
@@ -218,6 +226,7 @@ void groups()
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])), hash(frozenset([-1, 2**61])))
     snakehead::frozenset<snakehead::Int> tmp_2 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
@@ -261,6 +270,7 @@ void groups()
     snakehead::shadow::root<8>(snk_roots_, snk_u_4);
     snakehead::shadow::root<9>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_h_comp_31_11;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_31_11);
@@ -284,6 +294,7 @@ void groups()
     }
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print(snk_h_sum_of_comp_32_13);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
 }
 

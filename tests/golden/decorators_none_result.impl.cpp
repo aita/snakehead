@@ -27,6 +27,7 @@ void _decorated_say(snakehead::str s)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(s)), 27);
     }
     snakehead::print(s);
+    SNK_CHECK(28);
 }
 
 }  // namespace snk::decorators_none_result

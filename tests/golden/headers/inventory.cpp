@@ -173,13 +173,6 @@ bool guarded::body_1(snakehead::Int& out)
     return false;
 }
 
-// L48: finally: (when an error that stays a fault unwinds the try)
-void guarded::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
-    snakehead::print("guarded done");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool guarded::snk_h_step(snakehead::Int& out)
 {
@@ -195,8 +188,7 @@ bool guarded::snk_h_step(snakehead::Int& out)
     case 0:
         // L48: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -205,7 +197,8 @@ bool guarded::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("guarded done");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();

@@ -463,7 +463,11 @@ template <class T> void deque<T>::_fill_left()
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::floordiv64(snakehead::len(snakehead::load(_right)).value() + 1, 2);
     for (std::int64_t i = n - 1; i > -1; i--) {
-        snakehead::load(_left).append(snakehead::load(_right)[i]);
+        // L93: self._left.append(self._right[i])
+        snakehead::list<T> snk_u = snakehead::load(_left);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(snakehead::load(_right).item(i, item_1), 93);
+        snk_u.append(item_1);
     }
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -478,7 +482,11 @@ template <class T> void deque<T>::_fill_right()
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::floordiv64(snakehead::len(snakehead::load(_left)).value() + 1, 2);
     for (std::int64_t i = n - 1; i > -1; i--) {
-        snakehead::load(_right).append(snakehead::load(_left)[i]);
+        // L100: self._right.append(self._left[i])
+        snakehead::list<T> snk_u = snakehead::load(_right);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(snakehead::load(_left).item(i, item_1), 100);
+        snk_u.append(item_1);
     }
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -640,11 +648,13 @@ template <class T> snakehead::Iterator<T>* deque<T>::_iter_of(deque<T>* other)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
     // L159: return iter(self._items()) if other is self else iter(other)
+    bool tmp_1 = snakehead::same_object(other, this);
+    SNK_CHECK(159);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Iterator<T>*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::Iterator<T>* value_1;
-    if (snakehead::same_object(other, this)) {
+    if (tmp_1) {
         snakehead::list<T> _items_1 = _items();
         SNK_CHECK(159);
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::iter_list(_items_1));
@@ -677,9 +687,15 @@ template <class T> T deque<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
                   170);
     }
     if (i < snakehead::small(n)) {
-        return snakehead::load(_left)[n - 1 - i.value()];
+        // L172: return self._left[n - 1 - i]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(snakehead::load(_left).item(n - 1 - i.value(), item_1), 172);
+        return item_1;
     }
-    return snakehead::load(_right)[i.value() - n];
+    // L173: return self._right[i - n]
+    T item_2 = snakehead::unfilled<T>();
+    SNK_REQUIRE(snakehead::load(_right).item(i.value() - n, item_2), 173);
+    return item_2;
 }
 
 // L175: def __setitem__(self, i: int, x: T, /) -> None:
@@ -696,9 +712,9 @@ template <class T> void deque<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
                   180);
     }
     if (i < snakehead::small(n)) {
-        snakehead::load(_left).set(n - 1 - i.value(), x);
+        SNK_REQUIRE(snakehead::load(_left).put(n - 1 - i.value(), x), 182);
     } else {
-        snakehead::load(_right).set(i.value() - n, x);
+        SNK_REQUIRE(snakehead::load(_right).put(i.value() - n, x), 184);
     }
 }
 
@@ -801,7 +817,6 @@ template <class T> bool deque<T>::snk_u_ZuZucontains_Zu(T x)
 template <class T> snakehead::str deque<T>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     snakehead::str result = {};
     if (snakehead::load(_in_repr)) {
@@ -820,19 +835,22 @@ template <class T> snakehead::str deque<T>::repr_()
                 snakehead::list<T> _items_1 = _items();
                 snakehead::shadow::root<2>(snk_roots_, _items_1);
                 SNK_CHECK(215);
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::format("deque(", _items_1, ")"));
+                snakehead::str value_1 = snakehead::format("deque(", _items_1, ")");
                 snakehead::shadow::root<2>(snk_roots_, _items_1);
                 snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_CHECK(215);
+                snakehead::shadow::root<1>(snk_roots_, result = value_1);
                 return;
             }
             // L216: return f"deque({self._items()!r}, maxlen={self._limit})"
             snakehead::list<T> _items_2 = _items();
             snakehead::shadow::root<3>(snk_roots_, _items_2);
             SNK_CHECK(216);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::format("deque(", _items_2, ", maxlen=", snakehead::load(_limit), ")"));
+            snakehead::str value_2 = snakehead::format("deque(", _items_2, ", maxlen=",
+                                                       snakehead::load(_limit), ")");
             snakehead::shadow::root<3>(snk_roots_, _items_2);
+            SNK_CHECK(216);
+            snakehead::shadow::root<1>(snk_roots_, result = value_2);
         },
         snakehead::finally([&] {
             snakehead::store(_in_repr, false);
@@ -966,9 +984,11 @@ template <class T> void deque<T>::insert(snakehead::Int i, T x)
     if (i <= snakehead::small(n)) {
         snakehead::load(_left).insert(n - i.value(), x);
         snakehead::shadow::root<2>(snk_roots_, x);
+        SNK_CHECK(274);
     } else {
         snakehead::load(_right).insert(i - snakehead::small(n), x);
         snakehead::shadow::root<2>(snk_roots_, x);
+        SNK_CHECK(276);
     }
     snakehead::store(this, _state,
                      snakehead::stored<snakehead::Int>(this, snakehead::load(_state) + 1));
@@ -1217,7 +1237,6 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuiadd_Zu(snakehead::Iterator<T>*
 template <class T> deque<T>* deque<T>::operator+(deque<T>* value)
 {
     SNK_LIB_FRAME(deque<T>*);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), deque<T>*, snakehead::list<T>, T);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1243,7 +1262,6 @@ template <class T> deque<T>* deque<T>::operator+(deque<T>* value)
 template <class T> deque<T>* deque<T>::operator*(snakehead::Int value)
 {
     SNK_LIB_FRAME(deque<T>*);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), deque<T>*);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1317,7 +1335,6 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(snakehead::Int value)
 template <class T> bool deque<T>::eq_(deque<T>* other)
 {
     SNK_LIB_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L353: return self._items() == other._items()
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::list<T>);

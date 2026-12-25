@@ -48,16 +48,16 @@ f 385 417 30 reassigned
 420 45 def main() -> None:
 436 46 for base in (0, -3, 2**31, 2**62 - 2, 2**62, 2**63 - 2, 2**63, 2**64, -(2**62) - 1, -(2**63) - 2, 2**100):
 452 47 print(back(base, base + 5), by(base, base + 8), reassigned(base, base + 3), list(gen(base, base + 3)))
-489 48 print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
-527 49 print(total(6), total(2**62 + 1), total(2**70))
-546 50 print(back(-(2**70), 3), back(3, 2**70), back(-(2**63), 2**63), back(-(2**63) - 1, 2**63 - 1))
-570 51 for i in reversed(range(2**63 - 3, 2**63 + 2)):
-601 52 print(i, end=" ")
-614 51 for i in reversed(range(2**63 - 3, 2**63 + 2)):
-619 52 print(i, end=" ")
-624 53 print()
-626 54 xs = [1, 2, 3]
-629 55 print([xs[i] for i in reversed(range(len(xs)))])
-f 421 664 45 main
-667 58 main()
-f 668 675 1 <module>
+490 48 print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
+529 49 print(total(6), total(2**62 + 1), total(2**70))
+549 50 print(back(-(2**70), 3), back(3, 2**70), back(-(2**63), 2**63), back(-(2**63) - 1, 2**63 - 1))
+574 51 for i in reversed(range(2**63 - 3, 2**63 + 2)):
+605 52 print(i, end=" ")
+619 51 for i in reversed(range(2**63 - 3, 2**63 + 2)):
+624 52 print(i, end=" ")
+629 53 print()
+631 54 xs = [1, 2, 3]
+634 55 print([xs[i] for i in reversed(range(len(xs)))])
+f 421 670 45 main
+673 58 main()
+f 674 681 1 <module>

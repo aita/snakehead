@@ -223,7 +223,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L28: print(halves(4), pairs(3), loop(5))
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<std::pair<double, bool>>);
+    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::list<std::pair<double, bool>>,
+              snakehead::str);
     snakehead::list<double> halves_1 = ::snk::range_counter_division::halves(4);
     snakehead::shadow::root<0>(snk_roots_, halves_1);
     SNK_CHECK(28);
@@ -238,6 +239,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, pairs_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print(past(2**70, 2**70 + 2))
     snakehead::list<double> past_1 = ::snk::range_counter_division::past(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
@@ -256,7 +258,16 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L33: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(33);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(33);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

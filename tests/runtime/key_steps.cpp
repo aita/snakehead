@@ -197,7 +197,7 @@ int main()
     snakehead::gc::set_test_mode(true);
     const std::uint64_t before = heap_stats().collections;
     auto program = [] { rounds(); };
-    const Outcome out = detail::enter_as(RecoveryRole::main, program);
+    const Outcome out = detail::enter_as(true, program);
     expect(static_cast<bool>(out), "the main entry returned");
     const std::uint64_t marks = heap_stats().collections - before;
     std::printf("key_steps: %llu marks\n", static_cast<unsigned long long>(marks));
@@ -205,6 +205,6 @@ int main()
     snakehead::gc::set_test_mode(false);
     snakehead::gc::set_clock(&read_ticks, &ticks);
     auto long_lists = [] { pieces(); };
-    expect(static_cast<bool>(detail::enter_as(RecoveryRole::main, long_lists)), "the second entry returned");
+    expect(static_cast<bool>(detail::enter_as(true, long_lists)), "the second entry returned");
     return failures == 0 ? 0 : 1;
 }

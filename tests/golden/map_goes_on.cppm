@@ -42,9 +42,6 @@ struct g final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snake
     // L44: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L44: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -77,9 +74,6 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 
     // L61: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L61: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

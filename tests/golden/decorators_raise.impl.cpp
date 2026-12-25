@@ -107,6 +107,7 @@ void snk_h_top()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print(::snk::decorators_raise::f(snakehead::Int(1)));
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
 

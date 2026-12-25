@@ -27,6 +27,7 @@ void Q::init_(snakehead::Any a)
         snakehead::shadow::safe_point_with(this, a, snk_h_comp_61_21);
         snk_h_comp_61_21.append(snakehead::box(std::pair<snakehead::Any,
                                                snakehead::Any>{a, snakehead::box(snakehead::Int(snk_h_v_i_61_21))}));
+        SNK_CHECK(61);
     }
     items = snakehead::stored<snakehead::Any>(this, snakehead::box(snk_h_comp_61_21));
     snakehead::shadow::safe_point_with(this);
@@ -79,6 +80,7 @@ snakehead::Any f(snakehead::Any px, snakehead::Any py)
             SNK_SAFEPOINT(6);
             snk_h_comp_6_12.append(snakehead::box(std::tuple<snakehead::Any, snakehead::Any,
                                                   snakehead::Any>{px, py, snakehead::box(snk_h_v_a_6_12)}));
+            SNK_CHECK(6);
         }
     }
     spots = snakehead::box(snk_h_comp_6_12);
@@ -125,6 +127,7 @@ snakehead::Any pairs(snakehead::Any xs)
         snakehead::shadow::root<2>(snk_roots_, snk_h_count11_31_11_11 += 1);
         snk_h_comp_11_11.append(snakehead::box(std::pair<snakehead::Any,
                                                snakehead::Any>{snk_h_v_i_11_11, snk_h_v_x_11_11}));
+        SNK_CHECK(11);
     }
     snakehead::shadow::root<3>(snk_roots_, snk_h_counted11_31_11_11);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -167,6 +170,7 @@ snakehead::Any nested(snakehead::Any a)
         snakehead::shadow::safe_point_with(a, snk_h_comp_21_11);
         snk_h_comp_21_11.append(snakehead::box(std::tuple<snakehead::Any, snakehead::Any,
                                                snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{a, snakehead::box(snakehead::Int(1))}), snakehead::box(snakehead::str("x")), snakehead::box(snakehead::list<snakehead::Any>{a})}));
+        SNK_CHECK(21);
     }
     return snakehead::box(snk_h_comp_21_11);
 }
@@ -182,6 +186,7 @@ snakehead::Any lists(snakehead::Any a)
         snakehead::shadow::safe_point_with(a, snk_h_comp_25_11);
         snk_h_comp_25_11.append(snakehead::box(snakehead::list<snakehead::Any>{a,
                                                                                snakehead::box(snakehead::Int(snk_h_v_i_25_11))}));
+        SNK_CHECK(25);
     }
     return snakehead::box(snk_h_comp_25_11);
 }
@@ -197,6 +202,7 @@ snakehead::Any lol(snakehead::Any a)
         snakehead::shadow::safe_point_with(a, snk_h_comp_29_11);
         snk_h_comp_29_11.append(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{a, snakehead::box(snakehead::Int(snk_h_v_i_29_11))}),
                                                                                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(snk_h_v_i_29_11)), a})}));
+        SNK_CHECK(29);
     }
     return snakehead::box(snk_h_comp_29_11);
 }
@@ -226,6 +232,7 @@ snakehead::Any keyed(snakehead::Any a)
         snakehead::shadow::safe_point();
         snk_h_comp_37_11.append(snakehead::box(std::pair<snakehead::Any,
                                                snakehead::Any>{snakehead::box(snakehead::Int(snk_h_v_k_37_11)), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(snk_h_v_k_37_11)), a})}));
+        SNK_CHECK(37);
     }
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
                                                {snakehead::box(snk_h_comp_37_11)});
@@ -253,6 +260,7 @@ snakehead::Any dl(snakehead::Any a)
         snakehead::shadow::safe_point();
         snk_h_comp_41_11.append(snakehead::box(std::pair<snakehead::Any,
                                                snakehead::Any>{snakehead::box(snakehead::Int(snk_h_v_k_41_11)), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(snk_h_v_k_41_11)), a})})}));
+        SNK_CHECK(41);
     }
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
                                                {snakehead::box(snk_h_comp_41_11)});
@@ -280,6 +288,7 @@ snakehead::Any sets(snakehead::Any a)
         snakehead::shadow::safe_point();
         snk_h_comp_45_11.append(snakehead::box(std::pair<snakehead::Any,
                                                snakehead::Any>{a, snakehead::box(snakehead::Int(snk_h_v_k_45_11))}));
+        SNK_CHECK(45);
     }
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "set",
                                                {snakehead::box(snk_h_comp_45_11)});
@@ -310,6 +319,7 @@ snakehead::Any default_()
         snk_h_comp_49_11.append(snakehead::box(std::pair<snakehead::Any,
                                                snakehead::Any>{tmp_1, snakehead::box(snakehead::Int(1))}));
         snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(49);
     }
     return snakehead::box(snk_h_comp_49_11);
 }
@@ -362,6 +372,7 @@ snakehead::Any typed(snakehead::Int n)
             SNK_SAFEPOINT(53);
             snk_h_comp_53_9.append(snakehead::box(snk_h_v_i_53_9_big_1));
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_53_9_big_1);
+            SNK_CHECK(53);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -374,6 +385,7 @@ snakehead::Any typed(snakehead::Int n)
             for (; snk_h_v_i_53_9 < snk_h_v_i_53_9_end_1; snk_h_v_i_53_9++) {
                 snakehead::shadow::safe_point();
                 snk_h_comp_53_9.append(snakehead::box(snakehead::Int(snk_h_v_i_53_9)));
+                SNK_CHECK(53);
             }
         }
     }
@@ -677,8 +689,11 @@ void snk_h_top()
             ::snk::dynamic_list_of_tuples::_dyn_r_67_0 = _dyn_r_67_0_item_1;
             SNK_SAFEPOINT(67);
             ::snk::dynamic_list_of_tuples::snk_h_set_Zudyn_r_67_0 = true;
-            ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(::snk::dynamic_list_of_tuples::_dyn_r_67_0);
+            // L67: r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+            snakehead::Any _dyn_r_67_0_1 = ::snk::dynamic_list_of_tuples::_dyn_r_67_0;
+            ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(_dyn_r_67_0_1);
             snakehead::print(::snk::dynamic_list_of_tuples::r);
+            SNK_CHECK(68);
         }
     }
     // L69: q = Q(3)
@@ -723,6 +738,7 @@ void snk_h_top()
     snakehead::print(tmp_1, tmp_4, tmp_6);
     snakehead::shadow::root<15>(snk_roots_, tmp_1);
     snakehead::shadow::root<18>(snk_roots_, tmp_4);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: s = f(1, 2)
     snakehead::Any f_2 = ::snk::dynamic_list_of_tuples::f(snakehead::box(snakehead::Int(1)),
@@ -762,8 +778,11 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(75);
         ::snk::dynamic_list_of_tuples::snk_h_set_Zudyn_x_75_0 = true;
-        ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(::snk::dynamic_list_of_tuples::_dyn_x_75_0);
+        // L75: x in s:
+        snakehead::Any _dyn_x_75_0_1 = ::snk::dynamic_list_of_tuples::_dyn_x_75_0;
+        ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(_dyn_x_75_0_1);
         snakehead::print(::snk::dynamic_list_of_tuples::x);
+        SNK_CHECK(76);
     }
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(75);
@@ -771,6 +790,7 @@ void snk_h_top()
     snakehead::Any annotated_1 = ::snk::dynamic_list_of_tuples::annotated(2);
     SNK_CHECK(85);
     snakehead::print(annotated_1);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
 }
 

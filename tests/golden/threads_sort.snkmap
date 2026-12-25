@@ -78,12 +78,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sort.cppm threads_sort.py
 0 84 main()
 21 5 class Item:
@@ -120,71 +120,71 @@ f 93 162 17 sorts
 172 27 made: list[str] = []
 173 28 for i in range(rounds):
 209 29 for x in xs.copy():
-216 30 if x.word != f"w{x.n}":
-217 31 wrong += 1
-221 32 made.append("m" * (i % 50))
-227 28 for i in range(rounds):
-231 29 for x in xs.copy():
-238 30 if x.word != f"w{x.n}":
-240 31 wrong += 1
-244 32 made.append("m" * (i % 50))
-251 33 with lock:
-252 34 out.append(wrong)
-l 251 253
-255 33 with lock:
-f 167 257 25 reads
-260 37 def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
-262 38 if len(shelf.lists) == 0:
-263 39 shelf.lists.append(xs)
-265 40 return -x.n
-269 43 def churn(rounds: int) -> int:
-274 44 kept: list[list[int]] = []
-275 45 for i in range(rounds):
-304 46 kept.append([i, i + 1])
-306 47 if len(kept) > 50:
-307 48 kept.clear()
-314 45 for i in range(rounds):
-318 46 kept.append([i, i + 1])
-320 47 if len(kept) > 50:
-321 48 kept.clear()
-326 49 return len(kept)
-f 270 327 43 churn
-329 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-f 330 335 56 <lambda>
-344 52 def own(shelf: Shelf, rounds: int) -> None:
-355 53 for _ in range(rounds):
-381 54 mine = [Item(i) for i in range(40)]
-400 55 shelf.lists.clear()
-402 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-408 57 churn(200)
-415 53 for _ in range(rounds):
-419 54 mine = [Item(i) for i in range(40)]
-438 55 shelf.lists.clear()
-440 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-446 57 churn(200)
-f 345 451 52 own
-454 60 def main() -> None:
-469 61 shelf = Shelf()
-473 62 shelf.items = [Item(i) for i in range(200)]
-492 63 lock = Lock()
-494 64 out: list[int] = []
-496 65 ts = [Thread(target=sorts, args=(shelf.items, 60)) for _ in range(2)]
-524 66 ts += [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
-555 67 for t in ts:
-560 68 t.start()
-563 69 for t in ts:
-568 70 t.join()
-573 71 print(out, all(x.word == f"w{x.n}" for x in shelf.items))
-593 73 other = Shelf()
-598 74 t = Thread(target=own, args=(other, 20))
-606 75 t.start()
-608 76 churn(20000)
-610 77 t.join()
-613 78 churn(20000)
-615 79 last = other.lists[0]
-619 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
-f 455 645 60 main
-648 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
-f 649 655 1 <module>
-669 60 def main() -> None:
-674 84 main()
+218 30 if x.word != f"w{x.n}":
+223 31 wrong += 1
+229 32 made.append("m" * (i % 50))
+237 28 for i in range(rounds):
+241 29 for x in xs.copy():
+250 30 if x.word != f"w{x.n}":
+255 31 wrong += 1
+261 32 made.append("m" * (i % 50))
+269 33 with lock:
+270 34 out.append(wrong)
+l 269 271
+273 33 with lock:
+f 167 275 25 reads
+278 37 def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
+280 38 if len(shelf.lists) == 0:
+281 39 shelf.lists.append(xs)
+283 40 return -x.n
+287 43 def churn(rounds: int) -> int:
+292 44 kept: list[list[int]] = []
+293 45 for i in range(rounds):
+322 46 kept.append([i, i + 1])
+324 47 if len(kept) > 50:
+325 48 kept.clear()
+332 45 for i in range(rounds):
+336 46 kept.append([i, i + 1])
+338 47 if len(kept) > 50:
+339 48 kept.clear()
+344 49 return len(kept)
+f 288 345 43 churn
+347 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+f 348 353 56 <lambda>
+362 52 def own(shelf: Shelf, rounds: int) -> None:
+373 53 for _ in range(rounds):
+399 54 mine = [Item(i) for i in range(40)]
+418 55 shelf.lists.clear()
+420 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+426 57 churn(200)
+433 53 for _ in range(rounds):
+437 54 mine = [Item(i) for i in range(40)]
+456 55 shelf.lists.clear()
+458 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+464 57 churn(200)
+f 363 469 52 own
+472 60 def main() -> None:
+488 61 shelf = Shelf()
+492 62 shelf.items = [Item(i) for i in range(200)]
+511 63 lock = Lock()
+513 64 out: list[int] = []
+515 65 ts = [Thread(target=sorts, args=(shelf.items, 60)) for _ in range(2)]
+543 66 ts += [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
+574 67 for t in ts:
+579 68 t.start()
+582 69 for t in ts:
+587 70 t.join()
+592 71 print(out, all(x.word == f"w{x.n}" for x in shelf.items))
+618 73 other = Shelf()
+623 74 t = Thread(target=own, args=(other, 20))
+631 75 t.start()
+633 76 churn(20000)
+635 77 t.join()
+638 78 churn(20000)
+641 79 last = other.lists[0]
+647 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
+f 473 683 60 main
+686 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
+f 687 693 1 <module>
+707 60 def main() -> None:
+712 84 main()

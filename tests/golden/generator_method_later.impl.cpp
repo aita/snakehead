@@ -349,6 +349,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, squares_1);
     snakehead::shadow::root<4>(snk_roots_, total_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
     snakehead::list<snakehead::str> tags_1 = snakehead::init(tagged_obj.make(),
@@ -367,6 +368,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, highest_1);
     snakehead::shadow::root<6>(snk_roots_, tags_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }
 

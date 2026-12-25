@@ -69,8 +69,9 @@ void fail(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     // L20: raise ValueError(f"number {n}")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("number ", n))),
-              20);
+    snakehead::str value_1 = snakehead::format("number ", n);
+    SNK_CHECK(20);
+    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 20);
 }
 
 // L23: def report(n: int) -> Report:
@@ -242,6 +243,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(churn_1);
     snakehead::shadow::root<2>(snk_roots_, churn_1);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     for (Report* r : reports) {
         snakehead::shadow::root<3>(snk_roots_, r);
@@ -250,13 +252,16 @@ void main()
         // L50: r.tb = reports[(int(r.at * 2) + 1) % 50].tb
         snakehead::Int tmp_1 = snakehead::to_int(r->at * 2.0);
         SNK_CHECK(50);
-        r->tb = snakehead::stored<snakehead::Traceback*>(r,
-                                                         reports[snakehead::own::mod<1>(tmp_1 + 1, snakehead::Int(50))]->tb);
+        Report* item_1 = nullptr;
+        SNK_REQUIRE(reports.item(snakehead::own::mod<1>(tmp_1 + 1, snakehead::Int(50)), item_1),
+                    50);
+        r->tb = snakehead::stored<snakehead::Traceback*>(r, item_1->tb);
     }
     // L51: print(churn(200000))
     snakehead::Int churn_2 = ::snk::traceback_field::churn(200000);
     SNK_CHECK(51);
     snakehead::print(churn_2);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
     double snk_h_sum_of_comp_52_14 = 0.0;
@@ -296,6 +301,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snk_h_sum_of_comp_52_14, snk_h_comp_52_52.sorted());
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
 }
 

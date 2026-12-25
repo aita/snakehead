@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_match_field.cppm threads_match_field.py
 21 8 class A:
 33 13 class B:
@@ -97,25 +97,25 @@ file threads_match_field.impl.cpp threads_match_field.py
 87 28 match self.x.e:
 92 29 case A():
 94 30 self.x.e = B("from " + str(self.x.e.n))
-102 31 return "A"
-105 33 self.x.e = A(len(self.x.e.s))
-113 34 return "B"
-f 83 115 27 go
-130 40 def run() -> None:
-137 41 print(SHARED[0].go(), SHARED[0].go())
-f 131 147 40 run
-150 44 def main() -> None:
-155 45 y = Y(X(A(5)))
-161 46 print(y.go(), y.go())
-171 47 SHARED.append(y)
-173 48 t = Thread(target=run)
-184 49 t.start()
-186 50 t.join()
-189 51 e = y.x.e
-192 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-f 151 203 44 main
-206 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
-213 37 SHARED: list[Y] = []
-216 55 main()
-f 207 218 1 <module>
-221 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+106 31 return "A"
+109 33 self.x.e = A(len(self.x.e.s))
+117 34 return "B"
+f 83 119 27 go
+134 40 def run() -> None:
+140 41 print(SHARED[0].go(), SHARED[0].go())
+f 135 160 40 run
+163 44 def main() -> None:
+168 45 y = Y(X(A(5)))
+175 46 print(y.go(), y.go())
+186 47 SHARED.append(y)
+188 48 t = Thread(target=run)
+199 49 t.start()
+201 50 t.join()
+204 51 e = y.x.e
+207 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
+f 164 234 44 main
+237 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+244 37 SHARED: list[Y] = []
+247 55 main()
+f 238 249 1 <module>
+252 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

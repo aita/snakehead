@@ -32,8 +32,8 @@ f 131 137 36 d
 152 41 for m in mix:
 161 42 m = m * 2
 166 43 print(m)
-169 44 m = None
-172 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-229 46 print(code(a), code(b), code(c), code(d))
-f 141 248 1 <module>
-251 40 mix = [1, "a"]
+170 44 m = None
+173 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+231 46 print(code(a), code(b), code(c), code(d))
+f 141 251 1 <module>
+254 40 mix = [1, "a"]

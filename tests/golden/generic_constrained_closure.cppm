@@ -154,9 +154,14 @@ template <> inline double Calc::scaled<double>(double x)
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_5{};
+    // L26: return x * 2 + f(1)
+    double value_1{};
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, f);
-    return x * 2.0 + snakehead::to_float(f(snakehead::Int(1)));
+    SNK_REQUIRE(snakehead::to_float(f(snakehead::Int(1)), value_1), 26);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return x * 2.0 + value_1;
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
 template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>(snakehead::list<snakehead::Int> xs)
@@ -305,9 +310,14 @@ template <> inline double scaled<double>(double x)
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_3{};
+    // L18: return x * by(1)
+    double value_1{};
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, by);
-    return x * snakehead::to_float(by(snakehead::Int(1)));
+    SNK_REQUIRE(snakehead::to_float(by(snakehead::Int(1)), value_1), 18);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return x * value_1;
 }
 
 // L51: def main() -> None:

@@ -52,14 +52,18 @@ void A::show(snakehead::tuple_of<snakehead::Int> xs, snakehead::str sep)
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_14_28);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(14);
-        snk_h_comp_14_28.append(snakehead::to_str(snk_h_v_x_14_28));
+        // L14: [str(x) for x in xs]))
+        snakehead::str tmp_1 = snakehead::to_str(snk_h_v_x_14_28);
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_14_28);
+        SNK_CHECK(14);
+        snk_h_comp_14_28.append(tmp_1);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print("A", sep.join(snk_h_comp_14_28));
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_14_28);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 
@@ -112,14 +116,18 @@ void B::show(snakehead::tuple_of<snakehead::Int> xs, snakehead::str sep)
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_29_28);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);
-        snk_h_comp_29_28.append(snakehead::to_str(snk_h_v_x_29_28));
+        // L29: [str(x) for x in xs]))
+        snakehead::str tmp_1 = snakehead::to_str(snk_h_v_x_29_28);
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_29_28);
+        SNK_CHECK(29);
+        snk_h_comp_29_28.append(tmp_1);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print("B", sep.join(snk_h_comp_29_28));
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_29_28);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
 }
 
@@ -293,6 +301,7 @@ SNK_SMALL snakehead::Int noisy(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("arg", k);
+    SNK_CHECK(44);
     return k;
 }
 
@@ -431,10 +440,12 @@ void kinds(snakehead::list<std::variant<A*, B*, C*>> xs)
                          x.index() == 0 ? (*std::get_if<0>(&x))->n : x.index() == 1 ? (*std::get_if<1>(&x))->n : (*std::get_if<2>(&x))->n);
         snakehead::shadow::root<1>(snk_roots_, x);
         snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(64);
         if (x.index() == 0 || x.index() == 1) {
             snakehead::print(x.index() == 0 ? (*std::get_if<0>(&x))->m(3) : (*std::get_if<1>(&x))->m(3, 2),
                              ::snk::union_methods::union_text_(x.index() == 0 ? (*std::get_if<0>(&x))->tag : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, (*std::get_if<1>(&x))->tag}));
             snakehead::shadow::root<1>(snk_roots_, x);
+            SNK_CHECK(66);
         }
         if (!(x.index() == 0)) {
             std::variant<A*, B*, C*> snk_h_part_union_object_68_12 = x;
@@ -451,6 +462,7 @@ void kinds(snakehead::list<std::variant<A*, B*, C*>> xs)
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::print(x.index() == 1 ? (*std::get_if<1>(&x))->n : (*std::get_if<2>(&x))->n);
             snakehead::shadow::root<1>(snk_roots_, x);
+            SNK_CHECK(69);
         }
     }
 }
@@ -608,6 +620,7 @@ void snk_h_top()
     snakehead::print(f_1, f_2);
     snakehead::shadow::root<2>(snk_roots_, f_1);
     snakehead::shadow::root<3>(snk_roots_, f_2);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     // L98: make(True).show(noisy(1), noisy(2))
     std::variant<A*, B*> snk_h_part_union_98_0 = ::snk::union_methods::make(true);
@@ -671,6 +684,7 @@ void snk_h_top()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::Int snk_h_part_union_result_99_6 = value_1;
     snakehead::print(snk_h_part_union_result_99_6);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_held_value100_15 = ::snk::union_methods::noisy(9);
     snakehead::shadow::root<13>(snk_roots_, snk_h_held_value100_15);
@@ -735,6 +749,7 @@ void snk_h_top()
     snakehead::shadow::root<18>(snk_roots_, both_2);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     // L103: top: A | B = make(True)
     std::variant<A*, B*> make_1 = ::snk::union_methods::make(true);
@@ -761,6 +776,7 @@ void snk_h_top()
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::print(::snk::union_methods::top.index() == 0 ? (*std::get_if<0>(&::snk::union_methods::top))->n : (*std::get_if<1>(&::snk::union_methods::top))->n,
                      ::snk::union_methods::union_text_(::snk::union_methods::top.index() == 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, (*std::get_if<0>(&::snk::union_methods::top))->kind()} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, (*std::get_if<1>(&::snk::union_methods::top))->kind()}));
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     // L106: print(last({0: "d"}), last(["l", "m"]))
     snakehead::str last_1 = ::snk::union_methods::last(std::variant<snakehead::dict<snakehead::Int,
@@ -772,6 +788,7 @@ void snk_h_top()
                                                        snakehead::list<snakehead::str>>{std::in_place_index<1>, snakehead::list<snakehead::str>{"l", "m"}});
     SNK_CHECK(106);
     snakehead::print(last_1, last_2);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L107: print(one(None), one(A()), one(B()))
     snakehead::Int one_1 = ::snk::union_methods::one(std::variant<A*, B*,
@@ -791,6 +808,7 @@ void snk_h_top()
     snakehead::shadow::root<22>(snk_roots_, one_1);
     snakehead::shadow::root<23>(snk_roots_, one_2);
     snakehead::shadow::root<24>(snk_roots_, one_3);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     // L120: print(Pair(A()).step(), Pair(B()).step())
     snakehead::Int step_1 = snakehead::init(snakehead::make<Pair>(), std::variant<A*,
@@ -802,6 +820,7 @@ void snk_h_top()
     SNK_CHECK(120);
     snakehead::print(step_1, step_2);
     snakehead::shadow::root<25>(snk_roots_, step_1);
+    SNK_CHECK(120);
     snakehead::shadow::safe_point();
 }
 

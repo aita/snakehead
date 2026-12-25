@@ -155,7 +155,7 @@ void main()
               std::tuple<snakehead::Int, snakehead::str, double>, std::pair<P*, snakehead::Int>,
               snakehead::tuple_of<snakehead::Int>, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, snakehead::str>, snakehead::bytes, snakehead::Int,
-              snakehead::Any, Tree*);
+              snakehead::Any, Tree*, snakehead::str, Tree*);
     Tree* r = snakehead::init_rooted(snakehead::make<Tree>(), "r", nullptr);
     snakehead::shadow::root<0>(snk_roots_, r);
     SNK_CHECK(47);
@@ -181,13 +181,18 @@ void main()
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     k->name = snakehead::stored<snakehead::str>(k, "changed");
-    r->ps[0]->x = 9;
+    // L53: r.ps[0].x = 9
+    P* item_1 = nullptr;
+    SNK_REQUIRE(r->ps.item(0, item_1), 53);
+    item_1->x = 9;
     std::get<0>(r->tp)->x = 8;
     snakehead::shadow::safe_point();
     // L55: print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
     snakehead::str snk_u = s->name;
     snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::str snk_u_1 = s->kids[0]->name;
+    Tree* item_2 = nullptr;
+    SNK_REQUIRE(s->kids.item(0, item_2), 55);
+    snakehead::str snk_u_1 = item_2->name;
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     bool snk_u_2 = snakehead::same_object(s->kids.unchecked(0)->up, s);
     bool snk_u_3 = s->c == Color::RED;
@@ -225,6 +230,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: s2 = copy.copy(r)
     snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(r));
@@ -238,11 +244,22 @@ void main()
     snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    snakehead::print(s2->name, snakehead::py_eq(s2->ps, r->ps),
-                     snakehead::same_object(s2->kids[0], k));
-    snakehead::shadow::unroot<1>(snk_roots_);
+    // L57: print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+    snakehead::str snk_u_11 = s2->name;
+    snakehead::shadow::root<15>(snk_roots_, snk_u_11);
+    bool snk_u_12 = snakehead::py_eq(s2->ps, r->ps);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    Tree* item_3 = nullptr;
+    SNK_REQUIRE(s2->kids.item(0, item_3), 57);
+    snakehead::shadow::root<16>(snk_roots_, item_3);
     snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::print(snk_u_11, snk_u_12, snakehead::same_object(item_3, k));
+    snakehead::shadow::root<15>(snk_roots_, snk_u_11);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }
 

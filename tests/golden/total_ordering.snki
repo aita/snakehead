@@ -63,6 +63,6 @@ class Raises: heap
   def __gt__(other: Raises) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
   def __ge__(other: Raises) -> bool: may raise ValueError, RecursionError; noalloc
 def largest[T](xs: list[T]) -> T: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes xs
-def $init() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError; may allocate
-cpp-interface ca5b93f8cbf0997f7eecba28064fc9f8
+def $init() -> None: may raise NameError, KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise NameError, KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError, UnicodeEncodeError; may allocate
+cpp-interface 6c5573a3cab1f2e9188000bff027f552

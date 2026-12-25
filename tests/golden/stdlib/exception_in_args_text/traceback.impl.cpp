@@ -125,11 +125,11 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
             SNK_CHECK(238);
             snakehead::shadow::root<3>(snk_roots_, notes = tmp_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
+        snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::shadow::root<3>(snk_roots_, notes = snakehead::list<snakehead::str>());
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     for (snakehead::str note : notes) {
         snakehead::shadow::root<4>(snk_roots_, note);
         // L242: for part in note.split("\n"):

@@ -7,7 +7,7 @@ file system_exit_zero.impl.cpp system_exit_zero.py
 28 8 return xs[0]
 f 20 29 5 check
 32 11 print(check([4]))
-44 12 print(check([]))
-51 13 print("not reached")
-f 33 53 1 <module>
-56 11 print(check([4]))
+45 12 print(check([]))
+53 13 print("not reached")
+f 33 55 1 <module>
+58 11 print(check([4]))

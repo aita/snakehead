@@ -61,11 +61,20 @@ void fail(snakehead::Int k)
         SNK_RAISE(snakehead::exception_with<Odd>(snakehead::box(1.5), snakehead::Any()), 20);
     }
     if (k == 5) {
-        snakehead::print(snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}["it's"]);
+        // L22: print({"x": 1}["it's"])
+        snakehead::Int item_1{};
+        SNK_REQUIRE((snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}.item("it's", item_1)),
+                    22);
+        snakehead::print(item_1);
+        SNK_CHECK(22);
         snakehead::shadow::safe_point();
     }
     if (k == 6) {
-        snakehead::print(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}}[2]);
+        // L24: print({1: 1}[2])
+        snakehead::Int item_2{};
+        SNK_REQUIRE((snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}}.item(2, item_2)), 24);
+        snakehead::print(item_2);
+        SNK_CHECK(24);
         snakehead::shadow::safe_point();
     }
     if (k == 7) {
@@ -99,6 +108,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "exception_args_kinds.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     for (std::int64_t k = 0; k < 11; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(37);
@@ -112,9 +122,19 @@ void main()
                     SNK_CHECK(39);
                 },
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-                    snakehead::print(k, snakehead::exception_str(e), snakehead::exception_repr(e));
+                    SNK_FRAME(void);
+                    // L41: print(k, str(e), repr(e))
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+                    SNK_CHECK(41);
+                    snakehead::str tmp_2 = snakehead::exception_repr(e);
+                    SNK_CHECK(41);
+                    snakehead::print(k, tmp_1, tmp_2);
+                    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+                    snakehead::shadow::unroot<0>(snk_roots_);
+                    SNK_CHECK(41);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
     // L42: raise KeyError("last", 1)

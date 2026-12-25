@@ -257,28 +257,34 @@ template <class T> T largest(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"largest", "total_ordering.py", 116};
     SNK_FRAME(T);
     SNK_ENTER();
-    T best = xs[0];
-    SNK_ROOTS(depth_.context(), decltype(xs), T, snakehead::shadow::ErasedWide, T);
+    // L117: best = xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 117);
+    T best = item_1;
+    // L118: for x in xs[1:]:
+    //           if x > best:
+    //               best = x
+    SNK_ROOTS(depth_.context(), decltype(xs), T, snakehead::list<T>, T);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, best);
-    {
-        auto&& snk_held_1 = xs.slice(1,
-                                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+    snakehead::list<T> tmp_1 = xs.slice(1,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(118);
+    snakehead::shadow::safe_point();
+    for (T x : tmp_1) {
+        snakehead::shadow::root<3>(snk_roots_, x);
         snakehead::shadow::safe_point();
-        for (T x : snk_held_1) {
-            snakehead::shadow::root<3>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(118);
-            // L119: if x > best:
-            //           best = x
-            bool order_1 = snakehead::param_gt<T>(x, best);
-            snakehead::shadow::root<3>(snk_roots_, x);
-            snakehead::shadow::root<1>(snk_roots_, best);
-            SNK_CHECK(119);
-            if (order_1) {
-                snakehead::shadow::root<1>(snk_roots_, best = x);
-            }
+        SNK_SAFEPOINT(118);
+        // L119: if x > best:
+        //           best = x
+        bool order_1 = snakehead::param_gt<T>(x, best);
+        snakehead::shadow::root<3>(snk_roots_, x);
+        snakehead::shadow::root<1>(snk_roots_, best);
+        SNK_CHECK(119);
+        if (order_1) {
+            snakehead::shadow::root<1>(snk_roots_, best = x);
         }
     }
     return best;

@@ -174,6 +174,7 @@ snakehead::Any K::shown()
         snakehead::shadow::root<9>(snk_roots_, tmp_5);
         snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
+        SNK_CHECK(26);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_item26_33_26_15);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -346,6 +347,7 @@ void snk_h_top()
     snakehead::print(pairs_1, pairs_2);
     snakehead::shadow::root<1>(snk_roots_, pairs_1);
     snakehead::shadow::root<3>(snk_roots_, pairs_2);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: m = M()
     M* m_1 = snakehead::init_rooted(snakehead::make<M>());
@@ -382,6 +384,7 @@ void snk_h_top()
     snakehead::print(pairs_3, pairs_4);
     snakehead::shadow::root<5>(snk_roots_, pairs_3);
     snakehead::shadow::root<7>(snk_roots_, pairs_4);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: k = K()
     K* k_1 = snakehead::init_rooted(snakehead::make<K>());
@@ -408,6 +411,7 @@ void snk_h_top()
     snakehead::print(tmp_1, pairs_5);
     snakehead::shadow::root<10>(snk_roots_, pairs_5);
     snakehead::shadow::root<9>(snk_roots_, tmp_1);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: for name in vars(n):
     //          print(name)
@@ -428,8 +432,11 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(53);
         ::snk::dyn_vars_loop::snk_h_set_Zudyn_name_53_0 = true;
-        ::snk::dyn_vars_loop::name = snakehead::stored_global<snakehead::Any>(::snk::dyn_vars_loop::_dyn_name_53_0);
+        // L53: name in vars(n):
+        snakehead::Any _dyn_name_53_0_1 = ::snk::dyn_vars_loop::_dyn_name_53_0;
+        ::snk::dyn_vars_loop::name = snakehead::stored_global<snakehead::Any>(_dyn_name_53_0_1);
         snakehead::print(::snk::dyn_vars_loop::name);
+        SNK_CHECK(54);
     }
     SNK_CHECK(53);
     // L55: for v in vars(k).values():
@@ -471,8 +478,11 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
         ::snk::dyn_vars_loop::snk_h_set_Zudyn_v_55_0 = true;
-        ::snk::dyn_vars_loop::v = snakehead::stored_global<snakehead::Any>(::snk::dyn_vars_loop::_dyn_v_55_0);
+        // L55: v in vars(k).values():
+        snakehead::Any _dyn_v_55_0_1 = ::snk::dyn_vars_loop::_dyn_v_55_0;
+        ::snk::dyn_vars_loop::v = snakehead::stored_global<snakehead::Any>(_dyn_v_55_0_1);
         snakehead::print(::snk::dyn_vars_loop::v);
+        SNK_CHECK(56);
     }
     snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(55);
@@ -489,7 +499,9 @@ void snk_h_top()
             ::snk::dyn_vars_loop::_dyn_bad_57_0 = _dyn_bad_57_0_item_1;
             SNK_SAFEPOINT(57);
             ::snk::dyn_vars_loop::snk_h_set_Zudyn_bad_57_0 = true;
-            ::snk::dyn_vars_loop::bad = snakehead::stored_global<snakehead::Any>(::snk::dyn_vars_loop::_dyn_bad_57_0);
+            // L57: bad in (3, "s", [1], None):
+            snakehead::Any _dyn_bad_57_0_1 = ::snk::dyn_vars_loop::_dyn_bad_57_0;
+            ::snk::dyn_vars_loop::bad = snakehead::stored_global<snakehead::Any>(_dyn_bad_57_0_1);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -497,7 +509,12 @@ void snk_h_top()
                     SNK_CHECK(59);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L61: print(e)
+                    snakehead::str tmp_7 = snakehead::exception_str(e);
+                    SNK_CHECK(61);
+                    snakehead::print(tmp_7);
+                    SNK_CHECK(61);
                 }));
             SNK_PASS
         }

@@ -42,6 +42,6 @@ f 66 259 13 down
 279 30 for b in values:
 283 31 for c in values:
 288 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
-f 263 308 27 main
-311 35 main()
-f 312 319 1 <module>
+f 263 309 27 main
+312 35 main()
+f 313 320 1 <module>

@@ -672,6 +672,8 @@ def factorial(n: int, /) -> int:
     """Find n!."""
     if n < 0:
         raise ValueError("factorial() not defined for negative values")
+    if n > 9223372036854775807:
+        raise OverflowError("factorial() argument should not exceed 9223372036854775807")
     r = 1
     for i in range(2, n + 1):
         r *= i

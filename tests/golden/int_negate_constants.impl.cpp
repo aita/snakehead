@@ -52,8 +52,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "int_negate_constants.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 3};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
@@ -63,24 +63,33 @@ void snk_h_top()
             ::snk::int_negate_constants::a = a_item_1;
             SNK_SAFEPOINT(14);
             ::snk::int_negate_constants::snk_h_set_a = true;
-            snakehead::print(::snk::int_negate_constants::f(::snk::int_negate_constants::a, 2),
-                             ::snk::int_negate_constants::f(::snk::int_negate_constants::a, 100));
+            // L15: print(f(a, 2), f(a, 100))
+            snakehead::Int a_1 = ::snk::int_negate_constants::a;
+            snakehead::Int snk_u = ::snk::int_negate_constants::f(a_1, 2);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::Int a_2 = ::snk::int_negate_constants::a;
+            snakehead::shadow::root<3>(snk_roots_, a_2);
+            snakehead::print(snk_u, ::snk::int_negate_constants::f(a_2, 100));
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            SNK_CHECK(15);
         }
     }
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 5, -7,
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }())};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
         for (snakehead::Int n_item_1 : snk_held_2) {
-            snakehead::shadow::root<3>(snk_roots_, n_item_1);
+            snakehead::shadow::root<5>(snk_roots_, n_item_1);
             snakehead::shadow::safe_point();
             ::snk::int_negate_constants::n = n_item_1;
             SNK_SAFEPOINT(16);
             ::snk::int_negate_constants::snk_h_set_n = true;
             // L17: print(g(n))
-            snakehead::list<snakehead::Int> g_1 = ::snk::int_negate_constants::g(::snk::int_negate_constants::n);
+            snakehead::Int n_1 = ::snk::int_negate_constants::n;
+            snakehead::list<snakehead::Int> g_1 = ::snk::int_negate_constants::g(n_1);
             SNK_CHECK(17);
             snakehead::print(g_1);
+            SNK_CHECK(17);
         }
     }
 }

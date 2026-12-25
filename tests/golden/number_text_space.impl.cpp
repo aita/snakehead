@@ -25,7 +25,8 @@ void f(snakehead::str s)
     r_room = 0;
     snakehead::str r = "";
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, r);
     {
@@ -55,41 +56,51 @@ void f(snakehead::str s)
             snakehead::shadow::root<0>(snk_roots_, s);
             SNK_CHECK(8);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       r = snakehead::own::append(r, r_room, snakehead::format("int ", tmp_2, " ")));
-            snakehead::shadow::root<1>(snk_roots_, r);
+            snakehead::str value_1 = snakehead::format("int ", tmp_2, " ");
+            snakehead::shadow::root<6>(snk_roots_, value_1);
             snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(8);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, r = snakehead::own::append(r, r_room, value_1));
+            snakehead::shadow::root<1>(snk_roots_, r);
+            snakehead::shadow::root<6>(snk_roots_, value_1);
+            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_, r = snakehead::own::append(r, r_room, "int - "));
             snakehead::shadow::root<1>(snk_roots_, r);
             snakehead::shadow::safe_point();
-        })));
-    snakehead::onward_if_raised();
+        }));
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L12: r += f"int8 {int(s, 8)} "
             snakehead::Int tmp_3 = snakehead::parse_int_base(s, 8);
-            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
             snakehead::shadow::root<0>(snk_roots_, s);
             SNK_CHECK(12);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       r = snakehead::own::append(r, r_room, snakehead::format("int8 ", tmp_3, " ")));
+            snakehead::str value_2 = snakehead::format("int8 ", tmp_3, " ");
+            snakehead::shadow::root<8>(snk_roots_, value_2);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            SNK_CHECK(12);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, r = snakehead::own::append(r, r_room, value_2));
             snakehead::shadow::root<1>(snk_roots_, r);
-            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::root<8>(snk_roots_, value_2);
+            snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_,
                                        r = snakehead::own::append(r, r_room, "int8 - "));
             snakehead::shadow::root<1>(snk_roots_, r);
             snakehead::shadow::safe_point();
-        })));
-    snakehead::onward_if_raised();
+        }));
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -104,16 +115,17 @@ void f(snakehead::str s)
             snakehead::shadow::root<1>(snk_roots_, r);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_,
                                        r = snakehead::own::append(r, r_room, "float - "));
             snakehead::shadow::root<1>(snk_roots_, r);
             snakehead::shadow::safe_point();
-        })));
-    snakehead::onward_if_raised();
+        }));
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::own::share(r, r_room));
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
 }
 

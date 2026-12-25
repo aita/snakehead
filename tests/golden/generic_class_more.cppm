@@ -47,6 +47,8 @@ template <class A, class B> void Pair<A, B>::init_(A first, B second)
 template <class A, class B> bool Pair<A, B>::eq_(const Pair<A, B>* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return false;
     return this == snk_h_other || snakehead::py_eq(first,
                                                    snk_h_other->first) && snakehead::py_eq(second, snk_h_other->second);
 }
@@ -102,7 +104,13 @@ template <class T> void Point<T>::init_(T x, T y)
 template <class T> snakehead::str Point<T>::repr_() const
 {
     using snakehead::repr_text;
-    return snakehead::format("Point(x=", repr_text(x), ", y=", repr_text(y), ")");
+    const auto snk_h_text_x = repr_text(x);
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_y = repr_text(y);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Point(x=", snk_h_text_x, ", y=", snk_h_text_y, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -367,7 +375,11 @@ template <class T> snakehead::list<T> lambda_closure_1<T>::operator()()
 template <class T> void bump_closure_2<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "generic_class_more.py", 45};
-    self_->n += snakehead::len(xs);
+    SNK_FRAME(void);
+    // L46: self.n += len(xs)
+    snakehead::Int tmp_1 = snakehead::len(xs);
+    SNK_CHECK(46);
+    self_->n += tmp_1;
 }
 // L56: lambda:
 template <class T> T lambda_closure_3<T>::operator()()

@@ -248,7 +248,7 @@ snakehead::Int nested(Holder* h, snakehead::Int n)
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), decltype(h), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, fired);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
@@ -271,8 +271,14 @@ snakehead::Int nested(Holder* h, snakehead::Int n)
                                                                                                             0);
             if (snk_test_2) {
                 h->t->left += 20;
-                h->t->log.append(snakehead::format(i_big_1));
+                // L55: h.t.log.append(f"{i}")
+                snakehead::list<snakehead::str> snk_u = h->t->log;
+                snakehead::shadow::root<6>(snk_roots_, snk_u);
+                snakehead::str value_1 = snakehead::format(i_big_1);
                 snakehead::shadow::root<5>(snk_roots_, i_big_1);
+                SNK_CHECK(55);
+                snk_u.append(value_1);
+                snakehead::shadow::unroot<6>(snk_roots_);
                 snakehead::shadow::root<1>(snk_roots_,
                                            fired = snakehead::own::add<1>(fired, snakehead::Int(1)));
             }
@@ -489,6 +495,7 @@ void main()
             snakehead::print(v, tests_1, t->left);
             snakehead::shadow::root<11>(snk_roots_, v);
             snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(108);
         }
     }
     // L109: h = Holder(Timer(10))
@@ -505,6 +512,7 @@ void main()
     SNK_CHECK(110);
     snakehead::print(nested_1, h->t->left, h->t->log);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     // L111: big = Holder(Timer(10**25))
     Timer* timer_2 = snakehead::init_rooted(snakehead::make<Timer>(),
@@ -521,6 +529,7 @@ void main()
     SNK_CHECK(112);
     snakehead::print(nested_2, big->t->left);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     // L113: print(across(Timer(EDGE - 3), 5, True))
     Timer* timer_3 = snakehead::init_rooted(timer_obj_1.make(), ::snk::field_count_test::EDGE - 3);
@@ -531,6 +540,7 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(113);
     snakehead::print(across_1);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
     // L114: print(across(Timer(-EDGE + 3), 6, False))
     Timer* timer_4 = snakehead::init_rooted(timer_obj_2.make(),
@@ -542,6 +552,7 @@ void main()
     snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(114);
     snakehead::print(across_2);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L115: print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
     Timer* timer_5 = snakehead::init_rooted(timer_obj_3.make(),
@@ -564,6 +575,7 @@ void main()
     snakehead::print(across_3, across_4);
     snakehead::shadow::root<20>(snk_roots_, across_3);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     // L116: print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
     Timer* timer_7 = snakehead::init_rooted(timer_obj_5.make(), -4);
@@ -584,6 +596,7 @@ void main()
     SNK_CHECK(116);
     snakehead::print(count_only_1, count_only_2);
     snakehead::shadow::root<23>(snk_roots_, count_only_1);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
     Clock* c = snakehead::init(clock_obj.make());
     snakehead::shadow::root<25>(snk_roots_, c);
@@ -607,6 +620,7 @@ void main()
     snakehead::shadow::root<26>(snk_roots_, snk_h_comp_118_10);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
+    SNK_CHECK(118);
     snakehead::shadow::safe_point();
     // L119: print(list(drip(Timer(4))))
     snakehead::list<snakehead::Int> snk_h_comp_119_15;
@@ -633,6 +647,7 @@ void main()
     snakehead::print(snk_h_comp_119_15);
     snakehead::shadow::root<27>(snk_roots_, snk_h_comp_119_15);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
 }
 

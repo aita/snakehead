@@ -60,6 +60,7 @@ void main()
     snakehead::print(snk_h_comp_12_10);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_12_10);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
 }
 

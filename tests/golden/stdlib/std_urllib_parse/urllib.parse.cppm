@@ -295,6 +295,7 @@ template <> inline snakehead::str urlencode<snakehead::str>(snakehead::dict<snak
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(195);
     return snakehead::str("&").join(out_);
 }
 
@@ -310,7 +311,7 @@ template <> inline snakehead::str urlencode<snakehead::Int>(snakehead::dict<snak
     snakehead::list<snakehead::str> out_;
     SNK_ROOTS(snakehead::ctx(), decltype(query), decltype(safe), decltype(encoding),
               decltype(errors), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, query);
     snakehead::shadow::root<1>(snk_roots_, safe);
     snakehead::shadow::root<2>(snk_roots_, encoding);
@@ -328,21 +329,26 @@ template <> inline snakehead::str urlencode<snakehead::Int>(snakehead::dict<snak
                                                                            safe, encoding, errors);
             snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
             SNK_CHECK(196);
+            snakehead::str tmp_1 = snakehead::to_str(v);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            SNK_CHECK(196);
             snakehead::str quote_plus_2 = ::snk::urllib::parse::quote_plus(std::variant<snakehead::bytes,
-                                                                           snakehead::str>{std::in_place_index<1>, snakehead::to_str(v)},
+                                                                           snakehead::str>{std::in_place_index<1>, tmp_1},
                                                                            safe, encoding, errors);
-            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
+            snakehead::shadow::root<9>(snk_roots_, quote_plus_2);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(196);
             out_.append(snakehead::format(quote_plus_1, "=", quote_plus_2));
             snakehead::shadow::root<7>(snk_roots_, quote_plus_1);
-            snakehead::shadow::root<8>(snk_roots_, quote_plus_2);
+            snakehead::shadow::root<9>(snk_roots_, quote_plus_2);
             snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(195);
     return snakehead::str("&").join(out_);
 }
 
@@ -390,6 +396,7 @@ template <> inline snakehead::str urlencode<double>(snakehead::dict<snakehead::s
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(195);
     return snakehead::str("&").join(out_);
 }
 
@@ -437,6 +444,7 @@ template <> inline snakehead::str urlencode<bool>(snakehead::dict<snakehead::str
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(195);
     return snakehead::str("&").join(out_);
 }
 

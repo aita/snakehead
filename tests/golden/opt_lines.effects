@@ -10,5 +10,5 @@ $init: noraise; noalloc
 [opt_lines.py]
 bad: may raise ValueError; noalloc
 one: may raise ValueError; may allocate: line 15 allocates a list
-$init: may raise IndexError, ValueError; may allocate: line 44 allocates a list
-$start: may raise IndexError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 44)
+$init: may raise NameError, IndexError, ValueError; may allocate: line 44 allocates a list
+$start: may raise NameError, IndexError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 44)

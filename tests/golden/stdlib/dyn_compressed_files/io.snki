@@ -21,7 +21,7 @@ class IOBase: heap
   def __init__() -> None: noalloc
   def closed() -> bool: virtual; noalloc; overridden in io.BufferedFile, io.TextIOWrapper
   def _check_closed() -> None: virtual; may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; overridden in io.FileIO
-  def _enter() -> None: may raise RuntimeError; noalloc
+  def _enter() -> None: may raise ValueError, RuntimeError; noalloc
   def _own_repr() -> str: virtual; noalloc; overridden in io.BufferedReader, io.TextIOWrapper
   def close() -> None: virtual; may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, AttributeError, zlib.error, io.UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError; may allocate; overridden in io.FileIO, io.BufferedFile, io.BytesIO, io.TextIOWrapper, compression._streams.CompressedFile
   def flush() -> None: virtual; may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; overridden in io.BufferedFile, io.BytesIO, io.TextIOWrapper, io._Standard, compression._streams.CompressedFile
@@ -71,12 +71,12 @@ class FileIO(RawIOBase): heap
   field _fd: int
   def __init__(file: PathLike | int | str, mode: str, closefd: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes file, closefd
   def write_only() -> None: may allocate
-  def shown_name() -> str: may allocate
+  def shown_name() -> str: may raise ValueError; may allocate
   def name() -> str: may raise TypeError; noalloc
   def _check_closed() -> None: may raise ValueError; noalloc
   def __enter__() -> FileIO: may raise ValueError; noalloc; escapes self
   def mode() -> str: noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
   def fileno() -> int: may raise ValueError; noalloc
   def isatty() -> bool: may raise ValueError, Exception; may allocate
   def readable() -> bool: may raise ValueError; noalloc
@@ -86,11 +86,11 @@ class FileIO(RawIOBase): heap
   def tell() -> int: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def truncate(size: int | None) -> int: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
   def _take(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
-  def _once(n: int) -> bytes: may raise Exception, ValueError, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
+  def _once(n: int) -> bytes: may raise Exception, OverflowError, ValueError, MemoryError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
   def _take_into(buffer: bytearray) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
-  def _whole(n: int) -> bytes: may raise ValueError, MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
+  def _whole(n: int) -> bytes: may raise OverflowError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
   def read(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
-  def readall() -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def readall() -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, OverflowError, MemoryError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError; may allocate
   def _all_that_comes() -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def readinto(buffer: bytearray) -> int: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def write(data: bytes) -> int: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
@@ -110,7 +110,7 @@ class BufferedFile(BufferedIOBase): heap
   def closed() -> bool: noalloc
   def name() -> str: may raise TypeError; noalloc
   def mode() -> str: noalloc
-  def _shown(kind: str) -> str: may allocate
+  def _shown(kind: str) -> str: may raise ValueError; may allocate
   def fileno() -> int: may raise ValueError; noalloc
   def isatty() -> bool: may raise ValueError, Exception; may allocate
   def readable() -> bool: virtual; may raise ValueError; noalloc; overridden in io.BufferedWriter
@@ -126,8 +126,8 @@ class BufferedFile(BufferedIOBase): heap
 class BufferedReader(BufferedFile): heap
   def __init__(raw: FileIO, buffer_size: int) -> None: may raise ValueError, io.UnsupportedOperation; noalloc; escapes raw, buffer_size
   def __enter__() -> BufferedReader: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
-  def __repr__() -> str: may allocate
-  def _own_repr() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
+  def _own_repr() -> str: may raise ValueError; may allocate
   def writable() -> bool: noalloc
   def __iter__() -> Iterator[bytes]: may allocate; escapes self
   def _took(n: int) -> None: may allocate; escapes n
@@ -147,7 +147,7 @@ class BufferedReader(BufferedFile): heap
 class BufferedWriter(BufferedFile): heap
   def __init__(raw: FileIO, buffer_size: int) -> None: may raise ValueError, io.UnsupportedOperation, Exception, MemoryError; may allocate; escapes raw, buffer_size
   def __enter__() -> BufferedWriter: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
   def readable() -> bool: noalloc
   def _settle() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
   def write(data: bytes) -> int: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
@@ -170,7 +170,7 @@ class BytesIO(BufferedIOBase): heap
   def read(size: int | None) -> bytes: may raise ValueError; may allocate
   def read1(size: int | None) -> bytes: may raise ValueError; may allocate
   def readline(size: int | None) -> bytes: may raise ValueError; may allocate
-  def write(data: bytes) -> int: may raise ValueError, MemoryError, OverflowError; may allocate; escapes data
+  def write(data: bytes) -> int: may raise ValueError, OverflowError, MemoryError; may allocate; escapes data
   def seek(offset: int, whence: int) -> int: may raise ValueError; may allocate; escapes offset
   def tell() -> int: may raise ValueError; noalloc
   def truncate(size: int | None) -> int: may raise ValueError; noalloc; escapes size
@@ -224,8 +224,8 @@ class TextIOWrapper(TextIOBase): heap
   field _mark_due: bool
   def __init__(buffer: BufferedIOBase, encoding: str | None, errors: str | None, newline: str | None, line_buffering: bool, write_through: bool) -> None: may raise ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, zlib.error, NotImplementedError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, EOFError, BaseException; may allocate; escapes buffer, encoding, errors, newline, line_buffering, write_through
   def __enter__() -> TextIOWrapper: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
-  def __repr__() -> str: may allocate
-  def _own_repr() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
+  def _own_repr() -> str: may raise ValueError; may allocate
   def encoding() -> str: noalloc
   def errors() -> str | None: noalloc
   def newlines() -> str | None: may raise TypeError; may allocate
@@ -282,4 +282,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, zlib.error, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, zlib.error, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 925af106a8aee9db213915a53904d694
+cpp-interface 2a4e5a99ebf61f7750aa10ff8708f9e6

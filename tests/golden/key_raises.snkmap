@@ -24,54 +24,54 @@ f 78 97 17 deep_key
 116 23 try:
 119 24 xs.sort(key=key)
 l 117 122
-124 26 print("sort: ValueError", xs)
-l 123 127
-128 23 try:
-129 27 try:
-132 28 xs.sort(key=key, reverse=True)
-l 130 135
-137 30 print("sort reverse: ValueError", xs)
-l 136 140
-141 27 try:
-142 31 try:
-145 32 xs.sort(key=deep_key)
-l 143 148
-150 34 print("sort deep:", xs)
-l 149 153
-154 31 try:
-155 35 try:
-159 36 print(sorted(xs, key=key))
-l 156 169
-171 38 print("sorted: ValueError", xs)
-l 170 174
-175 35 try:
-176 39 try:
-180 40 print(min(xs, key=key))
-l 177 188
-190 42 print("min: ValueError")
-l 189 192
-193 39 try:
-194 43 try:
-198 44 print(max(5, 2, 7, key=key))
-l 195 205
-207 46 print("max: ValueError")
-l 206 209
-210 43 try:
-211 47 xs.sort(key=lambda n: -n)
-214 48 print("sorted after", xs)
-f 108 218 21 sorts
-221 51 def note(s: str) -> None:
-226 52 print("note", s)
-f 222 227 51 note
-230 64 def exits() -> None:
-238 65 with Quiet():
-243 66 print("in")
-l 242 245
-247 65 with Quiet():
-f 231 248 64 exits
-251 69 def main() -> None:
-256 70 sorts()
-259 71 exits()
-f 252 261 69 main
-264 74 main()
-f 265 272 1 <module>
+125 26 print("sort: ValueError", xs)
+l 123 129
+130 23 try:
+131 27 try:
+134 28 xs.sort(key=key, reverse=True)
+l 132 137
+140 30 print("sort reverse: ValueError", xs)
+l 138 144
+145 27 try:
+146 31 try:
+149 32 xs.sort(key=deep_key)
+l 147 152
+155 34 print("sort deep:", xs)
+l 153 159
+160 31 try:
+161 35 try:
+165 36 print(sorted(xs, key=key))
+l 162 176
+179 38 print("sorted: ValueError", xs)
+l 177 183
+184 35 try:
+185 39 try:
+189 40 print(min(xs, key=key))
+l 186 198
+200 42 print("min: ValueError")
+l 199 202
+203 39 try:
+204 43 try:
+208 44 print(max(5, 2, 7, key=key))
+l 205 216
+218 46 print("max: ValueError")
+l 217 220
+221 43 try:
+222 47 xs.sort(key=lambda n: -n)
+225 48 print("sorted after", xs)
+f 108 230 21 sorts
+233 51 def note(s: str) -> None:
+238 52 print("note", s)
+f 234 240 51 note
+243 64 def exits() -> None:
+251 65 with Quiet():
+256 66 print("in")
+l 255 258
+260 65 with Quiet():
+f 244 261 64 exits
+264 69 def main() -> None:
+269 70 sorts()
+272 71 exits()
+f 265 274 69 main
+277 74 main()
+f 278 285 1 <module>

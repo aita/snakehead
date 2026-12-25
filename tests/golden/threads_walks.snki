@@ -11,10 +11,10 @@ class Box: heap
   field made: int
   def __init__() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def of_list(b: Box) -> Iterator[Node]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
-def of_values(b: Box) -> Iterator[Node]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
-def of_items(b: Box) -> Iterator[Node]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
+def of_values(b: Box) -> Iterator[Node]: generator; may raise RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes b
+def of_items(b: Box) -> Iterator[Node]: generator; may raise RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes b
 def replace() -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
-def walk(bad: list[str]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def walk(bad: list[str]) -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError; may allocate
 class Held: heap
   field keys: list[Key]
   def __init__() -> None: may raise RecursionError; may allocate
@@ -25,7 +25,7 @@ class Key: heap
   def __eq__(other: Key) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
 def shorten() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
 def compare() -> int: may raise RuntimeError, ValueError, OverflowError, KeyboardInterrupt, AssertionError, IndexError, KeyError, RecursionError; may allocate
-def main() -> None: may raise RuntimeError, KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def main() -> None: may raise RuntimeError, KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
 cpp-interface 65f153a96b2a28e9ff5f336e13c50c19

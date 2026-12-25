@@ -10,7 +10,7 @@ def _level(n: int) -> int: noalloc; escapes n
 def _set_level(level: int) -> None: noalloc
 def _set_levels(spec: str) -> None: noalloc
 def _set_redact(keys: str) -> None: noalloc
-def _set_values(values: dict[str, Any]) -> None: may allocate
+def _set_values(values: dict[str, Any]) -> None: may raise TypeError; may allocate
 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: may allocate
 def _tee_plan(parts: str) -> int: may allocate
 def _set_route(plan: int, low: int) -> None: noalloc
@@ -23,8 +23,8 @@ def _complain(kind: int, text: str) -> None: noalloc
 def _wanted(name: str, level: int) -> bool: noalloc
 def _now() -> int: may allocate
 def _thread() -> int: may allocate
-def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> None: noalloc
-def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> str: may allocate
+def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> None: may raise TypeError; noalloc
+def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str, thread: int, span: str, trace_id: str, span_id: str) -> str: may raise TypeError; may allocate
 def _safe_str(exc: BaseException) -> str: may allocate
 class Record: heap dataclass frozen
   field time_ns: int
@@ -57,7 +57,7 @@ def _remember(sink: Callable[[Record], None], plan: int, low: int) -> Callable[[
 class _Planned: heap
   field plan: int
   def __init__(plan: int) -> None: noalloc; escapes plan
-  def write(r: Record) -> None: noalloc
+  def write(r: Record) -> None: may raise TypeError; noalloc
 def _planned(kind: int, stream: int, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate
 def _sink_of(plan: int) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes plan
 class _Streamed: heap
@@ -66,7 +66,7 @@ class _Streamed: heap
   field color: bool
   field time: bool
   def __init__(stream: SupportsWrite, kind: int, color: bool, time: bool) -> None: noalloc; escapes stream, kind, color, time
-  def write(r: Record) -> None: may raise RecursionError; may allocate
+  def write(r: Record) -> None: may raise TypeError, UnicodeEncodeError, RecursionError; may allocate
 class _Std: heap
   field number: int
   def __init__(number: int) -> None: noalloc; escapes number
@@ -84,14 +84,14 @@ class _State: heap
   field sink: Callable[[Record], None]
   field stacks: dict[int, list[Callable[[Record], None]]]
   def __init__() -> None: may raise IndexError, KeyError, ValueError; may allocate
-def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, RuntimeError; may allocate; escapes sink
+def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, TypeError, RuntimeError; may allocate; escapes sink
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes values, logger, level, msg, file, line, func
-def _push(sink: Callable[[Record], None]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate; escapes sink
+def _push(sink: Callable[[Record], None]) -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, ValueError, TypeError; may allocate; escapes sink
 def _pop() -> None: may raise IndexError, KeyError, ValueError; may allocate
 class _To: heap
   field sink: Callable[[Record], None]
   def __init__(sink: Callable[[Record], None]) -> None: noalloc; escapes sink
-  def __enter__() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
+  def __enter__() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, ValueError, TypeError; may allocate
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: Any) -> None: may raise IndexError, KeyError, ValueError; may allocate
 def to(sink: Callable[[Record], None]) -> _To: may allocate; escapes sink
 class Capture: heap
@@ -102,7 +102,7 @@ class Capture: heap
 class _Capturing: heap
   field capture: Capture
   def __init__() -> None: may allocate
-  def __enter__() -> Capture: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
+  def __enter__() -> Capture: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, ValueError, TypeError; may allocate
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: Any) -> None: may raise IndexError, KeyError, ValueError; may allocate
 def capture() -> _Capturing: may allocate
 def _untyped() -> None: may raise TypeError; noalloc

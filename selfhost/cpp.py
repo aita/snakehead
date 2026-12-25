@@ -275,12 +275,11 @@ class Case:
 
 @dataclass
 class ExceptClause:
-    """The classes ([T], or the `as` name's class then a tuple's, [C; A; B]), the name, whether it
-    is quiet (snakehead::quiet: it cannot show the exception), the body."""
+    """The classes ([T], or the `as` name's class then a tuple's, [C; A; B]), the name,
+    the body."""
 
     classes: list[str]
     name: str | None
-    quiet: bool
     body: list[Stmt]
 
 

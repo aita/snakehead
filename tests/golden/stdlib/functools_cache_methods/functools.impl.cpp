@@ -46,8 +46,11 @@ void CacheInfo::init_(snakehead::Int hits, snakehead::Int misses, std::variant<s
 // (the __repr__ @dataclass generates)
 snakehead::str CacheInfo::repr_() const
 {
+    const auto snk_h_text_maxsize = ::snk::functools::union_repr_(maxsize);
+    if (snakehead::raised())
+        return snakehead::str();
     return snakehead::format("CacheInfo(hits=", hits, ", misses=", misses, ", maxsize=",
-                             ::snk::functools::union_repr_(maxsize), ", currsize=", currsize, ")");
+                             snk_h_text_maxsize, ", currsize=", currsize, ")");
 }
 
 void CacheInfo::trace_fields(snakehead::Tracer& t) const

@@ -47,7 +47,7 @@ void main()
               snakehead::list<snakehead::Int>, ::snk::calendar::TextCalendar*, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::calendar::Calendar_iterweekdays*, snakehead::str, snakehead::str,
-              snakehead::Int);
+              snakehead::str, snakehead::Int);
     snakehead::str month_1 = ::snk::calendar::month(2024, 2, 0, 0);
     snakehead::shadow::root<0>(snk_roots_, month_1);
     SNK_CHECK(12);
@@ -55,6 +55,7 @@ void main()
     snakehead::print_with(" ", "", month_1);
     snakehead::shadow::root<0>(snk_roots_, month_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(calendar.isleap(1900), calendar.isleap(2000), calendar.leapdays(1900, 2025), calendar.monthrange(2024, 2)[1])
     bool snk_u = ::snk::calendar::isleap(1900);
@@ -69,6 +70,7 @@ void main()
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3);
     snakehead::shadow::root<1>(snk_roots_, snk_u_2);
     snakehead::shadow::root<2>(snk_roots_, snk_u_3);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     // L14: print([int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
     snakehead::list<snakehead::Int> snk_h_comp_14_10;
@@ -91,6 +93,7 @@ void main()
     snakehead::print(snk_h_comp_14_10);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_14_10);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     ::snk::calendar::TextCalendar* sunday = snakehead::init(snakehead::make<::snk::calendar::TextCalendar>(),
                                                             ::snk::calendar::SUNDAY);
@@ -100,17 +103,20 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(16);
     snakehead::print_with(" ", "", formatmonth_1);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: print(calendar.calendar(2025, m=4))
     snakehead::str calendar_1 = ::snk::calendar::calendar(2025, 2, 1, 6, 4);
     SNK_CHECK(17);
     snakehead::print(calendar_1);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print(calendar.HTMLCalendar().formatmonth(2023, 10))
     snakehead::str formatmonth_2 = snakehead::init(snakehead::make<::snk::calendar::HTMLCalendar>(),
                                                    0)->formatmonth(2023, 10, true);
     SNK_CHECK(18);
     snakehead::print(formatmonth_2);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: print(calendar.timegm((2024, 5, 6, 7, 8, 9)), calendar.timegm((1969, 12, 31, 23, 59, 59)))
     snakehead::Int timegm_1 = ::snk::calendar::timegm(snakehead::box(std::tuple<snakehead::Int,
@@ -130,6 +136,7 @@ void main()
     snakehead::print(timegm_1, timegm_2);
     snakehead::shadow::root<5>(snk_roots_, timegm_1);
     snakehead::shadow::root<6>(snk_roots_, timegm_2);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print(len(calendar.monthcalendar(2024, 2)), [d for d in calendar.Calendar(3).iterweekdays()])
     snakehead::list<snakehead::Any> monthcalendar_1 = ::snk::calendar::monthcalendar(2024, 2);
@@ -166,6 +173,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_20_48);
     snakehead::shadow::root<7>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -194,9 +202,12 @@ void main()
                     SNK_CHECK(24);
                     snakehead::shadow::root<12>(snk_roots_, value_2 = _str_2);
                 } else {
-                    snakehead::shadow::root<12>(snk_roots_,
-                                                value_2 = snakehead::exception_own_str(e));
+                    snakehead::str tmp_1 = snakehead::exception_own_str(e);
+                    snakehead::shadow::root<13>(snk_roots_, tmp_1);
+                    SNK_CHECK(24);
                     snakehead::shadow::safe_point();
+                    snakehead::shadow::root<12>(snk_roots_, value_2 = tmp_1);
+                    snakehead::shadow::unroot<13>(snk_roots_);
                 }
                 snakehead::shadow::root<11>(snk_roots_, value_1 = value_2);
                 snakehead::shadow::unroot<12>(snk_roots_);
@@ -204,6 +215,7 @@ void main()
             snakehead::print(value_1);
             snakehead::shadow::root<11>(snk_roots_, value_1);
             snakehead::shadow::unroot<11>(snk_roots_);
+            SNK_CHECK(24);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -217,11 +229,12 @@ void main()
             SNK_FRAME(void);
             // L28: print(e, e.weekday)
             snakehead::Int snk_h_print_arg1_28_8 = e->weekday;
-            snakehead::shadow::root<13>(snk_roots_, snk_h_print_arg1_28_8);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_28_8);
             snakehead::str snk_h_print_text0_28_8 = e->str_();
             SNK_CHECK(28);
             snakehead::print(snk_h_print_text0_28_8, snk_h_print_arg1_28_8);
-            snakehead::shadow::root<13>(snk_roots_, snk_h_print_arg1_28_8);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_28_8);
+            SNK_CHECK(28);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -230,6 +243,7 @@ void main()
                                                         6)->formatweekheader(2);
     SNK_CHECK(29);
     snakehead::print(formatweekheader_1);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
 }
 

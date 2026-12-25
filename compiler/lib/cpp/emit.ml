@@ -302,8 +302,8 @@ let comment_line l =
   else if l.[String.length l - 1] = '\\' then "// " ^ l ^ " (end of line)"
   else "// " ^ l
 
-(* An argument of a test macro: in parentheses where a comma outside brackets (a template's
-   arguments, `make<Pair<A, B>>()`) would split it into two of the preprocessor's. *)
+(* An argument of a test macro: in parentheses where a comma outside parentheses (a template's
+   arguments, `make<Pair<A, B>>()`, a braced list's items) would split it into two of the preprocessor's. *)
 let macro_arg text =
   let n = String.length text in
   let rec top_comma i depth quote =
@@ -314,8 +314,8 @@ let macro_arg text =
       else
         match c with
         | '"' -> top_comma (i + 1) depth true
-        | '(' | '[' | '{' -> top_comma (i + 1) (depth + 1) false
-        | ')' | ']' | '}' -> top_comma (i + 1) (depth - 1) false
+        | '(' -> top_comma (i + 1) (depth + 1) false
+        | ')' -> top_comma (i + 1) (depth - 1) false
         | ',' when depth = 0 -> true
         | c when is_break c -> true   (* (a table's rows: commas in braces, which are none to the preprocessor) *)
         | _ -> top_comma (i + 1) depth false
@@ -386,13 +386,13 @@ let rec stmt o ind (x : stmt) =
   | TryGuard (body, excepts, otherwise, finally) ->
     line o ind "snakehead::try_(";
     let clauses =
-      List.map (fun (ts, v, quiet, b) ->
+      List.map (fun (ts, v, b) ->
           let name = match v with Some v -> " " ^ v | None -> "" in
           let head, tail = match ts with
             | [ t ] -> (Printf.sprintf "snakehead::except<%s>([&](%s*%s) {" t t name, "})")
             | c :: classes -> (Printf.sprintf "snakehead::except_as<%s>([&](%s*%s) {" (String.concat ", " (c :: classes)) c name, "})")
             | [] -> invalid_arg "Emit: an except clause of no class" in
-          if quiet then ("snakehead::quiet(" ^ head, b, tail ^ ")") else (head, b, tail)) excepts
+          (head, b, tail)) excepts
       @ (match otherwise with Some b -> [ ("snakehead::otherwise([&] {", b, "})") ] | None -> [])
       @ (match finally with Some b -> [ ("snakehead::finally([&] {", b, "})") ] | None -> [])
     in

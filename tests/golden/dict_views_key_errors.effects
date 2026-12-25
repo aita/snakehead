@@ -1,0 +1,6 @@
+K1.__init__: noraise; noalloc
+K1.__hash__: noraise; noalloc
+K1.__eq__: may raise ValueError; noalloc
+f: noraise; may allocate: line 20 makes an int that has no range (`k.n` is a field of plain int), which may be a big int, which allocates
+$init: may raise ValueError, KeyError, NameError; may allocate: line 28 allocates a K1 object (it escapes: passed to a built-in at line 28)
+$start: may raise ValueError, KeyError, NameError; may allocate: line 28 calls $init, which allocates a K1 object (it escapes: passed to a built-in at line 28) (line 28)

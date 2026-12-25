@@ -15,7 +15,7 @@ def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -
 def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError, AssertionError, re.PatternError; may allocate; escapes items
 def _compile(code: list[int], pattern: SubPattern, flags: int) -> None: may raise KeyError, AssertionError, ValueError, MemoryError, IndexError, OverflowError, TypeError, re.PatternError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def _category_code(ch: int, flags: int) -> int: may allocate; escapes ch
-def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None: may raise AssertionError, IndexError, re.PatternError; may allocate
+def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None: may raise AssertionError, IndexError, ValueError, re.PatternError; may allocate
 def _put(charmap: bytearray, c: int, mode: int) -> None: may raise IndexError, ValueError, KeyError; noalloc; escapes c
 def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool: may raise IndexError, ValueError, KeyError; may allocate
 def _range_iscased(mode: int, lo: int, hi: int) -> bool: may allocate
@@ -41,10 +41,10 @@ class _Dis: heap
   field level: int
   field offset_width: int
   def __init__(code: list[int]) -> None: may allocate; escapes code
-  def line(start: int, text: str, to: int) -> None: may raise MemoryError, OverflowError; may allocate; escapes to
-  def more(text: str) -> None: may raise MemoryError, OverflowError; may allocate
-  def dis(start: int, end: int) -> None: may raise IndexError, MemoryError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes start
-def _count(n: int) -> str: may allocate
-def dis(code: list[int]) -> None: may raise IndexError, MemoryError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes code
+  def line(start: int, text: str, to: int) -> None: may raise ValueError, UnicodeEncodeError, OverflowError, MemoryError; may allocate; escapes to
+  def more(text: str) -> None: may raise UnicodeEncodeError, MemoryError, OverflowError; may allocate
+  def dis(start: int, end: int) -> None: may raise IndexError, UnicodeEncodeError, OverflowError, MemoryError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def _count(n: int) -> str: may raise ValueError; may allocate
+def dis(code: list[int]) -> None: may raise IndexError, UnicodeEncodeError, OverflowError, MemoryError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes code
 def $init() -> None: may allocate
-cpp-interface e05daa4c17460e092a150caa07fcbdfc
+cpp-interface fa42829885c80cf11e8313d0695330a7

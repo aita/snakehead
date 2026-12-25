@@ -57,9 +57,14 @@ SNK_SMALL snakehead::str Cat::says()
     static constexpr snakehead::Function fn_{"says", "star_args_derived.py", 18};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L19: return f"{self.name} says meow ({self.lives})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format(name, " says meow (", lives, ")");
+    snakehead::str value_1 = snakehead::format(name, " says meow (", lives, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Cat::trace_fields(snakehead::Tracer& t) const
@@ -186,9 +191,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Zoo>, snakehead::list<Cat*>, snakehead::str,
-              Animal*, Kitten*, snakehead::str, snakehead::tuple_of<Animal*>,
-              snakehead::tuple_of<Animal*>, Cat*, snakehead::str, snakehead::str, std::pair<Cat*,
-              Kitten*>, snakehead::str, Zoo*, Animal*);
+              Animal*, Kitten*, snakehead::str, snakehead::tuple_of<Animal*>, snakehead::Int,
+              snakehead::Int, Animal*, snakehead::tuple_of<Animal*>, Cat*, snakehead::str,
+              snakehead::str, std::pair<Cat*, Kitten*>, snakehead::str, Zoo*, Animal*);
     snakehead::stack<Zoo> zoo_obj;
     snakehead::shadow::root<0>(snk_roots_, zoo_obj);
     // L49: cats = [Cat("Tom", 9), Kitten("Kit", 8)]
@@ -208,6 +213,7 @@ void main()
     snakehead::print(chorus_1);
     snakehead::shadow::root<2>(snk_roots_, chorus_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     // L51: print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
     Animal* animal_1 = snakehead::init(snakehead::make<Animal>(), "Ant");
@@ -228,6 +234,7 @@ void main()
     snakehead::print(chorus_2);
     snakehead::shadow::root<5>(snk_roots_, chorus_2);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<Animal*> held = ::snk::star_args_derived::kept(snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)));
     snakehead::shadow::root<6>(snk_roots_, held);
@@ -237,39 +244,51 @@ void main()
     Cat* cat_2 = snakehead::init(snakehead::make<Cat>(), "Sue", 5);
     SNK_CHECK(53);
     cats.append(cat_2);
-    snakehead::print(snakehead::len(held), snakehead::len(cats),
-                     snakehead::same_object(held[0], cats.unchecked(0)));
+    // L54: print(len(held), len(cats), held[0] is cats[0])
+    snakehead::Int snk_u = snakehead::len(held);
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::Int snk_u_1 = snakehead::len(cats);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    Animal* item_1 = nullptr;
+    SNK_REQUIRE(held.item(0, item_1), 54);
+    snakehead::shadow::root<9>(snk_roots_, item_1);
+    snakehead::print(snk_u, snk_u_1, snakehead::same_object(item_1, cats.unchecked(0)));
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     // L55: print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
     snakehead::tuple_of<Animal*> snk_h_held55_18_1 = snakehead::tuple_of<Animal*>::of(snakehead::spread(cats));
-    snakehead::shadow::root<7>(snk_roots_, snk_h_held55_18_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_held55_18_1);
     snakehead::shadow::root<1>(snk_roots_, cats);
     snakehead::shadow::safe_point();
     Cat* another_1 = ::snk::star_args_derived::another(cats, "Pip");
-    snakehead::shadow::root<8>(snk_roots_, another_1);
+    snakehead::shadow::root<11>(snk_roots_, another_1);
     SNK_CHECK(55);
     snakehead::str chorus_3 = ::snk::star_args_derived::chorus(snakehead::tuple_of<Animal*>::of(snakehead::spread(snk_h_held55_18_1), another_1),
                                                                ".");
-    snakehead::shadow::root<9>(snk_roots_, chorus_3);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_held55_18_1);
-    snakehead::shadow::root<8>(snk_roots_, another_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, chorus_3);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_held55_18_1);
+    snakehead::shadow::root<11>(snk_roots_, another_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::print(chorus_3);
-    snakehead::shadow::root<9>(snk_roots_, chorus_3);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, chorus_3);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(passed_on(*cats))
     snakehead::str passed_on_1 = ::snk::star_args_derived::passed_on(snakehead::tuple_of<Cat*>::of(snakehead::spread(cats)));
-    snakehead::shadow::root<10>(snk_roots_, passed_on_1);
+    snakehead::shadow::root<13>(snk_roots_, passed_on_1);
     snakehead::shadow::root<1>(snk_roots_, cats);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(passed_on_1);
-    snakehead::shadow::root<10>(snk_roots_, passed_on_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, passed_on_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: pair = (Cat("Ann", 1), Kitten("Bob", 2))
     Cat* cat_3 = snakehead::init(snakehead::make<Cat>(), "Ann", 1);
@@ -277,33 +296,35 @@ void main()
     Kitten* kitten_3 = snakehead::init(snakehead::make<Kitten>(), "Bob", 2);
     SNK_CHECK(57);
     std::pair<Cat*, Kitten*> pair = std::pair<Cat*, Kitten*>{cat_3, kitten_3};
-    snakehead::shadow::root<11>(snk_roots_, pair);
+    snakehead::shadow::root<14>(snk_roots_, pair);
     // L58: print(chorus(*pair), len(Zoo(*cats).animals))
     snakehead::str chorus_4 = ::snk::star_args_derived::chorus(snakehead::tuple_of<Animal*>::of(snakehead::spread(pair)),
                                                                ".");
-    snakehead::shadow::root<12>(snk_roots_, chorus_4);
-    snakehead::shadow::root<11>(snk_roots_, pair);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, chorus_4);
+    snakehead::shadow::root<14>(snk_roots_, pair);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     Zoo* zoo_1 = snakehead::init_rooted(zoo_obj.make(),
                                         snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)));
-    snakehead::shadow::root<13>(snk_roots_, zoo_1);
+    snakehead::shadow::root<16>(snk_roots_, zoo_1);
     snakehead::shadow::root<1>(snk_roots_, cats);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::print(chorus_4, snakehead::len(zoo_1->animals));
-    snakehead::shadow::root<12>(snk_roots_, chorus_4);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, chorus_4);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     for (Animal* a : held) {
-        snakehead::shadow::root<14>(snk_roots_, a);
+        snakehead::shadow::root<17>(snk_roots_, a);
         SNK_SAFEPOINT(59);
         if (snakehead::is<Cat>(a)) {
             snakehead::shadow::safe_point();
             snakehead::print(static_cast<Cat*>(a)->lives);
+            SNK_CHECK(61);
         }
     }
 }

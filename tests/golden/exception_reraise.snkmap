@@ -7,90 +7,90 @@ file exception_reraise.impl.cpp exception_reraise.py
 f 34 41 7 again
 44 11 def handled() -> str:
 50 12 e = sys.exception()
-53 13 return "nothing" if e is None else "handling " + repr(e)
-f 45 54 11 handled
-57 20 def main() -> None:
-66 21 try:
-69 22 try:
-73 23 raise KeyError("k")
-l 70 75
-78 25 again()
-l 76 80
-81 22 try:
-l 67 82
-84 27 print("got", repr(e))
-l 83 86
-87 21 try:
-88 28 try:
-91 29 again()
-l 89 93
-95 31 print("RuntimeError:", e)
-l 94 97
-98 28 try:
-99 32 try:
-102 33 try:
-106 34 raise ValueError("v")
-l 103 108
-112 36 print(handled())
-121 37 raise
-l 109 124
-125 33 try:
-l 100 126
-130 39 print("again", e, handled())
-l 127 143
-144 32 try:
-146 40 print(handled())
-154 41 try:
-158 42 raise KeyError("outer")
-l 155 160
-163 44 try:
-167 45 raise ValueError("inner")
-l 164 169
-173 47 print(handled())
-l 170 177
-178 44 try:
-180 48 print(handled())
-l 161 184
-185 41 try:
-186 49 try:
-189 50 try:
-193 51 raise KeyError("in flight")
-l 190 195
-199 53 print(handled())
-l 196 203
-204 50 try:
-l 187 205
-209 55 print(handled())
-l 206 213
-214 49 try:
-215 56 try:
-218 57 try:
-222 58 raise IndexError("i")
-l 219 224
-227 60 e.add_note("re-raised")
-230 61 raise
-l 225 233
-234 57 try:
-l 216 235
-239 63 print(repr(e), e.__notes__)
-l 236 252
-253 56 try:
-254 64 n = Note("with notes")
-257 65 try:
-261 66 print(n.__notes__)
-l 258 270
-272 68 print("AttributeError:", a)
-l 271 274
-275 65 try:
-277 69 n.add_note("first")
-280 70 n.add_note("second")
-284 71 print(n.__notes__, len(n.__notes__))
-299 72 try:
-303 73 raise n.with_traceback(None)
-l 300 304
-308 75 print(caught is n, caught.__notes__)
-l 305 317
-318 72 try:
-f 58 319 20 main
-322 78 main()
-f 323 330 1 <module>
+54 13 return "nothing" if e is None else "handling " + repr(e)
+f 45 69 11 handled
+72 20 def main() -> None:
+82 21 try:
+85 22 try:
+89 23 raise KeyError("k")
+l 86 91
+94 25 again()
+l 92 96
+97 22 try:
+l 83 98
+102 27 print("got", repr(e))
+l 99 111
+112 21 try:
+113 28 try:
+116 29 again()
+l 114 118
+122 31 print("RuntimeError:", e)
+l 119 131
+132 28 try:
+133 32 try:
+136 33 try:
+140 34 raise ValueError("v")
+l 137 142
+146 36 print(handled())
+156 37 raise
+l 143 159
+160 33 try:
+l 134 161
+165 39 print("again", e, handled())
+l 162 180
+181 32 try:
+183 40 print(handled())
+192 41 try:
+196 42 raise KeyError("outer")
+l 193 198
+201 44 try:
+205 45 raise ValueError("inner")
+l 202 207
+211 47 print(handled())
+l 208 216
+217 44 try:
+219 48 print(handled())
+l 199 224
+225 41 try:
+226 49 try:
+229 50 try:
+233 51 raise KeyError("in flight")
+l 230 235
+239 53 print(handled())
+l 236 244
+245 50 try:
+l 227 246
+250 55 print(handled())
+l 247 255
+256 49 try:
+257 56 try:
+260 57 try:
+264 58 raise IndexError("i")
+l 261 266
+269 60 e.add_note("re-raised")
+272 61 raise
+l 267 275
+276 57 try:
+l 258 277
+281 63 print(repr(e), e.__notes__)
+l 278 296
+297 56 try:
+298 64 n = Note("with notes")
+301 65 try:
+305 66 print(n.__notes__)
+l 302 315
+319 68 print("AttributeError:", a)
+l 316 328
+329 65 try:
+330 69 n.add_note("first")
+333 70 n.add_note("second")
+337 71 print(n.__notes__, len(n.__notes__))
+353 72 try:
+357 73 raise n.with_traceback(None)
+l 354 358
+362 75 print(caught is n, caught.__notes__)
+l 359 372
+373 72 try:
+f 73 374 20 main
+377 78 main()
+f 378 385 1 <module>

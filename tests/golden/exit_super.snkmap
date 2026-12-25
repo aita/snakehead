@@ -21,78 +21,78 @@ f 25 35 11 __exit__
 f 48 60 17 __exit__
 75 23 def __enter__(self) -> None:
 78 26 def __exit__(
-84 32 print("C", b)
-86 33 return isinstance(b, KeyError)
-f 79 87 26 __exit__
-98 37 def __exit__(
-105 43 super().__exit__(None, None, None)
-108 44 print("F", a is None, c is None)
-111 45 return super().__exit__(a, b, c)
-f 100 114 37 __exit__
-129 49 def __exit__(self, a: object, b: object, c: object) -> bool:
-144 50 if isinstance(b, ValueError):
-147 51 print("D", b)
-156 52 super().__exit__(a, b, c)
-163 53 r = super().__exit__(a, KeyError(1), c)
-168 54 with A():
-175 55 r = super().__exit__(None, None, c) or r
-l 172 178
-180 54 with A():
-181 56 return r
-f 131 182 49 __exit__
-197 60 def __exit__(self, a: object, b: object, c: object) -> bool:
-203 61 print("E")
-204 62 return True
-f 199 205 60 __exit__
-220 66 def __enter__(self) -> None:
-223 69 def __exit__(
-229 75 print("Typed", b)
-f 224 232 69 __exit__
-244 86 def close(self) -> None:
-250 87 super().__exit__(None, None, None)
-254 88 super().__exit__(ValueError, ValueError(5), made("tb"))
-f 245 263 86 close
-280 92 def close(self) -> bool:
-285 93 super().__exit__(None, None, None)
-289 94 return super().__exit__(KeyError, KeyError(6), None)
-f 281 295 92 close
-313 78 def made(text: str) -> TracebackType | None:
-318 79 print("made", text)
-319 80 return None
-f 314 320 78 made
-323 97 def f(m: A, e: Exception | None) -> None:
-331 98 try:
-334 99 with m:
-336 100 if e is not None:
-338 101 raise e
-l 334 340
-341 99 with m:
-l 332 342
-344 103 print("out", x)
-l 343 346
-347 98 try:
-f 324 348 97 f
-351 106 def g(m: C) -> None:
-358 107 try:
-361 108 with m:
-364 109 raise ValueError(3)
-l 361 366
-367 108 with m:
-l 359 368
-370 111 print("out", x)
-l 369 372
-373 107 try:
-f 352 374 106 g
-377 114 g(C())
-398 115 g(F())
-401 116 ms: list[A] = [A(), B(), D(), E()]
-405 117 for m in ms:
-414 118 f(m, None)
-416 119 f(m, ValueError(1))
-419 120 f(m, KeyError(2))
-424 121 Closing().close()
-428 122 print(ClosingObjects().close())
-433 123 with Closing():
-l 437 438
-f 378 441 1 <module>
-444 114 g(C())
+86 32 print("C", b)
+95 33 return isinstance(b, KeyError)
+f 79 96 26 __exit__
+107 37 def __exit__(
+114 43 super().__exit__(None, None, None)
+117 44 print("F", a is None, c is None)
+120 45 return super().__exit__(a, b, c)
+f 109 123 37 __exit__
+138 49 def __exit__(self, a: object, b: object, c: object) -> bool:
+153 50 if isinstance(b, ValueError):
+156 51 print("D", b)
+172 52 super().__exit__(a, b, c)
+179 53 r = super().__exit__(a, KeyError(1), c)
+184 54 with A():
+191 55 r = super().__exit__(None, None, c) or r
+l 188 194
+196 54 with A():
+197 56 return r
+f 140 198 49 __exit__
+213 60 def __exit__(self, a: object, b: object, c: object) -> bool:
+219 61 print("E")
+220 62 return True
+f 215 221 60 __exit__
+236 66 def __enter__(self) -> None:
+239 69 def __exit__(
+247 75 print("Typed", b)
+f 240 257 69 __exit__
+269 86 def close(self) -> None:
+275 87 super().__exit__(None, None, None)
+279 88 super().__exit__(ValueError, ValueError(5), made("tb"))
+f 270 288 86 close
+305 92 def close(self) -> bool:
+310 93 super().__exit__(None, None, None)
+314 94 return super().__exit__(KeyError, KeyError(6), None)
+f 306 320 92 close
+338 78 def made(text: str) -> TracebackType | None:
+343 79 print("made", text)
+345 80 return None
+f 339 346 78 made
+349 97 def f(m: A, e: Exception | None) -> None:
+357 98 try:
+360 99 with m:
+362 100 if e is not None:
+364 101 raise e
+l 360 366
+367 99 with m:
+l 358 368
+372 103 print("out", x)
+l 369 381
+382 98 try:
+f 350 383 97 f
+386 106 def g(m: C) -> None:
+393 107 try:
+396 108 with m:
+399 109 raise ValueError(3)
+l 396 401
+402 108 with m:
+l 394 403
+407 111 print("out", x)
+l 404 416
+417 107 try:
+f 387 418 106 g
+421 114 g(C())
+442 115 g(F())
+445 116 ms: list[A] = [A(), B(), D(), E()]
+449 117 for m in ms:
+459 118 f(m, None)
+463 119 f(m, ValueError(1))
+470 120 f(m, KeyError(2))
+478 121 Closing().close()
+482 122 print(ClosingObjects().close())
+487 123 with Closing():
+l 491 492
+f 422 495 1 <module>
+498 114 g(C())

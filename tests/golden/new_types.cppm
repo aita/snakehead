@@ -44,7 +44,11 @@ SNK_SMALL snakehead::str label(std::variant<snakehead::Int, std::monostate> o);
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "new_types.py", 27};
-    return xs[0];
+    SNK_FRAME(T);
+    // L28: return xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 28);
+    return item_1;
 }
 
 // L31: def far(m: Metres) -> Metres:

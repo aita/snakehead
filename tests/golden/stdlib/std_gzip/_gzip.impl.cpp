@@ -64,8 +64,19 @@ snakehead::Int _past(snakehead::bytes data, snakehead::Int start, snakehead::Int
 // The four bytes at a position as an int, the lowest first.
 SNK_SMALL snakehead::Int _number(snakehead::bytes data, snakehead::Int at)
 {
-    return snakehead::small(data[at].value() | snakehead::lshift64(data[at.value() + 1].value(),
-                                                                   8) | snakehead::lshift64(data[at.value() + 2].value(), 16) | snakehead::lshift64(data[at.value() + 3].value(), 24));
+    SNK_LIB_FRAME(snakehead::Int);
+    // L41: return data[at] | data[at + 1] << 8 | data[at + 2] << 16 | data[at + 3] << 24
+    snakehead::Int item_1{};
+    SNK_REQUIRE(data.item(at, item_1), 41);
+    snakehead::Int item_2{};
+    SNK_REQUIRE(data.item(at.value() + 1, item_2), 41);
+    std::int64_t tmp_1 = item_1.value() | snakehead::lshift64(item_2.value(), 8);
+    snakehead::Int item_3{};
+    SNK_REQUIRE(data.item(at.value() + 2, item_3), 41);
+    std::int64_t tmp_2 = tmp_1 | snakehead::lshift64(item_3.value(), 16);
+    snakehead::Int item_4{};
+    SNK_REQUIRE(data.item(at.value() + 3, item_4), 41);
+    return snakehead::small(tmp_2 | snakehead::lshift64(item_4.value(), 24));
 }
 
 // L44: def _past_text(data: bytes, start: int) -> int:
@@ -81,7 +92,7 @@ SNK_SMALL snakehead::Int _past_text(snakehead::bytes data, snakehead::Int start)
 snakehead::Int _header_end(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
     if (data.slice(0, 2) != snakehead::bytes_literal<"\037\213">()) {
         // L53: raise BadGzipFile(f"Not a gzipped file ({data[:2]!r})")
@@ -91,18 +102,31 @@ snakehead::Int _header_end(snakehead::bytes data)
     snakehead::Int at = ::snk::_gzip::_past(data, 2, 8);
     snakehead::shadow::root<1>(snk_roots_, at);
     SNK_CHECK(54);
-    if (data[2] != 8) {
+    // L55: if data[2] != 8:
+    //          raise BadGzipFile("Unknown compression method")
+    snakehead::Int item_1{};
+    SNK_REQUIRE(data.item(2, item_1), 55);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
+    if (item_1 != 8) {
         // L56: raise BadGzipFile("Unknown compression method")
         SNK_RAISE(snakehead::exception_with<BadGzipFile>(snakehead::box(snakehead::str("Unknown compression method"))),
                   56);
     }
-    snakehead::Int flag = data[3];
+    // L57: flag = data[3]
+    snakehead::Int item_2{};
+    SNK_REQUIRE(data.item(3, item_2), 57);
+    snakehead::Int flag = item_2;
     if ((flag.value() & FEXTRA) != 0) {
         snakehead::Int start = at;
         snakehead::shadow::root<1>(snk_roots_, at = ::snk::_gzip::_past(data, start, 2));
         SNK_CHECK(61);
+        // L62: at = _past(data, at, data[start] | data[start + 1] << 8)
+        snakehead::Int item_3{};
+        SNK_REQUIRE(data.item(start, item_3), 62);
+        snakehead::Int item_4{};
+        SNK_REQUIRE(data.item(start.value() + 1, item_4), 62);
         snakehead::shadow::root<1>(snk_roots_,
-                                   at = ::snk::_gzip::_past(data, at, snakehead::small(data[start].value() | snakehead::lshift64(data[start.value() + 1].value(), 8))));
+                                   at = ::snk::_gzip::_past(data, at, snakehead::small(item_3.value() | snakehead::lshift64(item_4.value(), 8))));
         SNK_CHECK(62);
     }
     if ((flag.value() & FNAME) != 0) {

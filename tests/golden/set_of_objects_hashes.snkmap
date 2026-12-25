@@ -14,23 +14,23 @@ g 46
 60 19 def __init__(self, n: int) -> None:
 62 20 self.n = n
 66 22 def __hash__(self) -> int:
-72 23 return hash(self.n)
-f 67 73 22 __hash__
-76 25 def __eq__(self, o: object) -> bool:
-78 26 return isinstance(o, Hashed) and o.n == self.n
-94 29 def main() -> None:
+71 23 return hash(self.n)
+f 67 72 22 __hash__
+75 25 def __eq__(self, o: object) -> bool:
+77 26 return isinstance(o, Hashed) and o.n == self.n
+93 29 def main() -> None:
 108 30 n = 50000
 109 31 start = time.perf_counter()
 111 32 items = [Known(i) for i in range(n)]
 127 33 known = {k for k in items}
 139 34 fields = {Fields(i % 40000) for i in range(n)}
 155 35 hashed = {Hashed(i % 30000) for i in range(n)}
-171 36 keys = {k: k.n for k in items}
-183 37 print(len(known), len(fields), len(hashed), len(keys))
-186 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-193 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 95 210 29 main
-213 4 import time
-218 42 main()
-f 214 221 1 <module>
-224 4 import time
+172 36 keys = {k: k.n for k in items}
+185 37 print(len(known), len(fields), len(hashed), len(keys))
+198 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+208 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 94 225 29 main
+228 4 import time
+233 42 main()
+f 229 236 1 <module>
+239 4 import time

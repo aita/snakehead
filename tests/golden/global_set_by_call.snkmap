@@ -6,15 +6,15 @@ file global_set_by_call.impl.cpp global_set_by_call.py
 21 6 def setx() -> None:
 23 8 X = 5
 28 11 def show() -> None:
-33 12 print("X is", X)
-f 29 35 11 show
-38 20 def main() -> None:
-43 21 show()
-f 39 45 20 main
-48 15 setx()
-54 16 show()
-56 17 X: int = 1
-f 49 58 1 <module>
-61 15 setx()
-80 20 def main() -> None:
-85 25 main()
+34 12 print("X is", X)
+f 29 38 11 show
+41 20 def main() -> None:
+46 21 show()
+f 42 48 20 main
+51 15 setx()
+57 16 show()
+59 17 X: int = 1
+f 52 61 1 <module>
+64 15 setx()
+83 20 def main() -> None:
+88 25 main()

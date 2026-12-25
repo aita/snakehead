@@ -112,6 +112,7 @@ SNK_SMALL void main()
     snakehead::shadow::root<2>(snk_roots_, result_2);
     snakehead::shadow::root<3>(snk_roots_, result_3);
     snakehead::shadow::root<4>(snk_roots_, result_4);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
 }
 

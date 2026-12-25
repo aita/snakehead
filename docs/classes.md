@@ -181,20 +181,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
       the `vars()` order); a dataclass in a chain without set bits still lists them from the
       start, as before.
       A `default_factory` field has no class attribute and is tested as any other.
-      The fault of such a test is reported at the program's line that called the method, as
-      CPython's traceback ends there, its generated methods having no line of the program:
-      `snakehead::detail::unset_fault_in_caller` walks the stack (glibc `backtrace`,
-      `CaptureStackBackTrace`) to the first frame, inline frames included, that the source map
-      places in the program's code (`program_line`): runtime templates (`to_text`), object's
-      `__str__` and `__format__` (`print(x)`, `str(x)`, f-strings) and other generated methods (a
-      field's `__repr__` or `__eq__` inside a dataclass's) are passed. Generated methods are
-      marked by a `g <C++ line>` record in the source map (`Decls.generated_method`), which reads
-      as the record before it (the class's line) for any other report. On WebAssembly, where the
-      runtime cannot read return addresses, the fault's location lists the offset of every frame
-      outside the runtime (`wasm_all_frames`), and the driver's rewriting (`Driver.Wasm`,
-      `snakehead run` and `snakehead symbolize`) takes the first frame, inline frames included, that is
-      not in a `g` region (`compiler/tests/wasm/symbolize_test.ml`). Checked with clang 18 (modules and
-      the header form) and GCC 13 on Linux, clang 18 and MSVC on Windows, and Emscripten 7. Ordering and hashing of a dataclass with subclasses are
+      The exception of such a test has the traceback entries of the program's functions alone, as
+      CPython's ends there, a generated method having no line of the program. Ordering and hashing of a dataclass with subclasses are
       not supported, so they need no check.
 - `__post_init__` of a dataclass runs after the fields are set, as the generated `__init__`
   calls it.
@@ -778,8 +766,7 @@ index) pairs into the classes of the object's display.
   the root, at once in their construction's order (`Unset.above_root_order`), where the root's
   `__init__` calls `super().__init__()`: those classes have no bits, so all their fields are
   assigned before anything can see the object. `vars()` lists the set fields by their stamps,
-  then any set field without one in the order above; it allocates nothing (a fault's jump runs
-  no destructor). The record's stamps are 16-bit, so a layout has at most 65534 fields (a
+  then any set field without one in the order above; it allocates nothing. The record's stamps are 16-bit, so a layout has at most 65534 fields (a
   larger one is rejected; no class table could list it anyway). Classes without bits and
   programs that do not reflect keep no record. A class whose construction may skip a base's
   `__init__` (item 6) counts its `super().__init__()` and its writes of a base's fields

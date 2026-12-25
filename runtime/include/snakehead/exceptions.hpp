@@ -24,24 +24,12 @@ struct Function {
 
 // One entry of a traceback (CPython's tb_next and tb_lineno; no tb_frame, 4.2): added in front
 // of the exception's chain as it passes a frame's test (tb_here).
-//
-// A native entry (function null, `native` set) holds the return addresses that an operation's
-// error which jumps records for the frames the jump leaves, one entry per jump (E3: until
-// those errors return, the frames between the error and the guard that catches it pass no test).
-// traceback_frames turns them into the program's frames with the debug information and the source
-// map (report.cpp).
 struct Traceback : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Traceback* next = nullptr;
     const Function* function = nullptr;
     std::int32_t line = 0;
-    // a native entry (function null): the return addresses of the frames one jump left,
-    // innermost first, stored after the object (report.cpp, native_leg); `line` 1: the first of
-    // the program is of a call that its entry refused
-    std::uint32_t native = 0;
-    inline void* const* pcs() const { return reinterpret_cast<void* const*>(this + 1); }
-    inline void** pcs() { return reinterpret_cast<void**>(this + 1); }
 
     inline void trace_fields(Tracer& t) const { t.edge(next); }
 };
@@ -63,28 +51,19 @@ struct BaseException : Object {
     Traceback* traceback = nullptr;         // __traceback__: the outermost entry, or null
     Object* notes_ = nullptr;               // a ListObject<str>: __notes__, null until add_note()
     bool suppress_context = false;          // __suppress_context__, set by `raise ... from`
-    // where it was first raised, for today's report if it is never caught: the return address
-    // of raise() (on WebAssembly, the generated function and wasm offset instead). Goes with E3.
-    void* raised_at = nullptr;
-#if defined(__EMSCRIPTEN__)
-    char raised_in[96] = {};
-    char raised_offset[24] = {};
-#endif
-    // A fault's object (fault() and its family made it, or raised it): the fault's kind and its
-    // message (a StrObject) as the report prints them, for the report when it reaches a host entry
-    // uncaught or is the context of a later fault (step 2; E3 reports from the object).
-    // fault_text_ is null for an exception that was not a fault.
-    Object* fault_text_ = nullptr;
+    bool was_raised = false;                // raise() had it: a host hands it on as it is (raise_from_host)
+    // The text a KeyError's key had when it was raised (a StrObject; raise_key_with_text): its repr, for
+    // a key that args cannot hold as it was. Null for every other exception.
+    Object* key_text_ = nullptr;
     // An OSError's errno, strerror, filename, filename2 and winerror, in this order: a
     // ListObject<Any>, null for one not made from an errno and a text (os_error_of_args). It is
     // here, not in OSError, so that a script's class (the VM's have one layout) holds it too.
     Object* os_error_ = nullptr;
-    FaultKind fault_kind_ = FaultKind::Uncaught;
 
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
     inline void trace_exception(Tracer& t) const
     {
-        t.edge(fault_text_);
+        t.edge(key_text_);
         t.edge(args_);
         t.edge(cause);
         t.edge(context);
@@ -199,7 +178,7 @@ SNAKEHEAD_EXCEPTION_CLASS(UserWarning, Warning)
 
 #undef SNAKEHEAD_EXCEPTION_CLASS
 
-// The class of a fault's kind (FaultKind::Uncaught has none: it is a script's own exception).
+// The class of a kind.
 const Descriptor* fault_class(FaultKind kind);
 
 // -- making and raising them ----------------------------------------------------------------
@@ -214,7 +193,7 @@ void set_text_args(BaseException* e, const char* text, std::size_t size);
 namespace detail {
 // What a codec's UnicodeDecodeError or UnicodeEncodeError holds, staged with its message (the
 // bytes decoded or the str encoded, as UTF-8, and the positions in bytes or code points) and put
-// into the exception object when the fault makes it (fill_unicode_error; bytes.cpp).
+// into the exception object when it is made (fill_unicode_error; bytes.cpp).
 void stage_unicode_error(const char* encoding, std::string_view object, std::size_t start, std::size_t end,
                          const char* reason);
 void fill_unicode_error(UnicodeError* e);
@@ -257,12 +236,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();            // maximum re
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);   // fault_class(kind)(text)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
 // The same with a text built as a std::string (or anything with data() and size()) by build(),
-// on the cold path only: fault_built's returning form.
+// on the cold path only.
 template <class Build>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE void raise_built(FaultKind kind, Build build)
 {
     const auto text = build();
-    raise_kind(kind, text.data(), text.size());
+    if (!raised())   // (a repr in it may have raised: that one stays)
+        raise_kind(kind, text.data(), text.size());
 }
 // KeyError(key): args = (key,), the key itself (any.hpp boxes it: raise_key_error(box(k)))
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_error(const Any& key);
@@ -272,13 +252,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_error(const Any& key);
 // has none and adds no entry).
 SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
 
-// The frames of e's traceback as the report shows them, outermost first (native entries turned
-// into the program's frames, a library frame left out): f(data, name, file, line) for each.
+// The frames of e's traceback as the report shows them, outermost first: f(data, name, file, line)
+// for each.
 void each_traceback_frame(const BaseException* e, void (*f)(void* data, const char* name, const char* file, std::int32_t line),
                           void* data);
 
-// The object of the last fault or fatal stop a host entry caught on this thread (null if the
-// last entry ended normally): the entry's Outcome, for hosts still on guarded_call. Rooted until
+// The exception that left the last host entry on this thread (null if it ended normally or was
+// stopped): the entry's Outcome, for hosts still on guarded_call. Rooted until
 // the next host entry starts or restart().
 BaseException* fault_exception();
 

@@ -58,7 +58,10 @@ snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_depth::snk_h_hits_deep += 1;
         ::snk::functools_cache_depth::snk_h_hits_deep = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_depth::snk_h_hits_deep);
-        return ::snk::functools_cache_depth::snk_h_cache_deep[snk_h_key];
+        // L7: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_depth::snk_h_cache_deep.item(snk_h_key, item_1), 7);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -132,6 +135,7 @@ void snk_h_top()
     snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_depth::snk_h_cached_deep(2, 900);
     SNK_CHECK(16);
     snakehead::print(snk_h_cached_deep_1);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
 }
 

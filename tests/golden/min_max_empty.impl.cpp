@@ -95,6 +95,7 @@ void main()
                     snakehead::shadow::root<0>(snk_roots_, i);
                     SNK_CHECK(11);
                     snakehead::print(tmp_1);
+                    SNK_CHECK(11);
                 } else if (k == 1) {
                     // L13: print(max(f))
                     double tmp_2 = snakehead::list_max(f);
@@ -107,18 +108,21 @@ void main()
                     snakehead::shadow::root<2>(snk_roots_, s);
                     SNK_CHECK(15);
                     snakehead::print(tmp_3);
+                    SNK_CHECK(15);
                 } else if (k == 3) {
                     // L17: print(max(t))
                     std::pair<snakehead::Int, snakehead::str> tmp_4 = snakehead::list_max(t);
                     snakehead::shadow::root<3>(snk_roots_, t);
                     SNK_CHECK(17);
                     snakehead::print(tmp_4);
+                    SNK_CHECK(17);
                 } else if (k == 4) {
                     // L19: print(min(i, key=lambda x: -x))
                     snakehead::Int tmp_5 = snakehead::list_min_by(i, lambda_closure_0{});
                     snakehead::shadow::root<0>(snk_roots_, i);
                     SNK_CHECK(19);
                     snakehead::print(tmp_5);
+                    SNK_CHECK(19);
                 } else if (k == 5) {
                     // L21: print(max(f, key=lambda x: str(x)))
                     double tmp_6 = snakehead::list_max_by(f, lambda_closure_1{});
@@ -131,6 +135,7 @@ void main()
                     snakehead::shadow::root<2>(snk_roots_, s);
                     SNK_CHECK(23);
                     snakehead::print(tmp_7);
+                    SNK_CHECK(23);
                 } else if (k == 7) {
                     // L25: print(max(t, key=lambda x: (x[1], x[0])))
                     std::pair<snakehead::Int, snakehead::str> tmp_8 = snakehead::list_max_by(t,
@@ -138,6 +143,7 @@ void main()
                     snakehead::shadow::root<3>(snk_roots_, t);
                     SNK_CHECK(25);
                     snakehead::print(tmp_8);
+                    SNK_CHECK(25);
                 } else if (k == 8) {
                     // L27: print(min(t, key=lambda x: x[0]))
                     std::pair<snakehead::Int, snakehead::str> tmp_9 = snakehead::list_min_by(t,
@@ -145,6 +151,7 @@ void main()
                     snakehead::shadow::root<3>(snk_roots_, t);
                     SNK_CHECK(27);
                     snakehead::print(tmp_9);
+                    SNK_CHECK(27);
                 } else {
                     // L29: print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
                     snakehead::Int snk_u = snakehead::list_min_or(i, 3);
@@ -160,10 +167,16 @@ void main()
                     snakehead::shadow::root<4>(snk_roots_, snk_u);
                     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
                     snakehead::shadow::unroot<5>(snk_roots_);
+                    SNK_CHECK(29);
                 }
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                snakehead::print(k, snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L31: print(k, e)
+                snakehead::str tmp_11 = snakehead::exception_str(e);
+                SNK_CHECK(31);
+                snakehead::print(k, tmp_11);
+                SNK_CHECK(31);
             }));
         SNK_PASS
     }

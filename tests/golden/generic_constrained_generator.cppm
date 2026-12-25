@@ -105,6 +105,7 @@ struct labelled<snakehead::Int> final : snakehead::Generator<snakehead::Int, sna
     snakehead::Int x;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    snakehead::Int item_1;
 
     explicit labelled(snakehead::list<snakehead::Int> xs_1);
 
@@ -135,6 +136,7 @@ struct labelled<double> final : snakehead::Generator<double, snakehead::NoneType
     double x_1;
     snakehead::list<double> x_1_seq_1;
     snakehead::iterator_of<snakehead::list<double>> x_1_it_1;
+    double item_1;
 
     explicit labelled(snakehead::list<double> xs_2);
 
