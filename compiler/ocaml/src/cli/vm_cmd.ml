@@ -14,9 +14,37 @@ let vm_option_args (project : Semantic.Project.t) =
   (match project.vm_profile with Some p -> [ "--profile"; p ] | None -> [])
   @ List.concat_map (fun o ->
       match String.index_opt o '=' with
+      | Some _ when o = "gc=default" -> []
       | Some k -> [ "--" ^ String.map (fun c -> if c = '_' then '-' else c) (String.sub o 0 k);
                     String.sub o (k + 1) (String.length o - k - 1) ]
       | None -> []) project.vm_options
+
+(* The collector that shvm has where nobody names one: runtime/vm/profiles.py says it, for build.py too *)
+let default_gc ?runtime () =
+  let file = Filename.concat (runtime_root ?runtime ()) "runtime/vm/profiles.py" in
+  let prefix = "DEFAULT_GC = \"" in
+  match List.find_opt (String.starts_with ~prefix) (String.split_on_char '\n' (Syntax.Parse.read_file file)) with
+  | Some l -> let n = String.length prefix in String.sub l n (String.index_from l n '"' - n)
+  | None -> failwith (file ^ " does not say DEFAULT_GC")
+
+(* [project] with the collector that --gc names ([gc]) or its own vm_options do; the default one is no option, so that
+   its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, --shvm) has the one it was built with. *)
+let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
+  let is_gc = String.starts_with ~prefix:"gc=" in
+  let asked = match gc with Some g -> Some g | None -> Option.map (fun o -> String.sub o 3 (String.length o - 3)) (List.find_opt is_gc (List.rev project.vm_options)) in
+  let others = List.filter (fun o -> not (is_gc o)) project.vm_options in
+  match asked with
+  | None -> project
+  | Some "default" -> { project with vm_options = others }
+  | Some g ->
+    (match (match given with Some _ -> given | None -> Sys.getenv_opt "SNAKEHEAD_SHVM"), gc with
+     | Some p, Some _ -> failwith (Printf.sprintf "--gc %s: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
+     | _ -> ());
+    (match project.vm_profile with
+     | Some (("mcu" | "mcu-fast") as p) when g = "desktop" ->
+       failwith (Printf.sprintf "--gc desktop: the VM's profile is %s, a board's, which has the mini collector: the desktop's needs more memory than a board has" p)
+     | _ -> ());
+    { project with vm_options = (if g = default_gc ?runtime () then others else others @ [ "gc=" ^ g ]) }
 
 (* The C libraries of the standard modules the program just loaded imports (Driver.Native): the
    arguments of runtime/vm/build.py that build shvm with them, in the directory [dir]. *)

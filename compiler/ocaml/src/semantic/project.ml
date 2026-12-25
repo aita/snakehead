@@ -375,13 +375,13 @@ let read path : t =
             | "vm_options" ->
               let os = strs loc "vm_options" v in
               let known = [ ("image", [ "ram"; "flash" ]); ("quicken", [ "on"; "off" ]); ("caches", [ "on"; "off" ]);
-                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]) ] in
+                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]); ("gc", [ "default"; "mini"; "desktop" ]) ] in
               List.iter (fun o ->
                   match String.index_opt o '=' with
                   | Some k when (match List.assoc_opt (String.sub o 0 k) known with
                       | Some vs -> List.mem (String.sub o (k + 1) (String.length o - k - 1)) vs
                       | None -> false) -> ()
-                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch; not %S" o) os;
+                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch, gc=mini|desktop; not %S" o) os;
               p := { !p with vm_options = os }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->

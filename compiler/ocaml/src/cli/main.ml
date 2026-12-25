@@ -96,9 +96,12 @@ options:
                      missing test of an exception, freed objects filled with a pattern) in the
                      release profile too, which leaves them out; the dev profile has them unless
                      --no-debug is given
-  --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world;
-                     docs/design/microcontroller.md) instead of the
-                     default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
+  --gc mini|desktop|default
+                     the collector. mini: the microcontrollers', which stops the program while it collects
+                     (docs/design/microcontroller.md); desktop: in small steps beside the program. default: what no
+                     option gives, desktop for a program compiled to C++ (build, run; clang), mini for one on the
+                     register VM (vm --run, repl, and build and run with --kind=bytecode or bundle; or
+                     build(vm_options=["gc=desktop"]) in the project file). docs/memory.md compares them
   --threads=racy     a program that imports threading: no lock and no atomic read, for one that
                      synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
   --int big|native|64|32
@@ -184,6 +187,7 @@ type opts = {
   mutable cc : string;
   mutable cc_given : string option;  (** --cc, where it is given *)
   mutable pack : string option;  (** --pack *)
+  mutable gc : string option;  (** --gc: mini or desktop (default: None, or the default one asked for by name) *)
   mutable shvm : string option;  (** --shvm *)
   mutable kind : string option;  (** --kind *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
@@ -255,11 +259,11 @@ let int_size s =
   | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
   let cpp_only x =
-    List.mem x [ "--release"; "--size"; "--cpu"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
+    List.mem x [ "--release"; "--size"; "--cpu"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
     || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x || String.starts_with ~prefix:"--cpu=" x in
   let rec go args =
     (match args with x :: _ when cpp_only x -> o.cpp_options <- o.cpp_options @ [ x ] | _ -> ());
@@ -307,14 +311,8 @@ let parse_opts args =
     | "--size" :: s :: _ -> prerr_endline ("--size takes small or normal, not " ^ s); exit 2
     | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
-    | "--gc" :: "mini" :: rest ->
-      (* the mini collector (docs/design/microcontroller.md): every unit is built with
-         SNAKEHEAD_GC_MINI, through the flags that key the build's objects *)
-      let flags = Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"" in
-      if not (List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags)) then
-        Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"));
-      go rest
-    | "--gc" :: "default" :: rest -> go rest
+    | "--gc" :: ("mini" | "desktop" | "default" as g) :: rest -> o.gc <- Some g; go rest
+    | "--gc" :: g :: _ -> prerr_endline ("--gc takes mini, desktop or default, not " ^ g); exit 2
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
@@ -347,6 +345,15 @@ let parse_opts args =
   in
   go args;
   o
+
+(* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
+   (docs/design/microcontroller.md), through the flags that key the build's objects *)
+let compile_with_gc o =
+  if o.gc = Some "mini" then begin
+    let flags = Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"" in
+    if not (List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags)) then
+      Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"))
+  end
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
 let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~build_dir =
@@ -492,7 +499,7 @@ let () =
     (* the options end where the file is: what is after it is the program's (python -i FILE ARGS) *)
     let rec split options = function
       | "-i" :: rest -> split options rest
-      | ("--device" | "--project" | "--runtime" as o) :: v :: rest -> split (v :: o :: options) rest
+      | ("--device" | "--project" | "--runtime" | "--gc" as o) :: v :: rest -> split (v :: o :: options) rest
       | o :: rest when String.starts_with ~prefix:"-" o && o <> "--" -> split (o :: options) rest
       | "--" :: rest | rest -> (List.rev options, rest) in
     let options, program = split [] rest in
@@ -506,6 +513,9 @@ let () =
       (match o.int_size, project.int_size with
        | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith vm_without_bigint
        | _ -> ());
+      if o.gc = Some "desktop" && o.device <> None then
+        failwith "--gc desktop: --device names a machine that has its VM already, a board's with the mini collector: the desktop's needs more memory than a board has";
+      let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
       Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
@@ -660,7 +670,10 @@ let () =
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
+      if o.gc <> None && not o.vm_run then
+        failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
       if o.vm_module then Vm_cmd.vm_module ~project ~out:o.out file else
+      let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
@@ -687,6 +700,10 @@ let () =
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let kinds = Kinds.of_options ~kind:o.kind ~cc:o.cc_given ~cpp_options:o.cpp_options project in
+      if o.gc <> None && cmd = "build" && kinds = [ "bytecode" ] then
+        failwith "--gc is of the VM that runs the program, not of its image: --kind=bytecode makes an image alone";
+      if List.exists (fun k -> not (Kinds.on_vm k)) kinds then compile_with_gc o;
+      let project = if List.mem "bundle" kinds || (cmd = "run" && List.mem "bytecode" kinds) then Vm_cmd.with_gc ?runtime:o.runtime ?given:o.shvm ~gc:o.gc project else project in
       if cmd = "run" && List.length kinds > 1 then
         failwith ("run takes one kind, not " ^ String.concat "," kinds ^ ": choose one with --kind");
       let packs = if cmd = "run" then [ "file" ] else Kinds.packs_of_options ~pack:o.pack ~kinds project in

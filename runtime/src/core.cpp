@@ -1090,8 +1090,15 @@ MemoryFigures memory_figures()
     f.shared_bytes = snakehead::gc::shared_live() + snakehead::gc::shared_since_cycle();
     f.shared_collections = snakehead::gc::shared_stats().cycles;
 #endif
+#if defined(SNAKEHEAD_GC_MINI)
+    // (the mini collector collects inside an allocation too, which no PauseTimer sees, and times itself)
+    const snakehead::gc::mini::Figures own = snakehead::gc::mini::figures();
+    f.last_pause_ns = static_cast<std::int64_t>(own.last_pause_us) * 1000;
+    f.longest_pause_ns = (std::max)(longest_pause, static_cast<std::int64_t>(own.longest_pause_us) * 1000);
+#else
     f.last_pause_ns = last_pause;
     f.longest_pause_ns = longest_pause;
+#endif
     return f;
 }
 
@@ -1100,8 +1107,8 @@ Int heap::used_bytes() { return static_cast<std::int64_t>(memory_figures().in_us
 Int heap::collections() { return static_cast<std::int64_t>(memory_figures().collections); }
 Int heap::shared_bytes() { return static_cast<std::int64_t>(memory_figures().shared_bytes); }
 Int heap::shared_collections() { return static_cast<std::int64_t>(memory_figures().shared_collections); }
-double heap::last_pause() { return static_cast<double>(snakehead::last_pause) / 1000.0; }
-double heap::longest_pause() { return static_cast<double>(snakehead::longest_pause) / 1000.0; }
+double heap::last_pause() { return static_cast<double>(memory_figures().last_pause_ns) / 1000.0; }
+double heap::longest_pause() { return static_cast<double>(memory_figures().longest_pause_ns) / 1000.0; }
 
 void set_low_memory(std::uint64_t limit, double fraction, LowMemoryFn fn, void* data)
 {
