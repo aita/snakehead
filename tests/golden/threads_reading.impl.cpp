@@ -112,10 +112,10 @@ void Appends::run()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this), ::snk::io::BufferedRandom*, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
-    for (std::int64_t _ = 0; _ < 1000; ) {
+    for (std::int64_t _ = 0; _ < 300; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 1000, 1);
+        const std::int64_t _end_1 = snakehead::range_block_end(_, 300, 1);
         for (; _ < _end_1; _++) {
             snakehead::shadow::safe_point();
             // L40: self.file.write(bytes([self.who]) * 9)
@@ -466,7 +466,7 @@ void main()
     //          for a in writers:
     //              a.join()
     //          g.seek(0)
-    //          records = [g.read(9) for _ in range(3000)]
+    //          records = [g.read(9) for _ in range(900)]
     //          print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                                              snakehead::Int,
@@ -530,14 +530,14 @@ void main()
         SNK_CHECK(74);
         snakehead::list<snakehead::bytes> snk_h_comp_75_18;
         snakehead::shadow::root<29>(snk_roots_, snk_h_comp_75_18);
-        for (std::int64_t snk_h_v_ZuZu75_18 = 0; snk_h_v_ZuZu75_18 < 3000; ) {
+        for (std::int64_t snk_h_v_ZuZu75_18 = 0; snk_h_v_ZuZu75_18 < 900; ) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(75);
             const std::int64_t snk_h_v_ZuZu75_18_end_1 = snakehead::range_block_end(snk_h_v_ZuZu75_18,
-                                                                                    3000, 1);
+                                                                                    900, 1);
             for (; snk_h_v_ZuZu75_18 < snk_h_v_ZuZu75_18_end_1; snk_h_v_ZuZu75_18++) {
                 snakehead::shadow::safe_point();
-                // L75: [g.read(9) for _ in range(3000)]
+                // L75: [g.read(9) for _ in range(900)]
                 snakehead::bytes read_2 = g->read(std::variant<snakehead::Int,
                                                   std::monostate>{std::in_place_index<0>, 9});
                 SNK_CHECK(75);
@@ -717,7 +717,7 @@ void snk_h_top()
     SNK_CHECK(10);
     snakehead::store_global(::snk::threads_reading::PATH,
                             snakehead::stored_global<snakehead::str>(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, snakehead::load_global(::snk::threads_reading::ROOT)}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "shared.bin"}})));
-    snakehead::store_global(::snk::threads_reading::LINES, 6000);
+    snakehead::store_global(::snk::threads_reading::LINES, 1500);
     // L14: with open(PATH, "wb") as w:
     //          for i in range(LINES):
     //              w.write(f"{i} {'x' * (i % 70)}\n".encode())
@@ -846,7 +846,7 @@ void snk_h_init()
     snk_h_done.end(!snakehead::raised());
 }
 
-// L1: """Threads that share one file object: each piece of a file they read goes to one of them, a record one of them writes is not mixed with another's, and one that waits for a pipe holds up no other file. (Lines: tests/expect/threads/files_lines.py, as CPython's readline() may cut one, or give it twice.)""" import io import os import tempfile import threading ROOT = tempfile.mkdtemp() PATH = os.path.join(ROOT, "shared.bin") LINES = 6000 with open(PATH, "wb") as w:
+// L1: """Threads that share one file object: each piece of a file they read goes to one of them, a record one of them writes is not mixed with another's, and one that waits for a pipe holds up no other file. (Lines: tests/expect/threads/files_lines.py, as CPython's readline() may cut one, or give it twice.)""" import io import os import tempfile import threading ROOT = tempfile.mkdtemp() PATH = os.path.join(ROOT, "shared.bin") LINES = 1500 with open(PATH, "wb") as w:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

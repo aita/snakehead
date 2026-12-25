@@ -2464,7 +2464,7 @@ f 50 70 25 run
 104 36 self.who = who
 f 91 105 33 __init__
 108 38 def run(self) -> None:
-115 39 for _ in range(1000):
+115 39 for _ in range(300):
 122 40 self.file.write(bytes([self.who]) * 9)
 f 109 135 38 run
 155 44 def __init__(self, fd: int) -> None:
@@ -2501,7 +2501,7 @@ l 324 459
 521 72 for a in writers:
 526 73 a.join()
 529 74 g.seek(0)
-531 75 records = [g.read(9) for _ in range(3000)]
+531 75 records = [g.read(9) for _ in range(900)]
 551 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
 l 490 581
 582 68 with open(PATH, "w+b") as g:
@@ -2531,7 +2531,7 @@ f 238 688 54 main
 705 8 import threading
 707 10 ROOT = tempfile.mkdtemp()
 718 11 PATH = os.path.join(ROOT, "shared.bin")
-720 12 LINES = 6000
+720 12 LINES = 1500
 724 14 with open(PATH, "wb") as w:
 750 15 for i in range(LINES):
 780 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())

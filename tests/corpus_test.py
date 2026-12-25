@@ -173,6 +173,8 @@ PROGRAMS = [
     ("roster", "tests/hosts/roster/run.py", "tests/hosts/roster/roster.py", []),
     # the same with lists that other threads change meanwhile
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
+    # a host whose steps collect the heap that threads share (tests/hosts/shared_frames)
+    ("shared_frames", "tests/hosts/shared_frames/run.py", "tests/hosts/shared_frames/shared_frames.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -534,6 +536,11 @@ def uses_threads(py_file: str) -> bool:
     path = ROOT / py_file
     files = [path] if path.is_file() else sorted(path.rglob("*.py"))
     return any(re.search(r"^\s*(import threading|from threading import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
+
+
+def threaded(program: tuple[str, str, str, list[str]]) -> bool:
+    """Whether a program imports threading: of a host's, whose oracle is another file, the script."""
+    return uses_threads(program[1]) or uses_threads(program[2])
 
 
 def program_env(py_file: str) -> dict[str, str]:
@@ -1046,10 +1053,10 @@ def main() -> int:
             ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
         programs = [p for p in programs if p[0] in names]
     if args.threads:
-        programs = [p for p in programs if uses_threads(p[1])]
+        programs = [p for p in programs if threaded(p)]
     if args.racy:   # (with --all-threads, the programs of one thread as well, which races with nobody)
         programs = [p for p in programs if (uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8"))
-                    or (args.all_threads and not uses_threads(p[1]))]
+                    or (args.all_threads and not threaded(p))]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     if args.no_opt:
