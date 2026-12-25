@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (checked 2026-12-25). Nothing of it is built; the division is reviewed and worth building. One point is
-decided, for 0.4: the random secret of a str's and a bytes' hash.
+**Status: proposed** (checked 2026-12-25). Nothing of it is built; the division is reviewed and worth building. The random
+secret of a str's and a bytes' hash is decided, for 0.4; what else is settled is under "Decided".
 
 How the tables under
 `dict`, `set` and `frozenset` move into the runtime's core ([c-core.md](c-core.md)), and what stays above it.

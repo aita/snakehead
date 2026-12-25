@@ -92,8 +92,9 @@ for name in names:
   are typed and hold no tag ([microcontroller.md](microcontroller.md)), so a number read as a reference
   would be followed. The verifier therefore checks the types of every instruction's operands, every
   field's offset and every class's layout. A failure is an
-  `ImportError` that names the difference. Today's VM checks at load only the kind of value that some instructions write to a register
-  (`verify_registers`); an image from outside the
+  `ImportError` that names the difference. Today's VM checks at load the image's version, the ranges of its
+  tables, that each instruction is a known one and whole, and the kind of value that some instructions write to a register
+  (`verify_registers`), but no jump target and no operand's type; an image from outside the
   program must be verified, once, at load.
 - **What a plug-in may import** from compiled code is what the program exports,
   by module (the reflection configuration).

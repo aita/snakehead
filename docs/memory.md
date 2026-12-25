@@ -12,8 +12,8 @@ and a job run it in steps at the safe points of their compiled code, whose refer
 
 A second implementation of the same API, the mini collector, is selected with
 `-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
-code it scans no memory for roots; elsewhere (inside an allocation, in a host's entry) it scans stacks and
-static data. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
+code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
+an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section describes the default collector.
 
 The collector is Snakehead's `snakehead::gc`, in the runtime's tree:

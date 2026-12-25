@@ -1,8 +1,11 @@
 # Dynamic code: types where the program gives them
 
-State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
-known type, on the C++ path). Of section 4, lists are built: one that would be copied makes its name an
-`Any`, and a written `list[int]` is held by reference. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-25). Not built: the test for None of section 2, tested entries (section 5) and
+the smaller tables of section 10.
+
+Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -203,7 +206,7 @@ same at a loop's head for names the loop does not assign, or assigns only from o
 
 **Measured by hand, before building it**, on the engine of section 9: `wall_col`, `mask_col` and `flat_col` tested `type(x) is int`
 for each parameter that is always an int, and called a copy of themselves with those hints. The frame rate did not change (64 a
-second with and without, on a busy machine). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
+second with and without, on a busy machine, before the later parts of section 8). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
 the ints beside them do not make faster. What did help was in the runtime: a slice replaced where it is, and the trace of a long list
 of numbers, 77 to 105 frames/s.
 
@@ -219,7 +222,8 @@ function is under a size limit, since code size is itself a cost here.
 
 It compiles the same HIR, so inferred types give typed opcodes without a change to it. What is left dynamic uses its caches and quickening.
 A place that reads a class attribute keeps where it is, and `min`, `max` and unpacking have short paths. A list display (944
-instructions), dict access (626, 171 since) and writing an attribute (254) were the slowest left. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
+instructions), dict access (626, 171 since) and writing an attribute (254) were the slowest left; displays and attributes
+have been made shorter since. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
 
 ## 7. Order of work, tests, and what is to be decided
 
@@ -282,7 +286,8 @@ name an `Any` and each operation a call of `eval()`; "all `Any`" the same names 
 
 No name of the five is an `Any`: their code is that of their twins with hints (`typed/`), and so are their times.
 
-One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`):
+One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`). Attributes, class
+attributes and the VM's operations on ints and lists have been made shorter since; their rows are from before that:
 
 | | CPython | VM, before | VM | C++, before | C++ |
 |---|---:|---:|---:|---:|---:|
