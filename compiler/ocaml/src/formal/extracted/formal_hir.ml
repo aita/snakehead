@@ -6179,36 +6179,6 @@ let veqd p h a b =
 let vsame p h a b =
   (||) (same_nan a b) (veqd p h a b)
 
-(** val tuple_eq : program -> int -> heap -> value -> value -> bool **)
-
-let rec tuple_eq p d h a b =
-  (fun fO fS n -> if n=0 then fO () else fS (n-1))
-    (fun _ -> false)
-    (fun d' ->
-    let eqs =
-      let rec eqs xs ys =
-        match xs with
-        | [] -> (match ys with
-                 | [] -> true
-                 | _ :: _ -> false)
-        | x :: xs' ->
-          (match ys with
-           | [] -> false
-           | y :: ys' -> (&&) (tuple_eq p d' h x y) (eqs xs' ys'))
-      in eqs
-    in
-    (match a with
-     | VTuple xs -> (match b with
-                     | VTuple ys -> eqs xs ys
-                     | _ -> veq p d h a b)
-     | _ -> veq p d h a b))
-    d
-
-(** val item_eq : program -> int -> heap -> value -> value -> bool **)
-
-let item_eq p d h a b =
-  (||) (same_nan a b) (veq p d h a b)
-
 (** val vcmp :
     program -> int -> heap -> value -> value -> comparison option **)
 
@@ -6217,7 +6187,7 @@ let rec vcmp p d h a b =
     (fun _ -> None)
     (fun d' ->
     let cmps =
-      let rec cmps eq xs ys =
+      let rec cmps xs ys =
         match xs with
         | [] -> (match ys with
                  | [] -> Some Eq
@@ -6225,7 +6195,10 @@ let rec vcmp p d h a b =
         | x :: xs' ->
           (match ys with
            | [] -> Some Gt
-           | y :: ys' -> if eq x y then cmps eq xs' ys' else vcmp p d' h x y)
+           | y :: ys' ->
+             if (||) (same_nan x y) (veq p d' h x y)
+             then cmps xs' ys'
+             else vcmp p d' h x y)
       in cmps
     in
     (match bytes_of h a with
@@ -6284,7 +6257,7 @@ let rec vcmp p d h a b =
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | OList _ -> cmps (item_eq p d' h) xs ys
+                          | OList _ -> cmps xs ys
                           | _ -> None)
                        | None -> None)
                     | _ -> None)
@@ -6326,7 +6299,7 @@ let rec vcmp p d h a b =
                        | None -> None))))
            | VTuple xs ->
              (match b with
-              | VTuple ys -> cmps (tuple_eq p d' h) xs ys
+              | VTuple ys -> cmps xs ys
               | _ ->
                 (match as_int a with
                  | Some x0 ->
@@ -6449,7 +6422,7 @@ let rec vcmp p d h a b =
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | OList _ -> cmps (item_eq p d' h) xs ys
+                       | OList _ -> cmps xs ys
                        | _ -> None)
                     | None -> None)
                  | _ -> None)
@@ -6491,7 +6464,7 @@ let rec vcmp p d h a b =
                     | None -> None))))
         | VTuple xs ->
           (match b with
-           | VTuple ys -> cmps (tuple_eq p d' h) xs ys
+           | VTuple ys -> cmps xs ys
            | _ ->
              (match as_int a with
               | Some x ->
@@ -6788,14 +6761,16 @@ let rec vord p d h op0 a b =
     (fun _ -> None)
     (fun d' ->
     let seq0 =
-      let rec seq0 eq xs ys =
+      let rec seq0 xs ys =
         match xs with
         | [] -> Some (cmp_holds op0 (Nat.compare (length xs) (length ys)))
         | x :: xs' ->
           (match ys with
            | [] -> Some (cmp_holds op0 (Nat.compare (length xs) (length ys)))
            | y :: ys' ->
-             if eq x y then seq0 eq xs' ys' else vord p d' h op0 x y)
+             if (||) (same_nan x y) (veq p d' h x y)
+             then seq0 xs' ys'
+             else vord p d' h op0 x y)
       in seq0
     in
     let scalar =
@@ -6842,16 +6817,15 @@ let rec vord p d h op0 a b =
                  | Some o1 ->
                    let (o2, ys) = o1 in
                    (match o2 with
-                    | OList _ -> seq0 (item_eq p d' h) xs ys
+                    | OList _ -> seq0 xs ys
                     | _ -> scalar)
                  | None -> scalar)
               | _ -> scalar)
            | None -> scalar)
         | _ -> scalar)
-     | VTuple xs ->
-       (match b with
-        | VTuple ys -> seq0 (tuple_eq p d' h) xs ys
-        | _ -> scalar)
+     | VTuple xs -> (match b with
+                     | VTuple ys -> seq0 xs ys
+                     | _ -> scalar)
      | _ -> scalar))
     d
 
