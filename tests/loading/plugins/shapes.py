@@ -96,5 +96,20 @@ def everything(x: int) -> str:
     return repr(out)
 
 
+class Tagged:
+    def __init__(self, tag):
+        self.tag = tag
+
+    def each(self, *items):
+        for x in items:
+            yield f"{self.tag}{x}"
+
+
+def tagged(t, *items):
+    for x in t.each(*items):
+        yield x, len(items)
+
+
 def register(app: Any) -> int:
+    print(list(Tagged("t").each(1, "b", 2.5)), next(Tagged("u").each(3)), list(tagged(Tagged("v"), 1, None)))
     return app.add("shapes", everything)

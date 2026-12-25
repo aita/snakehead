@@ -126,6 +126,7 @@ LIED: list[tuple[str, str, list[str]]] = [
     ("a generator that is none", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME 9 {8;0;7} 7 | 1\nRET 0", ["what is no generator"] * 2),
     ("a generator's own object", "NEW 7 C=lies.Thing\nCALL 8 0 | F=lies.numbers\nLOADNIL 6 0\nRESUME 9 {8;7} 6 | 1\nRET 0", ["what is no generator"]),
     ("a generator's value", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME 9 8 7 | 1\nJT 10 >end\n{;STRLEN 1 9}\nend:\nRET 0", ["not a str"]),
+    ("a generator out of an Any", "DYNTO 8 0 | T=gen\nLOADNIL 7 0\nRESUME 9 8 7 | 1\n{;STRLEN 1 9}\nRET 0", ["holds a loop's value, not a str"]),
     ("a generator's frame", "{MOV 1 0;GEN 0;YIELD 0}\nRET 0", ["a generator that says not what it yields", "a yield outside a generator"]),
     ("a generator's frame, later", "MOV 1 0\n{;GEN 0}\nRET 0", ["a generator that begins elsewhere"]),
     ("a resumption's end", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME {14;15} 8 7 | 1\nRET 0", ["a resumption's result out of range"]),

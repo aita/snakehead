@@ -929,6 +929,7 @@ struct Image {
     // its modules and their names, where the image is (vmgen.ml, exports_table; loading.inc): none for a program that loads no module
     const std::uint8_t* table = nullptr;
     const std::uint8_t* table_end = nullptr;
+    bool loaded = false;   // a module that a program loads (Verifier)
 #endif
 };
 
@@ -3085,6 +3086,7 @@ int dunder_equal(Word a, Word b);
 int dicts_equal(Object* a, Object* b);
 int dunder_truth(Word w);
 const snakehead::gc::Type& gen_class_gctype();
+[[maybe_unused]] bool yields_anys(const Object* gen);   // whether the values a generator yields and returns are Anys
 const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
@@ -4980,6 +4982,12 @@ bool gen_keep(const snakehead::gc::Object* o) noexcept
 
 VClass gen_class;
 const snakehead::gc::Type& gen_class_gctype() { return gen_class.gctype; }
+bool yields_anys(const Object* gen)
+{
+    const Func* const f = static_cast<const GenObj*>(gen)->fn;
+    const auto any = [f](std::uint32_t t) { return t != 0 && f->image->types[t - 1].any_value(); };
+    return any(f->ytype) && any(f->gtype);
+}
 
 void close_dropped_gen(GenObj* g);
 void finish_gen(GenObj* g);
@@ -5537,6 +5545,9 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     snakehead::dyn::enum_member_value = enum_value_read;
     [[maybe_unused]] const std::uint16_t form = r.u16();
     auto* im = new Image;
+#if SNAKEHEAD_VM_LOADING
+    im->loaded = form == 1;
+#endif
     // constants
     const std::uint32_t nk = r.u32();
     for (std::uint32_t i = 0; i < nk && r.error == nullptr; i++) {

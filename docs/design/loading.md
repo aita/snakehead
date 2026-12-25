@@ -199,6 +199,8 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
    protocol, an enum of typed code. Registers hold no type but a variable's, so `vm --module` writes some more into the
    code: the type of a new list or dict (in a `NOP` after it), and a test for `None` where a field or a variable is read
    that the module sets later. It refuses what takes too long to check (4 million register states, 400 million steps).
+   Where its code takes a generator out of an `Any` (a method with `*args` that is a generator does), one whose values have a type of the
+   program's is a `TypeError` when it runs, as the check takes the values for `Any`s.
 7. **Names cannot meet**: all an image defines begins with its module's name, so a loaded module never replaces a function
    of the program's or of another's.
 8. **A module that raises while it is imported** is forgotten, as in CPython, and its code runs again at the next import; the image stays loaded.

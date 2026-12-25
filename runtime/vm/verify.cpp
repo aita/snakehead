@@ -2297,7 +2297,8 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         want_any(b);
         const std::uint32_t t = type_of_word(w);
         need(converts(t) && c < given_ways, "an Any read as a type that proves too little");
-        write(a, value_of(t));
+        // (a loaded module's conversion takes no generator but one whose values are Anys: dynamic.inc, dyn_to)
+        write(a, of(t).tag == T_GEN ? Val{V_GEN, s_any + 1, std::int64_t{s_any} + 1} : value_of(t));
         return true;
     }
     case DYN: write(a, dynamic(w, b, c, false)); return true;

@@ -1602,7 +1602,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     case T_CLASS: return k == A_OBJ && is_instance(w.p, im->classrefs[d.a].desc);
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
     case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype();
-    case T_GEN: return k == A_OBJ && w.p->type == &gen_class_gctype();
+    case T_GEN:
+#if SNAKEHEAD_VM_LOADING
+        if (k == A_OBJ && im->loaded && w.p->type == &gen_class_gctype() && !yields_anys(w.p))
+            return throw_text<TypeError>("a generator whose values have a type of the program's is not supported here in a loaded module"), false;
+#endif
+        return k == A_OBJ && w.p->type == &gen_class_gctype();
     case T_ENUM:
         if ((d.b & 32) != 0) {   // (a Flag: its value, an int)
             if (k != A_INT)
