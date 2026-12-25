@@ -1983,10 +1983,10 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1740 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1764 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-397 22 class AllowMissing:
-409 40 class stat_result:
-451 134 class Environ:
-505 178 def __iter__(self) -> Iterator[str]:
+402 22 class AllowMissing:
+414 40 class stat_result:
+456 134 class Environ:
+510 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1317 25 def __repr__(self) -> str:
 1319 26 return "os.path.ALLOW_MISSING"
@@ -2110,22 +2110,22 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1972 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
 1987 116 def lstat(path: StrPath) -> stat_result:
 1993 122 return _stat(fspath(path), 0)
-2004 222 def put(name: str, value: str) -> None:
-2011 223 if not name or "=" in name:
-2013 224 raise ValueError("illegal environment variable name")
-2017 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2035 226 if r < 0:
-2037 227 raise os_error(r)
-2044 230 def remove(name: str) -> None:
-2050 231 none = b""
-2053 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2070 233 if r < 0:
-2072 234 raise os_error(r)
-2083 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2087 19 on_windows: bool = lib.sys_is_windows() != 0
-2090 29 ALLOW_MISSING = AllowMissing()
-2092 237 environ = Environ()
-2099 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2000 222 def put(name: str, value: str) -> None:
+2007 223 if not name or "=" in name:
+2009 224 raise ValueError("illegal environment variable name")
+2013 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2031 226 if r < 0:
+2033 227 raise os_error(r)
+2040 230 def remove(name: str) -> None:
+2046 231 none = b""
+2049 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2066 233 if r < 0:
+2068 234 raise os_error(r)
+2075 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2079 19 on_windows: bool = lib.sys_is_windows() != 0
+2082 29 ALLOW_MISSING = AllowMissing()
+2084 237 environ = Environ()
+2091 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1321 37 def normcase(s: StrPath) -> str:

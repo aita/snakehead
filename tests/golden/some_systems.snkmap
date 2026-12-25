@@ -1577,9 +1577,9 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1740 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1764 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-394 22 class AllowMissing:
-406 134 class Environ:
-460 178 def __iter__(self) -> Iterator[str]:
+389 22 class AllowMissing:
+401 134 class Environ:
+455 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1316 25 def __repr__(self) -> str:
 1318 26 return "os.path.ALLOW_MISSING"
@@ -1649,22 +1649,22 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1671 218 for key, value in other.items():
 1677 219 self[key] = value
 1681 218 for key, value in other.items():
-1689 222 def put(name: str, value: str) -> None:
-1696 223 if not name or "=" in name:
-1698 224 raise ValueError("illegal environment variable name")
-1702 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1720 226 if r < 0:
-1722 227 raise os_error(r)
-1729 230 def remove(name: str) -> None:
-1735 231 none = b""
-1738 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1755 233 if r < 0:
-1757 234 raise os_error(r)
-1768 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1772 19 on_windows: bool = lib.sys_is_windows() != 0
-1775 29 ALLOW_MISSING = AllowMissing()
-1777 237 environ = Environ()
-1784 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1685 222 def put(name: str, value: str) -> None:
+1692 223 if not name or "=" in name:
+1694 224 raise ValueError("illegal environment variable name")
+1698 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1716 226 if r < 0:
+1718 227 raise os_error(r)
+1725 230 def remove(name: str) -> None:
+1731 231 none = b""
+1734 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1751 233 if r < 0:
+1753 234 raise os_error(r)
+1760 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1764 19 on_windows: bool = lib.sys_is_windows() != 0
+1767 29 ALLOW_MISSING = AllowMissing()
+1769 237 environ = Environ()
+1776 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1319 51 def join(path: StrPath, *paths: StrPath) -> str:
