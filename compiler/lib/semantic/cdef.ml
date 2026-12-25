@@ -108,7 +108,7 @@ let later_names = [
   ("char16_t", "wchar_t, char16_t and char32_t are str of length 1 in cffi, which is not implemented yet");
   ("char32_t", "wchar_t, char16_t and char32_t are str of length 1 in cffi, which is not implemented yet");
   ("ssize_t", "ssize_t is not a standard C type (Windows has none): use ptrdiff_t");
-  ("va_list", "va_list and variadic functions are not supported (open point 7)");
+  ("va_list", "va_list and variadic functions are not supported");
 ]
 
 (* -- the tokens ------------------------------------------------------------------ *)
@@ -577,7 +577,7 @@ and params st at fname =
     error at "%s: %s(): write %s(void) for a function without parameters (cffi reads () as (void) too, C as unknown parameters)" st.what f f
   | _ ->
     let rec go acc =
-      if peek st = Some (Punct "...") then error (loc st) "%s: variadic functions are not supported (open point 7)" st.what;
+      if peek st = Some (Punct "...") then error (loc st) "%s: variadic functions are not supported" st.what;
       let l = loc st in
       let base = base_type st in
       let _, f = declarator st in
