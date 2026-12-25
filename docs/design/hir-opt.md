@@ -116,9 +116,9 @@ Which of them hold something to rewrite, and how much of their instructions it i
 - **fuse** pays where it applies, in programs and not in the compiler's own port: built, first.
   `join` is left out: its list is walked twice so that the text is allocated once, which a `str`
   grown in place does not match.
-- **Literals**: a `str` literal of 2 to 64 bytes is one object already, found by its address
-  (`str::of_literal`), one of 0 or 1 is static, and an `int` past 64 bits is a static constant.
-  A `bytes` literal is an object an evaluation: the gap, and the port's largest gain.
+- **Literals**: a `str` literal of 2 to 64 bytes was one object already, found by its address
+  (`str::of_literal`), one of 0 or 1 static, and an `int` past 64 bits a static constant.
+  A `bytes` literal was an object an evaluation: the gap, and the port's largest gain.
 - **concat** (a chain of `str` additions as one f-string) was behind the condition "if the gain is
   shown": it is, so it comes before presize.
 - **One probe** for a dict's `get` then set needs an operation of the runtime: rewriting it to other
@@ -231,8 +231,15 @@ the template only lists its parts.
 
 A `bytes` literal is one object in the program's data (`snakehead::bytes_literal<"...">`), outside every
 heap, as the one-character strs are. In the VM it is a constant of the image (since version 26), made when the
-image is loaded; it was made of hex digits at each evaluation. `str` literals of more than 64 bytes are
-still made each time: no program measured evaluates one often.
+image is loaded; it was made of hex digits at each evaluation.
+
+A `str` literal is one in the same way, of any length (`SNK_STR("...")`, snakehead/check.hpp): its header, its count
+of code points and its text are worked out when the C++ is compiled, and evaluating it gives its address. Where a
+`str` keeps its hash (64-bit targets) the object is in writable data, elsewhere in read-only data, which on a board
+is the cartridge or the flash. A literal compared with a `str`, printed or part of an f-string stays a C++ string
+literal, of which no `str` is made. The rows of a large display (displays.md) still make theirs at the first use. On
+an emulated GBA the call of a function that returns a literal takes 9 µs, where it took 127 (each evaluation made an
+object on the heap), and `d["second"]` 173 instead of 276.
 
 ### Results of the second step
 

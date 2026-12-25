@@ -328,10 +328,10 @@ let u64_unread = Semantic.Cpp_shape.u64_unread
 (* The C++ type of a temporary holding an expression of this kind. *)
 let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" | KRaw | KLit when e.ty = TInt -> raw_int () | _ -> cty e.ty
 
-(* A str literal where a C++ string literal would mean something else: as the
-   object of a method or an index, or with another literal across an operator. *)
-let as_str_object (h : expr) (c : C.expr) =
-  match h.e with Str s when not (String.contains s '\000') -> C.Call (C.Id "snakehead::str", [ c ]) | _ -> c
+(* A str literal's text alone, a C++ string literal, where the runtime takes that and makes no str of it: one
+   compared, printed, a part of a longer text. (A NUL would end some of those.) *)
+let as_text (h : expr) (c : C.expr) =
+  match h.e with Str s when not (String.contains s '\000') -> C.Id (c_string s) | _ -> c
 
 (* A dynamic operation (Hir.Dyn's text: its name, and after a colon an attribute's or a built-in's,
    with the keywords of a call) on operands boxed already: the runtime's function for it
@@ -851,12 +851,23 @@ let note_def_closures (body : stmt list) =
       | _ -> ())) body;
   List.iter (fun ((v : var), g) -> if Hashtbl.find_opt counts v.vid = Some 1 then Hashtbl.replace def_closures v.vid g) !defs
 
+(* The runtime's functions that take the text of a literal beside their other arguments: a name for the error, a format's spec *)
+let takes_text f =
+  List.mem f [ "snakehead::free_var"; "snakehead::key_check"; "snakehead::del_key"; "snakehead::format_int"; "snakehead::format_u64";
+               "snakehead::format_i64"; "snakehead::format_float"; "snakehead::format_str"; "snakehead::format_bool" ]
+
+(* An operand of == or != beside a str: a literal's text, whose size is known where it is compared *)
+let compared_text op (x : expr) (other : expr) c =
+  match (op, other) with
+  | (Syntax.Ast.Eq | NotEq), { ty = TStr; e; _ } when (match e with Str _ -> false | _ -> true) -> as_text x c
+  | _ -> c
+
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
   match x.ty with
   | TNone -> C.Call (C.Id "snakehead::Any", [])
   | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
-  | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
+  | TStr -> C.Call (C.Id "snakehead::box", [ c ])
   | TFunc _ ->
     (* a function value of dynamic code: its name and parameters, for a call by keyword, its
        defaults, and CPython's errors (Dyn_conv.function_text) *)
@@ -966,6 +977,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     (match args with
      | [ { e = Str name; _ }; { e = Int level; _ } ] -> C.Call (C.Id (Printf.sprintf "%s<%s, %Ld>" f (c_string name) level), [])
      | _ -> assert false)
+  | CFunc f, _ when takes_text f -> C.Call (C.Id f, List.map2 as_text args cargs)
   | CFunc n, _ when String.starts_with ~prefix:"std::get<" n -> need_parts first_ty; C.Call (C.Id n, cargs)
   | CFunc n, _ -> C.Call (C.Id (Semantic.Ffi.destructor_runs n), cargs)
   | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
@@ -973,7 +985,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
   | CForm, Print (stderr, sep_end) ->
-    let cargs = List.map2 (fun (a : expr) c -> match a.ty with TUnion _ -> union_text "union_text_" c | _ -> c) args cargs in
+    let cargs = List.map2 (fun (a : expr) c -> match a.ty with TUnion _ -> union_text "union_text_" c | _ -> as_text a c) args cargs in
     let name = match (stderr, sep_end) with
       | false, false -> "snakehead::print" | true, false -> "snakehead::print_stderr"
       | false, true -> "snakehead::print_with" | true, true -> "snakehead::print_stderr_with" in
@@ -983,7 +995,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let text = match args with { e = Str s; _ } :: _ -> C.Id (c_string s) | _ -> assert false in
     let part = List.nth cargs 1 in
     let x = List.nth args 1 in
-    let c = C.Call (C.Id "snakehead::text_has", [ text; Option.value (code_of_index x part) ~default:(as_str_object x part) ]) in
+    let c = C.Call (C.Id "snakehead::text_has", [ text; Option.value (code_of_index x part) ~default:part ]) in
     if neg then C.Un ("!", c) else c
   | CForm, Contains neg ->
     let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
@@ -1018,7 +1030,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     match cargs with
     | [ m ] ->
       (* the message as the str holds it (a NUL is legal); raised, the statement's test after it *)
-      C.Call (C.Id "snakehead::raise_assertion", [ C.Call (C.Id "snakehead::str", [ m ]) ])
+      C.Call (C.Id "snakehead::raise_assertion", [ m ])
     | _ -> C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::AssertionError"; C.Id "\"\"" ]))
   (* the object a class's static and class methods run on when called on the class itself *)
   | CForm, ClassObject c when c.value -> C.Id (cls_cpp c ^ "{}")
@@ -1304,10 +1316,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     ([], C.Id (enum_cpp en ^ "::" ^ Semantic.Names.cpp (fst (List.nth en.members i))), KNone)
   | Float (f, t) -> ([], C.Id (float_literal f t), KNone)
   | Bool b -> ([], C.Id (if b then "true" else "false"), KNone)
-  | Str s when String.contains s '\000' ->
-    (* a C string literal would end at the NUL: give the length *)
-    ([], C.Call (C.Id "snakehead::str", [ text_with_nul s ]), KNone)
-  | Str s -> ignore text; ([], C.Id (c_string s), KNone)
+  | Str s -> ([], (if text then as_text e (str_literal s) else str_literal s), KNone)
   | Bytes s -> ([], bytes_literal s, KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
@@ -1599,16 +1608,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       (* CPython's float %, // and **: snakehead::mod, floordiv and fpow *)
       (pre, C.Call (C.Id (match op with Mod -> "snakehead::mod" | FloorDiv -> "snakehead::floordiv" | _ -> "snakehead::fpow"), [ ca; cb ]), KNone)
     else if op = Mult && (a.ty = TStr || b.ty = TStr) then begin
-      (* "ab" * n: a literal as a snakehead::str (C++ has no `const char* * std::int64_t`, and a
-         range counter is one) *)
-      let side (x : expr) c = if x.ty = TStr then as_str_object x c else c in
-      (pre, C.Bin ("*", copied_operand (side a ca), side b cb), KNone)
+      (pre, C.Bin ("*", copied_operand ca, cb), KNone)
     end
-    else if a.ty = TStr || b.ty = TStr then begin
-      (* "a" + "b": at least one side a snakehead::str *)
-      let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
-      (pre, C.Bin (binop_text op, copied_operand (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
-    end
+    else if a.ty = TStr || b.ty = TStr then (pre, C.Bin (binop_text op, copied_operand ca, cb), KNone)
     else if e.ty = TBool then
       (* bool & bool: C++ promotes to int, which would print as one *)
       (pre, C.Call (C.Id "bool", [ C.Bin (binop_text op, ca, cb) ]), KNone)
@@ -1742,7 +1744,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     if op = Syntax.Ast.Eq || op = NotEq then (only_compared a b; only_compared b a);
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
+    let ca, cb = (compared_text op a b ca, compared_text op b a cb) in
     (* an int against a machine integer: as words, where that one is small; one past the small ints stays a machine
        integer, whose comparison with a small int asks for no digits *)
     let (ca, ka), (cb, kb) = (unconst (ca, ka), unconst (cb, kb)) in
@@ -1787,8 +1789,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
             let t = fresh_temp fx "tmp" in
             (C.Id t, pre @ [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
           end else (cx, pre) in
-        let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
-        let cmp = chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) in
+        let prev_c' = compared_text op prev_h x prev_c in
+        let cmp = chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h (compared_text op x prev_h cx)) in
         let tail = steps x kx cx rest' ops' in
         pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id r, cmp))) ] @ (if tail = [] then [] else [ C.s (C.If (C.Id r, tail, [])) ])
     in
@@ -1818,10 +1820,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
             (C.Id t, [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
           end else (cx, [])
         in
-        (* two str literals would be compared as pointers: one as a snakehead::str, as in Compare *)
-        let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
+        let prev_c' = compared_text op prev_h x prev_c in
         go x kx cx rest' ops' (acc_pre @ pre)
-          (chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) :: conds)
+          (chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h (compared_text op x prev_h cx)) :: conds)
     in
     let pre, conds = go h first_k first (List.tl xs) ops first_pre [] in
     (pre, List.fold_left (fun acc c -> C.Bin ("&&", acc, c)) (List.hd conds) (List.tl conds), KNone)
@@ -1848,14 +1849,12 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     end
   | IfExp (c, a, b) ->
     let pc, cc = lexpr fx sx c in
+    (* two texts are one const char*; one beside a str is a str *)
+    let text = text && (match (a.e, b.e) with Str _, Str _ -> true | _ -> false) in
     let pa, ca, ka = lexpr_k fx sx ~text a and pb, cb, kb = lexpr_k fx sx ~text b in
     (* an int conditional is a snakehead::Int: literal or std::int64_t branches are converted *)
     let as_int k c = if e.ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ c ]) else c in
     let ca = as_int ka ca and cb = as_int kb cb in
-    (* a str conditional of two literals would be a const char*: compared by address, no methods *)
-    let ca, cb = match (a.e, b.e) with
-      | Str _, Str _ when e.ty = TStr && not text -> (as_str_object a ca, as_str_object b cb)
-      | _ -> (ca, cb) in
     (* a member<T> field and a T* would make the conditional ambiguous: the field as a T* *)
     let as_pointer (x : expr) c = match x.e with
       | None_ -> c
@@ -1882,7 +1881,6 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | Index (l, i) ->
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
-    let cl = as_str_object l cl in
     (pre, (match asked fx l with
          | Some own when not (unchecked_index l i) -> asked_at l own cl ci ki
          | _ -> index_at l i cl ci ki), int_k e)
@@ -2139,7 +2137,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let elem = match l.ty with TList t | TTupleOf t | TArray t | TDict (_, t) -> t | _ -> e.ty in
     let t = fresh_temp fx (if coded then "code" else "item") in
     if coded then Hashtbl.replace code_temps t ();
-    let read = if coded then C.Call (C.Dot (as_str_object l cl, "code"), [ ci; C.Id t ]) else item_at fx l (as_str_object l cl) ci ki ~u64:(key <> None) (C.Id t) in
+    let read = if coded then C.Call (C.Dot (cl, "code"), [ ci; C.Id t ]) else item_at fx l cl ci ki ~u64:(key <> None) (C.Id t) in
     (pre @ [ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t); require_stmt fx sx read ], C.Id t, if coded then KNone else int_k { e with ty = elem })
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
@@ -2293,6 +2291,7 @@ and table fx sx (e : expr) : C.expr =
     | _ -> cty x.ty in
   let rec value (x : expr) = match x.e with
     | TupleLit ys -> C.Braced (None, List.map value ys)
+    | Str s -> C.Id (c_string s)
     | _ ->
       match Semantic.Cpp_shape.literal_int x with
       | Some v -> C.Id (int_literal v)
@@ -2498,11 +2497,6 @@ and lcall_places fx sx callee params (args : expr list) order =
         (p @ [ C.s (C.Decl (cty r.ty, t, C.Eq c)) ], Some (r, C.Id t))
       end else (p, Some (r, c))
   in
-  (* the object of a dict, set or str method is a snakehead::str even when it is a literal *)
-  (match callee with
-   | Builtin { bk = Contains _; _ } | Builtin { info = { bcall = CMethod _; _ }; _ } ->
-     by_param.(0) <- (as_str_object arr.(0) (fst by_param.(0)), snd by_param.(0))
-   | _ -> ());
   (pre_recv @ pre_args, recv, Array.to_list by_param)
 
 (* An expression as the value of a declaration or assignment: value structs and

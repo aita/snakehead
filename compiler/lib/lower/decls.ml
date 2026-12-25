@@ -1046,7 +1046,7 @@ let repr_running (c : cls) =
   if Semantic.Effects.is_recursive_generated c "__repr__" then
     [ C.s (C.Decl ("snakehead::repr_guard", "repr_running_", C.Brace [ C.Id "this" ]));
       C.s (C.If (C.Call (C.Dot (C.Id "repr_running_", "running"), []),
-                 [ C.s (C.Return (Some (C.Call (C.Id "snakehead::str", [ C.Id "\"...\"" ])))) ], [])) ]
+                 [ C.s (C.Return (Some (Lctx.str_literal "..."))) ], [])) ]
   else []
 
 (* The fields a generated method reads, each read once, atomically, into a local of its name, in a
@@ -1079,7 +1079,7 @@ let repr_method (c : cls) : C.member =
             for objects is not chosen with modules) *)
          | TClass k when k.value -> first f (C.Call (C.Dot (v, "repr_"), []))
          | TClass _ -> first f (C.Call (C.Arrow (v, "repr_"), []))
-         | TOptional (TClass _) -> first f (C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ])))
+         | TOptional (TClass _) -> first f (C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), Lctx.str_literal "None"))
          (* a union's (a value struct or None): the repr of the member it holds *)
          | TUnion _ -> first f (union_text "union_repr_" v)
          (* a type parameter's: whatever the instance's type is (an Enum's next to it) *)

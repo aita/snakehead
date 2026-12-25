@@ -81,7 +81,7 @@ let value_repr (t : ty) (v : C.expr) =
   | TEnum _ -> C.Call (C.Id "repr_text", [ v ])
   | TClass k when k.value -> C.Call (C.Dot (v, "repr_"), [])
   | TClass _ -> C.Call (C.Arrow (v, "repr_"), [])
-  | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ]))
+  | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), Lctx.str_literal "None")
   | TUnion _ -> union_text "union_repr_" v   (* the repr of the member it holds *)
   | _ -> v
 
@@ -97,7 +97,7 @@ let td_repr (c : cls) : C.member =
            [ C.s (C.Decl ("const char*", sep, C.Eq (C.Cond (C.Bin (">", C.Id i, C.Id "0"), C.Id "\", \"", C.Id "\"\""))));
              C.s (C.Switch (C.Id ("keys_.order[" ^ i ^ "]"), List.concat (List.mapi case c.fields))) ]) in
   C.MFunc { comment = [ "(a dict's repr, in the order of its keys)" ]; ret = "snakehead::str"; name = "repr_"; params = []; qual = " const"; inits = [];
-            body = [ C.s (C.Decl ("snakehead::str", text, C.Eq (C.Call (C.Id "snakehead::str", [ C.Id "\"{\"" ]))));
+            body = [ C.s (C.Decl ("snakehead::str", text, C.Eq (Lctx.str_literal "{")));
                      C.s loop;
                      C.s (C.Return (Some (C.Call (C.Id "snakehead::format", [ C.Id text; C.Id "\"}\"" ])))) ];
             fsrc = None; prefix = "" }

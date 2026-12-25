@@ -28,6 +28,7 @@ let raises_call (x : expr) = Semantic.Effects.call_raises x <> []
 let unread (c : C.expr) =
   let whole = [ C.s (C.ExprS c) ] in
   let rec go (c : C.expr) = match c with
+    | C.Id text when is_text_literal text -> []
     | C.Id text when String.contains text '(' -> whole   (* (code written as text) *)
     | C.Lined (_, c) -> go c
     | _ when rereadable c -> []
@@ -290,6 +291,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* the text of a str local, longer in place where nothing else holds it (Eager.grow) *)
     let _, xs = Option.get (Eager.appended s) in
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
+    let cs = List.map2 as_text xs cs in
     let value = C.Call (C.Id "snakehead::own::append", C.Id (var_id v) :: C.Id (Option.get (Eager.room v)) :: cs) in
     split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value))) ]
   | Assign (v, x) ->

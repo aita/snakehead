@@ -222,6 +222,11 @@ let rec escapes (body : stmt list) ~in_loop =
    macros do not cross a module boundary (in the global module fragment; the header form's header). *)
 let uses_tests = ref false
 
+(* A str literal: its object, in the program's data (snakehead/check.hpp, SNK_STR). *)
+let str_literal s =
+  uses_tests := true;
+  C.Id (str_object s)
+
 (* A loop's safe point (SPEC.md 4.6), the first statement of its body, where Effects.polls says
    it polls: SNK_SAFEPOINT at the loop's line in a function with a frame, elsewhere (a
    generator's body) a test of SNK_POLL() that leaves as an exception does. *)

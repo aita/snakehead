@@ -431,6 +431,44 @@ SNAKEHEAD_INLINE bool text_has(const char (&text)[N], const str& c)
 }
 bool text_has_code(std::string_view text, char32_t c);
 namespace detail {
+// The object of a str literal, in static storage: outside every heap, so that the collector ignores it, as it does the
+// one-character strs. N: the literal's chars with its NUL, Index: the offsets of a long text that is not all ASCII,
+// found as they are asked for (str.cpp). Where a str keeps its hash the object is written; else it is read only, and
+// has no offsets.
+template <std::size_t N, std::size_t Index>
+struct StrConstant {
+    static constexpr std::size_t room = Index == 0 ? N : ((N + 3) & ~std::size_t{3}) + Index * sizeof(std::uint32_t);
+    StrObject o;
+    char text[room];   // right after the header
+    inline consteval StrConstant(const char (&s)[N]) : o(&StrObject::gc_type, N - 1), text{}
+    {
+        static_assert(sizeof(StrConstant) == (sizeof(StrObject) + room + alignof(StrObject) - 1) / alignof(StrObject) * alignof(StrObject), "a literal's text is right after its header");
+        std::int64_t points = 0;
+        for (std::size_t i = 0; i < N; i++) {
+            text[i] = s[i];
+            points += i + 1 < N && (static_cast<unsigned char>(s[i]) & 0xC0) != 0x80 ? 1 : 0;
+        }
+        o.set_text(N - 1, points, Index != 0);
+    }
+};
+// the offsets a text of its own has (str.cpp, wants_index)
+template <std::size_t N>
+consteval std::size_t literal_index(const char (&s)[N])
+{
+    std::int64_t points = 0;
+    for (std::size_t i = 0; i + 1 < N; i++)
+        points += (static_cast<unsigned char>(s[i]) & 0xC0) != 0x80 ? 1 : 0;
+    const bool indexed = StrObject::keeps_hash && points != static_cast<std::int64_t>(N - 1) && points >= 2 * StrObject::index_step;
+    return indexed ? static_cast<std::size_t>(points / StrObject::index_step) : 0;
+}
+template <std::size_t N, std::size_t Index>
+using StrLiteral = std::conditional_t<StrObject::keeps_hash, StrConstant<N, Index>, const StrConstant<N, Index>>;
+// (none, or one ASCII character: the runtime's own; a NUL alone would read as none)
+template <std::size_t N>
+consteval bool is_short(const char (&s)[N]) { return N == 1 || (N == 2 && s[0] != 0 && static_cast<unsigned char>(s[0]) < 0x80); }
+}  // namespace detail
+
+namespace detail {
 std::string address_text(const void* p);   // an object's address as CPython's repr() writes it: 0x7f...
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_ord(std::int64_t length);   // ord() of a str of another length than 1
 }  // namespace detail

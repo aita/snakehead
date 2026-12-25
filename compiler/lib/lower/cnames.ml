@@ -385,6 +385,11 @@ let c_string s =
   Buffer.add_char b '"';
   Buffer.contents b
 
+(* A str literal as its object (snakehead/check.hpp), and whether a name of the generated code (a C.Id) is a
+   literal, of one or of its text: not code, whatever its characters. *)
+let str_object s = "SNK_STR(" ^ c_string s ^ ")"
+let is_text_literal n = String.starts_with ~prefix:"\"" n || String.starts_with ~prefix:"SNK_STR(\"" n
+
 (* A str literal of one character as a char32_t ('(' is U'('), or none: what s[i] == "(" compares
    the code point at i with (snakehead::str::code_at). *)
 let code_point_literal s =

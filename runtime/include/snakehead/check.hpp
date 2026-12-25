@@ -127,3 +127,14 @@
         SNK_HERE_(line);                                                                           \
         return snk_ret_();                                                                         \
     } while (0)
+
+// A str literal: its one object at this place, in the program's data, made when the program is compiled.
+#define SNK_STR(literal)                                                                           \
+    [] {                                                                                           \
+        if constexpr (snakehead::detail::is_short(literal))                                        \
+            return snakehead::str(literal);                                                        \
+        else {                                                                                     \
+            static constinit snakehead::detail::StrLiteral<sizeof(literal), snakehead::detail::literal_index(literal)> text(literal); \
+            return snakehead::str::of_object(const_cast<snakehead::StrObject*>(&text.o));          \
+        }                                                                                          \
+    }()

@@ -95,7 +95,7 @@ let is_as n = String.length n > String.length as_prefix && String.sub n 0 (Strin
    int's constant (Lexpr.big_literal, int_constant), which reads the program's data. *)
 let opaque s =
   String.contains s '('
-  && not (starts "snakehead::int_constant<" s
+  && not (Cnames.is_text_literal s || starts "snakehead::int_constant<" s
           || starts "([]() noexcept { static constexpr snakehead::bigint::Constant<" s && String.ends_with ~suffix:"; return snakehead::bigint::constant_int(k); }())" s)
 
 (* The slot's C++ type for a local declared as [t]: [t] itself (the frame drops cv and
@@ -332,7 +332,7 @@ let of_this s = Hashtbl.length members > 0 && Hashtbl.mem members s
 
 let rec uses x (e : C.expr) =
   match e with
-  | C.Id s -> s = x || opaque s || mentions x s || (x = "this" && of_this s)  (* text with a call: maybe *)
+  | C.Id s -> s = x || opaque s || (mentions x s && not (Cnames.is_text_literal s)) || (x = "this" && of_this s)  (* text with a call: maybe *)
   | C.Line _ | C.Rows _ -> false
   | C.Call (g, xs) -> uses x g || List.exists (uses x) xs
   | C.Bin (_, a, b) | C.Index (a, b) -> uses x a || uses x b
@@ -504,7 +504,7 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
     | C.Cond (a, b, c) -> go a || go b || go c
     | C.Braced (_, xs) -> List.exists go xs
-    | C.Id t -> String.contains t '(' && mentions n t
+    | C.Id t -> String.contains t '(' && not (Cnames.is_text_literal t) && mentions n t
     | C.Line _ | C.Rows _ -> false in
   let rec stmt_writes n (x : C.stmt) = List.exists (writes n) (own_exprs x) || List.exists (stmt_writes n) (sub_stmts x) in
   let let_go ?(before = false) (e : C.expr) body =
