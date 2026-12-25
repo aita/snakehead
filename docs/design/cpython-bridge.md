@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 marked **Decided** is so; the rest is proposed. Figures are from small stand-alone prototypes over CPython 3.14.6 on a
 shared machine, not from Snakehead's runtime: they show the order of size only.
 
-A desktop program may link a real CPython and use its packages as they are: numpy, orjson, PySide6. This note says
+A desktop program may link a real CPython and use its packages as they are: numpy, PyTorch, PySide6, pygame-ce. This note says
 how the objects of the two meet, what is copied, what is not, and what must hold for the experiment to stay.
 
 ## 1. Decisions
@@ -20,6 +20,9 @@ how the objects of the two meet, what is copied, what is not, and what must hold
 - **Copies and proxies at the border are accepted** (Decided), where the result stays CPython's or an error says why
   not. No difference is silent.
 - **A mode with rules, as cgo's** (Decided that there is one; its rules, section 6, are proposed).
+- **What it is judged by** (Decided): numpy, PyTorch, PySide6 and pygame-ce.
+- **Beside it**, a library bound with nanobind or pybind11 can be compiled for Snakehead without any CPython:
+  [cpp-bindings.md](cpp-bindings.md).
 - **Desktop only**: Linux, Windows, macOS. Elsewhere `snakehead.array` stands in for numpy.
 - **Classes deriving from CPython's belong to the first experiment** (proposed): PySide6 is of no use without them.
 
@@ -99,6 +102,9 @@ The size of the base's part need not be known when compiling: CPython 3.12 and l
 - PySide6 makes its classes with a metaclass of its own, which may refuse a type made this way. Then the metaclass is
   called as Python calls it, with the compiled functions in the class's dict, and the fields hang on a hidden slot.
 - Fields that hold Snakehead objects: they are roots for our collector as long as the instance lives.
+- A base that takes over assignment: `torch.nn.Module` has a `__setattr__` that registers parameters and submodules. A
+  field of a class under such a base is set and read through CPython, as the base expects, unless the program says that
+  it is the class's own.
 - `class W(QWidget, Mixin)`: several bases, of which one at most may bring fields of a fixed layout.
 
 ## 5. Lifetimes and threads
@@ -148,17 +154,30 @@ a copy of a list in a loop gets a warning. It is `cython -a`'s idea: who sees th
   compiles pure Python that the checker accepts. What a bridged package imports is bridged too: one module never
   has two copies.
 - **Resolving and installing** are uv's or pip's.
-- The licences of CPython, of what its build brings, and of the packages join the program's notices.
+- The licences of CPython, of what its build brings, and of the packages join the program's notices. PySide6 and pygame-ce are under the LGPL, whose terms a product has to meet: to be
+  checked before anything is bundled.
 
 ## 9. The first experiment
 
-A branch beside the releases, with numpy (buffers, operators), orjson (exact lists, dicts and strs) and PySide6
-(subclasses, callbacks, cycles). In this order:
+A branch beside the releases, with the four packages of section 1. Each tests something of its own:
 
-1. A class derived from `QWidget`, with a typed field and an override: does PySide6 take it?
-2. Objects, calls, operators, exceptions, on the real runtime.
+| Package | What it tests |
+|---|---|
+| numpy | buffers without a copy, operators, slices, a long call beside the collector |
+| pygame-ce | many small calls a frame, a class under `pygame.sprite.Sprite`, a Surface's pixels as a buffer |
+| PySide6 | a metaclass of its own, overrides called from C++, callbacks, cycles, the main thread's event loop |
+| PyTorch | a class under `torch.nn.Module`, `with torch.no_grad()`, tensors beside numpy's arrays, a very large package |
+
+Of PyTorch the eager mode is meant. `torch.compile` and `torch.jit.script` read a function's bytecode or source, and a
+compiled function has neither. `DataLoader` with worker processes starts Python again and passes it the program's
+objects: to be looked at.
+
+In this order:
+
+1. A class derived from `QWidget`, with a typed field and an override, and one derived from `nn.Module`: do both work?
+2. Objects, calls, operators, exceptions, on the real runtime: a loop of pygame-ce that draws, against CPython.
 3. Lists, dicts and sets copied in, checked and written back; nested ones measured.
-4. Buffers both ways; proxies of compiled objects.
+4. Buffers both ways, with numpy, a Surface and a tensor; proxies of compiled objects.
 5. `tp_traverse` for our types; the report of cycles.
 
 It ends if one of these holds:
@@ -167,16 +186,15 @@ It ends if one of these holds:
 - an attribute read or a call costs more than 150 ns;
 - among about 30 small programs, run by CPython and compiled, one differs silently;
 - a collection waits for a thread inside numpy;
-- PySide6's classes cannot be derived from.
+- the classes of PySide6 or PyTorch cannot be derived from.
 
 After it: the mode with rules, the report of section 7, packages and products, pickling.
 
 ## 10. Open
 
-1. Which packages judge the experiment: numpy, orjson and PySide6 are proposed.
-2. How a list that a library keeps is passed on purpose: a list made as CPython's from the start is proposed.
-3. The form of the declarations of section 6.
-4. Whether cycles through both collectors need the pass that traces both sides.
+1. How a list that a library keeps is passed on purpose: a list made as CPython's from the start is proposed.
+2. The form of the declarations of section 6.
+3. Whether cycles through both collectors need the pass that traces both sides.
 
 What is not planned: a `Python.h` of our own, wheels loaded without CPython, one collector for both, a list that
 only looks like CPython's.

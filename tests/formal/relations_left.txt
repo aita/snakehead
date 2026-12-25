@@ -1,9 +1,9 @@
-# indexes: 2864 of 3354; 2425 of 2908; 1309 of 1442
+# indexes: 2904 of 3395; 2461 of 2945; 1341 of 1475
 # divisors: 155 of 156; 91 of 92; 54 of 54
 # shift counts: 354 of 356; 227 of 227; 64 of 68
-# pop()s: 115 of 136; 100 of 121; 67 of 71
-# bounds: 23613 of 24919; none claimed; none claimed
-# programs with threads, not checked: 103 of 1378; 102 of 1357; 89 of 1246
+# pop()s: 117 of 138; 102 of 123; 69 of 73
+# bounds: 23913 of 25237; none claimed; none claimed
+# programs with threads, not checked: 104 of 1395; 103 of 1374; 90 of 1262
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -186,6 +186,7 @@ tests/cases/decorators_wrappers.py:
 tests/cases/default_text_raises.py:
 tests/cases/default_values_computed.py:
 tests/cases/del_module_top.py:
+tests/cases/dict_by_identity.py:
 tests/cases/dict_changed_in_eq.py:
 tests/cases/dict_changed_in_loop.py:
 tests/cases/dict_changed_raises.py:
@@ -248,17 +249,21 @@ tests/cases/dyn_init_calls_method.py:
 tests/cases/dyn_int_of_bool.py:
 tests/cases/dyn_module_attribute.py:
 tests/cases/dyn_operator.py:
+tests/cases/dyn_percent_order.py:
 tests/cases/dyn_slice_texts.py:
 tests/cases/dyn_sys_exit.py:
 tests/cases/dyn_vars_loop.py:
 tests/cases/dyn_zlib_bytearray.py:
 tests/cases/dynamic_and_or_mixed.py:
+tests/cases/dynamic_any_at_one_place.py:
 tests/cases/dynamic_bytes.py:
 tests/cases/dynamic_bytes_basics.py:
 tests/cases/dynamic_bytes_errors.py:
 tests/cases/dynamic_bytes_objects.py:
 tests/cases/dynamic_call_errors.py:
 tests/cases/dynamic_callee_keeps.py:
+tests/cases/dynamic_canvas.py:
+  Canvas.blend: index
 tests/cases/dynamic_class_call_errors.py:
 tests/cases/dynamic_copy_frozen.py:
 tests/cases/dynamic_cpp.py:
@@ -298,10 +303,12 @@ tests/cases/dynamic_math_floor.py:
   main: index (x4)
 tests/cases/dynamic_math_log.py:
 tests/cases/dynamic_mul_errors.py:
+tests/cases/dynamic_named_only.py:
 tests/cases/dynamic_namedtuple.py:
 tests/cases/dynamic_namedtuple_class.py:
 tests/cases/dynamic_namedtuple_eq.py:
 tests/cases/dynamic_namedtuple_values.py:
+tests/cases/dynamic_names_computed.py:
 tests/cases/dynamic_nested_class_names.py:
 tests/cases/dynamic_object_identity.py:
 tests/cases/dynamic_object_index.py:
@@ -325,6 +332,7 @@ tests/cases/dynamic_typed_list_places.py:
 tests/cases/dynamic_typed_list_raises.py:
 tests/cases/dynamic_typed_list_reads.py:
 tests/cases/dynamic_typed_place_keeps.py:
+tests/cases/dynamic_types_kept.py:
 tests/cases/dynamic_when_run.py:
 tests/cases/dynamic_when_run_mixed.py:
 tests/cases/element_errors.py:
@@ -448,6 +456,7 @@ tests/cases/functools_cache_names.py:
 tests/cases/functools_cache_objects.py:
 tests/cases/functools_reduce_initial.py:
 tests/cases/future_annotations.py:
+tests/cases/gc_long_lists.py:
 tests/cases/gc_module.py:
 tests/cases/gc_threads.py:
   a program with threads, not checked
@@ -775,6 +784,7 @@ tests/cases/iterator_classes.py:
 tests/cases/iterators_after_arguments.py:
 tests/cases/job_errors_caught.py:
 tests/cases/jobs_basic.py:
+tests/cases/jobs_collect.py:
 tests/cases/jobs_generic.py:
 tests/cases/jobs_many.py:
 tests/cases/jobs_ordered.py:
@@ -960,7 +970,9 @@ tests/cases/nan_containers.py:
   deque._fill_left: index
   deque._fill_right: index
 tests/cases/nan_containers_dynamic.py:
+tests/cases/nan_dataclasses.py:
 tests/cases/nan_elements_dynamic.py:
+tests/cases/nan_order.py:
 tests/cases/nan_sign_formats.py:
 tests/cases/nan_tuples_by_value.py:
 tests/cases/narrow_unions.py:
@@ -1054,6 +1066,21 @@ tests/cases/os_pread.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
+tests/cases/os_putenv.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  BytesIO.read: bound 0 to
+  BytesIO.readline: bound  to 281474976710655
+  BytesIO.readline: bound 0 to
+  BytesIO.write: bound  to 281474976710655
+  BytesIO.write: bound  to 562949953421311
+  BytesIO.write: bound 1 to (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
 tests/cases/os_realpath.py:
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
@@ -1071,6 +1098,7 @@ tests/cases/override_default_dropped.py:
 tests/cases/override_defaults.py:
 tests/cases/override_wider.py:
 tests/cases/parsing.py:
+tests/cases/percent_order.py:
 tests/cases/places_in_lists.py:
 tests/cases/print_argument_order.py:
 tests/cases/print_before_raise.py:
@@ -2068,6 +2096,8 @@ tests/cases/taken_source_first.py:
 tests/cases/text.py:
 tests/cases/text_changes_container.py:
 tests/cases/text_dunders_raise_caught.py:
+tests/cases/text_order.py:
+tests/cases/text_order_print.py:
 tests/cases/thread_pool.py:
   a program with threads, not checked
 tests/cases/thread_pool_calls.py:
@@ -2211,6 +2241,8 @@ tests/cases/threads_sqlite3.py:
 tests/cases/threads_struct.py:
   a program with threads, not checked
 tests/cases/threads_struct_array.py:
+  a program with threads, not checked
+tests/cases/threads_text_order.py:
   a program with threads, not checked
 tests/cases/threads_thread.py:
   a program with threads, not checked
@@ -2727,6 +2759,7 @@ tests/infer/class_methods.py:
 tests/infer/classes.py:
 tests/infer/closures.py:
 tests/infer/containers.py:
+tests/infer/fields_and_defaults.py:
 tests/infer/forward.py:
 tests/infer/generic_calls.py:
 tests/infer/generic_constrained.py:

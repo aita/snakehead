@@ -6504,7 +6504,7 @@ let meta env (c : cls) : F.cmeta =
     (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
        them all, or the class has more, data_eq_custom writes it out: KDataEq) *)
     m_eq = List.exists (fun (k : cls) -> k.dataclass && k.deq) mro;
-    m_tuple = is_namedtuple c;
+    m_tuple = is_namedtuple c || c.value;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
     m_vt = Hashtbl.fold (fun k v acc -> (k, v) :: acc) vt [] }
