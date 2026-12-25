@@ -48,6 +48,16 @@ let own_field (t : ty) (f : field) =
   | TClass c -> (not c.value) && is_unshared (declares c f)
   | _ -> false
 
+(* Whether the class of an argument for the type parameter [n] is reached with a [t]. One that only a function type
+   names is not, class Fn[U](Base[Callable[[U], int]]): a U that the object holds is nowhere in the types of what is shared. *)
+let rec holds_param n (t : ty) = match t with
+  | TVar m -> m = n
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TMaybe t -> holds_param n t
+  | TDict (k, v) | TDictView (_, k, v) -> holds_param n k || holds_param n v
+  | TTuple ts | TUnion ts -> List.exists (holds_param n) ts
+  | TClass c -> List.exists (holds_param n) c.targs
+  | _ -> false
+
 let program (p : program) =
   Hashtbl.reset unshared;
   nothing := None;
@@ -93,8 +103,11 @@ let program (p : program) =
         (* (its base's arguments are types in its own parameters) *)
         Option.iter (cls ~own:true) g.base;
         List.iter (fun (k : cls) ->
-            (* (an object of static type Base may be of a generic class below it, of arguments nobody named here) *)
-            if (generic_of k).tparams <> [] && g.tparams = [] then anything ("the generic class " ^ k.cname ^ " below " ^ g.cname);
+            (* (an object of static type Base[int] may be of a class below it with a type parameter that the base's arguments
+               do not have, class Sub[T, U](Base[T]): of an argument nobody named here) *)
+            let k' = generic_of k in
+            let args = match k'.base with Some b -> b.targs | None -> [] in
+            if List.exists (fun (n : Syntax.Ast.type_param) -> not (List.exists (holds_param n.tname) args)) k'.tparams then anything ("the generic class " ^ k.cname ^ " below " ^ g.cname);
             cls ~own:true k) g.subclasses
       end
     (* a function value: any that the program makes, with what it holds *)
