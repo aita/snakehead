@@ -37,13 +37,14 @@ bool Inner::ask(snakehead::Int n)
     static constexpr snakehead::Function fn_{"ask", "bound_method_of_field.py", 13};
     SNK_FRAME(bool);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     if (seen.contains(n)) {
-        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<1>(snk_roots_, n);
         return false;
     } else {
-        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<1>(snk_roots_, n);
     }
     snakehead::shadow::safe_point();
     seen.set(n, true);
@@ -94,20 +95,22 @@ snakehead::Int Outer::count(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"count", "bound_method_of_field.py", 29};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::fn<bool(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs), snakehead::fn<bool(snakehead::Int)>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::fn<bool(snakehead::Int)> ask = snakehead::bind_method(inner, &Inner::ask);
-    snakehead::shadow::root<1>(snk_roots_, ask);
+    snakehead::shadow::root<2>(snk_roots_, ask);
     snakehead::shadow::safe_point();
     // L31: return len([x for x in xs if ask(x)])
     std::int64_t snk_h_len_of_comp_31_19 = 0;
     for (snakehead::Int snk_h_v_x_31_19 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_31_19);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_31_19);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(31);
         // L31: [x for x in xs if ask(x)])
         bool result_1 = ask(snk_h_v_x_31_19);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_31_19);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_31_19);
         SNK_CHECK(31);
         if (result_1) {
             snk_h_len_of_comp_31_19 += 1;
@@ -122,6 +125,8 @@ SNK_SMALL snakehead::fn<bool(snakehead::Int)> Outer::test()
     static constexpr snakehead::Function fn_{"test", "bound_method_of_field.py", 33};
     SNK_FRAME(snakehead::fn<bool(snakehead::Int)>);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::bind_method(inner, &Inner::ask);
 }
 

@@ -422,7 +422,8 @@ let cpython_diffs (p : program) =
 (* The program the analyses began on last: of one they reject, all a test has of it. *)
 let given : program option ref = ref None
 
-let analyse (p : program) =
+(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
+let analyse ?(trial = false) (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
@@ -432,6 +433,7 @@ let analyse (p : program) =
   Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
   definite_assignment p;
+  if not trial then begin
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
@@ -439,6 +441,7 @@ let analyse (p : program) =
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
+  if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
   Effects.claims_and_rules p;
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
@@ -450,6 +453,7 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+  end
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may

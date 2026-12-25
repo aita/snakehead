@@ -64,7 +64,7 @@ snakehead::Int total_area()
     SNK_ENTER();
     snakehead::Int total = 0;
     {
-        auto&& snk_held_1 = ::snk::shapes_a::registry;
+        auto snk_held_1 = ::snk::shapes_a::registry;
         for (Shape* s : snk_held_1) {
             snakehead::shadow::safe_point_with(total, snk_held_1, s);
             SNK_SAFEPOINT(31);

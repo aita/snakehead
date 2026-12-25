@@ -24,7 +24,7 @@ SNK_SMALL snakehead::Any abs_(snakehead::Any x)
     // L10: return abs(x)
     SNK_ROOTS(snakehead::ctx(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(26), "", {x});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(26), "", {x});
     SNK_CHECK(10);
     return tmp_1;
 }
@@ -34,11 +34,7 @@ SNK_SMALL snakehead::Any len_(snakehead::Any obj)
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L68: return len(obj)
-    SNK_ROOTS(snakehead::ctx(), decltype(obj));
-    snakehead::shadow::root<0>(snk_roots_, obj);
-    snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
-                                                                       {obj}));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::Int tmp_1 = snakehead::dyn::len(obj);
     SNK_CHECK(68);
     return snakehead::box(tmp_1);
 }

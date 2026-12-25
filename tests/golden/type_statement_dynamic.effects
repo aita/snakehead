@@ -1,4 +1,4 @@
 f: noraise; may allocate: line 7 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-g: may raise TypeError; may allocate: line 11 allocates a list
-$init: may raise TypeError; may allocate: line 14 calls g, which allocates a list (line 11)
-$start: may raise TypeError; may allocate: line 14 calls $init, which calls g, which allocates a list (line 11)
+g: noraise; may allocate: line 11 allocates a list
+$init: noraise; may allocate: line 14 calls g, which allocates a list (line 11)
+$start: noraise; may allocate: line 14 calls $init, which calls g, which allocates a list (line 11)

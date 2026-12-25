@@ -79,6 +79,8 @@ snakehead::str Base::format_(snakehead::str spec)
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("F", n);
 }
 
@@ -90,6 +92,8 @@ snakehead::str Base::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("S", n);
 }
 
@@ -108,6 +112,8 @@ snakehead::str Derived::str_()
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("D", n);
 }
 

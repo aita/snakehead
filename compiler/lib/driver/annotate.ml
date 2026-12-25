@@ -163,6 +163,8 @@ let rewrite (r : I.result) (u : I.unit_in) : string * string =
      the imports: the lines are counted the same. *)
   let doc, k = I.import_lines m.body in
   let at line imp out = List.filteri (fun i _ -> i < line) out @ [ imp ] @ List.filteri (fun i _ -> i >= line) out in
+  let line, types = I.type_import_lines u m.body (String.split_on_char '\n' text) in
+  let out = List.fold_right (at line) types out in
   let out = List.fold_right (fun s out -> at k (Formatter.Pyfmt.simple_stmt ~indent:0 s) out) (I.missing_imports r u m.body) out in
   let out = if I.needs_future r u m.body then at doc I.future_import out else out in
   (restore t text, restore t (String.concat "\n" out))
@@ -176,16 +178,19 @@ let update_record ~read ~write (r : I.result) =
 
 (* snakehead annotate: each program's modules written with their hints (or, with --check, listed;
    with --diff, the change printed). The number of files that change, or would. *)
-let run ?project ~check ~diff (files : string list) =
+let run ?project ?dynamic ~check ~diff (files : string list) =
   let changed = ref 0 in
   List.iter (fun file ->
       let project = Semantic.Project.load ?project file in
+      let project = match dynamic with Some d -> { project with dynamic = d } | None -> project in
       ignore (Semantic.Front.load_program ~project file);
       match !I.last with
       | None -> ()
       | Some r ->
+        let r = I.with_own_names r in
+        (* (dynamic code with names that are Anys is left as it is: a hint is checked where it was not) *)
         List.iter (fun (u : I.unit_in) ->
-            let before, after = rewrite r u in
+            let before, after = if Hashtbl.mem Semantic.Types.mixed_mods u.cname then ("", "") else rewrite r u in
             if before <> after then begin
               incr changed;
               if diff then print_string (Formatter.Udiff.diff ~name:u.display before after);

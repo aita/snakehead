@@ -260,7 +260,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> pairs(snakehead::li
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_16;
-    std::pair<S, T> snk_h_elt_33_16;
+    std::pair<S, T> snk_h_elt_33_16 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -296,7 +296,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov1_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4100016;
-    std::pair<S, T> snk_h_elt_33_4100016;
+    std::pair<S, T> snk_h_elt_33_4100016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -332,7 +332,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov2_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4200016;
-    std::pair<S, T> snk_h_elt_33_4200016;
+    std::pair<S, T> snk_h_elt_33_4200016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -368,7 +368,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov3_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4300016;
-    std::pair<S, T> snk_h_elt_33_4300016;
+    std::pair<S, T> snk_h_elt_33_4300016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -404,7 +404,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov4_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4400016;
-    std::pair<S, T> snk_h_elt_33_4400016;
+    std::pair<S, T> snk_h_elt_33_4400016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -440,7 +440,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov5_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4500016;
-    std::pair<S, T> snk_h_elt_33_4500016;
+    std::pair<S, T> snk_h_elt_33_4500016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -476,7 +476,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov6_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4600016;
-    std::pair<S, T> snk_h_elt_33_4600016;
+    std::pair<S, T> snk_h_elt_33_4600016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -512,7 +512,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov7_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4700016;
-    std::pair<S, T> snk_h_elt_33_4700016;
+    std::pair<S, T> snk_h_elt_33_4700016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
@@ -548,7 +548,7 @@ template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov8_pairs(sna
     SNK_ENTER();
     // L33: return list(zip(xs, ys))
     snakehead::list<std::pair<S, T>> snk_h_comp_33_4800016;
-    std::pair<S, T> snk_h_elt_33_4800016;
+    std::pair<S, T> snk_h_elt_33_4800016 = snakehead::unset<std::pair<S, T>>();
     // L33: zip(xs, ys))
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
               std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);

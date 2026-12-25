@@ -624,7 +624,7 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
         snakehead::shadow::root<11>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<11>(snk_roots_, i_big_1);
-            snakehead::shadow::root<10>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<10>(snk_roots_, i_range_1);
             double x = snakehead::math::fabs(ps.unchecked(i_big_1.value()) - qs.unchecked(i_big_1.value()));
             vec.append(x);
             found_nan = found_nan || snakehead::math::isnan(x);
@@ -1118,7 +1118,7 @@ double fsum(snakehead::Iterator<double>* seq)
             snakehead::shadow::root<5>(snk_roots_, j_big_1);
             for (; j_range_1.next(j_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, j_big_1);
-                snakehead::shadow::root<4>(snk_roots_, j_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, j_range_1);
                 y = partials.unchecked(j_big_1.value());
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                     // L613: x, y = y, x
@@ -1255,7 +1255,7 @@ snakehead::Int factorial(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::root<1>(snk_roots_, r = snakehead::own::mul<1>(r, i_big_1));
         }
     } else {
@@ -1397,7 +1397,7 @@ snakehead::Int isqrt(snakehead::Int n)
         snakehead::shadow::root<9>(snk_roots_, s_big_1);
         for (; s_range_1.next(s_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, s_big_1);
-            snakehead::shadow::root<8>(snk_roots_, s_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, s_range_1);
             snakehead::replace(prev, d);
             snakehead::shadow::root<3>(snk_roots_, d);
             snakehead::shadow::root<4>(snk_roots_, prev);
@@ -1661,7 +1661,7 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::root<2>(snk_roots_, r = snakehead::own::mul<3>(r, n - i_big_1));
         }
     } else {

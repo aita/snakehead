@@ -26,10 +26,10 @@ def join_typed(xs: list[bytes]) -> bytes: may raise RecursionError; may allocate
 def opt(x: bytes | None) -> str: may raise RecursionError; may allocate
 def either(x: bytes | int | str) -> str: may raise RecursionError; may allocate
 def pair(x: tuple[bytes, int]) -> str: may raise RecursionError; may allocate
-def rest(xs: tuple[bytes, ...]) -> int: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+def rest(xs: tuple[bytes, ...]) -> int: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 def make(k: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes k
 def parts() -> list[bytes]: may raise ValueError, RecursionError; may allocate
 def run(b: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes b
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
-cpp-interface 342977045fd01ef7d135357364c845f5
+cpp-interface cbbe41378775c9be0562e3891ba099b9

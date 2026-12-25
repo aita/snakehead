@@ -168,10 +168,11 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 // L125: def matches(self, name: str) -> bool:
 bool Pattern::matches(snakehead::str name)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     if (_fold) {
-        snakehead::shadow::root<0>(snk_roots_, name = name.lower());
+        snakehead::shadow::root<1>(snk_roots_, name = name.lower());
     }
     snakehead::list<Piece*> pieces = _pieces;
     std::int64_t n = snakehead::len(name).value();
@@ -268,7 +269,7 @@ Piece* _set(snakehead::str stuff)
         snakehead::shadow::root<6>(snk_roots_, k_range_1);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<5>(snk_roots_, k);
-            snakehead::shadow::root<6>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, k_range_1);
             snakehead::str chunk = chunks.unchecked(k.value());
             snakehead::shadow::root<7>(snk_roots_, chunk);
             std::int64_t start = (k > 0 ? snakehead::Int(1) : snakehead::Int(0)).value();

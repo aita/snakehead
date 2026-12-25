@@ -229,14 +229,15 @@ template <class E> snakehead::Int Bag<E>::add(E x)
     xs.append(x);
     // L73: return len({y for y in self.xs})
     snakehead::set<E> snk_h_comp_73_19;
-    SNK_ROOTS(depth_.context(), snakehead::set<E>, E);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_73_19);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::set<E>, E);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_73_19);
     for (E snk_h_v_y_73_19 : xs) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_y_73_19);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_y_73_19);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(73);
         snk_h_comp_73_19.add(snk_h_v_y_73_19);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_y_73_19);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_y_73_19);
     }
     return snakehead::len(snk_h_comp_73_19);
 }

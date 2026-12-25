@@ -210,6 +210,12 @@
   "status": 0,
   "stdout": "4 18 9 [4, 5]\n['null', '1', 'none']\n[0, 1, 2]\n"
  },
+ "waits_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[4290, 4290, 77770, 0] 620 5\n51\n"
+ },
  "words": {
   "error": "",
   "line": 0,

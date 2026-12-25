@@ -113,7 +113,7 @@ void push(snakehead::list<snakehead::Int> xs, snakehead::dict<Key*, snakehead::I
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
             xs.append(snakehead::own::add<1>(who * snakehead::load_global(::snk::threads_races::ROUNDS),
@@ -261,7 +261,7 @@ void read(Cell* c, snakehead::list<snakehead::str> bad)
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(59);
             std::variant<snakehead::Int, snakehead::str, std::monostate> v = snakehead::load(c->value);
@@ -415,7 +415,7 @@ snakehead::Int churn(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(87);
             keep.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1},
@@ -484,7 +484,7 @@ void add_closure_0::operator()(snakehead::Int k)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(99);
         }
@@ -771,7 +771,7 @@ void main()
         snakehead::shadow::root<27>(snk_roots_, snk_h_v_i_128_35_big_1);
         for (; snk_h_v_i_128_35_range_1.next(snk_h_v_i_128_35_big_1); ) {
             snakehead::shadow::root<27>(snk_roots_, snk_h_v_i_128_35_big_1);
-            snakehead::shadow::root<26>(snk_roots_, snk_h_v_i_128_35_range_1);
+            snakehead::shadow::root_moved<26>(snk_roots_, snk_h_v_i_128_35_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(128);
             snk_h_comp_128_35.append(snk_h_v_i_128_35_big_1,

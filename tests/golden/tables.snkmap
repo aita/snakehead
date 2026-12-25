@@ -47,38 +47,38 @@ file tables.impl.cpp tables.py
 48 30 def __init__(self) -> None:
 50 31 self.at = ORIGIN
 54 33 def where(self) -> str:
-59 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-f 55 61 33 where
-64 37 def area() -> int:
-69 38 return SIZES[0] * SIZES[1] + _hidden[0]
-f 65 71 37 area
-74 41 def counted() -> int:
-79 42 import lazy
-82 43 lazy.calls.append(len(lazy.calls))
-83 44 return len(lazy.calls)
-f 75 84 41 counted
-87 47 def main() -> None:
-96 48 print(registry.EVENTS)
-98 49 registry.items.append(3)
-99 50 bump()
-101 51 print(registry.items, len(registry.items), LEVELS)
-105 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-123 53 NAMES.append("c")
-125 54 print(NAMES, LOOKUP, area(), START)
-129 55 print(RULES, rule_count())
-132 56 print(counted(), counted())
-140 57 print(registry.EVENTS)
-f 88 142 47 main
-145 9 import registry
-155 11 from rules import RULES, rule_count
-157 20 ORIGIN = Vec(1, 2)
-158 21 NAMES: list[str] = ["a", "b"]
-160 22 SIZES: Final = (3, 4)
-162 23 SCALE = 2.5
-163 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-177 25 _hidden = [10]
-179 26 START = log("tables")
-f 146 181 1 <module>
-184 9 import registry
-203 47 def main() -> None:
-208 61 main()
+61 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+f 55 63 33 where
+66 37 def area() -> int:
+71 38 return SIZES[0] * SIZES[1] + _hidden[0]
+f 67 73 37 area
+76 41 def counted() -> int:
+81 42 import lazy
+84 43 lazy.calls.append(len(lazy.calls))
+85 44 return len(lazy.calls)
+f 77 86 41 counted
+89 47 def main() -> None:
+98 48 print(registry.EVENTS)
+100 49 registry.items.append(3)
+101 50 bump()
+103 51 print(registry.items, len(registry.items), LEVELS)
+107 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+125 53 NAMES.append("c")
+127 54 print(NAMES, LOOKUP, area(), START)
+131 55 print(RULES, rule_count())
+134 56 print(counted(), counted())
+142 57 print(registry.EVENTS)
+f 90 144 47 main
+147 9 import registry
+157 11 from rules import RULES, rule_count
+159 20 ORIGIN = Vec(1, 2)
+160 21 NAMES: list[str] = ["a", "b"]
+162 22 SIZES: Final = (3, 4)
+164 23 SCALE = 2.5
+165 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+179 25 _hidden = [10]
+181 26 START = log("tables")
+f 148 183 1 <module>
+186 9 import registry
+205 47 def main() -> None:
+210 61 main()

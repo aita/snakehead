@@ -1,0 +1,7 @@
+snakehead-interface 1
+module slices_replaced (slices_replaced.py)
+imports random
+def check(xs: list[int], lo: int, hi: int, vs: list[int]) -> list[int]: may raise ValueError, RecursionError; may allocate; escapes xs, lo, hi, vs
+def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface a9b7225df40957502ee46f2888cf1a5d

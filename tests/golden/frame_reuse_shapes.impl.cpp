@@ -43,10 +43,11 @@ void Sub::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "frame_reuse_shapes.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     Acc::init_(n, snakehead::list<snakehead::Int>{n});
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::safe_point();
     if (n == 7) {
         // L16: raise ValueError("seven")
@@ -599,8 +600,8 @@ snakehead::Int targets()
     SNK_ENTER();
     snakehead::Int t = 0;
     {
-        auto&& snk_held_3 = snakehead::list<Acc*>{snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1}),
-                                                  snakehead::init(snakehead::make<Acc>(), 2, snakehead::list<snakehead::Int>{2})};
+        auto snk_held_3 = snakehead::list<Acc*>{snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1}),
+                                                snakehead::init(snakehead::make<Acc>(), 2, snakehead::list<snakehead::Int>{2})};
         for (Acc* a : snk_held_3) {
             snakehead::shadow::safe_point_with(t, snk_held_3, a);
             SNK_SAFEPOINT(150);

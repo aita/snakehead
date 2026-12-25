@@ -105,8 +105,9 @@ void Dis_::line(snakehead::Int start, snakehead::str text, snakehead::Int to)
 // L696: def more(self, text: str) -> None:
 SNK_SMALL void Dis_::more(snakehead::str text)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(text));
-    snakehead::shadow::root<0>(snk_roots_, text);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(text));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, text);
     snakehead::print(snakehead::str(" ") * snakehead::own::add<2>(offset_width, 2 * level) + text);
 }
 
@@ -308,7 +309,7 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                     snakehead::shadow::root<26>(snk_roots_, j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
                         snakehead::shadow::root<26>(snk_roots_, j_big_1);
-                        snakehead::shadow::root<25>(snk_roots_, j_range_1);
+                        snakehead::shadow::root_moved<25>(snk_roots_, j_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(747);
                         // L748: self.more(_hex_code(code[i:i + 8]))
@@ -1015,7 +1016,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
         snakehead::shadow::root<5>(snk_roots_, i_range_1);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             charmap.set(i, 1);
         }
         return hi < snakehead::small(size);
@@ -1028,7 +1029,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
     snakehead::shadow::root<6>(snk_roots_, i_range_2);
     for (; i_range_2.next(i); ) {
         snakehead::shadow::root<4>(snk_roots_, i);
-        snakehead::shadow::root<6>(snk_roots_, i_range_2);
+        snakehead::shadow::root_moved<6>(snk_roots_, i_range_2);
         snakehead::Int c = ::snk::re::_compiler::snk_u_Zutolower(mode, i);
         snakehead::shadow::root<7>(snk_roots_, c);
         if (c >= snakehead::small(size)) {

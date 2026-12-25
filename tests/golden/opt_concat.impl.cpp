@@ -52,6 +52,8 @@ snakehead::str Name::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::opt_concat::LOG.append("str of " + first);
     snakehead::shadow::safe_point();
     return snakehead::format(last, ", ", first);
@@ -63,6 +65,8 @@ snakehead::str Name::tag(snakehead::Int n)
     static constexpr snakehead::Function fn_{"tag", "opt_concat.py", 26};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<", first, " ", last, " n=", n, ">");
 }
 

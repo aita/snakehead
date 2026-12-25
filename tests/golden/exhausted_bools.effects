@@ -1,0 +1,11 @@
+matched: may raise AssertionError; noalloc
+tested: may raise AssertionError; noalloc
+not_first: may raise AssertionError; noalloc
+none_first: may raise AssertionError; noalloc
+none_last: may raise AssertionError; noalloc
+among: may raise AssertionError; may allocate: line 67 allocates a str
+Switch.__init__: noraise; noalloc
+Switch.text: may raise AssertionError; noalloc
+main: may raise AssertionError; may allocate: line 86 allocates a list
+$init: may raise AssertionError; may allocate: line 91 calls main, which allocates a list (line 86)
+$start: may raise AssertionError; may allocate: line 91 calls $init, which calls main, which allocates a list (line 86)

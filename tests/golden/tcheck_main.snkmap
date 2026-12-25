@@ -5,23 +5,23 @@ file tcheck_shapes.impl.cpp tcheck_shapes.py
 19 6 def __init__(self, sides: int) -> None:
 21 7 self.sides = sides
 25 9 def label(self) -> str:
-30 10 return str(self.sides) + " sides"
-f 26 31 9 label
-47 2 print("shapes top")
-f 48 53 1 <module>
+32 10 return str(self.sides) + " sides"
+f 26 33 9 label
+49 2 print("shapes top")
+f 50 55 1 <module>
 file tcheck_b.impl.cpp tcheck_b.py
 20 9 def __init__(self, n: int) -> None:
 25 10 super().__init__(n)
 26 11 self.n = n
 f 21 27 9 __init__
 30 13 def text(self) -> str:
-37 14 return tcheck_a.describe(self) + " " + str(self.n)
-f 31 42 13 text
-60 2 import tcheck_a
-67 3 from tcheck_shapes import Shape
-69 5 print("b top")
-f 61 70 1 <module>
-73 2 import tcheck_a
+38 14 return tcheck_a.describe(self) + " " + str(self.n)
+f 31 43 13 text
+61 2 import tcheck_a
+68 3 from tcheck_shapes import Shape
+70 5 print("b top")
+f 62 71 1 <module>
+74 2 import tcheck_a
 file tcheck_a.impl.cpp tcheck_a.py
 22 13 def describe(s: Shape) -> str:
 30 14 return "a " + s.label()

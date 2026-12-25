@@ -506,7 +506,7 @@ void ranges()
     snakehead::shadow::safe_point();
     for (; _range_1.next(_); ) {
         snakehead::shadow::root<11>(snk_roots_, _);
-        snakehead::shadow::root<12>(snk_roots_, _range_1);
+        snakehead::shadow::root_moved<12>(snk_roots_, _range_1);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
         snakehead::shadow::root<10>(snk_roots_, total += 1);
@@ -522,7 +522,7 @@ void ranges()
     snakehead::shadow::safe_point();
     for (; _range_2.next(_); ) {
         snakehead::shadow::root<11>(snk_roots_, _);
-        snakehead::shadow::root<13>(snk_roots_, _range_2);
+        snakehead::shadow::root_moved<13>(snk_roots_, _range_2);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
         snakehead::shadow::root<10>(snk_roots_, total += 1);
@@ -570,7 +570,7 @@ void ranges()
     snakehead::shadow::safe_point();
     for (; i_range_1.next(i); ) {
         snakehead::shadow::root<14>(snk_roots_, i);
-        snakehead::shadow::root<19>(snk_roots_, i_range_1);
+        snakehead::shadow::root_moved<19>(snk_roots_, i_range_1);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(90);
         seen.append(i - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
@@ -588,7 +588,7 @@ void ranges()
     snakehead::shadow::safe_point();
     for (; i_range_2.next(i); ) {
         snakehead::shadow::root<14>(snk_roots_, i);
-        snakehead::shadow::root<20>(snk_roots_, i_range_2);
+        snakehead::shadow::root_moved<20>(snk_roots_, i_range_2);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(92);
         seen.append(i + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
@@ -606,7 +606,7 @@ void ranges()
     snakehead::shadow::safe_point();
     for (; i_range_3.next(i); ) {
         snakehead::shadow::root<14>(snk_roots_, i);
-        snakehead::shadow::root<21>(snk_roots_, i_range_3);
+        snakehead::shadow::root_moved<21>(snk_roots_, i_range_3);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(94);
         seen.append(snakehead::rshift(i, snakehead::Int(62)));

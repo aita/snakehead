@@ -11,16 +11,16 @@ file super_init_branches.cppm super_init_branches.py
 121 78 class Holder[T](Base):
 134 79 def __init__(self, item: T, ready: bool) -> None:
 139 80 self.items = [item]
-140 81 if ready:
-141 82 super().__init__(len(self.items))
-f 135 145 79 __init__
-166 85 class A:
-179 90 class B(A):
-187 94 class C(B):
-199 103 class D(C):
-211 109 class Checked:
-229 121 class Picky(Checked):
-240 127 class Lazy(Picky):
+142 81 if ready:
+143 82 super().__init__(len(self.items))
+f 135 147 79 __init__
+168 85 class A:
+181 90 class B(A):
+189 94 class C(B):
+201 103 class D(C):
+213 109 class Checked:
+231 121 class Picky(Checked):
+242 127 class Lazy(Picky):
 file super_init_branches.impl.cpp super_init_branches.py
 0 176 main()
 27 13 def __init__(self, code: int) -> None:
@@ -65,90 +65,90 @@ f 167 195 51 __init__
 218 66 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 233 72 def __init__(self, n: int) -> None:
 238 73 self.extra = n
-241 74 with Quiet():
-246 75 super().__init__(n * 2)
-l 244 249
-251 74 with Quiet():
-f 234 252 72 __init__
-269 86 def __init__(self) -> None:
-271 87 self.a = 1
-299 95 def __init__(self, go: bool) -> None:
-304 96 self.c = 3
-305 97 if go:
-306 98 super().__init__()
-308 100 self.a = 10
-f 300 310 95 __init__
-326 104 def __init__(self) -> None:
-331 105 super().__init__(False)
-334 106 self.d = self.a + self.c
-f 327 337 104 __init__
-353 110 def __init__(self, n: int) -> None:
-358 111 self.n = n
-363 112 self.names = ["n" + str(n)]
-367 113 self.tail = [n, n]
-369 114 self.check()
-f 354 371 110 __init__
-374 116 def check(self) -> None:
-381 117 if self.n < 0:
-384 118 raise Bad(0)
-f 375 388 116 check
-405 122 def check(self) -> None:
-412 123 if self.n % 3 == 0:
-415 124 raise Bad(self.n)
-f 406 421 122 check
-437 128 def __init__(self, n: int) -> None:
-445 129 self.mine = [str(n)] * 3
-449 130 if n % 2 == 0:
-450 131 super().__init__(n)
-f 438 455 128 __init__
-472 134 def show(b: Base) -> str:
-478 135 return b.label + " / " + str(b.n)
-f 473 486 134 show
-489 138 def churn(count: int) -> None:
-494 139 made = 0
-495 140 bad = 0
-496 141 kept: list[Checked] = []
-514 142 for i in range(count):
-537 143 try:
-541 144 p: Checked = Picky(i)
-544 145 if i % 5 == 0:
-546 146 p = Lazy(i)
-550 147 made += 1
-551 148 if i % 997 == 0:
-552 149 kept.append(p)
-l 538 554
-556 151 bad += e.code % 7
-l 555 557
-558 143 try:
-564 142 for i in range(count):
-568 143 try:
-572 144 p: Checked = Picky(i)
-575 145 if i % 5 == 0:
-577 146 p = Lazy(i)
-581 147 made += 1
-582 148 if i % 997 == 0:
-583 149 kept.append(p)
-l 569 585
-587 151 bad += e.code % 7
-l 586 588
-589 143 try:
-593 152 t = 0
-595 153 for p in kept:
-599 154 if isinstance(p, Lazy):
-600 155 t += len(p.mine)
-606 157 t += len(p.names) + len(p.tail)
-618 158 print(made, bad, len(kept), t)
-f 490 624 138 churn
-627 161 def main() -> None:
-680 162 h = Half(True)
-684 163 print(h.n, h.on)
-687 164 h.label = "late"
-690 165 print(show(h), Half(False).label)
-705 166 print(show(Matched("one")), Matched("two").n)
-724 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-758 168 print(show(Within(3)), Within(3).extra)
-776 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-804 170 print(C(True).a, C(False).a, D().d, B().a)
-838 171 churn(30000)
-841 172 print(Half(True).label)
-f 628 848 161 main
+242 74 with Quiet():
+247 75 super().__init__(n * 2)
+l 245 250
+252 74 with Quiet():
+f 234 253 72 __init__
+270 86 def __init__(self) -> None:
+272 87 self.a = 1
+300 95 def __init__(self, go: bool) -> None:
+305 96 self.c = 3
+306 97 if go:
+307 98 super().__init__()
+309 100 self.a = 10
+f 301 311 95 __init__
+327 104 def __init__(self) -> None:
+332 105 super().__init__(False)
+335 106 self.d = self.a + self.c
+f 328 338 104 __init__
+354 110 def __init__(self, n: int) -> None:
+359 111 self.n = n
+364 112 self.names = ["n" + str(n)]
+368 113 self.tail = [n, n]
+370 114 self.check()
+f 355 372 110 __init__
+375 116 def check(self) -> None:
+382 117 if self.n < 0:
+385 118 raise Bad(0)
+f 376 389 116 check
+406 122 def check(self) -> None:
+413 123 if self.n % 3 == 0:
+416 124 raise Bad(self.n)
+f 407 422 122 check
+438 128 def __init__(self, n: int) -> None:
+446 129 self.mine = [str(n)] * 3
+450 130 if n % 2 == 0:
+451 131 super().__init__(n)
+f 439 456 128 __init__
+473 134 def show(b: Base) -> str:
+479 135 return b.label + " / " + str(b.n)
+f 474 487 134 show
+490 138 def churn(count: int) -> None:
+495 139 made = 0
+496 140 bad = 0
+497 141 kept: list[Checked] = []
+515 142 for i in range(count):
+538 143 try:
+542 144 p: Checked = Picky(i)
+545 145 if i % 5 == 0:
+547 146 p = Lazy(i)
+551 147 made += 1
+552 148 if i % 997 == 0:
+553 149 kept.append(p)
+l 539 555
+557 151 bad += e.code % 7
+l 556 558
+559 143 try:
+565 142 for i in range(count):
+569 143 try:
+573 144 p: Checked = Picky(i)
+576 145 if i % 5 == 0:
+578 146 p = Lazy(i)
+582 147 made += 1
+583 148 if i % 997 == 0:
+584 149 kept.append(p)
+l 570 586
+588 151 bad += e.code % 7
+l 587 589
+590 143 try:
+594 152 t = 0
+596 153 for p in kept:
+600 154 if isinstance(p, Lazy):
+601 155 t += len(p.mine)
+607 157 t += len(p.names) + len(p.tail)
+619 158 print(made, bad, len(kept), t)
+f 491 625 138 churn
+628 161 def main() -> None:
+681 162 h = Half(True)
+685 163 print(h.n, h.on)
+688 164 h.label = "late"
+691 165 print(show(h), Half(False).label)
+706 166 print(show(Matched("one")), Matched("two").n)
+725 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+759 168 print(show(Within(3)), Within(3).extra)
+777 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+805 170 print(C(True).a, C(False).a, D().d, B().a)
+839 171 churn(30000)
+842 172 print(Half(True).label)
+f 629 849 161 main

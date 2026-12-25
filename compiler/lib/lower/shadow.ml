@@ -68,7 +68,7 @@ let assigns op =
 let root_fn = "snakehead::shadow::root<"
 let unroot_fn = "snakehead::shadow::unroot<"
 let starts p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
-let is_root_fn s = starts root_fn s || starts unroot_fn s
+let is_root_fn s = starts root_fn s || starts unroot_fn s || starts "snakehead::shadow::root_moved<" s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
 
@@ -220,8 +220,20 @@ let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 
    what it makes is made again at every depth. *)
 let on_cycle = ref false
 
+(* The operations of dynamic code (snakehead/dynamic.hpp): each that may run the program's code or
+   allocate any amount has its safe point inside. These do neither. *)
+let dyn_prefix = "snakehead::dyn::"
+let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
+let is_dyn_operation f =
+  starts dyn_prefix f
+  && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
+    [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
+      "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getattr"; "setattr"; "callmethod"; "call"; "index_value"; "unpacked"; "lesser"; "greater"; "run" ]
+
 let reach_of (g : C.expr) =
   match g with
+  | C.Id f when List.mem f dyn_quiet -> Quiet
+  | C.Id f when is_dyn_operation f -> Steps
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet
@@ -307,9 +319,14 @@ let mentions x s =
     && ((String.sub s i m = x && (i = 0 || not (word s.[i - 1])) && (i + m = n || not (word s.[i + m]))) || at (i + 1)) in
   m > 0 && at 0
 
+(* The members of the class of the method being lowered (frame): the C++ writes one of the object's own as its
+   name alone (`left`, `step()`), which is a use of `this` *)
+let members : (string, unit) Hashtbl.t = Hashtbl.create 16
+let of_this s = Hashtbl.length members > 0 && Hashtbl.mem members s
+
 let rec uses x (e : C.expr) =
   match e with
-  | C.Id s -> s = x || opaque s || mentions x s  (* text with a call: maybe *)
+  | C.Id s -> s = x || opaque s || mentions x s || (x = "this" && of_this s)  (* text with a call: maybe *)
   | C.Line _ | C.Rows _ -> false
   | C.Call (g, xs) -> uses x g || List.exists (uses x) xs
   | C.Bin (_, a, b) | C.Index (a, b) -> uses x a || uses x b
@@ -373,6 +390,13 @@ let passed_only v (x : C.stmt) =
       List.fold_left (fun n e -> n + ncalls e) 0 (own_exprs x) = 1)
   && List.exists (fun e ->
       let rec direct (e : C.expr) = match e with
+        (* (a dynamic call's arguments, which its callee keeps; an operation's operands are not read
+           after its safe point) *)
+        | C.Call (C.Id f, xs) when is_dyn_operation f ->
+          let args = List.concat_map (function C.Braced (None, ys) -> ys | x -> [ x ]) xs in
+          List.exists (function C.Id s -> s = v | _ -> false) args || List.exists direct args
+        (* (a call of a method of `this`: its receiver, which the method keeps as an argument) *)
+        | C.Call (C.Id m, _) when v = "this" && of_this m -> true
         | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | _ -> false) xs || List.exists direct xs
         | C.Bin (_, a, b) -> direct a || direct b
         | C.Un (_, a) | C.Lined (_, a) -> direct a
@@ -468,7 +492,7 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Bin (op, C.Id m, r) when assigns op -> m = n || go r
     | C.Call (g, xs) ->
       go g || List.exists go xs
-      || (not (match g with C.Id f -> starts "::snk::" f | _ -> false)
+      || (not (match g with C.Id f -> starts "::snk::" f || is_dyn_operation f | _ -> false)
           && List.exists (function C.Id m | C.Un ("&", C.Id m) -> m = n | _ -> false) xs)
     | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
     | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -697,7 +721,7 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
   and one scopes (x : C.stmt) =
     if safe x then
       match live scopes, x.st with
-      | [], _ -> x
+      | [], _ when not (Lazy.force checked) -> x
       | vs, C.ExprS (C.Call (C.Id f, xs)) ->
         let f = if f = safe_point_fn then safe_point_with_fn else safe_point_big_with_fn in
         { x with st = C.ExprS (C.Call (C.Id f, xs @ List.map (fun v -> C.Id v) vs)) }
@@ -706,6 +730,8 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
     else
       let sub = block scopes and loop ?names = block ~around:x ?names scopes in
       { x with st = (match x.st with
+          (* (what a for walks, itself and not the place it was read from, which its body may bind again) *)
+          | C.Decl ("auto&&", v, (C.Eq _ as i)) when is_held v -> C.Decl ("auto", v, i)
           (* what no value was given yet is null until it has one *)
           | C.Decl (t, v, C.NoInit) when slotted v && pointer t -> C.Decl (t, v, C.Eq (C.Id "nullptr"))
           | C.Decl (t, v, C.NoInit) when slotted v && bare_name t -> C.Decl (t, v, C.Brace [])
@@ -890,7 +916,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
           (* a function of the program takes its parameters by value, and an object's
              construction does not write its arguments *)
-          | C.Call (C.Id f, xs) when starts "::snk::" f || f = "snakehead::init" || f = "snakehead::init_rooted" -> List.iter go xs
+          | C.Call (C.Id f, xs) when starts "::snk::" f || is_dyn_operation f || f = "snakehead::init" || f = "snakehead::init_rooted" -> List.iter go xs
           | C.Call (C.Lined (k, g), xs) when k < 0 -> go g; List.iter go xs
           (* the runtime's operations write no argument but the last, where that takes the result;
              not so replace(v, now) and range_bounds, as any other call below *)
@@ -943,10 +969,14 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           | C.Id _ | C.Line _ | C.Rows _ -> () in
         go e;
         List.rev !acc in
+      (* (a RangeLoop refers to other ints than when it was made only past the small range) *)
+      let store_again name =
+        if in_place name then C.s (C.ExprS (C.Call (C.Id (Printf.sprintf "snakehead::shadow::root_moved<%d>" (index name)), [ C.Id frame_name; C.Id name ])))
+        else store name in
       let restore es =
         let gone = List.concat_map dropped es |> List.sort_uniq compare in
         (List.concat_map outs es @ List.concat_map rebound es |> List.sort_uniq compare
-         |> List.filter (fun v -> not (List.mem v gone)) |> List.map store)
+         |> List.filter (fun v -> not (List.mem v gone)) |> List.map store_again)
         @ List.map clear gone in
       let pointer t = let t = String.trim t in String.length t > 0 && t.[String.length t - 1] = '*' in
       (* A local of a type parameter's type with no value yet: a raw pointer for some arguments,
@@ -993,7 +1023,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let plain = not !Syntax.Threads.on && clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
       match (if plain then without_frame ~slotted ~pointer ~in_place ~params:(List.map fst params) body
                  ~kept:(fun v -> v = "this" || is_held v || Hashtbl.mem referred v) else None) with
-      | Some body -> body
+      | Some body -> no_step body
       | None ->
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)

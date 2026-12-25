@@ -696,6 +696,8 @@ template <class T> snakehead::str CompletedProcess<T>::repr_()
 template <class T> void CompletedProcess<T>::check_returncode()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (returncode != 0) {
         // L204: raise CalledProcessError(self.returncode, self.args, self._output, self._errors)
         SNK_RAISE(snakehead::init_rooted(snakehead::make<CalledProcessError>(), returncode, args, _output, _errors),
@@ -1062,7 +1064,7 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
             }
         }
     }
-    snakehead::list<snakehead::bytes> programs;
+    snakehead::list<snakehead::bytes> programs = snakehead::unset<snakehead::list<snakehead::bytes>>();
     snakehead::shadow::root<19>(snk_roots_, programs);
     // L485: if os.path.dirname(name):
     //           programs = [encode_path(name)]
@@ -1258,13 +1260,15 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
 template <class T> void Popen<T>::_failed(Pipes_* pipes)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(pipes), snakehead::shadow::ErasedWide, ::snk::io::IOBase*);
-    snakehead::shadow::root<0>(snk_roots_, pipes);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pipes), snakehead::shadow::ErasedWide,
+              ::snk::io::IOBase*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, pipes);
     {
         auto&& snk_held_31 = snakehead::list<::snk::io::IOBase*>{_in, _out, _err};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_31);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_31);
         for (::snk::io::IOBase* f : snk_held_31) {
-            snakehead::shadow::root<2>(snk_roots_, f);
+            snakehead::shadow::root<3>(snk_roots_, f);
             if (f != nullptr) {
                 snakehead::try_(
                     [&] {
@@ -1286,15 +1290,16 @@ template <class T> void Popen<T>::_failed(Pipes_* pipes)
 template <class T> snakehead::str Popen<T>::repr_()
 {
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(snakehead::ctx(), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str shown = snakehead::format("<Popen: returncode: ",
                                              snakehead::str(::snk::subprocess::union_text_(returncode)),
                                              " args: ",
                                              snakehead::str(::snk::subprocess::union_repr_(args)),
                                              ">");
-    snakehead::shadow::root<0>(snk_roots_, shown);
+    snakehead::shadow::root<1>(snk_roots_, shown);
     if (snakehead::len(shown) > 80) {
-        snakehead::shadow::root<0>(snk_roots_, shown = shown.slice(0, 76) + "...>");
+        snakehead::shadow::root<1>(snk_roots_, shown = shown.slice(0, 76) + "...>");
     }
     return shown;
 }
@@ -1322,20 +1327,21 @@ template <class T> std::variant<snakehead::Int, std::monostate> Popen<T>::poll()
 template <class T> snakehead::Int Popen<T>::_wait(std::variant<double, std::monostate> timeout)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::Int, std::monostate>, snakehead::Int,
-              snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::Int, std::monostate>,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     double endtime = timeout.index() == 1 ? 0.0 : snakehead::time::perf_counter() +
                      *std::get_if<0>(&timeout);
     while (true) {
         std::variant<snakehead::Int, std::monostate> code = poll();
-        snakehead::shadow::root<0>(snk_roots_, code);
+        snakehead::shadow::root<1>(snk_roots_, code);
         SNK_CHECK(542);
         if (code.index() != 1) {
             return *std::get_if<0>(&code);
         }
-        snakehead::shadow::unroot<0>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::Int ms = -1;
-        snakehead::shadow::root<1>(snk_roots_, ms);
+        snakehead::shadow::root<2>(snk_roots_, ms);
         if (timeout.index() != 1) {
             double left = endtime - snakehead::time::perf_counter();
             if (left <= 0) {
@@ -1355,15 +1361,15 @@ template <class T> snakehead::Int Popen<T>::_wait(std::variant<double, std::mono
             // L550: ms = int(left * 1000) + 1
             snakehead::Int tmp_1 = snakehead::to_int(left * 1000.0);
             SNK_CHECK(550);
-            snakehead::shadow::root<1>(snk_roots_, ms = tmp_1 + 1);
+            snakehead::shadow::root<2>(snk_roots_, ms = tmp_1 + 1);
         }
         // L551: if lib.child_sleep(self._record, ms) == EINTR:
         //           check_signals()
         snakehead::Int child_sleep_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_child_sleep_,
                                                                                        _record,
                                                                                        ms));
-        snakehead::shadow::root<2>(snk_roots_, child_sleep_1);
-        snakehead::shadow::root<1>(snk_roots_, ms);
+        snakehead::shadow::root<3>(snk_roots_, child_sleep_1);
+        snakehead::shadow::root<2>(snk_roots_, ms);
         SNK_CHECK(551);
         if (child_sleep_1 == ::snk::snakehead_files::EINTR_) {
             snakehead::check_signals();
@@ -1378,6 +1384,8 @@ template <class T> snakehead::Int Popen<T>::_wait(std::variant<double, std::mono
 template <class T> void Popen<T>::_wait_politely(std::variant<double, std::monostate> timeout)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     double moment = timeout.index() == 1 ? _sigint_wait_secs : snakehead::min_of<double>(_sigint_wait_secs,
                                                                                          *std::get_if<0>(&timeout));
     _sigint_wait_secs = 0.0;
@@ -1398,8 +1406,9 @@ template <class T> snakehead::Int Popen<T>::wait(std::variant<double, std::monos
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result);
     double endtime = timeout.index() == 1 ? 0.0 : snakehead::time::perf_counter() +
                      *std::get_if<0>(&timeout);
     snakehead::try_(
@@ -1408,7 +1417,7 @@ template <class T> snakehead::Int Popen<T>::wait(std::variant<double, std::monos
             // L567: return self._wait(timeout)
             snakehead::Int _wait_1 = _wait(timeout);
             SNK_CHECK(567);
-            snakehead::shadow::root<0>(snk_roots_, result = _wait_1);
+            snakehead::shadow::root<1>(snk_roots_, result = _wait_1);
         },
         snakehead::except<snakehead::KeyboardInterrupt>([&](snakehead::KeyboardInterrupt*) {
             SNK_LIB_FRAME(void);
@@ -1435,15 +1444,16 @@ template <class T> void Popen<T>::send_signal(snakehead::Int sig)
     //               raise os_error(r)
     std::variant<snakehead::Int, std::monostate> poll_1 = poll();
     SNK_CHECK(574);
-    SNK_ROOTS(snakehead::ctx(), decltype(sig), std::variant<snakehead::Int, std::monostate>,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, sig);
-    snakehead::shadow::root<1>(snk_roots_, poll_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sig), std::variant<snakehead::Int,
+              std::monostate>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sig);
+    snakehead::shadow::root<2>(snk_roots_, poll_1);
     if (poll_1.index() == 1) {
         snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_child_signal_,
                                                                            _record, sig));
-        snakehead::shadow::root<2>(snk_roots_, r);
-        snakehead::shadow::root<0>(snk_roots_, sig);
+        snakehead::shadow::root<3>(snk_roots_, r);
+        snakehead::shadow::root<1>(snk_roots_, sig);
         SNK_CHECK(575);
         if (r < 0) {
             // L577: raise os_error(r)
@@ -1459,6 +1469,8 @@ template <class T> void Popen<T>::send_signal(snakehead::Int sig)
 template <class T> void Popen<T>::terminate()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     send_signal(15);
     SNK_CHECK(582);
 }
@@ -1468,6 +1480,8 @@ template <class T> void Popen<T>::terminate()
 template <class T> void Popen<T>::kill()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     send_signal(9);
     SNK_CHECK(587);
 }
@@ -1477,6 +1491,8 @@ template <class T> void Popen<T>::kill()
 template <class T> void Popen<T>::snk_u_Zuleave(bool interrupted)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (_out != nullptr) {
         // L592: self._out.close()
         SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "close"), 592);
@@ -1535,6 +1551,8 @@ template <class T> bool Popen<T>::_simple(bool input_given, std::variant<double,
 template <class T> void Popen<T>::_close_in()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
@@ -1556,8 +1574,9 @@ template <class T> void Popen<T>::_exchange(snakehead::bytes data, std::variant<
                                             std::monostate> timeout)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
     double endtime = timeout.index() == 1 ? 0.0 : snakehead::time::perf_counter() +
                      *std::get_if<0>(&timeout);
     snakehead::try_(
@@ -1579,7 +1598,7 @@ template <class T> void Popen<T>::_exchange(snakehead::bytes data, std::variant<
         snakehead::finally([&] {
             _communication_started = true;
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -1808,6 +1827,8 @@ template <class T> TimeoutExpired* Popen<T>::_expired(double timeout)
 {
     SNK_LIB_FRAME(TimeoutExpired*);
     // L695: return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None, b"".join(self._errs) if self._errs else None)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     TimeoutExpired* timeoutexpired_1 = snakehead::init_rooted(snakehead::make<TimeoutExpired>(),
                                                               args, timeout,
                                                               snakehead::len(_outs) != 0 ? std::variant<snakehead::bytes,

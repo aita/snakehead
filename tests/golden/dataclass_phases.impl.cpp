@@ -76,7 +76,7 @@ void Meter::post_init_()
         // L23: raise BadValue(self.name + " is negative")
         BadValue* badvalue_1 = snakehead::init(snakehead::make<BadValue>(), name + " is negative");
         SNK_CHECK(23);
-        snakehead::shadow::safe_point_with(badvalue_1);
+        snakehead::shadow::safe_point_with(this, badvalue_1);
         SNK_RAISE(badvalue_1, 23);
     }
     history.append(value);

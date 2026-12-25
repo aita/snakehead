@@ -20,10 +20,10 @@ export namespace snk::threads_log_file {
 inline snakehead::Int THREADS{};
 inline snakehead::Int EACH{};
 
-// L13: def work(k: int) -> None:
+// L14: def work(k: int) -> None:
 void work(snakehead::Int k);
 
-// L18: def main() -> None:
+// L19: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -39,7 +39,7 @@ void snk_h_top();
 // The module's initialisation (threads_log_file.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L18: def main() -> None:
+// L19: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_log_file

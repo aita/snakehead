@@ -28,10 +28,12 @@ void Log::init_(snakehead::str path)
     SNK_FRAME(void);
     SNK_ENTER();
     // L13: self.file = open(path, "ab")
-    SNK_ROOTS(depth_.context(), decltype(path), std::variant<::snk::io::BufferedRandom*,
-              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-              ::snk::io::TextIOWrapper*>, ::snk::io::BufferedWriter*);
-    snakehead::shadow::root<0>(snk_roots_, path);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(path),
+              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              ::snk::io::BufferedWriter*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, path);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                                              snakehead::Int,
                                                                                                                                                                              snakehead::str>{std::in_place_index<2>, path},
@@ -44,16 +46,16 @@ void Log::init_(snakehead::str path)
                                                                                                                                                                              std::variant<snakehead::str,
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
-    snakehead::shadow::root<1>(snk_roots_, open_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, open_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     ::snk::io::BufferedWriter* tmp_1 = snakehead::overload_member<2>(open_1, "open",
                                                                      "BufferedWriter",
                                                                      "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, open_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, open_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     file = tmp_1;
@@ -65,6 +67,8 @@ SNK_SMALL void Log::add(snakehead::bytes line)
     static constexpr snakehead::Function fn_{"add", "io_unclosed.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     file->write(line);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -114,7 +118,7 @@ snakehead::Int many(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);
             // L23: f = open(path, "rb")

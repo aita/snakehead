@@ -12,6 +12,7 @@ class B: heap
 class Raises: heap
   def __index__() -> int: may raise ValueError, RecursionError; noalloc
 def t(f: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise RecursionError; may allocate; escapes f, _dyn_a, _dyn_k
+def native(c: Any, v: Any) -> Any: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, MemoryError, Exception, BufferError, struct.error; may allocate; escapes c, v
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, BufferError, MemoryError, KeyboardInterrupt; may allocate
 class Grow: heap
   field b: Any
@@ -22,4 +23,4 @@ def resized() -> None: may raise TypeError, AttributeError, ValueError, IndexErr
 def made_again() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, BufferError, MemoryError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, BufferError, MemoryError, KeyboardInterrupt; may allocate
-cpp-interface 010d8e8cb50ee391116812b4c80b4bc1
+cpp-interface 3a0c138e78773364a06ec3816d5aa7ed

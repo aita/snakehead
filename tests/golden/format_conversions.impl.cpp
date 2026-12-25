@@ -174,7 +174,7 @@ void main()
               snakehead::str, snakehead::str, snakehead::str, A*, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, A*, A*, std::variant<snakehead::str, std::monostate>,
               std::variant<A*, snakehead::Int>, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+              snakehead::str, snakehead::dict<snakehead::Int, A*>);
     snakehead::stack<D> d_obj;
     snakehead::shadow::root<0>(snk_roots_, d_obj);
     snakehead::stack<D> d_obj_1;
@@ -389,10 +389,13 @@ void main()
     snakehead::print(snakehead::format(a->str_(), "|", snakehead::str(repr_text(a)), "|", snakehead::format_str(a->str_(), ">4"), "|", snakehead::format_str(snakehead::str(repr_text(a)), "<4"), "|", b->str_()),
                      snakehead::format(a->str_()), snakehead::format(snakehead::str(repr_text(c))));
     snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::Int, A*> one = snakehead::dict<snakehead::Int, A*>{{1, a}};
+    snakehead::shadow::root<37>(snk_roots_, one);
     snakehead::print(snakehead::str(repr_text(snakehead::list<A*>{a, b})),
-                     snakehead::format(snakehead::list<A*>{a, b}),
-                     snakehead::format(snakehead::dict<snakehead::Int, A*>{{1, a}}),
+                     snakehead::format(snakehead::list<A*>{a, b}), snakehead::format(one),
                      snakehead::format(snakehead::format_str(snakehead::str(snakehead::repr_text(std::pair<A*, B*>{a, b})), ">10")));
+    snakehead::shadow::root<37>(snk_roots_, one);
+    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::init_rooted(d_obj.make(), 1)->str_(), "|",
                                        snakehead::str(repr_text(snakehead::init_rooted(d_obj_1.make(), 1))),

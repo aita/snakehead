@@ -205,18 +205,19 @@ snakehead::Int Clearing::make(snakehead::Int w)
     SNK_ENTER();
     ::snk::global_narrowed_dunders::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
                                                                                        5));
-    SNK_ROOTS(depth_.context(), decltype(w), Clearing*);
-    snakehead::shadow::root<0>(snk_roots_, w);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(w), Clearing*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, w);
     if (::snk::global_narrowed_dunders::cur != nullptr) {
         // L87: c = (cls(), cur.k)
         Clearing* snk_h_new_0_Clearing_0_1 = snk_h_new_0_Clearing_0();
-        snakehead::shadow::root<1>(snk_roots_, snk_h_new_0_Clearing_0_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_new_0_Clearing_0_1);
         SNK_CHECK(87);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 87);
         snakehead::shadow::safe_point();
         std::pair<Clearing*, snakehead::Int> c = std::pair<Clearing*, snakehead::Int>{snk_h_new_0_Clearing_0_1,
                                                                                       snakehead::not_none(::snk::global_narrowed_dunders::cur)->k};
-        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         return std::get<1>(c);
     }
     return w;

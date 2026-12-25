@@ -33,6 +33,8 @@ SNK_SMALL snakehead::str Node::shout()
     static constexpr snakehead::Function fn_{"shout", "maybe_none.py", 12};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return name.upper();
 }
 
@@ -62,14 +64,15 @@ SNK_SMALL snakehead::str Holder::show()
     SNK_ENTER();
     // L21: return "none" if self.value is None else self.value.upper()
     snakehead::str value_1;
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (value.index() == 1) {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = "none");
+        snakehead::shadow::root<1>(snk_roots_, value_1 = "none");
     } else {
         SNK_REQUIRE(snakehead::holds_member<0>(value, "field 'value' of 'Holder'", "str", "str|NoneType"),
                     21);
-        snakehead::shadow::root<0>(snk_roots_, value_1 = (*std::get_if<0>(&value)).upper());
+        snakehead::shadow::root<1>(snk_roots_, value_1 = (*std::get_if<0>(&value)).upper());
         snakehead::shadow::safe_point();
     }
     return value_1;
@@ -755,7 +758,8 @@ void errors(snakehead::Int x)
                             snakehead::shadow::root<18>(snk_roots_, snk_h_elt_168_26_big_1);
                             for (; snk_h_elt_168_26_range_1.next(snk_h_elt_168_26_big_1); ) {
                                 snakehead::shadow::root<18>(snk_roots_, snk_h_elt_168_26_big_1);
-                                snakehead::shadow::root<17>(snk_roots_, snk_h_elt_168_26_range_1);
+                                snakehead::shadow::root_moved<17>(snk_roots_,
+                                                                  snk_h_elt_168_26_range_1);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(168);
                                 snakehead::shadow::root<14>(snk_roots_,

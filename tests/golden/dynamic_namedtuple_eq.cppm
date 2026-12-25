@@ -73,11 +73,11 @@ inline snakehead::Any snk_u_Zudyncls_RZd_Zufields{};
 inline snakehead::Any snk_u_Zudyncls_UZd_Zufields{};
 
 // L28: def show(f):
-void show(snakehead::Any f);
+void show(snakehead::fn<snakehead::Any()> f);
 
 // L43: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::Any>* r;
+    snakehead::Any r;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -85,7 +85,7 @@ struct lambda_closure_0 {
 
 // L44: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* mk;
+    snakehead::Any mk;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;

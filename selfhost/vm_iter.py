@@ -223,12 +223,17 @@ class Walk:
         self.code = code
         self.sent = sent
         self.ends: list[int] = []
+        # where the program's code runs: an exception from it does not end the iterator, as CPython's
+        # (a handler of class -2; image version 29)
+        self.calls: list[tuple[int, int]] = []
 
     def next_of(self, r: int) -> int:
         """The next value of the generator in register r (its end: to this generator's end)."""
         t = self.code.temps(2, 0)
+        start = self.code.here()
         self.code.abc(RESUME, t, r, self.sent)
         self.code.word(1)
+        self.calls.append((start, self.code.here()))
         self.ends.append(self.code.jump(JT, t + 1))
         return t
 
@@ -301,7 +306,9 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
                 t = walk.next_of(k)
                 code.abc(MOV, base + k, t, 0)
             code.abc(MOV, base, 0, 0)
+            start = code.here()
             code.abc(CALLF, base, n - 1, 0)
+            walk.calls.append((start, code.here()))
             code.abc(YIELD, base, 0, 0)
             code.jump_to(LOOP, 0, top)
         case "zip":
@@ -334,7 +341,9 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
             if op == "filter":
                 code.abc(MOV, c, 0, 0)
                 code.abc(MOV, c + 1, x, 0)
+                start = code.here()
                 code.abc(CALLF, c, 1, 0)
+                walk.calls.append((start, code.here()))
                 match tys[0]:
                     case TFunc(_, r):
                         tested = r
@@ -355,6 +364,8 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
         case _:
             raise Unsupported(f"the iterator {op} of these in the VM", line)
     stop = code.here()
+    for start, end in walk.calls:
+        code.handlers.append(HandlerRange(start, end, top, -2, 0))
     # its end, its close and an exception leaving it let go of the generators it owns, as CPython's drop of
     # the iterator closes them
     code.patch_here(walk.ends)
@@ -362,7 +373,8 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
     code.abc(RET0, 0, 0, 0)
     if any(owned):
         e = code.temp(0)
-        code.handlers.append(HandlerRange(top, stop, code.here(), -1, e))
+        # (from the instruction before the loop: where a close finds one that went on)
+        code.handlers.append(HandlerRange(top - 1, stop, code.here(), -1, e))
         walk.let_go(owned)
         code.abc(RERAISE, e, 0, 0)
     return code

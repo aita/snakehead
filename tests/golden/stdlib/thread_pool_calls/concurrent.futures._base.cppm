@@ -677,11 +677,12 @@ template <class T> void Waiter_<T>::init_(snakehead::Int awaited, bool first,
 template <class T> void Waiter_<T>::add(Future<T>* future, bool raised)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(future), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, future);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(future), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, future);
     {
         auto snk_held_9 = snakehead::load(lock);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_9);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_9);
         snakehead::with_(snk_fn_, 63, snk_held_9, [&](bool) {
             SNK_LIB_FRAME(void);
             snakehead::load(finished).append(future);
@@ -696,11 +697,11 @@ template <class T> void Waiter_<T>::add(Future<T>* future, bool raised)
 template <class T> void Waiter_<T>::count(bool raised)
 {
     SNK_LIB_FRAME(void);
-    const bool snk_test_1 = snakehead::shadow::update_test_at<true, snakehead::shadow::Cmp::Eq, false>(this,
-                                                                                                       awaited,
-                                                                                                       1,
-                                                                                                       0);
-    if (snk_test_1 || snakehead::load(first) || raised && snakehead::load(stop_on_exception)) {
+    snakehead::store(this, awaited,
+                     snakehead::stored<snakehead::Int>(this, snakehead::load(awaited) - 1));
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    if (snakehead::load(awaited) == 0 || snakehead::load(first) || raised && snakehead::load(stop_on_exception)) {
         snakehead::load(event)->set();
         SNK_CHECK(70);
     }
@@ -773,13 +774,14 @@ template <class T> void Future<T>::_call_back(snakehead::fn<snakehead::Any(Futur
 template <class T> void Future<T>::_invoke_callbacks()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide,
               snakehead::fn<snakehead::Any(Future<T>*)>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_24 = snakehead::load(_done_callbacks);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_24);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_24);
         for (snakehead::fn<snakehead::Any(Future<T>*)> callback : snk_held_24) {
-            snakehead::shadow::root<1>(snk_roots_, callback);
+            snakehead::shadow::root<2>(snk_roots_, callback);
             _call_back(callback);
             SNK_CHECK(94);
         }
@@ -882,10 +884,11 @@ template <class T> bool Future<T>::cancelled()
 {
     SNK_LIB_FRAME(bool);
     bool result_1 = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_27 = snakehead::load(_condition);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_27);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_27);
         snakehead::with_(snk_fn_, 123, snk_held_27, [&](bool) {
             result_1 = snakehead::load(_state) == CANCELLED_ ||
                        snakehead::load(_state) == NOTIFIED_;
@@ -901,10 +904,11 @@ template <class T> bool Future<T>::running()
 {
     SNK_LIB_FRAME(bool);
     bool result_1 = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_28 = snakehead::load(_condition);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_28);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_28);
         snakehead::with_(snk_fn_, 128, snk_held_28, [&](bool) {
             result_1 = snakehead::load(_state) == RUNNING_;
         });
@@ -919,10 +923,11 @@ template <class T> bool Future<T>::done()
 {
     SNK_LIB_FRAME(bool);
     bool result_1 = false;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
     {
         auto snk_held_29 = snakehead::load(_condition);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_29);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_29);
         snakehead::with_(snk_fn_, 133, snk_held_29, [&](bool) {
             result_1 = snakehead::load(_state) >= CANCELLED_;
         });
@@ -946,11 +951,12 @@ template <class T> void Future<T>::add_done_callback(snakehead::fn<snakehead::An
 {
     SNK_LIB_FRAME(void);
     bool returning = false;
-    SNK_ROOTS(snakehead::ctx(), decltype(fn), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, fn);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(fn), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, fn);
     {
         auto snk_held_30 = snakehead::load(_condition);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_30);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_30);
         snakehead::with_(snk_fn_, 148, snk_held_30, [&](bool) {
             if (snakehead::load(_state) < CANCELLED_) {
                 snakehead::load(_done_callbacks).append(fn);
@@ -971,6 +977,8 @@ template <class T> void Future<T>::add_done_callback(snakehead::fn<snakehead::An
 template <class T> void Future<T>::_wait(std::variant<double, std::monostate> timeout)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_state) < CANCELLED_) {
         snakehead::load(_condition)->wait(timeout);
         SNK_CHECK(157);
@@ -1007,11 +1015,13 @@ template <class T> T Future<T>::result(std::variant<double, std::monostate> time
 {
     SNK_LIB_FRAME(T);
     T result_1 = {};
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::shadow::ErasedWide, snakehead::BaseException*);
-    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), T, snakehead::shadow::ErasedWide,
+              snakehead::BaseException*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     {
         auto snk_held_31 = snakehead::load(_condition);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_31);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_31);
         snakehead::with_(snk_fn_, 181, snk_held_31, [&](bool) {
             SNK_LIB_FRAME(void);
             _wait(timeout);
@@ -1019,13 +1029,13 @@ template <class T> T Future<T>::result(std::variant<double, std::monostate> time
             if (snakehead::load(_exception) != nullptr) {
                 // L184: raise self._exception
                 snakehead::BaseException* value_1 = snakehead::load(_exception);
-                snakehead::shadow::root<2>(snk_roots_, value_1);
+                snakehead::shadow::root<3>(snk_roots_, value_1);
                 SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_exception' of 'Future'", "BaseException"),
                             184);
-                snakehead::shadow::root<2>(snk_roots_, value_1);
+                snakehead::shadow::root<3>(snk_roots_, value_1);
                 SNK_RAISE(snakehead::not_none(value_1), 184);
             }
-            snakehead::shadow::root<0>(snk_roots_, result_1 = snakehead::load(_result)[0]);
+            snakehead::shadow::root<1>(snk_roots_, result_1 = snakehead::load(_result)[0]);
         });
     }
     SNK_PASS
@@ -1053,16 +1063,18 @@ template <class T> snakehead::BaseException* Future<T>::exception(std::variant<d
 {
     SNK_LIB_FRAME(snakehead::BaseException*);
     snakehead::BaseException* result_1 = nullptr;
-    SNK_ROOTS(snakehead::ctx(), snakehead::BaseException*, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::BaseException*,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     {
         auto snk_held_32 = snakehead::load(_condition);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_32);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_32);
         snakehead::with_(snk_fn_, 204, snk_held_32, [&](bool) {
             SNK_LIB_FRAME(void);
             _wait(timeout);
             SNK_CHECK(205);
-            snakehead::shadow::root<0>(snk_roots_, result_1 = snakehead::load(_exception));
+            snakehead::shadow::root<1>(snk_roots_, result_1 = snakehead::load(_exception));
         });
     }
     SNK_PASS
@@ -1445,7 +1457,7 @@ template <class T> DoneAndNotDoneFutures<T>* wait(snakehead::Iterator<Future<T>*
         SNK_CHECK(398);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::set<Future<T>*> ended;
+    snakehead::set<Future<T>*> ended = snakehead::unset<snakehead::set<Future<T>*>>();
     snakehead::shadow::root<7>(snk_roots_, ended);
     {
         auto snk_held_41 = snakehead::load(waiter->lock);

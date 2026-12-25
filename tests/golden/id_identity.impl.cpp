@@ -241,7 +241,7 @@ void main()
         snakehead::shadow::root<22>(snk_roots_, k_big_1);
         for (; k_range_1.next(k_big_1); ) {
             snakehead::shadow::root<22>(snk_roots_, k_big_1);
-            snakehead::shadow::root<21>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<21>(snk_roots_, k_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
             if (snakehead::id_of(keep[k_big_1]) != ids[k_big_1]) {

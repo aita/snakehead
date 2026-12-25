@@ -57,9 +57,8 @@ public:
     inline Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
     // The heap object it holds (a str, a container, an object), or null.
     inline Object* object() const { return holds_object() ? p_ : nullptr; }
-
-    // The same, of one known to hold an object (re.hpp's texts)
-    inline const Object* object_unchecked() const { return p_; }
+    // The same where its type is known to be an object's.
+    inline Object* object_unchecked() const { return p_; }
 
     inline void trace_fields(Tracer& t) const
     {
@@ -112,6 +111,31 @@ public:
     }
     inline const Descriptor* type_value() const { return d_; }
 
+#if !defined(SNAKEHEAD_THREADS)
+    // The first of [p, end) that a trace has to look at: groups of small ints and of floats, which
+    // hold no reference, are passed over (a long list of numbers: ListObject::trace_from).
+    static inline const Any* past_numbers(const Any* p, const Any* end)
+    {
+        for (; end - p >= 4; p += 4) {
+            const Descriptor* const type = p->type_;
+            if (type != &int_type && type != &float_type)
+                break;
+            const std::uintptr_t t = reinterpret_cast<std::uintptr_t>(type);
+            std::uintptr_t other = 0;
+            std::uint64_t words = 0;
+            for (int k = 0; k < 4; k++) {
+                std::uint64_t w;
+                std::memcpy(&w, &p[k].i_, sizeof w);
+                other |= reinterpret_cast<std::uintptr_t>(p[k].type_) ^ t;
+                words |= w;
+            }
+            if (other != 0 || (type == &int_type && (words & 1) != 0))
+                break;
+        }
+        return p;
+    }
+#endif
+
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
@@ -145,13 +169,29 @@ inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.o
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
 inline Any box(const bytes& b) { return Any::of_object(&BytesObject::descriptor, b.object()); }
 inline Any box(const bytearray& b) { return Any::of_object(&ByteArrayObject::descriptor, b.object()); }
-// A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
-// and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
-// would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
+// How a typed list held by an Any is read and changed (dynamic.hpp's list_kind)
+struct ListKind {
+    const Descriptor* type;   // ListObject<T>'s
+    std::size_t (*size)(Object* of);
+    bool (*read)(Object* of, std::size_t i, Any& out);   // item i as it is now; false past the end
+    Any (*slice)(Object* of, Bound lo, Bound hi, Int step);      // a list[Any] of its own
+    void (*erase)(Object* of, Bound lo, Bound hi, Int step);
+    // null where dynamic code cannot make an item of it yet (a list of tuples)
+    bool (*fits)(const Any& x);
+    void (*set)(Object* of, std::size_t i, const Any& x);
+    void (*append)(Object* of, const Any& x);
+    void (*splice)(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs);   // xs, which all fit, in place of a slice
+};
+// A typed list (list[int]) as an Any: the list itself, by reference. What dynamic code does with it
+// reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and
+// copy.deepcopy tell it by `of`.
+// (Its own items stay empty: what takes a whole list has a copy of them, dynamic.cpp's list_of.)
 struct FieldList final : ListObject<Any> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Object* of = nullptr;
+    const ListKind* kind = nullptr;
+    const char* text = nullptr;   // "list[int]"
     inline void trace_fields(Tracer& t) const
     {
         ListObject<Any>::trace_fields(t);

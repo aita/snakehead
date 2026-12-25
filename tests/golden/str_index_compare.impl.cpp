@@ -248,7 +248,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str p
         snakehead::shadow::root<8>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<8>(snk_roots_, i_big_1);
-            snakehead::shadow::root<7>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(72);
             snakehead::shadow::root<1>(snk_roots_, s = snakehead::own::append(s, s_room, piece));
@@ -333,7 +333,7 @@ snakehead::str after(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(87);
             snakehead::shadow::root<1>(snk_roots_,
@@ -384,7 +384,7 @@ snakehead::str after(snakehead::Int n)
         snakehead::shadow::root<10>(snk_roots_, i_big_2);
         for (; i_range_2.next(i_big_2); ) {
             snakehead::shadow::root<10>(snk_roots_, i_big_2);
-            snakehead::shadow::root<9>(snk_roots_, i_range_2);
+            snakehead::shadow::root_moved<9>(snk_roots_, i_range_2);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(90);
             if (s.code_unchecked(i_big_2.value()) == U'€') {
@@ -485,7 +485,7 @@ void main()
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_106_10_big_1);
         for (; snk_h_v_i_106_10_range_1.next(snk_h_v_i_106_10_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_106_10_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_106_10_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_106_10_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(106);
             // L106: [kind(text, i) for i in range(len(text))])

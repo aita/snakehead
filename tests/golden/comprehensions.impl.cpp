@@ -62,11 +62,12 @@ snakehead::list<snakehead::Int> Box::big()
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_39_15;
     {
-        auto&& snk_held_1 = xs;
+        auto snk_held_1 = xs;
         for (snakehead::Int snk_h_v_x_39_15 : snk_held_1) {
             SNK_SAFEPOINT(39);
             if (snk_h_v_x_39_15 > snakehead::len(xs)) {
-                snakehead::shadow::safe_point_with(snk_h_comp_39_15, snk_held_1, snk_h_v_x_39_15);
+                snakehead::shadow::safe_point_with(this, snk_h_comp_39_15, snk_held_1,
+                                                   snk_h_v_x_39_15);
                 snk_h_comp_39_15.append(snk_h_v_x_39_15);
             }
         }
@@ -661,7 +662,7 @@ void main()
     snakehead::shadow::root<33>(snk_roots_, n);
     snakehead::shadow::safe_point();
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
-    snakehead::list<snakehead::Int> value_1;
+    snakehead::list<snakehead::Int> value_1 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<34>(snk_roots_, value_1);
     if (n > 2) {
         snakehead::list<snakehead::Int> snk_h_comp_62_9;

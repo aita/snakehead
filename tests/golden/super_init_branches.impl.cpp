@@ -236,11 +236,12 @@ void Within::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     extra = snakehead::stored<snakehead::Int>(this, n);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     {
         auto&& snk_held_1 = snakehead::make<Quiet>();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::with_(snk_fn_, 74, snk_held_1, [&](Quiet*) {
             SNK_FRAME(void);
             Base::init_(n * 2);
@@ -531,7 +532,7 @@ void churn(snakehead::Int count)
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(142);
             snakehead::try_(

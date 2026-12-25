@@ -11,6 +11,8 @@
    - a function value it did not see made (a parameter, a field, a variable, a call's result; a Thread's target
      that is not named where the Thread is made), or an iterator, which may be a map's with a function in it: it may be
      any that the program makes;
+   - what a C++ or C function was given to call later, wherever the program gave it (the log's delivery, a function under
+     @ffi.def_extern()): it runs on the thread that has cause to;
    - an Any: a dunder method of any class may run;
    - a method of a Protocol: any class's method of that name;
    - dynamic code, reflection, a generator or iterator it did not make, the host API: anything
@@ -53,6 +55,9 @@ let program (p : program) =
     let seen_f = ref [] and seen_m = ref [] and seen_c = ref [] and seen_e = ref [] in
     let any_seen = ref false and values_seen = ref false in
     let where = ref "" and who = ref "" in   (* the module of the function walked, and its name *)
+    (* In threading's own call of a Thread's target: a Thread's methods, and what binds a target's arguments (_call0...).
+       What it calls is a root by itself (given, below). Not the rest of the module: a Barrier's action is any function value. *)
+    let launches = ref false in
     let anything what = raise (Anything (if !who = "" then what else !who ^ " " ^ what)) in
     let share (v : var) = match v.vglobal with
       | Some m ->
@@ -66,13 +71,15 @@ let program (p : program) =
         seen_f := f :: !seen_f;
         if f.extern <> None then begin if not (std !where) then anything ("calls the host function " ^ f.name) end
         else begin
-          let before = !where and caller = !who in
+          let before = !where and caller = !who and launched = !launches in
+          launches := f.fmod = "threading" && (String.starts_with ~prefix:"_call" f.name || (!launches && f.captures <> []));
           where := f.fmod;
           who := f.name;
           block f.body;
           List.iter (fun (ts, g) -> List.iter ty ts; func g) f.mono;
           List.iter (fun (p : param) -> ty p.pty) f.fsig.params;
           ty f.fsig.ret;
+          launches := launched;
           where := before;
           who := caller
         end
@@ -81,12 +88,14 @@ let program (p : program) =
       if m.mhost <> None then anything ("calls the host's " ^ m.mcls.cname ^ "." ^ m.mname);
       if not (List.memq m !seen_m) then begin
         seen_m := m :: !seen_m;
-        let before = !where and caller = !who in
+        let before = !where and caller = !who and launched = !launches in
+        launches := m.mcls.cmod = "threading" && is_thread m.mcls;
         where := m.mcls.cmod;
         who := m.mcls.cname ^ "." ^ m.mname;
         block m.mbody;
         List.iter (fun (p : param) -> ty p.pty) m.msig.params;
         ty m.msig.ret;
+        launches := launched;
         where := before;
         who := caller;
         List.iter meth m.moverrides;
@@ -168,7 +177,7 @@ let program (p : program) =
         | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) -> false
         | Call (Builtin _, _, _) -> (match x.ty with TIter _ -> true | _ -> false)   (* (of what is in its operands) *)
         | _ -> false in
-      if (not made) && carries x.ty && !where <> "threading" then values ();
+      if (not made) && carries x.ty && not !launches then values ();
       (match (x.ty, x.e) with
        | (TGen _ | TIter _ | TCoro _), (Local { vglobal = Some _; _ } | Field _ | Index _) -> anything "resumes a generator that it did not make"
        | _ -> ());
@@ -211,12 +220,19 @@ let program (p : program) =
     let thread_made (x : expr) = match x.e with
       | Call (Ctor (c, _), xs, _) when is_thread c -> List.iter given xs
       | _ -> () in
+    (* a function value that C++ keeps (threading's _thread_start is what the walk begins from) *)
+    let kept (x : expr) = match x.e with
+      | Call ((Func f | Generic (f, _)), xs, _) when f.extern <> None && f.fmod <> "threading" ->
+        List.iter (fun (y : expr) -> if carries y.ty then given y) xs
+      | _ -> () in
     let user_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 16 in
     let var (v : var) = match v.vglobal with
       | Some m when not (std m) -> Hashtbl.replace user_vars (m, v.vname) ()
       | _ -> () in
     try
       everywhere thread_made;
+      everywhere kept;
+      List.iter (fun (f : func) -> if Ffi.called_by_c f.fmod f.name then func f) funcs;
       List.iter (fun (c : cls) -> if is_thread c then List.iter (fun (m : meth) -> if m.mname = "run" then meth m) c.methods) classes;
       (* a Thread's __init__ called by a subclass: super().__init__(target=...); and self._target = f *)
       let bodies = List.concat_map (fun (c : cls) -> if is_thread c && not (std c.cmod) then List.map (fun (m : meth) -> m.mbody) c.methods else []) classes in

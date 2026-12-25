@@ -329,15 +329,54 @@ let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" 
 let as_str_object (h : expr) (c : C.expr) =
   match h.e with Str s when not (String.contains s '\000') -> C.Call (C.Id "snakehead::str", [ c ]) | _ -> c
 
+(* A dynamic operation (Hir.Dyn's text: its name, and after a colon an attribute's or a built-in's,
+   with the keywords of a call) on operands boxed already: the runtime's function for it
+   (snakehead/dynamic.hpp, "the operations as compiled code calls them"), and the type of what it
+   gives. [site]: the place of a name, a constant of the function's (none in a constant expression). *)
+let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr list) : C.expr * ty =
+  let op, rest = match String.index_opt spec ':' with
+    | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
+    | None -> (spec, "") in
+  let number () = match List.assoc_opt op Semantic.Dynamic.ops with
+    | Some id -> C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id)
+    | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" line op) in
+  let f n args = C.Call (C.Id ("snakehead::dyn::" ^ n), args) in
+  let by_eval () = (f "run" [ number (); C.Id (c_string rest); C.Braced (None, xs) ], TAny) in
+  let at_site n args = match site rest with Some s -> (f n (C.Id s :: args), TAny) | None -> by_eval () in
+  match (op, rest, xs) with
+  | ("add" | "sub" | "iadd" | "isub" | "mul" | "truediv" | "floordiv" | "mod"), _, _ -> (f op xs, TAny)
+  | "and", _, _ -> (f "bit_and" xs, TAny)
+  | "or", _, _ -> (f "bit_or" xs, TAny)
+  | "xor", _, _ -> (f "bit_xor" xs, TAny)
+  | ("lshift" | "rshift"), _, _ -> (f op xs, TAny)
+  | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
+    (f "arith" (number () :: xs), TAny)
+  | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
+  | "len", _, _ -> (f "len" xs, TInt)
+  | "neg", _, _ -> (f "neg" xs, TAny)
+  | "int", "", [ _ ] -> (f "whole_of" xs, TInt)
+  | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
+  | "getitem", _, _ -> (f "getitem" xs, TAny)
+  | "setitem", _, _ -> (f "setitem" xs, TNone)
+  | "getattr", _, _ -> at_site "getattr" xs
+  | "setattr", _, _ -> let c, _ = at_site "setattr" xs in (c, TNone)
+  | "callmethod", _, o :: args when not (String.contains rest '/') -> at_site "callmethod" [ o; C.Braced (None, args) ]
+  | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
+  | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
+  | "builtin", "unbound", [] -> (f "unbound" [], TAny)
+  | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
+  | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
+  | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
+  | _ -> by_eval ()
+
 (* An int compared with a float: as a snakehead::Int, which the runtime compares with a
    double exactly (C++ would convert a std::int64_t to double, inexactly past 2^53);
    a small literal converts exactly and stays as it is. *)
 (* a < b in a chain: of two Anys (dynamic code), their dynamic comparison, as the VM's *)
 let chain_cmp op (a : expr) (b : expr) ca cb =
   if a.ty = TAny && b.ty = TAny then
-    let id = List.assoc (Semantic.Types.dyn_cmpop op) Semantic.Dynamic.ops in
-    C.Call (C.Id "snakehead::dyn::as_bool",
-            [ C.Call (C.Id "snakehead::dyn::eval", [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id "\"\""; C.Braced (None, [ ca; cb ]) ]) ])
+    let c, given = dyn_operation ~line:a.loc.line (Semantic.Types.dyn_cmpop op) [ ca; cb ] in
+    if given = TBool then c else C.Call (C.Id "snakehead::dyn::as_bool", [ c ])
   else C.Bin (cmp_text op, ca, cb)
 
 let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
@@ -778,6 +817,10 @@ let box_value (x : expr) ((c : C.expr), k) =
     let x = match x.e with
       | Local v when Hashtbl.mem def_closures v.vid -> { x with e = Closure (Hashtbl.find def_closures v.vid) }
       | _ -> x in
+    let lents = match x.e with
+      | FuncRef f | Closure f -> Some (Semantic.Given.func_lents f)
+      | BoundMethod (_, m) -> Some (Semantic.Given.meth_lents m)
+      | _ -> None in
     let name, params = match x.e with
       | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
       | Closure f ->
@@ -794,13 +837,13 @@ let box_value (x : expr) ((c : C.expr), k) =
       | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
         Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
       | _ -> None in
-    C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+    C.Id (Dyn_conv.function_text ?tag ?lents ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter t when Dyn_conv.box_text x.ty "" = None ->
     failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
-    C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
+    C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& v) { return snakehead::%s(v); }" (if Dyn_conv.has_typed_list x.ty then "dyn::boxed" else "box")); c ])
   (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
   | TList (TTuple _ | TEnum _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
   | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
@@ -815,10 +858,22 @@ let code_of_index (x : expr) (c : C.expr) =
   | Index ({ ty = TStr; _ }, _), C.Call (C.Dot (s, "unchecked"), [ i ]) -> Some (C.Call (C.Dot (s, "code_unchecked"), [ i ]))
   | _ -> None
 
+(* A place of the function being lowered that names an attribute (snakehead::dyn::Site): a constant
+   of it, declared first in its body (a generator's: of its struct); none in a constant expression,
+   which has no function. *)
+let site_ty = "static constinit const snakehead::dyn::Site"
+let dyn_site fx name =
+  if fx.m.mod_name = "" then None
+  else begin
+    let n = fresh fx ("site_" ^ name) in
+    fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl (site_ty, n, C.Brace [ C.Id (c_string name) ])) ];
+    Some n
+  end
+
 (* A call of a built-in, its arguments lowered already (by parameter, with their int kinds in
    [kargs]): a function or a method of the first argument as its facts name it
    (Hir.builtin_info), or a form written here. *)
-let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr list) (kargs : (C.expr * ik) list) =
+let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr list) (cargs : C.expr list) (kargs : (C.expr * ik) list) =
   let first_ty = match args with a :: _ -> a.ty | [] -> TNone in
   match (b.info.bcall, b.bk) with
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
@@ -959,21 +1014,27 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, ExecutorNew -> C.Call (C.Id "snakehead::make_executor", cargs)
   (* dynamic code (docs/design/microcontroller.md 9.8): snakehead::dyn::eval of the operation's
      number, its name part and the operands boxed; a typed result read back *)
+  | CForm, Dyn (("builtin:bound" | "builtin:free") as spec) ->
+    (match (args, cargs) with
+     | [ _; { e = Str n; _ } ], [ c; _ ] ->
+       C.Call (C.Id ("snakehead::dyn::" ^ String.sub spec 8 (String.length spec - 8)), [ c; C.Id (c_string n) ])
+     | _ -> internal "line %d: %s of no name" e.loc.line spec)
   | CForm, Dyn spec ->
-    let op, rest = match String.index_opt spec ':' with
-      | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
-      | None -> (spec, "") in
-    let id = match List.assoc_opt op Semantic.Dynamic.ops with
-      | Some id -> id
-      | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" e.loc.line op) in
+    let op = List.hd (String.split_on_char ':' spec) in
     let operands = List.map2 (fun (x : expr) ((c, _) as ck) ->
         match x.ty with
         | TAny -> c
-        | TList t when t <> TAny -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+        (* (a boxlist's was made here, whatever name it has by now) *)
+        | TList t when t <> TAny && op = "boxlist" -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+        | TList t when t <> TAny -> C.Id (Dyn_conv.list_text t (Cppgen.Emit.expr c))
+        | t when op = "reflist" -> C.Id (Option.get (Dyn_conv.box_text t (Cppgen.Emit.expr c)))
         | _ -> box_value x ck) args kargs in
-    let call = C.Call (C.Id "snakehead::dyn::eval",
-                       [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id (c_string rest); C.Braced (None, operands) ]) in
+    let call, given = match (op, args, operands) with
+      | "reflist", _, [ c ] | "boxlist", [ { ty = TList _; _ } ], [ c ] -> (c, TAny)
+      | _ -> dyn_operation ~site ~line:e.loc.line spec operands in
+    let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with
+     | t when t = given -> call
      | TAny | TNone -> call
      | TIter TAny when op = "iter" ->
        (* for x in v: iter(v), walked a step at a time as the VM's (a list read live, a generator
@@ -989,7 +1050,14 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
-  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _) as t) when Dyn_conv.to_text t "" <> None ->
+  | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:index_of"; _ }, _, _); _ } ] -> true | _ -> false) ->
+    (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
+  | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
+    (* (its argument a tree, as below) *)
+    let text = Option.get (Dyn_conv.lent_text l t "\001") in
+    let at = String.index text '\001' in
+    C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ [ C.Id (String.sub text (at + 3) (String.length text - at - 4)) ])
+  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _) as t, _) when Dyn_conv.to_text t "" <> None ->
     (* (a call, its argument a tree: in a text it would keep the name a temporary has before the last ones are given) *)
     let mark = "\001" in
     let text = Option.get (Dyn_conv.to_text t mark) in
@@ -998,7 +1066,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       let rest = String.sub text (at + 1) (String.length text - at - 2) in   (* ", more" of f(x, more) *)
       C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ (if rest = "" then [] else [ C.Id (String.sub rest 2 (String.length rest - 2)) ]))
     else C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.to_text t "v"))), cargs)
-  | CForm, DynTo t ->
+  | CForm, DynTo (t, _) ->
     let f = match t with
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
       | TList TAny -> "to_list"
@@ -2248,7 +2316,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
     | Ctor (c, site) -> ctor_call ~boxed fx c site cargs
     | Builtin b -> (
-      let c = builtin_call e b args cargs kargs in
+      let c = builtin_call ~site:(dyn_site fx) e b args cargs kargs in
       match args with
       | l :: _ when An.asked_method b l.ty -> (
         match (asked fx l, c) with

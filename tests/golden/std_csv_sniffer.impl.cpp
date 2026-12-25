@@ -193,7 +193,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(r->line_num);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> row;
+    snakehead::list<snakehead::str> row = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<3>(snk_roots_, row);
     ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(r->snk_u_ZuZuiter_Zu());
     snakehead::shadow::root<4>(snk_roots_, Reader_snk_iterate_1);
@@ -229,7 +229,7 @@ void main()
     // L41: print(list(csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_41_15;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_41_15);
-    snakehead::list<snakehead::str> snk_h_elt_41_15;
+    snakehead::list<snakehead::str> snk_h_elt_41_15 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<7>(snk_roots_, snk_h_elt_41_15);
     // L41: csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a|b"}),
@@ -269,7 +269,7 @@ void main()
     SNK_CHECK(41);
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_41_51;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_41_51);
-    snakehead::list<snakehead::str> snk_h_elt_41_51;
+    snakehead::list<snakehead::str> snk_h_elt_41_51 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<11>(snk_roots_, snk_h_elt_41_51);
     // L41: csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
     ::snk::csv::Reader* reader_2 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a; b"}),
@@ -309,7 +309,7 @@ void main()
     SNK_CHECK(41);
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_41_87;
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_41_87);
-    snakehead::list<snakehead::str> snk_h_elt_41_87;
+    snakehead::list<snakehead::str> snk_h_elt_41_87 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<15>(snk_roots_, snk_h_elt_41_87);
     // L41: csv.reader(["a;b"], delimiter=";")))
     ::snk::csv::Reader* reader_3 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a;b"}),
@@ -596,7 +596,7 @@ void main()
     snakehead::print(::snk::std_csv_sniffer::union_text_(fieldnames_1), d->line_num);
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::str, snakehead::str> item;
+    snakehead::dict<snakehead::str, snakehead::str> item = snakehead::unset<snakehead::dict<snakehead::str, snakehead::str>>();
     snakehead::shadow::root<30>(snk_roots_, item);
     ::snk::csv::DictReader_Zusnk_iterate* DictReader_snk_iterate_1 = snakehead::make<::snk::csv::DictReader_Zusnk_iterate>(d->snk_u_ZuZuiter_Zu());
     snakehead::shadow::root<31>(snk_roots_, DictReader_snk_iterate_1);
@@ -644,7 +644,7 @@ void main()
     SNK_CHECK(59);
     snakehead::list<snakehead::dict<snakehead::str, snakehead::str>> snk_h_comp_59_33;
     snakehead::shadow::root<34>(snk_roots_, snk_h_comp_59_33);
-    snakehead::dict<snakehead::str, snakehead::str> snk_h_elt_59_33;
+    snakehead::dict<snakehead::str, snakehead::str> snk_h_elt_59_33 = snakehead::unset<snakehead::dict<snakehead::str, snakehead::str>>();
     snakehead::shadow::root<35>(snk_roots_, snk_h_elt_59_33);
     ::snk::csv::DictReader_Zusnk_iterate* DictReader_snk_iterate_2 = snakehead::make<::snk::csv::DictReader_Zusnk_iterate>(empty->snk_u_ZuZuiter_Zu());
     snakehead::shadow::root<36>(snk_roots_, DictReader_snk_iterate_2);
@@ -868,7 +868,7 @@ void main()
                     // L73: print(list(csv.reader(sample.split("\n"), found)))
                     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_73_23;
                     snakehead::shadow::root<54>(snk_roots_, snk_h_comp_73_23);
-                    snakehead::list<snakehead::str> snk_h_elt_73_23;
+                    snakehead::list<snakehead::str> snk_h_elt_73_23 = snakehead::unset<snakehead::list<snakehead::str>>();
                     snakehead::shadow::root<55>(snk_roots_, snk_h_elt_73_23);
                     // L73: csv.reader(sample.split("\n"), found)))
                     snakehead::list<snakehead::str> tmp_2 = sample.split("\n");
@@ -1085,7 +1085,7 @@ void main()
                     // L97: print(list(csv.reader(sample.split("\n"), found)))
                     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_97_23;
                     snakehead::shadow::root<63>(snk_roots_, snk_h_comp_97_23);
-                    snakehead::list<snakehead::str> snk_h_elt_97_23;
+                    snakehead::list<snakehead::str> snk_h_elt_97_23 = snakehead::unset<snakehead::list<snakehead::str>>();
                     snakehead::shadow::root<64>(snk_roots_, snk_h_elt_97_23);
                     // L97: csv.reader(sample.split("\n"), found)))
                     snakehead::list<snakehead::str> tmp_3 = sample.split("\n");

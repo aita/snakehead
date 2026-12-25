@@ -148,8 +148,8 @@ inline const bool snk_dyn_Rec_registered_ = snakehead::dyn::register_class(&snk_
 
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Free_fields_[] = {
-    {"data", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Free*>(o)->data; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Free*>(o)->data = snakehead::stored<snakehead::Any>(o, v); }},
-    {"parts", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Free*>(o)->parts; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Free*>(o)->parts = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("data", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->data; }),
+    snakehead::dyn::any_field("parts", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Free*>(o)->parts; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Free_params0_[] = {{"data", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Free_methods_[] = {
@@ -161,7 +161,7 @@ inline const bool snk_dyn_Free_registered_ = snakehead::dyn::register_class(&snk
 
 // the names of class Ix for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Ix_fields_[] = {
-    {"i", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Ix*>(o)->i; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Ix*>(o)->i = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("i", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Ix*>(o)->i; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Ix_params0_[] = {{"i", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Ix_methods_[] = {

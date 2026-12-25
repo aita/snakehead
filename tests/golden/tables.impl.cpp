@@ -56,6 +56,8 @@ snakehead::str Walker::where()
     static constexpr snakehead::Function fn_{"where", "tables.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(snakehead::int_text(at.x), ",", snakehead::int_text(at.y), " ",
                              ::snk::tables::NAMES[0], " ", ::snk::tables::SCALE);
 }

@@ -119,7 +119,7 @@ snakehead::Int f2(N* a)
                                        snakehead::small(i) * ::snk::global_narrowed_silent::cur->n);
         }
         {
-            auto&& snk_held_1 = a->xs;
+            auto snk_held_1 = a->xs;
             for (snakehead::Int x : snk_held_1) {
                 snakehead::shadow::safe_point_with(a, t, snk_held_1, x);
                 SNK_SAFEPOINT(50);

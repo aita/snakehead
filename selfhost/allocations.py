@@ -311,6 +311,7 @@ SYSTEM_WAITS = [
         "sys_close",
         "sys_read",
         "sys_read_to",
+        "sys_read_on",
         "sys_write_fd",
         "sys_fsync",
         "sys_truncate",
@@ -326,8 +327,16 @@ SYSTEM_WAITS = [
         "random_settle",
         "random_seek",
         "random_put",
+        "child_start",
+        "child_sleep",
+        "child_ready",
     ]
 ]
+
+
+def program_wrapper(cpp: str) -> bool:
+    """A C function of the program's (snakehead.ffi), whose every call is a wait."""
+    return cpp.startswith("ffi_fn_") and not cpp.startswith("ffi_fn_snakehead_system_")
 
 
 def boxed_anew(t: Ty) -> bool:
@@ -870,7 +879,7 @@ class Allocations:
             case CBuiltin(b):
                 if b.op in ("generator_op", "job_op", "job_submit", "dynamic") or (b.form == "method" and b.cpp == "sort_by"):
                     return True
-                return b.form == "function" and (b.cpp in KEYED or b.cpp == "snakehead::collect_for")
+                return b.form == "function" and (b.cpp in KEYED or b.cpp in ("snakehead::collect_for", "snakehead::heap::collect"))
 
     def virtual_steps(self, m: Meth) -> bool:
         return any(self.meth_steps(o) for o in [m] + all_overrides(m))
@@ -986,7 +995,7 @@ class Allocations:
 
     def func_stops(self, f: Func) -> bool:
         own = func_id(f) in self.sites if f.host or f.generator else self.func_steps(f)
-        if f.host and f.cpp in SYSTEM_WAITS:
+        if f.host and (f.cpp in SYSTEM_WAITS or program_wrapper(f.cpp)):
             return True
         return own or func_key(f) in self.stopping
 

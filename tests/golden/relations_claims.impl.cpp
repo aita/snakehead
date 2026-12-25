@@ -27,7 +27,7 @@ SNK_SMALL void Ring::init_(snakehead::Int size)
     SNK_ENTER();
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{0} * size);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
     at = 0;
 }
 
@@ -308,7 +308,7 @@ snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snake
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(101);
             xs.pop();

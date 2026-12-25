@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file for_place_bound_again.cppm for_place_bound_again.py
+0 88 main()
+20 5 class Node:
+32 10 class World:
+50 30 class Pile[T]:
+66 31 def __init__(self, xs: list[T]) -> None:
+68 32 self.xs = xs
+72 34 def walk(self) -> list[T]:
+77 35 out: list[T] = []
+78 36 for x in self.xs:
+83 37 self.xs = [x]
+84 38 out.append(x)
+87 39 return out
+f 73 88 34 walk
+file for_place_bound_again.impl.cpp for_place_bound_again.py
+0 88 main()
+21 6 def __init__(self, v: int) -> None:
+23 7 self.v = v
+39 11 def __init__(self, n: int) -> None:
+44 12 self.events = [Node(i) for i in range(n)]
+f 40 81 11 __init__
+84 14 def run(self) -> int:
+89 15 t = 0
+90 16 for e in self.events:
+95 17 self.events = [Node(e.v + 1)]
+97 18 pad = [e.v] * 4
+98 19 t += e.v + len(pad)
+101 20 return t
+f 85 102 14 run
+105 22 def big(self) -> int:
+110 23 t = 1
+115 24 for e in self.events:
+122 25 self.events = []
+123 26 t = t * 10**9 + e.v
+127 27 return t
+f 106 128 22 big
+143 42 def local() -> int:
+148 43 xs = [Node(i) for i in range(1, 9)]
+160 44 t = 0
+161 45 for x in xs:
+166 46 xs = [Node(5)]
+167 47 t = t * 10**3 + x.v
+170 48 return t + len(xs)
+f 144 171 42 local
+174 51 def numbered() -> int:
+179 52 xs = [Node(i) for i in range(1, 9)]
+191 53 t = 0
+192 54 for i, x in enumerate(xs):
+202 55 xs = [Node(5)]
+203 56 t = t * 10**3 + x.v * (i + 1)
+207 57 return t + len(xs)
+f 175 208 51 numbered
+211 60 def keys() -> str:
+217 61 d = {str(i): Node(i) for i in range(8)}
+235 62 t = ""
+238 63 for k in d:
+245 64 d = {k + "a": Node(1)}
+247 65 t += k
+252 66 return t + str(len(d))
+f 212 253 60 keys
+256 72 def of_module() -> int:
+261 74 t = 0
+262 75 for x in shared:
+267 76 shared = [Node(7)]
+269 77 t = t * 10**3 + x.v
+272 78 return t
+f 257 273 72 of_module
+276 81 def main() -> None:
+292 82 print(World(3000).run(), World(8).big())
+311 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
+328 84 print(local(), numbered(), keys(), of_module())
+f 277 345 81 main
+348 69 shared = [Node(i) for i in range(1, 9)]
+f 349 365 1 <module>
+387 81 def main() -> None:
+392 88 main()

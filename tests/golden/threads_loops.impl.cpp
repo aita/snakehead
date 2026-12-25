@@ -84,6 +84,8 @@ SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
     snakehead::Unrooted unrooted_;
     snakehead::store(this, inside,
                      snakehead::stored<snakehead::Int>(this, snakehead::load(inside) - 1));
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (!(snakehead::load(word) == snakehead::format("g", snakehead::load(n)))) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(25);
@@ -212,7 +214,7 @@ snakehead::Int churn(snakehead::Int k)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(47);
             kept.append(snakehead::format(i_big_1), snakehead::Asked{kept_own_1});
@@ -290,7 +292,7 @@ void replaces(snakehead::Int rounds)
         snakehead::shadow::root<3>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, i_big_1);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(61);
             {
@@ -420,7 +422,7 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(72);
             bool even = static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) == 0;

@@ -52,6 +52,8 @@ SNK_SMALL Record* Record::with_values()
 {
     SNK_LIB_FRAME(Record*);
     // L147: return self._with_values({})
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     Record* _with_values_1 = _with_values(snakehead::dict<snakehead::str, snakehead::Any>());
     SNK_CHECK(147);
     return _with_values_1;
@@ -108,8 +110,9 @@ Record* Record::_with_values(snakehead::dict<snakehead::str, snakehead::Any> val
 // L158: def _holding(self, values: dict[str, Any]) -> Record:
 SNK_SMALL Record* Record::_holding(snakehead::dict<snakehead::str, snakehead::Any> values)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(values));
-    snakehead::shadow::root<0>(snk_roots_, values);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(values));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, values);
     return snakehead::init_rooted(snakehead::make<Record>(), snakehead::load(time_ns), snakehead::load(level), snakehead::load(logger), snakehead::load(msg), values, snakehead::load(file), snakehead::load(line), snakehead::load(func), snakehead::load(thread), snakehead::load(span),
             snakehead::line_arg(snakehead::load(trace_id)), snakehead::load(span_id));
 }
@@ -209,8 +212,9 @@ SNK_SMALL void Streamed_::init_(SupportsWrite* stream, snakehead::Int kind, bool
 // L233: def write(self, r: Record) -> None:
 SNK_SMALL void Streamed_::write(Record* r)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(r));
-    snakehead::shadow::root<0>(snk_roots_, r);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(r));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::load(stream)->write(snakehead::log::format(snakehead::load(kind), snakehead::load(color), snakehead::load(time), snakehead::load(r->time_ns), snakehead::load(r->level), snakehead::load(r->logger), snakehead::load(r->msg), snakehead::load(r->values), snakehead::load(r->file), snakehead::load(r->line), snakehead::load(r->func),
             snakehead::line_arg(snakehead::load(r->thread)), snakehead::load(r->span), snakehead::load(r->trace_id), snakehead::load(r->span_id)));
 }
@@ -278,14 +282,15 @@ void Tee_::write(Record* r)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(r), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(r), snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, r);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, r);
     {
         auto snk_held_8 = snakehead::load(sinks);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_8);
         for (auto snk_held_7 : snk_held_8) {
-            snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+            snakehead::shadow::root<3>(snk_roots_, snk_held_7);
             auto& [level, sink] = snk_held_7;
             SNK_SAFEPOINT(294);
             if (::snk::_snakehead_log::_level(snakehead::load(r->level)) >= ::snk::_snakehead_log::_level(level)) {
@@ -294,7 +299,7 @@ void Tee_::write(Record* r)
                     [&] {
                         SNK_LIB_FRAME(void);
                         sink(r);
-                        snakehead::shadow::root<0>(snk_roots_, r);
+                        snakehead::shadow::root<1>(snk_roots_, r);
                         SNK_CHECK(297);
                     },
                     snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
@@ -404,6 +409,8 @@ SNK_SMALL void Capturing_::init_()
 SNK_SMALL Capture* Capturing_::enter_()
 {
     SNK_LIB_FRAME(Capture*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::_snakehead_log::_push(snakehead::bind_method(snakehead::load(capture), &Capture::_keep));
     SNK_CHECK(446);
     return snakehead::load(capture);
@@ -453,8 +460,9 @@ SNK_SMALL void Logger::debug(snakehead::str msg)
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
     SNK_CHECK(481);
-    SNK_ROOTS(snakehead::ctx(), decltype(msg));
-    snakehead::shadow::root<0>(snk_roots_, msg);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(),
                                     snakehead::load(_name), DEBUG, msg, "", 0, "");
     SNK_CHECK(482);
@@ -466,8 +474,9 @@ SNK_SMALL void Logger::info(snakehead::str msg)
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
     SNK_CHECK(485);
-    SNK_ROOTS(snakehead::ctx(), decltype(msg));
-    snakehead::shadow::root<0>(snk_roots_, msg);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(),
                                     snakehead::load(_name), INFO, msg, "", 0, "");
     SNK_CHECK(486);
@@ -479,8 +488,9 @@ SNK_SMALL void Logger::warning(snakehead::str msg)
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
     SNK_CHECK(489);
-    SNK_ROOTS(snakehead::ctx(), decltype(msg));
-    snakehead::shadow::root<0>(snk_roots_, msg);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(),
                                     snakehead::load(_name), WARNING, msg, "", 0, "");
     SNK_CHECK(490);
@@ -492,8 +502,9 @@ SNK_SMALL void Logger::error(snakehead::str msg)
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
     SNK_CHECK(493);
-    SNK_ROOTS(snakehead::ctx(), decltype(msg));
-    snakehead::shadow::root<0>(snk_roots_, msg);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(),
                                     snakehead::load(_name), ERROR_, msg, "", 0, "");
     SNK_CHECK(494);
@@ -505,9 +516,10 @@ SNK_SMALL void Logger::log(snakehead::Int level, snakehead::str msg)
     SNK_LIB_FRAME(void);
     ::snk::_snakehead_log::_untyped();
     SNK_CHECK(497);
-    SNK_ROOTS(snakehead::ctx(), decltype(level), decltype(msg));
-    snakehead::shadow::root<0>(snk_roots_, level);
-    snakehead::shadow::root<1>(snk_roots_, msg);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(level), decltype(msg));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, level);
+    snakehead::shadow::root<2>(snk_roots_, msg);
     ::snk::_snakehead_log::_deliver(snakehead::dict<snakehead::str, snakehead::Any>(),
                                     snakehead::load(_name), level, msg, "", 0, "");
     SNK_CHECK(498);
@@ -525,6 +537,8 @@ SNK_SMALL Logger* Logger::bind()
 {
     SNK_LIB_FRAME(Logger*);
     // L505: return self._bind({})
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     Logger* _bind_1 = _bind(snakehead::dict<snakehead::str, snakehead::Any>());
     SNK_CHECK(505);
     return _bind_1;
@@ -533,14 +547,15 @@ SNK_SMALL Logger* Logger::bind()
 // L507: def _bind(self, values: dict[str, Any]) -> Logger:
 Logger* Logger::_bind(snakehead::dict<snakehead::str, snakehead::Any> values)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(values), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(values), snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, values);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, values);
     {
         auto snk_held_10 = snakehead::load(_values).items();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_10);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_10);
         for (auto snk_held_9 : snk_held_10) {
-            snakehead::shadow::root<2>(snk_roots_, snk_held_9);
+            snakehead::shadow::root<3>(snk_roots_, snk_held_9);
             auto& [k, v] = snk_held_9;
             if (!values.contains(k)) {
                 values.set(k, v);

@@ -75,11 +75,12 @@ SNK_SMALL void Maybe::init_(snakehead::Int n, bool ready)
     SNK_FRAME(void);
     SNK_ENTER();
     this->ready = ready;
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     if (ready) {
         Base::init_(n);
-        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<1>(snk_roots_, n);
         SNK_CHECK(22);
         snakehead::shadow::safe_point();
     }
@@ -143,7 +144,7 @@ void Retry::init_(snakehead::Int tries)
         snakehead::shadow::root<3>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, i_big_1);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             Base::init_(i_big_1 * 10);

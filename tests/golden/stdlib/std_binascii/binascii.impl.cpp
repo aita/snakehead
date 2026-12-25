@@ -197,7 +197,7 @@ snakehead::bytes a2b_hex(snakehead::bytes hexstr)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             // L89: out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
             snakehead::Int _digit_1 = ::snk::binascii::_digit(hexstr.unchecked(i_big_1.value()));
             SNK_CHECK(89);
@@ -352,7 +352,7 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::Int c = data.unchecked(i_big_1.value());
             snakehead::shadow::root<7>(snk_roots_, c);
             if (c == 61) {

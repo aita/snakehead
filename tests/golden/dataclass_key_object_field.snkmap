@@ -9,33 +9,33 @@ g 62
 81 10 def __init__(self, n: int) -> None:
 83 11 self.n = n
 87 13 def __eq__(self, other: object) -> bool:
-96 14 LOG.append(f"eq{self.n}")
-98 15 return isinstance(other, K) and self.n == other.n
-f 88 99 13 __eq__
-102 17 def __hash__(self) -> int:
-109 18 LOG.append(f"hash{self.n}")
-111 19 return 1
-f 103 112 17 __hash__
-115 33 def main() -> None:
-132 34 a = K(1)
-134 35 b = K(2)
-136 36 s = {F(a), F(b)}
-140 37 print(len(s), LOG)
-142 38 LOG.clear()
-144 39 d = {F(a): 1, F(b): 2}
-148 40 print(len(d), LOG)
-151 41 LOG.clear()
-153 42 print(s == {F(b)}, LOG)
-157 43 LOG.clear()
-159 44 print(len({F(a), F(b)}), LOG)
-162 45 LOG.clear()
-165 46 print({F(a), F(b)} == {F(b)}, LOG)
-178 47 LOG.clear()
-181 48 print(F(a) in s, F(b) in {F(a)}, LOG)
-199 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
-217 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-f 116 230 33 main
-233 6 LOG: list[str] = []
-240 53 main()
-f 234 242 1 <module>
-245 6 LOG: list[str] = []
+97 14 LOG.append(f"eq{self.n}")
+99 15 return isinstance(other, K) and self.n == other.n
+f 88 100 13 __eq__
+103 17 def __hash__(self) -> int:
+112 18 LOG.append(f"hash{self.n}")
+114 19 return 1
+f 104 115 17 __hash__
+118 33 def main() -> None:
+135 34 a = K(1)
+137 35 b = K(2)
+139 36 s = {F(a), F(b)}
+143 37 print(len(s), LOG)
+145 38 LOG.clear()
+147 39 d = {F(a): 1, F(b): 2}
+151 40 print(len(d), LOG)
+154 41 LOG.clear()
+156 42 print(s == {F(b)}, LOG)
+160 43 LOG.clear()
+162 44 print(len({F(a), F(b)}), LOG)
+165 45 LOG.clear()
+168 46 print({F(a), F(b)} == {F(b)}, LOG)
+181 47 LOG.clear()
+184 48 print(F(a) in s, F(b) in {F(a)}, LOG)
+202 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+220 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 119 233 33 main
+236 6 LOG: list[str] = []
+243 53 main()
+f 237 245 1 <module>
+248 6 LOG: list[str] = []

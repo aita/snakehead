@@ -82,8 +82,9 @@ struct Labeler : snakehead::Object {
         SNK_FRAME(std::pair<snakehead::str, T>);
         SNK_ENTER();
         count += 1;
-        SNK_ROOTS(depth_.context(), decltype(x));
-        snakehead::shadow::root<0>(snk_roots_, x);
+        SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::root<1>(snk_roots_, x);
         return {snakehead::format(prefix, count), x};
     }
 
@@ -333,7 +334,7 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
             snakehead::shadow::root<10>(snk_roots_, _big_1);
             for (; _range_1.next(_big_1); ) {
                 snakehead::shadow::root<10>(snk_roots_, _big_1);
-                snakehead::shadow::root<9>(snk_roots_, _range_1);
+                snakehead::shadow::root_moved<9>(snk_roots_, _range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(89);
                 // L90: y = step(y)

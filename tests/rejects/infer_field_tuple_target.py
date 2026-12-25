@@ -10,8 +10,8 @@ def describe(s: Ship) -> str:
 
 
 def main() -> None:
-    s = Ship("Ark", 3)
-    print(describe(s))
+    ships: list[Ship] = []
+    print([describe(s) for s in ships])
 
 
 if __name__ == "__main__":

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "format_conversions
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::format_conversions::main, argc, argv, &snk_module_, 83);
+    return snakehead::run_main(snk::format_conversions::main, argc, argv, &snk_module_, 84);
 }

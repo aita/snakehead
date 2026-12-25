@@ -1,0 +1,5 @@
+tests/infer/made_later.py:7: def Ship.__init__(self, name: str, speed: int) -> None
+tests/infer/made_later.py:11: def Ship.label(self) -> str
+tests/infer/made_later.py:19: def Fleet.__init__(self, first: Ship) -> None
+tests/infer/made_later.py:23: def Fleet.lead(self) -> str
+tests/infer/made_later.py:34: def total(s: Ship) -> int

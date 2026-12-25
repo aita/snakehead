@@ -17,7 +17,7 @@ export namespace snk::type_statement_dynamic {
 SNK_SMALL snakehead::Int f(snakehead::Int x, snakehead::list<snakehead::str> ys);
 
 // L10: def g(x):
-SNK_SMALL snakehead::Any g(snakehead::Any x);
+SNK_SMALL snakehead::Int g(snakehead::Int x);
 
 // type_statement_dynamic.py's top, which the initialisation runs.
 void snk_h_top();
