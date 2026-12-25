@@ -20,6 +20,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   are), the first that has the module winning. A module from another directory is named in
   tracebacks and the source map by its path from the program's directory (`../shared/m.py`);
   `tests/modules/shelf` finds `tests/modules/shared/measures.py` so, and CPython on PYTHONPATH.
+- **`import typing as t`**, and `dataclasses`, `enum`, `types` and `collections.abc` (`from collections import abc` too), at
+  a module's top (`tests/cases/module_forms.py`): their names stand for something when compiling, and these modules are
+  no values. `Syntax.Module_forms` imports what the module reads of one (`t.Optional`) by its own name, before the
+  passes that look for the names. So a module that has another `Optional` where `t.Optional` is read is rejected
+  ("give the other one another name"), and so is a read of the module itself (`print(t)`). In dynamic code these modules
+  are values.
 - **`from m import *`** binds what m's `__all__` lists, or else every name of m that does not
   start with `_`: its definitions and what its own imports bind (also `from typing import
   Final` there, repeated in the importing module). A name the star import binds that the module
@@ -71,8 +77,8 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   or `import sys`, from the program or from a standard module, and is ignored without an error
   (`tests/modules/shadow_math`, `tests/modules/shadow`). The other modules CPython has built in or frozen
   (`Front.cpythons_own`) are refused where the program has a file of that name, since CPython would
-  import its own (`tests/rejects/modules/builtin_shadowed.py`): `marshal` and `codecs`, which Snakehead
-  does not provide, and `io`, `os`, `errno`, `stat`, `posixpath` and `ntpath`, which it does. The imports of a standard module are
+  import its own (`tests/rejects/modules/builtin_shadowed.py`): those that Snakehead does not
+  provide (`marshal`, `codecs`...), and `io`, `os`, `errno`, `stat`, `posixpath` and `ntpath`, which it does. The imports of a standard module are
   resolved among the standard modules only (`Front.std_importer`, set by `load` for each unit),
   so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and
@@ -204,7 +210,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - The names they bind are module variables, readable from other modules too: a `for` loop's target, a `with`'s `as`, a tuple or chained assignment's names (`A = B = []`, both bound to one list; `Front.statement_defs`). A name an `except ... as e` binds stays the initialisation's own: CPython deletes it after the handler.
     - The first module's main guard: one that only calls a function (`if __name__ == "__main__": main()`) is the start's call, as before, unless statements of the initialisation follow it: then the call runs where the guard is. One with any other body runs where it is, inside the initialisation (`Ast_walk.main_block`). Another module's main guard does not run.
     - A `with` whose target is a module variable stores the guard's parameter into it first, so the variable keeps the value after the block, as in CPython.
-    - What stays rejected at the top: `del` of a name (of an item or a slice it is accepted), a bare `x: int` and `global` ("this statement at module level is not supported"), and an import inside an `if`, loop, `with` or a `try` without an `except ImportError` (with one it is decided when compiling: `Front.decided_imports`).
+    - What stays rejected at the top: `del` of a name (of an item or a slice it is accepted) and `global` ("this statement at module level is not supported"), a bare `x: int` ("module variable x has no value: give it one"), and an import inside an `if`, loop, `with` or a `try` without an `except ImportError` (with one it is decided when compiling: `Front.decided_imports`).
     - **A variable the top assigns only on some paths** (in one branch of an `if`, in a loop's body or as its target, in a `try`), then read by a function: a run-time difference resolved as CPython's. Where the top may leave it unassigned when a function reads it (a call at the top after the statement, the main guard's call, or any later call where the top's end does not assign it on every path: `Check.check_init_order`, following Defassign's paths), the variable has a flag, a bool module variable the top sets where it assigns it, and each read from a function tests it (`snakehead::module_var`): not set, CPython's `NameError: name 'S' is not defined` as a fault at the read, or `AttributeError: module 'm' has no attribute 'S'` for another module's (CPython raises ImportError at `from m import S` instead; here the fault is at the read). A variable every path assigns before any call can read it has no flag and costs nothing. A read in the top itself is still checked when compiling ("S may be used before it is assigned"; a compile-time difference: CPython raises NameError there only on the path that runs).
   - **`global`** (SPEC.md 3.4). `global x` in a function, a method, a generator or a nested function makes `x` the module's variable there: read and assigned where it is (`Check.make_scope`).
     - `x` must be a variable of the function's own module, given a value at the module's top, which types it. A name the top does not assign, a `Final` constant, and a function, class or import are rejected when compiling (`tests/rejects/global_*.py`); CPython would create the global, but it would have no declared type.

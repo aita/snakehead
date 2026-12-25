@@ -1,0 +1,20 @@
+snakehead-interface 1
+module threads_one_left (threads_one_left.py)
+imports threading
+class Note: heap
+  field n: int
+  field before: Note | None
+  def __init__(n: int, before: Note | None) -> None: noalloc; escapes n, before
+class Board: heap
+  field items: list[int]
+  field seen: dict[int, int]
+  field names: set[int]
+  field last: Note | None
+  field notes: list[Note]
+  def __init__() -> None: may raise RecursionError; may allocate
+def change(b: Board, start: int, count: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def nested(b: Board, start: int, count: int) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt; may allocate; escapes b, start, count
+def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AttributeError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AttributeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AttributeError; may allocate
+cpp-interface ef9fbe8409f4cadb1d93d66edb53dc87

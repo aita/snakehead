@@ -21,28 +21,35 @@ export module ints;
 
 import snakehead;
 
+namespace snk::ints {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::ints
+
 export namespace snk::ints {
 
 constexpr std::int64_t STEP = 3;
 constexpr std::int64_t LIMIT = STEP * 4 + 1;
 
 // L16: def triangle(n: int) -> int:
-snakehead::Int triangle(snakehead::Int n);
+Int triangle(Int n);
 
 // L23: def mixed(n: int) -> float:
-double mixed(snakehead::Int n);
+double mixed(Int n);
 
 // L30: def floors() -> None:
 void floors();
 
 // L35: def weighted(xs: list[int]) -> int:
-snakehead::Int weighted(snakehead::list<snakehead::Int> xs);
+Int weighted(list<Int> xs);
 
 // L42: def last_index(xs: list[int], target: int) -> int:
-snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int target);
+Int last_index(list<Int> xs, Int target);
 
 // L50: def countdown(n: int) -> int:
-snakehead::Int countdown(snakehead::Int n);
+Int countdown(Int n);
 
 // L57: def main() -> None:
 void main();

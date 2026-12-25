@@ -278,7 +278,8 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 - **The host runs script code through an entry**: `snakehead::enter(f)` for one call (false where it raised),
   `snakehead::enter_each(n, body, on_raised)` for a loop. The script has a node whose `update` raises once; the host prints
   "node 2 in frame 99 RuntimeError" and the others go on.
-- **The host collects between frames**, with `snakehead::collect_step()`, and never while script code runs. With a time to
+- **The host collects between frames**, with `snakehead::collect_step()`, and never while script code runs. It calls it on the
+  thread that runs the program: called on another thread alone, it never collects the heap that threads share, which then grows. With a time to
   give, what is left of the frame: `snakehead::collect_within(ns)` (C: `snakehead_collect_within`). It is a goal, not a
   guarantee: some pieces are not cut, such as the end of a mark. `snakehead::memory_figures()` (C: `snakehead_heap_info`)
   tells the bytes live and in use, the collections, and the last and the longest pause: one uninterrupted piece of the
@@ -475,7 +476,7 @@ implemented and tested.
   is `std::optional<X>` in the host's C++ signature, X in its host form (`std::int64_t`,
   `double`, `bool`, `std::string_view`), and stubgen writes `std::optional<X>` as `X | None`, a
   `std::nullopt` default as `= None`. Generated code keeps its own union form
-  (`std::variant<X, std::monostate>`, "Unions" in types.md) and converts at the call:
+  (`snakehead::Optional<X>`, which is `std::variant<X, std::monostate>`, "Unions" in types.md) and converts at the call:
   `snakehead::host_optional(v)` for an argument (a str's view valid for the call),
   `snakehead::host_unoptional<V>(r)` for a result (a str copied). An object's `T | None` stays a
   pointer that may be null on both sides; a `std::optional` of anything else is refused by
@@ -489,7 +490,7 @@ implemented and tested.
   it allocates). The host keeps a list or a function only through a `snakehead::Handle`, a root
   tracer or a traced field (below; in a program with threads a Handle is read on the thread that made
   it, or on any after its `share()`: SPEC.md 5.3 T6; a host whose own second thread is to run script code
-  calls `snakehead::begin_sharing()` first, on the thread that ran it until then), and calls a function it kept later inside a host entry
+  calls `snakehead::begin_sharing()` first, on the thread that ran it until then; both take `build(host_shares=True)`, below), and calls a function it kept later inside a host entry
   (`tree::on_link` and `tree::dispatch` in tests/hosts/tree). A host function that makes a list,
   or grows one, is `@allocates` (B7). After any host call a container may have changed
   (B9): the compiler assumes it already, since a loop's `len()` stays inline only when its body
@@ -877,6 +878,31 @@ implemented and tested.
   the proofs only and does not make the runtime safe for threads: that takes one thread at a time
   (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
 
+  `build(host_shares=True)` (`--host-shares`) says that the host shares objects of a program with threads with
+  threads of its own: it calls `snakehead::Handle::share()` or `snakehead::begin_sharing()` (SPEC.md 9.3 rule 1). Without it the
+  compiler keeps the objects that the program itself gives to no thread out of what sharing costs, and refuses
+  the two: `share()` of such an object does not compile, and `begin_sharing()` is a fatal error, each with a text that names
+  this option. `host_threads=True` includes it. A program that starts threads itself needs neither: the compiler sees what it gives them.
+  tests/hosts/shares is an example.
+  A library of the host's that includes the runtime's headers is compiled with the same macros as the program (`snakehead
+  build` gives them to each source that it compiles itself): one compiled for another `--threads`, for a program without `threading`, or for
+  another `host_shares` does not link, and the name that the linker misses says which (`snakehead_option_threads_racy`,
+  `snakehead_build_with_host_shares`).
+
+  With threads, three rules more:
+
+  - **While the host draws, waits for the screen or sleeps**, outside every entry, it may say so: `{ const snakehead::HostWaits waits; present(); }`. In
+    that scope this thread touches nothing of the program's, no Handle either, and the heap that threads share is
+    collected without it. Without the scope the program's threads run on all the same, but that heap is collected
+    by the host's `collect_step()` alone (tests/hosts/waits).
+  - **A thread that the host made** touches the program's objects only inside an entry (`guarded_call`, `enter`), or by a shared Handle, and keeps what it
+    needs between two entries in a Handle. It has a heap of its own from its first entry to its end, collected as it enters
+    (tests/hosts/own_threads). While any host thread is inside an entry the shared heap is not collected: one that never leaves its entry
+    lets it grow.
+  - **After a fatal error** the thread's entry returns with `stopped()` set and the other threads go on, also those that wait for a
+    `Lock` that it held: they take it over, and find what it guarded as the stopped thread left it. A fatal error in a thread that the program started ends
+    the process. Nothing waits for the program's threads when a host's `main` returns: a host that needs their work has the program join them.
+
   `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
   a host finds by name ("A host that finds its script classes by name").
 
@@ -983,7 +1009,7 @@ print(lib.tiny_add(1, 2))
   other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
-- **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
+- **The cdef** (`compiler/ocaml/src/semantic/cdef.ml`): cffi's grammar without a C compiler or a
   preprocessor. It reads function declarations and typedefs of scalar types, `char`, pointers,
   arrays, pointers to functions and opaque structs (`typedef struct box box;`, `typedef ...
   box;`, and `FILE`, which cffi knows); comments are dropped. An array parameter is a pointer,
@@ -1087,7 +1113,7 @@ print(lib.tiny_add(1, 2))
   or no `libraries=`) calls macros everywhere. A failed check of the C translation unit is
   reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
   build file's line (a follow-up: say so in the build's own words).
-- **The C++** (`compiler/lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
+- **The C++** (`compiler/ocaml/src/lower/ffi_cpp.ml`), in the importing module's namespace before its
   functions, per generated module it imports: for looked-up functions a `void* const
   ffi_lib_<mod>_<i>_` per library (`snakehead::ffi::open(name, key, beside)`) and a `void* const
   ffi_sym_<mod>_<f>_` per function (`snakehead::ffi::symbol`, `either` over several libraries);
@@ -1115,7 +1141,7 @@ print(lib.tiny_add(1, 2))
 - **An unsigned 64-bit result** above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
   an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
-- **cdata** (`compiler/lib/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
+- **cdata** (`compiler/ocaml/src/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
   pointer or an array of C's, or a number `ffi.cast` made.
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
@@ -1262,7 +1288,7 @@ print(lib.tiny_add(1, 2))
     program that imports a module with callbacks is analysed as one that a call of any C function,
     of its other generated modules too (they may be given the pointer), may re-enter (`Effects`). A fatal error there goes on outward after the C function returned
     (`called_back`).
-  - *The collector* takes no step while C's frames are on the stack, since they may hold
+  - *The collector* takes no step on a thread while C's frames are on its stack, since they may hold
     references it does not see: a program that spends its life inside one C call (a C library's
     event loop) frees nothing until it returns.
   - A callback comes on the thread that called C; one from another thread of C's is not
@@ -1274,13 +1300,13 @@ print(lib.tiny_add(1, 2))
   ffi`, `import _mod`, names other than `ffi` and `lib`, an import inside a function, a C
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
-  a build file and a cdef (`compiler/tests/cdef`, a dune test), what the two lists above give.
+  a build file and a cdef (`compiler/ocaml/tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
   `ffi.errno`, calls of a
   function pointer; a library chosen while the program runs (`ffi.dlopen`, decided, for 0.4:
   [design/loading.md](design/loading.md)); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs.
-  `snakehead vm` refuses a program with C functions ([design/ffi.md](design/ffi.md)), and an image that a program
+  `snakehead vm` refuses a program that calls a C function or makes a cdata ([design/ffi.md](design/ffi.md)), and an image that a program
   loads will not have them unless the host allows it (design/loading.md, section 8).
 - **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
   files, the values and the order of evaluation agree. Several errors have other words there
@@ -1304,6 +1330,6 @@ print(lib.tiny_add(1, 2))
   error) and `overflow.py`; `drift.py` (a typedef, a function's result, a constant and structs
   that the header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.
-  `compiler/tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
+  `compiler/ocaml/tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
   programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
   `tests/ffi/stubs/`.

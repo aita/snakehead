@@ -63,7 +63,7 @@ crash, and `sys.setrecursionlimit` is safe.
 - **CPython's default is 1000**, so a program that relies on it finds the same number. The depth at
   which it raises is a listed difference all the same (8.1 item 3): CPython's count depends on its
   version and on which library code is Python.
-- **The count stood in for a stack check.** 4.3 promised native stack for the depth on every target;
+- **The count stood in for a stack check.** 4.3 promises native stack for a depth of 1000 on every target;
   1000 activations fit the smallest stacks the targets give (8 MiB on Linux and, by a link option, on
   Windows). On WebAssembly the browser's stack holds fewer, hence 200 there.
 - **`sys.setrecursionlimit` was rejected** until the stack check: a higher limit without one trades a

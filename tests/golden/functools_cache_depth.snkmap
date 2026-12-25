@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-35 26 class CacheInfo(NamedTuple):
+44 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
 file functools_cache_depth.cppm functools_cache_depth.py
 file functools_cache_depth.impl.cpp functools_cache_depth.py
-23 7 @cache
-30 9 if n == 0:
-32 10 raise KeyError("bottom")
-36 11 return 1 + deep(n - 1)
-f 24 42 7 deep
-49 7 @cache
-f 88 99 7 deep
-121 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
-126 7 @cache
-132 15 print("down")
-135 16 print(deep(900))
-f 122 140 1 <module>
-143 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
+28 7 @cache
+32 9 if n == 0:
+34 10 raise KeyError("bottom")
+37 11 return 1 + deep(n - 1)
+f 29 40 7 deep
+47 7 @cache
+f 87 95 7 deep
+116 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
+120 7 @cache
+127 15 print("down")
+129 16 print(deep(900))
+f 117 131 1 <module>
+135 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an

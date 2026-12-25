@@ -1,25 +1,22 @@
 snakehead-sourcemap 1
 file generator_except_as_twice.cppm generator_except_as_twice.py
 0 25 main()
-21 7 def g() -> Iterator[int]:
+29 7 def g() -> Iterator[int]:
 file generator_except_as_twice.impl.cpp generator_except_as_twice.py
 0 25 main()
-36 8 yield 0
-46 9 try:
+38 8 yield 0
+47 9 try:
 49 10 raise ValueError("a")
-l 47 53
-55 12 print("v", e)
-l 54 74
-75 9 try:
-79 13 try:
-82 14 raise TypeError("b")
-l 80 86
-88 16 print("t", e)
-l 87 107
-108 13 try:
-c 23 115 7 g
-155 19 def main() -> None:
-161 20 for v in g():
-169 21 print(v)
-175 20 for v in g():
-f 156 177 19 main
+l 48 51
+52 12 print("v", e)
+l 52 65
+66 13 try:
+68 14 raise TypeError("b")
+l 67 70
+71 16 print("t", e)
+l 71 84
+c 28 88 7 g
+115 19 def main() -> None:
+120 20 for v in g():
+123 21 print(v)
+f 116 126 19 main

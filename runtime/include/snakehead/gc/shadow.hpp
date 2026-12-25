@@ -3,10 +3,10 @@
 // hold across a call in frames of typed slots, linked from the thread's runtime context
 // (Context::shadow_frames), so that the collector can trace them as roots while compiled code
 // runs. Generated code declares a frame where the function first needs one (SNK_ROOTS) and
-// writes a local into its slot where the local is declared or assigned (root<k>). Objects do
+// writes a local into its slot where the local is declared or assigned (SNK_KEEP: root<k>). Objects do
 // not move, so a slot is only written, never read back by the program.
 //
-// Built by the compiler by default (compiler/lib/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
+// Built by the compiler by default (compiler/ocaml/src/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
 // its environment builds without frames or safe points, as Snakehead 0.1 did).
 #pragma once
 
@@ -196,15 +196,16 @@ struct Unlink {
     SNAKEHEAD_INLINE ~Unlink() { c.shadow_frames = prev; }
 };
 
-// SNK_ROOTS(context, T0, T1, ...): the frame of a function, its slots of types T0, T1, ...; the
-// context is the function's activation's (depth_.context()) where it counts its depth. Also in
-// check.hpp, the macros of generated code, as a macro does not cross a module boundary.
-#ifndef SNK_ROOTS
-#define SNK_ROOTS(C, ...)                                                                          \
+// The frame's type as SNK_ROOTS spells it (roots.hpp), whose list has a comma before each type.
+template <class, class... Ts>
+using RootsAfter = Roots<Ts...>;
+
+// SNK_ROOT_SLOTS(context, T0, T1, ...): the frame of a function of the runtime, its slots of types T0, T1, ...,
+// written by their numbers. (Generated code names them: SNK_ROOTS, roots.hpp.)
+#define SNK_ROOT_SLOTS(C, ...)                                                                     \
     snakehead::Context& snk_roots_ctx_ = (C);                                                      \
     snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
-#endif
 
 // A value the runtime holds while it runs user code (a copy of a container another thread may
 // change, an element out of one), kept in a frame of its own. A fatal error past it drops the frame, as
@@ -343,7 +344,7 @@ inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, null
 
 // A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
 // at the head of each loop's body and on each path that makes a call, in a function that may
-// allocate: compiler/lib/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
+// allocate: compiler/ocaml/src/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
 // allocation that makes a step due raises (snakehead::gc::step_wanted()); step() takes the step if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
@@ -377,7 +378,7 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 }
 
 // The two in a function that has no frame, as no collection runs under it but at its own safe points
-// (compiler/lib/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
+// (compiler/ocaml/src/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
 // later. Only a step puts them into a frame, so that the way past the test stores none.
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept
@@ -523,7 +524,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 template <class T, class... A>
 SNAKEHEAD_INLINE T* init_rooted(unbuilt<T> u, A&&... args)
 {
-    SNK_ROOTS(snakehead::ctx(), T*);
+    SNK_ROOT_SLOTS(snakehead::ctx(), T*);
     snakehead::shadow::root<0>(snk_roots_, u.object);
     u.object->init_(std::forward<A>(args)...);
     return u.object;

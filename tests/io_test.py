@@ -219,7 +219,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append")
     ap.add_argument("--no-vm", action="store_true", help="not on the register VM")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     # (a shell starts what runs in its background with SIGINT ignored; the programs here would inherit it)
     signal.signal(signal.SIGINT, signal.default_int_handler)

@@ -5,4 +5,4 @@ def use(cm: Any, fail: Any) -> None: may raise TypeError, AttributeError, ValueE
 def make(cls: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes cls
 def show(x: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 def reads(o: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes o
-cpp-interface 34e099b6c5a29af3ce2442d3818d7aa7
+cpp-interface 57d86eacd583e90ac5dd7baf35b42126

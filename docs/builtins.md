@@ -94,8 +94,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
 - **Built-in exceptions** are raised, made and caught as in CPython: any class of CPython's hierarchy
-  but the groups, with any positional arguments (a keyword argument is a compile-time error, as CPython
-  raises TypeError). The design is [design/exceptions.md](design/exceptions.md); `tests/cases/catch_builtin.py`,
+  but the groups, with any positional arguments that an `Any` can hold (not a `list[int]`:
+  `tests/rejects/exception_arg_unboxable.py`). A keyword argument is a compile-time error; CPython raises
+  TypeError for it, but takes `name=`, `path=` and `obj=` of ImportError, NameError and AttributeError. The design is [design/exceptions.md](design/exceptions.md); `tests/cases/catch_builtin.py`,
   `tests/cases/exception_objects.py`, `tests/expect/raise`.
 - An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
   as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
@@ -336,7 +337,7 @@ and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
-`compiler/lib/semantic/bytes_check.ml`.
+`compiler/ocaml/src/semantic/bytes_check.ml`.
 
 - **Literals**: `b"..."` with every escape the parser takes.
 - **Constructors**: `bytes()`, `bytes(n)` (zeros; a negative `n` is CPython's ValueError, a
@@ -346,7 +347,9 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
 - **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
   CPython's errors (`snakehead::int_to_bytes`). `int.from_bytes(b, byteorder="big", *, signed=False)` of a
-  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`).
+  bytes, a bytearray or a list or tuple of ints (`Bytes_check.int_from_bytes`). Of a slice
+  `b[i : i + n]` of a bytes, `n` 1 to 8 and the order a constant, it is one read of the word where the bytes are all there
+  (`Bytes_check.word`; a test that goes where it is proven: design/hir-opt.md), and the call as written elsewhere.
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
@@ -424,9 +427,24 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
   `tests/cases/bytes_unions.py`.
 
+**memoryview** of a `bytes`, a `bytearray`, an `mmap` or a `memoryview`, of one dimension and of ints (`stdlib/snakehead_memoryview.py`;
+[design/span.md](design/span.md), section 3).
+- Items, stores, slices and their assignment without a copy of the rest, `len`, iteration, `in`, `==` and `!=` also with a `bytes` or a `bytearray`,
+  `hash` of a read-only one, `tobytes`, `tolist`, `hex` with a separator, `index`, `count`, `toreadonly`, `release`, `with`, and the attributes.
+  Results and messages are CPython 3.14's (`tests/cases/memoryview_bytes.py`).
+- Taken where a bytes-like object is: `bytes(v)`, `ba += v`, `ba[a:b] = v`, `b.find(v)`, `int.from_bytes(v)`. That copies the bytes of a
+  bytearray's view.
+- A view of a bytearray follows it when it is resized, where CPython raises `BufferError` ([differences.md](differences.md)).
+- `cast` between bytes and ints of a size (`b B h H i I l L q Q n N`), in one dimension: `v[i]` is an `int`. A view of floats, characters or bools
+  raises `NotImplementedError` (`tests/cases/memoryview_cast.py`).
+- `struct`'s `unpack`, `unpack_from` and `pack_into`: of a view of a `bytes` in place, of a bytearray's view the format's bytes are copied first
+  (`tests/cases/struct_memoryview.py`).
+- A file's `write()` and `readinto()`, `os.write`, `os.pwrite`, `Path.write_bytes`, and the data of `hashlib`, `zlib`, `gzip`, `bz2`, `lzma` and
+  `binascii`: a `bytearray` or a view is taken where a `bytes` is, and copied at the call (`tests/cases/io_memoryview.py`).
+- Not yet: a slice with a step, a view of an `array.array`, `iter_unpack`, and dynamic code.
+
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
-  lends a bytearray's bytes to C without a copy);
+- the buffer protocol (snakehead.ffi's `from_buffer` lends a bytearray's bytes to C without a copy);
 - the other error handlers, codecs other than the three (above);
 - a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
   bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be
@@ -754,8 +772,8 @@ checks it. A value of one is stored in its width:
 - storing an `int` is explicit, as mypy requires: `i32(x)` keeps `x` modulo the width, the same
   as `wrap_i32(x)` (`WrapFixed`; a constant is wrapped by the compiler). A literal above
   2**63 - 1, up to 2**64 - 1, is accepted as the argument of `u64(...)` (bitboard masks:
-  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` give the same, but with
-  `--int 64` they compute an int of 64 bits first, so the literal is written there;
+  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` give the same (with
+  `--int 64` the int wraps, and `u64()` takes its 64 bits);
 - a tuple literal (`(u8(255), u8(1))` is a `tuple[u8, u8]`, so its items and an unpacking of
   it keep the type), a conditional expression whose branches are of one fixed type, and
   `max()`/`min()` of arguments of one fixed type keep it, as CPython keeps the object. A

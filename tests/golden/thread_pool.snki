@@ -6,4 +6,4 @@ def boom() -> int: may raise KeyError, RecursionError; noalloc
 def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, AssertionError, IndexError, KeyError, Exception, TypeError, NotImplementedError, RecursionError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, TimeoutError, BaseException, concurrent.futures._base.CancelledError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, RuntimeError, KeyboardInterrupt, OverflowError, AssertionError, IndexError, KeyError, Exception, TypeError, NotImplementedError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, TimeoutError, BaseException, concurrent.futures._base.CancelledError; may allocate
-cpp-interface 113ae9b668c21554c2359bc19869d84e
+cpp-interface 2f372ec252158684b0ffb52ace49c632

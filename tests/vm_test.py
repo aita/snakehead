@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
+"""The register VM (runtime/vm, compiler/ocaml/src/vm; docs/design/microcontroller.md) against CPython.
 
     python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address] [--programs FILE]
 
@@ -43,7 +43,7 @@ CASES = ROOT / "tests" / "vm" / "cases"
 def opcode_lists() -> tuple[list[str], list[str]]:
     """The opcodes of opcodes.def and of vmgen.ml's `ops`, each in order."""
     defs = re.findall(r"OP\((\w+)\)", (ROOT / "runtime" / "vm" / "opcodes.def").read_text())
-    src = (ROOT / "compiler" / "lib" / "vm" / "vmgen.ml").read_text()
+    src = (ROOT / "compiler" / "ocaml" / "src" / "vm" / "vmgen.ml").read_text()
     body = re.search(r"let ops =\s*\[\|(.*?)\|\]", src, re.S)
     gen = re.findall(r'"(\w+)"', body.group(1)) if body else []
     return defs, gen
@@ -52,7 +52,7 @@ def opcode_lists() -> tuple[list[str], list[str]]:
 def native_lists() -> tuple[set[str], set[str]]:
     """The natives of vm.cpp's native_table and of natives.def (without stdlib/'s own, system.py's)."""
     vm = set(re.findall(r'^    \{"([\w.]+)", NV', (ROOT / "runtime" / "vm" / "vm.cpp").read_text(), re.M))
-    gen = set(re.findall(r"^([\w.]+)(?: = |$)", (ROOT / "compiler" / "lib" / "vm" / "natives.def").read_text(), re.M))
+    gen = set(re.findall(r"^([\w.]+)(?: = |$)", (ROOT / "compiler" / "ocaml" / "src" / "vm" / "natives.def").read_text(), re.M))
     return vm, gen
 
 
@@ -66,6 +66,7 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+    "mmap_views_dropped",     # the VM's collector scans registers conservatively: a view that is done with may look in use
 }
 
 
@@ -448,9 +449,9 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
 
 
 def twins() -> int:
-    """The names dynamic code has of a standard module in another form (compiler/lib/syntax/twins.ml):
+    """The names dynamic code has of a standard module in another form (compiler/ocaml/src/syntax/twins.ml):
     each defined in stdlib/_dyn_MODULE.py, and all it defines listed."""
-    table = (ROOT / "compiler" / "lib" / "syntax" / "twins.ml").read_text(encoding="utf-8")
+    table = (ROOT / "compiler" / "ocaml" / "src" / "syntax" / "twins.ml").read_text(encoding="utf-8")
     listed = {m.group(1): set(re.findall(r'"(\w+)"', m.group(2))) for m in re.finditer(r'\("(\w+)", \[(.*?)\]\)', table, re.S)}
     bad = 0
     for name, names in listed.items():
@@ -509,7 +510,7 @@ def repl_speed(cmd: list[str], env: dict[str, str], out: Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")

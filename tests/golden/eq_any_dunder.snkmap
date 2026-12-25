@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file eq_any_dunder.cppm eq_any_dunder.py
-54 9 class Key:
-78 22 class Ne(Key):
-90 31 class Box:
+57 9 class Key:
+82 22 class Ne(Key):
+94 31 class Box:
 file eq_any_dunder.impl.cpp eq_any_dunder.py
-g 26
-32 10 def __init__(self, v: int) -> None:
-34 11 self.v = v
-38 13 def __hash__(self) -> int:
-40 14 return self.v % 3
-44 16 def __eq__(self, other: Any) -> bool:
-49 17 if isinstance(other, Key):
-51 18 return self.v == other.v
-56 19 return False
-f 45 57 16 __eq__
-72 23 def __ne__(self, other: Any) -> bool:
-77 24 print("ne called")
-78 25 if isinstance(other, Key):
-80 26 return self.v != other.v
-85 27 return True
-f 73 86 23 __ne__
-g 108
-126 35 def main() -> None:
-153 36 a = Key(1)
-155 37 b = Key(1)
-157 38 c = Key(2)
-160 39 print(a == b, a == c, a != b, a != c)
-186 40 s = {a}
-190 41 print(b in s, c in s)
-200 42 s.discard(b)
-205 43 print(len(s))
-210 44 d = {a: 1}
-214 45 print(b in d, d[b], d.get(b), len(d))
-236 46 d[b] = 2
-239 47 print(len(d), d[a])
-252 48 xs = [a, c]
-255 49 print(b in xs, xs.index(b), xs.count(b))
-277 50 xs.remove(b)
-283 51 print(len(xs), xs[0].v)
-293 52 n1 = Ne(1)
-296 53 n2 = Ne(1)
-300 54 print(n1 != n2, n1 == n2)
-313 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-329 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-f 127 351 35 main
-354 59 main()
-f 355 362 1 <module>
+g 30
+36 10 def __init__(self, v: int) -> None:
+38 11 self.v = v
+42 13 def __hash__(self) -> int:
+44 14 return self.v % 3
+48 16 def __eq__(self, other: Any) -> bool:
+52 17 if isinstance(other, Key):
+54 18 return self.v == other.v
+58 19 return False
+f 49 59 16 __eq__
+62 23 def __ne__(self, other: Any) -> bool:
+66 24 print("ne called")
+67 25 if isinstance(other, Key):
+69 26 return self.v != other.v
+73 27 return True
+f 63 74 23 __ne__
+g 83
+89 35 def main() -> None:
+107 36 a = Key(1)
+108 37 b = Key(1)
+109 38 c = Key(2)
+111 39 print(a == b, a == c, a != b, a != c)
+124 40 s = {a}
+126 41 print(b in s, c in s)
+129 42 s.discard(b)
+131 43 print(len(s))
+133 44 d = {a: 1}
+135 45 print(b in d, d[b], d.get(b), len(d))
+142 46 d[b] = 2
+144 47 print(len(d), d[a])
+148 48 xs = [a, c]
+150 49 print(b in xs, xs.index(b), xs.count(b))
+154 50 xs.remove(b)
+156 51 print(len(xs), xs[0].v)
+160 52 n1 = Ne(1)
+161 53 n2 = Ne(1)
+163 54 print(n1 != n2, n1 == n2)
+167 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
+175 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 90 184 35 main
+187 59 main()
+f 188 192 1 <module>

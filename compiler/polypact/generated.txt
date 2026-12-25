@@ -1,0 +1,4 @@
+polypact 5c06e4f637ef07dfcd4bef59513ef2a8ea39dad4
+412713f69ee338c6c6cbabda06b0484fd04813fb6c5a717c8ce4928a7fa03fe7  compiler/polypact/python.polypact
+84c9c6b992fcfa3bb949b752b9bbab212f90f04fbb3a6ae291a9d661d939cb3e  compiler/polypact/pygram.ml
+9cb4b91ecfcce52d3443a84958c012dff17fc6ce06689a221a1419860d68da91  compiler/python/syntax/pygram.py

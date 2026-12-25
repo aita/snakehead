@@ -1,71 +1,69 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-65 26 class CacheInfo(NamedTuple):
+70 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
-g 47
+g 48
 file identity_keys.cppm identity_keys.py
-32 7 class Repo:
-62 29 class Sub(Repo):
-70 33 class Node:
-80 37 class Box[T]:
-93 38 def __init__(self, x: T) -> None:
-95 39 self.x = x
+38 7 class Repo:
+69 29 class Sub(Repo):
+77 33 class Node:
+88 37 class Box[T]:
+101 38 def __init__(self, x: T) -> None:
+103 39 self.x = x
 file identity_keys.impl.cpp identity_keys.py
-25 8 def __init__(self, name: str) -> None:
-27 9 self.name = name
-28 10 self.loads = 0
-32 12 @cache
-37 14 self.loads += 1
-41 15 return self.name + str(k)
-f 33 46 12 load
-49 12 @cache
-f 50 63 12 load
-66 17 @cache
-71 19 print("note", self.name)
-f 67 73 17 note
-76 17 @cache
-f 77 84 17 note
-87 21 def forget(self) -> int:
-94 22 self.note()
-97 23 self.note()
-99 24 self.note.cache_clear()
-100 25 self.note()
-102 26 return self.note.cache_info().misses
-f 88 103 21 forget
-140 12 @cache
-204 17 @cache
-256 42 def main() -> None:
-274 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
-282 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-287 44 print(
-307 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-317 44 print(
-320 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
-332 48 seen: dict[Node, int] = {}
-334 49 nodes = [Node() for _ in range(1000)]
-349 50 for i, n in enumerate(nodes):
-358 51 seen[n] = i
-361 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
-384 53 s = {nodes[0], nodes[1], nodes[0]}
-391 54 s.discard(nodes[1])
-396 55 print(len(s), nodes[0] in s, nodes[1] in s)
-412 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
-416 57 pairs: set[Repo] = {a, b, c}
-419 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-433 59 boxes: dict[Box[int], str] = {}
-435 60 x, y = Box(1), Box(1)
-439 61 boxes[x] = "x"
-440 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
-444 63 try:
-447 64 del seen[Node()]
-l 445 450
-452 66 print("KeyError")
-l 451 454
-455 63 try:
-f 257 456 42 main
-459 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
-464 12 @cache
-471 17 @cache
-477 69 main()
-f 460 479 1 <module>
-482 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+29 8 def __init__(self, name: str) -> None:
+31 9 self.name = name
+32 10 self.loads = 0
+36 12 @cache
+40 14 self.loads += 1
+42 15 return self.name + str(k)
+f 37 44 12 load
+47 12 @cache
+f 48 56 12 load
+59 17 @cache
+63 19 print("note", self.name)
+f 60 64 17 note
+67 17 @cache
+f 68 72 17 note
+75 21 def forget(self) -> int:
+79 22 self.note()
+80 23 self.note()
+81 24 self.note.cache_clear()
+82 25 self.note()
+83 26 return self.note.cache_info().misses
+f 76 84 21 forget
+87 12 @cache
+146 17 @cache
+199 42 def main() -> None:
+214 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+220 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+222 44 print(
+232 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+237 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
+242 48 seen: dict[Node, int] = {}
+243 49 nodes = [Node() for _ in range(1000)]
+251 50 for i, n in enumerate(nodes):
+256 51 seen[n] = i
+259 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
+275 53 s = {nodes[0], nodes[1], nodes[0]}
+281 54 s.discard(nodes[1])
+285 55 print(len(s), nodes[0] in s, nodes[1] in s)
+292 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
+294 57 pairs: set[Repo] = {a, b, c}
+296 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
+302 59 boxes: dict[Box[int], str] = {}
+303 60 x, y = Box(1), Box(1)
+306 61 boxes[x] = "x"
+307 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
+309 63 try:
+310 64 del seen[Node()]
+l 310 311
+312 66 print("KeyError")
+l 312 313
+f 200 314 42 main
+317 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+321 12 @cache
+329 17 @cache
+337 69 main()
+f 318 338 1 <module>
+342 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached

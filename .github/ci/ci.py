@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+FULL_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 
@@ -103,7 +103,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
     "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
-    "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test")]
+    "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test", "readability_test")]
 
 JOBS = [
     # the front end and the generated C++: no program is run
@@ -116,6 +116,7 @@ JOBS = [
         py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
+        py("compiler/polypact/generate.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
@@ -127,7 +128,7 @@ JOBS = [
         py("tests/cpython_lib_test.py"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
@@ -194,8 +195,9 @@ JOBS = [
     # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
     # and the VM's below run it rewritten
     corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
-    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
-    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1")]),   # (a machine of its own: one build directory)
+    # (the VM's JIT: every function compiled at its first call, and in the other job none)
+    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py")]),
+    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
     Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
@@ -208,12 +210,15 @@ JOBS = [
     Job("threads-clang", FULL, FFI, [
         py("tests/stop_model_test.py"),
         py("tests/threads_alone_test.py"),
+        py("tests/host_shares_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
+    ]),
+    Job("threads-clang-builds", FULL, FFI, [
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),

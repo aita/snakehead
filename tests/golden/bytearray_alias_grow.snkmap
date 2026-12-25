@@ -3,32 +3,30 @@ file bytearray_alias_grow.cppm bytearray_alias_grow.py
 0 30 main()
 file bytearray_alias_grow.impl.cpp bytearray_alias_grow.py
 0 30 main()
-23 8 def grow(ba: bytearray) -> int:
-28 9 other = ba
-29 10 n = 0
-33 11 for i in range(len(ba)):
-58 12 other += b"x"
-60 13 n += ba[i]
-68 11 for i in range(len(ba)):
-72 12 other += b"x"
-74 13 n += ba[i]
-80 14 return n
-f 24 81 8 grow
-84 17 def main() -> None:
-92 18 ba = bytearray(b"abc")
-96 19 print(grow(ba), ba, len(ba))
-104 20 other = ba
-109 21 for _ in range(len(ba)):
-132 22 other *= 1
-134 23 other.append(33)
-141 21 for _ in range(len(ba)):
-145 22 other *= 1
-147 23 other.append(33)
-153 24 print(ba)
-157 25 BUFFER.extend(b"zz")
-160 26 print(grow(BUFFER), len(BUFFER), BUFFER)
-f 85 168 17 main
-171 5 BUFFER = bytearray(2)
-f 172 184 1 <module>
-206 17 def main() -> None:
-211 30 main()
+26 8 def grow(ba: bytearray) -> int:
+30 9 other = ba
+31 10 n = 0
+35 11 for i in range(len(ba)):
+48 12 other += b"x"
+50 13 n += ba[i]
+59 12 other += b"x"
+61 13 n += ba[i]
+67 14 return n
+f 27 68 8 grow
+71 17 def main() -> None:
+77 18 ba = bytearray(b"abc")
+79 19 print(grow(ba), ba, len(ba))
+81 20 other = ba
+85 21 for _ in range(len(ba)):
+97 22 other *= 1
+98 23 other.append(33)
+105 22 other *= 1
+106 23 other.append(33)
+111 24 print(ba)
+112 25 BUFFER.extend(b"zz")
+114 26 print(grow(BUFFER), len(BUFFER), BUFFER)
+f 72 118 17 main
+121 5 BUFFER = bytearray(2)
+f 122 129 1 <module>
+152 17 def main() -> None:
+157 30 main()

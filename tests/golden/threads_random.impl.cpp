@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// One random.Random, and the module's own generator, drawn from by several threads: which thread gets
+// One random.Random, and the module's own generator, drawn from by several threads: which thread
+//         gets
 // which number is open, and none gets an error.
 module;
 
@@ -20,28 +21,24 @@ import threading;
 
 namespace snk::threads_random {
 
+using py::Int, py::Optional, py::fn, py::str;
+
+constexpr const char* snk_file_ = "threads_random.py";
+
 // L8: def draw(rng: random.Random, out: list[bool]) -> None:
-void draw(::snk::random::Random* rng, snakehead::list<bool> out_)
+void draw(::snk::random::Random* rng, list<bool> out_)
 {
-    static constexpr snakehead::Function fn_{"draw", "threads_random.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    bool fine = true;
-    SNK_ROOTS(depth_.context(), decltype(rng), decltype(out_));
-    snakehead::shadow::root<0>(snk_roots_, rng);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (std::int64_t _ = 0; _ < 4000; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(10);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 4000, 1);
-        for (; _ < _end_1; _++) {
-            snakehead::shadow::safe_point();
+    SNK_DEF("draw", 8, void);
+
+    bool fine = true;  SNK_ROOTS(rng, out_);
+    for (std::int64_t _ = 0; _ < 4000; ) {  SNK_GC_POLL(10);
+        const std::int64_t _end_1 = py::range_block_end(_, 4000, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
             // L11: fine = fine and 0.0 <= rng.random() < 1.0 and 1 <= rng.randint(1, 6) <= 6
             bool and_1 = fine;
             if (and_1) {
                 bool chain_1 = false;
-                double random_1 = rng->random();
-                SNK_CHECK(11);
+                double random_1 = rng->random();  SNK_CHECK(11);
                 double tmp_1 = random_1;
                 chain_1 = 0.0 <= tmp_1;
                 if (chain_1) {
@@ -51,9 +48,8 @@ void draw(::snk::random::Random* rng, snakehead::list<bool> out_)
             }
             if (and_1) {
                 bool chain_2 = false;
-                snakehead::Int randint_1 = rng->randint(1, 6);
-                SNK_CHECK(11);
-                snakehead::Int tmp_2 = randint_1;
+                Int randint_1 = rng->randint(1, 6);  SNK_CHECK(11);
+                Int tmp_2 = randint_1;
                 chain_2 = 1 <= tmp_2;
                 if (chain_2) {
                     chain_2 = tmp_2 <= 6;
@@ -64,7 +60,7 @@ void draw(::snk::random::Random* rng, snakehead::list<bool> out_)
             // L12: fine = fine and 0.0 <= random.random() < 1.0
             bool and_2 = fine;
             if (and_2) {
-                double tmp_3 = snakehead::random::random();
+                double tmp_3 = py::random::random();
                 and_2 = 0.0 <= tmp_3 && tmp_3 < 1.0;
             }
             fine = and_2;
@@ -76,114 +72,82 @@ void draw(::snk::random::Random* rng, snakehead::list<bool> out_)
 // L16: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "threads_random.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::random::Random*, snakehead::list<bool>,
-              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
-              snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, ::snk::threading::Thread*);
-    ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-                                                        std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<0>, 7});
-    snakehead::shadow::root<0>(snk_roots_, rng);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::list<bool> out_;
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_19_9;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_9);
-    for (std::int64_t snk_h_v_ZuZu19_9 = 0; snk_h_v_ZuZu19_9 < 4; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(19);
-        const std::int64_t snk_h_v_ZuZu19_9_end_1 = snakehead::range_block_end(snk_h_v_ZuZu19_9, 4,
-                                                                               1);
-        for (; snk_h_v_ZuZu19_9 < snk_h_v_ZuZu19_9_end_1; snk_h_v_ZuZu19_9++) {
-            snakehead::shadow::safe_point();
+    SNK_DEF("main", 16, void);
+    SNK_ROOTS((::snk::random::Random*) rng, (list<bool>) out_,
+            (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+
+    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
+            Optional<Int>{py::some, 7});  SNK_KEEP(rng); SNK_CHECK_GC(17);
+    list<bool> out_;  SNK_KEEP(out_);
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    for (std::int64_t ZuZu19_9 = 0; ZuZu19_9 < 4; ) {  SNK_GC_POLL(19);
+        const std::int64_t ZuZu19_9_end_1 = py::range_block_end(ZuZu19_9, 4, 1);
+        for (; ZuZu19_9 < ZuZu19_9_end_1; ZuZu19_9++) {  SNK_GC();
             // L19: [Thread(target=draw, args=(rng, out)) for _ in range(4)]
-            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<::snk::random::Random*, snakehead::list<bool>>(::snk::threads_random::draw,
-                                                                                                                     rng,
-                                                                                                                     out_);
-            snakehead::shadow::root<3>(snk_roots_, _call2_1);
-            ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        _call2_1,
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        "draw");
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(19);
-            snk_h_comp_19_9.append(thread_1);
+            fn<void()> _call2_1 = ::snk::threading::_call2<::snk::random::Random*, list<bool>>(
+                    threads_random::draw, rng, out_);  SNK_KEEP(_call2_1);
+            ::snk::threading::Thread* thread_1 =
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
+                    Optional<str>{py::nothing}, "draw");  SNK_DROP(_call2_1); SNK_CHECK(19);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_19_9;
-    snakehead::shadow::root<4>(snk_roots_, ts);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_1);
-        SNK_SAFEPOINT(20);
-        t->start();
-        SNK_CHECK(21);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+        t = t_item_1;  SNK_KEEP(t); SNK_POLL(20);
+        t->start();  SNK_CHECK(21);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<7>(snk_roots_, t_item_2);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_2);
-        SNK_SAFEPOINT(22);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(23);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+        t = t_item_2;  SNK_KEEP(t); SNK_POLL(22);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(23);
     }
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_DROP(t, ts);
     // L24: print(out, 0.0 <= rng.random() < 1.0)
     bool chain_1 = false;
-    double random_1 = rng->random();
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(24);
+    double random_1 = rng->random();  SNK_DROP(rng); SNK_CHECK(24);
     double tmp_1 = random_1;
     chain_1 = 0.0 <= tmp_1;
     if (chain_1) {
         chain_1 = tmp_1 < 1.0;
     }
-    snakehead::print(out_, chain_1);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    py::print(out_, chain_1);  SNK_DROP(out_); SNK_GC();
 }
 
 // threads_random.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "threads_random.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::threading::snk_h_init();
-    snakehead::shadow::safe_point();
-    ::snk::random::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::threads_random::main();
-    SNK_CHECK(27);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::threading::snk_h_init();  SNK_GC();
+
+    ::snk::random::snk_h_init();  SNK_CHECK(4);
+
+    threads_random::main();  SNK_CHECK(27);
 }
 
-// The module's initialisation (threads_random.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_random.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
-// L1: """One random.Random, and the module's own generator, drawn from by several threads: which thread gets which number is open, and none gets an error.""" import random from threading import Thread def draw(rng: random.Random, out: list[bool]) -> None:
+// L1: """One random.Random, and the module's own generator, drawn from by several threads: which
+//         thread gets which number is open, and none gets an error.""" import random from threading
+//         import Thread def draw(rng: random.Random, out: list[bool]) -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::threads_random::snk_h_init();
-    SNK_CHECK(1);
+
+    threads_random::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::threads_random

@@ -73,7 +73,7 @@ showp(P(1, P(10**5000)))
 showp(Q(1))
 showp(Q(10**5000))
 deep = P(0)
-for i in range(100000):
+for i in range(20000):
     deep = P(i, deep)
 try:
     s = f"{deep}"

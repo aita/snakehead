@@ -1,0 +1,21 @@
+snakehead-interface 1
+module threads_unshared_fixed (threads_unshared_fixed.py)
+imports threading
+class C: heap
+  field n: int
+  field next: C | None
+  def __init__(n: int) -> None: noalloc; escapes n
+class Free: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Base: heap
+  field t: T
+  def __init__(t: T) -> None: noalloc; escapes t
+class Sub(Base): heap
+  field u: U
+  def __init__(u: U) -> None: may raise RecursionError; noalloc; escapes u
+def go(b: Base[int]) -> None: may raise ValueError, RecursionError; noalloc
+def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+cpp-interface e48ae5770e65320d5ae21087458f9596

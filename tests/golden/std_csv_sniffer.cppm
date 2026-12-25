@@ -20,11 +20,14 @@ import csv._core;
 
 namespace snk::std_csv_sniffer {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -36,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,101 +53,123 @@ export namespace snk::std_csv_sniffer {
 
 // L6: class Pipes(csv.Dialect):
 struct Pipes : ::snk::csv::_core::Dialect {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool snk_h_value_doublequote = true;
 
-    SNK_SMALL snakehead::str snk_h_get0_delimiter() override;
+    SNK_SMALL str snk_h_get0_delimiter() override;
 
     SNK_SMALL bool snk_h_get0_doublequote() override;
 
-    SNK_SMALL snakehead::str snk_h_get0_lineterminator() override;
+    SNK_SMALL str snk_h_get0_lineterminator() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_quotechar() override;
+    SNK_SMALL Optional<str> snk_h_get0_quotechar() override;
 
-    SNK_SMALL snakehead::Int snk_h_get0_quoting() override;
+    SNK_SMALL Int snk_h_get0_quoting() override;
 
-    SNK_SMALL snakehead::str snk_h_get1_quotechar();
+    SNK_SMALL str snk_h_get1_quotechar();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Semi(csv.excel):
 struct Semi : ::snk::csv::_core::excel {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool snk_h_value_skipinitialspace = true;
 
     // L14: class Semi(csv.excel):
-    SNK_SMALL snakehead::str snk_h_get0_delimiter() override;
+    SNK_SMALL str snk_h_get0_delimiter() override;
 
     // L14: class Semi(csv.excel):
     SNK_SMALL bool snk_h_get0_skipinitialspace() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // L20: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L23: def write(self, s: str) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int snk_h_class_PipesZd_quoting{};
-inline snakehead::list<snakehead::str> SAMPLES = snakehead::list<snakehead::str>::of_object(nullptr);
+inline Int snk_h_class_PipesZd_quoting{};
+inline list<str> SAMPLES = list<str>::of_object(nullptr);
 
 // L36: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_PipesZd_quoting);
-    snakehead::trace(snk_h_tracer, SAMPLES);
+    py::trace(tracer, snk_h_class_PipesZd_quoting);
+    py::trace(tracer, SAMPLES);
 }
 
 // std_csv_sniffer.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_csv_sniffer.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_csv_sniffer.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import csv class Pipes(csv.Dialect):
 void snk_h_start();
 
 // the names of class Pipes for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Pipes_attrs_[] = {
-    {"doublequote", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(Pipes::snk_h_value_doublequote); }, nullptr},
+inline const py::dyn::Field snk_dyn_Pipes_attrs_[] = {
+    {"doublequote", [](Object*) -> Any { return py::box(Pipes::snk_h_value_doublequote); },
+        nullptr},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Pipes>())); }, "Pipes", 0, nullptr, 0, &snakehead::dyn::clone_object<Pipes>};
-inline const bool snk_dyn_Pipes_registered_ = snakehead::dyn::register_class(&snk_dyn_Pipes_);
+inline const py::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Pipes>())); }, "Pipes", 0, nullptr, 0,
+        &py::dyn::clone_object<Pipes>};
+inline const bool snk_dyn_Pipes_registered_ = py::dyn::register_class(&snk_dyn_Pipes_);
 
 // the names of class Semi for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Semi_attrs_[] = {
-    {"skipinitialspace", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(Semi::snk_h_value_skipinitialspace); }, nullptr},
+inline const py::dyn::Field snk_dyn_Semi_attrs_[] = {
+    {"skipinitialspace", [](Object*) -> Any { return py::box(Semi::snk_h_value_skipinitialspace); },
+        nullptr},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Semi>())); }, "Semi", 0, nullptr, 0, &snakehead::dyn::clone_object<Semi>};
-inline const bool snk_dyn_Semi_registered_ = snakehead::dyn::register_class(&snk_dyn_Semi_);
+inline const py::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Semi>())); }, "Semi", 0, nullptr, 0,
+        &py::dyn::clone_object<Semi>};
+inline const bool snk_dyn_Semi_registered_ = py::dyn::register_class(&snk_dyn_Semi_);
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Out_fields_[] = {
-    {"text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Out*>(o)->text); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<Out*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_Out_fields_[] = {
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Out*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Out*>(o)->text = py::stored<str>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Out_methods_[] = {
-    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Out*>(o)->init_(); return snakehead::Any(); }},
-    {"write", snk_dyn_Out_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Out*>(o)->write(a0_)); }},
+inline const py::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
+inline const py::dyn::Method snk_dyn_Out_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->init_();
+        return Any(); }},
+    {"write", snk_dyn_Out_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Out*>(o)->write(a0_)); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1, snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Out>()))); }, "Out.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Out>};
-inline const bool snk_dyn_Out_registered_ = snakehead::dyn::register_class(&snk_dyn_Out_);
+inline const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1,
+        snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Out>()))); }, "Out.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Out>};
+inline const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::std_csv_sniffer

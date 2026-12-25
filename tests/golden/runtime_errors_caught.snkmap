@@ -1,115 +1,113 @@
 snakehead-sourcemap 1
 file runtime_errors_caught.cppm runtime_errors_caught.py
 file runtime_errors_caught.impl.cpp runtime_errors_caught.py
-24 5 def rep(s: str, n: int) -> str:
-29 6 return s * n
-f 25 32 5 rep
-35 9 def grow(xs: list[int], n: int) -> list[int]:
-43 10 xs *= n
-47 11 return xs
-f 36 48 9 grow
-51 14 def saug(s: str, n: int) -> str:
-59 15 try:
-62 16 s *= n
-l 60 67
-71 18 print("s", s, e)
-l 68 81
-82 15 try:
-83 19 return s
-f 52 84 14 saug
-87 22 def half(n: int) -> float:
-92 23 return n * 0.5
-f 88 95 22 half
-98 26 def main() -> None:
-103 27 big = 10**400
-106 28 xs = [1, 2, 3]
-111 29 b = bytearray(b"abc")
-114 30 for k in range(40):
-120 31 try:
-123 33 case 0:
-125 34 print(rep("ab", big))
-129 35 case 1:
-131 36 print(grow(xs, big))
-136 37 case 2:
-138 38 print(saug("a", big))
-142 39 case 3:
-144 40 print(half(big))
-147 41 case 4:
-148 42 xs.insert(big, 1)
-151 43 case 5:
-152 44 xs.pop(big)
-155 45 case 6:
-157 46 print("a".center(big))
-162 47 case 7:
-164 48 print("a".zfill(big))
-169 49 case 8:
-171 50 print("a b".split(" ", big))
-177 51 case 9:
-179 52 print("a".replace("a", "b", big))
-184 53 case 10:
-186 54 print(xs[::0])
-190 55 case 11:
-192 56 print("abc"[::0])
-196 57 case 12:
-198 58 print(b"abc"[::0])
-203 59 case 13:
-204 60 del xs[big]
-207 61 case 14:
-208 62 b.insert(big, 1)
-211 63 case 15:
-212 64 b.insert(0, 256)
-214 65 case 16:
-215 66 b.pop(big)
-218 67 case 17:
-219 68 b.append(300)
-221 69 case 18:
-223 70 print(bytes(big))
-227 71 case 19:
-229 72 print(bytearray(-1))
-232 73 case 20:
-234 74 print(b"ab" * big)
-237 75 case 21:
-238 76 b *= big
-240 77 case 22:
-242 78 print(chr(big))
-247 79 case 23:
-249 80 print(f"{big:.2f}")
-252 81 case 24:
-254 82 print(str(big**20))
-258 83 case 25:
-259 84 print([big**20])
-262 85 case 26:
-264 86 print(f"{big**20}")
-268 87 case 27:
-270 88 print("%*d" % (big, 3))
-284 89 case 28:
-286 90 print("a".expandtabs(big))
-291 91 case 29:
-293 92 print(big / 3)
-296 93 case 30:
-298 94 print(300 in b)
-301 95 case 31:
-303 96 print(b.find(300))
-307 97 case 32:
-308 98 print(1.5 < big, big == 1.0)
-309 99 case 33:
-311 100 print("x".ljust(3, "ab"))
-315 101 case 34:
-317 102 print([1] * big)
-321 103 case 35:
-323 104 print("a".partition(""))
-327 105 case 36:
-329 106 print(b"a".split(b""))
-333 107 case 37:
-334 108 xs[::2] = [1]
-336 109 case 38:
-338 110 print({1: 2}.popitem())
-345 112 print(ord("ab"))
-l 121 349
-353 114 print(k, type(e).__name__, e)
-l 350 361
-362 31 try:
-365 115 print(xs, b)
-f 99 372 26 main
-375 118 main()
-f 376 383 1 <module>
+30 5 def rep(s: str, n: int) -> str:
+35 6 return s * n
+f 31 37 5 rep
+40 9 def grow(xs: list[int], n: int) -> list[int]:
+44 10 xs *= n
+45 11 return xs
+f 41 46 9 grow
+49 14 def saug(s: str, n: int) -> str:
+53 15 try:
+54 16 s *= n
+l 54 56
+58 18 print("s", s, e)
+l 57 60
+61 19 return s
+f 50 62 14 saug
+65 22 def half(n: int) -> float:
+70 23 return n * 0.5
+f 66 73 22 half
+76 26 def main() -> None:
+80 27 big = 10**400
+89 28 xs = [1, 2, 3]
+91 29 b = bytearray(b"abc")
+92 30 for k in range(40):
+95 31 try:
+96 33 case 0:
+98 34 print(rep("ab", big))
+100 35 case 1:
+102 36 print(grow(xs, big))
+104 37 case 2:
+106 38 print(saug("a", big))
+108 39 case 3:
+110 40 print(half(big))
+112 41 case 4:
+113 42 xs.insert(big, 1)
+114 43 case 5:
+115 44 xs.pop(big)
+116 45 case 6:
+118 46 print("a".center(big))
+120 47 case 7:
+122 48 print("a".zfill(big))
+124 49 case 8:
+126 50 print("a b".split(" ", big))
+128 51 case 9:
+130 52 print("a".replace("a", "b", big))
+132 53 case 10:
+134 54 print(xs[::0])
+136 55 case 11:
+138 56 print("abc"[::0])
+140 57 case 12:
+142 58 print(b"abc"[::0])
+145 59 case 13:
+146 60 del xs[big]
+147 61 case 14:
+148 62 b.insert(big, 1)
+149 63 case 15:
+150 64 b.insert(0, 256)
+151 65 case 16:
+152 66 b.pop(big)
+153 67 case 17:
+154 68 b.append(300)
+155 69 case 18:
+157 70 print(bytes(big))
+159 71 case 19:
+161 72 print(bytearray(-1))
+163 73 case 20:
+165 74 print(b"ab" * big)
+167 75 case 21:
+168 76 b *= big
+169 77 case 22:
+171 78 print(chr(big))
+173 79 case 23:
+175 80 print(f"{big:.2f}")
+178 81 case 24:
+180 82 print(str(big**20))
+182 83 case 25:
+183 84 print([big**20])
+184 85 case 26:
+186 86 print(f"{big**20}")
+188 87 case 27:
+190 88 print("%*d" % (big, 3))
+195 89 case 28:
+197 90 print("a".expandtabs(big))
+199 91 case 29:
+201 92 print(big / 3)
+204 93 case 30:
+206 94 print(300 in b)
+208 95 case 31:
+210 96 print(b.find(300))
+212 97 case 32:
+213 98 print(1.5 < big, big == 1.0)
+214 99 case 33:
+216 100 print("x".ljust(3, "ab"))
+218 101 case 34:
+220 102 print([1] * big)
+222 103 case 35:
+224 104 print("a".partition(""))
+226 105 case 36:
+228 106 print(b"a".split(b""))
+231 107 case 37:
+232 108 xs[::2] = [1]
+233 109 case 38:
+235 110 print({1: 2}.popitem())
+239 112 print(ord("ab"))
+l 96 242
+244 114 print(k, type(e).__name__, e)
+l 243 247
+250 115 print(xs, b)
+f 77 251 26 main
+254 118 main()
+f 255 259 1 <module>

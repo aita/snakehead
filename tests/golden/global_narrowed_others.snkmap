@@ -1,46 +1,45 @@
 snakehead-sourcemap 1
 file global_narrowed_others.cppm global_narrowed_others.py
-21 7 class E(Exception):
-38 11 def count() -> Iterator[int]:
+30 7 class E(Exception):
+47 11 def count() -> Iterator[int]:
 file global_narrowed_others.impl.cpp global_narrowed_others.py
-47 12 yield 1
-58 13 yield 2
-c 34 71 11 count
-109 23 def clear() -> None:
-111 25 it = None
-112 26 ex = None
-113 27 ty = None
-114 28 xs = None
-116 29 s = None
-121 32 def go(k: int) -> str:
-126 34 it = count()
-131 35 ex = E("m")
-133 36 ty = E
-134 37 xs = [1]
-136 38 s = "s"
-138 39 if (
-141 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
-188 47 clear()
-189 48 if k == 0:
-191 49 return str(next(it))
-205 50 if k == 2:
-209 51 return type(ty()).__name__
-229 52 if k == 3:
-231 53 return str(xs[0])
-245 54 return s.upper()
-249 55 return ""
-f 122 250 32 go
-253 16 it: Iterator[int] | None = None
-259 17 ex: Exception | None = None
-260 18 ty: type[E] | None = None
-261 19 xs: list[int] | None = None
-263 20 s: str | None = None
-266 58 for i in [0, 2, 3, 4]:
-275 59 try:
-279 60 print(go(i))
-l 276 284
-288 62 print(i, "raised")
-l 285 291
-292 59 try:
-f 254 295 1 <module>
-298 16 it: Iterator[int] | None = None
+41 12 yield 1
+51 13 yield 2
+c 31 63 11 count
+90 23 def clear() -> None:
+92 25 it = None
+93 26 ex = None
+94 27 ty = None
+95 28 xs = None
+97 29 s = None
+101 32 def go(k: int) -> str:
+105 34 it = count()
+111 35 ex = E("m")
+113 36 ty = E
+114 37 xs = [1]
+116 38 s = "s"
+117 39 if (
+122 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
+146 47 clear()
+147 48 if k == 0:
+149 49 return str(next(it))
+156 50 if k == 2:
+160 51 return type(ty()).__name__
+178 52 if k == 3:
+180 53 return str(xs[0])
+189 54 return s.upper()
+193 55 return ""
+f 102 194 32 go
+197 16 it: Iterator[int] | None = None
+202 17 ex: Exception | None = None
+203 18 ty: type[E] | None = None
+204 19 xs: list[int] | None = None
+206 20 s: str | None = None
+209 58 for i in [0, 2, 3, 4]:
+217 59 try:
+219 60 print(go(i))
+l 218 222
+224 62 print(i, "raised")
+l 223 226
+f 198 229 1 <module>
+233 16 it: Iterator[int] | None = None

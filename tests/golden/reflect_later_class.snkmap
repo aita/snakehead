@@ -3,18 +3,18 @@ file reflect_later_class.cppm reflect_later_class.py
 35 5 class A:
 48 11 class B:
 file reflect_later_class.impl.cpp reflect_later_class.py
-22 6 def __init__(self) -> None:
-24 7 self.n = 1
-25 8 self.b: B | None = None
-35 12 def __init__(self, a: A) -> None:
-37 13 self.a = a
-62 16 def main() -> None:
-67 17 a = A()
-68 18 a.b = B(a)
-77 19 for k in vars(a):
-87 20 print(k)
-94 21 for k, v in vars(a.b).items():
-113 22 print(k)
-f 63 118 16 main
-121 25 main()
-f 122 129 1 <module>
+27 6 def __init__(self) -> None:
+29 7 self.n = 1
+30 8 self.b: B | None = None
+34 12 def __init__(self, a: A) -> None:
+36 13 self.a = a
+40 16 def main() -> None:
+44 17 a = A()
+45 18 a.b = B(a)
+51 19 for k in vars(a):
+54 20 print(k)
+59 21 for k, v in vars(a.b).items():
+69 22 print(k)
+f 41 72 16 main
+75 25 main()
+f 76 80 1 <module>

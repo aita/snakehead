@@ -1,34 +1,32 @@
 snakehead-sourcemap 1
 file range_counter_division.cppm range_counter_division.py
 file range_counter_division.impl.cpp range_counter_division.py
-19 7 def halves(n: int) -> list[float]:
-24 8 return [i / 2 for i in range(n)]
-f 20 63 7 halves
-66 11 def pairs(n: int) -> list[tuple[float, bool]]:
-71 12 return [((i + 1) / 2, i == 1) for i in range(n)]
-f 67 111 11 pairs
-114 15 def loop(n: int) -> float:
-119 16 total = 0.0
-124 17 for i in range(n):
-138 18 total += i / 4
-143 19 for j in range(i):
-157 20 total += (i + j) / 8 + j / 2
-169 17 for i in range(n):
-173 18 total += i / 4
-174 19 for j in range(i):
-180 20 total += (i + j) / 8 + j / 2
-187 21 return total
-f 115 188 15 loop
-191 24 def past(a: int, b: int) -> list[float]:
-196 25 return [i / 2 for i in range(a, b)]
-f 192 217 24 past
-220 28 print(halves(4), pairs(3), loop(5))
-245 29 print(past(2**70, 2**70 + 2))
-250 30 try:
-254 31 print(past(2**1100, 2**1100 + 1))
-l 251 259
-263 33 print(e)
-l 260 272
-273 30 try:
-f 221 274 1 <module>
-277 28 print(halves(4), pairs(3), loop(5))
+24 7 def halves(n: int) -> list[float]:
+28 8 return [i / 2 for i in range(n)]
+f 25 56 7 halves
+59 11 def pairs(n: int) -> list[tuple[float, bool]]:
+63 12 return [((i + 1) / 2, i == 1) for i in range(n)]
+f 60 91 11 pairs
+94 15 def loop(n: int) -> float:
+98 16 total = 0.0
+103 17 for i in range(n):
+115 18 total += i / 4
+120 19 for j in range(i):
+132 20 total += (i + j) / 8 + j / 2
+145 18 total += i / 4
+146 19 for j in range(i):
+149 20 total += (i + j) / 8 + j / 2
+155 21 return total
+f 95 156 15 loop
+159 24 def past(a: int, b: int) -> list[float]:
+163 25 return [i / 2 for i in range(a, b)]
+f 160 179 24 past
+182 28 print(halves(4), pairs(3), loop(5))
+196 29 print(past(2**70, 2**70 + 2))
+204 30 try:
+206 31 print(past(2**1100, 2**1100 + 1))
+l 205 220
+222 33 print(e)
+l 221 224
+f 183 225 1 <module>
+229 28 print(halves(4), pairs(3), loop(5))

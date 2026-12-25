@@ -1,0 +1,27 @@
+snakehead-interface 1
+module threads_unshared_function (threads_unshared_function.py)
+imports threading
+class C: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Free: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Base: heap
+  field t: T
+  def __init__(t: T) -> None: noalloc; escapes t
+  def look() -> int: virtual; noalloc; overridden in threads_unshared_function.Fn
+class Pair(Base): heap
+  field a: A
+  def __init__(a: A) -> None: may raise RecursionError; may allocate; escapes a
+class Fn(Base): heap
+  field u: U
+  def __init__(f: Callable[[U], int], u: U) -> None: may raise RecursionError; noalloc; escapes f, u
+  def look() -> int: may raise RecursionError; may allocate
+def num(c: C) -> int: noalloc
+def go(b: Base[list[int]]) -> None: may raise ValueError, RecursionError; may allocate
+def go2(b: Base[Callable[[C], int]]) -> None: may raise ValueError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+cpp-interface 17f713ad3eab755a7ccf0e956d38cac2

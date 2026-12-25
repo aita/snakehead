@@ -1,54 +1,51 @@
 snakehead-sourcemap 1
 file dataclass_init_false_unset.cppm dataclass_init_false_unset.py
 0 60 main()
-34 10 class Temp:
+38 10 class Temp:
 file dataclass_init_false_unset.impl.cpp dataclass_init_false_unset.py
 0 60 main()
-g 35
-g 48
-58 16 def __init__(self, celsius: float) -> None:
-60 17 self.celsius = celsius
-64 19 def describe(self) -> str:
-70 20 return "temp " + str(self.celsius) + " " + self.label
-f 65 76 19 describe
-95 23 def main() -> None:
-112 24 t = Temp(20.0)
-115 25 print(t.celsius, t.label, t.count, t.describe())
-136 26 try:
-140 27 print(t.tags)
-l 137 144
-148 29 print("read:", e)
-l 145 157
-158 26 try:
-159 30 try:
-163 31 print(repr(t))
-l 160 173
-177 33 print("repr:", e)
-l 174 186
-187 30 try:
-188 34 keys: list[str] = []
-196 35 for k, val in vars(t).items():
-213 36 keys.append(k)
-216 37 print(keys)
-221 38 t.label = "z"
-223 39 keys2: list[str] = []
-227 40 for k, val in vars(t).items():
-244 41 keys2.append(k)
-249 42 print(keys2)
-254 43 t.tags = ["a", "b"]
-257 44 print(t.tags, repr(t))
-273 45 v = Temp(20.0)
-276 46 v.label = "z"
-278 47 v.tags = ["a", "b"]
-281 48 print(t == v)
-287 49 u = Temp(1.0)
-290 50 try:
-294 51 print(u == t)
-l 291 299
-303 53 print("eq:", e)
-l 300 312
-313 50 try:
-314 54 u.label = "z"
-316 55 u.tags = ["a", "b"]
-319 56 print(u == t, repr(u))
-f 96 334 23 main
+g 40
+g 53
+66 16 def __init__(self, celsius: float) -> None:
+68 17 self.celsius = celsius
+72 19 def describe(self) -> str:
+77 20 return "temp " + str(self.celsius) + " " + self.label
+f 73 82 19 describe
+85 23 def main() -> None:
+97 24 t = Temp(20.0)
+99 25 print(t.celsius, t.label, t.count, t.describe())
+109 26 try:
+111 27 print(t.tags)
+l 110 113
+115 29 print("read:", e)
+l 114 117
+118 30 try:
+120 31 print(repr(t))
+l 119 122
+124 33 print("repr:", e)
+l 123 126
+127 34 keys: list[str] = []
+132 35 for k, val in vars(t).items():
+140 36 keys.append(k)
+143 37 print(keys)
+144 38 t.label = "z"
+146 39 keys2: list[str] = []
+149 40 for k, val in vars(t).items():
+157 41 keys2.append(k)
+161 42 print(keys2)
+162 43 t.tags = ["a", "b"]
+165 44 print(t.tags, repr(t))
+170 45 v = Temp(20.0)
+171 46 v.label = "z"
+173 47 v.tags = ["a", "b"]
+176 48 print(t == v)
+178 49 u = Temp(1.0)
+179 50 try:
+181 51 print(u == t)
+l 180 183
+185 53 print("eq:", e)
+l 184 187
+188 54 u.label = "z"
+190 55 u.tags = ["a", "b"]
+193 56 print(u == t, repr(u))
+f 86 196 23 main

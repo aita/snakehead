@@ -20,415 +20,254 @@ import snakehead;
 
 namespace snk::jobs_many {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "jobs_many.py";
+
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Odd::init_(snakehead::Int n)
+SNK_SMALL void Odd::init_(Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "jobs_many.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, n, (str) value_1);
+
     // L10: super().__init__(f"odd {n}")
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::str value_1 = snakehead::format("odd ", n);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::set_exception_args(this, snakehead::box(value_1));
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    str value_1 = py::format("odd ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    py::set_exception_args(this, py::box(value_1));  SNK_DROP(value_1); SNK_GC();
+    this->n = py::stored<Int>(this, n);
 }
-
-void Odd::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Odd::gc_type{sizeof(Odd), &snakehead::trace_object<Odd>, nullptr, false, 0,
-                                     &Odd::descriptor};
-const snakehead::Descriptor Odd::descriptor{"Odd", &snakehead::Exception::descriptor, &Odd::gc_type,
-                                            "__main__", snakehead::type_id("__main__", "Odd"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Odd>, 2,
-                                            snakehead::ancestors<snakehead::BaseException,
-                                            snakehead::Exception>};
 
 // L14: def label(i: int) -> str:
-snakehead::str label(snakehead::Int i)
+str label(Int i)
 {
-    static constexpr snakehead::Function fn_{"label", "jobs_many.py", 14};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::list<snakehead::str> snk_h_comp_15_12;
-    SNK_ROOTS(depth_.context(), decltype(i), snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_15_12);
-    for (std::int64_t snk_h_v_k_15_12 = 0; snk_h_v_k_15_12 < 4; snk_h_v_k_15_12++) {
-        snakehead::shadow::safe_point();
+    SNK_DEF("label", 14, str);
+
+    list<str> comp;  SNK_ROOTS(i, comp, (list<str>) parts);
+    for (std::int64_t k = 0; k < 4; k++) {  SNK_GC();
         // L15: [str(i * k) for k in range(4)]
-        snakehead::str tmp_1 = snakehead::to_str(i * snakehead::small(snk_h_v_k_15_12));
-        SNK_CHECK(15);
-        snk_h_comp_15_12.append(tmp_1);
+        str tmp_1 = py::to_str(i * py::small(k));  SNK_CHECK(15);
+        comp.append(tmp_1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::list<snakehead::str> parts = snk_h_comp_15_12;
-    snakehead::shadow::root<2>(snk_roots_, parts);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    return snakehead::str("-").join(parts);
+            SNK_DROP(i);
+    list<str> parts = comp;  SNK_KEEP(parts); SNK_DROP(comp);
+    return str("-").join(parts);
 }
 
 // L19: def pair(i: int, name: str) -> tuple[str, int]:
-SNK_SMALL std::pair<snakehead::str, snakehead::Int> pair(snakehead::Int i, snakehead::str name)
+SNK_SMALL std::pair<str, Int> pair(Int i, str name)
 {
-    static constexpr snakehead::Function fn_{"pair", "jobs_many.py", 19};
-    SNK_FRAME(std::pair<snakehead::str, snakehead::Int>);
-    SNK_ENTER();
+    SNK_DEF("pair", 19, std::pair<str, Int>);  SNK_ROOTS(i, (str) value_1);
+
     // L20: return (name + str(i), i * 2)
-    SNK_ROOTS(depth_.context(), decltype(i), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::str value_1 = snakehead::format(name, i);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+    str value_1 = py::format(name, i);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
     return {value_1, i * 2};
 }
 
 // L23: def grid(n: int) -> list[list[str]]:
-snakehead::list<snakehead::list<snakehead::str>> grid(snakehead::Int n)
+list<list<str>> grid(Int n)
 {
-    static constexpr snakehead::Function fn_{"grid", "jobs_many.py", 23};
-    SNK_FRAME(snakehead::list<snakehead::list<snakehead::str>>);
-    SNK_ENTER();
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_24_11;
+    SNK_DEF("grid", 23, list<list<str>>);
+
+    list<list<str>> comp;
     // L24: [[str(i), str(i * i)] for i in range(n)]
-    snakehead::Int snk_h_v_i_24_11_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_24_11_to_1 = n;
-    std::int64_t snk_h_v_i_24_11_a_1 = 0;
-    std::int64_t snk_h_v_i_24_11_b_1 = 0;
-    bool snk_h_v_i_24_11_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_24_11_from_1, snk_h_v_i_24_11_to_1, 1, snk_h_v_i_24_11_a_1,
-                            snk_h_v_i_24_11_b_1, nullptr, &snk_h_v_i_24_11_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::str>>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_24_11);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_24_11_from_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_24_11_to_1);
-    if (snk_h_v_i_24_11_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_24_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_24_11_from_1,
-                                                                                        snk_h_v_i_24_11_to_1,
-                                                                                        1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_24_11_range_1);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_24_11_from_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_24_11_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_i_24_11_big_1;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_24_11_big_1);
-        for (; snk_h_v_i_24_11_range_1.next(snk_h_v_i_24_11_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_24_11_big_1);
-            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_24_11_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(24);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) tmp_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(24);
             // L24: [[str(i), str(i * i)] for i in range(n)]
-            snakehead::str tmp_1 = snakehead::to_str(snk_h_v_i_24_11_big_1);
-            snakehead::shadow::root<5>(snk_roots_, tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_24_11_big_1);
-            SNK_CHECK(24);
-            snakehead::str tmp_2 = snakehead::to_str(snk_h_v_i_24_11_big_1 * snk_h_v_i_24_11_big_1);
-            SNK_CHECK(24);
-            snk_h_comp_24_11.append(snakehead::list<snakehead::str>{tmp_1, tmp_2});
-            snakehead::shadow::unroot<5>(snk_roots_);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(24);
+            str tmp_2 = py::to_str(i_big_1 * i_big_1);  SNK_CHECK(24);
+            comp.append(list<str>{tmp_1, tmp_2});  SNK_DROP(tmp_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_i_24_11 = snk_h_v_i_24_11_a_1; snk_h_v_i_24_11 < snk_h_v_i_24_11_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(24);
-            const std::int64_t snk_h_v_i_24_11_end_1 = snakehead::range_block_end(snk_h_v_i_24_11,
-                                                                                  snk_h_v_i_24_11_b_1,
-                                                                                  1);
-            for (; snk_h_v_i_24_11 < snk_h_v_i_24_11_end_1; snk_h_v_i_24_11++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_24_11.append(snakehead::list<snakehead::str>{snakehead::to_str(snakehead::Int(snk_h_v_i_24_11)),
-                                                                        snakehead::to_str(snakehead::Int(snk_h_v_i_24_11) * snakehead::Int(snk_h_v_i_24_11))});
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(24);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
+                comp.append(list<str>{py::to_str(Int(i)), py::to_str(Int(i) * Int(i))});
             }
         }
     }
-    return snk_h_comp_24_11;
+    return comp;
 }
 
 // L27: def even(i: int) -> int:
-snakehead::Int even(snakehead::Int i)
+Int even(Int i)
 {
-    static constexpr snakehead::Function fn_{"even", "jobs_many.py", 27};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(i), Odd*);
-    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_DEF("even", 27, Int);  SNK_ROOTS(i, (Odd*) odd_1);
+
     if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 1) {
         // L29: raise Odd(i)
-        Odd* odd_1 = snakehead::init_rooted(snakehead::make<Odd>(), i);
-        snakehead::shadow::root<1>(snk_roots_, odd_1);
-        SNK_CHECK(29);
-        snakehead::shadow::safe_point();
+        Odd* odd_1 = py::init_rooted(py::make<Odd>(), i);  SNK_KEEP(odd_1); SNK_CHECK_GC(29);
         SNK_RAISE(odd_1, 29);
     }
     return i;
 }
 
 // L33: def tick(i: int) -> None:
-SNK_SMALL void tick(snakehead::Int i)
+SNK_SMALL void tick(Int i)
 {
-    static constexpr snakehead::Function fn_{"tick", "jobs_many.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{i, i + 1, i + 2};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    xs.clear();
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_DEF("tick", 33, void);
+
+    list<Int> xs{i, i + 1, i + 2};  SNK_ROOTS(xs);
+    xs.clear();  SNK_DROP(xs); SNK_GC();
 }
 
 // L38: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "jobs_many.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Executor*, snakehead::Future<snakehead::str>*,
-              snakehead::list<snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*>,
-              snakehead::list<snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*>,
-              snakehead::Int, snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*,
-              snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*,
-              std::pair<snakehead::str, snakehead::Int>, snakehead::str,
-              snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*,
-              snakehead::list<snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*>,
-              snakehead::list<snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*>,
-              snakehead::list<snakehead::list<snakehead::list<snakehead::str>>>,
-              snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*,
-              snakehead::list<snakehead::list<snakehead::list<snakehead::str>>>, snakehead::Int,
-              snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<snakehead::list<snakehead::str>>, snakehead::list<snakehead::str>,
-              snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*,
-              snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<snakehead::list<snakehead::str>>, snakehead::Int,
-              snakehead::Future<snakehead::Int>*);
-    snakehead::Executor* ex = snakehead::make_executor();
-    snakehead::shadow::root<0>(snk_roots_, ex);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 38, void);
+    SNK_ROOTS((py::Executor*) ex, (py::Future<str>*) tmp_1,
+            (list<py::Future<std::pair<str, Int>>*>) comp,
+            (list<py::Future<std::pair<str, Int>>*>) waiting, (Int) sum_of_comp,
+            (py::Future<std::pair<str, Int>>*) j_2, (py::Future<std::pair<str, Int>>*) item_1,
+            (std::pair<str, Int>) tmp_5, (str) snk_u, (py::Future<std::pair<str, Int>>*) item_2,
+            (list<py::Future<list<list<str>>>*>) comp_2, (list<py::Future<list<list<str>>>*>) grids,
+            (list<list<list<str>>>) comp_3, (py::Future<list<list<str>>>*) j_3,
+            (list<list<list<str>>>) kept, (Int) sum_of_comp_2, (list<list<str>>) g,
+            (list<list<str>>) item_3, (list<str>) item_4, (py::Future<list<list<str>>>*) item_5,
+            (list<list<str>>) tmp_8, (list<list<str>>) item_6, (Int) seen, (py::Future<Int>*) j);
+
+    py::Executor* ex = py::make_executor();  SNK_KEEP(ex); SNK_CHECK_GC(39);
     std::int64_t total = 0;
     std::int64_t i;
-    for (std::int64_t i = 0; i < 17000; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(41);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 17000, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
+    for (std::int64_t i = 0; i < 17000; ) {  SNK_GC_POLL(41);
+        const std::int64_t i_end_1 = py::range_block_end(i, 17000, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L42: total += len(ex.submit(label, i).result())
-            snakehead::Future<snakehead::str>* tmp_1 = snakehead::submit_job(ex,
-                                                                             +[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_many::label(a0); },
-                                                                             i);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
-            snakehead::shadow::root<0>(snk_roots_, ex);
-            SNK_CHECK(42);
-            snakehead::str tmp_2 = tmp_1->result();
-            snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(42);
-            total += snakehead::len(tmp_2).value();
+            py::Future<str>* tmp_1 = py::submit_job(ex,
+                    +[](Int a0) -> str { return jobs_many::label(a0); }, i);
+                    SNK_KEEP(tmp_1); SNK_CHECK(42);
+            str tmp_2 = tmp_1->result();  SNK_DROP(tmp_1); SNK_CHECK(42);
+            total += py::len(tmp_2).value();
         }
     }
-    snakehead::print("labels", total);
-    snakehead::shadow::safe_point();
-    for (std::int64_t i = 0; i < 17000; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(45);
-        const std::int64_t i_end_2 = snakehead::range_block_end(i, 17000, 1);
-        for (; i < i_end_2; i++) {
-            snakehead::shadow::safe_point();
-            snakehead::drop_job(snakehead::submit_job(ex,
-                                                      +[](snakehead::Int a0) -> snakehead::NoneType { ::snk::jobs_many::tick(a0); return {}; },
-                                                      i));
-            snakehead::shadow::root<0>(snk_roots_, ex);
-            SNK_CHECK(46);
+    py::print("labels", total);  SNK_GC();
+
+    for (std::int64_t i = 0; i < 17000; ) {  SNK_GC_POLL(45);
+
+        const std::int64_t i_end_2 = py::range_block_end(i, 17000, 1);
+        for (; i < i_end_2; i++) {  SNK_GC();
+            py::drop_job(py::submit_job(ex,
+                    +[](Int a0) -> py::NoneType { jobs_many::tick(a0); return {}; }, i));
+                    SNK_CHECK(46);
         }
     }
-    snakehead::print("ticks submitted");
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*> snk_h_comp_49_14;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_49_14);
-    for (std::int64_t snk_h_v_i_49_14 = 0; snk_h_v_i_49_14 < 500; snk_h_v_i_49_14++) {
-        snakehead::shadow::safe_point();
+    py::print("ticks submitted");  SNK_GC();
+
+    list<py::Future<std::pair<str, Int>>*> comp;  SNK_KEEP(comp);
+
+    for (std::int64_t i_2 = 0; i_2 < 500; i_2++) {  SNK_GC();
+
         // L49: [ex.submit(pair, i, "p") for i in range(500)]
-        snakehead::Future<std::pair<snakehead::str, snakehead::Int>>* tmp_3 = snakehead::submit_job(ex,
-                                                                                                    +[](snakehead::Int a0, snakehead::str a1) -> std::pair<snakehead::str,
-                                                                                                    snakehead::Int> { return ::snk::jobs_many::pair(a0, a1); },
-                                                                                                    snk_h_v_i_49_14,
-                                                                                                    "p");
-        snakehead::shadow::root<0>(snk_roots_, ex);
-        SNK_CHECK(49);
-        snk_h_comp_49_14.append(tmp_3);
+        py::Future<std::pair<str, Int>>* tmp_3 =
+                py::submit_job(ex, +[](Int a0,
+                str a1) -> std::pair<str, Int> { return jobs_many::pair(a0, a1); }, i_2, "p");
+                SNK_CHECK(49);
+        comp.append(tmp_3);
     }
-    snakehead::list<snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*> waiting = snk_h_comp_49_14;
-    snakehead::shadow::root<3>(snk_roots_, waiting);
-    // L50: print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-    snakehead::Int snk_h_sum_of_comp_50_22 = 0;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_sum_of_comp_50_22);
-    for (snakehead::Future<std::pair<snakehead::str, snakehead::Int>>* snk_h_v_j_50_22 : waiting) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_50_22);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(50);
+
+    list<py::Future<std::pair<str, Int>>*> waiting = comp;  SNK_KEEP(waiting);
+    // L50: print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0],
+    //         waiting[499].done())
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (py::Future<std::pair<str, Int>>* j_2 : waiting) {  SNK_KEEP(j_2); SNK_GC_POLL(50);
         // L50: j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-        std::pair<snakehead::str, snakehead::Int> tmp_4 = snk_h_v_j_50_22->result();
-        SNK_CHECK(50);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_sum_of_comp_50_22 += std::get<1>(tmp_4));
+        std::pair<str, Int> tmp_4 = j_2->result();  SNK_CHECK(50);
+        sum_of_comp += std::get<1>(tmp_4);  SNK_KEEP(sum_of_comp);
     }
-    snakehead::Future<std::pair<snakehead::str, snakehead::Int>>* item_1 = nullptr;
-    SNK_REQUIRE(waiting.item(499, item_1), 50);
-    snakehead::shadow::root<6>(snk_roots_, item_1);
-    std::pair<snakehead::str, snakehead::Int> tmp_5 = item_1->result();
-    snakehead::shadow::root<7>(snk_roots_, tmp_5);
-    SNK_CHECK(50);
-    snakehead::str snk_u = std::get<0>(tmp_5);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
-    snakehead::shadow::root<7>(snk_roots_, tmp_5);
-    snakehead::shadow::safe_point();
-    snakehead::Future<std::pair<snakehead::str, snakehead::Int>>* item_2 = nullptr;
-    SNK_REQUIRE(waiting.item(499, item_2), 50);
-    snakehead::shadow::root<9>(snk_roots_, item_2);
+    py::Future<std::pair<str, Int>>* item_1 = nullptr;
+    SNK_REQUIRE(waiting.item(499, item_1), 50);  SNK_KEEP(item_1);
+    std::pair<str, Int> tmp_5 = item_1->result();  SNK_KEEP(tmp_5); SNK_CHECK(50);
+    str snk_u = std::get<0>(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
+    py::Future<std::pair<str, Int>>* item_2 = nullptr;
+    SNK_REQUIRE(waiting.item(499, item_2), 50);  SNK_KEEP(item_2);
     bool snk_u_1 = item_2->done();
-    snakehead::print("pairs", snk_h_sum_of_comp_50_22, snk_u, snk_u_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_sum_of_comp_50_22);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*> snk_h_comp_52_12;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_52_12);
-    for (std::int64_t snk_h_v_n_52_12 = 1; snk_h_v_n_52_12 < 60; snk_h_v_n_52_12++) {
-        snakehead::shadow::safe_point();
+    py::print("pairs", sum_of_comp, snk_u, snk_u_1);  SNK_CHECK_GC(50);
+
+    list<py::Future<list<list<str>>>*> comp_2;  SNK_KEEP(comp_2);
+
+    for (std::int64_t n = 1; n < 60; n++) {  SNK_GC();
+
         // L52: [ex.submit(grid, n) for n in range(1, 60)]
-        snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>* tmp_6 = snakehead::submit_job(ex,
-                                                                                                           +[](snakehead::Int a0) -> snakehead::list<snakehead::list<snakehead::str>> { return ::snk::jobs_many::grid(a0); },
-                                                                                                           snk_h_v_n_52_12);
-        snakehead::shadow::root<0>(snk_roots_, ex);
-        SNK_CHECK(52);
-        snk_h_comp_52_12.append(tmp_6);
+        py::Future<list<list<str>>>* tmp_6 =
+                py::submit_job(ex, +[](Int a0) -> list<list<str>> { return jobs_many::grid(a0); },
+                n);  SNK_CHECK(52);
+        comp_2.append(tmp_6);
     }
-    snakehead::list<snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*> grids = snk_h_comp_52_12;
-    snakehead::shadow::root<11>(snk_roots_, grids);
-    snakehead::list<snakehead::list<snakehead::list<snakehead::str>>> snk_h_comp_53_11;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_53_11);
-    for (snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>* snk_h_v_j_53_11 : grids) {
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_j_53_11);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(53);
+
+    list<py::Future<list<list<str>>>*> grids = comp_2;  SNK_KEEP(grids);
+    list<list<list<str>>> comp_3;  SNK_KEEP(comp_3);
+    for (py::Future<list<list<str>>>* j_3 : grids) {  SNK_KEEP(j_3); SNK_GC_POLL(53);
         // L53: [j.result() for j in grids]
-        snakehead::list<snakehead::list<snakehead::str>> tmp_7 = snk_h_v_j_53_11->result();
-        SNK_CHECK(53);
-        snk_h_comp_53_11.append(tmp_7);
+        list<list<str>> tmp_7 = j_3->result();  SNK_CHECK(53);
+        comp_3.append(tmp_7);
     }
-    snakehead::list<snakehead::list<snakehead::list<snakehead::str>>> kept = snk_h_comp_53_11;
-    snakehead::shadow::root<14>(snk_roots_, kept);
+    list<list<list<str>>> kept = comp_3;  SNK_KEEP(kept);
     // L54: print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
-    snakehead::Int snk_h_sum_of_comp_54_22 = 0;
-    snakehead::shadow::root<15>(snk_roots_, snk_h_sum_of_comp_54_22);
-    for (snakehead::list<snakehead::list<snakehead::str>> snk_h_v_g_54_22 : kept) {
-        snakehead::shadow::root<16>(snk_roots_, snk_h_v_g_54_22);
-        SNK_SAFEPOINT(54);
-        snakehead::shadow::root<15>(snk_roots_,
-                                    snk_h_sum_of_comp_54_22 += snakehead::len(snk_h_v_g_54_22));
-        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_54_22);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_sum_of_comp_54_22);
+    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
+    for (list<list<str>> g : kept) {  SNK_KEEP(g); SNK_POLL(54);
+        sum_of_comp_2 += py::len(g);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
-    snakehead::list<snakehead::list<snakehead::str>> item_3 = snakehead::unfilled<snakehead::list<snakehead::list<snakehead::str>>>();
-    SNK_REQUIRE(kept.item(-1, item_3), 54);
-    snakehead::shadow::root<17>(snk_roots_, item_3);
-    snakehead::list<snakehead::str> item_4 = snakehead::unfilled<snakehead::list<snakehead::str>>();
-    SNK_REQUIRE(item_3.item(-1, item_4), 54);
-    snakehead::shadow::root<18>(snk_roots_, item_4);
-    snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>* item_5 = nullptr;
-    SNK_REQUIRE(grids.item(0, item_5), 54);
-    snakehead::shadow::root<19>(snk_roots_, item_5);
-    snakehead::list<snakehead::list<snakehead::str>> tmp_8 = item_5->result();
-    snakehead::shadow::root<20>(snk_roots_, tmp_8);
-    SNK_CHECK(54);
-    snakehead::list<snakehead::list<snakehead::str>> item_6 = snakehead::unfilled<snakehead::list<snakehead::list<snakehead::str>>>();
-    SNK_REQUIRE(kept.item(0, item_6), 54);
-    snakehead::shadow::root<21>(snk_roots_, item_6);
-    snakehead::print("grids", snk_h_sum_of_comp_54_22, item_4, snakehead::py_eq(tmp_8, item_6));
-    snakehead::shadow::root<18>(snk_roots_, item_4);
-    snakehead::shadow::root<21>(snk_roots_, item_6);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_sum_of_comp_54_22);
-    snakehead::shadow::root<20>(snk_roots_, tmp_8);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+    list<list<str>> item_3 = py::unfilled<list<list<str>>>();
+    SNK_REQUIRE(kept.item(-1, item_3), 54);  SNK_KEEP(item_3);
+    list<str> item_4 = py::unfilled<list<str>>();
+    SNK_REQUIRE(item_3.item(-1, item_4), 54);  SNK_KEEP(item_4);
+    py::Future<list<list<str>>>* item_5 = nullptr;
+    SNK_REQUIRE(grids.item(0, item_5), 54);  SNK_KEEP(item_5);
+    list<list<str>> tmp_8 = item_5->result();  SNK_KEEP(tmp_8); SNK_CHECK(54);
+    list<list<str>> item_6 = py::unfilled<list<list<str>>>();
+    SNK_REQUIRE(kept.item(0, item_6), 54);  SNK_KEEP(item_6);
+    py::print("grids", sum_of_comp_2, item_4, py::py_eq(tmp_8, item_6));  SNK_CHECK_GC(54);
+
     std::int64_t odd = 0;
-    snakehead::Int seen = 0;
-    snakehead::shadow::root<22>(snk_roots_, seen);
-    for (std::int64_t i = 0; i < 300; i++) {
-        snakehead::shadow::safe_point();
-        snakehead::Future<snakehead::Int>* j = snakehead::submit_job(ex,
-                                                                     +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_many::even(a0); },
-                                                                     i);
-        snakehead::shadow::root<23>(snk_roots_, j);
-        snakehead::shadow::root<0>(snk_roots_, ex);
-        SNK_CHECK(59);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L61: seen += j.result()
-                snakehead::Int tmp_9 = j->result();
-                SNK_CHECK(61);
-                snakehead::shadow::root<22>(snk_roots_, seen += tmp_9);
-            },
-            snakehead::except<Odd>([&](Odd* e) {
-                SNK_FRAME(void);
-                odd += 1;
-                snakehead::try_(
-                    [&] {
-                        SNK_FRAME(void);
-                        j->result();
-                        SNK_CHECK(65);
-                    },
-                    snakehead::except<Odd>([&](Odd* again) {
-                        // L67: if again.n == e.n == i:
-                        //          seen += 1
-                        snakehead::Int tmp_10 = again->n;
-                        snakehead::Int tmp_11 = e->n;
-                        if (tmp_10 == tmp_11 && tmp_11 == i) {
-                            snakehead::shadow::root<22>(snk_roots_, seen += 1);
-                        }
-                    }));
-                SNK_PASS
-            }));
-        snakehead::shadow::unroot<23>(snk_roots_);
-        SNK_PASS
+    Int seen = 0;  SNK_KEEP(seen);
+    for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
+        py::Future<Int>* j = py::submit_job(ex, +[](Int a0) -> Int { return jobs_many::even(a0); },
+                i);  SNK_KEEP(j); SNK_CHECK(59);
+        SNK_TRY {
+            // L61: seen += j.result()
+            Int tmp_9 = j->result();  SNK_CHECK(61);
+            seen += tmp_9;  SNK_KEEP(seen);
+        } SNK_EXCEPT(Odd, e) {
+            odd += 1;
+            SNK_TRY {
+                j->result();  SNK_CHECK(65);
+            } SNK_EXCEPT(Odd, again) {
+                // L67: if again.n == e.n == i:
+                //          seen += 1
+                Int tmp_10 = again->n;
+                Int tmp_11 = e->n;
+                if (tmp_10 == tmp_11 && tmp_11 == i) {
+                    seen += 1;  SNK_KEEP(seen);
+                }
+            } SNK_END_TRY
+        } SNK_END_GUARD  SNK_DROP(j); SNK_PASS();
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::print("odds", odd, seen);
-    snakehead::shadow::root<22>(snk_roots_, seen);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
+            SNK_DROP(ex, grids, item_1, item_2, item_3, item_4, item_5, item_6);
+            SNK_DROP(kept, comp, comp_2, comp_3, snk_u, tmp_5, tmp_8, waiting);
+    py::print("odds", odd, seen);  SNK_CHECK_GC(69);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Odd::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, nullptr, false, 0,
+        &Odd::descriptor};
+const py::Descriptor Odd::descriptor{"Odd", &Exception::descriptor, &Odd::gc_type, "__main__",
+        py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::jobs_many

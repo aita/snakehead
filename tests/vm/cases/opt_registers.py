@@ -1,4 +1,4 @@
-# A function near the VM's 256 registers as it is written is left so (compiler/lib/opt/opt.ml)
+# A function near the VM's 256 registers as it is written is left so (compiler/ocaml/src/opt/opt.ml)
 
 
 def many(xs: list[int], ss: list[str]) -> int:

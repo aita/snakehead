@@ -17,23 +17,18 @@ import snakehead;
 
 namespace snk::containers {
 
+using py::set;
+
+constexpr const char* snk_file_ = "containers.py";
+
 // L5: def word_counts(words: list[str]) -> dict[str, int]:
-snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snakehead::str> words)
+dict<str, Int> word_counts(list<str> words)
 {
-    static constexpr snakehead::Function fn_{"word_counts", "containers.py", 5};
-    SNK_FRAME(snakehead::dict<snakehead::str, snakehead::Int>);
-    SNK_ENTER();
-    snakehead::dict<snakehead::str, snakehead::Int> counts;
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::dict<snakehead::str, snakehead::Int>,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, words);
-    snakehead::shadow::root<1>(snk_roots_, counts);
-    for (snakehead::str w : words) {
-        snakehead::shadow::root<2>(snk_roots_, w);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(7);
+    SNK_DEF("word_counts", 5, dict<str, Int>);
+
+    dict<str, Int> counts;  SNK_ROOTS(words, counts, (str) w);
+    for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(7);
         counts.add_or(w, 0, 1);
-        snakehead::shadow::root<2>(snk_roots_, w);
     }
     return counts;
 }
@@ -41,151 +36,75 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
 // L15: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "containers.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int,
-              snakehead::shadow::ErasedWide, std::pair<snakehead::str, snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::str, snakehead::Int, snakehead::set<snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::set<snakehead::Int>,
-              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::dict<snakehead::Int,
-              snakehead::Int>);
-    snakehead::dict<snakehead::str, snakehead::Int> counts = ::snk::containers::word_counts(snakehead::list<snakehead::str>{"b",
-                                                                                                                            "a",
-                                                                                                                            "b",
-                                                                                                                            "c",
-                                                                                                                            "a",
-                                                                                                                            "b"});
-    snakehead::shadow::root<0>(snk_roots_, counts);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    snakehead::Int n;
-    snakehead::shadow::root<1>(snk_roots_, n);
+    SNK_DEF("main", 15, void);
+    SNK_ROOTS((dict<str, Int>) counts, (Int) n, (py::shadow::ErasedWide) held,
+            (std::pair<str, Int>) item17_8, (Int) snk_u, (Int) item_1, (Int) total,
+            (py::shadow::ErasedWide) held_2, (Int) n_item_1, (str) k, (Int) removed,
+            (set<Int>) seen, (py::shadow::ErasedWide) held_3, (Int) x, (set<Int>) odd,
+            (dict<Int, Int>) squares, (dict<Int, Int>) empty);
+
+    dict<str, Int> counts = containers::word_counts(list<str>{"b", "a", "b", "c", "a", "b"});
+            SNK_KEEP(counts); SNK_CHECK_GC(16);
+    Int n;  SNK_KEEP(n);
     {
-        auto&& snk_held_1 = counts.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (std::pair<snakehead::str, snakehead::Int> snk_h_item17_8 : snk_held_1) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_item17_8);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(17);
+        auto&& held = counts.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, Int> item17_8 : held) {  SNK_KEEP(item17_8); SNK_GC_POLL(17);
             // L17: for word, n in counts.items():
-            std::pair<snakehead::str, snakehead::Int> values_1 = snk_h_item17_8;
-            snakehead::str word = values_1.first;
-            snakehead::shadow::root<1>(snk_roots_, n = values_1.second);
-            snakehead::print(word, n);
-            snakehead::shadow::root<1>(snk_roots_, n);
-            SNK_CHECK(18);
+            std::pair<str, Int> values_1 = item17_8;
+            str word = values_1.first;
+            n = values_1.second;  SNK_KEEP(n);
+            py::print(word, n);  SNK_CHECK(18);
         }
     }
     // L19: print(len(counts), counts["b"], counts.get("z", 0), "a" in counts, "z" not in counts)
-    snakehead::Int snk_u = snakehead::len(counts);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::Int item_1{};
-    SNK_REQUIRE(counts.item("b", item_1), 19);
-    snakehead::shadow::root<5>(snk_roots_, item_1);
-    snakehead::print(snk_u, item_1, counts.get("z", 0), counts.contains("a"),
-                     !counts.contains("z"));
-    snakehead::shadow::root<5>(snk_roots_, item_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::print(counts);
-    snakehead::shadow::root<0>(snk_roots_, counts);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::Int total = 0;
-    snakehead::shadow::root<6>(snk_roots_, total);
+    Int snk_u = py::len(counts);  SNK_KEEP(snk_u);
+    Int item_1{};
+    SNK_REQUIRE(counts.item("b", item_1), 19);  SNK_KEEP(item_1);
+    py::print(snk_u, item_1, counts.get("z", 0), counts.contains("a"), !counts.contains("z"));
+            SNK_CHECK_GC(19);
+    py::print(counts);  SNK_CHECK_GC(20);
+    Int total = 0;  SNK_KEEP(total);
     {
-        auto&& snk_held_2 = counts.values();
-        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
-        for (snakehead::Int n_item_1 : snk_held_2) {
-            snakehead::shadow::root<8>(snk_roots_, n_item_1);
-            snakehead::shadow::root<1>(snk_roots_, n = n_item_1);
-            SNK_SAFEPOINT(22);
-            snakehead::shadow::root<6>(snk_roots_, total += n);
-            snakehead::shadow::safe_point_big(total);
-            snakehead::shadow::root<6>(snk_roots_, total);
+        auto&& held_2 = counts.values();  SNK_KEEP(held_2); SNK_GC();
+        for (Int n_item_1 : held_2) {  SNK_KEEP(n_item_1);
+            n = n_item_1;  SNK_KEEP(n); SNK_POLL(22);
+            total += n;  SNK_KEEP(total); SNK_GC_BIG(total);
         }
     }
-    for (snakehead::str k : counts) {
-        snakehead::shadow::root<9>(snk_roots_, k);
-        SNK_SAFEPOINT(24);
-        snakehead::shadow::root<6>(snk_roots_, total += snakehead::len(k));
-        snakehead::shadow::safe_point_big(total);
-        snakehead::shadow::root<6>(snk_roots_, total);
+    for (str k : counts) {  SNK_KEEP(k); SNK_POLL(24);
+        total += py::len(k);  SNK_KEEP(total); SNK_GC_BIG(total);
     }
-    snakehead::print("total", total);
-    snakehead::shadow::root<6>(snk_roots_, total);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::Int removed = counts.pop("a");
-    snakehead::shadow::root<10>(snk_roots_, removed);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    counts.setdefault("d", 9);
-    snakehead::shadow::safe_point();
-    counts.erase("c");
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::print(removed, counts, counts.pop("q", -1));
-    snakehead::shadow::root<0>(snk_roots_, counts);
-    snakehead::shadow::root<10>(snk_roots_, removed);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::set<snakehead::Int> seen;
-    snakehead::shadow::root<11>(snk_roots_, seen);
+    py::print("total", total);  SNK_CHECK_GC(26);
+    Int removed = counts.pop("a");  SNK_KEEP(removed); SNK_CHECK_GC(27);
+    counts.setdefault("d", 9);  SNK_GC();
+    counts.erase("c");  SNK_CHECK_GC(29);
+    py::print(removed, counts, counts.pop("q", -1));  SNK_CHECK_GC(30);
+
+    set<Int> seen;  SNK_KEEP(seen);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{5, 3, 5, 1, 3, 8};
-        snakehead::shadow::root<12>(snk_roots_, snk_held_3);
-        for (snakehead::Int x : snk_held_3) {
-            snakehead::shadow::root<13>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(33);
+        auto&& held_3 = list<Int>{5, 3, 5, 1, 3, 8};  SNK_KEEP(held_3);
+        for (Int x : held_3) {  SNK_KEEP(x); SNK_GC_POLL(33);
             seen.add(x);
-            snakehead::shadow::root<13>(snk_roots_, x);
         }
     }
-    seen.discard(8);
-    snakehead::shadow::safe_point();
-    seen.remove(1);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    snakehead::set<snakehead::Int> odd = snakehead::set_constant<snakehead::Int>({1, 3, 5, 7});
-    snakehead::shadow::root<14>(snk_roots_, odd);
-    snakehead::shadow::safe_point();
-    snakehead::print(seen.sorted(), (seen | odd).sorted(), (seen & odd).sorted(),
-                     (odd - seen).sorted(), seen.contains(3), snakehead::len(seen));
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::Int, snakehead::Int> squares = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
-                                                                                                              {2, 4},
-                                                                                                              {3, 9}};
-    snakehead::shadow::root<15>(snk_roots_, squares);
+    seen.discard(8);  SNK_GC();
+    seen.remove(1);  SNK_CHECK_GC(36);
+    set<Int> odd = py::set_constant<Int>({1, 3, 5, 7});  SNK_KEEP(odd); SNK_GC();
+    py::print(seen.sorted(), (seen | odd).sorted(), (seen & odd).sorted(), (odd - seen).sorted(),
+            seen.contains(3), py::len(seen));  SNK_DROP(odd, seen); SNK_CHECK_GC(38);
+    dict<Int, Int> squares = dict<Int, Int>{{1, 1}, {2, 4}, {3, 9}};  SNK_KEEP(squares);
     squares.set(4, 16);
     squares.set(2, 0);
-    snakehead::print(squares, snakehead::len(squares) != 0, snakehead::len(squares) == 0);
-    snakehead::shadow::root<15>(snk_roots_, squares);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::Int, snakehead::Int> empty;
-    snakehead::shadow::root<16>(snk_roots_, empty);
-    if (snakehead::len(empty) == 0) {
-        snakehead::print("empty");
-        snakehead::shadow::safe_point();
+    py::print(squares, py::len(squares) != 0, py::len(squares) == 0);  SNK_CHECK_GC(42);
+    dict<Int, Int> empty;  SNK_KEEP(empty);
+    if (py::len(empty) == 0) {
+        py::print("empty");  SNK_GC();
     }
-    snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_DROP(empty);
     // L46: print(squares[10])
-    snakehead::Int item_2{};
-    SNK_REQUIRE(squares.item(10, item_2), 46);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::print(item_2);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
+    Int item_2{};
+    SNK_REQUIRE(squares.item(10, item_2), 46);  SNK_DROP(squares);
+    py::print(item_2);  SNK_CHECK_GC(46);
 }
 
 }  // namespace snk::containers

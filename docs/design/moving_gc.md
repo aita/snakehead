@@ -200,7 +200,7 @@ collector needs the field's address.
 
 - **Generated classes.** Their traces already pass through `snakehead::trace(Tracer&, T* const&)`
   (`core.hpp`), which has that address. The compiler's `trace_fields` calls `snakehead::trace`
-  for each field (`compiler/lib/lower/decls.ml`, `trace_method`), so generated code needs no
+  for each field (`compiler/ocaml/src/lower/decls.ml`, `trace_method`), so generated code needs no
   change.
 - **The runtime's own traces.** About 57 places in `runtime/include` and `runtime/src` call
   `t.mark(x)` on a field, and `t.slot(&x)` exists for one of them. They change to

@@ -4,7 +4,7 @@
     python tests/dynamic_tables_test.py [--snakehead PATH] [-j N] [--shard K/N] [FILE ...]
 
 A program with a dynamic module (json, copy) has a table of each of its plain classes, typed ones
-too (compiler/lib/lower/dyn_tables.ml): their fields, methods and constructors, whatever their
+too (compiler/ocaml/src/lower/dyn_tables.ml): their fields, methods and constructors, whatever their
 types. So each program of tests/cases and tests/corpus that has a class is compiled to C++ with an
 import of a dynamic module added, and each generated source is checked by clang (-fsyntax-only).
 A program of 300 classes is built and run as well.
@@ -97,7 +97,7 @@ def many_classes(snakehead: Path, work: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description="typed classes beside dynamic code: their tables' C++ compiles")
     ap.add_argument("files", nargs="*", type=Path)
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 2)
     shard.add_option(ap)
     args = ap.parse_args()

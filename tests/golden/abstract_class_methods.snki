@@ -1,0 +1,19 @@
+snakehead-interface 1
+module abstract_class_methods (abstract_class_methods.py)
+imports abc
+class A(abc.ABC): heap
+  def make() -> A: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in abstract_class_methods.B
+  def p() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in abstract_class_methods.B
+  def s(x: int) -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in abstract_class_methods.B
+class B(A): heap
+  field v: int
+  def __init__() -> None: noalloc
+  def make() -> A: may raise RecursionError; may allocate
+  def p() -> int: noalloc
+  def s(x: int) -> int: may allocate
+  def $new_2_B_0() -> B: may raise RecursionError; may allocate
+def use(a: A) -> None: may raise ValueError, NotImplementedError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, ValueError, NotImplementedError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, NotImplementedError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, NotImplementedError; may allocate
+cpp-interface fe170fa8c49f7d3f015f11fb0135c722

@@ -19,51 +19,34 @@ import snakehead;
 
 namespace snk::optional_truth {
 
+using py::AssertionError, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "optional_truth.py";
+
 // L6: def __init__(self, name: str, next: "Node | None") -> None:
-SNK_SMALL void Node::init_(snakehead::str name, Node* next)
+SNK_SMALL void Node::init_(str name, Node* next)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->next = next;
 }
 
-void Node::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->next);
-}
-
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
-
 // L11: def give(s: str | None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> give(std::variant<snakehead::str,
-                                                            std::monostate> s)
+SNK_SMALL Optional<str> give(Optional<str> s)
 {
-    static constexpr snakehead::Function fn_{"give", "optional_truth.py", 11};
-    SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::print("give", ::snk::optional_truth::union_text_(s));
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    SNK_DEF("give", 11, Optional<str>);  SNK_ROOTS(s);
+
+    py::print("give", optional_truth::union_text_(s));  SNK_CHECK_GC(12);
     return s;
 }
 
 // L16: def names(n: Node | None) -> list[str]:
-snakehead::list<snakehead::str> names(Node* n)
+list<str> names(Node* n)
 {
-    static constexpr snakehead::Function fn_{"names", "optional_truth.py", 16};
-    SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
-    snakehead::list<snakehead::str> out_;
-    while (n != nullptr) {
-        snakehead::shadow::safe_point_with(n, out_);
-        SNK_SAFEPOINT(18);
+    SNK_DEF("names", 16, list<str>);
+
+    list<str> out_;
+    while (n != none) {  SNK_GC_WITH(n, out_); SNK_POLL(18);
         out_.append(n->name);
         n = n->next;
     }
@@ -71,232 +54,145 @@ snakehead::list<snakehead::str> names(Node* n)
 }
 
 // L24: def second(n: Node | None) -> str:
-SNK_SMALL snakehead::str second(Node* n)
+SNK_SMALL str second(Node* n)
 {
-    static constexpr snakehead::Function fn_{"second", "optional_truth.py", 24};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("second", 24, str);
+
     // L25: if n and n.next and n.next.name:
     //          return n.next.name
-    bool and_1 = n != nullptr;
-    if (and_1) {
-        and_1 = n->next != nullptr;
-    }
-    if (and_1) {
-        SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "name"), 25);
-        and_1 = snakehead::len(snakehead::not_none(n->next)->name) != 0;
-    }
-    if (and_1) {
-        // L26: return n.next.name
-        SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "name"), 26);
-        return snakehead::not_none(n->next)->name;
+    if (n != none && n->next != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(n->next, "name"), 25);
+        if (py::len(py::not_none(n->next)->name) != 0) {
+            // L26: return n.next.name
+            SNK_REQUIRE(py::not_none_attr_ok(n->next, "name"), 26);
+            return py::not_none(n->next)->name;
+        }
     }
     return "none";
 }
 
 // L30: def text(s: str | None) -> str:
-SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s)
+SNK_SMALL str text(Optional<str> s)
 {
-    static constexpr snakehead::Function fn_{"text", "optional_truth.py", 30};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    if (!(s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0)) {
-        snakehead::shadow::root<0>(snk_roots_, s);
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
-        SNK_CHECK(31);
-        snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_DEF("text", 30, str);  SNK_ROOTS(s);
+
+    if (!py::truthy(s)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(31);
     }
-    snakehead::shadow::safe_point();
-    return (*std::get_if<0>(&s)).upper();
+            SNK_GC();
+    return (*s).upper();
 }
 
 // L35: def size(s: str | None) -> int:
-SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s)
+SNK_SMALL Int size(Optional<str> s)
 {
-    return s.index() != 1 &&
-           snakehead::len(*std::get_if<0>(&s)) != 0 ? snakehead::len(*std::get_if<0>(&s)) : snakehead::Int(-1);
+    return py::truthy(s) ? py::len(*s) : Int(-1);
 }
 
 // L39: def early(s: str | None, k: int | None) -> int:
-SNK_SMALL snakehead::Int early(std::variant<snakehead::str, std::monostate> s,
-                               std::variant<snakehead::Int, std::monostate> k)
+SNK_SMALL Int early(Optional<str> s, Optional<Int> k)
 {
-    if (!(s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0) || !(k.index() != 1 && *std::get_if<0>(&k) != 0)) {
+    if (!py::truthy(s) || !py::truthy(k)) {
         return 0;
     }
-    return snakehead::len(*std::get_if<0>(&s)) * *std::get_if<0>(&k);
+    return py::len(*s) * *k;
 }
 
 // L45: def picked(xs: list[str | None]) -> list[str]:
-snakehead::list<snakehead::str> picked(snakehead::list<std::variant<snakehead::str,
-                                       std::monostate>> xs)
+list<str> picked(list<Optional<str>> xs)
 {
-    static constexpr snakehead::Function fn_{"picked", "optional_truth.py", 45};
-    SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
-    snakehead::list<snakehead::str> snk_h_comp_46_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::str>,
-              std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_46_11);
-    for (std::variant<snakehead::str, std::monostate> snk_h_v_x_46_11 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_46_11);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(46);
-        if (snk_h_v_x_46_11.index() != 1 && snakehead::len(*std::get_if<0>(&snk_h_v_x_46_11)) != 0) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_46_11);
-            snk_h_comp_46_11.append((*std::get_if<0>(&snk_h_v_x_46_11)).upper());
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_46_11);
-        } else {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_46_11);
+    SNK_DEF("picked", 45, list<str>);
+
+    list<str> comp;  SNK_ROOTS(xs, comp, (Optional<str>) x);
+    for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(46);
+        if (py::truthy(x)) {
+            comp.append((*x).upper());
         }
     }
-    return snk_h_comp_46_11;
+    return comp;
 }
 
 // L49: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "optional_truth.py", 49};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, Node*, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::str, std::variant<snakehead::str, std::monostate>,
-              snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str,
-              snakehead::Int, std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>);
-    snakehead::stack<Node> node_obj;
-    snakehead::shadow::root<0>(snk_roots_, node_obj);
-    Node* n = snakehead::init(node_obj.make(), "a",
-                              snakehead::init(snakehead::make<Node>(), "b", nullptr));
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 49, void);
+    SNK_ROOTS((py::stack<Node>) node_obj, (Node*) n, (list<str>) names_1, (str) text_1, (str) r,
+            (Optional<str>) part_operand, (str) part_chosen, (Optional<str>) part_operand_2,
+            (str) part_chosen_2, (Int) k, (Optional<str>) last, (Optional<str>) value_1,
+            (Optional<str>) give_1);
+
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    Node* n = py::init(node_obj.make(), "a", py::init(py::make<Node>(), "b", nullptr));
+            SNK_KEEP(n); SNK_GC();
     // L51: print(names(n), names(None), second(n), second(n.next), second(None))
-    snakehead::list<snakehead::str> names_1 = ::snk::optional_truth::names(n);
-    snakehead::shadow::root<2>(snk_roots_, names_1);
-    SNK_CHECK(51);
-    snakehead::list<snakehead::str> names_2 = ::snk::optional_truth::names(nullptr);
-    SNK_CHECK(51);
-    snakehead::str second_1 = ::snk::optional_truth::second(n);
-    SNK_CHECK(51);
-    snakehead::str second_2 = ::snk::optional_truth::second(n->next);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(51);
-    snakehead::str second_3 = ::snk::optional_truth::second(nullptr);
-    SNK_CHECK(51);
-    snakehead::print(names_1, names_2, second_1, second_2, second_3);
-    snakehead::shadow::root<2>(snk_roots_, names_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    // L52: print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
-    snakehead::str text_1 = ::snk::optional_truth::text(std::variant<snakehead::str,
-                                                        std::monostate>{std::in_place_index<0>, "x"});
-    snakehead::shadow::root<3>(snk_roots_, text_1);
-    SNK_CHECK(52);
-    snakehead::print(text_1,
-                     ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}),
-                     ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
-                     ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}),
-                     ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "ab"}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
-                     ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
-                     ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "ab"}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    snakehead::shadow::root<3>(snk_roots_, text_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::optional_truth::text(std::variant<snakehead::str,
-                                        std::monostate>{std::in_place_index<0>, ""});
-            SNK_CHECK(54);
-        },
-        snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
-            snakehead::print("assert");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    list<str> names_1 = optional_truth::names(n);  SNK_KEEP(names_1); SNK_CHECK(51);
+    list<str> names_2 = optional_truth::names(nullptr);  SNK_CHECK(51);
+    str second_1 = optional_truth::second(n);  SNK_CHECK(51);
+    str second_2 = optional_truth::second(n->next);  SNK_DROP(n); SNK_CHECK(51);
+    str second_3 = optional_truth::second(nullptr);  SNK_CHECK(51);
+    py::print(names_1, names_2, second_1, second_2, second_3);  SNK_DROP(names_1); SNK_CHECK_GC(51);
+    // L52: print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3),
+    //         early("ab", None))
+    str text_1 = optional_truth::text(Optional<str>{py::some, "x"});
+            SNK_KEEP(text_1); SNK_CHECK(52);
+    py::print(text_1, optional_truth::size(Optional<str>{py::some, "abc"}),
+            optional_truth::size(Optional<str>{py::nothing}),
+            optional_truth::size(Optional<str>{py::some, ""}),
+            optional_truth::early(Optional<str>{py::some, "ab"}, Optional<Int>{py::some, 3}),
+            optional_truth::early(Optional<str>{py::some, ""}, Optional<Int>{py::some, 3}),
+            optional_truth::early(Optional<str>{py::some, "ab"}, Optional<Int>{py::nothing}));
+            SNK_DROP(text_1); SNK_CHECK_GC(52);
+    SNK_TRY {
+        optional_truth::text(Optional<str>{py::some, ""});  SNK_CHECK(54);
+    } SNK_EXCEPT(AssertionError) {
+        py::print("assert");  SNK_GC();
+    } SNK_END_TRY
     // L57: print(picked(["a", None, "", "b"]))
-    snakehead::list<snakehead::str> picked_1 = ::snk::optional_truth::picked(snakehead::list<std::variant<snakehead::str,
-                                                                             std::monostate>>{std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}});
-    SNK_CHECK(57);
-    snakehead::print(picked_1);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::str r = "old";
-    snakehead::shadow::root<4>(snk_roots_, r);
+    list<str> picked_1 = optional_truth::picked(
+            list<Optional<str>>{Optional<str>{py::some, "a"}, Optional<str>{py::nothing},
+            Optional<str>{py::some, ""}, Optional<str>{py::some, "b"}});  SNK_CHECK(57);
+    py::print(picked_1);  SNK_CHECK_GC(57);
+    str r = "old";  SNK_KEEP(r);
     // L59: r = give(None) or r
-    std::variant<snakehead::str, std::monostate> snk_h_part_operand_59_8 = ::snk::optional_truth::give(std::variant<snakehead::str,
-                                                                                                       std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_59_8);
-    SNK_CHECK(59);
-    snakehead::str snk_h_part_chosen_59_8 = snk_h_part_operand_59_8.index() != 1 &&
-                                            snakehead::len(*std::get_if<0>(&snk_h_part_operand_59_8)) != 0 ? *std::get_if<0>(&snk_h_part_operand_59_8) : r;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_chosen_59_8);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_59_8);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<4>(snk_roots_, r = snk_h_part_chosen_59_8);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    Optional<str> part_operand = optional_truth::give(Optional<str>{py::nothing});
+            SNK_KEEP(part_operand); SNK_CHECK(59);
+    str part_chosen = py::truthy(part_operand) ? *part_operand : r;
+            SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
+    r = part_chosen;  SNK_KEEP(r); SNK_DROP(part_chosen);
     // L60: r = give("new") or r
-    std::variant<snakehead::str, std::monostate> snk_h_part_operand_60_8 = ::snk::optional_truth::give(std::variant<snakehead::str,
-                                                                                                       std::monostate>{std::in_place_index<0>, "new"});
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_operand_60_8);
-    SNK_CHECK(60);
-    snakehead::str snk_h_part_chosen_60_8 = snk_h_part_operand_60_8.index() != 1 &&
-                                            snakehead::len(*std::get_if<0>(&snk_h_part_operand_60_8)) != 0 ? *std::get_if<0>(&snk_h_part_operand_60_8) : r;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_part_chosen_60_8);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_operand_60_8);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<4>(snk_roots_, r = snk_h_part_chosen_60_8);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::print(r);
-    snakehead::shadow::root<4>(snk_roots_, r);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
-    snakehead::Int k = 3;
-    snakehead::shadow::root<9>(snk_roots_, k);
-    snakehead::shadow::root<9>(snk_roots_, k = k != 0 ? k - 1 : k);
-    snakehead::shadow::root<9>(snk_roots_, k = 0 != 0 ? snakehead::Int(0) : k);
-    snakehead::print(k);
-    snakehead::shadow::root<9>(snk_roots_, k);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    std::variant<snakehead::str, std::monostate> last = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                                                                     "z"};
-    snakehead::shadow::root<10>(snk_roots_, last);
+    Optional<str> part_operand_2 = optional_truth::give(Optional<str>{py::some, "new"});
+            SNK_KEEP(part_operand_2); SNK_CHECK(60);
+    str part_chosen_2 = py::truthy(part_operand_2) ? *part_operand_2 : r;
+            SNK_KEEP(part_chosen_2); SNK_DROP(part_operand_2); SNK_GC();
+    r = part_chosen_2;  SNK_KEEP(r); SNK_DROP(part_chosen_2);
+    py::print(r);  SNK_DROP(r); SNK_CHECK_GC(61);
+    Int k = 3;  SNK_KEEP(k);
+    k = k != 0 ? k - 1 : k;  SNK_KEEP(k);
+    k = 0 != 0 ? Int(0) : k;  SNK_KEEP(k);
+    py::print(k);  SNK_CHECK_GC(65);
+    Optional<str> last = Optional<str>{py::some, "z"};  SNK_KEEP(last);
     // L67: last = last and give(last + "!")
-    std::variant<snakehead::str, std::monostate> value_1;
-    snakehead::shadow::root<11>(snk_roots_, value_1);
-    if (last.index() != 1 && snakehead::len(*std::get_if<0>(&last)) != 0) {
-        snakehead::shadow::root<10>(snk_roots_, last);
-        std::variant<snakehead::str, std::monostate> give_1 = ::snk::optional_truth::give(std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, *std::get_if<0>(&last) + "!"});
-        snakehead::shadow::root<12>(snk_roots_, give_1);
-        snakehead::shadow::root<10>(snk_roots_, last);
-        SNK_CHECK(67);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<11>(snk_roots_, value_1 = give_1);
-        snakehead::shadow::unroot<12>(snk_roots_);
+    Optional<str> value_1;  SNK_KEEP(value_1);
+    if (py::truthy(last)) {
+        Optional<str> give_1 = optional_truth::give(Optional<str>{py::some, *last + "!"});
+                SNK_KEEP(give_1); SNK_CHECK_GC(67);
+        value_1 = give_1;  SNK_KEEP(value_1); SNK_DROP(give_1);
     } else {
-        snakehead::shadow::root<10>(snk_roots_, last);
-        snakehead::shadow::root<11>(snk_roots_, value_1 = last);
+        value_1 = last;  SNK_KEEP(value_1);
     }
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<10>(snk_roots_, last = value_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::print(::snk::optional_truth::union_text_(last));
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+            SNK_GC();
+    last = value_1;  SNK_KEEP(last); SNK_DROP(value_1);
+    py::print(optional_truth::union_text_(last));  SNK_DROP(last); SNK_CHECK_GC(68);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Node::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->next);
+}
+
+SNK_CLASS_TABLES(Node, "Node", "__main__");
 
 }  // namespace snk::optional_truth

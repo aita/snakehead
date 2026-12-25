@@ -13,98 +13,105 @@ export module aug_reflected;
 
 import snakehead;
 
+namespace snk::aug_reflected {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::aug_reflected
+
 export namespace snk::aug_reflected {
 
 struct Many;
 struct Tail;
 
 // L7: class More:
-struct More : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct More : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def __radd__(self, o: int) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZuradd_Zu(snakehead::Int o);
+    SNK_SMALL Int snk_u_ZuZuradd_Zu(Int o);
 
     // L14: def __rmul__(self, o: str) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZurmul_Zu(snakehead::str o);
+    SNK_SMALL str snk_u_ZuZurmul_Zu(str o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Tail:
-struct Tail : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> items{};
+struct Tail : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> items{};
 
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> items);
+    SNK_SMALL void init_(list<Int> items);
 
-    SNK_SMALL snakehead::list<snakehead::Int> snk_u_ZuZuradd_Zu(snakehead::list<snakehead::Int> o);
+    SNK_SMALL list<Int> snk_u_ZuZuradd_Zu(list<Int> o);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class Many:
-struct Many : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Many : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L36: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L40: class Adds:
-struct Adds : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Adds : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L41: def __radd__(self, o: Plain) -> Plain:
     SNK_SMALL Plain* snk_u_ZuZuradd_Zu(Plain* o);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L45: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::member<Plain> p{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    list<Int> xs{};
+    py::member<Plain> p{};
 
     // L46: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int k{};
+inline Int k{};
 
 // L26: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Tail_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Tail_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Tail* self = nullptr;
@@ -112,22 +119,23 @@ struct Tail_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::
     explicit Tail_ZuZuiter_Zu(Tail* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Many_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Many_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Many* self = nullptr;
@@ -135,33 +143,35 @@ struct Many_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::
     explicit Many_ZuZuiter_Zu(Many* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L52: def noisy(name: str, h: Holder) -> Holder:
-SNK_SMALL Holder* noisy(snakehead::str name, Holder* h);
+SNK_SMALL Holder* noisy(str name, Holder* h);
 
 // L62: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, k);
 }
 
 // aug_reflected.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (aug_reflected.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (aug_reflected.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L57: k = 1 k += More(4) print(k) def main() -> None:

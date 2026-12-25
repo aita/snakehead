@@ -12,20 +12,27 @@ export module dict_views;
 
 import snakehead;
 
+namespace snk::dict_views {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::dict_views
+
 export namespace snk::dict_views {
 
 // L36: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L40: lambda k:
 struct lambda_closure_1 {
-    bool operator()(snakehead::str k);
+    bool operator()(str k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L4: def main() -> None:
@@ -34,7 +41,8 @@ void main();
 // dict_views.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_views.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_views.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L58: main()

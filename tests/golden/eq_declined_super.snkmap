@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file eq_declined_super.cppm eq_declined_super.py
-19 3 class Draft:
-36 13 class Named(Draft):
+27 3 class Draft:
+46 13 class Named(Draft):
 file eq_declined_super.impl.cpp eq_declined_super.py
-19 4 def __init__(self, n: int | None) -> None:
-21 5 self.n = n
-25 7 def __eq__(self, other: object) -> bool:
-30 8 if not isinstance(other, Draft) or self.n is None:
-31 9 return NotImplemented
-34 10 return self.n == other.n
-f 26 37 7 __eq__
-52 14 def __eq__(self, other: object) -> bool:
-58 15 return super().__eq__(other)
-f 53 61 14 __eq__
-77 18 def main() -> None:
-82 19 a, b = Named(None), Named(1)
-88 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
-f 78 115 18 main
-118 23 main()
-f 119 126 1 <module>
+25 4 def __init__(self, n: int | None) -> None:
+27 5 self.n = n
+31 7 def __eq__(self, other: object) -> bool:
+35 8 if not isinstance(other, Draft) or self.n is None:
+36 9 return NotImplemented
+39 10 return self.n == other.n
+f 32 41 7 __eq__
+44 14 def __eq__(self, other: object) -> bool:
+49 15 return super().__eq__(other)
+f 45 51 14 __eq__
+54 18 def main() -> None:
+58 19 a, b = Named(None), Named(1)
+62 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
+f 55 73 18 main
+76 23 main()
+f 77 81 1 <module>

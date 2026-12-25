@@ -1,64 +1,65 @@
 snakehead-sourcemap 1
 file dynamic_slices_raise.cppm dynamic_slices_raise.py
-19 11 class Bad:
-31 16 class Bad2:
-58 6 def g():
-g 113
-114 6 def g():
-g 123
-g 124
+27 11 class Bad:
+39 16 class Bad2:
+66 6 def g():
 g 125
 126 6 def g():
+g 143
+144 6 def g():
+g 146
+147 6 def g():
+g 149
+150 6 def g():
 file dynamic_slices_raise.impl.cpp dynamic_slices_raise.py
-19 12 def __iter__(self):
-25 13 raise KeyError("it")
-f 20 27 12 __iter__
-42 17 def __init__(self):
-44 18 self.n = 0
-48 20 def __iter__(self):
-50 21 return self
-54 23 def __next__(self):
-59 24 self.n += 1
-60 25 if self.n == 3:
-62 26 raise ZeroDivisionError("next")
-65 27 return self.n
-f 55 66 23 __next__
-97 7 yield 9
-109 8 raise ValueError("mid")
-c 85 118 6 g
-156 30 def tries(f, a, v):
-166 31 try:
-169 32 f(a, v)
-l 167 172
-176 34 print(type(e).__name__, e, a)
-l 173 191
-192 31 try:
-f 157 193 30 tries
-196 37 def s1(a, v):
-204 38 a[1:3] = v
-f 197 210 37 s1
-213 41 def s2(a, v):
-221 42 a[::2] = v
-f 214 227 41 s2
-230 45 def s3(a, v):
-236 46 a.extend(v)
-f 231 239 45 s3
-242 49 def s4(a, v):
-249 50 a += v
-f 243 253 49 s4
+25 12 def __iter__(self):
+30 13 raise KeyError("it")
+f 26 31 12 __iter__
+34 17 def __init__(self):
+36 18 self.n = 0
+40 20 def __iter__(self):
+42 21 return self
+46 23 def __next__(self):
+50 24 self.n += 1
+51 25 if self.n == 3:
+53 26 raise ZeroDivisionError("next")
+55 27 return self.n
+f 47 56 23 __next__
+72 7 yield 9
+82 8 raise ValueError("mid")
+c 62 89 6 g
+116 30 def tries(f, a, v):
+120 31 try:
+121 32 f(a, v)
+l 121 122
+124 34 print(type(e).__name__, e, a)
+l 123 127
+f 117 128 30 tries
+131 37 def s1(a, v):
+135 38 a[1:3] = v
+f 132 137 37 s1
+140 41 def s2(a, v):
+144 42 a[::2] = v
+f 141 146 41 s2
+149 45 def s3(a, v):
+154 46 a.extend(v)
+f 150 155 45 s3
+158 49 def s4(a, v):
+162 50 a += v
+f 159 163 49 s4
+166 0 
+179 53 for f in (s1, s2, s3, s4):
+g 185
+186 53 for f in (s1, s2, s3, s4):
+g 193
+194 53 for f in (s1, s2, s3, s4):
+g 201
+202 53 for f in (s1, s2, s3, s4):
+g 209
+210 53 for f in (s1, s2, s3, s4):
+225 54 for v in (g, Bad, Bad2):
+g 229
+230 54 for v in (g, Bad, Bad2):
+242 55 tries(f, [1, 2, 3, 4], v())
+f 167 252 1 <module>
 256 0 
-271 53 for f in (s1, s2, s3, s4):
-g 272
-273 53 for f in (s1, s2, s3, s4):
-g 277
-278 53 for f in (s1, s2, s3, s4):
-g 282
-283 53 for f in (s1, s2, s3, s4):
-g 287
-288 53 for f in (s1, s2, s3, s4):
-306 54 for v in (g, Bad, Bad2):
-g 308
-309 54 for v in (g, Bad, Bad2):
-327 55 tries(f, [1, 2, 3, 4], v())
-f 257 341 1 <module>
-344 0 

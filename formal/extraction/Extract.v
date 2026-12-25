@@ -5,7 +5,7 @@
     a frame (the escape analysis), and of the ranges of ints; and the check of proofs of
     inequalities between ints and lengths (Linear.v), in a function (Relations.v).
 
-    snakehead-formal (compiler/formal) runs them on the compiler's HIR: see formal/README.md. [Z]
+    snakehead-formal (compiler/ocaml/formal) runs them on the compiler's HIR: see formal/README.md. [Z]
     becomes zarith's big integers, as Python's [int] is unbounded; [nat] becomes OCaml's [int]:
     the checker and the interpreter only count and index with it (locals, classes, fields, the
     interpreter's fuel). [PrimFloat.float] becomes OCaml's [float], an IEEE binary64 as Rocq's

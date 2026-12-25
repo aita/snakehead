@@ -1,63 +1,62 @@
 snakehead-sourcemap 1
 file locals.cppm locals.py
 0 78 main()
-26 11 class Node:
+33 11 class Node:
 file locals.impl.cpp locals.py
 0 78 main()
-27 12 def __init__(self, value: int) -> None:
-29 13 self.value = value
-30 14 self.next: Node | None = None
-47 17 def sign(x: int) -> str:
-50 18 if x < 0:
-51 19 word = "negative"
-52 20 elif x == 0:
-53 21 word = "zero"
-55 23 word = "positive"
-57 24 return word
-61 27 def bounds(xs: list[int]) -> tuple[int, int]:
-67 28 lo = xs[0]
-70 29 hi = xs[0]
-71 30 for x in xs:
-73 31 if x < lo:
-74 32 lo = x
-76 33 if x > hi:
-77 34 hi = x
-80 35 return lo, hi
-f 62 81 27 bounds
-84 38 def last_even(xs: list[int]) -> int:
-89 39 x = -1
-90 40 for x in xs:
-93 41 if x % 2 == 0:
-94 42 break
-97 43 return x
-f 85 98 38 last_even
-101 46 def chain(n: int) -> Node:
-106 47 head = Node(0)
-107 48 cur = head
-112 49 for i in range(1, n):
-125 50 nxt = Node(i)
-126 51 cur.next = nxt
-127 52 cur = nxt
-133 49 for i in range(1, n):
-137 50 nxt = Node(i)
-138 51 cur.next = nxt
-139 52 cur = nxt
-143 53 return head
-f 102 144 46 chain
-147 56 def total(node: Node | None) -> int:
-152 57 s = 0
-153 58 while node is not None:
-156 59 s += node.value
-157 60 node = node.next
-159 61 return s
-f 148 160 56 total
-163 64 def first_value(node: Node | None) -> int:
-165 65 if node is not None:
-166 66 return node.value
-168 67 return -1
-172 70 def main() -> None:
-179 71 print(sign(-3), sign(0), sign(8))
-182 72 lo, hi = bounds([4, -2, 9, 0])
-187 73 print(lo, hi, last_even([1, 3, 4, 5]))
-194 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-f 173 213 70 main
+31 12 def __init__(self, value: int) -> None:
+33 13 self.value = value
+34 14 self.next: Node | None = None
+38 17 def sign(x: int) -> str:
+41 18 if x < 0:
+42 19 word = "negative"
+43 20 elif x == 0:
+44 21 word = "zero"
+46 23 word = "positive"
+48 24 return word
+52 27 def bounds(xs: list[int]) -> tuple[int, int]:
+57 28 lo = xs[0]
+60 29 hi = xs[0]
+61 30 for x in xs:
+62 31 if x < lo:
+63 32 lo = x
+65 33 if x > hi:
+66 34 hi = x
+69 35 return lo, hi
+f 53 70 27 bounds
+73 38 def last_even(xs: list[int]) -> int:
+77 39 x = -1
+78 40 for x in xs:
+80 41 if x % 2 == 0:
+81 42 break
+84 43 return x
+f 74 85 38 last_even
+88 46 def chain(n: int) -> Node:
+92 47 head = Node(0)
+93 48 cur = head
+98 49 for i in range(1, n):
+110 50 nxt = Node(i)
+111 51 cur.next = nxt
+112 52 cur = nxt
+119 50 nxt = Node(i)
+120 51 cur.next = nxt
+121 52 cur = nxt
+125 53 return head
+f 89 126 46 chain
+129 56 def total(node: Node | None) -> int:
+133 57 s = 0
+134 58 while node is not None:
+135 59 s += node.value
+136 60 node = node.next
+138 61 return s
+f 130 139 56 total
+142 64 def first_value(node: Node | None) -> int:
+144 65 if node is not None:
+145 66 return node.value
+147 67 return -1
+151 70 def main() -> None:
+156 71 print(sign(-3), sign(0), sign(8))
+157 72 lo, hi = bounds([4, -2, 9, 0])
+160 73 print(lo, hi, last_even([1, 3, 4, 5]))
+163 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
+f 152 170 70 main

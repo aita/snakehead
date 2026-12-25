@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors.
+// subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and
+//         errors.
 module;
 
 #include <string>
@@ -20,11 +21,14 @@ import snakehead;
 
 namespace snk::std_subprocess {
 
+namespace py = snakehead;
+using py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -36,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,7 +52,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_subprocess {
 
-inline snakehead::str SH{};
+inline str SH{};
 
 // L12: def runs() -> None:
 void runs();
@@ -69,18 +73,21 @@ void errors();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SH);
+    py::trace(tracer, SH);
 }
 
 // std_subprocess.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_subprocess.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_subprocess.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors.""" import os import subprocess import sys import tempfile from subprocess import PIPE
+// L1: """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals
+//         and errors.""" import os import subprocess import sys import tempfile from subprocess
+//         import PIPE
 void snk_h_start();
 
 }  // namespace snk::std_subprocess

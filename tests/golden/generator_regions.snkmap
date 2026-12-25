@@ -1,365 +1,331 @@
 snakehead-sourcemap 1
 file generator_regions.cppm generator_regions.py
 0 290 main()
-25 10 class Stop(Exception):
-37 16 class Other(Exception):
-45 20 class Scope:
-65 41 def nested(xs: list[int]) -> Iterator[int]:
-110 54 def nested_except(xs: list[int]) -> Iterator[int]:
-161 70 def scoped(xs: list[int], swallow: bool) -> Iterator[int]:
-206 80 def in_clauses(x: int) -> Iterator[str]:
-248 94 def raising_finally(x: int) -> Iterator[int]:
-283 102 def broad() -> Iterator[int]:
-316 112 def jumps(xs: list[int]) -> Iterator[int]:
-356 127 def clause_jumps(xs: list[int]) -> Iterator[int]:
-393 145 def with_jumps(xs: list[int]) -> Iterator[int]:
-432 154 def inner(name: str) -> Iterator[int]:
-466 163 def outer() -> Iterator[int]:
-513 175 def drain() -> Iterator[int]:
-540 188 def deep() -> Iterator[int]:
+33 10 class Stop(Exception):
+45 16 class Other(Exception):
+53 20 class Scope:
+74 41 def nested(xs: list[int]) -> Iterator[int]:
+120 54 def nested_except(xs: list[int]) -> Iterator[int]:
+172 70 def scoped(xs: list[int], swallow: bool) -> Iterator[int]:
+218 80 def in_clauses(x: int) -> Iterator[str]:
+261 94 def raising_finally(x: int) -> Iterator[int]:
+297 102 def broad() -> Iterator[int]:
+331 112 def jumps(xs: list[int]) -> Iterator[int]:
+372 127 def clause_jumps(xs: list[int]) -> Iterator[int]:
+410 145 def with_jumps(xs: list[int]) -> Iterator[int]:
+450 154 def inner(name: str) -> Iterator[int]:
+485 163 def outer() -> Iterator[int]:
+533 175 def drain() -> Iterator[int]:
+561 188 def deep() -> Iterator[int]:
 file generator_regions.impl.cpp generator_regions.py
 0 290 main()
-23 11 def __init__(self, code: int) -> None:
-28 12 super().__init__()
-29 13 self.code = code
-f 24 30 11 __init__
-60 21 def __init__(self, name: str, swallow: bool) -> None:
-62 22 self.name = name
-63 23 self.swallow = swallow
-67 25 def __enter__(self) -> "Scope":
-72 26 print("enter", self.name)
-74 27 return self
-f 68 75 25 __enter__
-78 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-83 31 print("exit", self.name, exc is not None)
-85 32 return self.swallow
-f 79 86 29 __exit__
-110 43 yield 1
-121 44 try:
-128 48 print("inner finally")
-129 44 try:
-135 49 yield 2
-c 105 147 41 nested
-155 45 for x in xs:
-165 46 yield check(x)
-c 151 184 41 nested
-201 42 try:
-211 51 print("outer finally")
-213 42 try:
-c 188 223 41 nested
-296 55 try:
-303 64 print("outer caught")
-305 55 try:
-c 290 312 54 nested_except
-321 56 for x in xs:
-332 57 try:
-340 60 print("inner caught", e.code)
-346 61 if e.code < -5:
-348 62 raise Other()
-354 57 try:
-c 316 362 54 nested_except
-372 58 yield check(x)
-c 366 390 54 nested_except
-408 55 try:
-418 66 print("finally")
-420 55 try:
-428 67 yield 99
-c 394 441 54 nested_except
-518 72 print("in", sc.name)
-524 73 for x in xs:
-534 74 yield check(x)
-551 75 with Scope("b", False):
-c 514 570 70 scoped
-579 76 yield 100
-c 574 591 70 scoped
-607 71 with Scope("a", swallow) as sc:
-627 77 print("after with")
-c 595 632 70 scoped
-701 81 try:
-710 84 yield "except " + str(e.code)
-726 85 yield "except again"
-736 81 try:
-742 87 yield "else"
-c 695 755 80 in_clauses
-764 82 check(x)
-c 759 773 80 in_clauses
-791 81 try:
-802 89 yield "finally"
-812 90 print("finally done")
-814 81 try:
-822 91 yield "end"
-c 777 835 80 in_clauses
-905 96 yield check(x)
-c 899 923 94 raising_finally
-941 95 try:
-952 98 yield 50
-962 99 print("finally after yield")
-964 95 try:
-c 927 974 94 raising_finally
-1039 104 yield 1
-1049 105 yield 2
-c 1034 1061 102 broad
-1078 103 try:
-1089 107 print("broad caught")
-1092 108 raise
-1098 103 try:
-1102 109 print("broad end")
-c 1065 1107 102 broad
-1165 115 if x == 0:
-1166 116 continue
-1171 117 yield x
-1180 118 if x == 3:
-1181 119 break
-1185 120 if x == 9:
-1186 121 return
-c 1161 1193 112 jumps
-1208 113 for x in xs:
-1223 114 try:
-1230 123 print("leaving", x)
-1236 114 try:
-1252 124 yield -1
-c 1197 1265 112 jumps
-1333 130 yield check(x)
-c 1327 1351 127 clause_jumps
-1367 128 for x in xs:
-1380 129 try:
-1389 132 yield e.code
-1398 133 if e.code == -1:
-1399 134 continue
-1402 135 if e.code == -2:
-1403 136 break
-1406 137 return
-1409 129 try:
-1414 139 if x == 7:
-1415 140 return
-1419 141 print("next", x)
-1428 142 yield 1000
-c 1355 1441 127 clause_jumps
-1507 148 yield x
-1516 149 if x == 2:
-1517 150 break
-c 1501 1524 145 with_jumps
-1540 146 for x in xs:
-1553 147 with Scope(str(x), False):
-1583 151 yield -1
-c 1528 1596 145 with_jumps
-1661 156 yield 1
-1671 157 yield 2
-1681 158 yield 3
-c 1656 1693 154 inner
-1710 155 try:
-1720 160 print("close", name)
-1728 155 try:
-c 1697 1738 154 inner
-1799 164 for a in inner("first"):
-1804 165 yield a * 10
-1813 166 if a == 2:
-1814 167 break
-c 1794 1825 163 outer
-1834 169 for b in inner("second"):
-c 1829 1848 163 outer
-1862 170 yield b * 100
-c 1852 1880 163 outer
-1896 164 for a in inner("first"):
-1911 168 try:
-1921 172 print("outer finally")
-1923 168 try:
-c 1884 1933 163 outer
-2009 176 total = 0
-2010 177 for v in inner("drain"):
-2017 178 total += v
-2018 179 if v == 2:
-2019 180 break
-l 2012 2028
-l 2029 2032
-2033 177 for v in inner("drain"):
-2038 181 yield total
-2048 182 for v in inner("drain again"):
-2055 183 if v == 2:
-2056 184 return
-l 2050 2066
-l 2067 2070
-2071 182 for v in inner("drain again"):
-2080 185 yield -1
-c 1998 2093 175 drain
-2144 189 for c in outer():
-2149 190 yield c + 1
-c 2139 2167 188 deep
-2183 189 for c in outer():
-c 2171 2199 188 deep
-2249 35 def check(x: int) -> int:
-2254 36 if x < 0:
-2256 37 raise Stop(x)
-2260 38 return x
-f 2250 2261 35 check
-2264 193 def main() -> None:
-2270 194 for n in nested([5, 6]):
-2298 195 print("nested", n)
-l 2292 2305
-l 2306 2310
-2312 194 for n in nested([5, 6]):
-2313 196 for n in nested([5, 6]):
-2323 197 print("nested", n)
-2326 198 if n == 5:
-2327 199 break
-l 2317 2333
-l 2334 2338
-2340 196 for n in nested([5, 6]):
-2341 200 try:
-2344 201 for n in nested([7, -1, 8]):
-2355 202 print("nested", n)
-l 2349 2362
-l 2363 2367
-2369 201 for n in nested([7, -1, 8]):
-l 2342 2370
-2373 204 print("stopped", e.code)
-l 2371 2376
-2377 200 try:
-2378 206 for n in nested_except([1, -2, 3]):
-2389 207 print("nested_except", n)
-l 2383 2396
-l 2397 2401
-2403 206 for n in nested_except([1, -2, 3]):
-2404 208 for n in nested_except([1, -9, 3]):
-2415 209 print("nested_except", n)
-l 2409 2422
-l 2423 2427
-2429 208 for n in nested_except([1, -9, 3]):
-2430 210 for n in nested_except([1, 2]):
-2440 211 print("nested_except", n)
-2443 212 break
-l 2434 2448
-l 2449 2453
-2455 210 for n in nested_except([1, 2]):
-2456 214 for n in scoped([1, 2], False):
-2466 215 print("scoped", n)
-l 2460 2473
-l 2474 2478
-2480 214 for n in scoped([1, 2], False):
-2481 216 for n in scoped([1, -3, 2], True):
-2491 217 print("scoped", n)
-l 2485 2498
-l 2499 2503
-2505 216 for n in scoped([1, -3, 2], True):
-2506 218 try:
-2509 219 for n in scoped([1, -4], False):
-2519 220 print("scoped", n)
-l 2513 2526
-l 2527 2531
-2533 219 for n in scoped([1, -4], False):
-l 2507 2534
-2537 222 print("scoped stopped", e.code)
-l 2535 2540
-2541 218 try:
-2542 223 for n in scoped([1, 2], False):
-2552 224 print("scoped", n)
-2555 225 if n == 100:
-2556 226 break
-l 2546 2562
-l 2563 2567
-2569 223 for n in scoped([1, 2], False):
-2570 227 for n in scoped([1, 2], False):
-2580 228 print("scoped", n)
-2583 229 break
-l 2574 2588
-l 2589 2593
-2595 227 for n in scoped([1, 2], False):
-2598 231 for s in in_clauses(4):
-2607 232 print("in_clauses", s)
-l 2601 2614
-l 2615 2619
-2621 231 for s in in_clauses(4):
-2622 233 for s in in_clauses(-4):
-2631 234 print("in_clauses", s)
-l 2625 2638
-l 2639 2643
-2645 233 for s in in_clauses(-4):
-2646 235 for s in in_clauses(-4):
-2655 236 print("in_clauses", s)
-2658 237 if s == "end":
-2659 238 break
-l 2649 2665
-l 2666 2670
-2672 235 for s in in_clauses(-4):
-2673 239 for s in in_clauses(4):
-2682 240 print("in_clauses", s)
-2685 241 if s == "finally":
-2686 242 break
-l 2676 2692
-l 2693 2697
-2700 239 for s in in_clauses(4):
-2701 244 try:
-2706 245 for r in raising_finally(-6):
-2715 246 print("raising_finally", r)
-l 2709 2722
-l 2723 2727
-2729 245 for r in raising_finally(-6):
-l 2702 2730
-2733 248 print("raising_finally stopped", e.code)
-l 2731 2736
-2737 244 try:
-2740 250 for b in broad():
-2749 251 print("broad", b)
-l 2743 2756
-l 2757 2761
-2763 250 for b in broad():
-2764 252 for b in broad():
-2773 253 print("broad", b)
-2776 254 break
-l 2767 2781
-l 2782 2786
-2788 252 for b in broad():
-2791 256 for j in jumps([1, 0, 2, 3, 4]):
-2804 257 print("jumps", j)
-l 2798 2811
-l 2812 2816
-2818 256 for j in jumps([1, 0, 2, 3, 4]):
-2819 258 for j in jumps([9, 4]):
-2829 259 print("jumps", j)
-l 2823 2836
-l 2837 2841
-2843 258 for j in jumps([9, 4]):
-2844 260 for j in jumps([1, 2]):
-2854 261 print("jumps", j)
-2857 262 if j == 2:
-2858 263 break
-l 2848 2864
-l 2865 2869
-2871 260 for j in jumps([1, 2]):
-2874 265 for c in clause_jumps([1, -1, 2, -2, 3]):
-2884 266 print("clause_jumps", c)
-2890 265 for c in clause_jumps([1, -1, 2, -2, 3]):
-2892 267 for c in clause_jumps([-3, 4]):
-2899 268 print("clause_jumps", c)
-2905 267 for c in clause_jumps([-3, 4]):
-2906 269 for c in clause_jumps([7, 8]):
-2913 270 print("clause_jumps", c)
-2919 269 for c in clause_jumps([7, 8]):
-2922 272 for w in with_jumps([1, 2, 3]):
-2933 273 print("with_jumps", w)
-l 2927 2939
-l 2940 2944
-2946 272 for w in with_jumps([1, 2, 3]):
-2949 275 for o in outer():
-2958 276 print("outer", o)
-l 2952 2964
-l 2965 2969
-2971 275 for o in outer():
-2972 277 for o in outer():
-2981 278 print("outer", o)
-2984 279 if o == 100:
-2985 280 break
-l 2975 2990
-l 2991 2995
-2997 277 for o in outer():
-3000 281 for t in drain():
-3006 282 print("drain", t)
-3012 281 for t in drain():
-3015 283 for d in deep():
-3024 284 print("deep", d)
-3027 285 if d == 201:
-3028 286 break
-l 3018 3033
-l 3034 3038
-3039 283 for d in deep():
-f 2265 3040 193 main
+28 11 def __init__(self, code: int) -> None:
+32 12 super().__init__()
+33 13 self.code = code
+f 29 34 11 __init__
+37 21 def __init__(self, name: str, swallow: bool) -> None:
+39 22 self.name = name
+40 23 self.swallow = swallow
+44 25 def __enter__(self) -> "Scope":
+48 26 print("enter", self.name)
+49 27 return self
+f 45 50 25 __enter__
+54 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+58 31 print("exit", self.name, exc is not None)
+59 32 return self.swallow
+f 55 60 29 __exit__
+72 43 yield 1
+83 44 try:
+90 48 print("inner finally")
+91 44 try:
+97 49 yield 2
+c 66 109 41 nested
+118 45 for x in xs:
+128 46 yield check(x)
+c 113 147 41 nested
+162 42 try:
+170 51 print("outer finally")
+171 42 try:
+c 151 180 41 nested
+228 55 try:
+235 64 print("outer caught")
+237 55 try:
+c 222 244 54 nested_except
+253 56 for x in xs:
+264 57 try:
+272 60 print("inner caught", e.code)
+278 61 if e.code < -5:
+280 62 raise Other()
+286 57 try:
+c 248 294 54 nested_except
+304 58 yield check(x)
+c 298 322 54 nested_except
+337 55 try:
+345 66 print("finally")
+346 55 try:
+353 67 yield 99
+c 326 365 54 nested_except
+413 72 print("in", sc.name)
+419 73 for x in xs:
+429 74 yield check(x)
+446 75 with Scope("b", False):
+c 408 465 70 scoped
+475 76 yield 100
+c 469 487 70 scoped
+501 71 with Scope("a", swallow) as sc:
+519 77 print("after with")
+c 491 523 70 scoped
+567 81 try:
+576 84 yield "except " + str(e.code)
+592 85 yield "except again"
+602 81 try:
+608 87 yield "else"
+c 561 621 80 in_clauses
+630 82 check(x)
+c 625 639 80 in_clauses
+654 81 try:
+663 89 yield "finally"
+672 90 print("finally done")
+673 81 try:
+680 91 yield "end"
+c 643 692 80 in_clauses
+739 96 yield check(x)
+c 733 757 94 raising_finally
+772 95 try:
+781 98 yield 50
+790 99 print("finally after yield")
+791 95 try:
+c 761 800 94 raising_finally
+845 104 yield 1
+855 105 yield 2
+c 839 867 102 broad
+882 103 try:
+891 107 print("broad caught")
+893 108 raise
+899 109 print("broad end")
+c 871 903 102 broad
+946 115 if x == 0:
+947 116 continue
+952 117 yield x
+961 118 if x == 3:
+962 119 break
+966 120 if x == 9:
+967 121 return
+c 941 974 112 jumps
+987 113 for x in xs:
+996 114 try:
+1003 123 print("leaving", x)
+1004 114 try:
+1020 124 yield -1
+c 978 1032 112 jumps
+1077 130 yield check(x)
+c 1071 1095 127 clause_jumps
+1108 128 for x in xs:
+1115 129 try:
+1124 132 yield e.code
+1128 133 if e.code == -1:
+1129 134 continue
+1132 135 if e.code == -2:
+1133 136 break
+1136 137 return
+1140 129 try:
+1145 139 if x == 7:
+1146 140 return
+1151 141 print("next", x)
+1155 142 yield 1000
+c 1099 1167 127 clause_jumps
+1211 148 yield x
+1220 149 if x == 2:
+1221 150 break
+c 1205 1228 145 with_jumps
+1241 146 for x in xs:
+1248 147 with Scope(str(x), False):
+1268 151 yield -1
+c 1232 1280 145 with_jumps
+1323 156 yield 1
+1333 157 yield 2
+1343 158 yield 3
+c 1317 1355 154 inner
+1370 155 try:
+1378 160 print("close", name)
+1384 155 try:
+c 1359 1393 154 inner
+1438 164 for a in inner("first"):
+1443 165 yield a * 10
+1452 166 if a == 2:
+1453 167 break
+c 1432 1464 163 outer
+1474 169 for b in inner("second"):
+c 1468 1488 163 outer
+1503 170 yield b * 100
+c 1492 1521 163 outer
+1535 164 for a in inner("first"):
+1545 168 try:
+1553 172 print("outer finally")
+1554 168 try:
+c 1525 1563 163 outer
+1613 176 total = 0
+1614 177 for v in inner("drain"):
+1619 178 total += v
+1620 179 if v == 2:
+1621 180 break
+l 1616 1629
+l 1630 1631
+1633 181 yield total
+1642 182 for v in inner("drain again"):
+1647 183 if v == 2:
+1648 184 return
+l 1644 1657
+l 1658 1659
+1660 182 for v in inner("drain again"):
+1665 185 yield -1
+c 1604 1677 175 drain
+1713 189 for c in outer():
+1718 190 yield c + 1
+c 1707 1736 188 deep
+1750 189 for c in outer():
+c 1740 1761 188 deep
+1795 35 def check(x: int) -> int:
+1799 36 if x < 0:
+1801 37 raise Stop(x)
+1804 38 return x
+f 1796 1805 35 check
+1808 193 def main() -> None:
+1813 194 for n in nested([5, 6]):
+1839 195 print("nested", n)
+l 1838 1842
+l 1843 1844
+1845 196 for n in nested([5, 6]):
+1849 197 print("nested", n)
+1850 198 if n == 5:
+1851 199 break
+l 1848 1855
+l 1856 1857
+1858 200 try:
+1859 201 for n in nested([7, -1, 8]):
+1863 202 print("nested", n)
+l 1862 1866
+l 1867 1868
+l 1859 1869
+1870 204 print("stopped", e.code)
+l 1870 1871
+1873 206 for n in nested_except([1, -2, 3]):
+1879 207 print("nested_except", n)
+l 1877 1882
+l 1883 1884
+1885 208 for n in nested_except([1, -9, 3]):
+1890 209 print("nested_except", n)
+l 1889 1893
+l 1894 1895
+1896 210 for n in nested_except([1, 2]):
+1900 211 print("nested_except", n)
+1901 212 break
+l 1899 1904
+l 1905 1906
+1908 214 for n in scoped([1, 2], False):
+1913 215 print("scoped", n)
+l 1911 1916
+l 1917 1918
+1919 216 for n in scoped([1, -3, 2], True):
+1923 217 print("scoped", n)
+l 1922 1926
+l 1927 1928
+1929 218 try:
+1930 219 for n in scoped([1, -4], False):
+1934 220 print("scoped", n)
+l 1933 1937
+l 1938 1939
+l 1930 1940
+1941 222 print("scoped stopped", e.code)
+l 1941 1942
+1943 223 for n in scoped([1, 2], False):
+1947 224 print("scoped", n)
+1948 225 if n == 100:
+1949 226 break
+l 1946 1953
+l 1954 1955
+1956 227 for n in scoped([1, 2], False):
+1960 228 print("scoped", n)
+1961 229 break
+l 1959 1964
+l 1965 1966
+1969 231 for s in in_clauses(4):
+1974 232 print("in_clauses", s)
+l 1972 1977
+l 1978 1979
+1980 233 for s in in_clauses(-4):
+1984 234 print("in_clauses", s)
+l 1983 1987
+l 1988 1989
+1990 235 for s in in_clauses(-4):
+1994 236 print("in_clauses", s)
+1995 237 if s == "end":
+1996 238 break
+l 1993 2000
+l 2001 2002
+2003 239 for s in in_clauses(4):
+2007 240 print("in_clauses", s)
+2008 241 if s == "finally":
+2009 242 break
+l 2006 2013
+l 2014 2015
+2017 244 try:
+2019 245 for r in raising_finally(-6):
+2023 246 print("raising_finally", r)
+l 2022 2026
+l 2027 2028
+l 2018 2029
+2030 248 print("raising_finally stopped", e.code)
+l 2030 2031
+2034 250 for b in broad():
+2038 251 print("broad", b)
+l 2036 2041
+l 2042 2043
+2044 252 for b in broad():
+2047 253 print("broad", b)
+2048 254 break
+l 2046 2051
+l 2052 2053
+2056 256 for j in jumps([1, 0, 2, 3, 4]):
+2061 257 print("jumps", j)
+l 2059 2064
+l 2065 2066
+2067 258 for j in jumps([9, 4]):
+2071 259 print("jumps", j)
+l 2070 2074
+l 2075 2076
+2077 260 for j in jumps([1, 2]):
+2081 261 print("jumps", j)
+2082 262 if j == 2:
+2083 263 break
+l 2080 2087
+l 2088 2089
+2092 265 for c in clause_jumps([1, -1, 2, -2, 3]):
+2097 266 print("clause_jumps", c)
+2100 267 for c in clause_jumps([-3, 4]):
+2103 268 print("clause_jumps", c)
+2106 269 for c in clause_jumps([7, 8]):
+2109 270 print("clause_jumps", c)
+2114 272 for w in with_jumps([1, 2, 3]):
+2119 273 print("with_jumps", w)
+l 2117 2122
+l 2123 2124
+2127 275 for o in outer():
+2131 276 print("outer", o)
+l 2129 2134
+l 2135 2136
+2137 277 for o in outer():
+2140 278 print("outer", o)
+2141 279 if o == 100:
+2142 280 break
+l 2139 2146
+l 2147 2148
+2150 281 for t in drain():
+2152 282 print("drain", t)
+2156 283 for d in deep():
+2159 284 print("deep", d)
+2160 285 if d == 201:
+2161 286 break
+l 2158 2165
+l 2166 2167
+f 1809 2168 193 main

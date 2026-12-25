@@ -340,8 +340,8 @@ public:
         {
             const LockedRead hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
-            const std::int64_t i = at < 0 ? at + n : at;
-            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            std::int64_t i;
+            if (!detail::placed(at, n, i)) [[unlikely]]
                 return false;
             out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
         }
@@ -359,11 +359,11 @@ public:
     // under way asks for were tested at each store.)
     SNAKEHEAD_INLINE bool store_element(std::int64_t at, T value) const
     {
-        if (detail::marked_now(o_)) [[unlikely]]
+        if (marked_now()) [[unlikely]]
             return itself().store_shared(at, std::move(value));
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations)
                 return itself().store_shared(at, std::move(value));   // (shared, or outside)
             else
@@ -378,8 +378,8 @@ public:
         (void)stored(o_, value);   // (published before the lock is taken)
         const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]]
             return false;
         detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
         o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
@@ -397,8 +397,8 @@ public:
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations)
                 return item_read(at, out);   // (shared, or outside)
             raise_index_error();
@@ -415,8 +415,8 @@ public:
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]] {
             raise_index_error();
             return false;
         }
@@ -445,7 +445,11 @@ public:
             }
         }
 #endif
-        return itself().item_shared(at, out);
+        T own = unfilled<T>();   // (as detail::by_way)
+        if (!itself().item_shared(at, own)) [[unlikely]]
+            return false;
+        out = own;
+        return true;
     }
     // (Apart: inline, the calls on the way to a lock
     // made what the loop around it computes be kept in memory.)
@@ -479,6 +483,16 @@ public:
 #else
         return detail::only_shaded(value);
 #endif
+    }
+
+    // Before a change in place, under racy (detail::marked_now)
+    SNAKEHEAD_INLINE bool marked_now() const noexcept
+    {
+#if defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::kept_apart<T>())
+            return false;
+#endif
+        return detail::marked_now(o_);
     }
 
     // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
@@ -544,7 +558,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return;
-        if (o_->items.shown_full() || detail::marked_now(o_)) [[unlikely]] {
+        if (o_->items.shown_full() || marked_now()) [[unlikely]] {
             itself().append_full(std::move(value));
             return;
         }
@@ -575,7 +589,7 @@ public:
         if (!changing()) [[unlikely]]
             return unfilled<T>();
         const std::size_t n = o_->items.shown_size();
-        if (n == 0 || detail::marked_now(o_)) [[unlikely]]
+        if (n == 0 || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
         o_->items.pop_back_unshared();
@@ -999,7 +1013,7 @@ public:
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
         // the program's safe points in the key function may collect: this list, the key function and
         // the scratch are kept in a frame
-        SNK_ROOTS(ctx(), list, F, detail::SortScratch<T, K>*);
+        SNK_ROOT_SLOTS(ctx(), list, F, detail::SortScratch<T, K>*);
         shadow::root<0>(snk_roots_, *this);
         shadow::root<1>(snk_roots_, key);
         auto* scratch = make<detail::SortScratch<T, K>>();
@@ -1289,6 +1303,17 @@ private:
     template <bool Element>
     SNAKEHEAD_INLINE Read read_once(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
     {
+        // (one thread left: nobody changes it meanwhile, and the word says nothing)
+        if (snakehead::gc::one_thread_left()) {
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            if constexpr (Element) {
+                const std::int64_t i = at < 0 ? at + n : at;
+                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                    return Read::outside;
+                ::new (out) typename Slot::type(o_->items[static_cast<std::size_t>(i)]);
+            }
+            return Read::found;
+        }
         const detail::LockWord before = lock.load(std::memory_order_acquire);
         if ((before & detail::lock_state) != detail::lock_free) [[unlikely]]
             return Read::not_now;
@@ -1300,8 +1325,8 @@ private:
             n = static_cast<std::int64_t>(o_->items.size_now());
             if (lock.load(std::memory_order_acquire) != before) [[unlikely]]   // (the two are of one moment: i is inside the block)
                 return Read::not_now;
-            const std::int64_t i = at < 0 ? at + n : at;
-            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            std::int64_t i;
+            if (!detail::placed(at, n, i)) [[unlikely]]
                 return Read::outside;
             const typename Slot::type v = detail::load_word_after(data[i]);
             if (lock.load(std::memory_order_relaxed) != before) [[unlikely]]
@@ -1619,7 +1644,7 @@ T list_min_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
 {
     using K = std::decay_t<decltype(key(std::declval<T&>()))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, xs);
     shadow::root<1>(snk_roots_, key);
     shadow::root<2>(snk_roots_, best);
@@ -1647,7 +1672,7 @@ T list_max_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
 {
     using K = std::decay_t<decltype(key(std::declval<T&>()))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, xs);
     shadow::root<1>(snk_roots_, key);
     shadow::root<2>(snk_roots_, best);
@@ -1726,7 +1751,7 @@ T min_by(F key, T first, Ts... rest)
 {
     using K = std::decay_t<decltype(key(first))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, key);
     shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
@@ -1752,7 +1777,7 @@ T max_by(F key, T first, Ts... rest)
 {
     using K = std::decay_t<decltype(key(first))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, key);
     shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;

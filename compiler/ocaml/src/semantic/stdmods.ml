@@ -1,0 +1,299 @@
+(* SPDX-License-Identifier: MIT *)
+(* The standard library as Snakehead source: modules shipped with the
+   compiler in snakehead/stdlib/, found by the loader as the program's own modules are (their
+   directory is the last of the search path, Project) and compiled with the program, so the
+   build cache keys them as it keys those; and the CPython modules Snakehead does not support,
+   whose import is an error saying what to use instead. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+(* The directory of the standard modules: $SNAKEHEAD_STDLIB, or stdlib/ found upward from the
+   executable (then from the current directory), as the runtime is found. *)
+let dir : string option Lazy.t =
+  lazy
+    (match Sys.getenv_opt "SNAKEHEAD_STDLIB" with
+     | Some d when d <> "" -> Some d
+     | _ ->
+       let rec up d =
+         let cand = Filename.concat d "stdlib" in
+         if Sys.file_exists (Filename.concat cand "heapq.py") then Some cand
+         else
+           let parent = Filename.dirname d in
+           if parent = d then None else up parent in
+       List.find_map up [ Filename.dirname Sys.executable_name; Sys.getcwd () ])
+
+(* The directories the standard modules add to the search path: theirs. *)
+let search_dirs () = Option.to_list (Lazy.force dir)
+
+(* snakehead.ffi's build file of the standard library: snakehead_system, the C functions of the system that
+   io and os call (docs/design/files.md). *)
+let build_file = function
+  | "snakehead_system" -> Option.map (fun d -> Filename.concat d "snakehead_system_build.py") (Lazy.force dir)
+  | _ -> None
+
+(* Whether [path] is in the directory of the standard modules. *)
+let in_dir path =
+  match Lazy.force dir with
+  | None -> false
+  | Some d ->
+    let norm p = String.lowercase_ascii (String.map (fun c -> if c = '\\' then '/' else c) p) in
+    let d = norm d ^ "/" and p = norm path in
+    String.length p > String.length d && String.sub p 0 (String.length d) = d
+
+(* Whether the C++ module [m] (Hir's module names) is a standard module. *)
+let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
+
+(* The standard modules that are engines, a loop over a program of their own that everything else
+   waits for: the dev profile optimises them too (Toolchain.opt_flags ~engine). C++ module names. *)
+let engines = [ "re._engine" ]
+let is_engine m = List.mem m engines && is_std_module m
+
+(* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
+let in_std_module () = is_std_module !Hir.cur_mod
+
+(* -- functions of the runtime's --------------------------------------------------------- *)
+
+(* A standard module's function whose body is C++ of the runtime's (math through libm,
+   the clocks; random's Mersenne Twister later):
+
+     @cpp("snakehead::math::erf", pure=True)
+     def erf(x: float, /) -> float: ...
+
+   Its signature is checked as any function's; a call of it is a call of the C++ function with
+   the arguments in parameter order (Builtin Runtime), and the function as a value is a function
+   whose body is that call. `fails` (default True): whether it may fail; `pure` (default
+   False): its result depends on its arguments alone, so calls need no order among themselves
+   (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does);
+   `keeps` (default False): the runtime keeps its arguments after the call (a thread's), so that
+   none of them lives in its function's frame.
+   Only a standard module may declare one; user code meets C++ through host APIs (stubs). *)
+
+(* The functions declared so, by Hir.func_key: their facts. *)
+let externs : (string, Hir.builtin_info) Hashtbl.t = Hashtbl.create 64
+
+let extern_of (f : Hir.func) = Hashtbl.find_opt externs (Hir.func_key f)
+
+(* Whether [d] is a decorator `cpp(...)`. *)
+let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "cpp"; _ }, _, _) -> true | _ -> false
+
+(* The standard modules over a C library (docs/design/native-libs.md): the C++ namespace of the functions of
+   each, snakehead::NAME, which are in a program that imports it alone (runtime/native/NAME.cpp). *)
+let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd" ]
+
+(* "snakehead::zlib::crc32": ("zlib", "crc32") *)
+let native_function f =
+  match String.split_on_char ':' f with
+  | [ "snakehead"; ""; m; ""; name ] when List.mem m native_modules -> Some (m, name)
+  | _ -> None
+
+(* The facts a `@cpp(...)` decorator of a standard module's function gives. *)
+let cpp_info (d : A.expr) : Hir.builtin_info =
+  match d.desc with
+  | A.Call ({ desc = A.Name "cpp"; _ }, [ { desc = A.Constant (A.Str name); _ } ], kws) ->
+    let flag k default =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some k) kws with
+      | None -> default
+      | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
+    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None. Always said: one
+       that takes and gives numbers only may make big ints inside (random.seed). An int it gives is not to be said
+       (Effects.makes_int). *)
+    let allocates =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some "allocates") kws with
+      | None ->
+        Syntax.Diag.error d.loc "@cpp of a standard module's function says what it allocates (allocates=\"allocates a str\", or None: nothing but the int it gives)"
+      | Some { value = { desc = A.Constant (A.Str what); _ }; _ } -> Some what
+      | Some { value = { desc = A.Constant A.None_; _ }; _ } -> None
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in
+    List.iter (fun (kw : A.keyword) ->
+        match kw.arg with
+        | Some ("raises" | "pure" | "keeps" | "allocates" | "waits") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps=, waits= and allocates= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates; bwaits = flag "waits" false;
+      level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = (if flag "keeps" false then Hir.ArgsPassed else Hir.ArgsPrinted) }
+  | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
+
+(* A function's decorators in a standard module: its @cpp, if any, apart from the others. *)
+let split_cpp (ds : A.expr list) =
+  if not (in_std_module ()) then (None, ds)
+  else
+    match List.partition is_cpp_decorator ds with
+    | [], rest -> (None, rest)
+    | [ d ], rest -> (Some d, rest)
+    | _ :: d :: _, _ -> Syntax.Diag.error d.loc "a function takes one @cpp"
+
+(* -- abc ------------------------------------------------------------------------------ *)
+
+(* The methods declared @abstractmethod (abc's), by their class's module, class and name. *)
+let abstract : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+let abstract_key (c : Hir.cls) m = c.cmod ^ "." ^ c.cname ^ "." ^ m
+
+(* Whether [d], a decorator naming [g] in its module, is abc.abstractmethod. *)
+let is_abstractmethod (g : Context.global option) =
+  match g with Some (Context.GFunc f) -> f.name = "abstractmethod" && is_std_module f.fmod | _ -> false
+
+(* The abstract methods class [c] leaves without an implementation, sorted (CPython's order):
+   those whose nearest definition, from [c] up, is abstract. *)
+let unimplemented (c : Hir.cls) =
+  let rec walk seen acc (k : Hir.cls) =
+    let k = Hir.generic_of k in
+    let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
+    let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
+    let seen = seen @ own in
+    match k.base with Some b -> walk seen acc b | None -> acc in
+  List.sort_uniq compare (walk [] [] c)
+
+(* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
+   As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)
+let missing_abstract (c : Hir.cls) =
+  let c = match c.origin with Some g -> g | None -> c in
+  match unimplemented c with
+    | [] -> None
+    | [ m ] -> Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m)
+    | ms ->
+      Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
+              (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms)))
+
+let check_instantiable loc (c : Hir.cls) = Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
+
+(* Whether CPython checks it too: [c] derives from abc.ABC. *)
+let rec checks_abstract (c : Hir.cls) =
+  (c.cname = "ABC" && is_std_module c.cmod) || (match c.base with Some b -> checks_abstract b | None -> false)
+
+(* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
+   NotImplementedError[(message)]. Gives the message the error reports when it runs. *)
+let trivial_abstract_body (body : A.stmt list) =
+  let msg = ref "" in
+  let ok = List.for_all (fun (s : A.stmt) ->
+      match s.s with
+      | A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true
+      | A.Raise (Some { desc = A.Name "NotImplementedError"; _ }, None) -> true
+      | A.Raise (Some { desc = A.Call ({ desc = A.Name "NotImplementedError"; _ }, [], []); _ }, None) -> true
+      | A.Raise (Some { desc = A.Call ({ desc = A.Name "NotImplementedError"; _ }, [ { desc = A.Constant (A.Str m); _ } ], []); _ }, None) ->
+        msg := m; true
+      | _ -> false) body in
+  if ok then Some !msg else None
+
+(* -- modules Snakehead does not support -------------------------------------------------- *)
+
+(* The CPython modules Snakehead does not support, with what to use instead (no OS, file
+   or network modules; no asyncio): what Snakehead offers, or a host API (a stub
+   named in snakehead.build), naming no host. *)
+let files = "files and storage come from a host API, a stub named in snakehead.build"
+let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future` (or ThreadPoolExecutor), or use async def and await of a host API's awaitables"
+
+let unsupported = [
+   
+  ("socket", "the network comes from a host API, a stub named in snakehead.build");
+  ("signal", "a compiled program does not handle signals");
+  ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
+  ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
+]
+
+let top n = List.hd (String.split_on_char '.' n)
+
+(* Files and the operating system (docs/design/files.md): open() and these modules, for a program
+   with a generated main, or as build(files=True | False) of snakehead.build says
+   (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap" ]
+let files_allowed = ref true
+
+(* What a build without files finds first: posixpath with the functions that read the string alone. *)
+let without_files dirs =
+  if !files_allowed then dirs
+  else List.concat_map (fun d -> if Some d = Lazy.force dir then [ Filename.concat d "nofiles"; d ] else [ d ]) dirs
+let files_refused = files ^ "; build(files=True) in snakehead.build gives a program that runs under a host files of its own"
+
+let unsupported_message n =
+  (* concurrent.futures is supported: its InterpreterPoolExecutor and Future (jobs, SPEC.md 5.3) *)
+  if n = "concurrent.futures" then None else
+  (* concurrent's other modules by their own names (concurrent.interpreters) *)
+  let m = if top n = "concurrent" && n <> "concurrent" then n else top n in
+  if List.mem m files_modules then
+    if !files_allowed then None else Some (Printf.sprintf "import of %s: this build has no files (%s)" n files_refused)
+  else
+  Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n m why)
+    (List.assoc_opt (top n) unsupported)
+
+(* The imports of unsupported modules in [body], nested ones too: each statement's place and
+   the error for it. *)
+let rec unsupported_imports (body : A.stmt list) : (A.loc * string) list =
+  List.concat_map (fun (s : A.stmt) ->
+      (match s.s with
+       | A.Import aliases -> List.filter_map (fun (a : A.alias) -> Option.map (fun m -> (a.alias_loc, m)) (unsupported_message a.aname)) aliases
+       | A.ImportFrom (Some "concurrent", names, 0) when List.for_all (fun (a : A.alias) -> a.aname = "futures") names -> []
+       | A.ImportFrom (Some m, _, 0) -> Option.to_list (Option.map (fun msg -> (s.sloc, msg)) (unsupported_message m))
+       | A.FunctionDef f -> unsupported_imports f.body
+       | A.ClassDef c -> unsupported_imports c.cbody
+       | _ -> [])
+      @ List.concat_map unsupported_imports (W.blocks s)) body
+
+(* Where the program imports one of the standard modules [names]: the first import of one in a
+   module that is not a standard one. *)
+let import_place names =
+  let rec find (body : A.stmt list) =
+    List.find_map (fun (s : A.stmt) ->
+        match s.s with
+        | A.Import aliases -> List.find_map (fun (a : A.alias) -> if List.mem a.aname names then Some a.alias_loc else None) aliases
+        | A.ImportFrom (Some m, _, 0) when List.mem m names -> Some s.sloc
+        | A.FunctionDef f -> find f.body
+        | A.ClassDef c -> find c.cbody
+        | _ -> List.find_map find (W.blocks s)) body in
+  let files = List.sort compare (Hashtbl.fold (fun _ f acc -> if in_dir f then acc else f :: acc) Hir.mod_files []) in
+  List.find_map (fun f ->
+      match Syntax.Parse.module_ (Syntax.Parse.read_file f) with
+      | exception _ -> None
+      | m -> Option.map (fun loc -> (f, loc)) (find m.body)) files
+
+(* The standard modules that compute on ints of any size, with an int of a fixed size: an error where one is
+   imported. *)
+let any_size = [ "statistics"; "ipaddress" ]
+let rec check_any_size (body : A.stmt list) =
+  let one loc n =
+    if List.mem n any_size then
+      Syntax.Diag.error loc "import of %s: it needs ints of any size, and int has %d bits (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+  if not !Syntax.Int_mode.bigint then
+    List.iter (fun (s : A.stmt) ->
+        (match s.s with
+         | A.Import aliases -> List.iter (fun (a : A.alias) -> one a.alias_loc a.aname) aliases
+         | A.ImportFrom (Some m, _, 0) -> one s.sloc m
+         | A.FunctionDef f -> check_any_size f.body
+         | A.ClassDef c -> check_any_size c.cbody
+         | _ -> ());
+        List.iter check_any_size (W.blocks s)) body
+
+(* The first import of [body] (a module of the program) that a build without files refuses *)
+let check_files (body : A.stmt list) =
+  if not !files_allowed then
+    match unsupported_imports body with (at, why) :: _ -> Syntax.Diag.error at "%s" why | [] -> ()
+
+let within (outer : A.loc) (l : A.loc) =
+  (l.line > outer.line || (l.line = outer.line && l.col >= outer.col))
+  && (l.end_line < outer.end_line || (l.end_line = outer.end_line && l.end_col <= outer.end_col))
+
+(* An error the loader or the checker gave at [l] in [file]: where it is on an import of a
+   module Snakehead does not support (which neither knows), the error that says so and what to use
+   instead; otherwise the error as it is. *)
+let explain ~file (l : A.loc) msg =
+  match Syntax.Parse.module_ (Syntax.Parse.read_file file) with
+  | exception _ -> (l, msg)
+  | m -> (
+    match List.find_opt (fun (at, _) -> within at l || within l at) (unsupported_imports m.body) with
+    | Some (at, why) -> (at, why)
+    | None -> (l, msg))
+
+(* A module of the program named like an unsupported one: CPython would import its own (os and
+   io are loaded before the program runs), so it is an error. *)
+let check_module_name ~pyname =
+  if List.mem (top pyname) [ "io"; "os" ] && not (in_std_module ()) then
+    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which CPython loads before the program runs (its import gives that one): rename it" (top pyname);
+  if List.mem_assoc (top pyname) unsupported && not (in_std_module ()) then
+    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which Snakehead does not support: rename it" (top pyname)
+
+(* open(): no files. *)
+let no_files what = Printf.sprintf "%s: this build has no files (%s)" what files_refused
+
+let open_message () =
+  if !files_allowed then "open can only be called here" else "open(): this build has no files (" ^ files_refused ^ ")"

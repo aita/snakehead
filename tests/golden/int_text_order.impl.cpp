@@ -15,265 +15,235 @@ import snakehead;
 
 namespace snk::int_text_order {
 
+using py::Exception, py::KeyError, py::ValueError, py::ZeroDivisionError;
+
+constexpr const char* snk_file_ = "int_text_order.py";
+
 // L4: def note(s: str) -> str:
-SNK_SMALL snakehead::str note(snakehead::str s)
+SNK_SMALL str note(str s)
 {
-    ::snk::int_text_order::log.append(s);
+    int_text_order::log.append(s);
     return s;
 }
 
 // L9: def bad() -> int:
-snakehead::Int bad()
+Int bad()
 {
-    static constexpr snakehead::Function fn_{"bad", "int_text_order.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    ::snk::int_text_order::log.append("bad");
+    SNK_DEF("bad", 9, Int);
+
+    int_text_order::log.append("bad");
     // L11: raise KeyError("k")
-    SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
-              11);
+    SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 11);
 }
 
 // L14: def f(k: int, n: int, z: int) -> str:
-snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
+str f(Int k, Int n, Int z)
 {
-    static constexpr snakehead::Function fn_{"f", "int_text_order.py", 14};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), decltype(n), decltype(z), snakehead::Int,
-              snakehead::str, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, z);
+    SNK_DEF("f", 14, str);
+    SNK_ROOTS(k, n, z, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2,
+            (Int) tmp_3, (str) value_3, (str) tmp_4, (str) value_4, (str) value_5, (Int) arg1,
+            (str) value_6, (str) tmp_5, (str) value_7, (str) tmp_6, (str) value_8, (str) value_9);
+
     if (k == 0) {
         // L16: return f"{n}{note('b')}"
-        snakehead::Int tmp_1 = snakehead::int_text(n);
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        snakehead::shadow::root<1>(snk_roots_, n);
-        SNK_CHECK(16);
-        snakehead::shadow::safe_point();
-        snakehead::str note_1 = ::snk::int_text_order::note("b");
-        snakehead::str value_1 = snakehead::format(tmp_1, note_1);
-        snakehead::shadow::root<4>(snk_roots_, value_1);
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        SNK_CHECK(16);
-        snakehead::shadow::safe_point();
+        Int tmp_1 = py::int_text(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+        str note_1 = int_text_order::note("b");
+        str value_1 = py::format(tmp_1, note_1);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
         return value_1;
     }
     if (k == 1) {
         // L18: return f"{note('a')}{n + 1}{bad()}"
-        snakehead::str note_2 = ::snk::int_text_order::note("a");
-        snakehead::shadow::root<5>(snk_roots_, note_2);
-        snakehead::shadow::safe_point();
-        snakehead::Int tmp_2 = snakehead::int_text(n + 1);
-        snakehead::shadow::root<6>(snk_roots_, tmp_2);
-        SNK_CHECK(18);
-        snakehead::shadow::safe_point();
-        snakehead::Int bad_1 = ::snk::int_text_order::bad();
-        SNK_CHECK(18);
-        snakehead::str value_2 = snakehead::format(note_2, tmp_2, bad_1);
-        snakehead::shadow::root<7>(snk_roots_, value_2);
-        snakehead::shadow::root<5>(snk_roots_, note_2);
-        snakehead::shadow::root<6>(snk_roots_, tmp_2);
-        snakehead::shadow::unroot<5>(snk_roots_);
-        SNK_CHECK(18);
-        snakehead::shadow::safe_point();
+        str note_2 = int_text_order::note("a");  SNK_KEEP(note_2); SNK_GC();
+        Int tmp_2 = py::int_text(n + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+        Int bad_1 = int_text_order::bad();  SNK_CHECK(18);
+        str value_2 = py::format(note_2, tmp_2, bad_1);
+                SNK_KEEP(value_2); SNK_DROP(note_2); SNK_CHECK_GC(18);
         return value_2;
     }
     if (k == 2) {
         // L20: return f"{n}{1 // z}"
-        snakehead::Int tmp_3 = snakehead::int_text(n);
-        snakehead::shadow::root<8>(snk_roots_, tmp_3);
-        snakehead::shadow::root<1>(snk_roots_, n);
-        SNK_CHECK(20);
-        snakehead::shadow::safe_point();
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), z, floordiv_1), 20);
-        snakehead::str value_3 = snakehead::format(tmp_3, floordiv_1);
-        snakehead::shadow::root<9>(snk_roots_, value_3);
-        snakehead::shadow::root<8>(snk_roots_, tmp_3);
-        SNK_CHECK(20);
-        snakehead::shadow::safe_point();
+        Int tmp_3 = py::int_text(n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_1), 20);
+        str value_3 = py::format(tmp_3, floordiv_1);  SNK_KEEP(value_3); SNK_CHECK_GC(20);
         return value_3;
     }
     if (k == 3) {
         // L22: return f"{[n]}{bad()}"
-        snakehead::str tmp_4 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{n}));
-        snakehead::shadow::root<10>(snk_roots_, tmp_4);
-        SNK_CHECK(22);
-        snakehead::shadow::safe_point();
-        snakehead::Int bad_2 = ::snk::int_text_order::bad();
-        SNK_CHECK(22);
-        snakehead::str value_4 = snakehead::format(tmp_4, bad_2);
-        snakehead::shadow::root<11>(snk_roots_, value_4);
-        snakehead::shadow::root<10>(snk_roots_, tmp_4);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        SNK_CHECK(22);
-        snakehead::shadow::safe_point();
+        str tmp_4 = str(repr_text(list<Int>{n}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
+        Int bad_2 = int_text_order::bad();  SNK_CHECK(22);
+        str value_4 = py::format(tmp_4, bad_2);
+                SNK_KEEP(value_4); SNK_DROP(tmp_4); SNK_CHECK_GC(22);
         return value_4;
     }
     if (k == 4) {
         // L24: return f"{1 // z}{n}"
-        snakehead::Int floordiv_2{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), z, floordiv_2), 24);
-        snakehead::str value_5 = snakehead::format(floordiv_2, n);
-        snakehead::shadow::root<12>(snk_roots_, value_5);
-        snakehead::shadow::root<1>(snk_roots_, n);
-        SNK_CHECK(24);
-        snakehead::shadow::safe_point();
+        Int floordiv_2{};
+        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_2), 24);
+        str value_5 = py::format(floordiv_2, n);  SNK_KEEP(value_5); SNK_CHECK_GC(24);
         return value_5;
     }
     if (k == 5) {
         // L26: return "{}{}".format(n, bad())
-        snakehead::Int snk_h_arg1_26_15 = ::snk::int_text_order::bad();
-        snakehead::shadow::root<13>(snk_roots_, snk_h_arg1_26_15);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
+        Int arg1 = int_text_order::bad();  SNK_KEEP(arg1); SNK_CHECK_GC(26);
         // L26: "{}{}".format(n, bad())
-        snakehead::str value_6 = snakehead::format(n, snk_h_arg1_26_15);
-        snakehead::shadow::root<14>(snk_roots_, value_6);
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_arg1_26_15);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-        snakehead::str snk_h_formatted_26_15 = value_6;
-        snakehead::shadow::unroot<14>(snk_roots_);
-        return snk_h_formatted_26_15;
+        str value_6 = py::format(n, arg1);  SNK_KEEP(value_6); SNK_CHECK_GC(26);
+        str formatted = value_6;  SNK_DROP(value_6);
+        return formatted;
     }
     if (k == 6) {
         // L28: return f"{n:>5}{bad()}"
-        snakehead::str tmp_5 = snakehead::format_int(n, ">5");
-        snakehead::shadow::root<15>(snk_roots_, tmp_5);
-        snakehead::shadow::root<1>(snk_roots_, n);
-        SNK_CHECK(28);
-        snakehead::shadow::safe_point();
-        snakehead::Int bad_3 = ::snk::int_text_order::bad();
-        SNK_CHECK(28);
-        snakehead::str value_7 = snakehead::format(tmp_5, bad_3);
-        snakehead::shadow::root<16>(snk_roots_, value_7);
-        snakehead::shadow::root<15>(snk_roots_, tmp_5);
-        snakehead::shadow::unroot<15>(snk_roots_);
-        SNK_CHECK(28);
-        snakehead::shadow::safe_point();
+        str tmp_5 = py::format_int(n, ">5");  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
+        Int bad_3 = int_text_order::bad();  SNK_CHECK(28);
+        str value_7 = py::format(tmp_5, bad_3);
+                SNK_KEEP(value_7); SNK_DROP(tmp_5); SNK_CHECK_GC(28);
         return value_7;
     }
     if (k == 7) {
         // L30: return f"{(n, 1)!r}{note('c')}{n}"
-        snakehead::str tmp_6 = snakehead::str(snakehead::repr_text(std::pair<snakehead::Int,
-                                                                   snakehead::Int>{n, 1}));
-        snakehead::shadow::root<17>(snk_roots_, tmp_6);
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
-        snakehead::str note_3 = ::snk::int_text_order::note("c");
-        snakehead::str value_8 = snakehead::format(tmp_6, note_3, n);
-        snakehead::shadow::root<18>(snk_roots_, value_8);
-        snakehead::shadow::root<17>(snk_roots_, tmp_6);
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::unroot<17>(snk_roots_);
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
+        str tmp_6 = str(py::repr_text(std::pair<Int, Int>{n, 1}));
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(30);
+        str note_3 = int_text_order::note("c");
+        str value_8 = py::format(tmp_6, note_3, n);
+                SNK_KEEP(value_8); SNK_DROP(tmp_6); SNK_CHECK_GC(30);
         return value_8;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_DROP(k);
     // L31: return f"{n}{z}"
-    snakehead::str value_9 = snakehead::format(n, z);
-    snakehead::shadow::root<19>(snk_roots_, value_9);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, z);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+    str value_9 = py::format(n, z);  SNK_KEEP(value_9); SNK_DROP(n, z); SNK_CHECK_GC(31);
     return value_9;
 }
 
 // int_text_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "int_text_order.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str);
-    ::snk::int_text_order::log = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) big_item_1, (Int) k_1, (Int) k_3, (str) snk_u,
+            (str) tmp_1);
+
+    int_text_order::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{3,
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<554> k{&snakehead::bigint::Big::gc_type, 554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1041235968u, 85734665u, 873567159u, 439316709u, 1014916088u, 149472771u, 112724555u, 407507685u, 54951409u, 838528607u, 541070800u, 47976080u, 216101323u, 641834553u, 376160968u, 86338481u, 205219804u, 258370011u, 294987193u, 275914952u, 396269358u, 350903684u, 600296451u, 60695052u, 39102669u, 87914338u, 370005685u, 608918297u, 234980081u, 189559196u, 378050360u, 667700161u, 772626305u, 800415270u, 295093792u, 181083911u, 156759234u, 577010109u, 625096321u, 565528369u, 176371156u, 639271477u, 422544467u, 970029501u, 299578309u, 681793298u, 889161428u, 108686056u, 188677110u, 807855206u, 496914632u, 623308025u, 329617967u, 44363444u, 111594696u, 938995359u, 721991159u, 431128020u, 355196826u, 431419283u, 934207081u, 927978731u, 21461089u, 293759922u, 389194794u, 345424918u, 604011861u, 132115449u, 396782588u, 160657435u, 599144725u, 873838694u, 23968841u, 398834571u, 56117414u, 394387067u, 1007052301u, 99438474u, 216788011u, 1012056318u, 579163075u, 389519193u, 516341872u, 540018470u, 634665988u, 398544660u, 978470869u, 91097543u, 434771715u, 651560894u, 508126755u, 225117479u, 344978616u, 685642242u, 205284481u, 233120608u, 679841863u, 992668377u, 943279441u, 783705820u, 802442521u, 24888700u, 33704591u, 849400520u, 582690879u, 199329736u, 332931121u, 669746202u, 269923075u, 503425592u, 946279561u, 913069590u, 461577275u, 49524172u, 433142351u, 645138811u, 431791044u, 543685194u, 475723435u, 48479046u, 129014100u, 663359021u, 370165746u, 130148757u, 942439350u, 204478484u, 356183297u, 144533910u, 415331819u, 23662736u, 1015842607u, 34957303u, 136881599u, 710409551u, 883320799u, 295831518u, 534276995u, 745122493u, 901747701u, 468687715u, 731201578u, 279457410u, 663582717u, 436720535u, 358394134u, 970911468u, 311528667u, 844114795u, 487337021u, 312658859u, 318439025u, 221448030u, 894150207u, 221695205u, 283487660u, 58056034u, 514491930u, 975286108u, 351357937u, 1010897254u, 1056150843u, 596995719u, 103829771u, 583422787u, 422684753u, 278258536u, 874166453u, 21977588u, 984096478u, 1052679143u, 512047661u, 51173007u, 470186008u, 865655769u, 706020445u, 960317514u, 357523380u, 296754933u, 473283178u, 686150122u, 913042868u, 714654548u, 343993644u, 214327835u, 719067571u, 430180842u, 634165572u, 917688449u, 100177955u, 687790434u, 656942805u, 88624684u, 431339048u, 537752710u, 962438168u, 238673650u, 707726223u, 1061976247u, 590628078u, 391030593u, 18952763u, 248994943u, 148167233u, 539066777u, 336363197u, 593015333u, 936667369u, 422300463u, 988894032u, 451957257u, 647145145u, 449991068u, 577056617u, 710385738u, 1026925397u, 343217241u, 894412815u, 103171333u, 979939936u, 780724668u, 753313623u, 794070316u, 318838391u, 28128921u, 1041115222u, 54437934u, 815897280u, 644198497u, 1071976713u, 115817998u, 557066124u, 839762731u, 960346485u, 481835899u, 333958809u, 806088567u, 1041034231u, 62472567u, 256717219u, 966263800u, 297748085u, 348557261u, 41651024u, 714523003u, 132479411u, 706112376u, 46387096u, 138444077u, 719216871u, 1012675258u, 1023639597u, 677525074u, 165257078u, 815007873u, 48685788u, 760934008u, 936591181u, 69938924u, 485633324u, 617148417u, 644842406u, 181280483u, 727715237u, 382706731u, 851411176u, 244116973u, 23221577u, 473338321u, 574005347u, 24712925u, 667035269u, 157634798u, 359185368u, 297192037u, 999472841u, 790171926u, 1054253791u, 742290844u, 225041470u, 637416613u, 24928455u, 718836609u, 764208719u, 827492760u, 301557115u, 496869095u, 507035262u, 770434726u, 146714296u, 548852286u, 209213370u, 419508099u, 789945363u, 652863412u, 114827222u, 290939944u, 651408697u, 279508596u, 791013505u, 861037231u, 104486214u, 507895713u, 817477085u, 361194216u, 1013390280u, 649860563u, 187255839u, 349653081u, 473207210u, 974096900u, 1016536581u, 691719942u, 1055790094u, 306255134u, 1030106414u, 628361787u, 1061343748u, 505443455u, 1052653791u, 351378265u, 739031533u, 146582120u, 206185098u, 109503756u, 354445855u, 334142290u, 624620564u, 109027446u, 268950781u, 676514614u, 1042924229u, 743870461u, 1062679072u, 61415483u, 591780748u, 533214067u, 863188012u, 864099768u, 875811927u, 525221215u, 163898359u, 915415400u, 264344773u, 512810413u, 966995049u, 524760509u, 77552319u, 582175573u, 325260988u, 930394785u, 635617241u, 819631619u, 229164556u, 866962078u, 890937790u, 327617207u, 1019266431u, 903070668u, 432895643u, 672451788u, 42478285u, 301538912u, 553814033u, 1071506065u, 203593044u, 307122390u, 181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u, 843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u, 484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u, 817282u}}; return snakehead::bigint::constant_int(k); }())};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        for (snakehead::Int big_item_1 : snk_held_1) {
-            snakehead::shadow::root<1>(snk_roots_, big_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::int_text_order::big = big_item_1;
-            SNK_SAFEPOINT(34);
-            ::snk::int_text_order::snk_h_set_big = true;
-            for (std::int64_t k_i_1 = 0; k_i_1 < 9; ) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(35);
-                const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 9, 1);
-                for (; k_i_1 < k_i_1_end_1; k_i_1++) {
-                    snakehead::shadow::safe_point();
-                    ::snk::int_text_order::k = k_i_1;
-                    ::snk::int_text_order::snk_h_set_k = true;
-                    ::snk::int_text_order::log.clear();
-                    snakehead::try_(
-                        [&] {
-                            SNK_FRAME(void);
-                            // L38: print(k, f(k, big, 0), log)
-                            snakehead::Int k_1 = ::snk::int_text_order::k;
-                            snakehead::shadow::root<2>(snk_roots_, k_1);
-                            snakehead::Int k_2 = ::snk::int_text_order::k;
-                            snakehead::Int big_1 = ::snk::int_text_order::big;
-                            snakehead::str f_1 = ::snk::int_text_order::f(k_2, big_1, 0);
-                            SNK_CHECK(38);
-                            snakehead::print(k_1, f_1, ::snk::int_text_order::log);
-                            snakehead::shadow::root<2>(snk_roots_, k_1);
-                            SNK_CHECK(38);
-                        },
-                        snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::KeyError, snakehead::ZeroDivisionError>([&](snakehead::Exception* e) {
-                            SNK_FRAME(void);
-                            // L40: print(k, type(e).__name__, str(e)[:20], log)
-                            snakehead::Int k_3 = ::snk::int_text_order::k;
-                            snakehead::shadow::root<3>(snk_roots_, k_3);
-                            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                            snakehead::shadow::root<4>(snk_roots_, snk_u);
-                            snakehead::str tmp_1 = snakehead::exception_str(e);
-                            snakehead::shadow::root<5>(snk_roots_, tmp_1);
-                            SNK_CHECK(40);
-                            snakehead::print(k_3, snk_u, tmp_1.slice(0, 20),
-                                             ::snk::int_text_order::log);
-                            snakehead::shadow::root<3>(snk_roots_, k_3);
-                            snakehead::shadow::root<4>(snk_roots_, snk_u);
-                            snakehead::shadow::unroot<4>(snk_roots_);
-                            snakehead::shadow::unroot<5>(snk_roots_);
-                            SNK_CHECK(40);
-                        }));
-                    SNK_PASS
+        auto&& held =
+                list<Int>{3,
+                (
+                []() noexcept { static constexpr py::bigint::Constant<554> k{
+                &py::bigint::Big::gc_type, 554, 554,
+                {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+                1041235968u, 85734665u, 873567159u, 439316709u, 1014916088u, 149472771u, 112724555u,
+                407507685u, 54951409u, 838528607u, 541070800u, 47976080u, 216101323u, 641834553u,
+                376160968u, 86338481u, 205219804u, 258370011u, 294987193u, 275914952u, 396269358u,
+                350903684u, 600296451u, 60695052u, 39102669u, 87914338u, 370005685u, 608918297u,
+                234980081u, 189559196u, 378050360u, 667700161u, 772626305u, 800415270u, 295093792u,
+                181083911u, 156759234u, 577010109u, 625096321u, 565528369u, 176371156u, 639271477u,
+                422544467u, 970029501u, 299578309u, 681793298u, 889161428u, 108686056u, 188677110u,
+                807855206u, 496914632u, 623308025u, 329617967u, 44363444u, 111594696u, 938995359u,
+                721991159u, 431128020u, 355196826u, 431419283u, 934207081u, 927978731u, 21461089u,
+                293759922u, 389194794u, 345424918u, 604011861u, 132115449u, 396782588u, 160657435u,
+                599144725u, 873838694u, 23968841u, 398834571u, 56117414u, 394387067u, 1007052301u,
+                99438474u, 216788011u, 1012056318u, 579163075u, 389519193u, 516341872u, 540018470u,
+                634665988u, 398544660u, 978470869u, 91097543u, 434771715u, 651560894u, 508126755u,
+                225117479u, 344978616u, 685642242u, 205284481u, 233120608u, 679841863u, 992668377u,
+                943279441u, 783705820u, 802442521u, 24888700u, 33704591u, 849400520u, 582690879u,
+                199329736u, 332931121u, 669746202u, 269923075u, 503425592u, 946279561u, 913069590u,
+                461577275u, 49524172u, 433142351u, 645138811u, 431791044u, 543685194u, 475723435u,
+                48479046u, 129014100u, 663359021u, 370165746u, 130148757u, 942439350u, 204478484u,
+                356183297u, 144533910u, 415331819u, 23662736u, 1015842607u, 34957303u, 136881599u,
+                710409551u, 883320799u, 295831518u, 534276995u, 745122493u, 901747701u, 468687715u,
+                731201578u, 279457410u, 663582717u, 436720535u, 358394134u, 970911468u, 311528667u,
+                844114795u, 487337021u, 312658859u, 318439025u, 221448030u, 894150207u, 221695205u,
+                283487660u, 58056034u, 514491930u, 975286108u, 351357937u, 1010897254u, 1056150843u,
+                596995719u, 103829771u, 583422787u, 422684753u, 278258536u, 874166453u, 21977588u,
+                984096478u, 1052679143u, 512047661u, 51173007u, 470186008u, 865655769u, 706020445u,
+                960317514u, 357523380u, 296754933u, 473283178u, 686150122u, 913042868u, 714654548u,
+                343993644u, 214327835u, 719067571u, 430180842u, 634165572u, 917688449u, 100177955u,
+                687790434u, 656942805u, 88624684u, 431339048u, 537752710u, 962438168u, 238673650u,
+                707726223u, 1061976247u, 590628078u, 391030593u, 18952763u, 248994943u, 148167233u,
+                539066777u, 336363197u, 593015333u, 936667369u, 422300463u, 988894032u, 451957257u,
+                647145145u, 449991068u, 577056617u, 710385738u, 1026925397u, 343217241u, 894412815u,
+                103171333u, 979939936u, 780724668u, 753313623u, 794070316u, 318838391u, 28128921u,
+                1041115222u, 54437934u, 815897280u, 644198497u, 1071976713u, 115817998u, 557066124u,
+                839762731u, 960346485u, 481835899u, 333958809u, 806088567u, 1041034231u, 62472567u,
+                256717219u, 966263800u, 297748085u, 348557261u, 41651024u, 714523003u, 132479411u,
+                706112376u, 46387096u, 138444077u, 719216871u, 1012675258u, 1023639597u, 677525074u,
+                165257078u, 815007873u, 48685788u, 760934008u, 936591181u, 69938924u, 485633324u,
+                617148417u, 644842406u, 181280483u, 727715237u, 382706731u, 851411176u, 244116973u,
+                23221577u, 473338321u, 574005347u, 24712925u, 667035269u, 157634798u, 359185368u,
+                297192037u, 999472841u, 790171926u, 1054253791u, 742290844u, 225041470u, 637416613u,
+                24928455u, 718836609u, 764208719u, 827492760u, 301557115u, 496869095u, 507035262u,
+                770434726u, 146714296u, 548852286u, 209213370u, 419508099u, 789945363u, 652863412u,
+                114827222u, 290939944u, 651408697u, 279508596u, 791013505u, 861037231u, 104486214u,
+                507895713u, 817477085u, 361194216u, 1013390280u, 649860563u, 187255839u, 349653081u,
+                473207210u, 974096900u, 1016536581u, 691719942u, 1055790094u, 306255134u,
+                1030106414u, 628361787u, 1061343748u, 505443455u, 1052653791u, 351378265u,
+                739031533u, 146582120u, 206185098u, 109503756u, 354445855u, 334142290u, 624620564u,
+                109027446u, 268950781u, 676514614u, 1042924229u, 743870461u, 1062679072u, 61415483u,
+                591780748u, 533214067u, 863188012u, 864099768u, 875811927u, 525221215u, 163898359u,
+                915415400u, 264344773u, 512810413u, 966995049u, 524760509u, 77552319u, 582175573u,
+                325260988u, 930394785u, 635617241u, 819631619u, 229164556u, 866962078u, 890937790u,
+                327617207u, 1019266431u, 903070668u, 432895643u, 672451788u, 42478285u, 301538912u,
+                553814033u, 1071506065u, 203593044u, 307122390u, 181248917u, 457857623u, 385649079u,
+                1053599508u, 721356607u, 71968355u, 333569038u, 843087099u, 708044653u, 433115704u,
+                1061030611u, 984371944u, 4192955u, 85637666u, 484544553u, 289900321u, 157745396u,
+                830891550u, 1038431773u, 63903303u, 1062481u, 817282u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
+
+        for (Int big_item_1 : held) {  SNK_KEEP(big_item_1); SNK_GC();
+            int_text_order::big = big_item_1;  SNK_POLL(34);
+
+
+            int_text_order::snk_h_set_big = true;
+            for (std::int64_t k_i_1 = 0; k_i_1 < 9; ) {  SNK_GC_POLL(35);
+                const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 9, 1);
+                for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
+                    int_text_order::k = k_i_1;
+                    int_text_order::snk_h_set_k = true;
+                    int_text_order::log.clear();
+                    SNK_TRY {
+                        // L38: print(k, f(k, big, 0), log)
+                        Int k_1 = int_text_order::k;  SNK_KEEP(k_1);
+                        Int k_2 = int_text_order::k;
+                        Int big_1 = int_text_order::big;
+                        str f_1 = int_text_order::f(k_2, big_1, 0);  SNK_CHECK(38);
+                        py::print(k_1, f_1, int_text_order::log);  SNK_CHECK(38);
+                    } SNK_EXCEPT_OF(Exception, (ValueError, KeyError, ZeroDivisionError), e) {
+                        // L40: print(k, type(e).__name__, str(e)[:20], log)
+                        Int k_3 = int_text_order::k;  SNK_KEEP(k_3);
+                        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(40);
+                        py::print(k_3, snk_u, tmp_1.slice(0, 20), int_text_order::log);
+                                SNK_DROP(snk_u, tmp_1); SNK_CHECK(40);
+                    } SNK_END_TRY
                 }
             }
         }
     }
 }
 
-// The module's initialisation (int_text_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_text_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -281,8 +251,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::int_text_order::snk_h_init();
-    SNK_CHECK(1);
+
+    int_text_order::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::int_text_order

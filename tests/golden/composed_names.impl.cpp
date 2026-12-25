@@ -20,50 +20,40 @@ import snakehead;
 
 namespace snk::composed_names {
 
-void Foo::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Foo::gc_type{sizeof(Foo), nullptr, nullptr, false, 0, &Foo::descriptor};
-const snakehead::Descriptor Foo::descriptor{"Foo", nullptr, &Foo::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Foo"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Foo>};
+constexpr const char* snk_file_ = "composed_names.py";
 
 Foo_gen::Foo_gen(Foo* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Foo_gen::snk_h_step(snakehead::Int& out)
+bool Foo_gen::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"Foo_gen", "composed_names.py", 17};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("Foo_gen", 17);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L18: yield 1
-        snakehead::shadow::root<1>(snk_roots_, out = 1);
+        out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 18);
-            snakehead::shadow::safe_point();
+        if (py::raised()) {
+            py::tb_here(&fn_, 18);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L19: yield 2
-        snakehead::shadow::root<1>(snk_roots_, out = 2);
+        out = 2;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 19);
-            snakehead::shadow::safe_point();
+        if (py::raised()) {
+            py::tb_here(&fn_, 19);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -71,125 +61,101 @@ bool Foo_gen::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Foo_gen::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Foo_gen::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Foo_gen::next(snakehead::Int& out)
+bool Foo_gen::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-void Foo_gen::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-}
-
-const snakehead::GcType Foo_gen::gc_type{sizeof(Foo_gen), &snakehead::trace_object<Foo_gen>,
-                                         nullptr, true, 0, &Foo_gen::descriptor};
-const snakehead::Descriptor Foo_gen::descriptor{"Foo_gen", nullptr, &Foo_gen::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Foo_gen>};
-
 // L17: def gen(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Foo::gen()
+Iterator<Int>* Foo::gen()
 {
-    static constexpr snakehead::Function fn_{"gen", "composed_names.py", 17};
-    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
-    SNK_ENTER();
-    return snakehead::make<::snk::composed_names::Foo_gen>(this);
+    SNK_DEF("gen", 17, Iterator<Int>*);
+
+    return py::make<composed_names::Foo_gen>(this);
 }
 
 // L22: def enum_case() -> str:
-SNK_SMALL snakehead::str enum_case()
+SNK_SMALL str enum_case()
 {
-    static constexpr snakehead::Function fn_{"enum_case", "composed_names.py", 22};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    std::int64_t Suit_str_ = 1;
+    SNK_DEF("enum_case", 22, str);
+
+    std::int64_t Suit_str_ = 1;  SNK_ROOTS((str) Suit_str_1);
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str Suit_str_1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
-    snakehead::shadow::root<0>(snk_roots_, Suit_str_1);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    return snakehead::format(Suit_str_1, " ", Suit_str_);
+    str Suit_str_1 = composed_names::Suit_str_(Suit::HEARTS);
+            SNK_KEEP(Suit_str_1); SNK_CHECK_GC(24);
+    return py::format(Suit_str_1, " ", Suit_str_);
 }
 
 // L27: def generator_case() -> int:
-snakehead::Int generator_case()
+Int generator_case()
 {
-    static constexpr snakehead::Function fn_{"generator_case", "composed_names.py", 27};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("generator_case", 27, Int);
+
     std::int64_t Foo_gen = 5;
-    snakehead::Int total = snakehead::small(Foo_gen);
-    snakehead::Int x;
-    ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, ::snk::composed_names::Foo_gen*);
-    snakehead::shadow::root<0>(snk_roots_, total);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, Foo_gen_1);
-    while (Foo_gen_1->snk_h_next(x)) {
-        snakehead::shadow::root<1>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(30);
-        snakehead::shadow::root<0>(snk_roots_, total += x);
+    Int total = py::small(Foo_gen);
+    Int x;
+    composed_names::Foo_gen* Foo_gen_1 = py::make<composed_names::Foo_gen>(py::make<Foo>());
+            SNK_ROOTS(total, x, Foo_gen_1);
+    while (Foo_gen_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(30);
+        total += x;  SNK_KEEP(total);
     }
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(x); SNK_DROP(Foo_gen_1); SNK_CHECK_GC(30);
     return total;
 }
 
 // L35: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "composed_names.py", 35};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 35, void);  SNK_ROOTS((str) enum_case_1);
+
     // L36: print(enum_case())
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str enum_case_1 = ::snk::composed_names::enum_case();
-    snakehead::shadow::root<0>(snk_roots_, enum_case_1);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    snakehead::print(enum_case_1);
-    snakehead::shadow::root<0>(snk_roots_, enum_case_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
+    str enum_case_1 = composed_names::enum_case();  SNK_KEEP(enum_case_1); SNK_CHECK_GC(36);
+    py::print(enum_case_1);  SNK_DROP(enum_case_1); SNK_CHECK_GC(36);
     // L37: print(generator_case())
-    snakehead::Int generator_case_1 = ::snk::composed_names::generator_case();
-    SNK_CHECK(37);
-    snakehead::print(generator_case_1);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
+    Int generator_case_1 = composed_names::generator_case();  SNK_CHECK(37);
+    py::print(generator_case_1);  SNK_CHECK_GC(37);
 }
 
 // L12: def __str__(self) -> str:
-SNK_SMALL snakehead::str Suit_str_(Suit self)
+SNK_SMALL str Suit_str_(Suit self)
 {
-    static constexpr snakehead::Function fn_{"Suit_str_", "composed_names.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    return "suit " + snakehead::str(enum_name_(self)).lower();
+    SNK_DEF("Suit_str_", 12, str);
+
+    return "suit " + str(enum_name_(self)).lower();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Foo::trace_fields(py::Tracer&) const {}
+
+const py::GcType Foo::gc_type{sizeof(Foo), nullptr, nullptr, false, 0, &Foo::descriptor};
+const py::Descriptor Foo::descriptor{"Foo", nullptr, &Foo::gc_type, "__main__",
+        py::type_id("__main__", "Foo"), py::Kind::Class, 0, py::object_offset_of<Foo>};
+
+void Foo_gen::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+}
+
+SNK_GENERATOR_TABLES(Foo_gen, "Foo_gen");
 
 }  // namespace snk::composed_names

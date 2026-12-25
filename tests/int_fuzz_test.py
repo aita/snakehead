@@ -28,7 +28,7 @@ from pathlib import Path
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
 EDGES = [1 << k for k in (31, 32, 61, 62, 63, 64, 90)]
 VALUES = sorted({s * (e + d) for e in EDGES for d in (-1, 0, 1) for s in (1, -1)} | set(range(-3, 4)) | {97, 255, -1000, 1103515245, 6364136223846793005})

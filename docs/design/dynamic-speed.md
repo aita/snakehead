@@ -1,8 +1,11 @@
 # Dynamic code: types where the program gives them
 
-State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
-known type, on the C++ path). Of section 4, lists and dicts are built: a list that would be copied makes its name an
-`Any`, a written `list[int]` is held by reference, and a dict is one for both sides. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-25). Not built: the test for None of section 2, tested entries (section 5) and
+the smaller tables of section 10.
+
+Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -203,7 +206,7 @@ same at a loop's head for names the loop does not assign, or assigns only from o
 
 **Measured by hand, before building it**, on the engine of section 9: `wall_col`, `mask_col` and `flat_col` tested `type(x) is int`
 for each parameter that is always an int, and called a copy of themselves with those hints. The frame rate did not change (64 a
-second with and without, on a busy machine). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
+second with and without, on a busy machine, before the later parts of section 8). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
 the ints beside them do not make faster. What did help was in the runtime: a slice replaced where it is, and the trace of a long list
 of numbers, 77 to 105 frames/s.
 
@@ -219,7 +222,8 @@ function is under a size limit, since code size is itself a cost here.
 
 It compiles the same HIR, so inferred types give typed opcodes without a change to it. What is left dynamic uses its caches and quickening.
 A place that reads a class attribute keeps where it is, and `min`, `max` and unpacking have short paths. A list display (944
-instructions), dict access (626, 171 since) and writing an attribute (254) were the slowest left. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
+instructions), dict access (626, 171 since) and writing an attribute (254) were the slowest left; displays and attributes
+have been made shorter since. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
 
 ## 7. Order of work, tests, and what is to be decided
 
@@ -252,8 +256,14 @@ them"), its operands and result in registers:
 
 - ints of the small range are added, subtracted and compared inline, and floats; the bit operations and mixed numbers first thing in the call;
 - an item of a list by an int in its range is read and written at the place; `[a, b] * n` and `list(xs)` copy blocks;
-- a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers are
-  made once for a class and a name, never changed, and read without a lock;
+- a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers
+  (`Answer`) are made once for a class and a name, never changed, and read without a lock: one word, so that a thread never pairs one class
+  with another's offset. A place is 24 bytes, an answer 104, one for each class and name that meet;
+- a field (of a frozen class too) is read, one of an ordinary class written, and a method called, by one comparison at the place, where the object's
+  class says it all; an object that may have attributes of its own is asked for them in the call;
+- an operator, `len()`, an item, a comparison, a call of an object and the like (`dunder`) find the method of the program's class by the same answers,
+  one place for each name in the runtime. Nothing is cached under conditions of its own: an answer is made by the lookup that would be done each time;
+- a method, a function or a class called with every argument by position binds nothing;
 - a dict is read and written by a str or a small int in one lookup that runs no code of the program (`place_of`);
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
@@ -297,15 +307,15 @@ row, so the whole of a step is the sum of two:
 | read an attribute | 37 | 307 | 41 | 368 | 14 |
 | write an attribute | 14 | 193 | 73 | 376 | 22 |
 | read a class attribute | 33 | 1874 | 46 | 599 | 25 |
-| call a method | 259 | 224 | 230 | 943 | 78 |
-| call a method with arguments | 341 | 248 | 288 | 1160 | 106 |
-| call a function value | 221 | 306 | 306 | 407 | 73 |
-| make an object | 1046 | 490 | 547 | 92 | 83 |
+| call a method | 259 | 224 | 230 | 943 | 62 |
+| call a method with arguments | 341 | 248 | 288 | 1160 | 91 |
+| call a function value | 221 | 306 | 306 | 407 | 64 |
+| make an object | 1046 | 490 | 547 | 92 | 76 |
 | `a[1]` of a list | 57 | 105 | 136 | 261 | 15 |
 | `a[1] = i` | 32 | 116 | 138 | 185 | 24 |
 | `a.append(i)` | 201 | 405 | 44 | 321 | 27 |
 | make a list | 302 | 830 | 759 | 253 | 258 |
-| `d["b"]` | 120 | 615 | 186 | 755 | 84 |
+| `d["b"]` | 120 | 615 | 186 | 755 | 86 |
 | `d["b"] = i` | 158 | 496 | 186 | 774 | 102 |
 | `x, y = t` | 82 | 448 | 258 | 323 | 50 |
 | str == str | 127 | 368 | 195 | 266 | 108 |
@@ -315,6 +325,26 @@ row, so the whole of a step is the sum of two:
 
 C++ takes fewer than CPython in every row but one, an attribute that is written. In about half of the rows the VM's own instructions
 are more than CPython's; with the loop's they are for three: a new list, `x, y = t` and `str + str`.
+
+The same of objects of the program's own class and of a frozen one, in C++, before their places and special methods had answers (section 8) and after:
+
+| | CPython | before | C++ |
+|---|---:|---:|---:|
+| read a field of a frozen class | 37 | 83 | 14 |
+| `o + i` | 567 | 949 | 153 |
+| `o += i`, by `__add__` | 591 | 1596 | 157 |
+| `o == i` | 592 | 1247 | 460 |
+| `o < o` | 538 | 1575 | 387 |
+| `o[1]` | 235 | 902 | 134 |
+| `o[1] = i` | 552 | 884 | 206 |
+| `len(o)` | 559 | 810 | 238 |
+| truth of `o`, by `__bool__` | 524 | 873 | 271 |
+| `i in o` | 509 | 1046 | 376 |
+| `o(i)` | 739 | 839 | 62 |
+| `c(i, i)`, c a class held as a value | 1016 | 1756 | 431 |
+
+`tests/corpus/aobench.py` with every value written `Any`, at `128 2`: 2.40 s before, 0.97 s after (CPython 11.3 s). Two thirds of the
+instructions left are the program's own code (its frames, its arithmetic), and no part of the runtime that a cache could shorten is 3%.
 
 A str that is all ASCII keeps its hash, as CPython's do (in the word of its length, which is its size). A str or a small int is looked up in a dict of dynamic code by its hash and its bits alone, in the call or the VM's loop; every other key by `__hash__` and `__eq__`.
 

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// NamedTuple and TypedDict made by a call, a TypedDict below others, and parameters of typing's Supports types.
+// NamedTuple and TypedDict made by a call, a TypedDict below others, and parameters of typing's
+//         Supports types.
 module;
 
 #include <cstdint>
@@ -21,302 +22,180 @@ import snakehead;
 
 namespace snk::typing_forms {
 
+using py::Optional, py::ZeroDivisionError;
+
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ")");
+    return py::format("Point(x=", x, ", y=", y, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
+bool Point::eq_(const Point& other) const
 {
-    return x == snk_h_other.x && y == snk_h_other.y;
+    return x == other.x && y == other.y;
 }
-
-void Point::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
 
 // (the __repr__ @dataclass generates)
-snakehead::str Empty::repr_() const
+str Empty::repr_() const
 {
-    return snakehead::format("Empty()");
+    return py::format("Empty()");
 }
-
-void Empty::trace_fields(snakehead::Tracer&) const {}
-const snakehead::Descriptor Empty::descriptor{"Empty", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Empty"),
-                                              snakehead::Kind::Value};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year)
-    : title(title),
-      year(year),
-      keys_(snk_h_keys)
-{
-}
+Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(year), keys_(keys) {}
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Movie::repr_() const
+str Movie::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'title': ",
-                                           snakehead::repr(title));
+            text = py::format(text, sep, "'title': ", py::repr(title));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'year': ", year);
+            text = py::format(text, sep, "'year': ", year);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
-
-void Movie::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->title);
-    snakehead::trace(t, this->year);
-}
-
-const snakehead::GcType Movie::gc_type{sizeof(Movie), &snakehead::trace_object<Movie>, nullptr,
-                                       false, 0, &Movie::descriptor};
-const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Movie"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Movie>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Partial::Partial(snakehead::KeyOrder<2> snk_h_keys, snakehead::str name, snakehead::Int size)
-    : name(name),
-      size(size),
-      keys_(snk_h_keys)
-{
-}
+Partial::Partial(py::KeyOrder<2> keys, str name, Int size) : name(name), size(size), keys_(keys) {}
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Partial::repr_() const
+str Partial::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'name': ",
-                                           snakehead::repr(name));
+            text = py::format(text, sep, "'name': ", py::repr(name));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'size': ", size);
+            text = py::format(text, sep, "'size': ", size);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
-
-void Partial::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
-}
-
-const snakehead::GcType Partial::gc_type{sizeof(Partial), &snakehead::trace_object<Partial>,
-                                         nullptr, false, 0, &Partial::descriptor};
-const snakehead::Descriptor Partial::descriptor{"Partial", nullptr, &Partial::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Partial"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Partial>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Base::Base(snakehead::KeyOrder<2> snk_h_keys, snakehead::Int id, snakehead::str tag)
-    : id(id),
-      tag(tag),
-      keys_(snk_h_keys)
-{
-}
-
-void Base::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->id);
-    snakehead::trace(t, this->tag);
-}
-
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
+Base::Base(py::KeyOrder<2> keys, Int id, str tag) : id(id), tag(tag), keys_(keys) {}
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-More::More(snakehead::KeyOrder<4> snk_h_keys, snakehead::Int id, snakehead::str tag,
-           snakehead::str note, const Point& at)
+More::More(py::KeyOrder<4> keys, Int id, str tag, str note, const Point& at)
     : id(id),
       tag(tag),
       note(note),
       at(at),
-      keys_(snk_h_keys)
+      keys_(keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
-snakehead::str More::repr_() const
+str More::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'id': ", id);
+            text = py::format(text, sep, "'id': ", id);
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'tag': ", snakehead::repr(tag));
+            text = py::format(text, sep, "'tag': ", py::repr(tag));
             break;
         case 2:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'note': ",
-                                           snakehead::repr(note));
+            text = py::format(text, sep, "'note': ", py::repr(note));
             break;
         case 3:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'at': ", at.repr_());
+            text = py::format(text, sep, "'at': ", at.repr_());
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
-
-void More::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->id);
-    snakehead::trace(t, this->tag);
-    snakehead::trace(t, this->note);
-    snakehead::trace(t, this->at);
-}
-
-const snakehead::GcType More::gc_type{sizeof(More), &snakehead::trace_object<More>, nullptr, false,
-                                      0, &More::descriptor};
-const snakehead::Descriptor More::descriptor{"More", nullptr, &More::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "More"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<More>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Most::Most(snakehead::KeyOrder<5> snk_h_keys, snakehead::Int id, snakehead::str tag,
-           snakehead::str note, const Point& at, bool last)
+Most::Most(py::KeyOrder<5> keys, Int id, str tag, str note, const Point& at, bool last)
     : id(id),
       tag(tag),
       note(note),
       at(at),
       last(last),
-      keys_(snk_h_keys)
+      keys_(keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Most::repr_() const
+str Most::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'id': ", id);
+            text = py::format(text, sep, "'id': ", id);
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'tag': ", snakehead::repr(tag));
+            text = py::format(text, sep, "'tag': ", py::repr(tag));
             break;
         case 2:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'note': ",
-                                           snakehead::repr(note));
+            text = py::format(text, sep, "'note': ", py::repr(note));
             break;
         case 3:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'at': ", at.repr_());
+            text = py::format(text, sep, "'at': ", at.repr_());
             break;
         case 4:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'last': ", last);
+            text = py::format(text, sep, "'last': ", last);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
-
-void Most::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->id);
-    snakehead::trace(t, this->tag);
-    snakehead::trace(t, this->note);
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->last);
-}
-
-const snakehead::GcType Most::gc_type{sizeof(Most), &snakehead::trace_object<Most>, nullptr, false,
-                                      0, &Most::descriptor};
-const snakehead::Descriptor Most::descriptor{"Most", nullptr, &Most::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Most"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Most>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Both::Both(snakehead::KeyOrder<5> snk_h_keys, snakehead::str title, snakehead::Int year,
-           snakehead::str name, snakehead::Int size, double rate)
+Both::Both(py::KeyOrder<5> keys, str title, Int year, str name, Int size, double rate)
     : title(title),
       year(year),
       name(name),
       size(size),
       rate(rate),
-      keys_(snk_h_keys)
+      keys_(keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Both::repr_() const
+str Both::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'title': ",
-                                           snakehead::repr(title));
+            text = py::format(text, sep, "'title': ", py::repr(title));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'year': ", year);
+            text = py::format(text, sep, "'year': ", year);
             break;
         case 2:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'name': ",
-                                           snakehead::repr(name));
+            text = py::format(text, sep, "'name': ", py::repr(name));
             break;
         case 3:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'size': ", size);
+            text = py::format(text, sep, "'size': ", size);
             break;
         case 4:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'rate': ", rate);
+            text = py::format(text, sep, "'rate': ", rate);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
-
-void Both::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->title);
-    snakehead::trace(t, this->year);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
-    snakehead::trace(t, this->rate);
-}
-
-const snakehead::GcType Both::gc_type{sizeof(Both), &snakehead::trace_object<Both>, nullptr, false,
-                                      0, &Both::descriptor};
-const snakehead::Descriptor Both::descriptor{"Both", nullptr, &Both::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Both"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Both>};
 
 // L49: def __init__(self, by: float) -> None:
 SNK_SMALL void Scale::init_(double by)
@@ -324,237 +203,128 @@ SNK_SMALL void Scale::init_(double by)
     this->by = by;
 }
 
-void Scale::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->by);
-}
-
-const snakehead::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0,
-                                       &Scale::descriptor};
-const snakehead::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Scale"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Scale>};
-
 // L40: def item(xs: list[str], i: SupportsIndex) -> str:
-SNK_SMALL snakehead::str item(snakehead::list<snakehead::str> xs, snakehead::Int i)
+SNK_SMALL str item(list<str> xs, Int i)
 {
-    static constexpr snakehead::Function fn_{"item", "typing_forms.py", 40};
-    SNK_FRAME(snakehead::str);
+    SNK_DEF_LEAF("item", 40, str);
+
     // L41: return xs[i]
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 41);
     return item_1;
 }
 
 // L44: def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
-SNK_SMALL double size(snakehead::Int x, double y)
+SNK_SMALL double size(Int x, double y)
 {
-    static constexpr snakehead::Function fn_{"size", "typing_forms.py", 44};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("size", 44, double);
+
     // L45: return abs(x) + abs(y)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(snakehead::abs_int(x), value_1), 45);
-    return value_1 + snakehead::abs(y);
+    SNK_REQUIRE(py::to_float(py::abs_int(x), value_1), 45);
+    return value_1 + py::abs(y);
 }
 
 // L56: def show(m: More) -> str:
-SNK_SMALL snakehead::str show(More* m)
+SNK_SMALL str show(More* m)
 {
-    static constexpr snakehead::Function fn_{"show", "typing_forms.py", 56};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("show", 56, str);  SNK_ROOTS(m, (Int) tmp_1, (str) value_1);
+
     // L57: return f"{m['id']} {m.get('note')} {'at' in m} {len(m)}"
-    SNK_ROOTS(depth_.context(), decltype(m), snakehead::Int, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::Int tmp_1 = snakehead::int_text(m->id);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::str value_1 = snakehead::format(tmp_1, " ",
-                                               ::snk::typing_forms::union_text_(snakehead::has_key(m, 2) ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, m->note} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
-                                               " ", snakehead::has_key(m, 3), " ",
-                                               snakehead::key_count(m));
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
+    Int tmp_1 = py::int_text(m->id);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+    str value_1 = py::format(tmp_1, " ",
+            typing_forms::union_text_(py::has_key(m, 2) ? Optional<str>{py::some, m->note}
+            : Optional<str>{py::nothing}), " ", py::has_key(m, 3), " ", py::key_count(m));
+            SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(57);
     return value_1;
 }
 
 // L60: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "typing_forms.py", 60};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Movie>, snakehead::stack<Partial>,
-              snakehead::stack<More>, snakehead::stack<More>, snakehead::stack<Most>,
-              snakehead::stack<Both>, snakehead::stack<Scale>, snakehead::stack<Scale>, Point,
-              Movie*, Partial*, More*, snakehead::str, snakehead::str, Most*, Both*, snakehead::str,
-              snakehead::str);
-    snakehead::stack<Movie> movie_obj;
-    snakehead::shadow::root<0>(snk_roots_, movie_obj);
-    snakehead::stack<Partial> partial_obj;
-    snakehead::shadow::root<1>(snk_roots_, partial_obj);
-    snakehead::stack<More> more_obj;
-    snakehead::shadow::root<2>(snk_roots_, more_obj);
-    snakehead::stack<More> more_obj_1;
-    snakehead::shadow::root<3>(snk_roots_, more_obj_1);
-    snakehead::stack<Most> most_obj;
-    snakehead::shadow::root<4>(snk_roots_, most_obj);
-    snakehead::stack<Both> both_obj;
-    snakehead::shadow::root<5>(snk_roots_, both_obj);
-    snakehead::stack<Scale> scale_obj;
-    snakehead::shadow::root<6>(snk_roots_, scale_obj);
-    snakehead::stack<Scale> scale_obj_1;
-    snakehead::shadow::root<7>(snk_roots_, scale_obj_1);
-    Point p{3, 0.5};
-    snakehead::shadow::root<8>(snk_roots_, p);
-    snakehead::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});
-    snakehead::shadow::root<8>(snk_roots_, p);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    Movie* movie = movie_obj.make(snakehead::KeyOrder<2>{0, 1}, "Alien", 1979);
-    snakehead::shadow::root<9>(snk_roots_, movie);
-    snakehead::shadow::safe_point();
-    Partial* part = partial_obj.make(snakehead::KeyOrder<2>{1}, snakehead::str{}, 3);
-    snakehead::shadow::root<10>(snk_roots_, part);
-    snakehead::shadow::safe_point();
-    snakehead::print(movie, movie->year, part,
-                     ::snk::typing_forms::union_text_(snakehead::has_key(part, 0) ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, part->name} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
-                     snakehead::has_key(part, 0));
-    snakehead::shadow::root<9>(snk_roots_, movie);
-    snakehead::shadow::root<10>(snk_roots_, part);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    More* more = more_obj.make(snakehead::KeyOrder<4>{0, 2}, 1, snakehead::str{}, "n", Point{});
-    snakehead::shadow::root<11>(snk_roots_, more);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 60, void);
+    SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Partial>) partial_obj,
+            (py::stack<More>) more_obj, (py::stack<More>) more_obj_1, (py::stack<Most>) most_obj,
+            (py::stack<Both>) both_obj, (py::stack<Scale>) scale_obj,
+            (py::stack<Scale>) scale_obj_1, (Point) p, (Movie*) movie, (Partial*) part,
+            (More*) more, (str) show_1, (str) show_2, (Most*) most, (Both*) both, (str) item_1,
+            (str) tmp_1);
+
+    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
+    py::stack<Partial> partial_obj;  SNK_KEEP(partial_obj);
+    py::stack<More> more_obj;  SNK_KEEP(more_obj);
+    py::stack<More> more_obj_1;  SNK_KEEP(more_obj_1);
+    py::stack<Most> most_obj;  SNK_KEEP(most_obj);
+    py::stack<Both> both_obj;  SNK_KEEP(both_obj);
+    py::stack<Scale> scale_obj;  SNK_KEEP(scale_obj);
+    py::stack<Scale> scale_obj_1;  SNK_KEEP(scale_obj_1);
+    Point p{3, 0.5};  SNK_KEEP(p);
+    py::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});  SNK_CHECK_GC(62);
+    Movie* movie = movie_obj.make(py::KeyOrder<2>{0, 1}, "Alien", 1979);  SNK_KEEP(movie); SNK_GC();
+    Partial* part = partial_obj.make(py::KeyOrder<2>{1}, str{}, 3);  SNK_KEEP(part); SNK_GC();
+    py::print(movie, movie->year, part,
+            typing_forms::union_text_(py::has_key(part, 0) ? Optional<str>{py::some, part->name}
+            : Optional<str>{py::nothing}), py::has_key(part, 0));
+            SNK_DROP(movie, part); SNK_CHECK_GC(65);
+    More* more = more_obj.make(py::KeyOrder<4>{0, 2}, 1, str{}, "n", Point{});
+            SNK_KEEP(more); SNK_GC();
     // L67: print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
-    snakehead::str show_1 = ::snk::typing_forms::show(more);
-    snakehead::shadow::root<12>(snk_roots_, show_1);
-    SNK_CHECK(67);
-    snakehead::str show_2 = ::snk::typing_forms::show(more_obj_1.make(snakehead::KeyOrder<4>{0, 3, 1},
-                                                                      2, "t", snakehead::str{}, p));
-    snakehead::shadow::root<13>(snk_roots_, show_2);
-    snakehead::shadow::root<8>(snk_roots_, p);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    snakehead::print(more, show_1, show_2);
-    snakehead::shadow::root<11>(snk_roots_, more);
-    snakehead::shadow::root<12>(snk_roots_, show_1);
-    snakehead::shadow::root<13>(snk_roots_, show_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    Most* most = most_obj.make(snakehead::KeyOrder<5>{4, 0}, 4, snakehead::str{}, snakehead::str{},
-                               Point{}, true);
-    snakehead::shadow::root<14>(snk_roots_, most);
-    snakehead::shadow::safe_point();
-    snakehead::print(most, most->last);
-    snakehead::shadow::root<14>(snk_roots_, most);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    Both* both = both_obj.make(snakehead::KeyOrder<5>{0, 1, 4}, "Aliens", 1986, snakehead::str{},
-                               snakehead::Int{}, 8.5);
-    snakehead::shadow::root<15>(snk_roots_, both);
-    snakehead::shadow::safe_point();
-    snakehead::key_add(both, 3)->size = 9;
-    snakehead::shadow::root<15>(snk_roots_, both);
-    snakehead::shadow::safe_point();
-    snakehead::print(both);
-    snakehead::shadow::root<15>(snk_roots_, both);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
+    str show_1 = typing_forms::show(more);  SNK_KEEP(show_1); SNK_CHECK(67);
+    str show_2 = typing_forms::show(more_obj_1.make(py::KeyOrder<4>{0, 3, 1}, 2, "t", str{}, p));
+            SNK_KEEP(show_2); SNK_DROP(p); SNK_CHECK_GC(67);
+    py::print(more, show_1, show_2);  SNK_DROP(more, show_1, show_2); SNK_CHECK_GC(67);
+    Most* most = most_obj.make(py::KeyOrder<5>{4, 0}, 4, str{}, str{}, Point{}, true);
+            SNK_KEEP(most); SNK_GC();
+    py::print(most, most->last);  SNK_DROP(most); SNK_CHECK_GC(69);
+    Both* both = both_obj.make(py::KeyOrder<5>{0, 1, 4}, "Aliens", 1986, str{}, Int{}, 8.5);
+            SNK_KEEP(both); SNK_GC();
+    py::key_add(both, 3)->size = 9;  SNK_GC();
+    py::print(both);  SNK_DROP(both); SNK_CHECK_GC(72);
     // L73: print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
-    snakehead::Int whole_1 = ::snk::typing_forms::whole<double>(2.75);
-    SNK_CHECK(73);
-    snakehead::Int whole_2 = ::snk::typing_forms::whole<snakehead::Int>(-3);
-    SNK_CHECK(73);
-    double ratio_1 = ::snk::typing_forms::ratio<snakehead::Int, snakehead::Int>(3, 2);
-    SNK_CHECK(73);
-    double ratio_2 = ::snk::typing_forms::ratio<double, double>(1.5, 0.5);
-    SNK_CHECK(73);
-    double ratio_3 = ::snk::typing_forms::ratio<snakehead::Int, double>(1, 4.0);
-    SNK_CHECK(73);
-    snakehead::print(whole_1, whole_2, ratio_1, ratio_2, ratio_3);
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
-    // L74: print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4, times=3))
-    snakehead::str item_1 = ::snk::typing_forms::item(snakehead::list<snakehead::str>{"a", "b"}, 1);
-    snakehead::shadow::root<16>(snk_roots_, item_1);
-    SNK_CHECK(74);
-    double size_1 = ::snk::typing_forms::size(-3, -2.5);
-    SNK_CHECK(74);
-    double of_1 = snakehead::init(scale_obj.make(), 2.0)->of<double>(3.9, 1);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    double of_2 = snakehead::init(scale_obj_1.make(), 0.5)->of<snakehead::Int>(4, 3);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    snakehead::print(item_1, size_1, of_1, of_2);
-    snakehead::shadow::root<16>(snk_roots_, item_1);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L76: print(ratio(1, 0.0))
-            double ratio_4 = ::snk::typing_forms::ratio<snakehead::Int, double>(1, 0.0);
-            SNK_CHECK(76);
-            snakehead::print(ratio_4);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
-            SNK_FRAME(void);
-            // L78: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<17>(snk_roots_, tmp_1);
-            SNK_CHECK(78);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<17>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<17>(snk_roots_);
-            SNK_CHECK(78);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    Int whole_1 = typing_forms::whole<double>(2.75);  SNK_CHECK(73);
+    Int whole_2 = typing_forms::whole<Int>(-3);  SNK_CHECK(73);
+    double ratio_1 = typing_forms::ratio<Int, Int>(3, 2);  SNK_CHECK(73);
+    double ratio_2 = typing_forms::ratio<double, double>(1.5, 0.5);  SNK_CHECK(73);
+    double ratio_3 = typing_forms::ratio<Int, double>(1, 4.0);  SNK_CHECK(73);
+    py::print(whole_1, whole_2, ratio_1, ratio_2, ratio_3);  SNK_CHECK_GC(73);
+    // L74: print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4,
+    //         times=3))
+    str item_1 = typing_forms::item(list<str>{"a", "b"}, 1);  SNK_KEEP(item_1); SNK_CHECK(74);
+    double size_1 = typing_forms::size(-3, -2.5);  SNK_CHECK(74);
+    double of_1 = py::init(scale_obj.make(), 2.0)->of<double>(3.9, 1);  SNK_CHECK_GC(74);
+    double of_2 = py::init(scale_obj_1.make(), 0.5)->of<Int>(4, 3);  SNK_CHECK_GC(74);
+    py::print(item_1, size_1, of_1, of_2);  SNK_DROP(item_1); SNK_CHECK_GC(74);
+    SNK_TRY {
+        // L76: print(ratio(1, 0.0))
+        double ratio_4 = typing_forms::ratio<Int, double>(1, 0.0);  SNK_CHECK(76);
+        py::print(ratio_4);  SNK_GC();
+    } SNK_EXCEPT(ZeroDivisionError, e) {
+        // L78: print(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(78);
+    } SNK_END_TRY
 }
 
 // typing_forms.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "typing_forms.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::typing_forms::main();
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    typing_forms::main();  SNK_CHECK_GC(81);
 }
 
-// The module's initialisation (typing_forms.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (typing_forms.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -562,8 +332,89 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::typing_forms::snk_h_init();
-    SNK_CHECK(81);
+
+    typing_forms::snk_h_init();  SNK_CHECK(81);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Point::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+}
+
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
+
+void Empty::trace_fields(py::Tracer&) const {}
+
+const py::Descriptor Empty::descriptor{"Empty", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Empty"), py::Kind::Value};
+
+void Movie::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->title);
+    py::trace(t, this->year);
+}
+
+SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+
+void Partial::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->size);
+}
+
+SNK_CLASS_TABLES(Partial, "Partial", "__main__");
+
+void Base::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->id);
+    py::trace(t, this->tag);
+}
+
+SNK_CLASS_TABLES(Base, "Base", "__main__");
+
+void More::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->id);
+    py::trace(t, this->tag);
+    py::trace(t, this->note);
+    py::trace(t, this->at);
+}
+
+SNK_CLASS_TABLES(More, "More", "__main__");
+
+void Most::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->id);
+    py::trace(t, this->tag);
+    py::trace(t, this->note);
+    py::trace(t, this->at);
+    py::trace(t, this->last);
+}
+
+SNK_CLASS_TABLES(Most, "Most", "__main__");
+
+void Both::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->title);
+    py::trace(t, this->year);
+    py::trace(t, this->name);
+    py::trace(t, this->size);
+    py::trace(t, this->rate);
+}
+
+SNK_CLASS_TABLES(Both, "Both", "__main__");
+
+void Scale::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->by);
+}
+
+const py::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0, &Scale::descriptor};
+const py::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
+        py::type_id("__main__", "Scale"), py::Kind::Class, 0, py::object_offset_of<Scale>};
 
 }  // namespace snk::typing_forms

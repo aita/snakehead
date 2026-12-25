@@ -18,105 +18,72 @@ import heapq;
 
 namespace snk::std_heapq {
 
-sevens::sevens(snakehead::Int n) : n(n) {}
+using py::Iterator, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "std_heapq.py";
+
+sevens::sevens(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool sevens::snk_h_step(snakehead::Int& out)
+bool sevens::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"sevens", "std_heapq.py", 56};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("sevens", 56);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(0);
+        i_from_1 = Int(0);
         i_to_1 = n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::safe_point();
-        for (; i_range_1.next(i); ) {
-            snakehead::shadow::safe_point();
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L58: yield (i * 7) % 5
-            snakehead::shadow::root<1>(snk_roots_,
-                                       out = snakehead::own::mod<1>(i * 7, snakehead::Int(5)));
+            out = py::own::mod<1>(i * 7, Int(5));  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 58);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 1:;  SNK_LEAVE_CHECK(58);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool sevens::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool sevens::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool sevens::next(snakehead::Int& out)
+bool sevens::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-void sevens::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
-}
-
-const snakehead::GcType sevens::gc_type{sizeof(sevens), &snakehead::trace_object<sevens>, nullptr,
-                                        true, 0, &sevens::descriptor};
-const snakehead::Descriptor sevens::descriptor{"sevens", nullptr, &sevens::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<sevens>};
-
 // L8: def drain(h: list[int]) -> list[int]:
-snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
+list<Int> drain(list<Int> h)
 {
-    static constexpr snakehead::Function fn_{"drain", "std_heapq.py", 8};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> out_;
-    SNK_ROOTS(depth_.context(), decltype(h), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    while (snakehead::len(h) != 0) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(10);
+    SNK_DEF("drain", 8, list<Int>);
+
+    list<Int> out_;  SNK_ROOTS(h, out_);
+    while (py::len(h) != 0) {  SNK_GC_POLL(10);
         // L11: out.append(heappop(h))
-        snakehead::Int heappop_1 = ::snk::heapq::heappop<snakehead::Int>(h);
-        SNK_CHECK(11);
+        Int heappop_1 = ::snk::heapq::heappop<Int>(h);  SNK_CHECK(11);
         out_.append(heappop_1);
     }
     return out_;
@@ -125,54 +92,37 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
 // L15: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_heapq.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> h;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-              snakehead::shadow::ErasedWide, snakehead::list<snakehead::str>,
-              snakehead::list<double>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::heapq::merge<snakehead::Int>*,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::heapq::merge<snakehead::Int>*,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::heapq::merge<snakehead::Int>*,
-              snakehead::list<snakehead::str>, snakehead::str, ::snk::heapq::merge<snakehead::str>*,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
-              ::snk::heapq::merge<snakehead::Int>*, snakehead::list<double>,
-              ::snk::heapq::merge<double>*, snakehead::list<double>, ::snk::heapq::merge<double>*,
-              snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::pair<snakehead::Int,
-              snakehead::str>, ::snk::heapq::merge<std::pair<snakehead::Int, snakehead::str>>*,
-              snakehead::list<snakehead::Int>, snakehead::Int,
-              ::snk::heapq::merge<snakehead::Int>*);
-    snakehead::shadow::root<0>(snk_roots_, h);
+    SNK_DEF("main", 15, void);
+
+    list<Int> h;
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) x, (list<Int>) xs,
+                    (Int) heappushpop_1, (list<Int>) nsmallest_1, (list<Int>) nlargest_1,
+                    (list<Int>) nsmallest_2, (list<Int>) nlargest_2,
+                    (list<std::pair<Int, str>>) tasks, (py::shadow::ErasedWide) held_2,
+                    (list<str>) words, (list<double>) fs, (list<Int>) empty,
+                    (list<Int>) nsmallest_3, (list<Int>) nlargest_3, (list<str>) nsmallest_4,
+                    (list<Int>) nlargest_4, (list<Int>) comp, (Int) x_2,
+                    (::snk::heapq::merge<Int>*) merge_1, (list<Int>) comp_2, (Int) x_3,
+                    (::snk::heapq::merge<Int>*) merge_2, (list<Int>) comp_3, (Int) x_4,
+                    (::snk::heapq::merge<Int>*) merge_3, (list<str>) comp_4, (str) x_5,
+                    (::snk::heapq::merge<str>*) merge_4, (list<Int>) comp_5, (Int) x_6,
+                    (Iterator<Int>*) sevens_1, (::snk::heapq::merge<Int>*) merge_5,
+                    (list<double>) comp_6, (::snk::heapq::merge<double>*) merge_6,
+                    (list<double>) comp_7, (::snk::heapq::merge<double>*) merge_7,
+                    (list<std::pair<Int, str>>) comp_8, (std::pair<Int, str>) t,
+                    (::snk::heapq::merge<std::pair<Int, str>>*) merge_8, (list<Int>) comp_9,
+                    (Int) x_9, (::snk::heapq::merge<Int>*) merge_9);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
-        for (snakehead::Int x : snk_held_3) {
-            snakehead::shadow::root<2>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(17);
-            ::snk::heapq::heappush<snakehead::Int>(h, x);
-            SNK_CHECK(18);
+        auto&& held = list<Int>{5, 3, 8, 1, 9, 2, 7};  SNK_KEEP(held);
+        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(17);
+            ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(18);
         }
     }
-    snakehead::print(h);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    py::print(h);  SNK_CHECK_GC(19);
     // L20: print(drain(h))
-    snakehead::list<snakehead::Int> drain_1 = ::snk::std_heapq::drain(h);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::print(drain_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs = [] {
+    list<Int> drain_1 = std_heapq::drain(h);  SNK_DROP(h); SNK_CHECK(20);
+    py::print(drain_1);  SNK_CHECK_GC(20);
+    list<Int> xs = [] {
         static constexpr std::int32_t snk_rows_[] = {
             9,
             4,
@@ -185,36 +135,21 @@ void main()
             5,
             0,
         };
-        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-    }();
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    ::snk::heapq::heapify<snakehead::Int>(xs);
-    SNK_CHECK(22);
-    snakehead::print(xs);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+        return py::of_rows<list<Int>>(snk_rows_);
+    }();  SNK_KEEP(xs);
+    ::snk::heapq::heapify<Int>(xs);  SNK_CHECK(22);
+    py::print(xs);  SNK_CHECK_GC(23);
     // L24: print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
-    snakehead::Int heappushpop_1 = ::snk::heapq::heappushpop<snakehead::Int>(xs, -1);
-    snakehead::shadow::root<4>(snk_roots_, heappushpop_1);
-    SNK_CHECK(24);
-    snakehead::Int heappushpop_2 = ::snk::heapq::heappushpop<snakehead::Int>(xs, 10);
-    SNK_CHECK(24);
-    snakehead::print(heappushpop_1, heappushpop_2, xs);
-    snakehead::shadow::root<4>(snk_roots_, heappushpop_1);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
+    Int heappushpop_1 = ::snk::heapq::heappushpop<Int>(xs, -1);
+            SNK_KEEP(heappushpop_1); SNK_CHECK(24);
+    Int heappushpop_2 = ::snk::heapq::heappushpop<Int>(xs, 10);  SNK_CHECK(24);
+    py::print(heappushpop_1, heappushpop_2, xs);  SNK_CHECK_GC(24);
     // L25: print(heapq.heapreplace(xs, 4), xs)
-    snakehead::Int heapreplace_1 = ::snk::heapq::heapreplace<snakehead::Int>(xs, 4);
-    SNK_CHECK(25);
-    snakehead::print(heapreplace_1, xs);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    // L26: print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
-    snakehead::list<snakehead::Int> nsmallest_1 = ::snk::heapq::nsmallest<snakehead::Int>(3, snakehead::iter_list([] {
+    Int heapreplace_1 = ::snk::heapq::heapreplace<Int>(xs, 4);  SNK_CHECK(25);
+    py::print(heapreplace_1, xs);  SNK_DROP(xs); SNK_CHECK_GC(25);
+    // L26: print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9,
+    //         2, 6]))
+    list<Int> nsmallest_1 = ::snk::heapq::nsmallest<Int>(3, py::iter_list([] {
         static constexpr std::int32_t snk_rows_[] = {
             5,
             1,
@@ -225,12 +160,9 @@ void main()
             2,
             6,
         };
-        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-    }()));
-    snakehead::shadow::root<5>(snk_roots_, nsmallest_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> nlargest_1 = ::snk::heapq::nlargest<snakehead::Int>(3, snakehead::iter_list([] {
+        return py::of_rows<list<Int>>(snk_rows_);
+    }()));  SNK_KEEP(nsmallest_1); SNK_CHECK_GC(26);
+    list<Int> nlargest_1 = ::snk::heapq::nlargest<Int>(3, py::iter_list([] {
         static constexpr std::int32_t snk_rows_[] = {
             5,
             1,
@@ -241,418 +173,219 @@ void main()
             2,
             6,
         };
-        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-    }()));
-    snakehead::shadow::root<6>(snk_roots_, nlargest_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::print(nsmallest_1, nlargest_1);
-    snakehead::shadow::root<6>(snk_roots_, nlargest_1);
-    snakehead::shadow::root<5>(snk_roots_, nsmallest_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
+        return py::of_rows<list<Int>>(snk_rows_);
+    }()));  SNK_KEEP(nlargest_1); SNK_CHECK_GC(26);
+    py::print(nsmallest_1, nlargest_1);  SNK_DROP(nlargest_1, nsmallest_1); SNK_CHECK_GC(26);
     // L27: print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
-    snakehead::list<snakehead::Int> nsmallest_2 = ::snk::heapq::nsmallest<snakehead::Int>(0,
-                                                                                          snakehead::iter_list(snakehead::list<snakehead::Int>{1}));
-    snakehead::shadow::root<7>(snk_roots_, nsmallest_2);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> nlargest_2 = ::snk::heapq::nlargest<snakehead::Int>(10,
-                                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 2}));
-    snakehead::shadow::root<8>(snk_roots_, nlargest_2);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::print(nsmallest_2, nlargest_2);
-    snakehead::shadow::root<8>(snk_roots_, nlargest_2);
-    snakehead::shadow::root<7>(snk_roots_, nsmallest_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;
-    snakehead::shadow::root<9>(snk_roots_, tasks);
-    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
-                                                                      std::pair<snakehead::Int,
-                                                                      snakehead::str>{3, "write"});
-    SNK_CHECK(30);
-    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
-                                                                      std::pair<snakehead::Int,
-                                                                      snakehead::str>{1, "plan"});
-    SNK_CHECK(31);
-    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
-                                                                      std::pair<snakehead::Int,
-                                                                      snakehead::str>{2, "test"});
-    SNK_CHECK(32);
-    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
-                                                                      std::pair<snakehead::Int,
-                                                                      snakehead::str>{1, "eat"});
-    SNK_CHECK(33);
-    while (snakehead::len(tasks) != 0) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(34);
-        auto snk_held_4 = ::snk::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
-        snakehead::shadow::root<10>(snk_roots_, snk_held_4);
-        auto& [prio, name] = snk_held_4;
-        SNK_CHECK(35);
-        snakehead::print(prio, name);
-        SNK_CHECK(36);
+    list<Int> nsmallest_2 = ::snk::heapq::nsmallest<Int>(0, py::iter_list(list<Int>{1}));
+            SNK_KEEP(nsmallest_2); SNK_CHECK_GC(27);
+    list<Int> nlargest_2 = ::snk::heapq::nlargest<Int>(10, py::iter_list(list<Int>{3, 1, 2}));
+            SNK_KEEP(nlargest_2); SNK_CHECK_GC(27);
+    py::print(nsmallest_2, nlargest_2);  SNK_DROP(nlargest_2, nsmallest_2); SNK_CHECK_GC(27);
+    list<std::pair<Int, str>> tasks;  SNK_KEEP(tasks);
+    ::snk::heapq::heappush<std::pair<Int, str>>(tasks, std::pair<Int, str>{3, "write"});
+            SNK_CHECK(30);
+    ::snk::heapq::heappush<std::pair<Int, str>>(tasks, std::pair<Int, str>{1, "plan"});
+            SNK_CHECK(31);
+    ::snk::heapq::heappush<std::pair<Int, str>>(tasks, std::pair<Int, str>{2, "test"});
+            SNK_CHECK(32);
+    ::snk::heapq::heappush<std::pair<Int, str>>(tasks, std::pair<Int, str>{1, "eat"});
+            SNK_CHECK(33);
+    while (py::len(tasks) != 0) {  SNK_GC_POLL(34);
+        auto held_2 = ::snk::heapq::heappop<std::pair<Int, str>>(tasks);  SNK_KEEP(held_2);
+        auto& [prio, name] = held_2;  SNK_CHECK(35);
+        py::print(prio, name);  SNK_CHECK(36);
     }
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
-    snakehead::shadow::root<11>(snk_roots_, words);
-    ::snk::heapq::heapify<snakehead::str>(words);
-    SNK_CHECK(38);
+            SNK_DROP(tasks);
+    list<str> words{"pear", "fig", "apple", "kiwi"};  SNK_KEEP(words);
+    ::snk::heapq::heapify<str>(words);  SNK_CHECK(38);
     // L39: print(heappop(words), words)
-    snakehead::str heappop_1 = ::snk::heapq::heappop<snakehead::str>(words);
-    SNK_CHECK(39);
-    snakehead::print(heappop_1, words);
-    snakehead::shadow::root<11>(snk_roots_, words);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
-    snakehead::shadow::root<12>(snk_roots_, fs);
-    ::snk::heapq::heapify<double>(fs);
-    SNK_CHECK(41);
+    str heappop_1 = ::snk::heapq::heappop<str>(words);  SNK_CHECK(39);
+    py::print(heappop_1, words);  SNK_DROP(words); SNK_CHECK_GC(39);
+    list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};  SNK_KEEP(fs);
+    ::snk::heapq::heapify<double>(fs);  SNK_CHECK(41);
     // L42: print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
-    double heappop_2 = ::snk::heapq::heappop<double>(fs);
-    SNK_CHECK(42);
-    double heapreplace_2 = ::snk::heapq::heapreplace<double>(fs, 9.5);
-    SNK_CHECK(42);
-    snakehead::print(fs, heappop_2, fs, heapreplace_2, fs);
-    snakehead::shadow::root<12>(snk_roots_, fs);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> empty;
-    snakehead::shadow::root<13>(snk_roots_, empty);
+    double heappop_2 = ::snk::heapq::heappop<double>(fs);  SNK_CHECK(42);
+    double heapreplace_2 = ::snk::heapq::heapreplace<double>(fs, 9.5);  SNK_CHECK(42);
+    py::print(fs, heappop_2, fs, heapreplace_2, fs);  SNK_DROP(fs); SNK_GC();
+    list<Int> empty;  SNK_KEEP(empty);
     // L44: print(heapq.heappushpop(empty, 4), empty)
-    snakehead::Int heappushpop_3 = ::snk::heapq::heappushpop<snakehead::Int>(empty, 4);
-    SNK_CHECK(44);
-    snakehead::print(heappushpop_3, empty);
-    snakehead::shadow::root<13>(snk_roots_, empty);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    // L46: print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
-    snakehead::list<snakehead::Int> nsmallest_3 = ::snk::heapq::nsmallest<snakehead::Int>(3,
-                                                                                          snakehead::make<::snk::std_heapq::sevens>(10));
-    snakehead::shadow::root<14>(snk_roots_, nsmallest_3);
-    SNK_CHECK(46);
-    snakehead::list<snakehead::Int> nlargest_3 = ::snk::heapq::nlargest<snakehead::Int>(2,
-                                                                                        snakehead::make<::snk::std_heapq::sevens>(10));
-    snakehead::shadow::root<15>(snk_roots_, nlargest_3);
-    SNK_CHECK(46);
-    snakehead::list<snakehead::str> nsmallest_4 = ::snk::heapq::nsmallest<snakehead::str>(2,
-                                                                                          snakehead::iter_list(snakehead::str("hello").chars()));
-    snakehead::shadow::root<16>(snk_roots_, nsmallest_4);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> nlargest_4 = ::snk::heapq::nlargest<snakehead::Int>(5,
-                                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}));
-    snakehead::shadow::root<17>(snk_roots_, nlargest_4);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::print(nsmallest_3, nlargest_3, nsmallest_4, nlargest_4);
-    snakehead::shadow::root<15>(snk_roots_, nlargest_3);
-    snakehead::shadow::root<17>(snk_roots_, nlargest_4);
-    snakehead::shadow::root<14>(snk_roots_, nsmallest_3);
-    snakehead::shadow::root<16>(snk_roots_, nsmallest_4);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
+    Int heappushpop_3 = ::snk::heapq::heappushpop<Int>(empty, 4);  SNK_CHECK(44);
+    py::print(heappushpop_3, empty);  SNK_CHECK_GC(44);
+    // L46: print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2,
+    //         "hello"), heapq.nlargest(5, iter([3, 1])))
+    list<Int> nsmallest_3 = ::snk::heapq::nsmallest<Int>(3, py::make<std_heapq::sevens>(10));
+            SNK_KEEP(nsmallest_3); SNK_CHECK(46);
+    list<Int> nlargest_3 = ::snk::heapq::nlargest<Int>(2, py::make<std_heapq::sevens>(10));
+            SNK_KEEP(nlargest_3); SNK_CHECK(46);
+    list<str> nsmallest_4 = ::snk::heapq::nsmallest<str>(2, py::iter_list(str("hello").chars()));
+            SNK_KEEP(nsmallest_4); SNK_CHECK_GC(46);
+    list<Int> nlargest_4 = ::snk::heapq::nlargest<Int>(5, py::iter_list(list<Int>{3, 1}));
+            SNK_KEEP(nlargest_4); SNK_CHECK_GC(46);
+    py::print(nsmallest_3, nlargest_3, nsmallest_4, nlargest_4);
+            SNK_DROP(nlargest_3, nlargest_4, nsmallest_3, nsmallest_4); SNK_CHECK_GC(46);
     // L48: print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
-    snakehead::list<snakehead::Int> snk_h_comp_48_10;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_48_10);
-    snakehead::Int snk_h_v_x_48_10;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_10);
-    ::snk::heapq::merge<snakehead::Int>* merge_1 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{1, 4, 7}), snakehead::iter_list(snakehead::list<snakehead::Int>{2, 5}), snakehead::iter_list(snakehead::list<snakehead::Int>{3}), snakehead::iter_list(empty), snakehead::iter_list(snakehead::list<snakehead::Int>{0, 9})},
-                                                                                                        false);
-    snakehead::shadow::root<20>(snk_roots_, merge_1);
-    snakehead::shadow::root<13>(snk_roots_, empty);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_1->snk_h_next(snk_h_v_x_48_10)) {
-                snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_10);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(48);
-                snk_h_comp_48_10.append(snk_h_v_x_48_10);
-            }
-            snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_10);
-            SNK_CHECK(48);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_1);
-            snakehead::shadow::root<20>(snk_roots_, merge_1);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_h_comp_48_10);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_48_10);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    // L49: print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
-    snakehead::list<snakehead::Int> snk_h_comp_49_10;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_49_10);
-    snakehead::Int snk_h_v_x_49_10;
-    snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_49_10);
-    ::snk::heapq::merge<snakehead::Int>* merge_2 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{7, 4}), snakehead::iter_list(snakehead::list<snakehead::Int>{5, 2}), snakehead::iter_list(empty), snakehead::iter_list(snakehead::list<snakehead::Int>{9})},
-                                                                                                        true);
-    snakehead::shadow::root<23>(snk_roots_, merge_2);
-    snakehead::shadow::root<13>(snk_roots_, empty);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_2->snk_h_next(snk_h_v_x_49_10)) {
-                snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_49_10);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(49);
-                snk_h_comp_49_10.append(snk_h_v_x_49_10);
-            }
-            snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_49_10);
-            SNK_CHECK(49);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_2);
-            snakehead::shadow::root<23>(snk_roots_, merge_2);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_PASS
-    snakehead::list<snakehead::Int> snk_h_comp_49_78;
-    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_49_78);
-    snakehead::Int snk_h_v_x_49_78;
-    snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_49_78);
-    ::snk::heapq::merge<snakehead::Int>* merge_3 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(empty)},
-                                                                                                        false);
-    snakehead::shadow::root<26>(snk_roots_, merge_3);
-    snakehead::shadow::root<13>(snk_roots_, empty);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_3->snk_h_next(snk_h_v_x_49_78)) {
-                snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_49_78);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(49);
-                snk_h_comp_49_78.append(snk_h_v_x_49_78);
-            }
-            snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_49_78);
-            SNK_CHECK(49);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_3);
-            snakehead::shadow::root<26>(snk_roots_, merge_3);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_h_comp_49_10, snk_h_comp_49_78);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_49_10);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_49_78);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    // L50: print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
-    snakehead::list<snakehead::str> snk_h_comp_50_10;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_50_10);
-    snakehead::str snk_h_v_x_50_10;
-    snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_50_10);
-    ::snk::heapq::merge<snakehead::str>* merge_4 = snakehead::make<::snk::heapq::merge<snakehead::str>>(snakehead::tuple_of<snakehead::Iterator<snakehead::str>*>{snakehead::iter_list(snakehead::list<snakehead::str>{"a", "c"}), snakehead::iter_list(snakehead::list<snakehead::str>{"b"}), snakehead::iter_list(snakehead::str("ad").chars())},
-                                                                                                        false);
-    snakehead::shadow::root<29>(snk_roots_, merge_4);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_4->snk_h_next(snk_h_v_x_50_10)) {
-                snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_50_10);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(50);
-                snk_h_comp_50_10.append(snk_h_v_x_50_10);
-            }
-            snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_50_10);
-            SNK_CHECK(50);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_4);
-            snakehead::shadow::root<29>(snk_roots_, merge_4);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    SNK_PASS
-    snakehead::list<snakehead::Int> snk_h_comp_50_61;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_50_61);
-    snakehead::Int snk_h_v_x_50_61;
-    snakehead::shadow::root<31>(snk_roots_, snk_h_v_x_50_61);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int x_2;  SNK_KEEP(x_2);
+    ::snk::heapq::merge<Int>* merge_1 =
+            py::make<::snk::heapq::merge<Int>>(
+            tuple_of<Iterator<Int>*>{py::iter_list(list<Int>{1, 4, 7}),
+            py::iter_list(list<Int>{2, 5}), py::iter_list(list<Int>{3}), py::iter_list(empty),
+            py::iter_list(list<Int>{0, 9})}, false);  SNK_KEEP(merge_1); SNK_GC();
+    SNK_TRY {
+        while (merge_1->snk_h_next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(48);
+            comp.append(x_2);
+        }
+                SNK_KEEP(x_2); SNK_CHECK(48);
+    } SNK_FINALLY {
+        py::close_generator(merge_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_1); SNK_PASS();
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(48);
+    // L49: print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in
+    //         heapq.merge(empty)])
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    Int x_3;  SNK_KEEP(x_3);
+    ::snk::heapq::merge<Int>* merge_2 =
+            py::make<::snk::heapq::merge<Int>>(
+            tuple_of<Iterator<Int>*>{py::iter_list(list<Int>{7, 4}), py::iter_list(list<Int>{5, 2}),
+            py::iter_list(empty), py::iter_list(list<Int>{9})}, true);  SNK_KEEP(merge_2); SNK_GC();
+    SNK_TRY {
+        while (merge_2->snk_h_next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(49);
+            comp_2.append(x_3);
+        }
+                SNK_KEEP(x_3); SNK_CHECK(49);
+    } SNK_FINALLY {
+        py::close_generator(merge_2);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_2); SNK_PASS();
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    Int x_4;  SNK_KEEP(x_4);
+    ::snk::heapq::merge<Int>* merge_3 =
+            py::make<::snk::heapq::merge<Int>>(tuple_of<Iterator<Int>*>{py::iter_list(empty)},
+            false);  SNK_KEEP(merge_3); SNK_DROP(empty); SNK_GC();
+    SNK_TRY {
+        while (merge_3->snk_h_next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(49);
+            comp_3.append(x_4);
+        }
+                SNK_KEEP(x_4); SNK_CHECK(49);
+    } SNK_FINALLY {
+        py::close_generator(merge_3);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_3); SNK_PASS();
+    py::print(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(49);
+    // L50: print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in
+    //         heapq.merge(sevens(4), [2, 3])])
+    list<str> comp_4;  SNK_KEEP(comp_4);
+    str x_5;  SNK_KEEP(x_5);
+    ::snk::heapq::merge<str>* merge_4 =
+            py::make<::snk::heapq::merge<str>>(
+            tuple_of<Iterator<str>*>{py::iter_list(list<str>{"a", "c"}),
+            py::iter_list(list<str>{"b"}), py::iter_list(str("ad").chars())}, false);
+            SNK_KEEP(merge_4); SNK_GC();
+    SNK_TRY {
+        while (merge_4->snk_h_next(x_5)) {  SNK_KEEP(x_5); SNK_GC_POLL(50);
+            comp_4.append(x_5);
+        }
+                SNK_KEEP(x_5); SNK_CHECK(50);
+    } SNK_FINALLY {
+        py::close_generator(merge_4);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_4, x_5); SNK_PASS();
+    list<Int> comp_5;  SNK_KEEP(comp_5);
+    Int x_6;  SNK_KEEP(x_6);
     // L50: [x for x in heapq.merge(sevens(4), [2, 3])])
-    snakehead::Iterator<snakehead::Int>* sevens_1 = snakehead::make<::snk::std_heapq::sevens>(4);
-    snakehead::shadow::root<32>(snk_roots_, sevens_1);
-    ::snk::heapq::merge<snakehead::Int>* merge_5 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{sevens_1, snakehead::iter_list(snakehead::list<snakehead::Int>{2, 3})},
-                                                                                                        false);
-    snakehead::shadow::root<33>(snk_roots_, merge_5);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_5->snk_h_next(snk_h_v_x_50_61)) {
-                snakehead::shadow::root<31>(snk_roots_, snk_h_v_x_50_61);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(50);
-                snk_h_comp_50_61.append(snk_h_v_x_50_61);
-            }
-            snakehead::shadow::root<31>(snk_roots_, snk_h_v_x_50_61);
-            SNK_CHECK(50);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_5);
-            snakehead::shadow::root<33>(snk_roots_, merge_5);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<33>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_h_comp_50_10, snk_h_comp_50_61);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_50_10);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_50_61);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    // L51: print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
-    snakehead::list<double> snk_h_comp_51_10;
-    snakehead::shadow::root<34>(snk_roots_, snk_h_comp_51_10);
-    double snk_h_v_x_51_10;
-    ::snk::heapq::merge<double>* merge_6 = snakehead::make<::snk::heapq::merge<double>>(snakehead::tuple_of<snakehead::Iterator<double>*>{snakehead::iter_list(snakehead::list<double>{0.0, 1.0}), snakehead::iter_list(snakehead::list<double>{-0.0, 1.0}), snakehead::iter_list(snakehead::list<double>{0.0})},
-                                                                                        false);
-    snakehead::shadow::root<35>(snk_roots_, merge_6);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_6->snk_h_next(snk_h_v_x_51_10)) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(51);
-                snk_h_comp_51_10.append(snk_h_v_x_51_10);
-            }
-            SNK_CHECK(51);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_6);
-            snakehead::shadow::root<35>(snk_roots_, merge_6);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<35>(snk_roots_);
-    SNK_PASS
-    snakehead::list<double> snk_h_comp_51_68;
-    snakehead::shadow::root<36>(snk_roots_, snk_h_comp_51_68);
-    double snk_h_v_x_51_68;
-    ::snk::heapq::merge<double>* merge_7 = snakehead::make<::snk::heapq::merge<double>>(snakehead::tuple_of<snakehead::Iterator<double>*>{snakehead::iter_list(snakehead::list<double>{-0.0}), snakehead::iter_list(snakehead::list<double>{0.0})},
-                                                                                        true);
-    snakehead::shadow::root<37>(snk_roots_, merge_7);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_7->snk_h_next(snk_h_v_x_51_68)) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(51);
-                snk_h_comp_51_68.append(snk_h_v_x_51_68);
-            }
-            SNK_CHECK(51);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_7);
-            snakehead::shadow::root<37>(snk_roots_, merge_7);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<37>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_h_comp_51_10, snk_h_comp_51_68);
-    snakehead::shadow::root<34>(snk_roots_, snk_h_comp_51_10);
-    snakehead::shadow::root<36>(snk_roots_, snk_h_comp_51_68);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::safe_point();
+    Iterator<Int>* sevens_1 = py::make<std_heapq::sevens>(4);  SNK_KEEP(sevens_1);
+    ::snk::heapq::merge<Int>* merge_5 =
+            py::make<::snk::heapq::merge<Int>>(
+            tuple_of<Iterator<Int>*>{sevens_1, py::iter_list(list<Int>{2, 3})}, false);
+            SNK_KEEP(merge_5); SNK_DROP(sevens_1); SNK_GC();
+    SNK_TRY {
+        while (merge_5->snk_h_next(x_6)) {  SNK_KEEP(x_6); SNK_GC_POLL(50);
+            comp_5.append(x_6);
+        }
+                SNK_KEEP(x_6); SNK_CHECK(50);
+    } SNK_FINALLY {
+        py::close_generator(merge_5);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_5); SNK_PASS();
+    py::print(comp_4, comp_5);  SNK_DROP(comp_4, comp_5); SNK_CHECK_GC(50);
+    // L51: print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in
+    //         heapq.merge([-0.0], [0.0], reverse=True)])
+    list<double> comp_6;  SNK_KEEP(comp_6);
+    double x_7;
+    ::snk::heapq::merge<double>* merge_6 =
+            py::make<::snk::heapq::merge<double>>(
+            tuple_of<Iterator<double>*>{py::iter_list(list<double>{0.0, 1.0}),
+            py::iter_list(list<double>{-0.0, 1.0}), py::iter_list(list<double>{0.0})}, false);
+            SNK_KEEP(merge_6); SNK_GC();
+    SNK_TRY {
+        while (merge_6->snk_h_next(x_7)) {  SNK_GC_POLL(51);
+            comp_6.append(x_7);
+        }
+                SNK_CHECK(51);
+    } SNK_FINALLY {
+        py::close_generator(merge_6);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_6); SNK_PASS();
+    list<double> comp_7;  SNK_KEEP(comp_7);
+    double x_8;
+    ::snk::heapq::merge<double>* merge_7 =
+            py::make<::snk::heapq::merge<double>>(
+            tuple_of<Iterator<double>*>{py::iter_list(list<double>{-0.0}),
+            py::iter_list(list<double>{0.0})}, true);  SNK_KEEP(merge_7); SNK_GC();
+    SNK_TRY {
+        while (merge_7->snk_h_next(x_8)) {  SNK_GC_POLL(51);
+            comp_7.append(x_8);
+        }
+                SNK_CHECK(51);
+    } SNK_FINALLY {
+        py::close_generator(merge_7);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_7); SNK_PASS();
+    py::print(comp_6, comp_7);  SNK_DROP(comp_6, comp_7); SNK_GC();
     // L52: print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_52_10;
-    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_52_10);
-    std::pair<snakehead::Int, snakehead::str> snk_h_v_t_52_10;
-    snakehead::shadow::root<39>(snk_roots_, snk_h_v_t_52_10);
-    ::snk::heapq::merge<std::pair<snakehead::Int, snakehead::str>>* merge_8 = snakehead::make<::snk::heapq::merge<std::pair<snakehead::Int, snakehead::str>>>(snakehead::tuple_of<snakehead::Iterator<std::pair<snakehead::Int,
-                                                                                                                                                              snakehead::str>>*>{snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "b"}, std::pair<snakehead::Int, snakehead::str>{2, "a"}}), snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{3, "c"}})},
-                                                                                                                                                              false);
-    snakehead::shadow::root<40>(snk_roots_, merge_8);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_8->snk_h_next(snk_h_v_t_52_10)) {
-                snakehead::shadow::root<39>(snk_roots_, snk_h_v_t_52_10);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(52);
-                snk_h_comp_52_10.append(snk_h_v_t_52_10);
-            }
-            snakehead::shadow::root<39>(snk_roots_, snk_h_v_t_52_10);
-            SNK_CHECK(52);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_8);
-            snakehead::shadow::root<40>(snk_roots_, merge_8);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_h_comp_52_10);
-    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_52_10);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+    list<std::pair<Int, str>> comp_8;  SNK_KEEP(comp_8);
+    std::pair<Int, str> t;  SNK_KEEP(t);
+    ::snk::heapq::merge<std::pair<Int, str>>* merge_8 =
+            py::make<::snk::heapq::merge<std::pair<Int, str>>>(
+            tuple_of<Iterator<std::pair<Int, str>>*>{
+            py::iter_list(list<std::pair<Int, str>>{std::pair<Int, str>{1, "b"},
+            std::pair<Int, str>{2, "a"}}),
+            py::iter_list(list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"},
+            std::pair<Int, str>{3, "c"}})}, false);  SNK_KEEP(merge_8); SNK_GC();
+    SNK_TRY {
+        while (merge_8->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(52);
+            comp_8.append(t);
+        }
+                SNK_KEEP(t); SNK_CHECK(52);
+    } SNK_FINALLY {
+        py::close_generator(merge_8);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_8, t); SNK_PASS();
+    py::print(comp_8);  SNK_DROP(comp_8); SNK_CHECK_GC(52);
     // L53: print([x for x in heapq.merge([3, 1], [2])])
-    snakehead::list<snakehead::Int> snk_h_comp_53_10;
-    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_53_10);
-    snakehead::Int snk_h_v_x_53_10;
-    snakehead::shadow::root<42>(snk_roots_, snk_h_v_x_53_10);
-    ::snk::heapq::merge<snakehead::Int>* merge_9 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}), snakehead::iter_list(snakehead::list<snakehead::Int>{2})},
-                                                                                                        false);
-    snakehead::shadow::root<43>(snk_roots_, merge_9);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (merge_9->snk_h_next(snk_h_v_x_53_10)) {
-                snakehead::shadow::root<42>(snk_roots_, snk_h_v_x_53_10);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(53);
-                snk_h_comp_53_10.append(snk_h_v_x_53_10);
-            }
-            snakehead::shadow::root<42>(snk_roots_, snk_h_v_x_53_10);
-            SNK_CHECK(53);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(merge_9);
-            snakehead::shadow::root<43>(snk_roots_, merge_9);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<43>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_h_comp_53_10);
-    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_53_10);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
+    list<Int> comp_9;  SNK_KEEP(comp_9);
+    Int x_9;  SNK_KEEP(x_9);
+    ::snk::heapq::merge<Int>* merge_9 =
+            py::make<::snk::heapq::merge<Int>>(
+            tuple_of<Iterator<Int>*>{py::iter_list(list<Int>{3, 1}), py::iter_list(list<Int>{2})},
+            false);  SNK_KEEP(merge_9); SNK_GC();
+    SNK_TRY {
+        while (merge_9->snk_h_next(x_9)) {  SNK_KEEP(x_9); SNK_GC_POLL(53);
+            comp_9.append(x_9);
+        }
+                SNK_KEEP(x_9); SNK_CHECK(53);
+    } SNK_FINALLY {
+        py::close_generator(merge_9);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(merge_9); SNK_PASS();
+    py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(53);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void sevens::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
+}
+
+SNK_GENERATOR_TABLES(sevens, "sevens");
 
 }  // namespace snk::std_heapq

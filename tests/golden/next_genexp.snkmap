@@ -1,55 +1,54 @@
 snakehead-sourcemap 1
 file next_genexp.cppm next_genexp.py
 0 71 main()
-52 7 class K:
-89 41 def inc(x: int) -> bool:
+55 7 class K:
+91 41 def inc(x: int) -> bool:
 file next_genexp.impl.cpp next_genexp.py
 0 71 main()
-g 31
-g 37
-56 12 def seen(n: int) -> int:
-61 13 print("seen", n)
-63 14 return n
-f 57 64 12 seen
-67 17 def find(ks: list[K], name: str) -> K | None:
-73 18 return next((k for k in ks if k.name == name), None)
-f 68 88 17 find
-91 21 def first_over(xs: list[int], n: int) -> int:
-97 22 return next(x for x in xs if seen(x) > n)
-f 92 115 21 first_over
-118 25 def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
-125 26 return next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
-f 120 160 25 pair
-163 32 def bump(x: int) -> bool:
-165 34 total += x
-167 35 return False
-170 41 def inc(x: int) -> bool:
-172 43 n += x
-173 44 return False
-182 38 def main() -> None:
-188 39 n = 0
-189 41 def inc(x: int) -> bool:
-190 46 ns = [1, 2]
-197 48 next((x for x in ns if bump(x)), total),
-237 49 next((x for x in ns if inc(x)), n),
-265 47 print(
-272 53 ks = [K("a", 1), K("b", 2), K("b", 3)]
-278 54 print(find(ks, "b"), find(ks, "z"))
-289 55 print(first_over([1, 5, 7, 9], 4))
-296 56 print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
-311 57 default = -1
-313 58 print(next((k.n for k in ks if k.n > 5), default), next((k.n for k in ks), 0) + 1)
-356 60 next((k.name for k in ks if k.n == 3), "none"),
-374 61 next((k.n for k in ks if k.n == 9), None),
-396 59 print(
-402 63 try:
-406 64 print(first_over([1, 2], 4))
-l 403 412
-414 66 print("StopIteration")
-l 413 416
-417 63 try:
-419 67 print([next(x for x in xs) for xs in [[1], [2, 3]]])
-f 183 453 38 main
-456 29 total = 0
-481 38 def main() -> None:
-485 71 main()
+g 35
+g 41
+47 12 def seen(n: int) -> int:
+51 13 print("seen", n)
+52 14 return n
+f 48 53 12 seen
+56 17 def find(ks: list[K], name: str) -> K | None:
+61 18 return next((k for k in ks if k.name == name), None)
+f 57 73 17 find
+76 21 def first_over(xs: list[int], n: int) -> int:
+81 22 return next(x for x in xs if seen(x) > n)
+f 77 96 21 first_over
+99 25 def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
+104 26 return next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
+f 100 128 25 pair
+131 32 def bump(x: int) -> bool:
+133 34 total += x
+135 35 return False
+138 41 def inc(x: int) -> bool:
+140 43 n += x
+141 44 return False
+145 38 def main() -> None:
+150 39 n = 0
+152 41 def inc(x: int) -> bool:
+154 46 ns = [1, 2]
+161 48 next((x for x in ns if bump(x)), total),
+187 49 next((x for x in ns if inc(x)), n),
+202 47 print(
+203 53 ks = [K("a", 1), K("b", 2), K("b", 3)]
+206 54 print(find(ks, "b"), find(ks, "z"))
+210 55 print(first_over([1, 5, 7, 9], 4))
+213 56 print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
+221 57 default = -1
+223 58 print(next((k.n for k in ks if k.n > 5), default), next((k.n for k in ks), 0) + 1)
+251 60 next((k.name for k in ks if k.n == 3), "none"),
+263 61 next((k.n for k in ks if k.n == 9), None),
+276 59 print(
+278 63 try:
+280 64 print(first_over([1, 2], 4))
+l 279 282
+283 66 print("StopIteration")
+l 283 284
+286 67 print([next(x for x in xs) for xs in [[1], [2, 3]]])
+f 146 305 38 main
+308 29 total = 0
+334 38 def main() -> None:
+339 71 main()

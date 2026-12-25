@@ -1,31 +1,30 @@
 snakehead-sourcemap 1
 file aug_target_first.cppm aug_target_first.py
 file aug_target_first.impl.cpp aug_target_first.py
-18 2 def none(xs: list[int]) -> int:
-24 3 return xs.index(99)
-f 19 27 2 none
-30 6 def main() -> None:
-35 7 xs = [1, 2]
-36 8 ds = {"a": 1.5}
-38 9 ys = [[1], [2]]
-47 10 for n in range(10):
-53 11 i = 5 if n % 2 == 0 else 1
-55 12 k = "zz" if n % 2 == 0 else "a"
-58 13 try:
-61 14 if n < 2:
-63 15 xs[i] *= xs.index(99)
-69 16 elif n < 4:
-71 17 xs[i] += none(xs)
-76 18 elif n < 6:
-78 19 ds[k] += float("no")
-83 20 elif n < 8:
-85 21 ys[i] += ys[7]
-98 23 xs[i] //= int("x") % 7
-l 59 108
-112 25 print(n, type(e).__name__, e)
-l 109 120
-122 13 try:
-125 26 print(xs, ds, ys)
-f 31 134 6 main
-137 29 main()
-f 138 145 1 <module>
+23 2 def none(xs: list[int]) -> int:
+28 3 return xs.index(99)
+f 24 30 2 none
+33 6 def main() -> None:
+37 7 xs = [1, 2]
+38 8 ds = {"a": 1.5}
+39 9 ys = [[1], [2]]
+42 10 for n in range(10):
+45 11 i = 5 if n % 2 == 0 else 1
+46 12 k = "zz" if n % 2 == 0 else "a"
+47 13 try:
+48 14 if n < 2:
+50 15 xs[i] *= xs.index(99)
+54 16 elif n < 4:
+56 17 xs[i] += none(xs)
+60 18 elif n < 6:
+62 19 ds[k] += float("no")
+66 20 elif n < 8:
+68 21 ys[i] += ys[7]
+77 23 xs[i] //= int("x") % 7
+l 48 84
+86 25 print(n, type(e).__name__, e)
+l 85 89
+92 26 print(xs, ds, ys)
+f 34 93 6 main
+96 29 main()
+f 97 101 1 <module>

@@ -9,7 +9,8 @@
 //
 // The driver (tree_run.cpp; run.py under CPython) holds only the root, in a Handle. Every other
 // Item, with its name, tags and payload, is reachable only through the host's TreeNode links,
-// whose trace function snakehead stubgen generated. Each step re-links nodes, drops subtrees and makes
+// whose trace function snakehead stubgen generated. Each step re-links nodes, drops subtrees and
+//         makes
 // garbage while the collector marks in its test mode (one object per step, each mark checked
 // against a stop-the-world one), so a store through the host's links that missed the write barrier
 // would stop the program. A link handler, a closure the host keeps in a Handle, counts the links
@@ -27,136 +28,65 @@ import tree;
 
 namespace snk::forest {
 
+using py::fn;
+
+constexpr const char* snk_file_ = "forest.py";
+
 // L18: def __init__(self, seed: int) -> None:
-void Payload::init_(snakehead::Int seed)
+void Payload::init_(Int seed)
 {
-    static constexpr snakehead::Function fn_{"__init__", "forest.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> snk_h_comp_19_22;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(seed), snakehead::list<snakehead::Int>,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, seed);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_22);
-    for (std::int64_t snk_h_v_k_19_22 = 0; snk_h_v_k_19_22 < 8; snk_h_v_k_19_22++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_19_22.append(snakehead::own::mod<1>(seed * snakehead::small(snk_h_v_k_19_22),
-                                                       snakehead::Int(97)));
+    SNK_DEF("__init__", 18, void);
+
+    list<Int> comp;  SNK_ROOTS(this, seed, comp, (str) value_1);
+    for (std::int64_t k = 0; k < 8; k++) {  SNK_GC();
+        comp.append(py::own::mod<1>(seed * py::small(k), Int(97)));
     }
-    values = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_comp_19_22);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    this->values = py::stored<list<Int>>(this, comp);  SNK_DROP(comp);
     // L20: self.label = f"p{seed}"
-    snakehead::str value_1 = snakehead::format("p", seed);
-    snakehead::shadow::root<3>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, seed);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    label = snakehead::stored<snakehead::str>(this, value_1);
+    str value_1 = py::format("p", seed);  SNK_KEEP(value_1); SNK_DROP(seed); SNK_CHECK_GC(20);
+    this->label = py::stored<str>(this, value_1);
 }
-
-void Payload::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->values);
-    snakehead::trace(t, this->label);
-}
-
-const snakehead::GcType Payload::gc_type{sizeof(Payload), &snakehead::trace_object<Payload>,
-                                         nullptr, false, 0, &Payload::descriptor};
-const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Payload"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Payload>};
 
 // L24: def __init__(self, name: str, seed: int) -> None:
-SNK_SMALL void Item::init_(snakehead::str name, snakehead::Int seed)
+SNK_SMALL void Item::init_(str name, Int seed)
 {
-    static constexpr snakehead::Function fn_{"__init__", "forest.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(seed), Payload*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, seed);
-    tags = snakehead::stored<snakehead::list<snakehead::str>>(this,
-                                                              snakehead::list<snakehead::str>{snakehead::format("t", seed % 5), snakehead::format("u", seed % 3)});
-    snakehead::shadow::safe_point();
+    SNK_DEF("__init__", 24, void);
+
+    this->name = py::stored<str>(this, name);  SNK_ROOTS(this, seed, (Payload*) payload_1);
+    this->tags = py::stored<list<str>>(this,
+            list<str>{py::format("t", seed % 5), py::format("u", seed % 3)});  SNK_GC();
     // L28: self.payload = Payload(seed)
-    Payload* payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
-    snakehead::shadow::root<2>(snk_roots_, payload_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    payload = payload_1;
+    Payload* payload_1 = py::init_rooted(py::make<Payload>(), seed);
+            SNK_KEEP(payload_1); SNK_DROP(seed); SNK_CHECK_GC(28);
+    this->payload = payload_1;
 }
 
 // L30: def weight(self) -> float:
 SNK_SMALL double Item::weight()
 {
-    static constexpr snakehead::Function fn_{"weight", "forest.py", 30};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("weight", 30, double);
+
     // L31: return float(sum(self.payload.values))
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(snakehead::list_sum(payload->values), value_1), 31);
+    SNK_REQUIRE(py::to_float(py::list_sum(this->payload->values), value_1), 31);
     return value_1;
 }
 
 // L33: def show(self) -> None:
 SNK_SMALL void Item::show()
 {
-    static constexpr snakehead::Function fn_{"show", "forest.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L34: print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children {child_count(self)}")
-    snakehead::str tmp_1 = name;
-    snakehead::str tmp_2 = payload->label;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::str tmp_3 = snakehead::str(",").join(tags);
-    snakehead::shadow::root<3>(snk_roots_, tmp_3);
-    snakehead::shadow::safe_point();
-    std::int64_t child_count_1 = snakehead::host_call(tree::child_count, this);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-    snakehead::str value_1 = snakehead::format("  ", tmp_1, "/", tmp_2, " tags ", tmp_3,
-                                               " children ", child_count_1);
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_1);
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("show", 33, void);
 
-void Item::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace_base<tree::TreeNode>(this, t);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->tags);
-    snakehead::trace(t, this->payload);
+    // L34: print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children
+    //         {child_count(self)}")
+    str tmp_1 = this->name;
+    str tmp_2 = this->payload->label;  SNK_ROOTS(this, tmp_1, tmp_2, (str) tmp_3, (str) value_1);
+    str tmp_3 = str(",").join(this->tags);  SNK_KEEP(tmp_3); SNK_GC();
+    std::int64_t child_count_1 = py::host_call(tree::child_count, this);  SNK_CHECK_GC(34);
+    str value_1 = py::format("  ", tmp_1, "/", tmp_2, " tags ", tmp_3, " children ", child_count_1);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(34);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(34);
 }
-
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>,
-                                      tree::TreeNode::gc_type.finalize, false, 0,
-                                      &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor, &Item::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, snakehead::DescFlags::host,
-                                             snakehead::object_offset_of<Item>, 1,
-                                             snakehead::ancestors<tree::TreeNode>};
 
 // L40: def __init__(self) -> None:
 SNK_SMALL void Marker::init_() {}
@@ -170,103 +100,53 @@ SNK_SMALL double Marker::weight()
 // L46: def show(self) -> None:
 SNK_SMALL void Marker::show()
 {
-    static constexpr snakehead::Function fn_{"show", "forest.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("  marker");
-}
+    SNK_DEF("show", 46, void);
 
-void Marker::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace_base<tree::TreeNode>(this, t);
+    py::print("  marker");
 }
-
-const snakehead::GcType Marker::gc_type{sizeof(Marker), &snakehead::trace_object<Marker>,
-                                        tree::TreeNode::gc_type.finalize, false, 0,
-                                        &Marker::descriptor};
-const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descriptor,
-                                               &Marker::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Marker"),
-                                               snakehead::Kind::Class, snakehead::DescFlags::host,
-                                               snakehead::object_offset_of<Marker>, 1,
-                                               snakehead::ancestors<tree::TreeNode>};
 
 // L51: def __init__(self) -> None:
 SNK_SMALL void Log::init_()
 {
-    count = 0;
-    weight = 0.0;
+    this->count = 0;
+    this->weight = 0.0;
 }
-
-void Log::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->count);
-    snakehead::trace(t, this->weight);
-}
-
-const snakehead::GcType Log::gc_type{sizeof(Log), &snakehead::trace_object<Log>, nullptr, false, 0,
-                                     &Log::descriptor};
-const snakehead::Descriptor Log::descriptor{"Log", nullptr, &Log::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Log"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Log>};
 
 // L56: def check_link(p: TreeNode, c: TreeNode) -> None:
 SNK_SMALL void check_link(tree::TreeNode* p, tree::TreeNode* c)
 {
-    static constexpr snakehead::Function fn_{"check_link", "forest.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("check_link", 56, void);
+
     // L57: if times_linked(c) == 0 or child_count(p) == 0:
     //          print("bad link event")
-    std::int64_t times_linked_1 = snakehead::host_call(tree::times_linked, c);
-    SNK_CHECK(57);
+    std::int64_t times_linked_1 = py::host_call(tree::times_linked, c);  SNK_CHECK(57);
     bool or_1 = times_linked_1 == 0;
     if (!or_1) {
-        std::int64_t child_count_1 = snakehead::host_call(tree::child_count, p);
-        SNK_CHECK(57);
+        std::int64_t child_count_1 = py::host_call(tree::child_count, p);  SNK_CHECK(57);
         or_1 = child_count_1 == 0;
     }
     if (or_1) {
-        snakehead::print("bad link event");
+        py::print("bad link event");
     }
 }
 
 void on_linked_closure_0::operator()(tree::TreeNode* p, tree::TreeNode* c)
 {
-    static constexpr snakehead::Function fn_{"on_linked", "forest.py", 67};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("on_linked", 67, void);
+
     log->count += 1;
     // L69: log.weight += c.weight()
-    double old_1 = log->weight;
-    SNK_ROOTS(depth_.context(), decltype(p), decltype(c));
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    double weight_1 = snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
-                                                     c);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
+    double old_1 = log->weight;  SNK_ROOTS(p, c);
+    double weight_1 = py::host_method_virtual(
+            [](const auto& o, auto... a) { return o->weight(a...); }, c);  SNK_CHECK_GC(69);
     log->weight = old_1 + weight_1;
     if (log->count % 60 == 0) {
-        snakehead::print("links", log->count, "weight", log->weight);
-        SNK_CHECK(71);
-        snakehead::shadow::safe_point();
-        snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, p);
-        snakehead::shadow::root<0>(snk_roots_, p);
-        SNK_CHECK(72);
-        snakehead::shadow::safe_point();
-        snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, c);
-        snakehead::shadow::root<1>(snk_roots_, c);
-        SNK_CHECK(73);
-        snakehead::shadow::safe_point();
+        py::print("links", log->count, "weight", log->weight);  SNK_CHECK_GC(71);
+        py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, p);
+                SNK_CHECK_GC(72);
+        py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, c);
+                SNK_CHECK_GC(73);
     }
-}
-
-void on_linked_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->log);
 }
 
 // L61: def install() -> None:
@@ -274,136 +154,87 @@ void on_linked_closure_0::trace_fields(snakehead::Tracer& t) const
 // through it.
 void install()
 {
-    static constexpr snakehead::Function fn_{"install", "forest.py", 61};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::host_call(tree::on_link,
-                         snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)>(::snk::forest::check_link));
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    Log* log = snakehead::init(snakehead::make<Log>());
-    snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_0{log};
-    snakehead::host_call(tree::on_link, on_linked);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
+    SNK_DEF("install", 61, void);
+
+    py::host_call(tree::on_link, fn<void(tree::TreeNode*, tree::TreeNode*)>(forest::check_link));
+            SNK_CHECK_GC(64);
+    Log* log = py::init(py::make<Log>());
+
+    fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_0{log};
+
+    py::host_call(tree::on_link, on_linked);  SNK_CHECK_GC(75);
 }
 
 // L78: def nodes(root: TreeNode) -> list[TreeNode]:
 // Every node under root, depth first, through the host's links.
-snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
+list<tree::TreeNode*> nodes(tree::TreeNode* root)
 {
-    static constexpr snakehead::Function fn_{"nodes", "forest.py", 78};
-    SNK_FRAME(snakehead::list<tree::TreeNode*>);
-    SNK_ENTER();
-    snakehead::list<tree::TreeNode*> out_;
-    snakehead::list<tree::TreeNode*> stack{root};
-    SNK_ROOTS(depth_.context(), snakehead::list<tree::TreeNode*>, snakehead::list<tree::TreeNode*>,
-              snakehead::list<tree::TreeNode*>);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    snakehead::shadow::root<1>(snk_roots_, stack);
-    while (snakehead::len(stack) > 0) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(82);
+    SNK_DEF("nodes", 78, list<tree::TreeNode*>);
+
+    list<tree::TreeNode*> out_;
+    list<tree::TreeNode*> stack{root};  SNK_ROOTS(out_, stack, (list<tree::TreeNode*>) kids);
+    while (py::len(stack) > 0) {  SNK_GC_POLL(82);
         tree::TreeNode* n = stack.pop();
         out_.append(n);
-        snakehead::list<tree::TreeNode*> kids = snakehead::host_call_allocating(tree::children_of,
-                                                                                n);
-        snakehead::shadow::root<2>(snk_roots_, kids);
-        SNK_CHECK(85);
-        for (std::int64_t k = snakehead::len(kids).value() - 1; k > -1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(86);
-            const std::int64_t k_end_1 = snakehead::range_block_end(k, -1, -1);
-            for (; k > k_end_1; k--) {
-                snakehead::shadow::safe_point();
+        list<tree::TreeNode*> kids = py::host_call_allocating(tree::children_of, n);
+                SNK_KEEP(kids); SNK_CHECK(85);
+        for (std::int64_t k = py::len(kids).value() - 1; k > -1; ) {  SNK_GC_POLL(86);
+            const std::int64_t k_end_1 = py::range_block_end(k, -1, -1);
+            for (; k > k_end_1; k--) {  SNK_GC();
                 stack.append(kids.unchecked(k));
             }
         }
-        snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_DROP(kids);
     }
     return out_;
 }
 
 // L91: def build(count: int) -> TreeNode:
-tree::TreeNode* build(snakehead::Int count)
+tree::TreeNode* build(Int count)
 {
-    static constexpr snakehead::Function fn_{"build", "forest.py", 91};
-    SNK_FRAME(tree::TreeNode*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(count), Item*, snakehead::list<tree::TreeNode*>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::str, Item*);
-    snakehead::shadow::root<0>(snk_roots_, count);
-    Item* root = snakehead::init_rooted(snakehead::make<Item>(), "root", 0);
-    snakehead::shadow::root<1>(snk_roots_, root);
-    SNK_CHECK(92);
-    snakehead::shadow::safe_point();
-    snakehead::list<tree::TreeNode*> made{root};
-    snakehead::shadow::root<2>(snk_roots_, made);
+    SNK_DEF("build", 91, tree::TreeNode*);
+    SNK_ROOTS(count, (Item*) root, (list<tree::TreeNode*>) made, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value_1, (Item*) it);
+
+    Item* root = py::init_rooted(py::make<Item>(), "root", 0);  SNK_KEEP(root); SNK_CHECK_GC(92);
+    list<tree::TreeNode*> made{root};  SNK_KEEP(made);
     // L94: for i in range(1, count):
     //          it = Item(f"n{i}", i)
     //          link(made[(i * 7) % len(made)], it)
     //          made.append(it)
-    snakehead::Int i_from_1 = snakehead::Int(1);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::Int i_to_1 = count;
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    Int i_from_1 = Int(1);  SNK_KEEP(i_from_1);
+    Int i_to_1 = count;  SNK_KEEP(i_to_1); SNK_DROP(count);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<5>(snk_roots_, i_range_1);
-        snakehead::shadow::root<3>(snk_roots_, i_from_1);
-        snakehead::shadow::root<4>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_big_1;
-        snakehead::shadow::root<6>(snk_roots_, i_big_1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(94);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(94);
             // L95: it = Item(f"n{i}", i)
-            snakehead::str value_1 = snakehead::format("n", i_big_1);
-            snakehead::shadow::root<7>(snk_roots_, value_1);
-            snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            SNK_CHECK(95);
-            Item* it = snakehead::init_rooted(snakehead::make<Item>(), value_1, i_big_1);
-            snakehead::shadow::root<8>(snk_roots_, it);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(95);
-            snakehead::host_call_allocating(tree::link,
-                                            made.unchecked(snakehead::mod64(i_big_1.value() * 7, snakehead::len(made).value())),
-                                            it);
-            snakehead::shadow::root<8>(snk_roots_, it);
-            SNK_CHECK(96);
-            made.append(it);
-            snakehead::shadow::unroot<8>(snk_roots_);
+            str value_1 = py::format("n", i_big_1);  SNK_KEEP(value_1); SNK_CHECK(95);
+            Item* it = py::init_rooted(py::make<Item>(), value_1, i_big_1);
+                    SNK_KEEP(it); SNK_DROP(value_1); SNK_CHECK(95);
+            py::host_call_allocating(tree::link,
+                    made.unchecked(py::mod64(i_big_1.value() * 7, py::len(made).value())), it);
+                    SNK_CHECK(96);
+            made.append(it);  SNK_DROP(it);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(94);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
-                Item* it = snakehead::init_rooted(snakehead::make<Item>(),
-                                                  snakehead::format("n", i), i);
-                snakehead::shadow::root<8>(snk_roots_, it);
-                SNK_CHECK(95);
-                snakehead::host_call_allocating(tree::link,
-                                                made.unchecked(snakehead::mod64(i * 7, snakehead::len(made).value())),
-                                                it);
-                snakehead::shadow::root<8>(snk_roots_, it);
-                SNK_CHECK(96);
-                made.append(it);
-                snakehead::shadow::unroot<8>(snk_roots_);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(94);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
+                Item* it = py::init_rooted(py::make<Item>(), py::format("n", i), i);
+                        SNK_KEEP(it); SNK_CHECK(95);
+                py::host_call_allocating(tree::link,
+                        made.unchecked(py::mod64(i * 7, py::len(made).value())), it);
+                        SNK_CHECK(96);
+                made.append(it);  SNK_DROP(it);
             }
         }
     }
@@ -413,277 +244,163 @@ tree::TreeNode* build(snakehead::Int count)
 // L101: def pick(root: TreeNode, seed: int) -> TreeNode:
 // A node found by walking down from root through the host's links: the script holds it
 // only in locals, which the collector never scans (it runs between script calls).
-tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
+tree::TreeNode* pick(tree::TreeNode* root, Int seed)
 {
-    static constexpr snakehead::Function fn_{"pick", "forest.py", 101};
-    SNK_FRAME(tree::TreeNode*);
-    SNK_ENTER();
+    SNK_DEF("pick", 101, tree::TreeNode*);
+
     tree::TreeNode* n = root;
-    snakehead::Int s = seed;
+    Int s = seed;  SNK_ROOTS(n, s, (Int) mod_1);
     // L106: while child_count(n) > 0 and s % 5 != 0:
     //           n = child(n, s % child_count(n))
     //           s = s // 2
-    SNK_ROOTS(depth_.context(), tree::TreeNode*, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, s);
-    while (true) {
-        snakehead::shadow::safe_point();
-        std::int64_t child_count_1 = snakehead::host_call(tree::child_count, n);
-        snakehead::shadow::root<0>(snk_roots_, n);
-        SNK_CHECK(106);
+    while (true) {  SNK_GC();
+        std::int64_t child_count_1 = py::host_call(tree::child_count, n);  SNK_CHECK(106);
         if (!(child_count_1 > 0 && s % 5 != 0))
-            break;
-        SNK_SAFEPOINT(106);
+            break;  SNK_POLL(106);
         // L107: n = child(n, s % child_count(n))
-        std::int64_t child_count_2 = snakehead::host_call(tree::child_count, n);
-        snakehead::shadow::root<0>(snk_roots_, n);
-        SNK_CHECK(107);
-        snakehead::Int mod_1{};
-        SNK_REQUIRE(snakehead::mod(s, child_count_2, mod_1), 107);
-        snakehead::shadow::root<2>(snk_roots_, mod_1);
-        snakehead::shadow::root<0>(snk_roots_,
-                                   n = snakehead::host_call(tree::child, n, snakehead::host_int(mod_1)));
-        snakehead::shadow::root<2>(snk_roots_, mod_1);
-        snakehead::shadow::root<0>(snk_roots_, n);
-        SNK_CHECK(107);
-        snakehead::shadow::root<1>(snk_roots_, s = snakehead::floordiv(s, snakehead::Int(2)));
+        std::int64_t child_count_2 = py::host_call(tree::child_count, n);  SNK_CHECK(107);
+        Int mod_1{};
+        SNK_REQUIRE(py::mod(s, child_count_2, mod_1), 107);  SNK_KEEP(mod_1);
+        n = py::host_call(tree::child, n, py::host_int(mod_1));  SNK_KEEP(n); SNK_CHECK(107);
+        s = py::floordiv(s, Int(2));  SNK_KEEP(s);
     }
     return n;
 }
 
 // L112: def step(root: TreeNode, i: int) -> None:
-void step(tree::TreeNode* root, snakehead::Int i)
+void step(tree::TreeNode* root, Int i)
 {
-    static constexpr snakehead::Function fn_{"step", "forest.py", 112};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("step", 112, void);
+
     std::int64_t k;
-    SNK_ROOTS(depth_.context(), decltype(root), decltype(i), tree::TreeNode*, tree::TreeNode*,
-              tree::TreeNode*, snakehead::list<tree::TreeNode*>, snakehead::str, tree::TreeNode*,
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, root);
-    snakehead::shadow::root<1>(snk_roots_, i);
-    for (std::int64_t k = 0; k < 3; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(115);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 3, 1);
-        for (; k < k_end_1; k++) {
-            snakehead::shadow::safe_point();
-            tree::TreeNode* a = ::snk::forest::pick(root,
-                                                    snakehead::own::add<1>(snakehead::own::add<1>(i * 131, snakehead::small(k * 37)), snakehead::Int(11)));
-            snakehead::shadow::root<2>(snk_roots_, a);
-            SNK_CHECK(116);
-            tree::TreeNode* b = ::snk::forest::pick(root,
-                                                    snakehead::own::add<1>(snakehead::own::add<1>(i * 71, snakehead::small(k * 53)), snakehead::Int(5)));
-            snakehead::shadow::root<3>(snk_roots_, b);
-            SNK_CHECK(117);
+            SNK_ROOTS(root, i, (tree::TreeNode*) a, (tree::TreeNode*) b, (tree::TreeNode*) victim,
+                    (list<tree::TreeNode*>) fresh, (str) value_1, (tree::TreeNode*) pick_1,
+                    (list<str>) junk);
+    for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(115);
+        const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            tree::TreeNode* a = forest::pick(root,
+                    py::own::add<1>(py::own::add<1>(i * 131, py::small(k * 37)), Int(11)));
+                    SNK_KEEP(a); SNK_CHECK(116);
+            tree::TreeNode* b = forest::pick(root,
+                    py::own::add<1>(py::own::add<1>(i * 71, py::small(k * 53)), Int(5)));
+                    SNK_KEEP(b); SNK_CHECK(117);
             // L118: if has_parent(a) and not is_within(b, a):
             //           link(b, a)
-            bool has_parent_1 = snakehead::host_call(tree::has_parent, a);
-            snakehead::shadow::root<2>(snk_roots_, a);
-            SNK_CHECK(118);
-            bool and_1 = has_parent_1;
-            if (and_1) {
-                bool is_within_1 = snakehead::host_call(tree::is_within, b, a);
-                snakehead::shadow::root<3>(snk_roots_, b);
-                snakehead::shadow::root<2>(snk_roots_, a);
-                SNK_CHECK(118);
-                and_1 = !is_within_1;
+            bool has_parent_1 = py::host_call(tree::has_parent, a);  SNK_CHECK(118);
+            if (has_parent_1) {
+                bool is_within_1 = py::host_call(tree::is_within, b, a);  SNK_CHECK(118);
+                if (!is_within_1) {
+                    py::host_call_allocating(tree::link, b, a);  SNK_CHECK(119);
+                }
             }
-            if (and_1) {
-                snakehead::host_call_allocating(tree::link, b, a);
-                snakehead::shadow::root<2>(snk_roots_, a);
-                snakehead::shadow::root<3>(snk_roots_, b);
-                SNK_CHECK(119);
-            }
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
+                    SNK_DROP(a, b);
         }
     }
     if (static_cast<std::int64_t>(i.low_bits() & 3ULL) == 3) {
-        tree::TreeNode* victim = ::snk::forest::pick(root,
-                                                     snakehead::own::add<1>(i * 17, snakehead::Int(3)));
-        snakehead::shadow::root<4>(snk_roots_, victim);
-        SNK_CHECK(122);
-        snakehead::shadow::safe_point();
+        tree::TreeNode* victim = forest::pick(root, py::own::add<1>(i * 17, Int(3)));
+                SNK_KEEP(victim); SNK_CHECK_GC(122);
         // L123: if has_parent(victim) and child_count(victim) < 6:
         //           unlink(victim)
-        bool has_parent_2 = snakehead::host_call(tree::has_parent, victim);
-        snakehead::shadow::root<4>(snk_roots_, victim);
-        SNK_CHECK(123);
-        snakehead::shadow::safe_point();
-        bool and_2 = has_parent_2;
-        if (and_2) {
-            std::int64_t child_count_1 = snakehead::host_call(tree::child_count, victim);
-            snakehead::shadow::root<4>(snk_roots_, victim);
-            SNK_CHECK(123);
-            snakehead::shadow::safe_point();
-            and_2 = child_count_1 < 6;
+        bool has_parent_2 = py::host_call(tree::has_parent, victim);  SNK_CHECK_GC(123);
+        if (has_parent_2) {
+            std::int64_t child_count_1 = py::host_call(tree::child_count, victim);
+                    SNK_CHECK_GC(123);
+            if (child_count_1 < 6) {
+                py::host_call(tree::unlink, victim);  SNK_CHECK_GC(124);
+            }
         }
-        if (and_2) {
-            snakehead::host_call(tree::unlink, victim);
-            snakehead::shadow::root<4>(snk_roots_, victim);
-            SNK_CHECK(124);
-            snakehead::shadow::safe_point();
-        }
-        snakehead::shadow::unroot<4>(snk_roots_);
+                SNK_DROP(victim);
     }
-    snakehead::list<tree::TreeNode*> fresh;
-    snakehead::shadow::root<5>(snk_roots_, fresh);
-    for (std::int64_t k = 0; k < 2 + (i % 3).value(); ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(127);
-        const std::int64_t k_end_2 = snakehead::range_block_end(k, 2 + (i % 3).value(), 1);
-        for (; k < k_end_2; k++) {
-            snakehead::shadow::safe_point();
+    list<tree::TreeNode*> fresh;  SNK_KEEP(fresh);
+    for (std::int64_t k = 0; k < 2 + (i % 3).value(); ) {  SNK_GC_POLL(127);
+        const std::int64_t k_end_2 = py::range_block_end(k, 2 + (i % 3).value(), 1);
+        for (; k < k_end_2; k++) {  SNK_GC();
             // L128: fresh.append(Item(f"s{i}.{k}", i * 3 + k))
-            snakehead::str value_1 = snakehead::format("s", i, ".", k);
-            snakehead::shadow::root<6>(snk_roots_, value_1);
-            snakehead::shadow::root<1>(snk_roots_, i);
-            SNK_CHECK(128);
-            Item* item_1 = snakehead::init_rooted(snakehead::make<Item>(), value_1,
-                                                  snakehead::own::add<1>(i * 3, snakehead::small(k)));
-            snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(128);
+            str value_1 = py::format("s", i, ".", k);  SNK_KEEP(value_1); SNK_CHECK(128);
+            Item* item_1 = py::init_rooted(py::make<Item>(), value_1,
+                    py::own::add<1>(i * 3, py::small(k)));  SNK_DROP(value_1); SNK_CHECK(128);
             fresh.append(item_1);
         }
     }
     // L129: adopt_all(pick(root, i * 3 + 1), fresh)
-    tree::TreeNode* pick_1 = ::snk::forest::pick(root,
-                                                 snakehead::own::add<1>(i * 3, snakehead::Int(1)));
-    snakehead::shadow::root<7>(snk_roots_, pick_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(129);
-    snakehead::shadow::safe_point();
-    snakehead::host_call_allocating(tree::adopt_all, pick_1, fresh);
-    snakehead::shadow::root<5>(snk_roots_, fresh);
-    snakehead::shadow::root<7>(snk_roots_, pick_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(129);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> junk;
-    snakehead::shadow::root<8>(snk_roots_, junk);
-    for (std::int64_t k = 0; k < 120; k++) {
-        snakehead::shadow::safe_point();
+    tree::TreeNode* pick_1 = forest::pick(root, py::own::add<1>(i * 3, Int(1)));
+            SNK_KEEP(pick_1); SNK_DROP(root); SNK_CHECK_GC(129);
+    py::host_call_allocating(tree::adopt_all, pick_1, fresh);
+            SNK_DROP(fresh, pick_1); SNK_CHECK_GC(129);
+    list<str> junk;  SNK_KEEP(junk);
+    for (std::int64_t k = 0; k < 120; k++) {  SNK_GC();
         // L133: junk.append(f"g{i}-{k}")
-        snakehead::str value_2 = snakehead::format("g", i, "-", k);
-        snakehead::shadow::root<1>(snk_roots_, i);
-        SNK_CHECK(133);
+        str value_2 = py::format("g", i, "-", k);  SNK_CHECK(133);
         junk.append(value_2);
     }
-    snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_DROP(junk);
     if (i % 7 == 6) {
         // L135: flush()
-        if (snakehead::host_call_allocating(tree::flush))
-            snakehead::reentry_failed();
-        SNK_CHECK(135);
-        snakehead::shadow::safe_point();
+        if (py::host_call_allocating(tree::flush))
+            py::reentry_failed();  SNK_CHECK_GC(135);
     }
 }
 
 // L138: def report(root: TreeNode) -> None:
 void report(tree::TreeNode* root)
 {
-    static constexpr snakehead::Function fn_{"report", "forest.py", 138};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("report", 138, void);
+
     double total = 0.0;
-    snakehead::Int depth_sum = 0;
-    snakehead::Int linked = 0;
+    Int depth_sum = 0;
+    Int linked = 0;
     std::int64_t shown = 0;
-    SNK_ROOTS(depth_.context(), decltype(root), snakehead::Int, snakehead::Int,
-              snakehead::list<tree::TreeNode*>, snakehead::Int, tree::TreeNode*, tree::TreeNode*,
-              snakehead::Int, tree::TreeNode*, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, root);
-    snakehead::shadow::root<1>(snk_roots_, depth_sum);
-    snakehead::shadow::root<2>(snk_roots_, linked);
-    snakehead::list<tree::TreeNode*> all_nodes = ::snk::forest::nodes(root);
-    snakehead::shadow::root<3>(snk_roots_, all_nodes);
-    SNK_CHECK(143);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format(snakehead::len(all_nodes), " nodes"));
-    snakehead::shadow::safe_point();
-    snakehead::Int d;
-    snakehead::shadow::root<4>(snk_roots_, d);
-    for (tree::TreeNode* n : all_nodes) {
-        snakehead::shadow::root<5>(snk_roots_, n);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(145);
-        snakehead::replace(d, snakehead::Int(0));
-        snakehead::shadow::root<4>(snk_roots_, d);
-        tree::TreeNode* m = n;
-        snakehead::shadow::root<6>(snk_roots_, m);
+            SNK_ROOTS(root, depth_sum, linked, (list<tree::TreeNode*>) all_nodes, (Int) d,
+                    (tree::TreeNode*) n, (tree::TreeNode*) m, (Int) times_linked_1,
+                    (tree::TreeNode*) child_1, (str) value_1);
+    list<tree::TreeNode*> all_nodes = forest::nodes(root);  SNK_KEEP(all_nodes); SNK_CHECK_GC(143);
+    py::print(py::format(py::len(all_nodes), " nodes"));  SNK_GC();
+    Int d;  SNK_KEEP(d);
+    for (tree::TreeNode* n : all_nodes) {  SNK_KEEP(n); SNK_GC_POLL(145);
+        py::replace(d, Int(0));  SNK_KEEP(d);
+        tree::TreeNode* m = n;  SNK_KEEP(m);
         // L148: while has_parent(m):
         //           m = parent(m)
         //           d += 1
-        while (true) {
-            snakehead::shadow::safe_point();
-            bool has_parent_1 = snakehead::host_call(tree::has_parent, m);
-            snakehead::shadow::root<6>(snk_roots_, m);
-            SNK_CHECK(148);
+        while (true) {  SNK_GC();
+            bool has_parent_1 = py::host_call(tree::has_parent, m);  SNK_CHECK(148);
             if (!has_parent_1)
-                break;
-            SNK_SAFEPOINT(148);
-            snakehead::shadow::root<6>(snk_roots_, m = snakehead::host_call(tree::parent, m));
-            snakehead::shadow::root<6>(snk_roots_, m);
-            SNK_CHECK(149);
-            snakehead::shadow::root<4>(snk_roots_,
-                                       d = snakehead::own::add<1>(d, snakehead::Int(1)));
+                break;  SNK_POLL(148);
+            m = py::host_call(tree::parent, m);  SNK_KEEP(m); SNK_CHECK(149);
+            d = py::own::add<1>(d, Int(1));  SNK_KEEP(d);
         }
-        snakehead::shadow::root<1>(snk_roots_, depth_sum += d);
+        depth_sum += d;  SNK_KEEP(depth_sum);
         // L152: linked += times_linked(n)
-        snakehead::Int times_linked_1 = snakehead::host_call(tree::times_linked, n);
-        snakehead::shadow::root<7>(snk_roots_, times_linked_1);
-        snakehead::shadow::root<5>(snk_roots_, n);
-        SNK_CHECK(152);
-        snakehead::shadow::root<2>(snk_roots_, linked += times_linked_1);
+        Int times_linked_1 = py::host_call(tree::times_linked, n);
+                SNK_KEEP(times_linked_1); SNK_CHECK(152);
+        linked += times_linked_1;  SNK_KEEP(linked);
         // L153: total += n.weight()
-        double weight_1 = snakehead::host_method_virtual([](const auto& o, auto... a) { return o->weight(a...); },
-                                                         n);
-        snakehead::shadow::root<5>(snk_roots_, n);
-        SNK_CHECK(153);
+        double weight_1 = py::host_method_virtual(
+                [](const auto& o, auto... a) { return o->weight(a...); }, n);  SNK_CHECK(153);
         total += weight_1;
         // L154: if child_count(n) > 0 and shown < 6:
         //           shown += 1
         //           n.show()
         //           child(n, 0).show()
-        std::int64_t child_count_1 = snakehead::host_call(tree::child_count, n);
-        snakehead::shadow::root<5>(snk_roots_, n);
-        SNK_CHECK(154);
+        std::int64_t child_count_1 = py::host_call(tree::child_count, n);  SNK_CHECK(154);
         if (child_count_1 > 0 && shown < 6) {
             shown += 1;
-            snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
-                                           n);
-            snakehead::shadow::root<5>(snk_roots_, n);
-            SNK_CHECK(156);
+            py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, n);
+                    SNK_CHECK(156);
             // L157: child(n, 0).show()
-            tree::TreeNode* child_1 = snakehead::host_call(tree::child, n, 0);
-            snakehead::shadow::root<8>(snk_roots_, child_1);
-            snakehead::shadow::root<5>(snk_roots_, n);
-            SNK_CHECK(157);
-            snakehead::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
-                                           child_1);
-            snakehead::shadow::root<8>(snk_roots_, child_1);
-            snakehead::shadow::unroot<8>(snk_roots_);
-            SNK_CHECK(157);
+            tree::TreeNode* child_1 = py::host_call(tree::child, n, 0);
+                    SNK_KEEP(child_1); SNK_CHECK(157);
+            py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
+                    child_1);  SNK_DROP(child_1); SNK_CHECK(157);
         }
-        snakehead::shadow::unroot<6>(snk_roots_);
+                SNK_DROP(m);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_DROP(all_nodes, root);
     // L158: print(f"weight {total}, depth {depth_sum}, links {linked}")
-    snakehead::str value_1 = snakehead::format("weight ", total, ", depth ", depth_sum, ", links ",
-                                               linked);
-    snakehead::shadow::root<9>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, depth_sum);
-    snakehead::shadow::root<2>(snk_roots_, linked);
-    SNK_CHECK(158);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_1);
-    snakehead::shadow::root<9>(snk_roots_, value_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
+    str value_1 = py::format("weight ", total, ", depth ", depth_sum, ", links ", linked);
+            SNK_KEEP(value_1); SNK_CHECK_GC(158);
+    py::print(value_1);  SNK_DROP(value_1); SNK_GC();
 }
 
 // L161: def downcasts(root: TreeNode) -> None:
@@ -691,242 +408,188 @@ void report(tree::TreeNode* root)
 // hasattr()), through their descriptors, as the host's snakehead::as<T> narrows them.
 void downcasts(tree::TreeNode* root)
 {
-    static constexpr snakehead::Function fn_{"downcasts", "forest.py", 161};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    Marker* m = snakehead::init(snakehead::make<Marker>());
-    SNK_ROOTS(depth_.context(), decltype(root), Marker*, snakehead::Int,
-              snakehead::list<tree::TreeNode*>, tree::TreeNode*, tree::TreeNode*, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, root);
-    snakehead::shadow::root<1>(snk_roots_, m);
-    snakehead::host_call_allocating(tree::link, root, m);
-    snakehead::shadow::root<1>(snk_roots_, m);
-    snakehead::shadow::root<0>(snk_roots_, root);
-    SNK_CHECK(165);
-    snakehead::shadow::safe_point();
+    SNK_DEF("downcasts", 161, void);
+
+    Marker* m = py::init(py::make<Marker>());
+            SNK_ROOTS(root, m, (Int) names, (list<tree::TreeNode*>) nodes_1, (tree::TreeNode*) n,
+                    (tree::TreeNode*) parent_1, (str) snk_u);
+    py::host_call_allocating(tree::link, root, m);  SNK_CHECK_GC(165);
     std::int64_t items = 0;
-    snakehead::Int names = 0;
-    snakehead::shadow::root<2>(snk_roots_, names);
+    Int names = 0;  SNK_KEEP(names);
     // L168: for n in nodes(root):
     //           if isinstance(n, Item):
     //               items += 1
     //               names += len(n.name)
     //           elif type(n) is Marker:
     //               print("marker under", type(parent(n)).__name__, "weight", n.weight())
-    snakehead::list<tree::TreeNode*> nodes_1 = ::snk::forest::nodes(root);
-    snakehead::shadow::root<3>(snk_roots_, nodes_1);
-    SNK_CHECK(168);
-    for (tree::TreeNode* n : nodes_1) {
-        snakehead::shadow::root<4>(snk_roots_, n);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(168);
-        if (snakehead::is<Item>(n)) {
+    list<tree::TreeNode*> nodes_1 = forest::nodes(root);  SNK_KEEP(nodes_1); SNK_CHECK(168);
+    for (tree::TreeNode* n : nodes_1) {  SNK_KEEP(n); SNK_GC_POLL(168);
+        if (py::is<Item>(n)) {
             items += 1;
-            snakehead::shadow::root<2>(snk_roots_,
-                                       names += snakehead::len(static_cast<Item*>(n)->name));
-        } else if (snakehead::type_of(n) == &Marker::descriptor) {
+            names += py::len(static_cast<Item*>(n)->name);  SNK_KEEP(names);
+        } else if (py::type_of(n) == &Marker::descriptor) {
             // L173: print("marker under", type(parent(n)).__name__, "weight", n.weight())
-            tree::TreeNode* parent_1 = snakehead::host_call(tree::parent, static_cast<Marker*>(n));
-            snakehead::shadow::root<5>(snk_roots_, parent_1);
-            SNK_CHECK(173);
-            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(parent_1));
-            snakehead::shadow::root<6>(snk_roots_, snk_u);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            snakehead::print("marker under", snk_u, "weight", static_cast<Marker*>(n)->weight());
-            snakehead::shadow::root<6>(snk_roots_, snk_u);
-            snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(173);
+            tree::TreeNode* parent_1 = py::host_call(tree::parent, static_cast<Marker*>(n));
+                    SNK_KEEP(parent_1); SNK_CHECK(173);
+            str snk_u = py::type_attr_name(py::type_of(parent_1));
+                    SNK_KEEP(snk_u); SNK_DROP(parent_1);
+            py::print("marker under", snk_u, "weight", static_cast<Marker*>(n)->weight());
+                    SNK_DROP(snk_u); SNK_CHECK(173);
         }
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::print("items", items, "name length", names,
-                     snakehead::type_attr_name(snakehead::type_of(root)), snakehead::is<Item>(root),
-                     false);
-    snakehead::shadow::root<2>(snk_roots_, names);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(174);
-    snakehead::shadow::safe_point();
-    snakehead::host_call(tree::unlink, m);
-    snakehead::shadow::root<1>(snk_roots_, m);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(175);
-    snakehead::shadow::safe_point();
+            SNK_DROP(nodes_1);
+    py::print("items", items, "name length", names, py::type_attr_name(py::type_of(root)),
+            py::is<Item>(root), false);  SNK_DROP(root); SNK_CHECK_GC(174);
+    py::host_call(tree::unlink, m);  SNK_DROP(m); SNK_CHECK_GC(175);
 }
 
 // L178: def boundary() -> None:
 // Lists and strings both ways.
 void boundary()
 {
-    static constexpr snakehead::Function fn_{"boundary", "forest.py", 178};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::str> snk_h_comp_180_12;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_180_12);
-    for (std::int64_t snk_h_v_k_180_12 = -1; snk_h_v_k_180_12 < 4; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(180);
-        const std::int64_t snk_h_v_k_180_12_end_1 = snakehead::range_block_end(snk_h_v_k_180_12, 4,
-                                                                               1);
-        for (; snk_h_v_k_180_12 < snk_h_v_k_180_12_end_1; snk_h_v_k_180_12++) {
-            snakehead::shadow::safe_point();
+    SNK_DEF("boundary", 178, void);
+
+    list<str> comp;
+            SNK_ROOTS(comp, (list<Int>) sizes, (py::shadow::ErasedWide) held, (Int) s,
+                    (str) kind_name_2, (str) value_1, (list<Int>) xs);
+    for (std::int64_t k = -1; k < 4; ) {  SNK_GC_POLL(180);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             // L180: [kind_name(k) for k in range(-1, 4)]
-            snakehead::str kind_name_1 = snakehead::str(snakehead::host_call(tree::kind_name,
-                                                                             snk_h_v_k_180_12));
-            SNK_CHECK(180);
-            snk_h_comp_180_12.append(kind_name_1);
+            str kind_name_1 = str(py::host_call(tree::kind_name, k));  SNK_CHECK(180);
+            comp.append(kind_name_1);
         }
     }
-    snakehead::list<snakehead::str> kinds = snk_h_comp_180_12;
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print("kinds", kinds);
-    SNK_CHECK(181);
-    snakehead::shadow::safe_point();
-    // L182: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
-    std::int64_t count_in_1 = snakehead::host_call(tree::count_in, "abcabcab", "ab");
-    SNK_CHECK(182);
-    snakehead::shadow::safe_point();
-    std::int64_t count_in_2 = snakehead::host_call(tree::count_in, "héllo wörld ö", "ö");
-    SNK_CHECK(182);
-    snakehead::shadow::safe_point();
-    std::int64_t count_in_3 = snakehead::host_call(tree::count_in, "aaaa", "aa");
-    SNK_CHECK(182);
-    snakehead::shadow::safe_point();
-    snakehead::print("count", count_in_1, count_in_2, count_in_3);
-    SNK_CHECK(182);
-    snakehead::shadow::safe_point();
+    list<str> kinds = comp;  SNK_DROP(comp);
+    py::print("kinds", kinds);  SNK_CHECK_GC(181);
+    // L182: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"),
+    //         count_in("aaaa", "aa"))
+    std::int64_t count_in_1 = py::host_call(tree::count_in, "abcabcab", "ab");  SNK_CHECK_GC(182);
+    std::int64_t count_in_2 = py::host_call(tree::count_in, "héllo wörld ö", "ö");
+            SNK_CHECK_GC(182);
+    std::int64_t count_in_3 = py::host_call(tree::count_in, "aaaa", "aa");  SNK_CHECK_GC(182);
+    py::print("count", count_in_1, count_in_2, count_in_3);  SNK_CHECK_GC(182);
     // L183: print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
-    std::int64_t c_length_1 = snakehead::host_call(tree::c_length, "plain");
-    SNK_CHECK(183);
-    snakehead::shadow::safe_point();
-    std::int64_t c_length_2 = snakehead::host_call(tree::c_length,
-                                                   std::string_view("nul\000inside", 10));
-    SNK_CHECK(183);
-    snakehead::shadow::safe_point();
-    std::int64_t c_length_3 = snakehead::host_call(tree::c_length, "");
-    SNK_CHECK(183);
-    snakehead::shadow::safe_point();
-    snakehead::print("c length", c_length_1, c_length_2, c_length_3);
-    SNK_CHECK(183);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> sizes{1};
-    snakehead::shadow::root<1>(snk_roots_, sizes);
+    std::int64_t c_length_1 = py::host_call(tree::c_length, "plain");  SNK_CHECK_GC(183);
+    std::int64_t c_length_2 = py::host_call(tree::c_length, std::string_view("nul\000inside", 10));
+            SNK_CHECK_GC(183);
+    std::int64_t c_length_3 = py::host_call(tree::c_length, "");  SNK_CHECK_GC(183);
+    py::print("c length", c_length_1, c_length_2, c_length_3);  SNK_CHECK_GC(183);
+    list<Int> sizes{1};  SNK_KEEP(sizes);
     {
-        auto&& snk_held_1 = sizes;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        for (snakehead::Int s : snk_held_1) {
-            snakehead::shadow::root<3>(snk_roots_, s);
-            SNK_SAFEPOINT(186);
-            if (snakehead::len(sizes) < 6) {
-                snakehead::shadow::safe_point();
+        auto&& held = sizes;  SNK_KEEP(held);
+        for (Int s : held) {  SNK_KEEP(s); SNK_POLL(186);
+            if (py::len(sizes) < 6) {  SNK_GC();
                 // L188: measure([kind_name(s % 3), "é" * s], sizes)
-                snakehead::str kind_name_2 = snakehead::str(snakehead::host_call(tree::kind_name,
-                                                                                 snakehead::host_int(s % 3)));
-                snakehead::shadow::root<4>(snk_roots_, kind_name_2);
-                SNK_CHECK(188);
-                snakehead::str value_1 = snakehead::str("é") * s;
-                snakehead::shadow::root<5>(snk_roots_, value_1);
-                SNK_CHECK(188);
-                snakehead::host_call_allocating(tree::measure,
-                                                snakehead::list<snakehead::str>{kind_name_2, value_1},
-                                                sizes);
-                snakehead::shadow::root<1>(snk_roots_, sizes);
-                snakehead::shadow::unroot<4>(snk_roots_);
-                snakehead::shadow::unroot<5>(snk_roots_);
-                SNK_CHECK(188);
+                str kind_name_2 = str(py::host_call(tree::kind_name, py::host_int(s % 3)));
+                        SNK_KEEP(kind_name_2); SNK_CHECK(188);
+                str value_1 = str("é") * s;  SNK_KEEP(value_1); SNK_CHECK(188);
+                py::host_call_allocating(tree::measure, list<str>{kind_name_2, value_1}, sizes);
+                        SNK_DROP(kind_name_2, value_1); SNK_CHECK(188);
             }
         }
     }
-    snakehead::print("sizes", sizes);
-    snakehead::shadow::root<1>(snk_roots_, sizes);
-    SNK_CHECK(189);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{5, 6, 7};
-    snakehead::shadow::root<6>(snk_roots_, xs);
+    py::print("sizes", sizes);  SNK_CHECK_GC(189);
+    list<Int> xs{5, 6, 7};  SNK_KEEP(xs);
     // L191: print("took", take_last(xs), take_last(xs), xs)
-    std::int64_t take_last_1 = snakehead::host_call(tree::take_last, xs);
-    snakehead::shadow::root<6>(snk_roots_, xs);
-    SNK_CHECK(191);
-    snakehead::shadow::safe_point();
-    std::int64_t take_last_2 = snakehead::host_call(tree::take_last, xs);
-    snakehead::shadow::root<6>(snk_roots_, xs);
-    SNK_CHECK(191);
-    snakehead::shadow::safe_point();
-    snakehead::print("took", take_last_1, take_last_2, xs);
-    snakehead::shadow::root<6>(snk_roots_, xs);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(191);
-    snakehead::shadow::safe_point();
+    std::int64_t take_last_1 = py::host_call(tree::take_last, xs);  SNK_CHECK_GC(191);
+    std::int64_t take_last_2 = py::host_call(tree::take_last, xs);  SNK_CHECK_GC(191);
+    py::print("took", take_last_1, take_last_2, xs);  SNK_DROP(xs); SNK_CHECK_GC(191);
 }
 
 // L194: def shrinking() -> int:
 // The host shortens the list inside a loop over range(len(xs)): the index past the new
 // end faults (SPEC.md 5.2 B9: a container may change in a host call).
-snakehead::Int shrinking()
+Int shrinking()
 {
-    static constexpr snakehead::Function fn_{"shrinking", "forest.py", 194};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{10, 20, 30, 40, 50, 60};
-    snakehead::Int total = 0;
+    SNK_DEF("shrinking", 194, Int);
+
+    list<Int> xs{10, 20, 30, 40, 50, 60};
+    Int total = 0;
     // L199: for i in range(len(xs)):
     //           total += xs[i]
     //           take_last(xs)
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(xs);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, total);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(xs, total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(199);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(199);
             // L200: total += xs[i]
-            snakehead::Int item_1{};
+            Int item_1{};
             SNK_REQUIRE(xs.item(i_big_1, item_1), 200);
-            snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, item_1));
-            snakehead::host_call(tree::take_last, xs);
-            snakehead::shadow::root<0>(snk_roots_, xs);
-            SNK_CHECK(201);
+            total = py::own::add<1>(total, item_1);  SNK_KEEP(total);
+            py::host_call(tree::take_last, xs);  SNK_CHECK(201);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(199);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(199);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
                 // L200: total += xs[i]
-                snakehead::Int item_2{};
+                Int item_2{};
                 SNK_REQUIRE(xs.item(i, item_2), 200);
-                snakehead::shadow::root<1>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, item_2));
-                snakehead::host_call(tree::take_last, xs);
-                snakehead::shadow::root<0>(snk_roots_, xs);
-                SNK_CHECK(201);
+                total = py::own::add<1>(total, item_2);  SNK_KEEP(total);
+                py::host_call(tree::take_last, xs);  SNK_CHECK(201);
             }
         }
     }
     return total;
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Payload::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->values);
+    py::trace(t, this->label);
+}
+
+SNK_CLASS_TABLES(Payload, "Payload", "__main__");
+
+void Item::trace_fields(py::Tracer& t) const
+{
+    py::trace_base<tree::TreeNode>(this, t);
+    py::trace(t, this->name);
+    py::trace(t, this->tags);
+    py::trace(t, this->payload);
+}
+
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>,
+        tree::TreeNode::gc_type.finalize, false, 0, &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor, &Item::gc_type,
+        "__main__", py::type_id("__main__", "Item"), py::Kind::Class, py::DescFlags::host,
+        py::object_offset_of<Item>, 1, py::ancestors<tree::TreeNode>};
+
+void Marker::trace_fields(py::Tracer& t) const
+{
+    py::trace_base<tree::TreeNode>(this, t);
+}
+
+const py::GcType Marker::gc_type{sizeof(Marker), &py::trace_object<Marker>,
+        tree::TreeNode::gc_type.finalize, false, 0, &Marker::descriptor};
+const py::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descriptor, &Marker::gc_type,
+        "__main__", py::type_id("__main__", "Marker"), py::Kind::Class, py::DescFlags::host,
+        py::object_offset_of<Marker>, 1, py::ancestors<tree::TreeNode>};
+
+void Log::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->count);
+    py::trace(t, this->weight);
+}
+
+SNK_CLASS_TABLES(Log, "Log", "__main__");
+
+void on_linked_closure_0::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->log);
 }
 
 }  // namespace snk::forest

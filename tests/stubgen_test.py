@@ -199,7 +199,7 @@ def said(text: str) -> dict[str, set[str]]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cc", action="append", help="clang=PATH (default: every clang++ found)")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     clangs = [c.removeprefix("clang=") for c in args.cc] if args.cc else \
         [p for n in ("clang++", *(f"clang++-{v}" for v in range(17, 30))) if (p := shutil.which(n))]

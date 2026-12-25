@@ -472,7 +472,7 @@ SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 }
 SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 
-// s += t of a str local whose object only that local holds (compiler/lib/lower/eager.ml): the
+// s += t of a str local whose object only that local holds (compiler/ocaml/src/lower/eager.ml): the
 // text goes into the object, which has room to spare, so a loop of appends copies each byte
 // a bounded number of times, where a new str for each would copy the whole text every time.
 // The local's `room` is the bytes its object may hold (0: the object may be held elsewhere, or

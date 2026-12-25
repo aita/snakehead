@@ -18,52 +18,30 @@ namespace snk::numeric_bound {
 // L43: def __init__(self) -> None:
 SNK_SMALL void Sums::init_()
 {
-    calls = 0;
+    this->calls = 0;
 }
-
-void Sums::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->calls);
-}
-
-const snakehead::GcType Sums::gc_type{sizeof(Sums), &snakehead::trace_object<Sums>, nullptr, false,
-                                      0, &Sums::descriptor};
-const snakehead::Descriptor Sums::descriptor{"Sums", nullptr, &Sums::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Sums"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Sums>};
 
 // numeric_bound.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "numeric_bound.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     // L51: print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))
-    snakehead::Int poly_1 = ::snk::numeric_bound::poly<snakehead::Int>(3);
-    SNK_CHECK(51);
-    double poly_2 = ::snk::numeric_bound::poly<double>(2.5);
-    SNK_CHECK(51);
-    std::int32_t poly_3 = ::snk::numeric_bound::poly<std::int32_t>(static_cast<std::int32_t>(70000));
-    SNK_CHECK(51);
-    std::uint8_t poly_4 = ::snk::numeric_bound::poly<std::uint8_t>(static_cast<std::uint8_t>(20));
-    SNK_CHECK(51);
-    snakehead::Int poly_5 = ::snk::numeric_bound::poly<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                          3,
-                                                                                                                                          3,
-                                                                                                                                          {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(51);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, poly_1);
-    snakehead::shadow::root<1>(snk_roots_, poly_5);
-    snakehead::print(poly_1, poly_2, static_cast<std::int64_t>(poly_3),
-                     static_cast<std::int64_t>(poly_4), poly_5);
-    snakehead::shadow::root<0>(snk_roots_, poly_1);
-    snakehead::shadow::root<1>(snk_roots_, poly_5);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
+    Int poly_1 = numeric_bound::poly<Int>(3);  SNK_CHECK(51);
+    double poly_2 = numeric_bound::poly<double>(2.5);  SNK_CHECK(51);
+    std::int32_t poly_3 = numeric_bound::poly<std::int32_t>(static_cast<std::int32_t>(70000));
+            SNK_CHECK(51);
+    std::uint8_t poly_4 = numeric_bound::poly<std::uint8_t>(static_cast<std::uint8_t>(20));
+            SNK_CHECK(51);
+    Int poly_5 = numeric_bound::poly<Int>(
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }()));
+            SNK_CHECK(51);
+            SNK_ROOTS(poly_1, poly_5, (Int) total_1, (Int) dot_1, (Int) snk_u, (Int) snk_u_2,
+                    (Int) snk_u_3, (Int) snk_u_4, (Int) flip_1, (Int) add_1, (Int) snk_u_5);
+    py::print(poly_1, poly_2, static_cast<std::int64_t>(poly_3), static_cast<std::int64_t>(poly_4),
+            poly_5);  SNK_CHECK_GC(51);
     // L52: print(
     //          total([1, 2], 0),
     //          total([1.5, 2.5], 0.0),
@@ -71,32 +49,23 @@ void snk_h_top()
     //          dot([1, 2], [3, 4], 0),
     //          dot([i8(100)], [i8(2)], i8(0)),
     //      )
-    snakehead::Int total_1 = ::snk::numeric_bound::total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2},
-                                                                         0);
-    snakehead::shadow::root<2>(snk_roots_, total_1);
-    SNK_CHECK(53);
-    double total_2 = ::snk::numeric_bound::total<double>(snakehead::list<double>{1.5, 2.5}, 0.0);
-    SNK_CHECK(54);
-    std::uint8_t total_3 = ::snk::numeric_bound::total<std::uint8_t>(snakehead::list<std::uint8_t>{static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(100)},
-                                                                     static_cast<std::uint8_t>(0));
-    SNK_CHECK(55);
-    snakehead::Int dot_1 = ::snk::numeric_bound::dot<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2},
-                                                                     snakehead::list<snakehead::Int>{3, 4},
-                                                                     0);
-    snakehead::shadow::root<3>(snk_roots_, dot_1);
-    SNK_CHECK(56);
-    std::int8_t dot_2 = ::snk::numeric_bound::dot<std::int8_t>(snakehead::list<std::int8_t>{static_cast<std::int8_t>(100)},
-                                                               snakehead::list<std::int8_t>{static_cast<std::int8_t>(2)},
-                                                               static_cast<std::int8_t>(0));
-    SNK_CHECK(57);
-    snakehead::print(
-            snakehead::line_arg(total_1),
-            snakehead::line_arg(total_2), static_cast<std::int64_t>(
-            snakehead::line_arg(total_3)),
-            snakehead::line_arg(dot_1), static_cast<std::int64_t>(
-            snakehead::line_arg(dot_2)));
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
+    Int total_1 = numeric_bound::total<Int>(list<Int>{1, 2}, 0);  SNK_KEEP(total_1); SNK_CHECK(53);
+    double total_2 = numeric_bound::total<double>(list<double>{1.5, 2.5}, 0.0);  SNK_CHECK(54);
+    std::uint8_t total_3 = numeric_bound::total<std::uint8_t>(
+            list<std::uint8_t>{static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(100)},
+            static_cast<std::uint8_t>(0));  SNK_CHECK(55);
+    Int dot_1 = numeric_bound::dot<Int>(list<Int>{1, 2}, list<Int>{3, 4}, 0);
+            SNK_KEEP(dot_1); SNK_CHECK(56);
+    std::int8_t dot_2 = numeric_bound::dot<std::int8_t>(
+            list<std::int8_t>{static_cast<std::int8_t>(100)},
+            list<std::int8_t>{static_cast<std::int8_t>(2)}, static_cast<std::int8_t>(0));
+            SNK_CHECK(57);
+    py::print(
+            py::line_arg(total_1),
+            py::line_arg(total_2), static_cast<std::int64_t>(
+            py::line_arg(total_3)),
+            py::line_arg(dot_1), static_cast<std::int64_t>(
+            py::line_arg(dot_2)));  SNK_CHECK_GC(57);
     // L59: print(
     //          clamp(5, 1, 3),
     //          clamp(0.5, 1.0, 3.0),
@@ -107,43 +76,29 @@ void snk_h_top()
     //          flip(1.5),
     //          flip(i8(-120)),
     //      )
-    snakehead::Int snk_u = ::snk::numeric_bound::clamp<snakehead::Int>(5, 1, 3);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    double snk_u_1 = ::snk::numeric_bound::clamp<double>(0.5, 1.0, 3.0);
-    snakehead::Int snk_u_2 = ::snk::numeric_bound::sign<snakehead::Int>(-3);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
-    snakehead::Int snk_u_3 = ::snk::numeric_bound::sign<double>(2.5);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
-    snakehead::Int snk_u_4 = ::snk::numeric_bound::sign<std::uint64_t>(static_cast<std::uint64_t>(0));
-    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
-    snakehead::Int flip_1 = ::snk::numeric_bound::flip<snakehead::Int>(3);
-    snakehead::shadow::root<8>(snk_roots_, flip_1);
-    SNK_CHECK(65);
-    double flip_2 = ::snk::numeric_bound::flip<double>(1.5);
-    SNK_CHECK(66);
-    std::int8_t flip_3 = ::snk::numeric_bound::flip<std::int8_t>(static_cast<std::int8_t>(-120));
-    SNK_CHECK(67);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
-            snakehead::line_arg(flip_1),
-            snakehead::line_arg(flip_2), static_cast<std::int64_t>(
-            snakehead::line_arg(flip_3)));
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
+    Int snk_u = numeric_bound::clamp<Int>(5, 1, 3);  SNK_KEEP(snk_u);
+    double snk_u_1 = numeric_bound::clamp<double>(0.5, 1.0, 3.0);
+    Int snk_u_2 = numeric_bound::sign<Int>(-3);  SNK_KEEP(snk_u_2);
+    Int snk_u_3 = numeric_bound::sign<double>(2.5);  SNK_KEEP(snk_u_3);
+    Int snk_u_4 = numeric_bound::sign<std::uint64_t>(static_cast<std::uint64_t>(0));
+            SNK_KEEP(snk_u_4);
+    Int flip_1 = numeric_bound::flip<Int>(3);  SNK_KEEP(flip_1); SNK_CHECK(65);
+    double flip_2 = numeric_bound::flip<double>(1.5);  SNK_CHECK(66);
+    std::int8_t flip_3 = numeric_bound::flip<std::int8_t>(static_cast<std::int8_t>(-120));
+            SNK_CHECK(67);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
+            py::line_arg(flip_1),
+            py::line_arg(flip_2), static_cast<std::int64_t>(
+            py::line_arg(flip_3)));  SNK_CHECK_GC(67);
     // L69: print(scaled(i8(100), 1.5), scaled(2, u8(100)))
-    std::pair<std::int8_t, double> scaled_1 = ::snk::numeric_bound::scaled<std::int8_t, double>(static_cast<std::int8_t>(100),
-                                                                                                1.5);
-    SNK_CHECK(69);
-    std::pair<snakehead::Int, std::uint8_t> scaled_2 = ::snk::numeric_bound::scaled<snakehead::Int, std::uint8_t>(2,
-                                                                                                                  static_cast<std::uint8_t>(100));
-    SNK_CHECK(69);
-    snakehead::print(scaled_1, scaled_2);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    ::snk::numeric_bound::s = snakehead::stored_global<Sums*>(snakehead::init(snakehead::make<Sums>()));
+    std::pair<std::int8_t, double> scaled_1 =
+            numeric_bound::scaled<std::int8_t, double>(static_cast<std::int8_t>(100), 1.5);
+            SNK_CHECK(69);
+    std::pair<Int, std::uint8_t> scaled_2 =
+            numeric_bound::scaled<Int, std::uint8_t>(2, static_cast<std::uint8_t>(100));
+            SNK_CHECK(69);
+    py::print(scaled_1, scaled_2);  SNK_CHECK_GC(69);
+    numeric_bound::s = py::stored_global<Sums*>(py::init(py::make<Sums>()));
     // L71: print(
     //          s.add(1, 2),
     //          s.add(1.5, 2.5),
@@ -151,50 +106,58 @@ void snk_h_top()
     //          s.calls,
     //          largest(i32(4), i32(7)),
     //      )
-    snakehead::Int add_1 = ::snk::numeric_bound::s->add<snakehead::Int>(1, 2);
-    snakehead::shadow::root<9>(snk_roots_, add_1);
-    double add_2 = ::snk::numeric_bound::s->add<double>(1.5, 2.5);
-    std::int32_t add_3 = ::snk::numeric_bound::s->add<std::int32_t>(static_cast<std::int32_t>(2147483647),
-                                                                    static_cast<std::int32_t>(1));
-    snakehead::Int snk_u_5 =
-            ::snk::numeric_bound::s->calls;
-    snakehead::shadow::root<10>(snk_roots_, snk_u_5);
-    std::int32_t largest_1 = ::snk::numeric_bound::largest<std::int32_t>(static_cast<std::int32_t>(4),
-                                                                         static_cast<std::int32_t>(7));
-    SNK_CHECK(76);
-    snakehead::print(add_1, add_2, static_cast<std::int64_t>(add_3), snk_u_5, static_cast<std::int64_t>(
-            snakehead::line_arg(largest_1)));
-    snakehead::shadow::root<9>(snk_roots_, add_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_u_5);
-    SNK_CHECK(76);
-    snakehead::shadow::safe_point();
+    Int add_1 = numeric_bound::s->add<Int>(1, 2);  SNK_KEEP(add_1);
+    double add_2 = numeric_bound::s->add<double>(1.5, 2.5);
+    std::int32_t add_3 = numeric_bound::s->add<std::int32_t>(static_cast<std::int32_t>(2147483647),
+            static_cast<std::int32_t>(1));
+    Int snk_u_5 =
+            numeric_bound::s->calls;  SNK_KEEP(snk_u_5);
+    std::int32_t largest_1 = numeric_bound::largest<std::int32_t>(static_cast<std::int32_t>(4),
+            static_cast<std::int32_t>(7));  SNK_CHECK(76);
+    py::print(add_1, add_2, static_cast<std::int64_t>(add_3), snk_u_5, static_cast<std::int64_t>(
+            py::line_arg(largest_1)));  SNK_CHECK_GC(76);
 }
 
-// The module's initialisation (numeric_bound.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (numeric_bound.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L51: print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20)) print(total([1, 2], 0), total([1.5, 2.5], 0.0), total([u8(200), u8(100)], u8(0)), dot([1, 2], [3, 4], 0), dot([i8(100)], [i8(2)], i8(0)),) print(clamp(5, 1, 3), clamp(0.5, 1.0, 3.0), sign(-3), sign(2.5), sign(u64(0)), flip(3), flip(1.5), flip(i8(-120)),) print(scaled(i8(100), 1.5), scaled(2, u8(100))) s = Sums() print(s.add(1, 2), s.add(1.5, 2.5), s.add(i32(2**31 - 1), i32(1)), s.calls, largest(i32(4), i32(7)),)
+// L51: print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20)) print(total([1, 2],
+//         0), total([1.5, 2.5], 0.0), total([u8(200), u8(100)], u8(0)), dot([1, 2], [3, 4], 0),
+//         dot([i8(100)], [i8(2)], i8(0)),) print(clamp(5, 1, 3), clamp(0.5, 1.0, 3.0), sign(-3),
+//         sign(2.5), sign(u64(0)), flip(3), flip(1.5), flip(i8(-120)),) print(scaled(i8(100), 1.5),
+//         scaled(2, u8(100))) s = Sums() print(s.add(1, 2), s.add(1.5, 2.5), s.add(i32(2**31 - 1),
+//         i32(1)), s.calls, largest(i32(4), i32(7)),)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::numeric_bound::snk_h_init();
-    SNK_CHECK(51);
+
+    numeric_bound::snk_h_init();  SNK_CHECK(51);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Sums::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->calls);
+}
+
+SNK_CLASS_TABLES(Sums, "Sums", "__main__");
 
 }  // namespace snk::numeric_bound

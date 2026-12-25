@@ -401,7 +401,7 @@ runs, and `Driver.Timings` reports them at the end of the build:
     reads through a value's type (`fn-raises`, `generator-raises`, `job-raises`), `Unset`'s
     `init`, `class-attribute-only`, and `unset-` with `fields`, `complete`, `chain`,
     `order-root`, `order-cap`, `order-index`, `layout-index` and `above-root-order`,
-    `Escape`'s `escape-frame`, `small`, `relations`, `carries`, and of threads
+    `Escape`'s `escape-frame`, `small`, the lowering's `relations` and `carries`, and of threads
     `publishes-nothing`, `own-variable` and `unshared-class`. The notes are calls inside
     those accessors, so a fact read by a path nobody
     enumerated is still recorded if it goes through one of them.
@@ -475,8 +475,9 @@ python runtime/vm/build.py --profile mcu --caches on
 python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --profile mcu-fast --run
 ```
 
-`runtime/vm/build.py --jit` adds a baseline JIT to shvm, an experiment for x86-64 Linux that is off
-by default: [design/jit.md](design/jit.md).
+On x86-64 Linux `runtime/vm/build.py` builds a JIT into shvm, whose code a clang compiles; without one shvm
+only interprets, and the build says so once. `--no-jit` leaves it out, `SNAKEHEAD_VM_JIT=off` turns it off in a
+run: [design/jit.md](design/jit.md), section 1.
 
 With a PROGRAM, `runtime/mcu/build.py --vm` links the program's image into the firmware as a
 constant (in flash), and the VM runs it: in place with `--image flash`, from a copy in RAM with

@@ -1,100 +1,100 @@
 snakehead-sourcemap 1
 file creatures.cppm creatures.py
-22 7 class Animal:
-37 15 class Dog(Animal):
-52 24 class Puppy(Dog):
-65 31 class Tag:
-88 37 class Badge(Tag):
-106 41 class Spot(NamedTuple):
+29 7 class Animal:
+44 15 class Dog(Animal):
+59 24 class Puppy(Dog):
+72 31 class Tag:
+95 37 class Badge(Tag):
+113 41 class Spot(NamedTuple):
 file creatures.impl.cpp creatures.py
-22 8 def __init__(self, name: str) -> None:
-24 9 self.name = name
-28 11 def sound(self) -> str:
-30 12 return "..."
-47 16 def __init__(self, name: str, tricks: int) -> None:
-52 17 super().__init__(name)
-53 18 self.tricks = tricks
-f 48 54 16 __init__
-57 20 def sound(self) -> str:
-59 21 return "woof"
-77 25 def __init__(self, name: str) -> None:
-82 26 super().__init__(name, 0)
-84 27 self.age_weeks = 8
-f 78 85 25 __init__
-g 108
-g 115
-g 121
-g 146
-g 153
-g 175
-190 46 def tricks_of(a: Animal) -> int:
-192 48 if isinstance(a, Dog):
-193 49 return a.tricks
-195 50 return -1
-199 53 def kind(a: Animal) -> str:
-206 54 return type(a).__module__ + "." + type(a).__qualname__
-f 200 208 53 kind
+24 8 def __init__(self, name: str) -> None:
+26 9 self.name = name
+30 11 def sound(self) -> str:
+32 12 return "..."
+36 16 def __init__(self, name: str, tricks: int) -> None:
+40 17 super().__init__(name)
+41 18 self.tricks = tricks
+f 37 42 16 __init__
+45 20 def sound(self) -> str:
+47 21 return "woof"
+51 25 def __init__(self, name: str) -> None:
+55 26 super().__init__(name, 0)
+56 27 self.age_weeks = 8
+f 52 57 25 __init__
+g 66
+g 72
+g 78
+g 91
+g 97
+g 105
+111 46 def tricks_of(a: Animal) -> int:
+113 48 if isinstance(a, Dog):
+114 49 return a.tricks
+116 50 return -1
+120 53 def kind(a: Animal) -> str:
+124 54 return type(a).__module__ + "." + type(a).__qualname__
+f 121 126 53 kind
 file kinds.cppm kinds.py
 0 85 main()
-25 13 class Cat(Animal):
-40 22 class Lion(Cat):
-53 54 class Medal(Badge):
+32 13 class Cat(Animal):
+47 22 class Lion(Cat):
+60 54 class Medal(Badge):
 file kinds.impl.cpp kinds.py
 0 85 main()
-25 14 def __init__(self, name: str, lives: int) -> None:
-30 15 super().__init__(name)
-31 16 self.lives = lives
-f 26 32 14 __init__
-35 18 def sound(self) -> str:
-37 19 return "meow"
-57 23 def __init__(self, name: str) -> None:
-62 24 super().__init__(name, 9)
-64 25 self.mane = True
-f 58 65 23 __init__
-g 90
-g 97
-122 28 def describe(a: Animal) -> str:
-130 29 if isinstance(a, Lion):
-132 30 return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"
-140 31 if isinstance(a, creatures.Puppy):
-142 32 return f"{a.name} the puppy, {a.age_weeks} weeks"
-151 33 if type(a) is Dog:
-153 34 return f"{a.name} the dog, {a.tricks} tricks"
-162 35 if isinstance(a, Cat):
-164 36 return f"{a.name} the cat, {a.lives} lives"
-171 37 return a.name
-f 123 172 28 describe
-175 40 def attributes(a: Animal) -> None:
-182 42 print(hasattr(a, "name"), getattr(a, "name"))
-185 44 if hasattr(a, "lives"):
-186 45 print("lives:", a.lives)
-191 46 print("tricks:", getattr(a, "tricks", -1), hasattr(a, "mane"), hasattr(a, "age_weeks"))
-209 47 if isinstance(a, Cat):
-210 48 setattr(a, "lives", a.lives - 1)
-212 49 print("now", getattr(a, "lives"))
-216 50 setattr(a, "name", a.name.upper())
-f 176 219 40 attributes
-222 58 def tags() -> None:
-233 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
-238 60 for t in all_tags:
-243 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
-257 62 if isinstance(t, Medal):
-258 63 print("medal", t.metal, t.level)
-260 64 elif isinstance(t, Badge):
-261 65 print("badge", t.level)
-265 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-283 67 s = Spot(1, 2)
-286 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-f 223 303 58 tags
-306 71 def main() -> None:
-312 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
-328 73 for a in zoo:
-333 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-350 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
-364 76 attributes(a)
-366 77 print(a.name)
-369 78 leo = zoo[3]
-373 79 print(getattr(leo, "mane"))
-379 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-381 81 tags()
-f 307 383 71 main
+29 14 def __init__(self, name: str, lives: int) -> None:
+33 15 super().__init__(name)
+34 16 self.lives = lives
+f 30 35 14 __init__
+38 18 def sound(self) -> str:
+40 19 return "meow"
+44 23 def __init__(self, name: str) -> None:
+48 24 super().__init__(name, 9)
+49 25 self.mane = True
+f 45 50 23 __init__
+g 61
+g 68
+77 28 def describe(a: Animal) -> str:
+82 29 if isinstance(a, Lion):
+84 30 return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"
+89 31 if isinstance(a, creatures.Puppy):
+91 32 return f"{a.name} the puppy, {a.age_weeks} weeks"
+96 33 if type(a) is Dog:
+98 34 return f"{a.name} the dog, {a.tricks} tricks"
+103 35 if isinstance(a, Cat):
+105 36 return f"{a.name} the cat, {a.lives} lives"
+109 37 return a.name
+f 78 110 28 describe
+113 40 def attributes(a: Animal) -> None:
+117 42 print(hasattr(a, "name"), getattr(a, "name"))
+118 44 if hasattr(a, "lives"):
+119 45 print("lives:", a.lives)
+122 46 print("tricks:", getattr(a, "tricks", -1), hasattr(a, "mane"), hasattr(a, "age_weeks"))
+133 47 if isinstance(a, Cat):
+134 48 setattr(a, "lives", a.lives - 1)
+136 49 print("now", getattr(a, "lives"))
+138 50 setattr(a, "name", a.name.upper())
+f 114 139 40 attributes
+142 58 def tags() -> None:
+151 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
+154 60 for t in all_tags:
+156 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+162 62 if isinstance(t, Medal):
+163 63 print("medal", t.metal, t.level)
+165 64 elif isinstance(t, Badge):
+166 65 print("badge", t.level)
+169 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+181 67 s = Spot(1, 2)
+183 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+f 143 190 58 tags
+193 71 def main() -> None:
+199 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+210 73 for a in zoo:
+212 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
+219 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+226 76 attributes(a)
+227 77 print(a.name)
+229 78 leo = zoo[3]
+231 79 print(getattr(leo, "mane"))
+234 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+235 81 tags()
+f 194 236 71 main

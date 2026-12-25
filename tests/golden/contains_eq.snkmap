@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file contains_eq.cppm contains_eq.py
 0 37 main()
-20 6 class Tag:
+27 6 class Tag:
 file contains_eq.impl.cpp contains_eq.py
 0 37 main()
-20 7 def __init__(self, name: str, log: list[str]) -> None:
-22 8 self.name = name
-23 9 self.log = log
-27 11 def __eq__(self, other: object) -> bool:
+24 7 def __init__(self, name: str, log: list[str]) -> None:
+26 8 self.name = name
+27 9 self.log = log
+31 11 def __eq__(self, other: object) -> bool:
 36 14 self.log.append(self.name + "==" + other.name)
-38 15 return self.name.lower() == other.name.lower()
-f 28 39 11 __eq__
-55 18 def main() -> None:
-60 19 log: list[str] = []
-61 20 a = Tag("a", log)
-62 21 b = Tag("b", log)
-63 22 c = Tag("c", log)
-64 23 tags = [a, b, c]
-71 24 print(Tag("B", log) in tags, log)
-79 25 log.clear()
-82 26 print(c in tags, log)
-92 27 log.clear()
-95 28 print(Tag("x", log) not in tags, log)
-103 29 log.clear()
-106 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-124 31 log.clear()
-126 32 tags.remove(Tag("B", log))
-131 33 print([t.name for t in tags], log)
-f 56 147 18 main
+37 15 return self.name.lower() == other.name.lower()
+f 32 38 11 __eq__
+41 18 def main() -> None:
+45 19 log: list[str] = []
+46 20 a = Tag("a", log)
+47 21 b = Tag("b", log)
+48 22 c = Tag("c", log)
+49 23 tags = [a, b, c]
+52 24 print(Tag("B", log) in tags, log)
+54 25 log.clear()
+56 26 print(c in tags, log)
+58 27 log.clear()
+60 28 print(Tag("x", log) not in tags, log)
+62 29 log.clear()
+64 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
+69 31 log.clear()
+70 32 tags.remove(Tag("B", log))
+72 33 print([t.name for t in tags], log)
+f 42 78 18 main

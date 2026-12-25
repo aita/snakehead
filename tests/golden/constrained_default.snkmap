@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file constrained_default.cppm constrained_default.py
 0 19 main()
-21 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
-27 6 return [x * k for x in xs]
-f 23 34 5 scale
-36 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
-42 6 return [x * k for x in xs]
-f 38 52 5 scale
-56 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-59 10 return (x + by) * scale
-62 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+31 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
+35 6 return [x * k for x in xs]
+f 32 40 5 scale
+42 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
+46 6 return [x * k for x in xs]
+f 43 54 5 scale
+58 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+60 10 return (x + by) * scale
+63 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
 68 10 return (x + by) * scale
 f 64 71 9 shift
 file constrained_default.impl.cpp constrained_default.py
 0 19 main()
-20 13 def main() -> None:
-27 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
-47 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
-f 21 56 13 main
+21 13 def main() -> None:
+26 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
+33 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
+f 22 37 13 main

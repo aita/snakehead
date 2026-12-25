@@ -11,6 +11,7 @@
 #include "snakehead/list.hpp"
 #include "snakehead/modules.hpp"
 #include "snakehead/str.hpp"
+#include "snakehead/threads.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "snakehead/trace.hpp"
 #endif
@@ -232,6 +233,9 @@ void finish_running(Context& c, const Recovery* r)
     if (r == nullptr || r->is_main || r->host_calls != c.host_calls)
         fatal_exit(kind);
     detail::drop_held_locks();
+#if defined(SNAKEHEAD_THREADS)
+    threading::detail::holder_stopped();
+#endif
     finish_running(c, r);
     c.recovery = r->outer;
     set_depth(c, r->depth);
@@ -1184,8 +1188,13 @@ void set_text_args(BaseException* e, const char* text, std::size_t size)
         e->args_ = nullptr;
         return;
     }
+    set_str_args(e, str(std::string_view(text, size)));
+}
+
+void set_str_args(BaseException* e, const str& text)
+{
     tuple_of<Any> args;
-    args.append(box(str(std::string_view(text, size))));
+    args.append(box(text));
     e->args_ = stored(e, static_cast<Object*>(args.object()));
 }
 

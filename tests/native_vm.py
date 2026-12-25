@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# the modules whose library has another name (compiler/lib/driver/native.ml)
+# the modules whose library has another name (compiler/ocaml/src/driver/native.ml)
 MODULES = {"zstd": "compression.zstd"}
 # the order of that table, in which the driver names the directory of a shvm with several
 ORDER = ["zlib", "sqlite3", "bz2", "lzma", "zstd", "hashlib"]

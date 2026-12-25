@@ -1,88 +1,86 @@
 snakehead-sourcemap 1
 file iterators_after_arguments.cppm iterators_after_arguments.py
-21 6 class It:
-39 15 def __next__(self) -> int:
-72 40 return lambda a, b: a + b + n
+29 6 class It:
+47 15 def __next__(self) -> int:
+81 40 return lambda a, b: a + b + n
 file iterators_after_arguments.impl.cpp iterators_after_arguments.py
-45 15 def __next__(self) -> int:
-l 52 65
-l 66 68
-138 7 def __init__(self, n: int) -> None:
-143 8 print("init", n)
-145 9 self.n = n
-f 139 146 7 __init__
-149 11 def __iter__(self) -> "It":
-154 12 print("iter", self.n)
-156 13 return self
-f 150 157 11 __iter__
-160 15 def __next__(self) -> int:
-165 16 print("next", self.n)
-167 17 if self.n <= 0:
-169 18 raise StopIteration
-171 19 self.n -= 1
-172 20 return self.n
-f 161 173 15 __next__
-176 15 def __next__(self) -> int:
-f 177 182 15 _snk_iterate
-185 23 def f(n: int) -> list[int]:
-192 24 print("f", n)
-196 25 return [n, n]
-f 186 197 23 f
-200 28 def odd(n: int) -> bool:
-205 29 print("odd", n)
-207 30 return n % 2 == 1
-f 201 208 28 odd
-211 33 def add(a: int, b: int) -> int:
-216 34 print("add")
-217 35 return a + b
-f 212 218 33 add
-220 40 return lambda a, b: a + b + n
-231 38 def adder(n: int) -> Callable[[int, int], int]:
-238 39 print("adder")
-240 40 return lambda a, b: a + b + n
-f 232 241 38 adder
-244 43 def main() -> None:
-250 44 print(list(map(adder(2), It(1), f(2))))
-l 343 352
-l 353 357
-366 45 print(list(zip(It(1), zip(It(2), f(5)), f(6))))
-l 428 437
-l 438 442
-452 46 print(sum(a * b for a, b in zip(It(2), f(3))))
-l 484 497
-l 498 502
-516 47 for a, b in zip(It(2), f(3)):
-553 48 print(a, b)
-l 543 558
-l 559 563
-566 47 for a, b in zip(It(2), f(3)):
-568 49 print(list(zip(It(2), f(3), It(1))))
-l 616 625
-l 626 630
-640 50 print([a + b for a, b in zip(It(1), It(2))])
-l 675 687
-l 688 692
-705 51 for i, a in enumerate(It(2), len(f(1))):
-738 52 print(i, a)
-l 728 743
-l 744 748
-751 51 for i, a in enumerate(It(2), len(f(1))):
-753 53 print(list(map(add, It(1), f(2))))
-l 792 801
-l 802 806
-815 54 print(sum(It(1), len(f(2))))
-847 55 print(max(It(2), default=len(f(2))))
-889 56 print(sorted(It(2), reverse=len(f(2)) > 1))
-924 57 print(list(filter(odd, It(2))))
-l 949 958
-l 959 963
-972 58 d = dict(zip(It(1), f(3)))
-l 1004 1016
-l 1017 1021
-1027 59 print(d)
-1030 60 xs = [1]
-1033 61 xs[0:len(f(1))] = list(It(1))
-1064 62 print(next(iter(It(1)), len(f(4))))
-f 245 1087 43 main
-1090 65 main()
-f 1091 1098 1 <module>
+36 15 def __next__(self) -> int:
+l 40 52
+l 53 54
+101 7 def __init__(self, n: int) -> None:
+105 8 print("init", n)
+106 9 self.n = n
+f 102 107 7 __init__
+110 11 def __iter__(self) -> "It":
+114 12 print("iter", self.n)
+115 13 return self
+f 111 116 11 __iter__
+119 15 def __next__(self) -> int:
+123 16 print("next", self.n)
+124 17 if self.n <= 0:
+126 18 raise StopIteration
+128 19 self.n -= 1
+129 20 return self.n
+f 120 130 15 __next__
+133 15 def __next__(self) -> int:
+f 134 138 15 _snk_iterate
+141 23 def f(n: int) -> list[int]:
+145 24 print("f", n)
+146 25 return [n, n]
+f 142 147 23 f
+150 28 def odd(n: int) -> bool:
+154 29 print("odd", n)
+155 30 return n % 2 == 1
+f 151 156 28 odd
+159 33 def add(a: int, b: int) -> int:
+163 34 print("add")
+164 35 return a + b
+f 160 165 33 add
+167 40 return lambda a, b: a + b + n
+173 38 def adder(n: int) -> Callable[[int, int], int]:
+177 39 print("adder")
+178 40 return lambda a, b: a + b + n
+f 174 179 38 adder
+182 43 def main() -> None:
+187 44 print(list(map(adder(2), It(1), f(2))))
+l 257 261
+l 262 263
+266 45 print(list(zip(It(1), zip(It(2), f(5)), f(6))))
+l 298 302
+l 303 304
+307 46 print(sum(a * b for a, b in zip(It(2), f(3))))
+l 324 330
+l 331 332
+338 47 for a, b in zip(It(2), f(3)):
+357 48 print(a, b)
+l 352 360
+l 361 362
+364 49 print(list(zip(It(2), f(3), It(1))))
+l 387 391
+l 392 393
+396 50 print([a + b for a, b in zip(It(1), It(2))])
+l 413 419
+l 420 421
+426 51 for i, a in enumerate(It(2), len(f(1))):
+445 52 print(i, a)
+l 440 448
+l 449 450
+452 53 print(list(map(add, It(1), f(2))))
+l 470 474
+l 475 476
+479 54 print(sum(It(1), len(f(2))))
+498 55 print(max(It(2), default=len(f(2))))
+526 56 print(sorted(It(2), reverse=len(f(2)) > 1))
+546 57 print(list(filter(odd, It(2))))
+l 557 561
+l 562 563
+566 58 d = dict(zip(It(1), f(3)))
+l 583 589
+l 590 591
+593 59 print(d)
+594 60 xs = [1]
+596 61 xs[0:len(f(1))] = list(It(1))
+611 62 print(next(iter(It(1)), len(f(4))))
+f 183 619 43 main
+622 65 main()
+f 623 627 1 <module>

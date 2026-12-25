@@ -18,4 +18,4 @@ def _shared_collections() -> int: noalloc
 def _last_pause() -> float: noalloc
 def _longest_pause() -> float: noalloc
 def heap_info() -> HeapInfo: noalloc
-cpp-interface 535eb51b51ce893fdb3a278bac62ddc3
+cpp-interface ec5acff865b82dd36a576405862704bd

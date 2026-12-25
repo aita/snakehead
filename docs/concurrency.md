@@ -45,7 +45,7 @@ those above the entry's are marked finished (`finish_running` in `errors.cpp`).
   `Iterator[Y]` the value is None, and a local that holds only None is rejected. A bare `yield`
   in a generator of None.
 - **A suspension inside a larger expression** (`total += yield n`, `f(self.a, await g())`,
-  `if (yield 1) > 5:`) is rewritten right after parsing (`compiler/lib/syntax/suspend.ml`) into a
+  `if (yield 1) > 5:`) is rewritten right after parsing (`compiler/ocaml/src/syntax/suspend.ml`) into a
   statement before it, `sent_1 = yield n` (`returned_k` for yield from, `awaited_k` for
   await), which the expression then reads. What Python evaluates before the suspension goes
   into a local first (`operand_k`), unless reading it later gives the same (a constant, a
@@ -208,7 +208,7 @@ scheduler (`tests/hosts/tasks`).
 
 `from concurrent.futures import ThreadPoolExecutor` or `import concurrent.futures` (`stdlib/concurrent/futures/`, CPython's
 package with types): calls run by a pool of `threading`'s threads on the program's own heap, so a call may read and
-change what the program has, as any thread does. Not under a host, on WebAssembly, with `--gc mini` or in the register VM,
+change what the program has, as any thread does. Not on WebAssembly, with `--gc mini` or in the register VM,
 as `threading`.
 
 - **What there is**: `ThreadPoolExecutor(max_workers=None, thread_name_prefix="")` with `submit`, `map`, `shutdown(wait=,
@@ -216,7 +216,7 @@ as `threading`.
   `add_done_callback`, `set_result`, `set_exception` and `set_running_or_notify_cancel`; `wait`, `as_completed` and their
   constants; `CancelledError`, `InvalidStateError`, `BrokenExecutor`, and `TimeoutError`, the built-in one. Not yet:
   `initializer=`, `map`'s `buffersize=`, `Executor` as a name, `ProcessPoolExecutor`.
-- **One kind of executor in a program** (`compiler/lib/semantic/pools.ml`). CPython has one class `Future` for all
+- **One kind of executor in a program** (`compiler/ocaml/src/semantic/pools.ml`). CPython has one class `Future` for all
   executors. Here an `InterpreterPoolExecutor`'s is the compiler's (a job's result comes from a heap of its own, below)
   and a thread pool's is a class of the package: another class, so **what differs from CPython is the identity of
   `Future` across the two, and an `isinstance` with it**. A program that names both executors is therefore a compile error. Which
@@ -233,7 +233,8 @@ as `threading`.
   `RuntimeError` where the set changes meanwhile. `wait()`'s result has `done` and `not_done`, is unpacked and indexed,
   and is no tuple (a generic NamedTuple is not supported yet).
 - **The end of the program.** As in CPython, a pool that nobody shut down finishes the calls it has, then its idle threads
-  end (`snakehead::threading::at_end`, run before the program waits for its threads). A pool that the program lets go of
+  end (`snakehead::threading::at_end`, run before the program waits for its threads). Under a host nothing waits for
+  them: the program shuts its pools down and joins its threads before the host ends. A pool that the program lets go of
   keeps its idle threads until then; CPython lets them end when it collects the executor.
 - Smaller differences: the `repr` of a finished Future has no result type (`state=finished`), and an exception
   in a callback is written to stderr directly, where CPython logs it to `concurrent.futures`' logger.
@@ -278,7 +279,7 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   fixed-width number, an Enum, a Literal, or a tuple (`tuple[T, ...]` too) or union of those. Anything else is rejected,
   and the error says why (a list can be changed, a class instance is shared, and so on). Since `f`
   must be named at the submit, no wrapper can forward a function to it.
-- **What a job reaches** (`compiler/lib/semantic/jobs_check.ml`): the function, and everything it may call
+- **What a job reaches** (`compiler/ocaml/src/semantic/jobs_check.ml`): the function, and everything it may call
   (constructors, methods with their overrides, closures and function values it makes), reads and
   assigns no module variable, reads no constant of a mutable type and none of the runtime's or
   the host's values (`sys.argv`, a host module variable; Finals and ClassVars of a number, a str,

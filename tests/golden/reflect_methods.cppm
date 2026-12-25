@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // Reflection's step 3, methods by name (N1): reflect.method() and reflect.as_method(getattr(o, n))
-// give a bound method of exactly the signature asked for, as a reflect.MethodN; a field, a property, a
+// give a bound method of exactly the signature asked for, as a reflect.MethodN; a field, a
+//         property, a
 // method of another signature, a name the object lacks and a dunder raise as under CPython.
 module;
 
@@ -15,51 +16,58 @@ export module reflect_methods;
 
 import snakehead;
 
+namespace snk::reflect_methods {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::reflect_methods
+
 export namespace snk::reflect_methods {
 
 // L8: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int size{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int size{};
 
     // L9: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(snakehead::Int size);
+    SNK_SMALL void init_(Int size);
 
     // L12: def area(self) -> int:
-    virtual snakehead::Int area();
+    virtual Int area();
 
     // L15: def scaled(self, k: int) -> int:
-    SNK_SMALL snakehead::Int scaled(snakehead::Int k);
+    SNK_SMALL Int scaled(Int k);
 
     // L18: def describe(self, prefix: str, n: int) -> str:
-    SNK_SMALL snakehead::str describe(snakehead::str prefix, snakehead::Int n);
+    SNK_SMALL str describe(str prefix, Int n);
 
     // L21: def reset(self) -> None:
     SNK_SMALL void reset();
 
     // L25: def double(self) -> int:
-    SNK_SMALL snakehead::Int double_();
+    SNK_SMALL Int double_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L30: def area(self) -> int:
-    SNK_SMALL snakehead::Int area() override;
+    SNK_SMALL Int area() override;
 
     // L33: def diagonal(self) -> float:
     SNK_SMALL double diagonal();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: def call0(s: Shape, name: str) -> None:
-void call0(Shape* s, snakehead::str name);
+void call0(Shape* s, str name);
 
 // L47: def main() -> None:
 void main();

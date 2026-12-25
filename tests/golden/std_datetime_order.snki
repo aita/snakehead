@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_datetime_order (std_datetime_order.py)
+imports datetime
+def main() -> None: may raise ValueError, IndexError, RecursionError, UnicodeEncodeError, MemoryError, OverflowError, ZeroDivisionError, KeyboardInterrupt, TypeError, Exception, NotImplementedError; may allocate
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RecursionError, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception, NotImplementedError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RecursionError, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception, NotImplementedError; may allocate
+cpp-interface ce8cb775a9f23837826f536431befc77

@@ -1,0 +1,9 @@
+; The bridge from the compiler's HIR to the HIR the proofs of formal/ are about (bridge.ml, range_bridge.ml,
+; relations_bridge.ml), and
+; the interpreter's part written here (interp.ml, runtime.ml) round what they extract to
+; (extracted/). Linked by snakehead-formal alone (compiler/ocaml/formal).
+
+(library
+ (name formal)
+ (optional)
+ (libraries syntax hir semantic lowering formal_hir zarith))

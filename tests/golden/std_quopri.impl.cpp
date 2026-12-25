@@ -16,179 +16,120 @@ import quopri;
 
 namespace snk::std_quopri {
 
+constexpr const char* snk_file_ = "std_quopri.py";
+
 // std_quopri.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_quopri.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes);
-    ::snk::binascii::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
+            (bytes) tmp_6, (bytes) tmp_7, (bytes) tmp_8, (bytes) tmp_9, (bytes) tmp_10,
+            (bytes) tmp_11, (bytes) tmp_12, (py::shadow::ErasedWide) held, (bytes) data_item_1,
+            (bytes) coded_1, (bytes) decodestring_1, (bytes) data_2, (bytes) encodestring_2,
+            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (bytes) decodestring_2,
+            (bytes) decodestring_3);
+
+    ::snk::binascii::snk_h_init();  SNK_GC();
     ::snk::quopri::snk_h_init();
+
     // L5: SAMPLES: list[bytes] = [
-    //         b"", b"hello", b"a=b", b"trailing space \nand tab\t\n", b".\n..a\n", b"x" * 200, b"word " * 40, b"\x00\xff\x80~\x7f",
+    //         b"", b"hello", b"a=b", b"trailing space \nand tab\t\n", b".\n..a\n", b"x" * 200,
+    //         b"word " * 40, b"\x00\xff\x80~\x7f",
     //         b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
     //     ]
-    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_2 = snakehead::bytes_literal<"hello">();
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = snakehead::bytes_literal<"a=b">();
-    snakehead::shadow::root<2>(snk_roots_, tmp_3);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_4 = snakehead::bytes_literal<"trailing space \012and tab\011\012">();
-    snakehead::shadow::root<3>(snk_roots_, tmp_4);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = snakehead::bytes_literal<".\012..a\012">();
-    snakehead::shadow::root<4>(snk_roots_, tmp_5);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_6 = snakehead::bytes_literal<"x">() * 200;
-    snakehead::shadow::root<5>(snk_roots_, tmp_6);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_7 = snakehead::bytes_literal<"word ">() * 40;
-    snakehead::shadow::root<6>(snk_roots_, tmp_7);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_8 = snakehead::bytes_literal<"\000\377\200~\177">();
-    snakehead::shadow::root<7>(snk_roots_, tmp_8);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_9 = snakehead::bytes_literal<"crlf\015\012lines \015\012">();
-    snakehead::shadow::root<8>(snk_roots_, tmp_9);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_10 = snakehead::bytes_literal<"_under_score">();
-    snakehead::shadow::root<9>(snk_roots_, tmp_10);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_11 = snakehead::bytes_literal<"mixed\015cr\012lf">();
-    snakehead::shadow::root<10>(snk_roots_, tmp_11);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_12 = snakehead::encode_utf8("héllo wörld");
-    snakehead::shadow::root<11>(snk_roots_, tmp_12);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    ::snk::std_quopri::SAMPLES = snakehead::stored_global<snakehead::list<snakehead::bytes>>(snakehead::list<snakehead::bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11,
+    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
+    bytes tmp_2 = py::bytes_literal<"hello">();  SNK_KEEP(tmp_2); SNK_GC();
+    bytes tmp_3 = py::bytes_literal<"a=b">();  SNK_KEEP(tmp_3); SNK_GC();
+    bytes tmp_4 = py::bytes_literal<"trailing space \012and tab\011\012">();
+            SNK_KEEP(tmp_4); SNK_GC();
+    bytes tmp_5 = py::bytes_literal<".\012..a\012">();  SNK_KEEP(tmp_5); SNK_GC();
+    bytes tmp_6 = py::bytes_literal<"x">() * 200;  SNK_KEEP(tmp_6); SNK_GC();
+    bytes tmp_7 = py::bytes_literal<"word ">() * 40;  SNK_KEEP(tmp_7); SNK_GC();
+    bytes tmp_8 = py::bytes_literal<"\000\377\200~\177">();  SNK_KEEP(tmp_8); SNK_GC();
+    bytes tmp_9 = py::bytes_literal<"crlf\015\012lines \015\012">();  SNK_KEEP(tmp_9); SNK_GC();
+    bytes tmp_10 = py::bytes_literal<"_under_score">();  SNK_KEEP(tmp_10); SNK_GC();
+    bytes tmp_11 = py::bytes_literal<"mixed\015cr\012lf">();  SNK_KEEP(tmp_11); SNK_GC();
+    bytes tmp_12 = py::encode_utf8("héllo wörld");  SNK_KEEP(tmp_12); SNK_CHECK_GC(7);
+    std_quopri::SAMPLES = py::stored_global<list<bytes>>(
+            list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+            tmp_11,
             tmp_12});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9);
     {
-        auto&& snk_held_1 = ::snk::std_quopri::SAMPLES;
-        snakehead::shadow::root<12>(snk_roots_, snk_held_1);
-        for (snakehead::bytes data_item_1 : snk_held_1) {
-            snakehead::shadow::root<13>(snk_roots_, data_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_quopri::data = data_item_1;
-            SNK_SAFEPOINT(9);
-            ::snk::std_quopri::snk_h_set_data = true;
+        auto&& held = std_quopri::SAMPLES;  SNK_KEEP(held);
+        for (bytes data_item_1 : held) {  SNK_KEEP(data_item_1); SNK_GC();
+            std_quopri::data = data_item_1;  SNK_POLL(9);
+            std_quopri::snk_h_set_data = true;
             // L10: coded = quopri.encodestring(data)
-            snakehead::bytes data_1 = ::snk::std_quopri::data;
-            snakehead::bytes encodestring_1 = ::snk::quopri::encodestring(data_1, false, false);
-            SNK_CHECK(10);
-            ::snk::std_quopri::coded = snakehead::stored_global<snakehead::bytes>(encodestring_1);
-            SNK_CHECK(10);
-            ::snk::std_quopri::snk_h_set_coded = true;
+            bytes data_1 = std_quopri::data;
+            bytes encodestring_1 = ::snk::quopri::encodestring(data_1, false, false);
+                    SNK_CHECK(10);
+            std_quopri::coded = py::stored_global<bytes>(encodestring_1);  SNK_CHECK(10);
+            std_quopri::snk_h_set_coded = true;
             // L11: print(coded, quopri.decodestring(coded) == data)
-            snakehead::bytes coded_1 = ::snk::std_quopri::coded;
-            snakehead::shadow::root<14>(snk_roots_, coded_1);
-            snakehead::bytes coded_2 = ::snk::std_quopri::coded;
-            snakehead::bytes decodestring_1 = ::snk::quopri::decodestring(coded_2, false);
-            snakehead::shadow::root<15>(snk_roots_, decodestring_1);
-            SNK_CHECK(11);
-            snakehead::bytes data_2 = ::snk::std_quopri::data;
-            snakehead::shadow::root<16>(snk_roots_, data_2);
-            snakehead::print(coded_1, decodestring_1 == data_2);
-            snakehead::shadow::root<14>(snk_roots_, coded_1);
-            snakehead::shadow::unroot<14>(snk_roots_);
-            snakehead::shadow::unroot<16>(snk_roots_);
-            snakehead::shadow::unroot<15>(snk_roots_);
+            bytes coded_1 = std_quopri::coded;  SNK_KEEP(coded_1);
+            bytes coded_2 = std_quopri::coded;
+            bytes decodestring_1 = ::snk::quopri::decodestring(coded_2, false);
+                    SNK_KEEP(decodestring_1); SNK_CHECK(11);
+            bytes data_2 = std_quopri::data;  SNK_KEEP(data_2);
+            py::print(coded_1, decodestring_1 == data_2);
+                    SNK_DROP(coded_1, data_2, decodestring_1);
             // L12: print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
-            snakehead::bytes data_3 = ::snk::std_quopri::data;
-            snakehead::bytes encodestring_2 = ::snk::quopri::encodestring(data_3, true, false);
-            snakehead::shadow::root<17>(snk_roots_, encodestring_2);
-            SNK_CHECK(12);
-            snakehead::bytes data_4 = ::snk::std_quopri::data;
-            snakehead::bytes encodestring_3 = ::snk::quopri::encodestring(data_4, false, true);
-            SNK_CHECK(12);
-            snakehead::print(encodestring_2, encodestring_3);
-            snakehead::shadow::root<17>(snk_roots_, encodestring_2);
-            snakehead::shadow::unroot<17>(snk_roots_);
+            bytes data_3 = std_quopri::data;
+            bytes encodestring_2 = ::snk::quopri::encodestring(data_3, true, false);
+                    SNK_KEEP(encodestring_2); SNK_CHECK(12);
+            bytes data_4 = std_quopri::data;
+            bytes encodestring_3 = ::snk::quopri::encodestring(data_4, false, true);  SNK_CHECK(12);
+            py::print(encodestring_2, encodestring_3);  SNK_DROP(encodestring_2);
             // L13: print(binascii.b2a_qp(data, istext=False))
-            snakehead::bytes data_5 = ::snk::std_quopri::data;
-            snakehead::bytes b2a_qp_1 = ::snk::binascii::b2a_qp(data_5, false, false, false);
-            SNK_CHECK(13);
-            snakehead::print(b2a_qp_1);
+            bytes data_5 = std_quopri::data;
+            bytes b2a_qp_1 = ::snk::binascii::b2a_qp(data_5, false, false, false);  SNK_CHECK(13);
+            py::print(b2a_qp_1);
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"=">(),
-                                                              snakehead::bytes_literal<"=\012">(),
-                                                              snakehead::bytes_literal<"=3">(),
-                                                              snakehead::bytes_literal<"=41=62">(),
-                                                              snakehead::bytes_literal<"a=\015\012b">(),
-                                                              snakehead::bytes_literal<"==41">(),
-                                                              snakehead::bytes_literal<"=zz">(),
-                                                              snakehead::bytes_literal<"a_b">(),
-                                                              snakehead::bytes_literal<"=\015xyz\012rest">()};
-        snakehead::shadow::root<18>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
-        for (snakehead::bytes text_item_1 : snk_held_2) {
-            snakehead::shadow::root<19>(snk_roots_, text_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_quopri::text = text_item_1;
-            SNK_SAFEPOINT(14);
-            ::snk::std_quopri::snk_h_set_text = true;
-            // L15: print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
-            snakehead::bytes text_1 = ::snk::std_quopri::text;
-            snakehead::bytes decodestring_2 = ::snk::quopri::decodestring(text_1, false);
-            snakehead::shadow::root<20>(snk_roots_, decodestring_2);
-            SNK_CHECK(15);
-            snakehead::bytes text_2 = ::snk::std_quopri::text;
-            snakehead::bytes decodestring_3 = ::snk::quopri::decodestring(text_2, true);
-            snakehead::shadow::root<21>(snk_roots_, decodestring_3);
-            SNK_CHECK(15);
-            snakehead::bytes text_3 = ::snk::std_quopri::text;
-            snakehead::bytes a2b_qp_1 = ::snk::binascii::a2b_qp(text_3, false);
-            SNK_CHECK(15);
-            snakehead::print(decodestring_2, decodestring_3, a2b_qp_1);
-            snakehead::shadow::root<20>(snk_roots_, decodestring_2);
-            snakehead::shadow::root<21>(snk_roots_, decodestring_3);
-            snakehead::shadow::unroot<20>(snk_roots_);
-            snakehead::shadow::unroot<21>(snk_roots_);
+        auto&& held_2 = list<bytes>{py::bytes_literal<"=">(), py::bytes_literal<"=\012">(),
+                py::bytes_literal<"=3">(), py::bytes_literal<"=41=62">(),
+                py::bytes_literal<"a=\015\012b">(), py::bytes_literal<"==41">(),
+                py::bytes_literal<"=zz">(), py::bytes_literal<"a_b">(),
+                py::bytes_literal<"=\015xyz\012rest">()};  SNK_KEEP(held_2); SNK_GC();
+        for (bytes text_item_1 : held_2) {  SNK_KEEP(text_item_1); SNK_GC();
+            std_quopri::text = text_item_1;  SNK_POLL(14);
+            std_quopri::snk_h_set_text = true;
+            // L15: print(quopri.decodestring(text), quopri.decodestring(text, header=True),
+            //         binascii.a2b_qp(text))
+            bytes text_1 = std_quopri::text;
+            bytes decodestring_2 = ::snk::quopri::decodestring(text_1, false);
+                    SNK_KEEP(decodestring_2); SNK_CHECK(15);
+            bytes text_2 = std_quopri::text;
+            bytes decodestring_3 = ::snk::quopri::decodestring(text_2, true);
+                    SNK_KEEP(decodestring_3); SNK_CHECK(15);
+            bytes text_3 = std_quopri::text;
+            bytes a2b_qp_1 = ::snk::binascii::a2b_qp(text_3, false);  SNK_CHECK(15);
+            py::print(decodestring_2, decodestring_3, a2b_qp_1);
+                    SNK_DROP(decodestring_2, decodestring_3);
         }
     }
 }
 
-// The module's initialisation (std_quopri.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_quopri.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -196,8 +137,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_quopri::snk_h_init();
-    SNK_CHECK(2);
+
+    std_quopri::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_quopri

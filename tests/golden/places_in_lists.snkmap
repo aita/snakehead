@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file places_in_lists.cppm places_in_lists.py
+0 58 main()
+file places_in_lists.impl.cpp places_in_lists.py
+0 58 main()
+27 5 def at(xs: list[int], i: int) -> str:
+32 6 try:
+34 7 return str(xs[i])
+l 33 38
+40 9 return str(e)
+l 39 42
+43 6 try:
+f 28 44 5 at
+47 12 def put(xs: list[int], i: int) -> str:
+52 13 try:
+53 14 xs[i] = i
+55 15 return str(xs)
+l 53 57
+59 17 return str(e)
+l 58 61
+62 13 try:
+f 48 63 12 put
+66 20 def part(xs: list[tuple[int, str]], i: int) -> str:
+71 21 try:
+73 22 return xs[i][1]
+l 72 76
+78 24 return str(e)
+l 77 80
+81 21 try:
+f 67 82 20 part
+85 27 def near(xs: list[int], i: int, d: dict[int, int]) -> int:
+89 28 n = 0
+92 29 if i > 0 and xs[i - 1] == 0:
+96 30 n += 1
+102 31 if i < len(xs) - 1 and xs[i + 1] == 0 and i in d and d[i] > 1:
+109 32 n += 10
+116 33 if xs[i] == 0 and i >= 0 and xs[-i] == 0:
+119 34 n += 100
+124 35 if i > 1 and (m := xs[i - 2]) > 0 and m < 9:
+127 36 n += m * 1000
+130 37 return n
+f 86 131 27 near
+134 40 def main() -> None:
+138 41 far = 2**63 - 1
+143 42 lists: list[list[int]] = [[], [5], [5, 6, 7]]
+145 43 for xs in lists:
+146 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
+159 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
+171 46 for k in range(-4, 5):
+175 47 print(k, at(xs, k), end=" ")
+179 48 print()
+182 49 ys = [0, 1, 0, 0, 3, 0]
+184 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
+217 51 try:
+218 52 near(ys, 6, {})
+l 218 219
+221 54 print(e)
+l 220 223
+f 135 224 40 main

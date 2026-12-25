@@ -1,46 +1,45 @@
 snakehead-sourcemap 1
 file keyerror_enum_key.cppm keyerror_enum_key.py
 file keyerror_enum_key.impl.cpp keyerror_enum_key.py
-24 16 de: dict[Col, int] = {}
+29 16 de: dict[Col, int] = {}
 37 17 dn: dict[N, int] = {}
-40 18 db: dict[bool, int] = {}
-43 19 df: dict[frozenset[Col], int] = {}
-46 20 dt: dict[tuple[Col, bool], int] = {}
-50 21 sc: set[Col] = set()
-52 22 ds: dict[str, int] = {}
-55 23 for i in range(12):
-63 24 try:
-90 25 if i == 0:
-94 26 print(de[Col.G])
-121 27 elif i == 1:
-125 28 print(dn[N.A])
-150 29 elif i == 2:
-154 30 print(db[True])
-177 31 elif i == 3:
-181 32 print(df[frozenset([Col.G])])
-205 33 elif i == 4:
-209 34 print(dt[(Col.R, False)])
-229 35 elif i == 5:
-232 36 sc.remove(Col.R)
-247 37 elif i == 6:
-251 38 print(de.pop(Col.R))
-266 39 elif i == 7:
-269 40 del de[Col.R]
-280 41 elif i == 8:
-284 42 de[Col.G] += 1
-294 43 elif i == 9:
-299 44 print(ds["a"])
-309 45 elif i == 10:
-313 46 del db[False]
-317 48 print(db.pop(True))
-l 64 332
-337 50 print(i, e, repr(e))
-l 333 351
-352 24 try:
-356 52 fs = frozenset([Col.G])
-363 53 s2 = {Col.R}
-365 54 t = frozenset({Col.G})
-372 55 print(len(s2), fs == t, Col.G in fs, len(fs))
-378 56 print(len({fs, t}), set([Col.G]) == {Col.G})
-f 25 390 1 <module>
-393 16 de: dict[Col, int] = {}
+38 18 db: dict[bool, int] = {}
+39 19 df: dict[frozenset[Col], int] = {}
+41 20 dt: dict[tuple[Col, bool], int] = {}
+43 21 sc: set[Col] = set()
+44 22 ds: dict[str, int] = {}
+45 23 for i in range(12):
+50 24 try:
+75 25 if i == 0:
+78 26 print(de[Col.G])
+104 27 elif i == 1:
+107 28 print(dn[N.A])
+131 29 elif i == 2:
+134 30 print(db[True])
+156 31 elif i == 3:
+159 32 print(df[frozenset([Col.G])])
+181 33 elif i == 4:
+184 34 print(dt[(Col.R, False)])
+203 35 elif i == 5:
+205 36 sc.remove(Col.R)
+219 37 elif i == 6:
+222 38 print(de.pop(Col.R))
+236 39 elif i == 7:
+238 40 del de[Col.R]
+248 41 elif i == 8:
+251 42 de[Col.G] += 1
+261 43 elif i == 9:
+265 44 print(ds["a"])
+274 45 elif i == 10:
+277 46 del db[False]
+281 48 print(db.pop(True))
+l 51 295
+298 50 print(i, e, repr(e))
+l 296 304
+309 52 fs = frozenset([Col.G])
+312 53 s2 = {Col.R}
+314 54 t = frozenset({Col.G})
+317 55 print(len(s2), fs == t, Col.G in fs, len(fs))
+320 56 print(len({fs, t}), set([Col.G]) == {Col.G})
+f 30 324 1 <module>
+328 16 de: dict[Col, int] = {}

@@ -1,82 +1,80 @@
 snakehead-sourcemap 1
 file range_computed_step.cppm range_computed_step.py
-38 25 def gen(n: int, k: int) -> Iterator[int]:
-77 33 def say(n: int) -> int:
+46 25 def gen(n: int, k: int) -> Iterator[int]:
+86 33 def say(n: int) -> int:
 file range_computed_step.impl.cpp range_computed_step.py
-36 26 for i in range(0, n, k):
+39 26 for i in range(0, n, k):
 79 27 yield i
-88 28 k = 100
-89 29 n = 0
-c 25 95 25 gen
-145 10 def up(a: int, b: int, k: int) -> list[int]:
-150 11 out: list[int] = []
-151 12 for i in range(a, b, k):
-222 13 if i == 6:
-223 14 continue
-225 15 out.append(i)
-226 16 if len(out) > 5:
-227 17 break
-234 12 for i in range(a, b, k):
-237 13 if i == 6:
-238 14 continue
-240 15 out.append(i)
-241 16 if len(out) > 5:
-242 17 break
-246 18 return out
-f 146 247 10 up
-250 21 def down(a: int, b: int, k: int) -> list[int]:
-255 22 return [i for i in reversed(range(a, b, k))]
-f 251 335 21 down
-337 33 def say(n: int) -> int:
-342 34 print("say", n)
-344 35 return n
-f 338 345 33 say
-350 32 def order() -> None:
-355 33 def say(n: int) -> int:
-362 37 for i in range(say(0), say(9), say(4)):
-428 38 print(i)
-435 37 for i in range(say(0), say(9), say(4)):
-443 38 print(i)
-f 351 448 32 order
-451 6 SIZE = 4
-457 7 size = 3
-458 41 for i in range(0, 20, SIZE * 2):
-523 42 print(i)
-531 41 for i in range(0, 20, SIZE * 2):
-540 42 print(i)
-546 43 for a, b, k in [
-584 54 up(a, b, k),
-593 55 down(a, b, k),
-603 56 [i * i for i in range(a, b, k)],
-687 57 sum(i for i in range(a, b, k)),
-768 53 print(
-769 54 up(a, b, k),
-770 55 down(a, b, k),
-776 53 print(
-780 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-928 60 order()
-930 61 big = 2**70
-934 62 for i in range(big, big * 3, big):
-987 63 print(i)
-995 62 for i in range(big, big * 3, big):
-1005 63 print(i)
-1011 64 for x in range(0, 100, big):
-1065 65 x += 1
-1068 66 print(x)
-1076 64 for x in range(0, 100, big):
-1085 65 x += 1
-1088 66 print(x)
-1094 67 try:
-1097 68 up(1, 2, 0)
-l 1095 1099
-1103 70 print(e)
-l 1100 1112
-1113 67 try:
-1114 71 print("a", 1, flush=True)
-1118 72 print("b", end="", flush=False)
-1120 73 print("c", sep="-", flush=None is None)
-1127 74 verbose = SIZE > 3
-1128 75 print("d", file=sys.stderr, flush=verbose)
-1135 76 print("e", flush=len([1]) == 1)
-f 452 1142 1 <module>
-1145 6 SIZE = 4
+83 28 k = 100
+84 29 n = 0
+c 30 90 25 gen
+117 10 def up(a: int, b: int, k: int) -> list[int]:
+121 11 out: list[int] = []
+122 12 for i in range(a, b, k):
+173 13 if i == 6:
+174 14 continue
+176 15 out.append(i)
+177 16 if len(out) > 5:
+178 17 break
+185 12 for i in range(a, b, k):
+186 13 if i == 6:
+187 14 continue
+189 15 out.append(i)
+190 16 if len(out) > 5:
+191 17 break
+195 18 return out
+f 118 196 10 up
+199 21 def down(a: int, b: int, k: int) -> list[int]:
+203 22 return [i for i in reversed(range(a, b, k))]
+f 200 262 21 down
+264 33 def say(n: int) -> int:
+268 34 print("say", n)
+269 35 return n
+f 265 270 33 say
+273 32 def order() -> None:
+277 33 def say(n: int) -> int:
+285 37 for i in range(say(0), say(9), say(4)):
+335 38 print(i)
+346 37 for i in range(say(0), say(9), say(4)):
+347 38 print(i)
+f 274 351 32 order
+354 6 SIZE = 4
+359 7 size = 3
+361 41 for i in range(0, 20, SIZE * 2):
+433 42 print(i)
+445 41 for i in range(0, 20, SIZE * 2):
+450 42 print(i)
+455 43 for a, b, k in [
+484 54 up(a, b, k),
+488 55 down(a, b, k),
+493 56 [i * i for i in range(a, b, k)],
+558 57 sum(i for i in range(a, b, k)),
+622 53 print(
+623 54 up(a, b, k),
+624 55 down(a, b, k),
+629 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
+741 60 order()
+742 61 big = 2**70
+746 62 for i in range(big, big * 3, big):
+785 63 print(i)
+795 62 for i in range(big, big * 3, big):
+800 63 print(i)
+805 64 for x in range(0, 100, big):
+847 65 x += 1
+850 66 print(x)
+860 64 for x in range(0, 100, big):
+864 65 x += 1
+867 66 print(x)
+872 67 try:
+873 68 up(1, 2, 0)
+l 873 874
+876 70 print(e)
+l 875 878
+879 71 print("a", 1, flush=True)
+881 72 print("b", end="", flush=False)
+882 73 print("c", sep="-", flush=None is None)
+887 74 verbose = SIZE > 3
+888 75 print("d", file=sys.stderr, flush=verbose)
+893 76 print("e", flush=len([1]) == 1)
+f 355 898 1 <module>
+902 6 SIZE = 4

@@ -295,8 +295,7 @@ so that the two agree.
 - **No hook like slog's `LogValuer`** and no dataclass as a group. A dataclass with a field
   `password` would then be written field by field past its own `__repr__`. The few types of the
   standard library with a text everyone means (the table's dates, `Path`, `UUID`, `Decimal`) are
-  a closed list, not a hook; of them 0.3 has the module `datetime`, and the others come with
-  their modules. Given up:
+  a closed list, not a hook; of them 0.3 has all but `UUID`, whose module it does not have. Given up:
   `user=user` as a JSON object; write `user={"id": user.id, "name": user.name}`.
 - **Secrets by key.** A value whose key (at any depth) is in the redact list is written as
   `"***"`. The list starts as `password`, `passwd`, `secret`, `authorization`, `cookie`,
@@ -353,8 +352,8 @@ if (snakehead::log::on<"app", 20>()) {
 
 A site is one of the logger's name and the level, not one of the call: every `info` of a module tests the
 same byte, and there is a byte for each pair. The call's place goes to `emit` as arguments, which cost
-nothing where the record is off. The rest of this section to "What follows from these" is the design this came from: there is no `Site`,
-no `site()` and no table of keys.
+nothing where the record is off. The rest of this section to "What follows from these" is the design this came from: there is no `Site` for each call
+(the runtime's `Site` is a name and a level), no `site()` and no table of keys.
 
 **C1. The call site as a parameter.** A function of a standard module may end its parameters
 with `_site: Site = site()` (`snakehead.site`, a marker). A call that leaves it out passes the

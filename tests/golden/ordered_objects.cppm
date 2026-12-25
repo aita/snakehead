@@ -14,21 +14,31 @@ export module ordered_objects;
 
 import snakehead;
 
+namespace snk::ordered_objects {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::ordered_objects
+
 export namespace snk::ordered_objects {
 
-template <class T> T largest(snakehead::list<T> xs);
-template <class T> T largest_by(snakehead::list<T> xs, snakehead::fn<bool(T, T)> before);
+inline constexpr const char* snk_file_ = "ordered_objects.py";
+
+template <class T> T largest(list<T> xs);
+template <class T> T largest_by(list<T> xs, fn<bool(T, T)> before);
 
 // L13: class Version:
-struct Version : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str name{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+struct Version : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str name{};
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L14: def __init__(self, n: int, name: str = "") -> None:
-    SNK_SMALL void init_(snakehead::Int n, snakehead::str name = "");
+    SNK_SMALL void init_(Int n, str name = "");
 
     // L18: def __lt__(self, other: "Version") -> bool:
     virtual bool snk_u_ZuZult_Zu(Version* other);
@@ -45,13 +55,13 @@ struct Version : snakehead::Object {
     // L30: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Version* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Beta(Version):
 struct Beta : Version {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L35: def __lt__(self, other: Version) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Version* other) override;
@@ -59,17 +69,17 @@ struct Beta : Version {
     // L39: def __gt__(self, other: Version) -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(Version* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: class Strict:
-struct Strict : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Strict : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L45: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L48: def check(self, other: "Strict") -> None:
     void check(Strict* other);
@@ -86,25 +96,25 @@ struct Strict : snakehead::Object {
     // L64: def __ge__(self, other: "Strict") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(Strict* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L69: @dataclass(order=True)
 // L70: class Card:
-struct Card : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int rank{};
-    snakehead::str suit{};
+struct Card : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int rank{};
+    str suit{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int rank, snakehead::str suit);
+    void init_(Int rank, str suit);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Card* snk_h_other) const;
@@ -121,17 +131,17 @@ struct Card : snakehead::Object {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const Card* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L75: class Point(NamedTuple):
 struct Point {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point& snk_h_other) const;
@@ -148,19 +158,19 @@ struct Point {
     // (tuple order: the first field that differs decides)
     bool ge_(const Point& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
-inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::pair<Int, Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Point& o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
-                      const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Point& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L110: class Sorted[T: Ordered]:
 template <class T>
-struct Sorted : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<T> items{};
+struct Sorted : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<T> items{};
 
     // L111: def __init__(self) -> None:
     void init_();
@@ -171,88 +181,66 @@ struct Sorted : snakehead::Object {
     // L120: def top(self) -> T:
     T top();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L111: def __init__(self) -> None:
 template <class T> void Sorted<T>::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 111};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("__init__", 111, void);  SNK_ROOTS(this);
+
+    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
 }
 
 // L114: def add(self, x: T) -> None:
 template <class T> void Sorted<T>::add(T x)
 {
-    static constexpr snakehead::Function fn_{"add", "ordered_objects.py", 114};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    std::int64_t i = snakehead::len(items).value();
+    SNK_DEF("add", 114, void);
+
+    std::int64_t i = py::len(this->items).value();  SNK_ROOTS(this, x);
     // L116: while i > 0 and x < self.items[i - 1]:
     //           i -= 1
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, x);
     while (true) {
         bool and_1 = i > 0;
-        if (and_1) {
-            snakehead::shadow::safe_point();
-            T item_1 = snakehead::unfilled<T>();
-            SNK_REQUIRE(items.item(i - 1, item_1), 116);
-            bool order_1 = snakehead::param_lt<T>(x, item_1);
-            snakehead::shadow::root<1>(snk_roots_, x);
-            SNK_CHECK(116);
+        if (and_1) {  SNK_GC();
+            T item_1 = py::unfilled<T>();
+            SNK_REQUIRE(this->items.item(i - 1, item_1), 116);
+            bool order_1 = py::param_lt<T>(x, item_1);  SNK_CHECK(116);
             and_1 = order_1;
         }
         if (!and_1)
-            break;
-        SNK_SAFEPOINT(116);
+            break;  SNK_POLL(116);
         i -= 1;
     }
-    items.insert(i, x);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    this->items.insert(i, x);  SNK_DROP(x); SNK_GC();
 }
 
 // L120: def top(self) -> T:
 template <class T> T Sorted<T>::top()
 {
-    static constexpr snakehead::Function fn_{"top", "ordered_objects.py", 120};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("top", 120, T);
+
     // L121: return largest(self.items)
-    T largest_1 = ::snk::ordered_objects::largest<T>(items);
-    SNK_CHECK(121);
+    T largest_1 = ordered_objects::largest<T>(this->items);  SNK_CHECK(121);
     return largest_1;
 }
 
-template <class T> void Sorted<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Sorted<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
+    py::trace(t, this->items);
 }
 
-template <class T> const snakehead::GcType Sorted<T>::gc_type{sizeof(Sorted<T>),
-                                                              &snakehead::trace_object<Sorted<T>>,
-                                                              nullptr, false, 0,
-                                                              &Sorted<T>::descriptor};
-template <class T> const snakehead::Descriptor Sorted<T>::descriptor{"Sorted", nullptr,
-                                                                     &Sorted<T>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "Sorted"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<Sorted<T>>};
+template <class T> const py::GcType Sorted<T>::gc_type{sizeof(Sorted<T>),
+        &py::trace_object<Sorted<T>>, nullptr, false, 0, &Sorted<T>::descriptor};
+template <class T> const py::Descriptor Sorted<T>::descriptor{"Sorted", nullptr,
+        &Sorted<T>::gc_type, "__main__", py::type_id("__main__", "Sorted"), py::Kind::Class, 0,
+        py::object_offset_of<Sorted<T>>};
 
 // L124: class Range[T: Ordered]:
 template <class T>
-struct Range : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Range : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T lo{};
     T hi{};
 
@@ -262,66 +250,56 @@ struct Range : snakehead::Object {
     // L129: def has(self, x: T) -> bool:
     bool has(T x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L125: def __init__(self, lo: T, hi: T) -> None:
 template <class T> void Range<T>::init_(T lo, T hi)
 {
-    this->lo = snakehead::stored<T>(this, lo);
-    this->hi = snakehead::stored<T>(this, hi);
+    this->lo = py::stored<T>(this, lo);
+    this->hi = py::stored<T>(this, hi);
 }
 
 // L129: def has(self, x: T) -> bool:
 template <class T> bool Range<T>::has(T x)
 {
-    static constexpr snakehead::Function fn_{"has", "ordered_objects.py", 129};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("has", 129, bool);
+
     // L130: return self.lo <= x < self.hi
-    bool order_1 = snakehead::param_le<T>(lo, x);
-    SNK_CHECK(130);
+    bool order_1 = py::param_le<T>(this->lo, x);  SNK_CHECK(130);
     bool and_1 = order_1;
     if (and_1) {
-        bool order_2 = snakehead::param_lt<T>(x, hi);
-        SNK_CHECK(130);
+        bool order_2 = py::param_lt<T>(x, this->hi);  SNK_CHECK(130);
         and_1 = order_2;
     }
     return and_1;
 }
 
-template <class T> void Range<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Range<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->lo);
-    snakehead::trace(t, this->hi);
+    py::trace(t, this->lo);
+    py::trace(t, this->hi);
 }
 
-template <class T> const snakehead::GcType Range<T>::gc_type{sizeof(Range<T>),
-                                                             &snakehead::trace_object<Range<T>>,
-                                                             nullptr, false, 0,
-                                                             &Range<T>::descriptor};
-template <class T> const snakehead::Descriptor Range<T>::descriptor{"Range", nullptr,
-                                                                    &Range<T>::gc_type, "__main__",
-                                                                    snakehead::type_id("__main__", "Range"),
-                                                                    snakehead::Kind::Class, 0,
-                                                                    snakehead::object_offset_of<Range<T>>};
+template <class T> const py::GcType Range<T>::gc_type{sizeof(Range<T>), &py::trace_object<Range<T>>,
+        nullptr, false, 0, &Range<T>::descriptor};
+template <class T> const py::Descriptor Range<T>::descriptor{"Range", nullptr, &Range<T>::gc_type,
+        "__main__", py::type_id("__main__", "Range"), py::Kind::Class, 0,
+        py::object_offset_of<Range<T>>};
 
 // L80: def largest[T: Ordered](xs: list[T]) -> T:
-template <class T> T largest(snakehead::list<T> xs)
+template <class T> T largest(list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "ordered_objects.py", 80};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 80, T);
+
     // L81: best = xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 81);
     T best = item_1;
-    for (T x : xs) {
-        SNK_SAFEPOINT(82);
+    for (T x : xs) {  SNK_POLL(82);
         // L83: if best < x:
         //          best = x
-        bool order_1 = snakehead::param_lt<T>(best, x);
-        SNK_CHECK(83);
+        bool order_1 = py::param_lt<T>(best, x);  SNK_CHECK(83);
         if (order_1) {
             best = x;
         }
@@ -334,69 +312,49 @@ template <class T>
 struct lambda_closure_0 {
     bool operator()(T a, T b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 template <class T> bool lambda_closure_0<T>::operator()(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_objects.py", 89};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 89, bool);
+
     // L89: a > b)
-    bool order_1 = snakehead::param_gt<T>(a, b);
-    SNK_CHECK(89);
+    bool order_1 = py::param_gt<T>(a, b);  SNK_CHECK(89);
     return order_1;
 }
 
-template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) const {}
+template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 
 // L88: def smallest[T: Ordered](xs: list[T]) -> T:
-template <class T> T smallest(snakehead::list<T> xs)
+template <class T> T smallest(list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"smallest", "ordered_objects.py", 88};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("smallest", 88, T);  SNK_ROOTS((T) largest_by_1);
+
     // L89: return largest_by(xs, lambda a, b: a > b)
-    SNK_ROOTS(depth_.context(), T);
-    T largest_by_1 = ::snk::ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});
-    snakehead::shadow::root<0>(snk_roots_, largest_by_1);
-    SNK_CHECK(89);
-    snakehead::shadow::safe_point();
+    T largest_by_1 = ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});
+            SNK_KEEP(largest_by_1); SNK_CHECK_GC(89);
     return largest_by_1;
 }
 
 // L92: def largest_by[T: Ordered](xs: list[T], before: Callable[[T, T], bool]) -> T:
-template <class T> T largest_by(snakehead::list<T> xs, snakehead::fn<bool(T, T)> before)
+template <class T> T largest_by(list<T> xs, fn<bool(T, T)> before)
 {
-    static constexpr snakehead::Function fn_{"largest_by", "ordered_objects.py", 92};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest_by", 92, T);
+
     // L93: best = xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 93);
-    T best = item_1;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(before), T, snakehead::shadow::ErasedWide,
-              T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, before);
-    snakehead::shadow::root<2>(snk_roots_, best);
+    T best = item_1;  SNK_ROOTS(xs, before, best, (py::shadow::ErasedWide) held, (T) x);
     {
-        auto&& snk_held_1 = xs.slice(1,
-                                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (T x : snk_held_1) {
-            snakehead::shadow::root<4>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(94);
+        auto&& held = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(held); SNK_GC();
+        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(94);
             // L95: if before(best, x):
             //          best = x
-            bool result_1 = before(best, x);
-            snakehead::shadow::root<2>(snk_roots_, best);
-            snakehead::shadow::root<4>(snk_roots_, x);
-            SNK_CHECK(95);
+            bool result_1 = before(best, x);  SNK_CHECK(95);
             if (result_1) {
-                snakehead::shadow::root<2>(snk_roots_, best = x);
+                best = x;  SNK_KEEP(best);
             }
         }
     }
@@ -406,43 +364,39 @@ template <class T> T largest_by(snakehead::list<T> xs, snakehead::fn<bool(T, T)>
 // L100: def clamp[T: Ordered](x: T, lo: T, hi: T) -> T:
 template <class T> T clamp(T x, T lo, T hi)
 {
-    static constexpr snakehead::Function fn_{"clamp", "ordered_objects.py", 100};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("clamp", 100, T);
+
     // L101: if x <= lo:
     //           return lo
-    bool order_1 = snakehead::param_le<T>(x, lo);
-    SNK_CHECK(101);
+    bool order_1 = py::param_le<T>(x, lo);  SNK_CHECK(101);
     if (order_1) {
         return lo;
     }
     // L103: return hi if x >= hi else x
-    bool order_2 = snakehead::param_ge<T>(x, hi);
-    SNK_CHECK(103);
+    bool order_2 = py::param_ge<T>(x, hi);  SNK_CHECK(103);
     return order_2 ? hi : x;
 }
 
 // L106: def same[T: Ordered](a: T, b: T) -> tuple[bool, bool]:
 template <class T> std::pair<bool, bool> same(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"same", "ordered_objects.py", 106};
-    SNK_FRAME(std::pair<bool, bool>);
-    SNK_ENTER();
-    return {snakehead::param_eq<T>(a, b), snakehead::param_ne<T>(a, b)};
+    SNK_DEF("same", 106, std::pair<bool, bool>);
+
+    return {py::param_eq<T>(a, b), py::param_ne<T>(a, b)};
 }
 
 // L148: isect.bisect_left(vs, Version(3))
 struct lambda_closure_1 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L148: isect.bisect(vs, Version(3))
 struct lambda_closure_2 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L133: def main() -> None:
@@ -451,10 +405,13 @@ void main();
 // ordered_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (ordered_objects.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (ordered_objects.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L4: import bisect import operator from collections.abc import Callable from dataclasses import dataclass from typing import NamedTuple from snakehead.types import Ordered class Version:
+// L4: import bisect import operator from collections.abc import Callable from dataclasses import
+//         dataclass from typing import NamedTuple from snakehead.types import Ordered class
+//         Version:
 void snk_h_start();
 
 }  // namespace snk::ordered_objects

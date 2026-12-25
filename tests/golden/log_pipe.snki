@@ -12,4 +12,4 @@ def number(r: Record, key: str) -> int: may raise KeyError, TypeError, Attribute
 def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError; may allocate
-cpp-interface 8a52419a376b86651b7f47b7697fd041
+cpp-interface 5d25024b7be7618795cb5db2f72b9f4c

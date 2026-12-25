@@ -123,7 +123,7 @@ Both forms are the same tree for both back ends. What neither takes is dynamic: 
 
 ## 6. Built, and left
 
-Built: sections 2 to 5 and 7, methods included, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
+Built: sections 2 to 5 and 7, methods included, in `compiler/ocaml/src/syntax/decorate.ml` (types.md, "Decorators", says what is
 supported). Measured, a decorator with one comparison around a function of one line, 10^8 calls in
 the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
 0.73 s (clang 18; the function's modulo is most of it).

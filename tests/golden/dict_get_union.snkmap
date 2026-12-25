@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file dict_get_union.cppm dict_get_union.py
-50 5 class P:
+53 5 class P:
 file dict_get_union.impl.cpp dict_get_union.py
-23 6 def __init__(self, n: int) -> None:
-25 7 self.n = n
-41 13 def show(v: Value | None) -> str:
-47 14 if v is None:
-48 15 return "None"
-52 16 if isinstance(v, P):
-54 17 return f"P{v.n}"
-61 18 if isinstance(v, str):
-62 19 return "str " + v
-64 20 if isinstance(v, list):
-66 21 return f"list {v}"
-74 22 return f"int {v}"
-f 43 81 13 show
-84 25 def main() -> None:
-89 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
-94 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
-134 28 print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
-157 29 v = d.get("a")
-160 30 if isinstance(v, int):
-161 31 print(v + 1)
-171 32 if (w := d.get("e")) is None:
-174 33 print("no e")
-178 34 print(show(w), type(d.get("b")).__name__)
-210 35 print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
-225 36 e: dict[int, int | None] = {1: 5, 2: None}
-229 37 print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1, None))
-273 38 f: dict[int, int | str | None] = {1: 5, 2: None, 3: "x"}
-278 39 print([f.get(k) for k in range(5)])
-291 40 g: dict[int, list[int] | None] = {1: [5], 2: None}
-294 41 print(g.get(1), g.get(2), g.get(3))
-300 42 h: dict[int, P | None] = {1: P(6), 2: None}
-303 43 p = h.get(1)
-306 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
-f 85 312 25 main
-315 47 main()
-f 316 323 1 <module>
+27 6 def __init__(self, n: int) -> None:
+29 7 self.n = n
+33 13 def show(v: Value | None) -> str:
+37 14 if v is None:
+38 15 return "None"
+41 16 if isinstance(v, P):
+43 17 return f"P{v.n}"
+47 18 if isinstance(v, str):
+48 19 return "str " + v
+50 20 if isinstance(v, list):
+52 21 return f"list {v}"
+57 22 return f"int {v}"
+f 34 60 13 show
+63 25 def main() -> None:
+67 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
+75 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
+96 28 print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
+105 29 v = d.get("a")
+107 30 if isinstance(v, int):
+108 31 print(v + 1)
+114 32 if (w := d.get("e")) is None:
+116 33 print("no e")
+119 34 print(show(w), type(d.get("b")).__name__)
+138 35 print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
+141 36 e: dict[int, int | None] = {1: 5, 2: None}
+145 37 print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1, None))
+157 38 f: dict[int, int | str | None] = {1: 5, 2: None, 3: "x"}
+163 39 print([f.get(k) for k in range(5)])
+169 40 g: dict[int, list[int] | None] = {1: [5], 2: None}
+172 41 print(g.get(1), g.get(2), g.get(3))
+176 42 h: dict[int, P | None] = {1: P(6), 2: None}
+177 43 p = h.get(1)
+178 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
+f 64 180 25 main
+183 47 main()
+f 184 188 1 <module>

@@ -208,6 +208,13 @@ void detail::begin_sharing(bool all)
     threads_met.store(true, std::memory_order_seq_cst);
 }
 
+#if defined(SNAKEHEAD_HOST_KEEPS)
+void detail::sharing_not_declared()
+{
+    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say build(host_shares=True) in its snakehead.build");
+}
+#endif
+
 void detail::not_the_main_thread()
 {
     fatal(Fatal::host_contract, "a started thread touches a module variable that was left to the main thread (the compiler's Thread_vars)");
@@ -228,14 +235,20 @@ void detail::share_sometimes()
 void detail::other_thread_entered(const Context* c)
 {
     const Context* first = nullptr;
-    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || all_shared.load(std::memory_order_acquire))
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || threading::current() != nullptr)
         return;
-    // (a started thread's own entries; and a program that leaves no variable to the main thread)
-    if (!one_thread_yet() && (threading::current() != nullptr || module_roots(true).empty()))
-        return;
+    // (a started thread's own entries; and, once a host shared an object, of a program that leaves no variable to the main thread)
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;
-    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before");
+    if (all_shared.load(std::memory_order_acquire) || (others_came() && module_roots(true).empty())) {
+        threading::open_other();   // (a heap and a record of its own)
+        return;
+    }
+    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before"
+#if defined(SNAKEHEAD_HOST_KEEPS)
+          ", and say build(host_shares=True) in the program's snakehead.build"
+#endif
+    );
 }
 #endif
 
@@ -291,8 +304,12 @@ void shared_boundary(bool force)
 void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
 {
     const auto* const d = static_cast<const Descriptor*>(o->type->extension);
-    char text[200];
-    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)", d != nullptr ? d->name : "?");
+    char text[320];
+    message(text, "an object of the class ", d != nullptr ? d->name : "?", " becomes any thread's, which the compiler had proven impossible (Thread_types)"
+#if defined(SNAKEHEAD_HOST_KEEPS)
+            ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
+#endif
+    );
     fatal(Fatal::host_contract, text);
 }
 void detail::new_holder_shared()
@@ -680,6 +697,8 @@ static void collector_step()
 #endif
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
 #if defined(SNAKEHEAD_THREADS)
+    if (threading::pass_wanted())
+        threading::at_safe_point();
     if (threading::stop_wanted())
         threading::stopping_point(depth == ctx().rooted_depth);
 #endif
@@ -1281,4 +1300,10 @@ extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigne
 
 #ifdef SNAKEHEAD_INT_SIZE_NAME   // the int's size for the linker (int.hpp)
 extern "C" const char SNAKEHEAD_INT_SIZE_NAME = 0;
+#endif
+#ifdef SNAKEHEAD_THREADS_NAME   // and how it is built with threads (lock.hpp)
+extern "C" const char SNAKEHEAD_THREADS_NAME = 0;
+#if defined(SNAKEHEAD_THREADS)
+extern "C" const char SNAKEHEAD_SHARES_NAME = 0;
+#endif
 #endif

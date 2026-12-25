@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file dyn_eq_object.cppm dyn_eq_object.py
+26 5 class Named:
+49 20 class Louder(Named):
+65 29 class Declines:
+g 111
+112 29 class Declines:
+g 114
+115 29 class Declines:
+g 117
+118 29 class Declines:
+g 134
+135 29 class Declines:
+g 137
+138 29 class Declines:
+g 152
+153 29 class Declines:
+file dyn_eq_object.impl.cpp dyn_eq_object.py
+23 6 def __init__(self, name):
+25 7 self.name = name
+29 9 def __eq__(self, other: object) -> bool:
+35 10 if isinstance(other, Named):
+37 11 return self.name == other.name
+44 12 if isinstance(other, int):
+46 13 return len(self.name) == other
+52 14 return isinstance(other, str) and other == self.name
+f 30 58 9 __eq__
+61 16 def __hash__(self) -> int:
+67 17 return hash(self.name)
+f 62 71 16 __hash__
+74 21 def __eq__(self, other: object) -> bool:
+80 22 print("asked of", type(other).__name__)
+84 23 return super().__eq__(other)
+f 75 86 21 __eq__
+89 25 def __hash__(self) -> int:
+95 26 return hash(self.name)
+f 90 99 25 __hash__
+102 30 def __eq__(self, other: object) -> bool:
+107 31 if not isinstance(other, str):
+109 32 return NotImplemented
+115 33 return other == "yes"
+f 103 117 30 __eq__
+120 36 def ask(x, values):
+125 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
+f 121 170 36 ask
+173 0 
+188 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+201 41 x = Named("one")
+204 42 ask(x, values)
+206 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
+216 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
+243 45 ask(Louder("one"), ["one", 3, None])
+248 46 print(Louder("two") in ["one", "two"])
+258 47 d = Declines()
+260 48 ask(d, ["yes", "no", 1, None, d])
+f 174 263 1 <module>
+267 0 

@@ -15,31 +15,38 @@ export module special_methods;
 
 import snakehead;
 
+namespace snk::special_methods {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::special_methods
+
 export namespace snk::special_methods {
 
 struct Bag;
 
 // L7: class Bag:
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
 
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(list<Int> xs);
 
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int i);
 
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Int i, Int v);
 
-    SNK_SMALL void snk_u_ZuZudelitem_Zu(snakehead::Int i);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(Int i);
 
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Int x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Int x);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<Int>* snk_u_ZuZureversed_Zu();
 
     SNK_SMALL Bag* operator+(Bag* other);
 
@@ -49,13 +56,13 @@ struct Bag : snakehead::Object {
 
     SNK_SMALL bool snk_u_ZuZult_Zu(Bag* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: class Flag:
-struct Flag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Flag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool on{};
 
     // L50: def __init__(self, on: bool) -> None:
@@ -64,75 +71,76 @@ struct Flag : snakehead::Object {
     // L53: def __bool__(self) -> bool:
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L57: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Bag> bag{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Bag> bag{};
 
     // L58: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L62: class Neg:
-struct Neg : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Neg : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L63: def __len__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Bag_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bag_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Bag* self = nullptr;
-    snakehead::Int x;
-    snakehead::list<snakehead::Int> x_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    Int x;
+    list<Int> x_seq_1;
+    py::iterator_of<list<Int>> x_it_1;
 
     explicit Bag_ZuZuiter_Zu(Bag* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: def key(i: int) -> int:
-SNK_SMALL snakehead::Int key(snakehead::Int i);
+SNK_SMALL Int key(Int i);
 
 // L72: def val(i: int) -> int:
-SNK_SMALL snakehead::Int val(snakehead::Int i);
+SNK_SMALL Int val(Int i);
 
 // L77: def bag(b: Bag) -> Bag:
 SNK_SMALL Bag* bag(Bag* b);
 
 // L82: def maybe(b: Bag | None) -> str:
-snakehead::str maybe(Bag* b);
+str maybe(Bag* b);
 
 // L101: str
 struct lambda_closure_0 {
-    snakehead::str operator()(snakehead::Int snk_h_key);
+    str operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L90: def main() -> None:
@@ -141,7 +149,8 @@ void main();
 // special_methods.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (special_methods.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (special_methods.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L124: main()

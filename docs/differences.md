@@ -106,6 +106,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
   values themselves are evaluated first in both.
+- `math.factorial(n)` of an n past 64 bits says "should not exceed 9223372036854775807" on Windows too, where CPython's
+  words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
   text there is `[WinError 6] The handle is invalid`.
 - On WebAssembly a file's times have node's precision, a millisecond.
@@ -193,6 +195,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
+- A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here, as in PyPy, it is done and the view
+  shows the bytearray as it is then. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
+- `struct.pack_into()` of a view of an `mmap` writes nothing where a value does not fit; CPython has cleared the bytes, and written the items before it.
+- `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
+  released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+- On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
+  registers conservatively. After `release()` it does not; a compiled program knows exactly.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)
@@ -326,11 +335,11 @@ definition:
 ## Warnings
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
-lexer (`compiler/lib/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
+lexer (`compiler/ocaml/src/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
 literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
 at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
 literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
-the rest). `compiler/lib/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
+the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
 (`Front`), before the checker, rejects what CPython's code generator warns of: `is` / `is not`
 with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
 non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
@@ -418,8 +427,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
-- In dynamic code, compiled to C++, a call with keyword arguments that fails in the runtime
-  (`sorted(5, reverse=True)`) loses about 30 bytes each time: a loop that catches the error grows by them.
+- In dynamic code, `iter(f)` of an open file is an iterator over it, not the file itself: `iter(f) is f` is False. The two
+  read the same lines, one after the other's.
 - `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
   class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
@@ -427,7 +436,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `__repr__`, are refused.
 - Standard modules beyond the supported part, each with what it waits on: the table of
   [stdlib.md](stdlib.md#what-names-and-where-it-stands). Beside what it lists, in typed
-  code: `accumulate()` with a function of two types, and abstract class methods. A traceback through an order that `total_ordering` makes has the
+  code: `accumulate()` with a function of two types. A traceback through an order that `total_ordering` makes has the
   decorator's line, not functools.py's. An error in a standard module is reported at its own line, not
   the caller's as CPython's C modules are. An iterator the modules make holds a generator it was given
   open where CPython closes it when dropped.
@@ -438,7 +447,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `yield from` a generator whose send type has None in one sent another type (what a `next()`
   of the outer one sends the inner one would be the outer type's nothing, not the None
   CPython sends); a generator nested in a generic function, one nested anywhere
-  with default values, `/`, `*` or `*args`, or sharing a variable assigned again or `nonlocal`.
+  with default values, `/`, `*`, `*args` or `**kwargs`, or sharing a variable assigned again or `nonlocal`.
 - In dynamic code, a generator expression that reads a variable of the comprehension around it, unless
   it is used up at once (`[(x + i for x in xs) for i in r]`; `[tuple(x + i for x in xs) for i in r]`
   is supported), and one in a generator that reads a parameter the generator changes.

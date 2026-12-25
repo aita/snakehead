@@ -1,3 +1,4 @@
+abstract_class_methods
 adl
 alias_beside_module_var
 any_bytes
@@ -29,6 +30,7 @@ aug_reflected
 aug_stores_back
 aug_target_first
 big_displays
+big_int_arguments
 big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
@@ -66,6 +68,7 @@ class_constants
 class_constants_body
 class_constants_unpacked
 class_constants_values
+class_declared_fields
 class_features
 class_level_final
 class_level_methods
@@ -200,7 +203,10 @@ dict_views
 dict_views_key_errors
 display_tables
 driven
+dunder_raises
 dyn_compressed_files
+dyn_dict_items
+dyn_eq_object
 dyn_int_of_bool
 dyn_operator
 dyn_slice_texts
@@ -234,6 +240,7 @@ dynamic_exit
 dynamic_exit_any
 dynamic_fall_off
 dynamic_free_unbound
+dynamic_generator_send
 dynamic_genexp_reads
 dynamic_genexp_stop
 dynamic_hash_of_large
@@ -277,8 +284,11 @@ dynbaseinit
 dynconst
 dyneq
 dynexit
+dynextras
 dynfrozen
+dynhanded
 dyniters
+dynkept
 dynlists
 dynlists_tuples
 dynnesteddict
@@ -290,6 +300,7 @@ dyntop
 dyntuple
 dyntyped
 dyntyped_refusals
+dynunions
 dynvalueclasses
 dynvalues
 element_errors
@@ -331,6 +342,7 @@ except_as_parameter
 except_as_parameter_rebound
 except_as_paths
 except_name_closure
+exception_args_inherited_text
 exception_args_kinds
 exception_args_objects
 exception_args_outlive
@@ -342,6 +354,7 @@ exception_in_args_text
 exception_objects
 exception_reraise
 exception_text_deep
+exception_text_raises
 excshown
 exhausted_bools
 exhausted_cases
@@ -379,6 +392,7 @@ fixed_from_big_int
 fixed_of_big
 fixed_of_float
 fixed_u64
+fixed_u64_past_int64
 fixed_width
 fixed_wrap
 float_nan_branches
@@ -475,6 +489,9 @@ generics
 genexp_stop_consumer
 genexp_stop_iteration
 genexpat
+givendicts
+givendicts_keys
+givendicts_raises
 global_aug_order
 global_narrowed_again
 global_narrowed_calls
@@ -574,10 +591,12 @@ io_unclosed
 io_unnamed
 isinstance_evaluated
 isinstance_generic
+isinstance_generic_below
 isinstance_value_call
 item_aug_values
 items_contains
 iterator_classes
+iterators_after_arguments
 job_errors_caught
 jobs_basic
 jobs_generic
@@ -601,6 +620,7 @@ launch
 layout_and_literals
 lazyimport
 lentlists
+lentlists_changes
 lentlists_refusals
 libcnames
 lines_of_operations
@@ -614,6 +634,7 @@ list_starred
 lists
 literal_in_comprehension
 literals
+local_declared
 locals
 log_bind
 log_claims
@@ -625,6 +646,7 @@ log_levels
 log_limits
 log_names
 log_pipe
+log_shown
 log_sinks
 log_values
 log_values_raise
@@ -640,6 +662,7 @@ map_function_stops
 map_goes_on
 map_stop_iteration
 masked_shift
+match_args_fields
 match_classes
 match_closures
 match_flow
@@ -663,6 +686,7 @@ method_object_dropped
 methods_collect
 min_max_empty
 mixed
+module_forms
 module_var_augmented_unassigned
 module_var_paths
 module_var_t
@@ -700,6 +724,7 @@ none_in_displays
 none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
+noraise_dict_pop
 notices
 number_methods
 number_space
@@ -712,6 +737,7 @@ numeric_bound
 numeric_called_early
 numeric_class
 numeric_decimal
+numeric_fraction
 numeric_listed
 object_annotation
 object_part_after_vtable
@@ -755,6 +781,7 @@ ownlists
 parsing
 paths
 pixels
+places_in_lists
 poison
 print_argument_order
 print_file_order
@@ -884,8 +911,8 @@ std_chainmap
 std_collections
 std_collections_more
 std_colorsys
-std_compression_big_ints
 std_compressed_files
+std_compression_big_ints
 std_configparser
 std_copy
 std_counted_args
@@ -893,6 +920,7 @@ std_counter
 std_csv
 std_csv_sniffer
 std_datetime
+std_datetime_order
 std_decimal
 std_decimal_eq_dynamic
 std_decimal_eq_other
@@ -978,12 +1006,15 @@ std_traceback_text
 std_urllib_parse
 std_zlib
 std_zstd
+stdliblists
 step_without_alloc
 stop_iteration_value
 storage_given_back
 str_find_periodic
 str_grow
+str_hash_kept
 str_index_compare
+str_join_tuple
 str_literal_nul
 str_padding_huge
 str_repr_family
@@ -1088,6 +1119,7 @@ value_operator_keeps
 value_operators
 value_optional_alias
 value_optional_fields
+values_not_read
 varargs
 varargs_builtins
 vars_assignment_order

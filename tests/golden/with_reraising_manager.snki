@@ -10,4 +10,4 @@ def c(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError
 def d(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
 def $init() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface b96f80d4f01bb993c0fd183697a18847
+cpp-interface 07726c6f55dab90949bfa2f7b3075057

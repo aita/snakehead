@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file set_difference_sizes.cppm set_difference_sizes.py
-18 2 class K:
+26 2 class K:
 file set_difference_sizes.impl.cpp set_difference_sizes.py
-31 3 def __init__(self, x: int, h: int) -> None:
-33 4 self.x = x
-34 5 self.h = h
-38 7 def __hash__(self) -> int:
-41 8 LOG.append(1000 + self.x)
-42 9 return self.h
-46 11 def __eq__(self, o: object) -> bool:
-49 13 LOG.append(self.x * 100 + o.x)
-50 14 return self.x == o.x
-54 21 def main() -> None:
-67 22 for n in [15, 16, 17, 24, 33]:
-74 23 for m in [2, 3, 4]:
-81 24 for spread in [1, 2, 5]:
-88 25 s = {K(i, i % spread) for i in range(m)}
-150 26 t = {K(i, i % spread) for i in range(1, n)}
-212 27 LOG.clear()
-213 28 s -= t
-214 29 print(len(s), LOG)
-216 30 LOG.clear()
-217 31 s = {K(i, i % spread) for i in range(m)}
-278 32 LOG.clear()
-279 33 t -= s
-281 34 print(len(t), LOG)
-f 55 290 21 main
-293 18 LOG: list[int] = []
-300 37 main()
-f 294 302 1 <module>
-305 18 LOG: list[int] = []
+23 3 def __init__(self, x: int, h: int) -> None:
+25 4 self.x = x
+26 5 self.h = h
+30 7 def __hash__(self) -> int:
+33 8 LOG.append(1000 + self.x)
+34 9 return self.h
+38 11 def __eq__(self, o: object) -> bool:
+41 13 LOG.append(self.x * 100 + o.x)
+42 14 return self.x == o.x
+46 21 def main() -> None:
+57 22 for n in [15, 16, 17, 24, 33]:
+60 23 for m in [2, 3, 4]:
+63 24 for spread in [1, 2, 5]:
+66 25 s = {K(i, i % spread) for i in range(m)}
+102 26 t = {K(i, i % spread) for i in range(1, n)}
+140 27 LOG.clear()
+141 28 s -= t
+142 29 print(len(s), LOG)
+143 30 LOG.clear()
+144 31 s = {K(i, i % spread) for i in range(m)}
+182 32 LOG.clear()
+183 33 t -= s
+184 34 print(len(t), LOG)
+f 47 192 21 main
+195 18 LOG: list[int] = []
+201 37 main()
+f 196 202 1 <module>
+206 18 LOG: list[int] = []

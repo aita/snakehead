@@ -1,67 +1,67 @@
 snakehead-sourcemap 1
 file dynamic_typed_list_places.cppm dynamic_typed_list_places.py
-20 6 class Canvas:
-44 30 class B:
+29 6 class Canvas:
+52 30 class B:
 file dynamic_typed_list_places.impl.cpp dynamic_typed_list_places.py
-21 7 def __init__(self, w=4, h=2):
-26 8 self.w = w
-27 9 self.h = h
-29 10 self.buf: list[int] = [0] * (w * h * 3)
-f 22 34 7 __init__
-37 12 def clear(self, color):
-42 13 r, g, b = color
-49 14 self.buf[:] = [r, g, b] * (self.w * self.h)
-f 38 58 12 clear
-61 16 def row(self, x, n, color):
-67 17 r, g, b = color
-79 18 row = [r, g, b] * n
-87 19 self.buf[x : x + len(row)] = row
-93 20 base = x * 3
-97 21 self.buf[base : base + 3] = list(color)
-f 63 115 16 row
-118 23 def col(self, y0, n):
-123 24 buf = self.buf
-124 25 for y in range(y0, y0 + n):
-134 26 buf[y] = buf[y] + 1
-140 27 return buf
-f 119 141 23 col
-158 31 def __init__(self):
-163 32 self.buf: list[int] = [0] * 6
-166 33 self.fs: list[float] = [0.5, 1.5, 2.5]
-f 159 167 31 __init__
-183 36 def fill(b, at, row):
-193 37 b.buf[at : at + len(row)] = row
-200 38 print(b.buf[at:], b.buf[at], b.buf[: at + 1])
-214 39 b.buf[at] = 9
-216 40 b.buf[at] += 1
-218 41 del b.buf[at]
-222 42 del b.buf[at : at + 1]
-227 43 print(b.buf, b.fs[at], b.fs[at:])
-f 184 240 36 fill
-243 46 def local(at, v):
-248 47 xs: list[int] = [1, 2, 3, 4]
-256 48 xs[at:] = [v, v]
-260 49 ys = xs[at:]
-265 50 zs: list[int] = xs[:at]
-268 51 xs[at] = v
-270 52 xs.insert(at, v)
-275 53 xs.append(v)
-276 54 xs.extend([v])
-278 55 xs += [v]
-281 56 print(xs, ys, zs, xs[at], xs.pop(at), xs.index(v), v in xs, xs.count(v))
-305 57 xs.remove(v)
-310 58 print(xs, xs == [1, v], xs + [v], xs * at)
-f 244 331 46 local
-334 61 for c in (Canvas(), None):
-367 62 if c:
-371 63 c.clear((1, 2, 3))
-377 64 c.row(1, 2, (7, 8, 9))
-383 65 print(c.col(0, 5), c.buf)
-394 66 print(c.col(0, 5) is c.buf)
-410 67 b = B()
-417 68 fill(b, 1, [7, 8])
-420 69 for x in (1, 2):
-429 70 for v in (5, 4):
-439 71 local(x, v)
-f 335 447 1 <module>
-450 61 for c in (Canvas(), None):
+27 7 def __init__(self, w=4, h=2):
+31 8 self.w = w
+32 9 self.h = h
+34 10 self.buf: list[int] = [0] * (w * h * 3)
+f 28 37 7 __init__
+40 12 def clear(self, color):
+44 13 r, g, b = color
+48 14 self.buf[:] = [r, g, b] * (self.w * self.h)
+f 41 51 12 clear
+54 16 def row(self, x, n, color):
+58 17 r, g, b = color
+65 18 row = [r, g, b] * n
+67 19 self.buf[x : x + len(row)] = row
+68 20 base = x * 3
+70 21 self.buf[base : base + 3] = list(color)
+f 55 75 16 row
+78 23 def col(self, y0, n):
+82 24 buf = self.buf
+83 25 for y in range(y0, y0 + n):
+91 26 buf[y] = buf[y] + 1
+97 27 return buf
+f 79 98 23 col
+101 31 def __init__(self):
+105 32 self.buf: list[int] = [0] * 6
+106 33 self.fs: list[float] = [0.5, 1.5, 2.5]
+f 102 107 31 __init__
+110 36 def fill(b, at, row):
+115 37 b.buf[at : at + len(row)] = row
+117 38 print(b.buf[at:], b.buf[at], b.buf[: at + 1])
+122 39 b.buf[at] = 9
+124 40 b.buf[at] += 1
+126 41 del b.buf[at]
+127 42 del b.buf[at : at + 1]
+129 43 print(b.buf, b.fs[at], b.fs[at:])
+f 111 135 36 fill
+138 46 def local(at, v):
+142 47 xs: list[int] = [1, 2, 3, 4]
+145 48 xs[at:] = [v, v]
+146 49 ys = xs[at:]
+148 50 zs: list[int] = xs[:at]
+149 51 xs[at] = v
+150 52 xs.insert(at, v)
+151 53 xs.append(v)
+152 54 xs.extend([v])
+153 55 xs += [v]
+155 56 print(xs, ys, zs, xs[at], xs.pop(at), xs.index(v), v in xs, xs.count(v))
+160 57 xs.remove(v)
+162 58 print(xs, xs == [1, v], xs + [v], xs * at)
+f 139 166 46 local
+169 61 for c in (Canvas(), None):
+199 62 if c:
+202 63 c.clear((1, 2, 3))
+205 64 c.row(1, 2, (7, 8, 9))
+208 65 print(c.col(0, 5), c.buf)
+213 66 print(c.col(0, 5) is c.buf)
+222 67 b = B()
+224 68 fill(b, 1, [7, 8])
+226 69 for x in (1, 2):
+231 70 for v in (5, 4):
+237 71 local(x, v)
+f 170 244 1 <module>
+248 61 for c in (Canvas(), None):

@@ -17,35 +17,26 @@ import snakehead;
 
 namespace snk::bytes_basics {
 
+using py::bytearray, py::dict, py::list;
+
+constexpr const char* snk_file_ = "bytes_basics.py";
+
 // L4: def show(label: str, b: bytes) -> None:
-SNK_SMALL void show(snakehead::str label, snakehead::bytes b)
+SNK_SMALL void show(str label, bytes b)
 {
-    static constexpr snakehead::Function fn_{"show", "bytes_basics.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(label), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, label);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::print(label, b, snakehead::len(b));
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<0>(snk_roots_, label);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(5);
-    snakehead::shadow::safe_point();
+    SNK_DEF("show", 4, void);  SNK_ROOTS(label, b);
+
+    py::print(label, b, py::len(b));  SNK_DROP(b, label); SNK_CHECK_GC(5);
 }
 
 // L8: def total(b: bytes) -> int:
-snakehead::Int total(snakehead::bytes b)
+Int total(bytes b)
 {
-    static constexpr snakehead::Function fn_{"total", "bytes_basics.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Int s = 0;
-    for (snakehead::Int x : b) {
-        snakehead::shadow::safe_point_with(b, s, x);
-        SNK_SAFEPOINT(10);
-        s = snakehead::own::add<1>(s, x);
+    SNK_DEF("total", 8, Int);
+
+    Int s = 0;
+    for (Int x : b) {  SNK_GC_WITH(b, s, x); SNK_POLL(10);
+        s = py::own::add<1>(s, x);
     }
     return s;
 }
@@ -53,432 +44,168 @@ snakehead::Int total(snakehead::bytes b)
 // L15: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "bytes_basics.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::bytes,
-              snakehead::dict<snakehead::bytes, snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::bytes>, snakehead::list<snakehead::Int>, snakehead::bytes,
-              snakehead::list<snakehead::Int>, snakehead::str, snakehead::str, snakehead::bytearray,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::bytearray,
-              snakehead::bytearray, snakehead::bytes, snakehead::bytearray, snakehead::bytearray,
-              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::bytes,
-              snakehead::bytes);
-    snakehead::bytes a = snakehead::bytes_literal<"hello">();
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    ::snk::bytes_basics::show("a", a);
-    SNK_CHECK(17);
+    SNK_DEF("main", 15, void);
+    SNK_ROOTS((bytes) a, (Int) item_1, (Int) snk_u, (bytes) snk_u_1, (bytes) tmp_1, (bytes) tmp_2,
+            (bytes) snk_u_2, (bytes) value_1, (bytes) snk_u_3, (bytes) value_2, (bytes) tmp_4,
+            (bytes) tmp_5, (bytes) tmp_6, (bytes) tmp_7, (bytes) tmp_8, (bytes) tmp_9,
+            (bytes) tmp_10, (bytes) tmp_11, (Int) tmp_12, (bytes) tmp_13, (dict<bytes, Int>) keys,
+            (Int) item_2, (list<bytes>) blobs, (list<Int>) comp, (bytes) b, (list<Int>) snk_u_5,
+            (str) snk_u_6, (str) tmp_14, (bytearray) ba, (Int) snk_u_7, (Int) item_3, (Int) snk_u_8,
+            (Int) tmp_15, (bytearray) c, (bytearray) tmp_16, (bytes) tmp_17, (bytearray) tmp_18,
+            (bytearray) tmp_19, (bytes) tmp_20, (py::shadow::ErasedWide) held, (Int) x, (bytes) s,
+            (bytes) r_1);
+
+    bytes a = py::bytes_literal<"hello">();  SNK_KEEP(a); SNK_GC();
+    bytes_basics::show("a", a);  SNK_CHECK(17);
     // L18: print(a[0], a[-1], a[1:3], a[::-1], a[::2])
-    snakehead::Int item_1{};
-    SNK_REQUIRE(a.item(0, item_1), 18);
-    snakehead::shadow::root<1>(snk_roots_, item_1);
-    snakehead::Int snk_u = a[-1];
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::bytes snk_u_1 = a.slice(1, 3);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_1 = a.slice(nullptr, nullptr, -1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_2 = a.slice(nullptr, nullptr, 2);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(item_1, snk_u, snk_u_1, tmp_1, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, item_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::bytes_literal<"\000\177\377\011\012\015\\'\"">());
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::bytes_literal<"it's">(), snakehead::bytes_literal<"say \"hi\"">(),
-                     snakehead::bytes_literal<"both ' and \"">());
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::str(repr_text(a)), snakehead::str(repr_text(a)));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::print(a == snakehead::bytes_literal<"hello">(),
-                     a != snakehead::bytes_literal<"hellp">(),
-                     a < snakehead::bytes_literal<"help">(),
-                     snakehead::bytes_literal<"ab">() <= snakehead::bytes_literal<"abc">(),
-                     snakehead::bytes_literal<"b">() > snakehead::bytes_literal<"abc">());
-    snakehead::shadow::safe_point();
+    Int item_1{};
+    SNK_REQUIRE(a.item(0, item_1), 18);  SNK_KEEP(item_1);
+    Int snk_u = a[-1];  SNK_KEEP(snk_u);
+    bytes snk_u_1 = a.slice(1, 3);  SNK_KEEP(snk_u_1); SNK_GC();
+    bytes tmp_1 = a.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    bytes tmp_2 = a.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+    py::print(item_1, snk_u, snk_u_1, tmp_1, tmp_2);
+            SNK_DROP(snk_u_1, tmp_1, tmp_2); SNK_CHECK_GC(18);
+    py::print(py::bytes_literal<"\000\177\377\011\012\015\\'\"">());  SNK_GC();
+    py::print(py::bytes_literal<"it's">(), py::bytes_literal<"say \"hi\"">(),
+            py::bytes_literal<"both ' and \"">());  SNK_GC();
+    py::print(str(repr_text(a)), str(repr_text(a)));  SNK_GC();
+    py::print(a == py::bytes_literal<"hello">(), a != py::bytes_literal<"hellp">(),
+            a < py::bytes_literal<"help">(),
+            py::bytes_literal<"ab">() <= py::bytes_literal<"abc">(),
+            py::bytes_literal<"b">() > py::bytes_literal<"abc">());  SNK_GC();
     // L23: print(a + b" world", a * 2, 3 * b"ab", a * 0)
-    snakehead::bytes snk_u_2 = a + snakehead::bytes_literal<" world">();
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
-    snakehead::shadow::safe_point();
-    snakehead::bytes value_1 = a * 2;
-    snakehead::shadow::root<7>(snk_roots_, value_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::bytes snk_u_3 = 3 * snakehead::bytes_literal<"ab">();
-    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
-    snakehead::shadow::safe_point();
-    snakehead::bytes value_2 = a * 0;
-    snakehead::shadow::root<9>(snk_roots_, value_2);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, value_1, snk_u_3, value_2);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<7>(snk_roots_, value_1);
-    snakehead::shadow::root<9>(snk_roots_, value_2);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
+    bytes snk_u_2 = a + py::bytes_literal<" world">();  SNK_KEEP(snk_u_2); SNK_GC();
+    bytes value_1 = a * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(23);
+    bytes snk_u_3 = 3 * py::bytes_literal<"ab">();  SNK_KEEP(snk_u_3); SNK_GC();
+    bytes value_2 = a * 0;  SNK_KEEP(value_2); SNK_CHECK_GC(23);
+    py::print(snk_u_2, value_1, snk_u_3, value_2);
+            SNK_DROP(snk_u_2, snk_u_3, value_1, value_2); SNK_GC();
     // L24: print(104 in a, b"ell" in a, b"" in a, b"xyz" not in a)
-    bool tmp_3 = a.contains(104);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_3, a.contains(snakehead::bytes_literal<"ell">()),
-                     a.contains(snakehead::bytes_literal<"">()),
-                     !a.contains(snakehead::bytes_literal<"xyz">()));
-    snakehead::shadow::safe_point();
+    bool tmp_3 = a.contains(104);  SNK_CHECK_GC(24);
+    py::print(tmp_3, a.contains(py::bytes_literal<"ell">()), a.contains(py::bytes_literal<"">()),
+            !a.contains(py::bytes_literal<"xyz">()));  SNK_GC();
     // L25: print(total(a))
-    snakehead::Int total_1 = ::snk::bytes_basics::total(a);
-    SNK_CHECK(25);
-    snakehead::print(total_1);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+    Int total_1 = bytes_basics::total(a);  SNK_CHECK(25);
+    py::print(total_1);  SNK_CHECK_GC(25);
     // L26: print(bytes(4), bytes([65, 66, 67]), bytes((1, 2)), bytes(), bytes(bytearray(b"xy")))
-    snakehead::bytes tmp_4 = snakehead::bytes::of_count(4);
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{65, 66, 67});
-    snakehead::shadow::root<11>(snk_roots_, tmp_5);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_6 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{1, 2});
-    snakehead::shadow::root<12>(snk_roots_, tmp_6);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_4, tmp_5, tmp_6, snakehead::bytes(),
-                     snakehead::bytes::of_view(snakehead::bytearray::of_view(snakehead::bytes_literal<"xy">())));
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    snakehead::shadow::root<11>(snk_roots_, tmp_5);
-    snakehead::shadow::root<12>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
+    bytes tmp_4 = bytes::of_count(4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
+    bytes tmp_5 = bytes::of_ints(list<Int>{65, 66, 67});  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
+    bytes tmp_6 = bytes::of_ints(list<Int>{1, 2});  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
+    py::print(tmp_4, tmp_5, tmp_6, bytes(),
+            bytes::of_view(bytearray::of_view(py::bytes_literal<"xy">())));
+            SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_GC();
     // L27: print(bytes("héllo", "utf-8"), bytes("abc", encoding="ascii"), "é".encode("latin-1"))
-    snakehead::bytes tmp_7 = snakehead::encode_utf8("héllo");
-    snakehead::shadow::root<13>(snk_roots_, tmp_7);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_8 = snakehead::encode_ascii("abc");
-    snakehead::shadow::root<14>(snk_roots_, tmp_8);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_9 = snakehead::encode_latin1("é");
-    snakehead::shadow::root<15>(snk_roots_, tmp_9);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_7, tmp_8, tmp_9);
-    snakehead::shadow::root<13>(snk_roots_, tmp_7);
-    snakehead::shadow::root<14>(snk_roots_, tmp_8);
-    snakehead::shadow::root<15>(snk_roots_, tmp_9);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::safe_point();
+    bytes tmp_7 = py::encode_utf8("héllo");  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
+    bytes tmp_8 = py::encode_ascii("abc");  SNK_KEEP(tmp_8); SNK_CHECK_GC(27);
+    bytes tmp_9 = py::encode_latin1("é");  SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
+    py::print(tmp_7, tmp_8, tmp_9);  SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_GC();
     // L28: print("snake 🐍".encode(), "abc".encode("ascii"))
-    snakehead::bytes tmp_10 = snakehead::encode_utf8("snake 🐍");
-    snakehead::shadow::root<16>(snk_roots_, tmp_10);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_11 = snakehead::encode_ascii("abc");
-    snakehead::shadow::root<17>(snk_roots_, tmp_11);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_10, tmp_11);
-    snakehead::shadow::root<16>(snk_roots_, tmp_10);
-    snakehead::shadow::root<17>(snk_roots_, tmp_11);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::safe_point();
+    bytes tmp_10 = py::encode_utf8("snake 🐍");  SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
+    bytes tmp_11 = py::encode_ascii("abc");  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
+    py::print(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_GC();
     // L29: print(hash(b"") == 0, hash(b"abc") == hash(bytes([97, 98, 99])))
-    bool snk_u_4 = snakehead::hash_bytes(snakehead::bytes_literal<"">()) == 0;
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_12 = snakehead::hash_bytes(snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<18>(snk_roots_, tmp_12);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_13 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{97, 98,
-                                                                                        99});
-    snakehead::shadow::root<19>(snk_roots_, tmp_13);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_4, tmp_12 == snakehead::hash_bytes(tmp_13));
-    snakehead::shadow::root<19>(snk_roots_, tmp_13);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::safe_point();
-    if (snakehead::len(a) != 0) {
-        snakehead::print("non-empty");
-        snakehead::shadow::safe_point();
+    bool snk_u_4 = py::hash_bytes(py::bytes_literal<"">()) == 0;  SNK_GC();
+    Int tmp_12 = py::hash_bytes(py::bytes_literal<"abc">());  SNK_KEEP(tmp_12); SNK_GC();
+    bytes tmp_13 = bytes::of_ints(list<Int>{97, 98, 99});  SNK_KEEP(tmp_13); SNK_CHECK_GC(29);
+    py::print(snk_u_4, tmp_12 == py::hash_bytes(tmp_13));  SNK_DROP(tmp_13); SNK_GC();
+    if (py::len(a) != 0) {
+        py::print("non-empty");  SNK_GC();
     }
-    if (snakehead::len(snakehead::bytes_literal<"">()) == 0) {
-        snakehead::print("empty");
-        snakehead::shadow::safe_point();
+    if (py::len(py::bytes_literal<"">()) == 0) {
+        py::print("empty");  SNK_GC();
     }
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(snakehead::bytes_literal<"">()) != 0,
-                     snakehead::len(snakehead::bytes_literal<"x">()) != 0);
-    snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::bytes, snakehead::Int> keys = snakehead::dict<snakehead::bytes, snakehead::Int>{{snakehead::bytes_literal<"one">(), 1},
-                                                                                                               {snakehead::bytes_literal<"two">(), 2}};
-    snakehead::shadow::root<20>(snk_roots_, keys);
-    snakehead::shadow::safe_point();
-    keys.set(snakehead::bytes_literal<"three">(), 3);
-    snakehead::shadow::safe_point();
+            SNK_GC();
+    py::print(py::len(py::bytes_literal<"">()) != 0, py::len(py::bytes_literal<"x">()) != 0);
+            SNK_GC();
+    dict<bytes, Int> keys = dict<bytes, Int>{{py::bytes_literal<"one">(), 1},
+            {py::bytes_literal<"two">(), 2}};  SNK_KEEP(keys); SNK_GC();
+    keys.set(py::bytes_literal<"three">(), 3);  SNK_GC();
     // L37: print(keys[b"two"], b"one" in keys, len(keys), keys)
-    snakehead::Int item_2{};
-    SNK_REQUIRE(keys.item(snakehead::bytes_literal<"two">(), item_2), 37);
-    snakehead::shadow::root<21>(snk_roots_, item_2);
-    snakehead::shadow::safe_point();
-    snakehead::print(item_2, keys.contains(snakehead::bytes_literal<"one">()), snakehead::len(keys),
-                     keys);
-    snakehead::shadow::root<21>(snk_roots_, item_2);
-    snakehead::shadow::root<20>(snk_roots_, keys);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::bytes> blobs{snakehead::bytes_literal<"x">(),
-                                            snakehead::bytes_literal<"yy">(),
-                                            snakehead::bytes_literal<"zzz">()};
-    snakehead::shadow::root<22>(snk_roots_, blobs);
-    snakehead::shadow::safe_point();
+    Int item_2{};
+    SNK_REQUIRE(keys.item(py::bytes_literal<"two">(), item_2), 37);  SNK_KEEP(item_2); SNK_GC();
+    py::print(item_2, keys.contains(py::bytes_literal<"one">()), py::len(keys), keys);
+            SNK_DROP(keys); SNK_CHECK_GC(37);
+    list<bytes> blobs{py::bytes_literal<"x">(), py::bytes_literal<"yy">(),
+            py::bytes_literal<"zzz">()};  SNK_KEEP(blobs); SNK_GC();
     // L39: print(blobs, [len(b) for b in blobs])
-    snakehead::list<snakehead::Int> snk_h_comp_39_17;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_39_17);
-    for (snakehead::bytes snk_h_v_b_39_17 : blobs) {
-        snakehead::shadow::root<24>(snk_roots_, snk_h_v_b_39_17);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(39);
-        snk_h_comp_39_17.append(snakehead::len(snk_h_v_b_39_17));
+    list<Int> comp;  SNK_KEEP(comp);
+    for (bytes b : blobs) {  SNK_KEEP(b); SNK_GC_POLL(39);
+        comp.append(py::len(b));
     }
-    snakehead::print(blobs, snk_h_comp_39_17);
-    snakehead::shadow::root<22>(snk_roots_, blobs);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_39_17);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
+    py::print(blobs, comp);  SNK_DROP(blobs, comp); SNK_CHECK_GC(39);
     // L40: print(list(b"abc"), f"{a!r}", f"[{a.decode()}]")
-    snakehead::list<snakehead::Int> snk_u_5 = snakehead::bytes_literal<"abc">().to_list();
-    snakehead::shadow::root<25>(snk_roots_, snk_u_5);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_u_6 = snakehead::format(a);
-    snakehead::shadow::root<26>(snk_roots_, snk_u_6);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_14 = a.decode_utf8();
-    snakehead::shadow::root<27>(snk_roots_, tmp_14);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_5, snk_u_6, snakehead::format("[", tmp_14, "]"));
-    snakehead::shadow::root<25>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<26>(snk_roots_, snk_u_6);
-    snakehead::shadow::root<27>(snk_roots_, tmp_14);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
+    list<Int> snk_u_5 = py::bytes_literal<"abc">().to_list();  SNK_KEEP(snk_u_5); SNK_GC();
+    str snk_u_6 = py::format(a);  SNK_KEEP(snk_u_6); SNK_GC();
+    str tmp_14 = a.decode_utf8();  SNK_KEEP(tmp_14); SNK_DROP(a); SNK_CHECK_GC(40);
+    py::print(snk_u_5, snk_u_6, py::format("[", tmp_14, "]"));
+            SNK_DROP(snk_u_5, snk_u_6, tmp_14); SNK_CHECK_GC(40);
+
+    bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     // L43: print(ba, len(ba), ba[1], ba[1:], ba == b"abc", b"abc" == ba)
-    snakehead::Int snk_u_7 = snakehead::len(ba);
-    snakehead::shadow::root<29>(snk_roots_, snk_u_7);
-    snakehead::Int item_3{};
-    SNK_REQUIRE(ba.item(1, item_3), 43);
-    snakehead::shadow::root<30>(snk_roots_, item_3);
-    snakehead::print(ba, snk_u_7, item_3,
-                     ba.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     ba == snakehead::bytes_literal<"abc">(),
-                     snakehead::bytes_literal<"abc">() == ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::root<30>(snk_roots_, item_3);
-    snakehead::shadow::root<29>(snk_roots_, snk_u_7);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
-    ba.append(100);
-    SNK_CHECK(44);
-    ba.extend(snakehead::bytes_literal<"ef">());
-    snakehead::shadow::safe_point();
-    ba.extend(snakehead::list<snakehead::Int>{103, 104});
-    SNK_CHECK(46);
+    Int snk_u_7 = py::len(ba);  SNK_KEEP(snk_u_7);
+    Int item_3{};
+    SNK_REQUIRE(ba.item(1, item_3), 43);  SNK_KEEP(item_3);
+    py::print(ba, snk_u_7, item_3, ba.slice(1,
+            py::int_constant<std::int64_t{9223372036854775807}>()),
+            ba == py::bytes_literal<"abc">(), py::bytes_literal<"abc">() == ba);  SNK_CHECK_GC(43);
+    ba.append(100);  SNK_CHECK(44);
+    ba.extend(py::bytes_literal<"ef">());  SNK_GC();
+    ba.extend(list<Int>{103, 104});  SNK_CHECK(46);
     SNK_REQUIRE(ba.put(0, 65), 47);
-    SNK_REQUIRE(ba.put(1, ba.unchecked(1) + 1), 48);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(ba.put(1, ba.unchecked(1) + 1), 48);  SNK_GC();
+    py::print(ba);  SNK_GC();
     // L50: print(ba.pop(), ba.pop(0), ba)
-    snakehead::Int snk_u_8 = ba.pop();
-    snakehead::shadow::root<31>(snk_roots_, snk_u_8);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_15 = ba.pop(0);
-    snakehead::shadow::root<32>(snk_roots_, tmp_15);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_8, tmp_15, ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::root<31>(snk_roots_, snk_u_8);
-    snakehead::shadow::root<32>(snk_roots_, tmp_15);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    ba.insert(0, 122);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    ba.insert(100, 121);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    ba.insert(-1, 120);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    ba.remove(122);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    ba.reverse();
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray c = ba.copy();
-    snakehead::shadow::root<33>(snk_roots_, c);
-    snakehead::shadow::safe_point();
-    c.clear();
-    snakehead::shadow::safe_point();
-    snakehead::print(c, ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::root<33>(snk_roots_, c);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<28>(snk_roots_, ba += snakehead::bytes_literal<"!!">());
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<28>(snk_roots_, ba *= 2);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    ba.erase(0);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    ba.erase_slice(1, 3);
-    SNK_CHECK(66);
-    snakehead::shadow::safe_point();
-    ba.erase_slice(nullptr, nullptr, 2);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    ba.set_slice(0, 2, snakehead::bytes_literal<"XYZ">());
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
+    Int snk_u_8 = ba.pop();  SNK_KEEP(snk_u_8); SNK_GC();
+    Int tmp_15 = ba.pop(0);  SNK_KEEP(tmp_15); SNK_CHECK_GC(50);
+    py::print(snk_u_8, tmp_15, ba);  SNK_CHECK_GC(50);
+    ba.insert(0, 122);  SNK_CHECK_GC(51);
+    ba.insert(100, 121);  SNK_CHECK_GC(52);
+    ba.insert(-1, 120);  SNK_CHECK_GC(53);
+    py::print(ba);  SNK_GC();
+    ba.remove(122);  SNK_CHECK_GC(55);
+    ba.reverse();  SNK_GC();
+    py::print(ba);  SNK_GC();
+    bytearray c = ba.copy();  SNK_KEEP(c); SNK_GC();
+    c.clear();  SNK_GC();
+    py::print(c, ba);  SNK_DROP(c); SNK_GC();
+    ba += py::bytes_literal<"!!">();  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
+    ba *= 2;  SNK_KEEP(ba); SNK_CHECK_GC(63);
+    py::print(ba);  SNK_GC();
+    ba.erase(0);  SNK_CHECK_GC(65);
+    ba.erase_slice(1, 3);  SNK_CHECK_GC(66);
+    ba.erase_slice(nullptr, nullptr, 2);  SNK_CHECK_GC(67);
+    py::print(ba);  SNK_GC();
+    ba.set_slice(0, 2, py::bytes_literal<"XYZ">());  SNK_CHECK_GC(69);
+    py::print(ba);  SNK_GC();
     // L71: ba[::2] = bytes(len(ba[::2]))
-    snakehead::bytearray tmp_16 = ba.slice(nullptr, nullptr, 2);
-    snakehead::shadow::root<34>(snk_roots_, tmp_16);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_17 = snakehead::bytes::of_count(snakehead::len(tmp_16));
-    snakehead::shadow::root<35>(snk_roots_, tmp_17);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    ba.set_slice(nullptr, nullptr, 2, tmp_17);
-    snakehead::shadow::root<35>(snk_roots_, tmp_17);
-    snakehead::shadow::unroot<35>(snk_roots_);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba);
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    ba.set_slice(nullptr, nullptr, snakehead::bytes_literal<"">());
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
+    bytearray tmp_16 = ba.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_16); SNK_CHECK_GC(71);
+    bytes tmp_17 = bytes::of_count(py::len(tmp_16));
+            SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK_GC(71);
+    ba.set_slice(nullptr, nullptr, 2, tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(71);
+    py::print(ba);  SNK_GC();
+    ba.set_slice(nullptr, nullptr, py::bytes_literal<"">());  SNK_CHECK_GC(73);
     // L74: print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
-    snakehead::bytearray tmp_18 = snakehead::bytearray::of_count(3);
-    snakehead::shadow::root<36>(snk_roots_, tmp_18);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray tmp_19 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{1,
-                                                                                                2});
-    snakehead::shadow::root<37>(snk_roots_, tmp_19);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_20 = snakehead::encode_utf8("ü");
-    snakehead::shadow::root<38>(snk_roots_, tmp_20);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba, tmp_18, tmp_19, snakehead::bytearray::of_view(tmp_20));
-    snakehead::shadow::root<28>(snk_roots_, ba);
-    snakehead::shadow::root<36>(snk_roots_, tmp_18);
-    snakehead::shadow::root<37>(snk_roots_, tmp_19);
-    snakehead::shadow::root<38>(snk_roots_, tmp_20);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba + snakehead::bytes_literal<"x">(),
-                     snakehead::bytes::of_view(snakehead::bytes_literal<"q">()) + snakehead::bytearray::of_view(snakehead::bytes_literal<"r">()));
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::safe_point();
+    bytearray tmp_18 = bytearray::of_count(3);  SNK_KEEP(tmp_18); SNK_CHECK_GC(74);
+    bytearray tmp_19 = bytearray::of_ints(list<Int>{1, 2});  SNK_KEEP(tmp_19); SNK_CHECK_GC(74);
+    bytes tmp_20 = py::encode_utf8("ü");  SNK_KEEP(tmp_20); SNK_CHECK_GC(74);
+    py::print(ba, tmp_18, tmp_19, bytearray::of_view(tmp_20));
+            SNK_DROP(tmp_18, tmp_19, tmp_20); SNK_GC();
+    py::print(ba + py::bytes_literal<"x">(),
+            bytes::of_view(py::bytes_literal<"q">()) +
+            bytearray::of_view(py::bytes_literal<"r">()));  SNK_DROP(ba); SNK_GC();
     {
-        auto&& snk_held_1 = snakehead::bytearray::of_view(snakehead::bytes_literal<"AB">());
-        snakehead::shadow::root<39>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (snakehead::Int x : snk_held_1) {
-            snakehead::shadow::root<40>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(76);
-            snakehead::print(x);
-            snakehead::shadow::root<40>(snk_roots_, x);
-            SNK_CHECK(77);
+        auto&& held = bytearray::of_view(py::bytes_literal<"AB">());  SNK_KEEP(held); SNK_GC();
+        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(76);
+            py::print(x);  SNK_CHECK(77);
         }
     }
-    snakehead::bytes s = snakehead::bytes_literal<"x">();
-    snakehead::shadow::root<41>(snk_roots_, s);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<41>(snk_roots_, s += snakehead::bytes_literal<"y">());
-    snakehead::shadow::safe_point();
-    snakehead::bytes r_1 = s * 3;
-    snakehead::shadow::root<42>(snk_roots_, r_1);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<41>(snk_roots_, s = r_1);
-    snakehead::shadow::unroot<42>(snk_roots_);
-    snakehead::print(s);
-    snakehead::shadow::root<41>(snk_roots_, s);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    snakehead::shadow::safe_point();
+    bytes s = py::bytes_literal<"x">();  SNK_KEEP(s); SNK_GC();
+    s += py::bytes_literal<"y">();  SNK_KEEP(s); SNK_GC();
+    bytes r_1 = s * 3;  SNK_KEEP(r_1); SNK_CHECK_GC(80);
+    s = r_1;  SNK_KEEP(s); SNK_DROP(r_1);
+    py::print(s);  SNK_DROP(s); SNK_GC();
 }
 
 }  // namespace snk::bytes_basics

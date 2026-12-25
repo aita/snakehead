@@ -4,4 +4,4 @@ imports
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 9976444229db417d4a24554313c0884f
+cpp-interface 00458281dde7d5ed06890d97a5bb21eb

@@ -13,65 +13,49 @@ import snakehead;
 
 namespace snk::for_concat {
 
+using py::list;
+
+constexpr const char* snk_file_ = "for_concat.py";
+
 // L2: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int n)
+SNK_SMALL void Box::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L5: def next(self) -> Box:
 SNK_SMALL Box* Box::next()
 {
-    static constexpr snakehead::Function fn_{"next", "for_concat.py", 5};
-    SNK_FRAME(Box*);
-    SNK_ENTER();
-    return snakehead::init(snakehead::make<Box>(), n + 1);
-}
+    SNK_DEF("next", 5, Box*);
 
-void Box::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
+    return py::init(py::make<Box>(), this->n + 1);
 }
-
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // L9: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "for_concat.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<Box*> a{snakehead::init(snakehead::make<Box>(), 1),
-                            snakehead::init(snakehead::make<Box>(), 2)};
-    snakehead::list<Box*> b{snakehead::init(snakehead::make<Box>(), 3)};
-    snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), snakehead::list<Box*>, snakehead::list<Box*>, snakehead::Int,
-              snakehead::shadow::ErasedWide, Box*);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, total);
+    SNK_DEF("main", 9, void);
+
+    list<Box*> a{py::init(py::make<Box>(), 1), py::init(py::make<Box>(), 2)};
+    list<Box*> b{py::init(py::make<Box>(), 3)};
+    Int total = 0;  SNK_ROOTS(a, b, total, (py::shadow::ErasedWide) held, (Box*) x);
     {
-        auto&& snk_held_1 = a + b;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (Box* x : snk_held_1) {
-            snakehead::shadow::root<4>(snk_roots_, x);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(13);
-            Box* y = x->next();
-            SNK_CHECK(14);
-            snakehead::shadow::root<2>(snk_roots_, total += y->n + x->n);
+        auto&& held = a + b;  SNK_KEEP(held); SNK_GC();
+        for (Box* x : held) {  SNK_KEEP(x); SNK_GC_POLL(13);
+            Box* y = x->next();  SNK_CHECK(14);
+            total += y->n + x->n;  SNK_KEEP(total);
         }
     }
-    snakehead::print(total);
-    snakehead::shadow::root<2>(snk_roots_, total);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
+    py::print(total);  SNK_CHECK_GC(16);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Box::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Box, "Box", "__main__");
 
 }  // namespace snk::for_concat

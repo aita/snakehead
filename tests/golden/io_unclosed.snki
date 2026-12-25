@@ -9,4 +9,4 @@ def many(n: int) -> int: may raise ValueError, Exception, UnicodeEncodeError, Lo
 def main() -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, RecursionError, UnicodeEncodeError, io.UnsupportedOperation, KeyboardInterrupt; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation; may allocate
-cpp-interface 22e94bbeac9ff0b3749766927caa7dad
+cpp-interface cd40c768dc607be66ac3e858e7b249aa

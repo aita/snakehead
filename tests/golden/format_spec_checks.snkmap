@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file format_spec_checks.cppm format_spec_checks.py
 file format_spec_checks.impl.cpp format_spec_checks.py
-19 4 def one(k: int, spec: str) -> str:
-30 5 try:
-33 6 if k == 0:
-35 7 return f"{65:{spec}}"
-46 8 if k == 1:
-48 9 return f"{1.5:{spec}}"
-59 10 if k == 2:
-61 11 return f"{'ab':{spec}}"
-73 12 return f"{True:{spec}}"
-l 31 82
-86 14 return str(e)
-l 83 91
-95 16 return str(e)
-l 92 100
-101 5 try:
-f 20 103 4 one
-106 19 def mix(h: int, r: str) -> int:
-112 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
-f 107 142 19 mix
-145 23 def main() -> None:
-158 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
-184 25 print(spec, [one(k, spec) for k in range(4)])
-207 26 n = 0
-209 27 h1 = 0
-211 28 for a in ["", "="]:
-218 29 for s in ["", "+", " "]:
-225 30 for z in ["", "z"]:
-232 31 for h in ["", "#"]:
-239 32 for w in ["", "07"]:
-247 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
-259 34 for p in ["", ".3", ".", "._"]:
-271 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
-295 36 for k in range(4):
-303 37 r = one(k, a + s + z + h + w + g + p + t)
-322 38 n += 1
-324 39 h1 = mix(h1, r)
-345 40 print(n, h1)
-f 146 350 23 main
-353 43 main()
-f 354 361 1 <module>
+24 4 def one(k: int, spec: str) -> str:
+31 5 try:
+32 6 if k == 0:
+34 7 return f"{65:{spec}}"
+38 8 if k == 1:
+40 9 return f"{1.5:{spec}}"
+44 10 if k == 2:
+46 11 return f"{'ab':{spec}}"
+51 12 return f"{True:{spec}}"
+l 32 53
+55 14 return str(e)
+l 54 57
+59 16 return str(e)
+l 58 61
+62 5 try:
+f 25 63 4 one
+66 19 def mix(h: int, r: str) -> int:
+71 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
+f 67 90 19 mix
+93 23 def main() -> None:
+102 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
+124 25 print(spec, [one(k, spec) for k in range(4)])
+136 26 n = 0
+137 27 h1 = 0
+138 28 for a in ["", "="]:
+141 29 for s in ["", "+", " "]:
+144 30 for z in ["", "z"]:
+147 31 for h in ["", "#"]:
+150 32 for w in ["", "07"]:
+153 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
+158 34 for p in ["", ".3", ".", "._"]:
+164 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
+185 36 for k in range(4):
+191 37 r = one(k, a + s + z + h + w + g + p + t)
+197 38 n += 1
+198 39 h1 = mix(h1, r)
+219 40 print(n, h1)
+f 94 220 23 main
+223 43 main()
+f 224 228 1 <module>

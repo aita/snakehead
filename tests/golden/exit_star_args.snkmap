@@ -1,73 +1,70 @@
 snakehead-sourcemap 1
 file exit_star_args.cppm exit_star_args.py
-20 7 class Quiet:
-39 19 class Told(Quiet):
-52 26 class Swallows:
-66 34 class Outer:
+27 7 class Quiet:
+45 19 class Told(Quiet):
+57 26 class Swallows:
+71 34 class Outer:
 file exit_star_args.impl.cpp exit_star_args.py
-20 8 def __init__(self, name: str) -> None:
-22 9 self.name = name
-26 11 def __enter__(self) -> "Quiet":
-31 12 print("enter", self.name)
-33 13 return self
-f 27 34 11 __enter__
-37 15 def __exit__(self, *exc: object) -> None:
-42 16 print("exit", self.name)
-f 38 45 15 __exit__
-60 20 def __exit__(self, *exc: object) -> None:
-68 21 exc_type_ = exc_value_ = "a local"  # (no name of the three arguments)
-74 22 print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
-88 23 super().__exit__(*exc)
-f 63 91 20 __exit__
-107 27 def __enter__(self) -> None:
-110 30 def __exit__(self, *args: Any) -> bool:
-112 31 return isinstance(args[1], ValueError)
-126 35 def __enter__(self) -> None:
-129 38 def done(self, e: BaseException | None) -> bool:
-137 39 print("done", repr(e))
-147 40 return e is None
-f 130 148 38 done
-151 42 def __exit__(self, *exc: Any) -> None:
-160 43 print(self.done(exc[1]))
-f 152 166 42 __exit__
-178 46 def main() -> None:
-194 47 with Quiet("a"):
-198 48 print("body")
-l 197 200
-202 47 with Quiet("a"):
-203 49 with Told("b"):
-l 206 207
-210 51 try:
-213 52 with Told("c"):
-219 53 raise KeyError("k")
-l 216 221
-223 52 with Told("c"):
-l 211 224
-228 55 print("left", e)
-l 225 237
-238 51 try:
-239 56 with Swallows():
-246 57 raise ValueError("gone")
-l 243 248
-250 56 with Swallows():
-251 58 try:
-254 59 with Swallows():
-261 60 raise OSError("stays")
-l 258 263
-265 59 with Swallows():
-l 252 266
-270 62 print(e)
-l 267 279
-280 58 try:
-281 63 try:
-284 64 with Outer():
-291 65 raise ValueError("v")
-l 288 293
-295 64 with Outer():
-l 282 296
-300 67 print(repr(e))
-l 297 309
-310 63 try:
-f 179 311 46 main
-314 70 main()
-f 315 322 1 <module>
+24 8 def __init__(self, name: str) -> None:
+26 9 self.name = name
+30 11 def __enter__(self) -> "Quiet":
+34 12 print("enter", self.name)
+35 13 return self
+f 31 36 11 __enter__
+39 15 def __exit__(self, *exc: object) -> None:
+43 16 print("exit", self.name)
+f 40 45 15 __exit__
+48 20 def __exit__(self, *exc: object) -> None:
+54 21 exc_type_ = exc_value_ = "a local"  # (no name of the three arguments)
+57 22 print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
+60 23 super().__exit__(*exc)
+f 50 62 20 __exit__
+65 27 def __enter__(self) -> None:
+68 30 def __exit__(self, *args: Any) -> bool:
+70 31 return isinstance(args[1], ValueError)
+74 35 def __enter__(self) -> None:
+77 38 def done(self, e: BaseException | None) -> bool:
+82 39 print("done", repr(e))
+84 40 return e is None
+f 78 85 38 done
+88 42 def __exit__(self, *exc: Any) -> None:
+94 43 print(self.done(exc[1]))
+f 89 97 42 __exit__
+100 46 def main() -> None:
+112 47 with Quiet("a"):
+115 48 print("body")
+l 114 116
+118 47 with Quiet("a"):
+119 49 with Told("b"):
+l 121 122
+125 51 try:
+126 52 with Told("c"):
+130 53 raise KeyError("k")
+l 128 131
+133 52 with Told("c"):
+l 126 134
+136 55 print("left", e)
+l 135 138
+139 56 with Swallows():
+143 57 raise ValueError("gone")
+l 141 144
+146 56 with Swallows():
+147 58 try:
+148 59 with Swallows():
+152 60 raise OSError("stays")
+l 150 153
+155 59 with Swallows():
+l 148 156
+158 62 print(e)
+l 157 160
+161 63 try:
+162 64 with Outer():
+166 65 raise ValueError("v")
+l 164 167
+169 64 with Outer():
+l 162 170
+172 67 print(repr(e))
+l 171 174
+f 101 175 46 main
+178 70 main()
+f 179 183 1 <module>

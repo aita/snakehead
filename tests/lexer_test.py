@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""The port of the lexer to Snakehead (selfhost/lexer.py) against the OCaml one
-(compiler/lib/syntax/lexer.ml): the tokens of a program with their places and values, the comments, and an
-error's place and text must be the same (compiler/tests/tokens/tokens.ml and selfhost/print_tokens.py print
+"""The port of the lexer to Snakehead (compiler/python/syntax/lexer.py) against the OCaml one
+(compiler/ocaml/src/syntax/lexer.ml): the tokens of a program with their places and values, the comments, and an
+error's place and text must be the same (compiler/ocaml/tests/tokens/tokens.ml and compiler/python/print_tokens.py print
 them). The programs:
 
 - every .py file of the repository, and CASES below;
@@ -76,18 +76,18 @@ def damaged(n: int, programs: list[bytes]) -> list[bytes]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    build = ROOT / "_build" / "default" / "compiler"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    build = ROOT / "_build" / "default" / "compiler" / "ocaml"
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--tokens", type=Path, default=build / "tests" / "tokens" / "tokens.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--stdlib", action="store_true", help="the files of this Python's library too")
     ap.add_argument("--damaged", type=int, default=2000, metavar="N", help="how many damaged programs")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_tokens.py")
+    port = str(ROOT / "compiler" / "python" / "print_tokens.py")
     ports = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")

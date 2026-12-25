@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
 SOURCE = '''
 import sys

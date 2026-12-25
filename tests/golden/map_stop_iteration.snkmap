@@ -1,76 +1,73 @@
 snakehead-sourcemap 1
 file map_stop_iteration.cppm map_stop_iteration.py
 57 18 def source(n: int) -> Iterator[int]:
-85 34 def inside(xs: list[int]) -> Iterator[int]:
-127 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+86 34 def inside(xs: list[int]) -> Iterator[int]:
+129 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
 file map_stop_iteration.impl.cpp map_stop_iteration.py
-37 19 for i in range(n):
-48 20 yield i
-c 25 62 18 source
-114 36 for x in map(f, xs):
-119 37 yield x
-c 108 137 34 inside
-154 36 for x in map(f, xs):
-176 38 yield from filter(p, xs)
-194 39 yield f(2)
-c 141 214 34 inside
-268 6 def f(x: int) -> int:
-273 7 if x == 2:
-275 8 raise StopIteration
-277 9 return x
-f 269 278 6 f
-281 12 def p(x: int) -> bool:
-286 13 if x == 2:
-288 14 raise StopIteration("p")
-291 15 return True
-f 282 292 12 p
-294 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
-f 295 303 30 <lambda>
-308 23 def nexts() -> None:
-314 24 k = filter(p, source(5))
-328 25 print(next(k), next(k))
-343 26 try:
-347 27 print(next(k))
-l 344 356
-360 29 print("StopIteration", e)
-l 357 369
-371 26 try:
-373 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
-384 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
-f 309 441 23 nexts
-444 42 def main() -> None:
-463 43 nexts()
-466 44 g = inside([1, 2, 3])
-471 45 print(next(g), next(g))
-486 46 try:
-490 47 print(next(g))
-l 487 499
-503 49 print("RuntimeError", e)
-l 500 512
-514 46 try:
-515 50 xs = [0, 1, 2, 3]
-517 51 for how in range(9):
-523 52 try:
-526 53 if how == 0:
-530 54 for x in map(f, xs): print(x)
-547 55 elif how == 1: print(list(map(f, xs)))
-573 56 elif how == 2:
-577 57 for y in filter(p, xs): print(y)
-594 58 elif how == 3: print([a + 1 for a in map(f, xs)])
-620 59 elif how == 4:
-621 60 m = map(f, xs)
-627 61 print(next(m), next(m), next(m, -1))
-643 62 elif how == 5:
-644 63 for i, z in enumerate(map(f, xs)): print(i, z)
-670 64 elif how == 6:
-674 65 for u, w in zip(map(f, xs), xs): print(u, w)
-699 66 elif how == 7: print(sum(map(f, xs)))
-727 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-775 68 print("after", how)
-l 524 776
-780 70 print(how, type(e).__name__, e)
-l 777 788
-789 52 try:
-f 445 792 42 main
-795 73 main()
-f 796 803 1 <module>
+39 19 for i in range(n):
+44 20 yield i
+c 30 53 18 source
+89 36 for x in map(f, xs):
+94 37 yield x
+c 83 112 34 inside
+126 36 for x in map(f, xs):
+145 38 yield from filter(p, xs)
+158 39 yield f(2)
+c 116 176 34 inside
+210 6 def f(x: int) -> int:
+214 7 if x == 2:
+216 8 raise StopIteration
+218 9 return x
+f 211 219 6 f
+222 12 def p(x: int) -> bool:
+226 13 if x == 2:
+228 14 raise StopIteration("p")
+230 15 return True
+f 223 231 12 p
+233 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+f 234 240 30 <lambda>
+243 23 def nexts() -> None:
+248 24 k = filter(p, source(5))
+256 25 print(next(k), next(k))
+259 26 try:
+261 27 print(next(k))
+l 260 263
+265 29 print("StopIteration", e)
+l 264 267
+269 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+273 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
+f 244 300 23 nexts
+303 42 def main() -> None:
+317 43 nexts()
+318 44 g = inside([1, 2, 3])
+320 45 print(next(g), next(g))
+323 46 try:
+325 47 print(next(g))
+l 324 327
+329 49 print("RuntimeError", e)
+l 328 331
+332 50 xs = [0, 1, 2, 3]
+333 51 for how in range(9):
+336 52 try:
+337 53 if how == 0:
+340 54 for x in map(f, xs): print(x)
+347 55 elif how == 1: print(list(map(f, xs)))
+360 56 elif how == 2:
+363 57 for y in filter(p, xs): print(y)
+370 58 elif how == 3: print([a + 1 for a in map(f, xs)])
+383 59 elif how == 4:
+384 60 m = map(f, xs)
+387 61 print(next(m), next(m), next(m, -1))
+391 62 elif how == 5:
+392 63 for i, z in enumerate(map(f, xs)): print(i, z)
+406 64 elif how == 6:
+409 65 for u, w in zip(map(f, xs), xs): print(u, w)
+420 66 elif how == 7: print(sum(map(f, xs)))
+435 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+459 68 print("after", how)
+l 337 460
+462 70 print(how, type(e).__name__, e)
+l 461 465
+f 304 468 42 main
+471 73 main()
+f 472 476 1 <module>

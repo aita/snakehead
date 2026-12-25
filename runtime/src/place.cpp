@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Snakehead runtime: where a program that was moved finds the files laid beside it, for __file__
-// (docs/design/build-kinds.md, section 7; compiler/lib/syntax/place.ml).
+// (docs/design/build-kinds.md, section 7; compiler/ocaml/src/syntax/place.ml).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cstdlib>
 #include <string>

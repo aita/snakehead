@@ -1,25 +1,23 @@
 snakehead-sourcemap 1
 file format_digits_limit.cppm format_digits_limit.py
 file format_digits_limit.impl.cpp format_digits_limit.py
-21 6 def show(v: float, spec: str) -> None:
-28 7 try:
+26 6 def show(v: float, spec: str) -> None:
+30 7 try:
 32 8 print(f"{v:{spec}}")
-l 29 42
-46 10 print("ValueError", e)
-l 43 55
-56 7 try:
-f 22 57 6 show
-60 13 def main() -> None:
-66 14 show(1.5, "8.2f")
-69 15 show(1.5, "9999999999999999999")
-71 16 show(1.5, ".99999999999999999999f")
-73 17 show(1.5, "9223372036854775808")
-75 18 try:
-78 19 print(f"{2.5:.9000000000000000000f}")
-l 76 82
-86 21 print("ValueError", e)
-l 83 95
-96 18 try:
-f 61 97 13 main
-100 24 main()
-f 101 108 1 <module>
+l 31 34
+36 10 print("ValueError", e)
+l 35 38
+f 27 39 6 show
+42 13 def main() -> None:
+46 14 show(1.5, "8.2f")
+47 15 show(1.5, "9999999999999999999")
+48 16 show(1.5, ".99999999999999999999f")
+49 17 show(1.5, "9223372036854775808")
+50 18 try:
+51 19 print(f"{2.5:.9000000000000000000f}")
+l 51 52
+54 21 print("ValueError", e)
+l 53 56
+f 43 57 13 main
+60 24 main()
+f 61 65 1 <module>

@@ -1,0 +1,25 @@
+snakehead-interface 1
+module threads_unshared_more (threads_unshared_more.py)
+imports threading
+class C: heap
+  field n: int
+  field next: C | None
+  def __init__(n: int) -> None: noalloc; escapes n
+class Free: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Base: heap
+  field t: T
+  def __init__(t: T) -> None: noalloc; escapes t
+  def look() -> int: virtual; noalloc; overridden in threads_unshared_more.Sub
+class Sub(Base): heap
+  field u: U
+  field f: Callable[[U], int]
+  def __init__(t: T, u: U, f: Callable[[U], int]) -> None: may raise RecursionError; noalloc; escapes t, u, f
+  def look() -> int: may raise RecursionError; may allocate
+def num(c: C) -> int: may raise RecursionError; may allocate
+def go(b: Base[int]) -> None: may raise ValueError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+cpp-interface 634cf3606cc2b5b9237c24865be3f377

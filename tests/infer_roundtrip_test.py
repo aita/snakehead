@@ -64,6 +64,7 @@ BY_DESIGN_PROTOCOL = "by design: a Protocol parameter or result; inference write
 BY_DESIGN_BASE = "by design: a parameter hinted as a base class (BinaryIO, IO[str]) that the calls pass its subclasses for: inference writes the class the calls pass, or finds no one class"
 NEXT_UNHINTED = "a class's __next__ without its result's hint: the hint gives the item type of the iteration over the class, which is needed before inference runs (Syntax.Iterclass)"
 BY_DESIGN_ONE_INSTANCE = "by design: a generic hint whose function is called with one instance; inference writes that instance's concrete types"
+BY_DESIGN_DYNAMIC = "by design: in a dynamic module a name without a hint may stay an Any"
 BY_DESIGN_ABSTRACT = "by design: an abstract method's body (`...`, raise) gives no types; its hints declare what the overrides implement"
 STORED_AS_ANY = "an unannotated parameter stored where Any is written: the type parameter inference writes for it cannot be stored as Any yet"
 WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they are never called directly, so never inferred (D7)"
@@ -148,6 +149,30 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/isinstance_generic_below.py::Base.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Sub.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Fixed.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Lst.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::Fn.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::G.__init__": GENERIC_CLASSES,
+    "tests/cases/isinstance_generic_below.py::num": FUNCTION_VALUES,
+    "tests/cases/isinstance_generic_below.py::kind": NARROWED_UNIONS,
+    "tests/cases/abstract_class_methods.py::A.make": BY_DESIGN_ABSTRACT,
+    "tests/cases/abstract_class_methods.py::A.p": BY_DESIGN_ABSTRACT,
+    "tests/cases/abstract_class_methods.py::A.s": BY_DESIGN_ABSTRACT,
+    "tests/cases/dyn_eq_object.py::Named.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Named.__hash__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Louder.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Louder.__hash__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Declines.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/log_values_raise.py::Leaves.__repr__": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/log_values_raise.py::Fails.__repr__": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/iterators_after_arguments.py::It.__next__": NEXT_UNHINTED,
+    "tests/cases/values_not_read.py::f": NARROWED_UNIONS,
+    "tests/cases/element_errors.py::tup": VARIADIC_TUPLE,
+    "tests/cases/element_errors.py::one:none": NEVER_FILLED,
+    "tests/cases/generator_finally_delegates.py::Log.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_finally_delegates.py::outer": GENERATOR_KINDS,
     "tests/cases/exception_args_kinds.py::fail:d": PARTIAL_TYPES,
     "tests/cases/log_values.py::held": BY_DESIGN_ANY,
     "tests/cases/thread_pool.py::slow": THREAD_TARGETS,
@@ -219,6 +244,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/callable_objects_kinds.py::Dbl.__call__": FUNCTION_VALUES,
     "tests/cases/class_slots.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/class_slots.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/memoryview_bytes.py::error": OBJECT_PARAMETER,
+    "tests/cases/memoryview_cast.py::error": OBJECT_PARAMETER,
+    "tests/cases/struct_memoryview.py::error": OBJECT_PARAMETER,
+    "tests/cases/std_mmap.py::error": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::shown": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::kind": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,
@@ -1945,14 +1974,30 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exhausted_bools.py::none_first": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::none_last": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::among": NARROWED_UNIONS,
+    'tests/cases/class_declared_fields.py::Box.__init__': GENERIC_CLASSES,
+    'tests/cases/module_forms.py::C.__enter__': 'a method called through a Protocol or by a with statement alone needs its result',
+    'tests/cases/module_forms.py::C.__exit__': 'a method that only a with statement calls is not inferred',
+    'tests/cases/module_forms.py::C.run': 'a method called through a Protocol needs its result',
+    'tests/cases/module_forms.py::first': 'xs: inferred list[int], written t.Sequence[T]; result: inferred int, written T',
+    'tests/cases/module_forms.py::apply': 'the hints name a type by its module (collections.abc.Callable), and a list is taken for an Iterable',
+    'tests/cases/module_forms.py::go': "r: inferred C, written R (a Protocol); m: inferred str, written t.Literal['t.a', 'b']",
+    'tests/cases/str_join_tuple.py::listed': VARARGS,
+    'tests/cases/str_join_tuple.py::joined': 'a tuple of any length is not inferred',
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
 PARTIAL_CALLS = {"list", "dict", "set"}
 
 
+# programs whose hints are what they test, or whose functions only the runtime calls: no inference is asked of them
+NOT_ASKED = {
+    "tests/corpus/dunder_raises.py": "special methods that raise, each called by an operator or by the runtime alone",
+}
+
+
 def programs() -> list[Path]:
-    return sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+    files = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+    return [f for f in files if f.relative_to(ROOT).as_posix() not in NOT_ASKED]
 
 
 # -- stripping ------------------------------------------------------------------------------
@@ -2373,7 +2418,7 @@ class Program:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--cc", default="clang", help="the toolchain that builds a program whose hints came back equivalent")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("-v", "--verbose", action="store_true", help="print the known gaps met and the notes")

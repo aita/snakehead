@@ -39,7 +39,8 @@ built" and section 7. The last steps were:
 - WebAssembly and arm64 (integers.md, "Not measured, not verified"): a constant past 64 bits
   keeps its sign on 32-bit targets, a Python `HUGE` is escaped (`tests/cases/int_bits.py`).
 - `int.bit_length()` (native and VM), which `math.isqrt` now uses (3.9 s to 46 ms at 256k bits).
-- From clang 19 a host header that includes the runtime's headers builds in the module form:
+- With clang 19 and 20 a host header that includes the runtime's headers builds in the module form
+  (not where the host has its own `main`):
   the runtime module is attached to the global module (`runtime/modules/snakehead.cppm`), the
   standard headers in the same linkage specification (in the global module fragment, an
   importer's instantiation lost their operators: clang 19, measured); clang 18 keeps the
@@ -120,4 +121,4 @@ python3 runtime/tests/gc/build.py
 ```
 
 and `tests/mypy_test.py` with mypy for 3.14. Don't rebuild the compiler while a corpus run is
-going: the run reads `_build/default/compiler/bin/main.exe` and fails on a half-written one.
+going: the run reads `_build/default/compiler/ocaml/src/cli/main.exe` and fails on a half-written one.

@@ -3,35 +3,34 @@ file int_to_bytes.cppm int_to_bytes.py
 0 51 main()
 file int_to_bytes.impl.cpp int_to_bytes.py
 0 51 main()
-20 6 def show(n: int, length: int, order: Literal["little", "big"], signed: bool) -> None:
-30 7 try:
-34 8 print(n, length, order, signed, n.to_bytes(length, order, signed=signed).hex())
-l 31 48
-52 10 print(n, length, order, signed, type(e).__name__, e)
-l 49 69
-70 7 try:
-f 21 71 6 show
-74 13 def main() -> None:
-83 14 for n in [
-97 31 for length in [0, 1, 2, 8, 9, 16]:
-104 32 show(n, length, "little", False)
-106 33 show(n, length, "little", True)
-108 34 show(n, length, "big", False)
-110 35 show(n, length, "big", True)
-116 36 show(5, -1, "big", False)
-118 37 show(5, 2**63, "big", False)
-122 38 show(5, -(2**70), "big", False)
-132 40 (5).to_bytes(),
-136 41 (513).to_bytes(3),
-140 42 (513).to_bytes(byteorder="little", length=2),
-144 43 True.to_bytes(2, "big"),
-148 39 print(
-149 40 (5).to_bytes(),
-150 41 (513).to_bytes(3),
-151 42 (513).to_bytes(byteorder="little", length=2),
-152 43 True.to_bytes(2, "big"),
-157 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-161 45 print(
-162 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-164 45 print(
-f 75 172 13 main
+24 6 def show(n: int, length: int, order: Literal["little", "big"], signed: bool) -> None:
+28 7 try:
+30 8 print(n, length, order, signed, n.to_bytes(length, order, signed=signed).hex())
+l 29 33
+35 10 print(n, length, order, signed, type(e).__name__, e)
+l 34 39
+f 25 40 6 show
+43 13 def main() -> None:
+50 14 for n in [
+69 31 for length in [0, 1, 2, 8, 9, 16]:
+72 32 show(n, length, "little", False)
+73 33 show(n, length, "little", True)
+74 34 show(n, length, "big", False)
+75 35 show(n, length, "big", True)
+80 36 show(5, -1, "big", False)
+81 37 show(5, 2**63, "big", False)
+86 38 show(5, -(2**70), "big", False)
+97 40 (5).to_bytes(),
+98 41 (513).to_bytes(3),
+99 42 (513).to_bytes(byteorder="little", length=2),
+100 43 True.to_bytes(2, "big"),
+101 39 print(
+102 40 (5).to_bytes(),
+103 41 (513).to_bytes(3),
+104 42 (513).to_bytes(byteorder="little", length=2),
+105 43 True.to_bytes(2, "big"),
+109 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+110 45 print(
+111 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+112 45 print(
+f 44 114 13 main

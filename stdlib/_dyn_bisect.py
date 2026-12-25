@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
 """bisect for dynamic code: any sequence < compares the elements of, and key=
-(compiler/lib/syntax/twins.ml).
+(compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/bisect.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).

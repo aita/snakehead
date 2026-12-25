@@ -58,7 +58,7 @@ import golden_test
 import vm_test
 
 ROOT = Path(__file__).resolve().parent.parent
-MAIN = Path("_build") / "default" / "compiler" / "bin" / "main.exe"
+MAIN = Path("_build") / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 SHARED = ("tests/cases", "tests/corpus", "tests/reports", "tests/infer", "tests/vm/cases")   # (a program a file)
 SAMPLE = 37            # one program of so many is run whatever a runtime change reaches
 # stdlib/ as every compiler here is told of it, whichever it is: what is generated names its files by
@@ -69,16 +69,16 @@ PROGRAM_SECONDS = {"cpp": 8.0, "vm": 0.5}   # (with the build cache cold for the
 # -- the suites, by the files they read --------------------------------------------------------
 
 # the parts of the compiler
-SYNTAX = r"compiler/lib/syntax/"
-CHECK = r"compiler/lib/(syntax|hir|semantic)/"
-FRONT = r"compiler/(lib/(syntax|hir|semantic|opt)/|bin/main\.ml)"
-CPP = r"compiler/(lib/(syntax|hir|semantic|opt|lower|cpp)/|lib/driver/build\.ml|bin/main\.ml)"
-VMGEN = r"compiler/(lib/(syntax|hir|semantic|opt|lower|cpp|vm)/|bin/(main|vm_cmd)\.ml)"
-DRIVER = r"compiler/(lib/driver|bin)/"
+SYNTAX = r"compiler/ocaml/src/syntax/"
+CHECK = r"compiler/ocaml/src/(syntax|hir|semantic)/"
+FRONT = r"compiler/ocaml/(src/(syntax|hir|semantic|opt)/|src/cli/main\.ml)"
+CPP = r"compiler/ocaml/(src/(syntax|hir|semantic|opt|lower|cpp)/|src/driver/build\.ml|src/cli/main\.ml)"
+VMGEN = r"compiler/ocaml/(src/(syntax|hir|semantic|opt|lower|cpp|vm)/|src/cli/(main|vm_cmd)\.ml)"
+DRIVER = r"compiler/ocaml/src/(driver|cli)/"
 STDLIB = r"stdlib/"
 RUNTIME = r"runtime/(include|src)/"
 VM = r"runtime/(include|src|vm)/"
-SELFHOST = r"selfhost/"
+SELFHOST = r"compiler/python/"
 
 
 @dataclass(frozen=True)
@@ -103,6 +103,7 @@ SUITES = [
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),
+    suite("generated-parsers", 1, r"compiler/polypact/", r"compiler/python/syntax/pygram\.py", script="compiler/polypact/generate.py", args="--check"),
     suite("number-tables", 5, r"tools/number_tables\.py", r"runtime/src/core_number_tables\.cpp", script="tools/number_tables.py", args="--check"),
     # the front end: records of what `snakehead check` says
     suite("cli", 2, FRONT, DRIVER),
@@ -114,28 +115,31 @@ SUITES = [
     suite("opts", 5, FRONT, r"tests/opts/"),
     suite("demos", 4, FRONT, STDLIB, r"demos/", r"cpython-compat/"),
     suite("header_depth", 10, CPP),
-    suite("infer", 25, FRONT, r"compiler/lib/(lower|cpp|vm|driver/annotate)", STDLIB, r"tests/infer/", r"mypy\.ini"),
-    suite("annotate", 50, CHECK, r"compiler/lib/(driver/annotate|fmt/)", r"tests/infer/", r"mypy\.ini"),
+    suite("infer", 25, FRONT, r"compiler/ocaml/src/(lower|cpp|vm|driver/annotate)", STDLIB, r"tests/infer/", r"mypy\.ini"),
+    suite("annotate", 50, CHECK, r"compiler/ocaml/src/(driver/annotate|fmt/)", r"tests/infer/", r"mypy\.ini"),
     suite("reuse", 45, CHECK, r"tests/infer/"),
-    suite("fmt", 50, r"compiler/lib/(fmt|syntax)/", r"tests/(fmt|cases|corpus)/", files=r"tests/(fmt|cases|corpus)/.*\.py$", needs="ruff"),
+    suite("fmt", 50, r"compiler/ocaml/src/(fmt|syntax)/", r"tests/(fmt|cases|corpus)/", files=r"tests/(fmt|cases|corpus)/.*\.py$", needs="ruff"),
     suite("parser-diff", 20, SYNTAX, r"tests/(corpus|parser)/", script="tests/parser/diff_test.py"),
     suite("parser-reject", 60, SYNTAX, r"tests/parser/", script="tests/parser/reject_test.py"),
     suite("golden", 140, CPP, STDLIB, r"tests/golden/", r"tests/(cases|modules|cycles|hosts)/", files=r"tests/(cases|modules|cycles|hosts)/"),
-    suite("rejects", 140, FRONT, r"compiler/lib/lower/", STDLIB, r"tests/rejects/"),
-    suite("relations", 600, r"compiler/lib/(semantic/(relations|linear|certificates|ranges|guards|narrow|facts|effects|touches|hold)|opt/)", r"tests/relations/"),
-    suite("certificates", 120, r"compiler/lib/(semantic|opt)/", r"tests/(cases|modules|cycles|hosts|corpus)/", files=r"tests/", script="tests/certificates.py", args="--programs"),
-    suite("escape_forms", 60, r"compiler/lib/semantic/(escape|hold|effects|levels|builtin_facts|runtime_calls)", r"tests/escape_(forms|oracle)"),
+    suite("readability", 3, CPP, r"tests/golden/"),
+    suite("rejects", 140, FRONT, r"compiler/ocaml/src/lower/", STDLIB, r"tests/rejects/"),
+    suite("relations", 600, r"compiler/ocaml/src/(semantic/(relations|linear|certificates|ranges|guards|narrow|facts|effects|touches|hold)|opt/)", r"tests/relations/"),
+    suite("certificates", 120, r"compiler/ocaml/src/(semantic|opt)/", r"tests/(cases|modules|cycles|hosts|corpus)/", files=r"tests/", script="tests/certificates.py", args="--programs"),
+    suite("escape_forms", 60, r"compiler/ocaml/src/semantic/(escape|hold|effects|levels|builtin_facts|runtime_calls)", r"tests/escape_(forms|oracle)"),
     suite("mypy", 220, r"stdlib/.*\.py$", r"cpython-compat/.*\.pyi?$", r"mypy\.ini", r"runtime/vm/system\.py",
           r"tests/(cases|corpus|modules|cycles|expect|escapes|ranges|relations|ffi|hosts|cache/farm)/.*\.(pyi?|snkstub)$",
           files=r"(tests|stdlib)/.*\.pyi?$"),
     suite("infer_roundtrip", 300, CHECK, r"tests/(cases|corpus)/.*\.py$", files=r"tests/(cases|corpus)/.*\.py$"),
-    suite("hir_json", 200, r"compiler/lib/(hir|hirjson|semantic|lower|opt)/", r"compiler/bin/main\.ml", files=r"compiler/lib/lower/"),
+    suite("hir_json", 200, r"compiler/ocaml/src/(hir|hirjson|semantic|lower|opt)/", r"compiler/ocaml/src/cli/main\.ml", files=r"compiler/ocaml/src/lower/"),
     # the compiler's parts written in Python, against the OCaml ones
-    suite("lexer", 60, r"compiler/lib/syntax/(lexer|diag)\.ml", r"compiler/tests/tokens/", r"selfhost/(lexer|chars|print_tokens|small|texts)"),
-    suite("syntax_passes", 45, SYNTAX, r"compiler/lib/semantic/dynamic\.ml", r"compiler/tests/syntax_passes/", SELFHOST),
-    suite("checker_parts", 270, r"compiler/lib/(syntax|hir|semantic)/", r"compiler/tests/checker_parts/", SELFHOST),
-    suite("checker_replay", 300, CHECK, r"compiler/tests/crossings/", SELFHOST),
-    suite("analyses", 700, CHECK, r"compiler/tests/analyses/", SELFHOST),
+    suite("lexer", 60, r"compiler/ocaml/src/syntax/(lexer|diag)\.ml", r"compiler/ocaml/tests/tokens/", r"compiler/python/(syntax/lexer|base/|print_tokens)"),
+    suite("parser_port", 30, r"compiler/ocaml/src/syntax/(lexer|diag|parse)\.ml", r"compiler/ocaml/src/syntax/parser\.mly", r"compiler/ocaml/tests/(trees|tree_text)/",
+          r"compiler/python/(syntax/(lexer|parse|pygram|pyast|ast_text)|base/|print_trees)"),
+    suite("syntax_passes", 45, SYNTAX, r"compiler/ocaml/src/semantic/dynamic\.ml", r"compiler/ocaml/tests/syntax_passes/", SELFHOST),
+    suite("checker_parts", 270, r"compiler/ocaml/src/(syntax|hir|semantic)/", r"compiler/ocaml/tests/checker_parts/", SELFHOST),
+    suite("checker_replay", 300, CHECK, r"compiler/ocaml/tests/crossings/", SELFHOST),
+    suite("analyses", 700, CHECK, r"compiler/ocaml/tests/analyses/", SELFHOST),
     suite("selfhost", 350, VMGEN, SELFHOST, r"tests/selfhost_"),
     # the runtime
     suite("runtime", 340, RUNTIME, r"runtime/modules/", r"tests/runtime/"),
@@ -149,31 +153,31 @@ SUITES = [
     suite("argv", 5, DRIVER, r"runtime/src/(core|errors|str|text|modules)\.cpp"),
     suite("output", 15, DRIVER, r"runtime/(src|include/snakehead)/(builtins|text|core)"),
     suite("notices", 50, DRIVER, r"runtime/THIRD-PARTY-NOTICES", r"tests/cases/notices\.py", r"tools/notices\.py", r"runtime/src/notices"),
-    suite("stubgen", 110, r"compiler/lib/driver/stubgen\.ml", r"runtime/include/snakehead/(host|host_args)", r"tests/hosts/.*\.snkstub"),
+    suite("stubgen", 110, r"compiler/ocaml/src/driver/stubgen\.ml", r"runtime/include/snakehead/(host|host_args)", r"tests/hosts/.*\.snkstub"),
     suite("debug", 40, r"runtime/debug/", r"tests/debug/", r"runtime/include/snakehead/int\.hpp"),
     suite("io", 180, r"runtime/src/(interrupt|modules|ffi)", r"stdlib/(io|snakehead_|os/)", r"runtime/vm/", r"tests/io/", DRIVER),
-    suite("cache", 300, DRIVER, r"compiler/lib/cpp/", r"tests/cache/", r"compiler/lib/semantic/(front|project|infer)\.ml"),
-    suite("ffi", 330, r"compiler/lib/(semantic/(ffi|cdef|cdata_)|lower/ffi_cpp)", DRIVER, r"runtime/(src|include/snakehead)/ffi", r"tests/ffi/", args="--cc clang"),
+    suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front|project|infer)\.ml"),
+    suite("ffi", 330, r"compiler/ocaml/src/(semantic/(ffi|cdef|cdata_)|lower/ffi_cpp)", DRIVER, r"runtime/(src|include/snakehead)/ffi", r"tests/ffi/", args="--cc clang"),
     suite("expect", 420, r"tests/expect/", args=""),
     suite("expect-part", 80, CPP, RUNTIME, STDLIB, script="tests/expect_test.py", args="--shard 1/6", part="5 of 6 parts of expect_test"),
-    suite("dynamic_tables", 200, r"compiler/lib/lower/(dyn_|decls|reflect_tables|structural|enum_cpp)", r"compiler/lib/semantic/(dynamic|types)\.ml", r"runtime/include/snakehead/(dynamic|any)", args="--shard 1/4",
+    suite("dynamic_tables", 200, r"compiler/ocaml/src/lower/(dyn_|decls|reflect_tables|structural|enum_cpp)", r"compiler/ocaml/src/semantic/(dynamic|types)\.ml", r"runtime/include/snakehead/(dynamic|any)", args="--shard 1/4",
           part="3 of 4 parts of dynamic_tables_test"),
-    suite("dynamic_signatures", 120, r"compiler/lib/(lower/dyn_|vm/)", r"runtime/include/snakehead/(dynamic|any)", r"runtime/src/dynamic", args="--sample",
+    suite("dynamic_signatures", 120, r"compiler/ocaml/src/(lower/dyn_|vm/)", r"runtime/include/snakehead/(dynamic|any)", r"runtime/src/dynamic", args="--sample",
           part="dynamic_signatures_test without --sample"),
     suite("re", 60, r"stdlib/re/", r"runtime/(src|include/snakehead)/re\.", r"tests/re/", args="--random 5000"),
-    suite("int_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/lib/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
+    suite("int_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/ocaml/src/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
           args="--count 2 -j 2", part="int_fuzz_test's other seeds"),
-    suite("int_word_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/lib/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
+    suite("int_word_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/ocaml/src/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
           args="--count 2 -j 2", part="int_word_fuzz_test's other seeds"),
-    suite("int_size", 200, r"compiler/lib/syntax/int_mode\.ml", r"runtime/include/snakehead/int\.hpp", r"tests/int_size/"),
+    suite("int_size", 200, r"compiler/ocaml/src/syntax/int_mode\.ml", r"runtime/include/snakehead/int\.hpp", r"tests/int_size/"),
     # the register VM
-    suite("vm", 280, VM, r"compiler/(lib/vm/|bin/(vm_cmd|repl)\.ml)", r"compiler/lib/syntax/twins\.ml", r"stdlib/_dyn_", r"tests/vm/(repl|hosts)"),
-    suite("repl_tty", 20, r"compiler/(lib/term/|bin/(repl|complete)\.ml)", r"runtime/vm/shvm_main"),
+    suite("vm", 280, VM, r"compiler/ocaml/(src/vm/|src/cli/(vm_cmd|repl)\.ml)", r"compiler/ocaml/src/syntax/twins\.ml", r"stdlib/_dyn_", r"tests/vm/(repl|hosts)"),
+    suite("repl_tty", 20, r"compiler/ocaml/(src/term/|src/cli/(repl|complete)\.ml)", r"runtime/vm/shvm_main"),
     suite("vm_jit", 120, r"runtime/vm/(jit/|vm\.cpp|opcodes)"),
     suite("mcu_build", 200, r"runtime/mcu/", r"runtime/(src/gc/mini|vm/)", needs="arm-none-eabi-g++"),
     # the proofs
-    suite("formal", 60, r"compiler/(formal|lib/formal)/", r"compiler/lib/(hir|semantic/(ranges|relations|linear))", r"tests/formal/", needs="_build/default/compiler/formal/main.exe"),
-    suite("formal_proofs", 600, r"formal/", r"compiler/lib/formal/extracted/", needs="rocq"),
+    suite("formal", 60, r"compiler/ocaml/(formal|src/formal)/", r"compiler/ocaml/src/(hir|semantic/(ranges|relations|linear))", r"tests/formal/", needs="_build/default/compiler/ocaml/formal/main.exe"),
+    suite("formal_proofs", 600, r"formal/", r"compiler/ocaml/src/formal/extracted/", needs="rocq"),
 ]
 
 ALWAYS_LEFT = ("the module form, GCC, MSVC and WebAssembly; the release profile, the sanitizers, --stress, --all-threads, "
@@ -268,7 +272,7 @@ def inputs(program: Program) -> tuple[Path, ...]:
     return tuple(sorted(found))
 
 
-STUBS = re.compile(r"compiler/lib/driver/stubgen\.ml|runtime/include/snakehead/host")
+STUBS = re.compile(r"compiler/ocaml/src/driver/stubgen\.ml|runtime/include/snakehead/host")
 
 
 def concerned(program: Program, changed: list[str], lines: str) -> str:
@@ -306,8 +310,8 @@ def digest(parts: Iterable[bytes]) -> str:
 
 # what each path's files are written by; the formatter, the REPL's terminal, `snakehead hir`'s JSON
 # and the proofs' bridge are linked into the executable, but generate nothing
-NOT_GENERATING = re.compile(r"compiler/(tests|formal|lib/(fmt|term|hirjson|formal))/|compiler/bin/(repl|complete|help)\.ml|stdlib/LICENSE")
-ONLY_VM = re.compile(r"compiler/lib/vm/|compiler/bin/vm_cmd\.ml")
+NOT_GENERATING = re.compile(r"compiler/ocaml/(tests|formal|src/(fmt|term|hirjson|formal))/|compiler/ocaml/src/cli/(repl|complete|help)\.ml|stdlib/LICENSE")
+ONLY_VM = re.compile(r"compiler/ocaml/src/vm/|compiler/ocaml/src/cli/vm_cmd\.ml")
 
 
 def generates(path: str, form: str) -> bool:
@@ -428,7 +432,7 @@ def base_compiler(base: str, cache_dir: Path, jobs: int) -> Compiler:
         if not (kept / "main.exe").exists():
             print(f"building the compiler of {base[:12]} ...", flush=True)
             begun = time.monotonic()
-            r = subprocess.run(["dune", "build", "--root", str(tree), f"-j{jobs}", "compiler/bin/main.exe"], capture_output=True, text=True)
+            r = subprocess.run(["dune", "build", "--root", str(tree), f"-j{jobs}", "compiler/ocaml/src/cli/main.exe"], capture_output=True, text=True)
             if r.returncode != 0:
                 raise SystemExit(f"affected: the compiler of {base[:12]} does not build:\n{r.stderr[-3000:]}")
             new = kept.with_name(f"{kept.name}.{os.getpid()}")

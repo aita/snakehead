@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dataclass_hash_no_union.cppm dataclass_hash_no_union.py
 0 18 main()
-22 7 class P:
+31 7 class P:
 file dataclass_hash_no_union.impl.cpp dataclass_hash_no_union.py
 0 18 main()
-g 28
 g 34
-53 12 def main() -> None:
-62 13 d = {P(1, 2): 3}
-67 14 print(P(1, 2) in d, d[P(1, 2)])
-f 54 78 12 main
+g 40
+46 12 def main() -> None:
+51 13 d = {P(1, 2): 3}
+54 14 print(P(1, 2) in d, d[P(1, 2)])
+f 47 59 12 main

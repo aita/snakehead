@@ -26,7 +26,7 @@
 
 SNAKEHEAD_EXPORT namespace snakehead::dyn {
 
-// The operations, numbered as the compiler numbers them (compiler/lib/vm/vmgen.ml, dyn_ops):
+// The operations, numbered as the compiler numbers them (compiler/ocaml/src/vm/vmgen.ml, dyn_ops):
 // keep the two in the same order.
 enum class Op : std::uint8_t {
     Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
@@ -1288,7 +1288,7 @@ Any from_generator(Generator<Any, Any, R>* g)
 // class the place saw last) is tested first, inline where the test is about as short as the call.
 // eval() does the rest. A function here that may run the program's code or allocate any amount
 // ends with a safe point of its own, its result in a root, so that the compiled code writes none
-// after it (compiler/lib/lower/shadow.ml, reach_of).
+// after it (compiler/ocaml/src/lower/shadow.ml, reach_of).
 
 #if SNAKEHEAD_BIGINT
 SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b)
@@ -1426,11 +1426,15 @@ constexpr std::uint32_t name_hash(std::string_view s)
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
     const Descriptor* type;
-    const Descriptor* slots;    // the type again where `what` is Slot, else no value's: one test for both
+    const Descriptor* reads;    // the type again where the name is an Any at `offset`, else no value's: one test for both
+    const Descriptor* writes;   // ... and one that may be set (`what` is Slot)
+    const Descriptor* calls;    // ... a `plain` method that no attribute of the object can hide
     std::uint32_t hash;
-    // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple
-    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed } what;
+    // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple (at `offset` where it is an Any)
+    // Asked: one that is looked up each time (a field that an object may not have yet)
+    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed, Asked } what;
     bool plain;                 // a method that takes its arguments as they come
+    bool generated;             // a method that @dataclass generated
     std::uint16_t nparams;
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
@@ -1456,7 +1460,7 @@ Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
 {
     const Answer* const a = s.last.load(std::memory_order_acquire);
-    if (o.type() == a->slots) [[likely]]
+    if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
@@ -1465,7 +1469,7 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 {
 #if !defined(SNAKEHEAD_THREADS)
     const Answer* const a = s.last.load(std::memory_order_acquire);
-    if (o.type() == a->slots) [[likely]] {
+    if (o.type() == a->writes) [[likely]] {
         Object* const p = o.object_unchecked();
         *reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset) = stored<Any>(p, v);
         return;
@@ -1474,7 +1478,14 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
     setattr_of(s, o, v);
 }
 // o.name(args...), all of them by position
-Any callmethod(const Site& s, Any o, std::initializer_list<Any> args);
+Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args);
+SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->calls && args.size() == a->nparams) [[likely]]
+        return a->call(o.object_unchecked(), args.begin());
+    return callmethod_of(s, o, args);
+}
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 

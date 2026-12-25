@@ -1,81 +1,81 @@
 snakehead-sourcemap 1
 file class_make_types.cppm class_make_types.py
-51 5 class Animal:
-63 10 class Bird(Animal):
-75 16 class Tag:
-117 39 class Text(Tag):
-142 44 class Number(Tag):
-168 50 class Listed(Tag):
-194 55 class Problem(Exception):
-208 61 class Named(Problem):
+55 5 class Animal:
+67 10 class Bird(Animal):
+79 16 class Tag:
+118 39 class Text(Tag):
+140 44 class Number(Tag):
+163 50 class Listed(Tag):
+186 55 class Problem(Exception):
+200 61 class Named(Problem):
 file class_make_types.impl.cpp class_make_types.py
-23 6 def __init__(self) -> None:
-25 7 self.legs = 4
-41 11 def __init__(self) -> None:
-46 12 super().__init__()
-47 13 self.wings = 2
-f 42 48 11 __init__
-65 17 def __init__(self, value: int | str | None, animal: Animal | None = None, scale: int = 1) -> None:
-68 18 self.value = value
-70 19 self.animal = animal
-71 20 self.scale = scale
-75 23 def of(cls, value: int | str | None) -> "Tag":
-83 24 return cls(value)
-f 76 88 23 of
-91 27 def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
-100 28 return cls(value, animal=animal)
-f 93 105 27 held
-108 31 def scaled(cls, n: int) -> "Tag":
-117 32 return cls(n, None, n * 2)
-f 109 125 31 scaled
-128 34 def show(self) -> str:
-134 35 legs = self.animal.legs if self.animal is not None else 0
-147 36 return f"{type(self).__name__} {self.value} {legs} {self.scale}"
-f 129 155 34 show
-158 23 def of(cls, value: int | str | None) -> "Tag":
-167 27 def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
-176 31 def scaled(cls, n: int) -> "Tag":
-201 40 def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
-209 41 super().__init__(value + "!", animal, scale)
-f 202 213 40 __init__
-216 39 class Text(Tag):
-347 45 def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-353 46 wings = animal.wings if animal is not None else 0
-354 47 super().__init__(-value if value is not None else None, animal, scale + wings)
-f 349 357 45 __init__
-360 44 class Number(Tag):
-520 51 def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
-526 52 super().__init__(sum(value))
-f 522 528 51 __init__
-531 50 class Listed(Tag):
-626 57 def of(cls, text: str) -> "Problem":
-635 58 return cls(text)
-f 627 642 57 of
-645 57 def of(cls, text: str) -> "Problem":
-663 62 def __init__(self, name: str) -> None:
-671 63 super().__init__("named " + name)
-f 664 674 62 __init__
-677 61 class Named(Problem):
-768 66 def tried(kind: Tag, value: int | str | None) -> str:
-778 67 try:
-782 68 return kind.of(value).show()
-l 779 789
-791 70 return type(kind).__name__ + " refuses"
-l 790 794
-795 67 try:
-f 769 797 66 tried
-800 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
-831 74 values: list[int | str | None] = [1, "s"]
-834 75 for kind in kinds:
-843 76 for value in values:
-854 77 print(tried(kind, value))
-865 78 print(tried(kinds[0], None), tried(kinds[2], None))
-883 79 for kind in kinds[:3]:
-894 80 print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
-917 81 print(kind.held("a" if type(kind) is not Number else 7, None).show())
-938 82 print(kinds[0].scaled(3).show(), kinds[2].scaled(3).show())
-965 83 problems: list[Problem] = [Problem("p"), Named("n")]
-976 84 for p in problems:
-986 85 print(repr(p.of("x")))
-f 801 997 1 <module>
-1000 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
+29 6 def __init__(self) -> None:
+31 7 self.legs = 4
+35 11 def __init__(self) -> None:
+39 12 super().__init__()
+40 13 self.wings = 2
+f 36 41 11 __init__
+45 17 def __init__(self, value: int | str | None, animal: Animal | None = None, scale: int = 1) -> None:
+47 18 self.value = value
+48 19 self.animal = animal
+49 20 self.scale = scale
+53 23 def of(cls, value: int | str | None) -> "Tag":
+58 24 return cls(value)
+f 54 60 23 of
+63 27 def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
+68 28 return cls(value, animal=animal)
+f 64 71 27 held
+74 31 def scaled(cls, n: int) -> "Tag":
+79 32 return cls(n, None, n * 2)
+f 75 83 31 scaled
+86 34 def show(self) -> str:
+91 35 legs = self.animal.legs if self.animal is not None else 0
+100 36 return f"{type(self).__name__} {self.value} {legs} {self.scale}"
+f 87 104 34 show
+107 23 def of(cls, value: int | str | None) -> "Tag":
+115 27 def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
+124 31 def scaled(cls, n: int) -> "Tag":
+133 40 def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
+137 41 super().__init__(value + "!", animal, scale)
+f 134 139 40 __init__
+142 39 class Text(Tag):
+241 45 def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
+245 46 wings = animal.wings if animal is not None else 0
+246 47 super().__init__(-value if value is not None else None, animal, scale + wings)
+f 242 249 45 __init__
+252 44 class Number(Tag):
+382 51 def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
+386 52 super().__init__(sum(value))
+f 383 388 51 __init__
+391 50 class Listed(Tag):
+486 57 def of(cls, text: str) -> "Problem":
+491 58 return cls(text)
+f 487 494 57 of
+497 57 def of(cls, text: str) -> "Problem":
+503 62 def __init__(self, name: str) -> None:
+507 63 super().__init__("named " + name)
+f 504 508 62 __init__
+511 61 class Named(Problem):
+572 66 def tried(kind: Tag, value: int | str | None) -> str:
+577 67 try:
+579 68 return kind.of(value).show()
+l 578 582
+583 70 return type(kind).__name__ + " refuses"
+l 583 584
+585 67 try:
+f 573 586 66 tried
+589 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
+611 74 values: list[int | str | None] = [1, "s"]
+615 75 for kind in kinds:
+620 76 for value in values:
+627 77 print(tried(kind, value))
+636 78 print(tried(kinds[0], None), tried(kinds[2], None))
+646 79 for kind in kinds[:3]:
+652 80 print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
+662 81 print(kind.held("a" if type(kind) is not Number else 7, None).show())
+673 82 print(kinds[0].scaled(3).show(), kinds[2].scaled(3).show())
+683 83 problems: list[Problem] = [Problem("p"), Named("n")]
+688 84 for p in problems:
+694 85 print(repr(p.of("x")))
+f 590 700 1 <module>
+704 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]

@@ -81,6 +81,54 @@
 #include "snakehead/int.hpp"
 #include "snakehead/lock.hpp"
 
+// None and Optional[T] as generated code writes them (docs/design/readable-cpp.md).
+SNAKEHEAD_EXPORT namespace snakehead {
+// T | None where None is no null pointer.
+template <class T>
+using Optional = std::variant<T, std::monostate>;
+// Optional<T>{some, x} holds x, made in place; Optional<T>{nothing} is None.
+inline constexpr std::in_place_index_t<0> some{};
+inline constexpr std::in_place_index_t<1> nothing{};
+
+// None: compared with a pointer, a field that holds one and a union, and given where a pointer is expected.
+struct none_t {
+    template <class T>
+    SNAKEHEAD_INLINE constexpr operator T*() const noexcept
+    {
+        return nullptr;
+    }
+};
+inline constexpr none_t none{};
+SNAKEHEAD_INLINE constexpr bool operator==(std::nullptr_t, none_t) noexcept { return true; }
+template <class T>
+SNAKEHEAD_INLINE constexpr bool operator==(T* p, none_t) noexcept
+{
+    return p == nullptr;
+}
+template <class T>
+SNAKEHEAD_INLINE bool operator==(const snakehead::gc::Ref<T>& p, none_t) noexcept
+{
+    return p == nullptr;
+}
+template <class... Ts>
+SNAKEHEAD_INLINE constexpr bool operator==(const std::variant<Ts...>& v, none_t) noexcept
+{
+    return std::holds_alternative<std::monostate>(v);
+}
+
+// *x: the value of an Optional that holds one (a test before it says so).
+template <class T>
+SNAKEHEAD_INLINE constexpr T& operator*(std::variant<T, std::monostate>& v) noexcept
+{
+    return *std::get_if<0>(&v);
+}
+template <class T>
+SNAKEHEAD_INLINE constexpr const T& operator*(const std::variant<T, std::monostate>& v) noexcept
+{
+    return *std::get_if<0>(&v);
+}
+}  // namespace snakehead
+
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // An argument of a call on a continuation line of its statement (a Lined operand, docs/build.md
@@ -757,6 +805,9 @@ namespace detail {
 // Whether the calling thread is the one that uses its current heap: not one a host started
 // itself (threads.cpp).
 bool on_own_heap() noexcept;
+// Before and after a Handle is made: a thread of the host's makes it in its own heap, which others may be marking (threads.cpp).
+bool begin_handle();
+void end_handle(bool parked) noexcept;
 template <class T>
 SNAKEHEAD_INLINE void publish(const T& v);
 template <class T>
@@ -782,8 +833,10 @@ public:
             gc_failed(snakehead::gc::Status::out_of_memory);
         c_ = ::new (p) Cell{{}, value, &ctx()};
         c_->root.root.trace_root = &trace_this;
+        const bool parked = detail::begin_handle();
         if (snakehead::gc::link_root_cell(&c_->root) != snakehead::gc::Status::ok) [[unlikely]]
             finalizer_misuse("makes a Handle");
+        detail::end_handle(parked);
     }
     Handle(const Handle& other) : Handle(other.get()) {}
     Handle& operator=(const Handle& other) { return *this = other.get(); }
@@ -810,8 +863,14 @@ public:
     // What it holds, with all that reaches, becomes a shared object (T7), and the handle any thread's.
     void share()
     {
+#if defined(SNAKEHEAD_HOST_KEEPS)
+        if constexpr (std::is_pointer_v<T>)
+            static_assert(!requires { typename std::remove_pointer_t<T>::never_shared_; },
+                          "Handle::share() of an object that the program was built to keep on one thread: say build(host_shares=True) in its snakehead.build");
+#endif
         if (usable() && !anyones()) {
             detail::begin_sharing();
+            detail::others_come();
             detail::publish(c_->value);
             c_->shared.store(true, std::memory_order_release);
         }
@@ -882,7 +941,18 @@ void add_root_tracer(RootTracerFn fn, void* data);
 void add_module_roots(RootTracerFn fn, void* data);
 // For a host, before a thread of its own first runs script code: on the thread that ran it until then, all
 // that the program's module variables reach becomes any thread's (threading's first start() does the same).
-inline void begin_sharing() { detail::begin_sharing(true); }
+#if defined(SNAKEHEAD_HOST_KEEPS)
+namespace detail {
+[[noreturn]] void sharing_not_declared();   // core.cpp
+}
+inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without build(host_shares=True))
+#else
+inline void begin_sharing()
+{
+    detail::begin_sharing(true);
+    detail::others_come();
+}
+#endif
 // The module variables that no code of a started thread touches (the compiler's Thread_vars): the main thread's
 // region's roots for as long as no host asks for begin_sharing().
 void add_own_roots(RootTracerFn fn, void* data);
@@ -999,9 +1069,32 @@ SNAKEHEAD_INLINE void publish(const T& v)
     }
 }
 }  // namespace detail
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+// Whether what is kept as a T is of a class that no other thread reaches (never_shared(), below): a container of these is
+// itself reached by none, so that a change of it asks nothing. (A checked build asks all the same, and ends the program
+// where the proof has a hole. T is incomplete here and there, where the answer no is right as well.)
+template <class T>
+consteval bool kept_apart() noexcept
+{
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+    return false;
+#else
+    if constexpr (std::is_pointer_v<T>)
+        return requires { typename std::remove_pointer_t<T>::never_shared_; };
+    else
+        return false;
+#endif
+}
+}  // namespace detail
+#endif
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored(const H* holder, const T& v)
 {
+#if defined(SNAKEHEAD_THREADS)
+    if constexpr (detail::kept_apart<T>())
+        return detail::only_shaded(v);
+#endif
 #if SNAKEHEAD_BIGINT
     // (a small int refers to nothing: the holder is not asked about)
     if constexpr (std::is_same_v<T, Int>)
@@ -1409,7 +1502,8 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool still_object(T v, const cha
 }
 
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
-// nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
+// nothing done, otherwise): snakehead::gc::collect_step(). Called between frames, on the thread that runs the program: on another
+// it takes a step of that thread's own heap alone, and the heap that threads share is not collected by it.
 bool collect_step();
 // The same for a host with a time to give, a part of a frame: about `ns` nanoseconds at most, however much
 // is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
@@ -2476,6 +2570,7 @@ public:
     fn(std::nullptr_t) {}
     friend bool operator==(const fn& f, std::nullptr_t) { return f.o_ == nullptr; }
     friend bool operator!=(const fn& f, std::nullptr_t) { return f.o_ != nullptr; }
+    friend bool operator==(const fn& f, none_t) { return f.o_ == nullptr; }
     // from a closure's struct or a function: a new heap object holding it
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>

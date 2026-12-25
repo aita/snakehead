@@ -1,0 +1,19 @@
+snakehead-interface 1
+module zlib (../../stdlib/zlib.py)
+imports 
+def _failure(reply: Any) -> int: may raise Exception; may allocate
+def _message(reply: Any) -> str: may raise Exception; noalloc
+def _data(reply: Any) -> bytes: may raise Exception; noalloc
+def _compress(data: bytes, level: int, wbits: int) -> Any: may allocate
+def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: may allocate
+def _crc32(data: bytes, value: int) -> int: may allocate
+def _version(runtime: bool) -> str: may allocate
+class error(Exception): heap
+def _check(reply: Any) -> None: may raise Exception, zlib.error, ValueError, MemoryError; may allocate
+def _c_int(value: int) -> int: may raise OverflowError; noalloc; escapes value
+def _c_ssize_t(value: int) -> int: may raise OverflowError; noalloc; escapes value
+def compress(data: bytes, level: int, wbits: int) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes level, wbits
+def decompress(data: bytes, wbits: int, bufsize: int) -> bytes: may raise OverflowError, ValueError, Exception, zlib.error, MemoryError; may allocate; escapes wbits, bufsize
+def crc32(data: bytes, value: int) -> int: may allocate
+def $init() -> None: may allocate
+cpp-interface 4e2dcc63d8e3662eaefd96d5655923c2

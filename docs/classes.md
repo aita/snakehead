@@ -42,7 +42,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the base's `__init__` calls, or, when the base's `__init__` raised after storing `self`, by
     the code that caught the exception; one assigned after a `return` may never be set. Within
     one class the checker rules it out (`Decl.init_shape`). Such a field is in its class's
-    `maybe_unset` (`Unset.classes`, `compiler/lib/semantic/unset.ml`) and has a bit in the class's
+    `maybe_unset` (`Unset.classes`, `compiler/ocaml/src/semantic/unset.ml`) and has a bit in the class's
     `fields_set_`: a write sets it (`snakehead::set_field(this, &Child::late, &Child::fields_set_,
     0) = 1`, and a reflective `setattr` too), a read checks it (`snakehead::get_field(o,
     &Child::late, &Child::fields_set_, 0, "late")`: CPython's AttributeError, `'Child' object
@@ -210,8 +210,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     literal of constants (Reflection).
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
     `match_args=` are accepted: `__slots__` only stops attributes outside the fields from being
-    added, which the subset never does (`vars()` of such an object is an error), and a class pattern
-    takes positional sub-patterns with `match_args=False` too, which CPython refuses.
+    added, which the subset never does (`vars()` of such an object is an error). A class pattern's
+    positional sub-patterns are the fields that `__init__` takes by position; with `match_args=False`
+    those of the dataclass above, or none.
     `init=False` generates no `__init__`; the class writes its own, which the checker and the
     lowering handle as any class's (`cls.dnoinit`; no `dinit`), and the generated `repr`/`eq`/
     ordering and `fields()` still see the fields. Without its own `__init__` it is rejected
@@ -371,6 +372,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **A field declared in the class body**, `x: T` with no value (`tests/cases/class_declared_fields.py`), in an ordinary
+  or an exception class: the field's type, whichever code gives it its value. `__init__` may then assign it without an
+  annotation. A field that `__init__` does not assign, or of a class that has none (a base that only says what its
+  subclasses have, dataclasses too), may be read before it is set: such a read is CPython's `AttributeError`
+  (`Unset.late_fields`). A subclass that declares it again, in the same type, has the one field; in another type, an error.
+  With its value after it in the same body (`x: int`, then `x = 3`) it is a constant with a hint. Otherwise a name is not
+  both: a field declared here that this class or one above it has as a constant, a method or a property, and a constant,
+  method or property of a class below the one that declares it, are errors (`tests/rejects/class_declared_*.py`), since a
+  read of the field does not look in the classes (`Decl.no_declared_twice`). Give it a value where it is declared, `n: int = 0`, for
+  subclasses to set `n = 5`.
 - **Constants of a class** (`tests/cases/class_constants.py`, `class_constants_values.py`, `tests/modules/classconsts`): a
   name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
   a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic
@@ -506,7 +517,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Classes defined inside classes
 
-`class A: class B: ...` (`compiler/lib/syntax/nested.ml`; `tests/cases/nested_classes.py`,
+`class A: class B: ...` (`compiler/ocaml/src/syntax/nested.ml`; `tests/cases/nested_classes.py`,
 `tests/modules/innerclasses`, `tests/vm/cases/dynamic_nested_classes.py`): the inner class is a plain class, a
 dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic class, to any depth. It is no closure, as in CPython.
 
@@ -698,7 +709,7 @@ that are not objects.
 
 Decided (revision 2, decisions
 N1–N10); the rules, the decisions and the steps are in SPEC.md 3.6, the design. **Steps
-1a, 1b, 2, 3 and 4 are built**: descriptors for every script-visible type, fields, properties and
+1a, 1b, 2, 3 and 4 are built**, 2 and 3 but for what a raw `getattr` does not read (the known gap below): descriptors for every script-visible type, fields, properties and
 methods by name, type values, and classes by name (`tests/cases/reflect_*.py`,
 `tests/expect/reflect`, `tests/hosts/reflect_gc`). Build options are a later step; constant names are answered
 when compiling, as "Runtime type information" describes.
@@ -712,7 +723,7 @@ cannot see) or names another collector type. Every reflective read of an object 
 Values of the types no heap object has (`int`, a value struct, an Enum) have descriptors with a
 null `type`.
 
-**The member tables** (`compiler/lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
+**The member tables** (`compiler/ocaml/src/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
 program reflects at all (a computed name, a `snakehead.reflect` call, `dataclasses.fields()` or
 `vars()` anywhere: R2 = b), every class that is not generic gets a constant `snakehead::TypeTable`,
 emitted after its struct and before its descriptor, whose `members` points to it; a program that
@@ -789,7 +800,7 @@ for a name a class that is not closed may have (row 14) and for a dunder name (r
 CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
 (SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
 class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
-name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.4) is the fatal error
+name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.3.x) is the fatal error
 "a value the subset cannot represent" (`Fatal::value`, rows 17 and 18): a raw `getattr` of a method (the bound method, step 3), a property by
 name whose type reflection does not box, and a field kind reflection does not read or write
 (a typed container, a union, a value

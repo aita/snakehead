@@ -204,7 +204,7 @@ modules written in Snakehead.
   left out.
 
 **What this asked of the language**, all built: overloads whose
-results are different classes; an iterator class (`next(f)`); `os.PathLike`, with
+results are different classes; an iterator class (`next(f)`; `iter(f)` is a generator over `f`, not `f` itself as in CPython); `os.PathLike`, with
 `__fspath__`; `sys.stdin`, `sys.stdout` and `sys.stderr` as values; class methods, for `Path.cwd()` and
 `Path.home()`.
 
@@ -259,4 +259,4 @@ raw layer. Each is a compile error that names it.
 | 5 | `fnmatch`, `glob`, `shutil`, `tempfile` | in |
 
 Each step: cases against CPython on the C++ path and in the VM, CPython's own tests of the module
-(`tests/cpython_lib_test.py`; not those of `io`, `os`, `stat` and `tempfile`), and a benchmark against CPython.
+(`tests/cpython_lib_test.py`; not those of `io`, `os`, `sys`, `errno`, `stat` and `tempfile`), and a benchmark against CPython.

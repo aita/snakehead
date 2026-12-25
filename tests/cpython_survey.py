@@ -626,7 +626,7 @@ def units(only: list[str]) -> list[Unit]:
 
 # ---------------------------------------------------------------- running
 
-SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 SHVM = ROOT / "build" / "vm" / "shvm"
 Result = tuple[object, str, str]  # exit status, stdout, stderr
 

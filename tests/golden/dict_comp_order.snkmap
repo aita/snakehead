@@ -3,13 +3,13 @@ file dict_comp_order.cppm dict_comp_order.py
 0 18 main()
 file dict_comp_order.impl.cpp dict_comp_order.py
 0 18 main()
-20 5 def f(s: str, x: int) -> int:
-25 6 print(s, x)
-27 7 return x
-f 21 28 5 f
-31 10 def main() -> None:
-37 11 print({f("k", i): f("v", i) for i in range(2)})
-60 12 d: dict[int, int] = {}
-62 13 d[f("key", 1)] = f("value", 2)
-67 14 print(d)
-f 32 70 10 main
+24 5 def f(s: str, x: int) -> int:
+28 6 print(s, x)
+29 7 return x
+f 25 30 5 f
+33 10 def main() -> None:
+38 11 print({f("k", i): f("v", i) for i in range(2)})
+49 12 d: dict[int, int] = {}
+51 13 d[f("key", 1)] = f("value", 2)
+54 14 print(d)
+f 34 55 10 main

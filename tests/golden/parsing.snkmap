@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file parsing.cppm parsing.py
 0 38 main()
-21 7 class Box:
+28 7 class Box:
 file parsing.impl.cpp parsing.py
 0 38 main()
-21 8 def __init__(self, v: int) -> None:
-23 9 self.v = v
-39 12 def biggest(boxes: list[Box]) -> Box | None:
-44 13 best: Box | None = None
-45 14 for b in boxes:
-47 15 if best is None or b.v > best.v:
-48 16 best = b
-51 17 return best
-f 40 52 12 biggest
-55 20 def describe(b: Box | None) -> str:
-60 21 if b is None or b.v < 0:
-61 22 return "none or negative"
-66 23 return "box " + str(b.v)
-f 56 72 20 describe
-75 26 def main() -> None:
-89 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
-112 28 print(repr(s), int(s))
-124 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
-134 30 print(repr(s), float(s))
-147 31 b = biggest([Box(3), Box(9), Box(4)])
-152 32 print(describe(b), describe(None), describe(Box(-1)))
-172 33 words = ["12", "x", "34"]
-175 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-f 76 194 26 main
+25 8 def __init__(self, v: int) -> None:
+27 9 self.v = v
+31 12 def biggest(boxes: list[Box]) -> Box | None:
+35 13 best: Box | None = None
+36 14 for b in boxes:
+37 15 if best is None or b.v > best.v:
+38 16 best = b
+41 17 return best
+f 32 42 12 biggest
+45 20 def describe(b: Box | None) -> str:
+49 21 if b is None or b.v < 0:
+50 22 return "none or negative"
+54 23 return "box " + str(b.v)
+f 46 56 20 describe
+59 26 def main() -> None:
+69 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
+88 28 print(repr(s), int(s))
+93 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
+99 30 print(repr(s), float(s))
+105 31 b = biggest([Box(3), Box(9), Box(4)])
+109 32 print(describe(b), describe(None), describe(Box(-1)))
+115 33 words = ["12", "x", "34"]
+117 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+f 60 123 26 main

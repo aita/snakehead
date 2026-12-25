@@ -313,7 +313,7 @@ def linked(cc: str, tmp: Path) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--size", action="append", type=int, choices=[64, 32])
     a = ap.parse_args()

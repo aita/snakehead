@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built in part** (checked 2026-12-25). Not built: (d) of question 4 (a second copy of a function, which counts
-no depth) and `terminate_script()`.
+no depth), the order of two operands that can only fail (question 6), worker tasks and `terminate_script()`.
 
 **As it is now.** An operation that fails makes the exception object of CPython's class
 (`raise_kind`, `raise_built`, `raise_text<E>`, `raise_key_error`), leaves it pending
@@ -60,7 +60,7 @@ compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case ra
 out of the compiler: the flag that an operation can fail (one of its raise set's classes, or a
 conversion to int past 64 bits) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's
 `@cpp(faults=...)` is `@cpp(raises=...)`, and the compiler's comments and the C++ comments it
-writes say "error"; the runtime keeps `FaultKind` as the numbers of its own classes. Every test is a macro of question 7 on a line of its own: `SNK_CHECK(line)`
+writes say "error"; the runtime keeps `FaultKind` as the numbers of its own classes. Every test is a macro of question 7 (on a line of its own until 0.4, since then behind its statement: [readable-cpp.md](readable-cpp.md)): `SNK_CHECK(line)`
 after a call or an operation the flag reports, `SNK_RAISE(object, line)` for `raise X`, `SNK_PASS`
 after a guard and after a bare `raise`; a user function, method, closure and module top with a
 test has `static constexpr snakehead::Function fn_{name, file, def line}` (`"<module>"`,
@@ -77,12 +77,12 @@ commas), and the lowering puts an object with a comma outside brackets in parent
 `SNK_RAISE`. The names the macros declare are escaped in a program (`fn_`, `snk_ret_`,
 `snk_fn_`, `depth_`, the macros' own). A generator's machines (`next()`, `body_k`)
 keep `if (snakehead::raised())`, whose exit also marks the generator finished.
-**Part 4** (C1): every function, method, closure and lambda of the program that calls something and the
+**Part 4** (C1): every function, method, closure and lambda of the program and the
 module's top count their depth, `SNK_ENTER()` under the frame (so such a function has
 `fn_` and `SNK_FRAME` with no other test), and every generator's `next()` with
 `snakehead::resume()`, which tests only the depth (close() and throw() resume a generator with
 an exception pending); `Effects.counts_func` and `counts_meth` say which (not `stdlib/`, the
-host's methods, `$start`, nor a function that calls nothing, [recursion-limit.md](recursion-limit.md);
+host's methods, `$start`, nor a small function without a loop that calls nothing: [recursion-limit.md](recursion-limit.md);
 a function of `stdlib/` on a call cycle still counts). Each of them
 has `RecursionError` in its raise set, so every call of one is followed by its test;
 `--effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
@@ -1152,30 +1152,28 @@ audited line by line for a moved one. C1 does that audit.
 
 ## 7. The spelling of a test
 
-**[Decided; built]** (the macros, in the return form, with the prefix `SNK_` and a
-test on a line of its own). The section was added after the reviews
+**[Decided; built]** (the macros, in the return form, with the prefix `SNK_`; a test stood on a line of its own until 0.4, and now stands
+behind its statement, with the words of [readable-cpp.md](readable-cpp.md)). The section was added after the reviews
 above, which did not see it. It changes no choice of questions 1 to 6: the same operations, the
 same tests, in the same order. It changes how a test is written in the generated C++.
 
 **What it answers.** "The forms" (question 1) writes each test as four lines, so
 `x = xs[i] // d` becomes ten lines of C++, eight of them the two tests. Every statement that can
 raise grows the same way, and the generated code is meant to be read (SPEC.md 1). Here a test
-is **one line, a macro**, and the function says once what a failed test returns:
+is **one word, a macro**, and the function says once what a failed test returns:
 
 ```cpp
 // L11: def area(xs: list[int], i: int, d: int) -> int:
 snakehead::Int area(const snakehead::list<snakehead::Int>& xs, snakehead::Int i, snakehead::Int d)
 {
-    static constexpr snakehead::Function fn_{"area", "shapes.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();                                        // the depth (question 4)
-    // x = xs[i] // d
+    SNK_DEF("area", 11, snakehead::Int);                // the frame and the depth (question 4)
+
+    // L13: x = xs[i] // d
     const snakehead::Int* t1 = xs.at(i);
     SNK_REQUIRE(t1 != nullptr, 13);                     // IndexError is pending
     snakehead::Int x;
     SNK_REQUIRE(snakehead::floordiv(*t1, d, x), 13);    // ZeroDivisionError is pending
-    snakehead::Int y = scale(x);
-    SNK_CHECK(14);
+    snakehead::Int y = scale(x);  SNK_CHECK(14);
     return y;
 }
 ```
@@ -1185,12 +1183,13 @@ writes nothing else for a test in a function with a frame, the test at a functio
 
 | Macro | Where the lowering writes it | Expands to |
 |---|---|---|
+| `SNK_DEF(name, line, T)` | the head of a function: the three below in one; `SNK_DEF_RECURSIVE` with `SNK_ENTER_POLL()`, `SNK_DEF_LEAF` without a depth, `SNK_LIB_DEF(T)` in `stdlib/` | `static constexpr snakehead::Function fn_{name, snk_file_, line}`, `SNK_FRAME(T)`, `SNK_ENTER()` |
 | `SNK_FRAME(T)` | once, at the top of a user function's body, or of a guard's lambda in one, that has a test, after its `fn_`; `T` is its return type (`void` for a lambda) | `using snk_ret_ = T; [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = &fn_;` |
 | `SNK_LIB_FRAME(T)` | the same, in a module of `stdlib/` and in runtime code, which have no `fn_` | the same with `snk_fn_ = nullptr` (also `[[maybe_unused]]`) |
 | `SNK_ENTER()` | right under `SNK_FRAME`, in a function that counts its depth (question 4); not in a lambda, not in the copy of (d) that does not count | `if (!snakehead::enter()) [[unlikely]] return snk_ret_(); snakehead::activation depth_` |
-| `SNK_CHECK(line)` | after a call, and after an operation whose failure only the flag shows (the flag form) | `if (snakehead::raised()) [[unlikely]] { SNK_HERE_(line); return snk_ret_(); }` |
+| `SNK_CHECK(line)` | after a call, and after an operation whose failure only the flag shows (the flag form); `SNK_CHECK_GC(line)`: then a safe point | `if (snakehead::raised()) [[unlikely]] { SNK_HERE_(line); return snk_ret_(); }`, as one statement |
 | `SNK_REQUIRE(ok, line)` | after an operation whose own result says it failed (the fused form): a null place, a false status | the same with `!(ok)` as the condition |
-| `SNK_PASS` | where question 3 adds no entry: after a guard for an exception already pending inside it, after a bare `raise` | `if (snakehead::raised()) [[unlikely]] return snk_ret_();` |
+| `SNK_PASS()` | where question 3 adds no entry: after a guard for an exception already pending inside it, after a bare `raise` | `if (snakehead::raised()) [[unlikely]] return snk_ret_();` |
 | `SNK_RAISE(object, line)` | a `raise X` and a `raise X from Y`, after the object is made | `snakehead::raise(object); SNK_HERE_(line); return snk_ret_();` |
 
 The exit of a failed test is `return snk_ret_();`, with `snk_ret_` the alias of the frame
@@ -1293,7 +1292,7 @@ the header and of two lines per function, not of the tests.
   safe point (its loops are).
 - **How a loop polls:**
   - A loop over a range with no `break` leaving it, outside a generator's machine, is
-    **strip-mined** (`lfor_range`): an outer loop with `SNK_SAFEPOINT(line)` takes the next
+    **strip-mined** (`lfor_range`): an outer loop with `SNK_POLL(line)` takes the next
     block of at most `snakehead::poll_block_steps` (4096) steps, and an inner loop without a
     test runs it, which the C++ compiler unrolls, vectorises or folds as it would the loop
     without one. The block's end comes from `snakehead::range_block_end(i, stop, step)`
@@ -1304,8 +1303,8 @@ the header and of two lines per function, not of the tests.
     under 0.03% of the cheapest body, every unroll and vector width fits a block, and the time
     between two safe points stays 4096 bodies.
   - Every other loop (`while`, a loop over a list, a dict, a generator, a range with a `break`)
-    tests at the top of its body (`SNK_SAFEPOINT(line)`; in a generator's machine, which has no
-    frame, `if (!SNK_POLL())` and the generator's exit), so that `continue` needs nothing.
+    tests at the top of its body (`SNK_POLL(line)`; in a generator's machine, which has no
+    frame, `SNK_LEAVE_POLL()`, which leaves as the generator does), so that `continue` needs nothing.
   - A **leaf range** does not poll: constant bounds of at most 4096 steps, and a body that runs
     no loop and calls none of the program's functions or methods nor a function value
     (`Effects.leaf_body`). Its whole run is at most 4096 bodies of bounded time. A built-in that
@@ -1360,12 +1359,12 @@ the header and of two lines per function, not of the tests.
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
-  (the depth alone) and `SNK_POLL()` into `true`, in a build directory of its own
+  (the depth alone) and `SNK_POLLED()` into `true`, in a build directory of its own
   (`<toolchain>-<profile>-shipping`). The runtime's library is the same in both (of its
   headers, `re.hpp` reads the macro too: a match's safe point).
 - **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",
-  which is 4.4 and 4.8's report, track R); a `time.sleep` cut short by Ctrl+C (CPython's sleep
-  returns early and raises; here the sleep finishes, then the next safe point raises).
+  which is 4.4 and 4.8's report, track R). Built since: Ctrl+C cuts a `time.sleep` short, as in
+  CPython (`sleep_seconds`, `modules.cpp`; not on a microcontroller).
 - **Cost** (release, clang 21, Linux, median of 5 against the base, the machine shared): aobench
   +1%; a tight range loop of arithmetic with a dependency +0.3%; a range loop of calls to an
   inlined function +8%; a nest of range loops clang folds to a closed form stays folded (2 ms);
@@ -1379,7 +1378,7 @@ measured for it.) Two questions: does a pending exception kept in the thread's
 context get in the way of a host's task system, and can the design be one that does not hold back an
 asyncio implementation later. Read for it: SPEC.md 4.2, 5.3 and 9.4. No choice
 of questions 1 to 7 changes; three rules are made explicit, and what crosses
-from a job to its waiter is decided. Exception groups are deferred: asyncio comes later.
+from a job to its waiter is settled (the exception object itself). Exception groups are deferred: asyncio comes later.
 
 **The pending exception is the thread's, and it never survives a suspension.** `raised` is one
 field of the per-thread context (question 2), and any number of tasks, generators and
@@ -1409,12 +1408,9 @@ test stays a load of a thread-local.
 
 - **A job is entered through `enter()`** (question 5) like any script code the host runs, and
   what it leaves is the `Outcome`'s exception.
-- **What crosses to the waiter is decided only in part.** The job model (SPEC.md 5.3) has: "same type,
-  `args` copied when sendable, else their `repr()`". The object itself does not cross (a job
-  has a heap of its own), so identity is lost at that boundary, and that rule says nothing of the
-  traceback, the notes, the cause and the context. Decided:
-  the traceback entries and the notes are copied too, and the cause and the
-  context are converted by the same rule.
+- **What crosses to the waiter** is the exception object itself: the caller's heap adopts the job's (SPEC.md
+  5.3 J2; `jobs.hpp`), so its `args`, traceback, notes, cause and context come with it, and each `result()`
+  raises that object. (This note had them copied.)
 - **A kernel over `SoA[T]`** has its rule already: the first block in block order
   with a violation is replayed row by row and raises, the same exception at the same row for
   any number of threads. Where the replay runs is the job runtime's to say; if on a worker,
@@ -1445,7 +1441,7 @@ needs of exceptions, and where each stands:
 | "Task exception was never retrieved": a report of an exception that is **not pending**, from a finalizer | the report's formatter takes an object (E3; G1 uses it for "Exception ignored") | rule 3 below |
 | A coroutine's return value | `StopIteration.value` (4.2) | rule 2 below |
 | `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred |
-| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), and the object does not cross; its type, `args`, traceback and notes do (decided) | a difference from CPython |
+| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), whose exception object the caller's heap adopts | as in CPython |
 
 The rules this makes explicit, for E1, C3 and C4 to keep:
 
@@ -1466,7 +1462,8 @@ What was not looked at: `contextvars` (not a matter of exceptions), how deep a c
 
 ## What each task takes
 
-The tasks the work was cut into. They are done, but for (d) of question 4 (after C1) and the worker tasks.
+The tasks the work was cut into. They are done, but for (d) of question 4 (after C1) and the worker tasks; C4 is a
+prototype against a mock host (`tests/hosts/tasks`).
 
 - **E1** (`errors.hpp`, `errors.cpp`, `host.h`, `check.hpp`): `Function`, `Traceback` and
   `BaseException` as in question 2, and the built-in hierarchy as classes; in the context, `raised`,
@@ -1526,7 +1523,7 @@ The tasks the work was cut into. They are done, but for (d) of question 4 (after
   failed task's own object by `raise(e)` at its suspension: `e` keeps the traceback it has and
   gains the waiter's frames in front, at each waiter in turn, as CPython's does when several
   tasks await one failed task; its `__context__` is not set to itself. `TaskCancelled` is a
-  class under `BaseException` in E1's hierarchy, with no fields of its own. Rules 1
+  class of the host's under `BaseException`, declared in its stub (SPEC.md 9.4 C6). Rules 1
   and 2 of "Tasks, jobs and asyncio" hold for a coroutine as for a generator: `expect_clear()`
   at each suspension and at the start of each resumption, before the waiter's `raise(e)` or a
   cancellation is thrown in; no `StopIteration` object for an `await` that consumes it.
@@ -1569,6 +1566,4 @@ The tasks the work was cut into. They are done, but for (d) of question 4 (after
   after a `SystemExit`, and after the report of an uncaught exception; after a fatal error
   `stopped` is set and `_Exit` runs, so none is closed.
 - **Worker tasks** (the job runtime and sendable types; not a task): a job
-  is entered through `enter()`, and what crosses to its waiter is decided above: the type, `args`
-  by the job rule, the traceback entries and the notes copied, the cause and the context
-  converted by the same rule.
+  is entered through `enter()`, and its exception object is adopted with its heap (above).

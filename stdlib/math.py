@@ -9,8 +9,8 @@ too large, as mathmodule.c raises them. hypot() and dist() are CPython's vector_
 its exact sum (Shewchuk's partials, then its rounding correction).
 
 The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-argument checks. Snakehead's ints are 64-bit: a result past that wraps modulo 2**64, as int
-arithmetic does, where CPython gives a larger int (SPEC.md 8.1 items 11 and 20). An int passed where a float is
+argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 depends on the arguments': int or float).
 
@@ -700,8 +700,8 @@ def lcm(*integers: int) -> int:
         if a == 0:
             return 0
     # |r| // g * |a|: the division first, on a value that has not wrapped, then the signs, then
-    # the product, which wraps modulo 2**64 as CPython's value would (SPEC.md 8.1 item 11); past
-    # 64 bits a further argument divides a wrapped value, and only two arguments are exact
+    # the product. With an int of a fixed size that wraps as CPython's value would (SPEC.md 8.1 item
+    # 11); a further argument then divides a wrapped value, and only two arguments are exact
     r = 1
     for a in integers:
         q = r // gcd(r, a)
@@ -753,7 +753,7 @@ def comb(n: int, k: int, /) -> int:
     k = min(k, n - k)
     # (n - k + 1) * ... * n / k!, with no division of a product: each prime p <= k is taken
     # out of the factors as often as k! holds it (Legendre's formula), then the factors are
-    # multiplied, so that a result past 64 bits is CPython's value wrapped modulo 2**64
+    # multiplied, so that with an int of a fixed size a result past it is CPython's value wrapped
     # (SPEC.md 8.1 item 11)
     factors = [n - k + j for j in range(1, k + 1)]
     composite = [False] * (k + 1)

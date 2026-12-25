@@ -8,4 +8,4 @@ def heappushpop_max[T](heap: list[T], item: T) -> T: may raise IndexError; may a
 def heapify_max[T](heap: list[T]) -> None: may raise IndexError; may allocate
 def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; noalloc
 def _siftup_max[T](heap: list[T], pos: int) -> None: may raise IndexError; may allocate
-cpp-interface 879d57785736a00a50a4388f5d680d5b
+cpp-interface 56f26fd2d17deeed16461a245619797c

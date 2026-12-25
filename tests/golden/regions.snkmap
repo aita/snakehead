@@ -1,121 +1,120 @@
 snakehead-sourcemap 1
 file regions.cppm regions.py
-30 17 class Payload:
-46 26 class Boom(Exception):
-58 32 class Scope:
-77 89 class Saved:
-92 45 def held(seed: int) -> Iterator[int]:
-138 59 def scoped(seed: int) -> Iterator[int]:
-173 67 def inner(seed: int) -> Iterator[int]:
-216 76 def outer(seed: int) -> Iterator[int]:
-260 100 def dropped(seed: int, sink: Saved) -> Iterator[int]:
-305 114 def nest(seed: int, sink: Saved) -> Iterator[int]:
-343 122 def faulty(seed: int, sink: Saved) -> Iterator[int]:
+37 17 class Payload:
+53 26 class Boom(Exception):
+65 32 class Scope:
+85 89 class Saved:
+100 45 def held(seed: int) -> Iterator[int]:
+147 59 def scoped(seed: int) -> Iterator[int]:
+183 67 def inner(seed: int) -> Iterator[int]:
+227 76 def outer(seed: int) -> Iterator[int]:
+272 100 def dropped(seed: int, sink: Saved) -> Iterator[int]:
+318 114 def nest(seed: int, sink: Saved) -> Iterator[int]:
+357 122 def faulty(seed: int, sink: Saved) -> Iterator[int]:
 file regions.impl.cpp regions.py
-30 18 def __init__(self, seed: int) -> None:
-35 19 self.values = [seed * k + 1 for k in range(6)]
-49 20 self.name = f"payload{seed}"
-f 31 56 18 __init__
-59 22 def total(self) -> int:
-64 23 return sum(self.values)
-f 60 65 22 total
-81 27 def __init__(self, payload: Payload) -> None:
-86 28 super().__init__()
-87 29 self.payload = payload
-f 82 88 27 __init__
-106 33 def __init__(self, payload: Payload) -> None:
-108 34 self.payload = payload
-112 36 def __enter__(self) -> None:
-117 37 print("enter", self.payload.name)
-f 113 119 36 __enter__
-122 39 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-128 41 print("exit", self.payload.name, self.payload.total())
-134 42 return self.payload.total() < 0   # never swallows
-f 123 137 39 __exit__
-152 92 def __init__(self) -> None:
-159 93 self.payloads: list[Payload] = []
-f 153 161 92 __init__
-185 49 try:
-193 52 yield 1
-203 53 yield 2
-212 49 try:
-c 179 220 45 held
-229 50 raise Boom(Payload(seed))
-c 224 248 45 held
-265 48 try:
-277 55 print("caught", e.payload.name, e.payload.total())
-295 48 try:
-300 56 yield 3
-c 252 313 45 held
-383 62 for k in range(3):
-385 63 yield seed + k
-c 379 398 59 scoped
-414 61 with Scope(Payload(seed)):
-443 64 yield -1
-c 402 456 59 scoped
-515 70 for v in p.values:
-525 71 yield v
-c 511 538 67 inner
-554 68 p = Payload(seed)
-565 69 try:
-576 73 print("inner finally", p.name, p.total())
-592 69 try:
-c 542 602 67 inner
-670 80 for v in inner(seed):
-c 665 684 76 outer
-697 81 if v > 3 * seed + 1:
-698 82 break
-701 83 yield v * 10
-c 688 719 76 outer
-736 79 try:
-746 85 print("outer finally")
-748 79 try:
-756 86 yield 0
-c 723 769 76 outer
-835 106 with Scope(p):
-c 830 854 100 dropped
-862 107 for k in range(100):
-864 108 yield seed + k
-c 858 877 100 dropped
-893 104 p = Payload(seed)
-904 105 try:
-914 110 sink.payloads.append(p)
-915 111 print("dropped finally", p.name, len(sink.payloads))
-923 105 try:
-c 881 933 100 dropped
-1002 117 yield from dropped(seed, sink)
-c 997 1016 114 nest
-1033 116 try:
-1043 119 print("nest finally", seed)
-1051 116 try:
-c 1020 1061 114 nest
-1123 126 for k in range(100):
-1125 127 yield seed + k
-c 1119 1138 122 faulty
-1155 125 try:
-1165 129 print("faulty finally", len(sink.payloads))
-1168 130 print(sink.payloads[99].name)
-1183 131 print("never")
-1185 125 try:
-c 1142 1195 122 faulty
-1251 96 def new_saved() -> Saved:
-1258 97 return Saved()
-f 1252 1263 96 new_saved
-1266 134 def saved_total(sink: Saved) -> int:
-1271 135 total = 0
-1272 136 for p in sink.payloads:
-1278 137 total += p.total()
-1283 138 return total
-f 1267 1284 134 saved_total
-1288 141 def garbage(seed: int) -> Payload:
-1296 143 return Payload(seed)
-f 1289 1302 141 garbage
-1306 146 def churn(r: int) -> int:
-1311 148 junk: list[str] = []
-1316 149 for k in range(200):
-1319 150 junk.append(f"j{r}-{k}")
-1325 151 total = 0
-1327 152 for s in junk:
-1331 153 total += len(s)
-1334 154 return total
-f 1307 1335 146 churn
+32 18 def __init__(self, seed: int) -> None:
+36 19 self.values = [seed * k + 1 for k in range(6)]
+42 20 self.name = f"payload{seed}"
+f 33 44 18 __init__
+47 22 def total(self) -> int:
+51 23 return sum(self.values)
+f 48 52 22 total
+55 27 def __init__(self, payload: Payload) -> None:
+59 28 super().__init__()
+60 29 self.payload = payload
+f 56 61 27 __init__
+64 33 def __init__(self, payload: Payload) -> None:
+66 34 self.payload = payload
+70 36 def __enter__(self) -> None:
+74 37 print("enter", self.payload.name)
+f 71 75 36 __enter__
+79 39 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+84 41 print("exit", self.payload.name, self.payload.total())
+88 42 return self.payload.total() < 0   # never swallows
+f 80 90 39 __exit__
+93 92 def __init__(self) -> None:
+97 93 self.payloads: list[Payload] = []
+f 94 98 92 __init__
+111 49 try:
+119 52 yield 1
+129 53 yield 2
+138 49 try:
+c 104 146 45 held
+156 50 raise Boom(Payload(seed))
+c 150 175 45 held
+190 48 try:
+200 55 print("caught", e.payload.name, e.payload.total())
+217 56 yield 3
+c 179 229 45 held
+275 62 for k in range(3):
+277 63 yield seed + k
+c 270 290 59 scoped
+304 61 with Scope(Payload(seed)):
+329 64 yield -1
+c 294 341 59 scoped
+383 70 for v in p.values:
+393 71 yield v
+c 378 406 67 inner
+420 68 p = Payload(seed)
+429 69 try:
+438 73 print("inner finally", p.name, p.total())
+451 69 try:
+c 410 460 67 inner
+505 80 for v in inner(seed):
+c 499 519 76 outer
+533 81 if v > 3 * seed + 1:
+534 82 break
+537 83 yield v * 10
+c 523 555 76 outer
+570 79 try:
+578 85 print("outer finally")
+579 79 try:
+586 86 yield 0
+c 559 598 76 outer
+644 106 with Scope(p):
+c 638 663 100 dropped
+672 107 for k in range(100):
+674 108 yield seed + k
+c 667 687 100 dropped
+701 104 p = Payload(seed)
+710 105 try:
+718 110 sink.payloads.append(p)
+719 111 print("dropped finally", p.name, len(sink.payloads))
+725 105 try:
+c 691 734 100 dropped
+780 117 yield from dropped(seed, sink)
+c 774 794 114 nest
+809 116 try:
+817 119 print("nest finally", seed)
+823 116 try:
+c 798 832 114 nest
+876 126 for k in range(100):
+878 127 yield seed + k
+c 871 891 122 faulty
+906 125 try:
+914 129 print("faulty finally", len(sink.payloads))
+916 130 print(sink.payloads[99].name)
+928 131 print("never")
+929 125 try:
+c 895 938 122 faulty
+974 96 def new_saved() -> Saved:
+979 97 return Saved()
+f 975 981 96 new_saved
+984 134 def saved_total(sink: Saved) -> int:
+988 135 total = 0
+989 136 for p in sink.payloads:
+993 137 total += p.total()
+997 138 return total
+f 985 998 134 saved_total
+1002 141 def garbage(seed: int) -> Payload:
+1007 143 return Payload(seed)
+f 1003 1010 141 garbage
+1014 146 def churn(r: int) -> int:
+1018 148 junk: list[str] = []
+1019 149 for k in range(200):
+1021 150 junk.append(f"j{r}-{k}")
+1025 151 total = 0
+1026 152 for s in junk:
+1027 153 total += len(s)
+1029 154 return total
+f 1015 1030 146 churn

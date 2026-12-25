@@ -15,15 +15,24 @@ export module reservednames;
 
 import snakehead;
 
+namespace snk::reservednames {
+
+namespace py = snakehead;
+
+}  // namespace snk::reservednames
+
 export namespace snk::reservednames {
 
 // reservednames.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (reservednames.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (reservednames.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L4: import a__b import _Up import default import template import delete.errno print(delete.errno.code()) print(default.pick(), template.number()) print(a__b.twice(4), _Up.thrice(4))
+// L4: import a__b import _Up import default import template import delete.errno
+//         print(delete.errno.code()) print(default.pick(), template.number()) print(a__b.twice(4),
+//         _Up.thrice(4))
 void snk_h_start();
 
 }  // namespace snk::reservednames

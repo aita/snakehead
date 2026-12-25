@@ -14,1017 +14,1220 @@ import snakehead;
 
 namespace snk::comp_nested {
 
+constexpr const char* snk_file_ = "comp_nested.py";
+
 // L3: def size(xs: list[int]) -> int:
-SNK_SMALL snakehead::Int size(snakehead::list<snakehead::Int> xs)
+SNK_SMALL Int size(list<Int> xs)
 {
-    return snakehead::len(xs);
+    return py::len(xs);
 }
 
 // L7: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "comp_nested.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 7, void);
+
     // L8: print(
     //         [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
     //     )
-    snakehead::list<snakehead::Int> snk_h_comp_9_8;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_8);
-    for (std::int64_t snk_h_v_a17_9_8 = 0; snk_h_v_a17_9_8 < 1; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(9);
-        const std::int64_t snk_h_v_a17_9_8_end_1 = snakehead::range_block_end(snk_h_v_a17_9_8, 1,
-                                                                              1);
-        for (; snk_h_v_a17_9_8 < snk_h_v_a17_9_8_end_1; snk_h_v_a17_9_8++) {
-            snakehead::shadow::safe_point();
+    list<Int> comp;
+            SNK_ROOTS(comp, (list<Int>) comp_2, (Int) c11_from_1, (list<Int>) comp_3,
+                    (Int) c10_from_1, (list<Int>) comp_4, (Int) c9_from_1, (list<Int>) comp_5,
+                    (Int) c8_from_1, (list<Int>) comp_6, (Int) c7_from_1, (list<Int>) comp_7,
+                    (Int) c6_from_1, (list<Int>) comp_8, (Int) c5_from_1, (list<Int>) comp_9,
+                    (Int) c4_from_1, (list<Int>) comp_10, (Int) c3_from_1, (list<Int>) comp_11,
+                    (Int) c2_from_1, (list<Int>) comp_12, (Int) c1_from_1, (list<Int>) comp_13,
+                    (Int) c1_to_1, (py::RangeLoop<true>) c1_range_1, (Int) c1_big_1, (Int) c2_to_1,
+                    (py::RangeLoop<true>) c2_range_1, (Int) c2_big_1, (Int) c3_to_1,
+                    (py::RangeLoop<true>) c3_range_1, (Int) c3_big_1, (Int) c4_to_1,
+                    (py::RangeLoop<true>) c4_range_1, (Int) c4_big_1, (Int) c5_to_1,
+                    (py::RangeLoop<true>) c5_range_1, (Int) c5_big_1, (Int) c6_to_1,
+                    (py::RangeLoop<true>) c6_range_1, (Int) c6_big_1, (Int) c7_to_1,
+                    (py::RangeLoop<true>) c7_range_1, (Int) c7_big_1, (Int) c8_to_1,
+                    (py::RangeLoop<true>) c8_range_1, (Int) c8_big_1, (Int) c9_to_1,
+                    (py::RangeLoop<true>) c9_range_1, (Int) c9_big_1, (Int) c10_to_1,
+                    (py::RangeLoop<true>) c10_range_1, (Int) c10_big_1, (Int) c11_to_1,
+                    (py::RangeLoop<true>) c11_range_1, (Int) c11_big_1);
+    for (std::int64_t a17 = 0; a17 < 1; ) {  SNK_GC_POLL(9);
+        const std::int64_t a17_end_1 = py::range_block_end(a17, 1, 1);
+        for (; a17 < a17_end_1; a17++) {  SNK_GC();
             // L9: [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-            std::int64_t snk_h_len_of_comp_9_13 = 0;
-            for (std::int64_t snk_h_v_a16_9_13 = 0; snk_h_v_a16_9_13 < 1; ) {
-                SNK_SAFEPOINT(9);
-                const std::int64_t snk_h_v_a16_9_13_end_1 = snakehead::range_block_end(snk_h_v_a16_9_13,
-                                                                                       1, 1);
-                for (; snk_h_v_a16_9_13 < snk_h_v_a16_9_13_end_1; snk_h_v_a16_9_13++) {
+            std::int64_t len_of_comp = 0;
+            for (std::int64_t a16 = 0; a16 < 1; ) {  SNK_POLL(9);
+                const std::int64_t a16_end_1 = py::range_block_end(a16, 1, 1);
+                for (; a16 < a16_end_1; a16++) {
                     // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                    std::int64_t snk_h_len_of_comp_9_18 = 0;
-                    for (std::int64_t snk_h_v_a15_9_18 = 0; snk_h_v_a15_9_18 < 1; ) {
-                        SNK_SAFEPOINT(9);
-                        const std::int64_t snk_h_v_a15_9_18_end_1 = snakehead::range_block_end(snk_h_v_a15_9_18,
-                                                                                               1,
-                                                                                               1);
-                        for (; snk_h_v_a15_9_18 < snk_h_v_a15_9_18_end_1; snk_h_v_a15_9_18++) {
+                    std::int64_t len_of_comp_2 = 0;
+                    for (std::int64_t a15 = 0; a15 < 1; ) {  SNK_POLL(9);
+                        const std::int64_t a15_end_1 = py::range_block_end(a15, 1, 1);
+                        for (; a15 < a15_end_1; a15++) {
                             // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                            std::int64_t snk_h_len_of_comp_9_23 = 0;
-                            for (std::int64_t snk_h_v_a14_9_23 = 0; snk_h_v_a14_9_23 < 1; ) {
-                                SNK_SAFEPOINT(9);
-                                const std::int64_t snk_h_v_a14_9_23_end_1 = snakehead::range_block_end(snk_h_v_a14_9_23,
-                                                                                                       1,
-                                                                                                       1);
-                                for (; snk_h_v_a14_9_23 < snk_h_v_a14_9_23_end_1; snk_h_v_a14_9_23++) {
+                            std::int64_t len_of_comp_3 = 0;
+                            for (std::int64_t a14 = 0; a14 < 1; ) {  SNK_POLL(9);
+                                const std::int64_t a14_end_1 = py::range_block_end(a14, 1, 1);
+                                for (; a14 < a14_end_1; a14++) {
                                     // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                    std::int64_t snk_h_len_of_comp_9_28 = 0;
-                                    for (std::int64_t snk_h_v_a13_9_28 = 0; snk_h_v_a13_9_28 < 1; ) {
-                                        SNK_SAFEPOINT(9);
-                                        const std::int64_t snk_h_v_a13_9_28_end_1 = snakehead::range_block_end(snk_h_v_a13_9_28,
-                                                                                                               1,
-                                                                                                               1);
-                                        for (; snk_h_v_a13_9_28 < snk_h_v_a13_9_28_end_1; snk_h_v_a13_9_28++) {
+                                    std::int64_t len_of_comp_4 = 0;
+                                    for (std::int64_t a13 = 0; a13 < 1; ) {  SNK_POLL(9);
+                                        const std::int64_t a13_end_1 =
+                                                py::range_block_end(a13, 1, 1);
+                                        for (; a13 < a13_end_1; a13++) {
                                             // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                            std::int64_t snk_h_len_of_comp_9_33 = 0;
-                                            for (std::int64_t snk_h_v_a12_9_33 = 0; snk_h_v_a12_9_33 < 1; ) {
-                                                SNK_SAFEPOINT(9);
-                                                const std::int64_t snk_h_v_a12_9_33_end_1 = snakehead::range_block_end(snk_h_v_a12_9_33,
-                                                                                                                       1,
-                                                                                                                       1);
-                                                for (; snk_h_v_a12_9_33 < snk_h_v_a12_9_33_end_1; snk_h_v_a12_9_33++) {
+                                            std::int64_t len_of_comp_5 = 0;
+                                            for (std::int64_t a12 = 0; a12 < 1; ) {  SNK_POLL(9);
+                                                const std::int64_t a12_end_1 =
+                                                        py::range_block_end(a12, 1, 1);
+                                                for (; a12 < a12_end_1; a12++) {
                                                     // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                    std::int64_t snk_h_len_of_comp_9_38 = 0;
-                                                    for (std::int64_t snk_h_v_a11_9_38 = 0; snk_h_v_a11_9_38 < 1; ) {
-                                                        SNK_SAFEPOINT(9);
-                                                        const std::int64_t snk_h_v_a11_9_38_end_1 = snakehead::range_block_end(snk_h_v_a11_9_38,
-                                                                                                                               1,
-                                                                                                                               1);
-                                                        for (; snk_h_v_a11_9_38 < snk_h_v_a11_9_38_end_1; snk_h_v_a11_9_38++) {
+                                                    std::int64_t len_of_comp_6 = 0;
+                                                    for (std::int64_t a11 = 0; a11 < 1; ) {
+                                                                SNK_POLL(9);
+                                                        const std::int64_t a11_end_1 =
+                                                                py::range_block_end(a11, 1, 1);
+                                                        for (; a11 < a11_end_1; a11++) {
                                                             // L9: len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                            std::int64_t snk_h_len_of_comp_9_43 = 0;
-                                                            for (std::int64_t snk_h_v_a10_9_43 = 0; snk_h_v_a10_9_43 < 1; ) {
-                                                                SNK_SAFEPOINT(9);
-                                                                const std::int64_t snk_h_v_a10_9_43_end_1 = snakehead::range_block_end(snk_h_v_a10_9_43,
-                                                                                                                                       1,
-                                                                                                                                       1);
-                                                                for (; snk_h_v_a10_9_43 < snk_h_v_a10_9_43_end_1; snk_h_v_a10_9_43++) {
+                                                            std::int64_t len_of_comp_7 = 0;
+                                                            for (std::int64_t a10 = 0; a10 < 1; ) {
+                                                                        SNK_POLL(9);
+                                                                const std::int64_t a10_end_1 =
+                                                                        py::range_block_end(a10, 1,
+                                                                        1);
+                                                                for (; a10 < a10_end_1; a10++) {
                                                                     // L9: len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                    std::int64_t snk_h_len_of_comp_9_48 = 0;
-                                                                    for (std::int64_t snk_h_v_a9_9_48 = 0; snk_h_v_a9_9_48 < 1; ) {
-                                                                        SNK_SAFEPOINT(9);
-                                                                        const std::int64_t snk_h_v_a9_9_48_end_1 = snakehead::range_block_end(snk_h_v_a9_9_48,
-                                                                                                                                              1,
-                                                                                                                                              1);
-                                                                        for (; snk_h_v_a9_9_48 < snk_h_v_a9_9_48_end_1; snk_h_v_a9_9_48++) {
+                                                                    std::int64_t len_of_comp_8 = 0;
+                                                                    for (std::int64_t a9 = 0;
+                                                                            a9 < 1; ) {
+                                                                                SNK_POLL(9);
+                                                                        const std::int64_t a9_end_1 =
+                                                                                py::range_block_end(a9, 1, 1);
+                                                                        for (; a9 < a9_end_1; a9++) {
                                                                             // L9: len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                            std::int64_t snk_h_len_of_comp_9_53 = 0;
-                                                                            for (std::int64_t snk_h_v_a8_9_53 = 0; snk_h_v_a8_9_53 < 1; ) {
-                                                                                SNK_SAFEPOINT(9);
-                                                                                const std::int64_t snk_h_v_a8_9_53_end_1 = snakehead::range_block_end(snk_h_v_a8_9_53,
-                                                                                                                                                      1,
-                                                                                                                                                      1);
-                                                                                for (; snk_h_v_a8_9_53 < snk_h_v_a8_9_53_end_1; snk_h_v_a8_9_53++) {
+                                                                            std::int64_t len_of_comp_9 =
+                                                                                    0;
+                                                                            for (std::int64_t a8 = 0;
+                                                                                    a8 < 1; ) {
+                                                                                        SNK_POLL(9);
+                                                                                const std::int64_t a8_end_1 =
+                                                                                        py::range_block_end(a8, 1, 1);
+                                                                                for (; a8 < a8_end_1; a8++) {
                                                                                     // L9: len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                    std::int64_t snk_h_len_of_comp_9_58 = 0;
-                                                                                    for (std::int64_t snk_h_v_a7_9_58 = 0; snk_h_v_a7_9_58 < 1; ) {
-                                                                                        SNK_SAFEPOINT(9);
-                                                                                        const std::int64_t snk_h_v_a7_9_58_end_1 = snakehead::range_block_end(snk_h_v_a7_9_58,
-                                                                                                                                                              1,
-                                                                                                                                                              1);
-                                                                                        for (; snk_h_v_a7_9_58 < snk_h_v_a7_9_58_end_1; snk_h_v_a7_9_58++) {
+                                                                                    std::int64_t len_of_comp_10 =
+                                                                                            0;
+                                                                                    for (std::int64_t a7 = 0;
+                                                                                            a7 < 1; ) {
+                                                                                                SNK_POLL(9);
+                                                                                        const std::int64_t a7_end_1 =
+                                                                                                py::range_block_end(a7, 1, 1);
+                                                                                        for (; a7 < a7_end_1; a7++) {
                                                                                             // L9: len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                            std::int64_t snk_h_len_of_comp_9_63 = 0;
-                                                                                            for (std::int64_t snk_h_v_a6_9_63 = 0; snk_h_v_a6_9_63 < 1; ) {
-                                                                                                SNK_SAFEPOINT(9);
-                                                                                                const std::int64_t snk_h_v_a6_9_63_end_1 = snakehead::range_block_end(snk_h_v_a6_9_63,
-                                                                                                                                                                      1,
-                                                                                                                                                                      1);
-                                                                                                for (; snk_h_v_a6_9_63 < snk_h_v_a6_9_63_end_1; snk_h_v_a6_9_63++) {
+                                                                                            std::int64_t len_of_comp_11 =
+                                                                                                    0;
+                                                                                            for (std::int64_t a6 = 0;
+                                                                                                    a6 < 1; ) {
+                                                                                                        SNK_POLL(9);
+                                                                                                const std::int64_t a6_end_1 =
+                                                                                                        py::range_block_end(a6, 1, 1);
+                                                                                                for (; a6 < a6_end_1; a6++) {
                                                                                                     // L9: len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                                    std::int64_t snk_h_len_of_comp_9_68 = 0;
-                                                                                                    for (std::int64_t snk_h_v_a5_9_68 = 0; snk_h_v_a5_9_68 < 1; ) {
-                                                                                                        SNK_SAFEPOINT(9);
-                                                                                                        const std::int64_t snk_h_v_a5_9_68_end_1 = snakehead::range_block_end(snk_h_v_a5_9_68,
-                                                                                                                                                                              1,
-                                                                                                                                                                              1);
-                                                                                                        for (; snk_h_v_a5_9_68 < snk_h_v_a5_9_68_end_1; snk_h_v_a5_9_68++) {
+                                                                                                    std::int64_t len_of_comp_12 =
+                                                                                                            0;
+                                                                                                    for (std::int64_t a5 = 0;
+                                                                                                            a5 < 1; ) {
+                                                                                                                SNK_POLL(9);
+                                                                                                        const std::int64_t a5_end_1 =
+                                                                                                                py::range_block_end(a5, 1, 1);
+                                                                                                        for (; a5 < a5_end_1; a5++) {
                                                                                                             // L9: len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                                            std::int64_t snk_h_len_of_comp_9_73 = 0;
-                                                                                                            for (std::int64_t snk_h_v_a4_9_73 = 0; snk_h_v_a4_9_73 < 1; ) {
-                                                                                                                SNK_SAFEPOINT(9);
-                                                                                                                const std::int64_t snk_h_v_a4_9_73_end_1 = snakehead::range_block_end(snk_h_v_a4_9_73,
-                                                                                                                                                                                      1,
-                                                                                                                                                                                      1);
-                                                                                                                for (; snk_h_v_a4_9_73 < snk_h_v_a4_9_73_end_1; snk_h_v_a4_9_73++) {
+                                                                                                            std::int64_t len_of_comp_13 =
+                                                                                                                    0;
+                                                                                                            for (std::int64_t a4 = 0;
+                                                                                                                    a4 < 1; ) {
+                                                                                                                        SNK_POLL(9);
+                                                                                                                const std::int64_t a4_end_1 =
+                                                                                                                        py::range_block_end(a4, 1, 1);
+                                                                                                                for (; a4 < a4_end_1; a4++) {
                                                                                                                     // L9: len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                                                    std::int64_t snk_h_len_of_comp_9_78 = 0;
-                                                                                                                    for (std::int64_t snk_h_v_a3_9_78 = 0; snk_h_v_a3_9_78 < 1; ) {
-                                                                                                                        SNK_SAFEPOINT(9);
-                                                                                                                        const std::int64_t snk_h_v_a3_9_78_end_1 = snakehead::range_block_end(snk_h_v_a3_9_78,
-                                                                                                                                                                                              1,
-                                                                                                                                                                                              1);
-                                                                                                                        for (; snk_h_v_a3_9_78 < snk_h_v_a3_9_78_end_1; snk_h_v_a3_9_78++) {
-                                                                                                                            // L9: len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                                                            std::int64_t snk_h_len_of_comp_9_83 = 0;
-                                                                                                                            for (std::int64_t snk_h_v_a2_9_83 = 0; snk_h_v_a2_9_83 < 1; ) {
-                                                                                                                                SNK_SAFEPOINT(9);
-                                                                                                                                const std::int64_t snk_h_v_a2_9_83_end_1 = snakehead::range_block_end(snk_h_v_a2_9_83,
-                                                                                                                                                                                                      1,
-                                                                                                                                                                                                      1);
-                                                                                                                                for (; snk_h_v_a2_9_83 < snk_h_v_a2_9_83_end_1; snk_h_v_a2_9_83++) {
-                                                                                                                                    // L9: len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                                                                    std::int64_t snk_h_len_of_comp_9_88 = 0;
-                                                                                                                                    for (std::int64_t snk_h_v_a1_9_88 = 0; snk_h_v_a1_9_88 < 1; ) {
-                                                                                                                                        SNK_SAFEPOINT(9);
-                                                                                                                                        const std::int64_t snk_h_v_a1_9_88_end_1 = snakehead::range_block_end(snk_h_v_a1_9_88,
-                                                                                                                                                                                                              1,
-                                                                                                                                                                                                              1);
-                                                                                                                                        for (; snk_h_v_a1_9_88 < snk_h_v_a1_9_88_end_1; snk_h_v_a1_9_88++) {
-                                                                                                                                            // L9: len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
-                                                                                                                                            std::int64_t snk_h_len_of_comp_9_93 = 0;
-                                                                                                                                            for (std::int64_t snk_h_v_a0_9_93 = 0; snk_h_v_a0_9_93 < 1; snk_h_v_a0_9_93++) {
-                                                                                                                                                snk_h_len_of_comp_9_93 += 1;
+                                                                                                                    std::int64_t len_of_comp_14 =
+                                                                                                                            0;
+                                                                                                                    for (std::int64_t a3 = 0;
+                                                                                                                            a3 < 1; ) {
+                                                                                                                                SNK_POLL(9);
+                                                                                                                        const std::int64_t a3_end_1 =
+                                                                                                                                py::range_block_end(a3, 1, 1);
+                                                                                                                        for (; a3 < a3_end_1; a3++) {
+                                                                                                                            // L9: len([len([len([len([1])
+                                                                                                                            //         for a0 in
+                                                                                                                            //         range(1)]) for a1
+                                                                                                                            //         in range(1)]) for
+                                                                                                                            //         a2 in range(1)])
+                                                                                                                            //         for a3 in
+                                                                                                                            //         range(1)]) for a4
+                                                                                                                            //         in range(1)]) for
+                                                                                                                            //         a5 in range(1)])
+                                                                                                                            //         for a6 in
+                                                                                                                            //         range(1)]) for a7
+                                                                                                                            //         in range(1)]) for
+                                                                                                                            //         a8 in range(1)])
+                                                                                                                            //         for a9 in
+                                                                                                                            //         range(1)]) for a10
+                                                                                                                            //         in range(1)]) for
+                                                                                                                            //         a11 in range(1)])
+                                                                                                                            //         for a12 in
+                                                                                                                            //         range(1)]) for a13
+                                                                                                                            //         in range(1)]) for
+                                                                                                                            //         a14 in range(1)])
+                                                                                                                            //         for a15 in
+                                                                                                                            //         range(1)]) for a16
+                                                                                                                            //         in range(1)]) for
+                                                                                                                            //         a17 in range(1)]
+                                                                                                                            std::int64_t len_of_comp_15 =
+                                                                                                                                    0;
+                                                                                                                            for (std::int64_t a2 = 0;
+                                                                                                                                    a2 < 1; ) {
+                                                                                                                                        SNK_POLL(9);
+                                                                                                                                const std::int64_t a2_end_1 =
+                                                                                                                                        py::range_block_end(a2, 1, 1);
+                                                                                                                                for (; a2 < a2_end_1; a2++) {
+                                                                                                                                    // L9: len([len([len([1]) for
+                                                                                                                                    //         a0 in range(1)])
+                                                                                                                                    //         for a1 in
+                                                                                                                                    //         range(1)]) for a2
+                                                                                                                                    //         in range(1)]) for
+                                                                                                                                    //         a3 in range(1)])
+                                                                                                                                    //         for a4 in
+                                                                                                                                    //         range(1)]) for a5
+                                                                                                                                    //         in range(1)]) for
+                                                                                                                                    //         a6 in range(1)])
+                                                                                                                                    //         for a7 in
+                                                                                                                                    //         range(1)]) for a8
+                                                                                                                                    //         in range(1)]) for
+                                                                                                                                    //         a9 in range(1)])
+                                                                                                                                    //         for a10 in
+                                                                                                                                    //         range(1)]) for a11
+                                                                                                                                    //         in range(1)]) for
+                                                                                                                                    //         a12 in range(1)])
+                                                                                                                                    //         for a13 in
+                                                                                                                                    //         range(1)]) for a14
+                                                                                                                                    //         in range(1)]) for
+                                                                                                                                    //         a15 in range(1)])
+                                                                                                                                    //         for a16 in
+                                                                                                                                    //         range(1)]) for a17
+                                                                                                                                    //         in range(1)]
+                                                                                                                                    std::int64_t len_of_comp_16 =
+                                                                                                                                            0;
+                                                                                                                                    for (std::int64_t a1 = 0;
+                                                                                                                                            a1 < 1; ) {
+                                                                                                                                                SNK_POLL(9);
+                                                                                                                                        const std::int64_t a1_end_1 =
+                                                                                                                                                py::range_block_end(a1, 1, 1);
+                                                                                                                                        for (; a1 < a1_end_1; a1++) {
+                                                                                                                                            // L9: len([len([1]) for a0 in
+                                                                                                                                            //         range(1)]) for a1
+                                                                                                                                            //         in range(1)]) for
+                                                                                                                                            //         a2 in range(1)])
+                                                                                                                                            //         for a3 in
+                                                                                                                                            //         range(1)]) for a4
+                                                                                                                                            //         in range(1)]) for
+                                                                                                                                            //         a5 in range(1)])
+                                                                                                                                            //         for a6 in
+                                                                                                                                            //         range(1)]) for a7
+                                                                                                                                            //         in range(1)]) for
+                                                                                                                                            //         a8 in range(1)])
+                                                                                                                                            //         for a9 in
+                                                                                                                                            //         range(1)]) for a10
+                                                                                                                                            //         in range(1)]) for
+                                                                                                                                            //         a11 in range(1)])
+                                                                                                                                            //         for a12 in
+                                                                                                                                            //         range(1)]) for a13
+                                                                                                                                            //         in range(1)]) for
+                                                                                                                                            //         a14 in range(1)])
+                                                                                                                                            //         for a15 in
+                                                                                                                                            //         range(1)]) for a16
+                                                                                                                                            //         in range(1)]) for
+                                                                                                                                            //         a17 in range(1)]
+                                                                                                                                            std::int64_t len_of_comp_17 =
+                                                                                                                                                    0;
+                                                                                                                                            for (std::int64_t a0 = 0;
+                                                                                                                                                    a0 < 1; a0++) {
+                                                                                                                                                len_of_comp_17 += 1;
                                                                                                                                             }
-                                                                                                                                            snakehead::Int snk_h_item_of_comp_9_88 = snakehead::small(snk_h_len_of_comp_9_93);
-                                                                                                                                            snk_h_len_of_comp_9_88 += 1;
+                                                                                                                                            Int item_of_comp =
+                                                                                                                                                    py::small(len_of_comp_17);
+                                                                                                                                            len_of_comp_16 += 1;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    std::int64_t snk_h_item_of_comp_9_83 = snk_h_len_of_comp_9_88;
-                                                                                                                                    snk_h_len_of_comp_9_83 += 1;
+                                                                                                                                    std::int64_t item_of_comp_2 =
+                                                                                                                                            len_of_comp_16;
+                                                                                                                                    len_of_comp_15 += 1;
                                                                                                                                 }
                                                                                                                             }
-                                                                                                                            std::int64_t snk_h_item_of_comp_9_78 = snk_h_len_of_comp_9_83;
-                                                                                                                            snk_h_len_of_comp_9_78 += 1;
+                                                                                                                            std::int64_t item_of_comp_3 =
+                                                                                                                                    len_of_comp_15;
+                                                                                                                            len_of_comp_14 += 1;
                                                                                                                         }
                                                                                                                     }
-                                                                                                                    std::int64_t snk_h_item_of_comp_9_73 = snk_h_len_of_comp_9_78;
-                                                                                                                    snk_h_len_of_comp_9_73 += 1;
+                                                                                                                    std::int64_t item_of_comp_4 =
+                                                                                                                            len_of_comp_14;
+                                                                                                                    len_of_comp_13 += 1;
                                                                                                                 }
                                                                                                             }
-                                                                                                            std::int64_t snk_h_item_of_comp_9_68 = snk_h_len_of_comp_9_73;
-                                                                                                            snk_h_len_of_comp_9_68 += 1;
+                                                                                                            std::int64_t item_of_comp_5 =
+                                                                                                                    len_of_comp_13;
+                                                                                                            len_of_comp_12 += 1;
                                                                                                         }
                                                                                                     }
-                                                                                                    std::int64_t snk_h_item_of_comp_9_63 = snk_h_len_of_comp_9_68;
-                                                                                                    snk_h_len_of_comp_9_63 += 1;
+                                                                                                    std::int64_t item_of_comp_6 =
+                                                                                                            len_of_comp_12;
+                                                                                                    len_of_comp_11 += 1;
                                                                                                 }
                                                                                             }
-                                                                                            std::int64_t snk_h_item_of_comp_9_58 = snk_h_len_of_comp_9_63;
-                                                                                            snk_h_len_of_comp_9_58 += 1;
+                                                                                            std::int64_t item_of_comp_7 =
+                                                                                                    len_of_comp_11;
+                                                                                            len_of_comp_10 += 1;
                                                                                         }
                                                                                     }
-                                                                                    std::int64_t snk_h_item_of_comp_9_53 = snk_h_len_of_comp_9_58;
-                                                                                    snk_h_len_of_comp_9_53 += 1;
+                                                                                    std::int64_t item_of_comp_8 =
+                                                                                            len_of_comp_10;
+                                                                                    len_of_comp_9 += 1;
                                                                                 }
                                                                             }
-                                                                            std::int64_t snk_h_item_of_comp_9_48 = snk_h_len_of_comp_9_53;
-                                                                            snk_h_len_of_comp_9_48 += 1;
+                                                                            std::int64_t item_of_comp_9 =
+                                                                                    len_of_comp_9;
+                                                                            len_of_comp_8 += 1;
                                                                         }
                                                                     }
-                                                                    std::int64_t snk_h_item_of_comp_9_43 = snk_h_len_of_comp_9_48;
-                                                                    snk_h_len_of_comp_9_43 += 1;
+                                                                    std::int64_t item_of_comp_10 =
+                                                                            len_of_comp_8;
+                                                                    len_of_comp_7 += 1;
                                                                 }
                                                             }
-                                                            std::int64_t snk_h_item_of_comp_9_38 = snk_h_len_of_comp_9_43;
-                                                            snk_h_len_of_comp_9_38 += 1;
+                                                            std::int64_t item_of_comp_11 =
+                                                                    len_of_comp_7;
+                                                            len_of_comp_6 += 1;
                                                         }
                                                     }
-                                                    std::int64_t snk_h_item_of_comp_9_33 = snk_h_len_of_comp_9_38;
-                                                    snk_h_len_of_comp_9_33 += 1;
+                                                    std::int64_t item_of_comp_12 = len_of_comp_6;
+                                                    len_of_comp_5 += 1;
                                                 }
                                             }
-                                            std::int64_t snk_h_item_of_comp_9_28 = snk_h_len_of_comp_9_33;
-                                            snk_h_len_of_comp_9_28 += 1;
+                                            std::int64_t item_of_comp_13 = len_of_comp_5;
+                                            len_of_comp_4 += 1;
                                         }
                                     }
-                                    std::int64_t snk_h_item_of_comp_9_23 = snk_h_len_of_comp_9_28;
-                                    snk_h_len_of_comp_9_23 += 1;
+                                    std::int64_t item_of_comp_14 = len_of_comp_4;
+                                    len_of_comp_3 += 1;
                                 }
                             }
-                            std::int64_t snk_h_item_of_comp_9_18 = snk_h_len_of_comp_9_23;
-                            snk_h_len_of_comp_9_18 += 1;
+                            std::int64_t item_of_comp_15 = len_of_comp_3;
+                            len_of_comp_2 += 1;
                         }
                     }
-                    std::int64_t snk_h_item_of_comp_9_13 = snk_h_len_of_comp_9_18;
-                    snk_h_len_of_comp_9_13 += 1;
+                    std::int64_t item_of_comp_16 = len_of_comp_2;
+                    len_of_comp += 1;
                 }
             }
-            snk_h_comp_9_8.append(snakehead::small(snk_h_len_of_comp_9_13));
+            comp.append(py::small(len_of_comp));
         }
     }
-    snakehead::print(snk_h_comp_9_8);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_8);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(8);
     // L11: print(
-    //          sum(g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
+    //          sum(g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 +
+    //         sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 +
+    //         sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in
+    //         range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in
+    //         range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in
+    //         range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in
+    //         range(1)) for g16 in range(1)) for g17 in range(1))
     //      )
-    std::int64_t snk_h_sum_of_comp_12_11 = 0;
-    for (std::int64_t snk_h_v_g17_12_11 = 0; snk_h_v_g17_12_11 < 1; ) {
-        SNK_SAFEPOINT(12);
-        const std::int64_t snk_h_v_g17_12_11_end_1 = snakehead::range_block_end(snk_h_v_g17_12_11,
-                                                                                1, 1);
-        for (; snk_h_v_g17_12_11 < snk_h_v_g17_12_11_end_1; snk_h_v_g17_12_11++) {
-            // L12: g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-            std::int64_t snk_h_sum_of_comp_12_21 = 0;
-            for (std::int64_t snk_h_v_g16_12_21 = 0; snk_h_v_g16_12_21 < 1; ) {
-                SNK_SAFEPOINT(12);
-                const std::int64_t snk_h_v_g16_12_21_end_1 = snakehead::range_block_end(snk_h_v_g16_12_21,
-                                                                                        1, 1);
-                for (; snk_h_v_g16_12_21 < snk_h_v_g16_12_21_end_1; snk_h_v_g16_12_21++) {
-                    // L12: g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                    std::int64_t snk_h_sum_of_comp_12_31 = 0;
-                    for (std::int64_t snk_h_v_g15_12_31 = 0; snk_h_v_g15_12_31 < 1; ) {
-                        SNK_SAFEPOINT(12);
-                        const std::int64_t snk_h_v_g15_12_31_end_1 = snakehead::range_block_end(snk_h_v_g15_12_31,
-                                                                                                1,
-                                                                                                1);
-                        for (; snk_h_v_g15_12_31 < snk_h_v_g15_12_31_end_1; snk_h_v_g15_12_31++) {
-                            // L12: g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                            std::int64_t snk_h_sum_of_comp_12_41 = 0;
-                            for (std::int64_t snk_h_v_g14_12_41 = 0; snk_h_v_g14_12_41 < 1; ) {
-                                SNK_SAFEPOINT(12);
-                                const std::int64_t snk_h_v_g14_12_41_end_1 = snakehead::range_block_end(snk_h_v_g14_12_41,
-                                                                                                        1,
-                                                                                                        1);
-                                for (; snk_h_v_g14_12_41 < snk_h_v_g14_12_41_end_1; snk_h_v_g14_12_41++) {
-                                    // L12: g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                    std::int64_t snk_h_sum_of_comp_12_51 = 0;
-                                    for (std::int64_t snk_h_v_g13_12_51 = 0; snk_h_v_g13_12_51 < 1; ) {
-                                        SNK_SAFEPOINT(12);
-                                        const std::int64_t snk_h_v_g13_12_51_end_1 = snakehead::range_block_end(snk_h_v_g13_12_51,
-                                                                                                                1,
-                                                                                                                1);
-                                        for (; snk_h_v_g13_12_51 < snk_h_v_g13_12_51_end_1; snk_h_v_g13_12_51++) {
-                                            // L12: g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                            std::int64_t snk_h_sum_of_comp_12_61 = 0;
-                                            for (std::int64_t snk_h_v_g12_12_61 = 0; snk_h_v_g12_12_61 < 1; ) {
-                                                SNK_SAFEPOINT(12);
-                                                const std::int64_t snk_h_v_g12_12_61_end_1 = snakehead::range_block_end(snk_h_v_g12_12_61,
-                                                                                                                        1,
-                                                                                                                        1);
-                                                for (; snk_h_v_g12_12_61 < snk_h_v_g12_12_61_end_1; snk_h_v_g12_12_61++) {
-                                                    // L12: g12 + sum(g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                    std::int64_t snk_h_sum_of_comp_12_71 = 0;
-                                                    for (std::int64_t snk_h_v_g11_12_71 = 0; snk_h_v_g11_12_71 < 1; ) {
-                                                        SNK_SAFEPOINT(12);
-                                                        const std::int64_t snk_h_v_g11_12_71_end_1 = snakehead::range_block_end(snk_h_v_g11_12_71,
-                                                                                                                                1,
-                                                                                                                                1);
-                                                        for (; snk_h_v_g11_12_71 < snk_h_v_g11_12_71_end_1; snk_h_v_g11_12_71++) {
-                                                            // L12: g11 + sum(g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                            std::int64_t snk_h_sum_of_comp_12_81 = 0;
-                                                            for (std::int64_t snk_h_v_g10_12_81 = 0; snk_h_v_g10_12_81 < 1; ) {
-                                                                SNK_SAFEPOINT(12);
-                                                                const std::int64_t snk_h_v_g10_12_81_end_1 = snakehead::range_block_end(snk_h_v_g10_12_81,
-                                                                                                                                        1,
-                                                                                                                                        1);
-                                                                for (; snk_h_v_g10_12_81 < snk_h_v_g10_12_81_end_1; snk_h_v_g10_12_81++) {
-                                                                    // L12: g10 + sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                    std::int64_t snk_h_sum_of_comp_12_91 = 0;
-                                                                    for (std::int64_t snk_h_v_g9_12_91 = 0; snk_h_v_g9_12_91 < 1; ) {
-                                                                        SNK_SAFEPOINT(12);
-                                                                        const std::int64_t snk_h_v_g9_12_91_end_1 = snakehead::range_block_end(snk_h_v_g9_12_91,
-                                                                                                                                               1,
-                                                                                                                                               1);
-                                                                        for (; snk_h_v_g9_12_91 < snk_h_v_g9_12_91_end_1; snk_h_v_g9_12_91++) {
-                                                                            // L12: g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                            std::int64_t snk_h_sum_of_comp_12_100 = 0;
-                                                                            for (std::int64_t snk_h_v_g8_12_100 = 0; snk_h_v_g8_12_100 < 1; ) {
-                                                                                SNK_SAFEPOINT(12);
-                                                                                const std::int64_t snk_h_v_g8_12_100_end_1 = snakehead::range_block_end(snk_h_v_g8_12_100,
-                                                                                                                                                        1,
-                                                                                                                                                        1);
-                                                                                for (; snk_h_v_g8_12_100 < snk_h_v_g8_12_100_end_1; snk_h_v_g8_12_100++) {
-                                                                                    // L12: g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                    std::int64_t snk_h_sum_of_comp_12_109 = 0;
-                                                                                    for (std::int64_t snk_h_v_g7_12_109 = 0; snk_h_v_g7_12_109 < 1; ) {
-                                                                                        SNK_SAFEPOINT(12);
-                                                                                        const std::int64_t snk_h_v_g7_12_109_end_1 = snakehead::range_block_end(snk_h_v_g7_12_109,
-                                                                                                                                                                1,
-                                                                                                                                                                1);
-                                                                                        for (; snk_h_v_g7_12_109 < snk_h_v_g7_12_109_end_1; snk_h_v_g7_12_109++) {
-                                                                                            // L12: g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                            std::int64_t snk_h_sum_of_comp_12_118 = 0;
-                                                                                            for (std::int64_t snk_h_v_g6_12_118 = 0; snk_h_v_g6_12_118 < 1; ) {
-                                                                                                SNK_SAFEPOINT(12);
-                                                                                                const std::int64_t snk_h_v_g6_12_118_end_1 = snakehead::range_block_end(snk_h_v_g6_12_118,
-                                                                                                                                                                        1,
-                                                                                                                                                                        1);
-                                                                                                for (; snk_h_v_g6_12_118 < snk_h_v_g6_12_118_end_1; snk_h_v_g6_12_118++) {
-                                                                                                    // L12: g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                                    std::int64_t snk_h_sum_of_comp_12_127 = 0;
-                                                                                                    for (std::int64_t snk_h_v_g5_12_127 = 0; snk_h_v_g5_12_127 < 1; ) {
-                                                                                                        SNK_SAFEPOINT(12);
-                                                                                                        const std::int64_t snk_h_v_g5_12_127_end_1 = snakehead::range_block_end(snk_h_v_g5_12_127,
-                                                                                                                                                                                1,
-                                                                                                                                                                                1);
-                                                                                                        for (; snk_h_v_g5_12_127 < snk_h_v_g5_12_127_end_1; snk_h_v_g5_12_127++) {
-                                                                                                            // L12: g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                                            std::int64_t snk_h_sum_of_comp_12_136 = 0;
-                                                                                                            for (std::int64_t snk_h_v_g4_12_136 = 0; snk_h_v_g4_12_136 < 1; ) {
-                                                                                                                SNK_SAFEPOINT(12);
-                                                                                                                const std::int64_t snk_h_v_g4_12_136_end_1 = snakehead::range_block_end(snk_h_v_g4_12_136,
-                                                                                                                                                                                        1,
-                                                                                                                                                                                        1);
-                                                                                                                for (; snk_h_v_g4_12_136 < snk_h_v_g4_12_136_end_1; snk_h_v_g4_12_136++) {
-                                                                                                                    // L12: g4 + sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                                                    std::int64_t snk_h_sum_of_comp_12_145 = 0;
-                                                                                                                    for (std::int64_t snk_h_v_g3_12_145 = 0; snk_h_v_g3_12_145 < 1; ) {
-                                                                                                                        SNK_SAFEPOINT(12);
-                                                                                                                        const std::int64_t snk_h_v_g3_12_145_end_1 = snakehead::range_block_end(snk_h_v_g3_12_145,
-                                                                                                                                                                                                1,
-                                                                                                                                                                                                1);
-                                                                                                                        for (; snk_h_v_g3_12_145 < snk_h_v_g3_12_145_end_1; snk_h_v_g3_12_145++) {
-                                                                                                                            // L12: g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                                                            std::int64_t snk_h_sum_of_comp_12_154 = 0;
-                                                                                                                            for (std::int64_t snk_h_v_g2_12_154 = 0; snk_h_v_g2_12_154 < 1; ) {
-                                                                                                                                SNK_SAFEPOINT(12);
-                                                                                                                                const std::int64_t snk_h_v_g2_12_154_end_1 = snakehead::range_block_end(snk_h_v_g2_12_154,
-                                                                                                                                                                                                        1,
-                                                                                                                                                                                                        1);
-                                                                                                                                for (; snk_h_v_g2_12_154 < snk_h_v_g2_12_154_end_1; snk_h_v_g2_12_154++) {
-                                                                                                                                    // L12: g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                                                                    std::int64_t snk_h_sum_of_comp_12_163 = 0;
-                                                                                                                                    for (std::int64_t snk_h_v_g1_12_163 = 0; snk_h_v_g1_12_163 < 1; ) {
-                                                                                                                                        SNK_SAFEPOINT(12);
-                                                                                                                                        const std::int64_t snk_h_v_g1_12_163_end_1 = snakehead::range_block_end(snk_h_v_g1_12_163,
-                                                                                                                                                                                                                1,
-                                                                                                                                                                                                                1);
-                                                                                                                                        for (; snk_h_v_g1_12_163 < snk_h_v_g1_12_163_end_1; snk_h_v_g1_12_163++) {
-                                                                                                                                            // L12: g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for g17 in range(1))
-                                                                                                                                            std::int64_t snk_h_sum_of_comp_12_172 = 0;
-                                                                                                                                            for (std::int64_t snk_h_v_g0_12_172 = 0; snk_h_v_g0_12_172 < 1; snk_h_v_g0_12_172++) {
-                                                                                                                                                snk_h_sum_of_comp_12_172 += snk_h_v_g0_12_172 + 1;
+    std::int64_t sum_of_comp = 0;
+    for (std::int64_t g17 = 0; g17 < 1; ) {  SNK_POLL(12);
+        const std::int64_t g17_end_1 = py::range_block_end(g17, 1, 1);
+        for (; g17 < g17_end_1; g17++) {
+            // L12: g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 +
+            //         sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 +
+            //         sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in
+            //         range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6
+            //         in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for
+            //         g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in
+            //         range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for
+            //         g17 in range(1))
+            std::int64_t sum_of_comp_2 = 0;
+            for (std::int64_t g16 = 0; g16 < 1; ) {  SNK_POLL(12);
+                const std::int64_t g16_end_1 = py::range_block_end(g16, 1, 1);
+                for (; g16 < g16_end_1; g16++) {
+                    // L12: g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9
+                    //         + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 +
+                    //         sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in
+                    //         range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1))
+                    //         for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in
+                    //         range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in
+                    //         range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in
+                    //         range(1)) for g16 in range(1)) for g17 in range(1))
+                    std::int64_t sum_of_comp_3 = 0;
+                    for (std::int64_t g15 = 0; g15 < 1; ) {  SNK_POLL(12);
+                        const std::int64_t g15_end_1 = py::range_block_end(g15, 1, 1);
+                        for (; g15 < g15_end_1; g15++) {
+                            // L12: g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 +
+                            //         sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2
+                            //         + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1))
+                            //         for g2 in range(1)) for g3 in range(1)) for g4 in range(1))
+                            //         for g5 in range(1)) for g6 in range(1)) for g7 in range(1))
+                            //         for g8 in range(1)) for g9 in range(1)) for g10 in range(1))
+                            //         for g11 in range(1)) for g12 in range(1)) for g13 in
+                            //         range(1)) for g14 in range(1)) for g15 in range(1)) for g16
+                            //         in range(1)) for g17 in range(1))
+                            std::int64_t sum_of_comp_4 = 0;
+                            for (std::int64_t g14 = 0; g14 < 1; ) {  SNK_POLL(12);
+                                const std::int64_t g14_end_1 = py::range_block_end(g14, 1, 1);
+                                for (; g14 < g14_end_1; g14++) {
+                                    // L12: g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 +
+                                    //         sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 +
+                                    //         sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for
+                                    //         g1 in range(1)) for g2 in range(1)) for g3 in
+                                    //         range(1)) for g4 in range(1)) for g5 in range(1)) for
+                                    //         g6 in range(1)) for g7 in range(1)) for g8 in
+                                    //         range(1)) for g9 in range(1)) for g10 in range(1))
+                                    //         for g11 in range(1)) for g12 in range(1)) for g13 in
+                                    //         range(1)) for g14 in range(1)) for g15 in range(1))
+                                    //         for g16 in range(1)) for g17 in range(1))
+                                    std::int64_t sum_of_comp_5 = 0;
+                                    for (std::int64_t g13 = 0; g13 < 1; ) {  SNK_POLL(12);
+                                        const std::int64_t g13_end_1 =
+                                                py::range_block_end(g13, 1, 1);
+                                        for (; g13 < g13_end_1; g13++) {
+                                            // L12: g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 +
+                                            //         sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 +
+                                            //         sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0
+                                            //         in range(1)) for g1 in range(1)) for g2 in
+                                            //         range(1)) for g3 in range(1)) for g4 in
+                                            //         range(1)) for g5 in range(1)) for g6 in
+                                            //         range(1)) for g7 in range(1)) for g8 in
+                                            //         range(1)) for g9 in range(1)) for g10 in
+                                            //         range(1)) for g11 in range(1)) for g12 in
+                                            //         range(1)) for g13 in range(1)) for g14 in
+                                            //         range(1)) for g15 in range(1)) for g16 in
+                                            //         range(1)) for g17 in range(1))
+                                            std::int64_t sum_of_comp_6 = 0;
+                                            for (std::int64_t g12 = 0; g12 < 1; ) {  SNK_POLL(12);
+                                                const std::int64_t g12_end_1 =
+                                                        py::range_block_end(g12, 1, 1);
+                                                for (; g12 < g12_end_1; g12++) {
+                                                    // L12: g12 + sum(g11 + sum(g10 + sum(g9 +
+                                                    //         sum(g8 + sum(g7 + sum(g6 + sum(g5 +
+                                                    //         sum(g4 + sum(g3 + sum(g2 + sum(g1 +
+                                                    //         sum(g0 + 1 for g0 in range(1)) for g1
+                                                    //         in range(1)) for g2 in range(1)) for
+                                                    //         g3 in range(1)) for g4 in range(1))
+                                                    //         for g5 in range(1)) for g6 in
+                                                    //         range(1)) for g7 in range(1)) for g8
+                                                    //         in range(1)) for g9 in range(1)) for
+                                                    //         g10 in range(1)) for g11 in range(1))
+                                                    //         for g12 in range(1)) for g13 in
+                                                    //         range(1)) for g14 in range(1)) for
+                                                    //         g15 in range(1)) for g16 in range(1))
+                                                    //         for g17 in range(1))
+                                                    std::int64_t sum_of_comp_7 = 0;
+                                                    for (std::int64_t g11 = 0; g11 < 1; ) {
+                                                                SNK_POLL(12);
+                                                        const std::int64_t g11_end_1 =
+                                                                py::range_block_end(g11, 1, 1);
+                                                        for (; g11 < g11_end_1; g11++) {
+                                                            // L12: g11 + sum(g10 + sum(g9 + sum(g8
+                                                            //         + sum(g7 + sum(g6 + sum(g5 +
+                                                            //         sum(g4 + sum(g3 + sum(g2 +
+                                                            //         sum(g1 + sum(g0 + 1 for g0 in
+                                                            //         range(1)) for g1 in range(1))
+                                                            //         for g2 in range(1)) for g3 in
+                                                            //         range(1)) for g4 in range(1))
+                                                            //         for g5 in range(1)) for g6 in
+                                                            //         range(1)) for g7 in range(1))
+                                                            //         for g8 in range(1)) for g9 in
+                                                            //         range(1)) for g10 in
+                                                            //         range(1)) for g11 in
+                                                            //         range(1)) for g12 in
+                                                            //         range(1)) for g13 in
+                                                            //         range(1)) for g14 in
+                                                            //         range(1)) for g15 in
+                                                            //         range(1)) for g16 in
+                                                            //         range(1)) for g17 in
+                                                            //         range(1))
+                                                            std::int64_t sum_of_comp_8 = 0;
+                                                            for (std::int64_t g10 = 0; g10 < 1; ) {
+                                                                        SNK_POLL(12);
+                                                                const std::int64_t g10_end_1 =
+                                                                        py::range_block_end(g10, 1,
+                                                                        1);
+                                                                for (; g10 < g10_end_1; g10++) {
+                                                                    // L12: g10 + sum(g9 + sum(g8 +
+                                                                    //         sum(g7 + sum(g6 +
+                                                                    //         sum(g5 + sum(g4 +
+                                                                    //         sum(g3 + sum(g2 +
+                                                                    //         sum(g1 + sum(g0 + 1
+                                                                    //         for g0 in range(1))
+                                                                    //         for g1 in range(1))
+                                                                    //         for g2 in range(1))
+                                                                    //         for g3 in range(1))
+                                                                    //         for g4 in range(1))
+                                                                    //         for g5 in range(1))
+                                                                    //         for g6 in range(1))
+                                                                    //         for g7 in range(1))
+                                                                    //         for g8 in range(1))
+                                                                    //         for g9 in range(1))
+                                                                    //         for g10 in range(1))
+                                                                    //         for g11 in range(1))
+                                                                    //         for g12 in range(1))
+                                                                    //         for g13 in range(1))
+                                                                    //         for g14 in range(1))
+                                                                    //         for g15 in range(1))
+                                                                    //         for g16 in range(1))
+                                                                    //         for g17 in range(1))
+                                                                    std::int64_t sum_of_comp_9 = 0;
+                                                                    for (std::int64_t g9 = 0;
+                                                                            g9 < 1; ) {
+                                                                                SNK_POLL(12);
+                                                                        const std::int64_t g9_end_1 =
+                                                                                py::range_block_end(g9, 1, 1);
+                                                                        for (; g9 < g9_end_1; g9++) {
+                                                                            // L12: g9 + sum(g8 + sum(g7 +
+                                                                            //         sum(g6 + sum(g5 +
+                                                                            //         sum(g4 + sum(g3 +
+                                                                            //         sum(g2 + sum(g1 +
+                                                                            //         sum(g0 + 1 for g0
+                                                                            //         in range(1)) for g1
+                                                                            //         in range(1)) for g2
+                                                                            //         in range(1)) for g3
+                                                                            //         in range(1)) for g4
+                                                                            //         in range(1)) for g5
+                                                                            //         in range(1)) for g6
+                                                                            //         in range(1)) for g7
+                                                                            //         in range(1)) for g8
+                                                                            //         in range(1)) for g9
+                                                                            //         in range(1)) for
+                                                                            //         g10 in range(1))
+                                                                            //         for g11 in
+                                                                            //         range(1)) for g12
+                                                                            //         in range(1)) for
+                                                                            //         g13 in range(1))
+                                                                            //         for g14 in
+                                                                            //         range(1)) for g15
+                                                                            //         in range(1)) for
+                                                                            //         g16 in range(1))
+                                                                            //         for g17 in
+                                                                            //         range(1))
+                                                                            std::int64_t sum_of_comp_10 =
+                                                                                    0;
+                                                                            for (std::int64_t g8 = 0;
+                                                                                    g8 < 1; ) {
+                                                                                        SNK_POLL(12);
+                                                                                const std::int64_t g8_end_1 =
+                                                                                        py::range_block_end(g8, 1, 1);
+                                                                                for (; g8 < g8_end_1; g8++) {
+                                                                                    // L12: g8 + sum(g7 + sum(g6 +
+                                                                                    //         sum(g5 + sum(g4 +
+                                                                                    //         sum(g3 + sum(g2 +
+                                                                                    //         sum(g1 + sum(g0 + 1
+                                                                                    //         for g0 in range(1))
+                                                                                    //         for g1 in range(1))
+                                                                                    //         for g2 in range(1))
+                                                                                    //         for g3 in range(1))
+                                                                                    //         for g4 in range(1))
+                                                                                    //         for g5 in range(1))
+                                                                                    //         for g6 in range(1))
+                                                                                    //         for g7 in range(1))
+                                                                                    //         for g8 in range(1))
+                                                                                    //         for g9 in range(1))
+                                                                                    //         for g10 in
+                                                                                    //         range(1)) for g11
+                                                                                    //         in range(1)) for
+                                                                                    //         g12 in range(1))
+                                                                                    //         for g13 in
+                                                                                    //         range(1)) for g14
+                                                                                    //         in range(1)) for
+                                                                                    //         g15 in range(1))
+                                                                                    //         for g16 in
+                                                                                    //         range(1)) for g17
+                                                                                    //         in range(1))
+                                                                                    std::int64_t sum_of_comp_11 =
+                                                                                            0;
+                                                                                    for (std::int64_t g7 = 0;
+                                                                                            g7 < 1; ) {
+                                                                                                SNK_POLL(12);
+                                                                                        const std::int64_t g7_end_1 =
+                                                                                                py::range_block_end(g7, 1, 1);
+                                                                                        for (; g7 < g7_end_1; g7++) {
+                                                                                            // L12: g7 + sum(g6 + sum(g5 +
+                                                                                            //         sum(g4 + sum(g3 +
+                                                                                            //         sum(g2 + sum(g1 +
+                                                                                            //         sum(g0 + 1 for g0
+                                                                                            //         in range(1)) for g1
+                                                                                            //         in range(1)) for g2
+                                                                                            //         in range(1)) for g3
+                                                                                            //         in range(1)) for g4
+                                                                                            //         in range(1)) for g5
+                                                                                            //         in range(1)) for g6
+                                                                                            //         in range(1)) for g7
+                                                                                            //         in range(1)) for g8
+                                                                                            //         in range(1)) for g9
+                                                                                            //         in range(1)) for
+                                                                                            //         g10 in range(1))
+                                                                                            //         for g11 in
+                                                                                            //         range(1)) for g12
+                                                                                            //         in range(1)) for
+                                                                                            //         g13 in range(1))
+                                                                                            //         for g14 in
+                                                                                            //         range(1)) for g15
+                                                                                            //         in range(1)) for
+                                                                                            //         g16 in range(1))
+                                                                                            //         for g17 in
+                                                                                            //         range(1))
+                                                                                            std::int64_t sum_of_comp_12 =
+                                                                                                    0;
+                                                                                            for (std::int64_t g6 = 0;
+                                                                                                    g6 < 1; ) {
+                                                                                                        SNK_POLL(12);
+                                                                                                const std::int64_t g6_end_1 =
+                                                                                                        py::range_block_end(g6, 1, 1);
+                                                                                                for (; g6 < g6_end_1; g6++) {
+                                                                                                    // L12: g6 + sum(g5 + sum(g4 +
+                                                                                                    //         sum(g3 + sum(g2 +
+                                                                                                    //         sum(g1 + sum(g0 + 1
+                                                                                                    //         for g0 in range(1))
+                                                                                                    //         for g1 in range(1))
+                                                                                                    //         for g2 in range(1))
+                                                                                                    //         for g3 in range(1))
+                                                                                                    //         for g4 in range(1))
+                                                                                                    //         for g5 in range(1))
+                                                                                                    //         for g6 in range(1))
+                                                                                                    //         for g7 in range(1))
+                                                                                                    //         for g8 in range(1))
+                                                                                                    //         for g9 in range(1))
+                                                                                                    //         for g10 in
+                                                                                                    //         range(1)) for g11
+                                                                                                    //         in range(1)) for
+                                                                                                    //         g12 in range(1))
+                                                                                                    //         for g13 in
+                                                                                                    //         range(1)) for g14
+                                                                                                    //         in range(1)) for
+                                                                                                    //         g15 in range(1))
+                                                                                                    //         for g16 in
+                                                                                                    //         range(1)) for g17
+                                                                                                    //         in range(1))
+                                                                                                    std::int64_t sum_of_comp_13 =
+                                                                                                            0;
+                                                                                                    for (std::int64_t g5 = 0;
+                                                                                                            g5 < 1; ) {
+                                                                                                                SNK_POLL(12);
+                                                                                                        const std::int64_t g5_end_1 =
+                                                                                                                py::range_block_end(g5, 1, 1);
+                                                                                                        for (; g5 < g5_end_1; g5++) {
+                                                                                                            // L12: g5 + sum(g4 + sum(g3 +
+                                                                                                            //         sum(g2 + sum(g1 +
+                                                                                                            //         sum(g0 + 1 for g0
+                                                                                                            //         in range(1)) for g1
+                                                                                                            //         in range(1)) for g2
+                                                                                                            //         in range(1)) for g3
+                                                                                                            //         in range(1)) for g4
+                                                                                                            //         in range(1)) for g5
+                                                                                                            //         in range(1)) for g6
+                                                                                                            //         in range(1)) for g7
+                                                                                                            //         in range(1)) for g8
+                                                                                                            //         in range(1)) for g9
+                                                                                                            //         in range(1)) for
+                                                                                                            //         g10 in range(1))
+                                                                                                            //         for g11 in
+                                                                                                            //         range(1)) for g12
+                                                                                                            //         in range(1)) for
+                                                                                                            //         g13 in range(1))
+                                                                                                            //         for g14 in
+                                                                                                            //         range(1)) for g15
+                                                                                                            //         in range(1)) for
+                                                                                                            //         g16 in range(1))
+                                                                                                            //         for g17 in
+                                                                                                            //         range(1))
+                                                                                                            std::int64_t sum_of_comp_14 =
+                                                                                                                    0;
+                                                                                                            for (std::int64_t g4 = 0;
+                                                                                                                    g4 < 1; ) {
+                                                                                                                        SNK_POLL(12);
+                                                                                                                const std::int64_t g4_end_1 =
+                                                                                                                        py::range_block_end(g4, 1, 1);
+                                                                                                                for (; g4 < g4_end_1; g4++) {
+                                                                                                                    // L12: g4 + sum(g3 + sum(g2 +
+                                                                                                                    //         sum(g1 + sum(g0 + 1
+                                                                                                                    //         for g0 in range(1))
+                                                                                                                    //         for g1 in range(1))
+                                                                                                                    //         for g2 in range(1))
+                                                                                                                    //         for g3 in range(1))
+                                                                                                                    //         for g4 in range(1))
+                                                                                                                    //         for g5 in range(1))
+                                                                                                                    //         for g6 in range(1))
+                                                                                                                    //         for g7 in range(1))
+                                                                                                                    //         for g8 in range(1))
+                                                                                                                    //         for g9 in range(1))
+                                                                                                                    //         for g10 in
+                                                                                                                    //         range(1)) for g11
+                                                                                                                    //         in range(1)) for
+                                                                                                                    //         g12 in range(1))
+                                                                                                                    //         for g13 in
+                                                                                                                    //         range(1)) for g14
+                                                                                                                    //         in range(1)) for
+                                                                                                                    //         g15 in range(1))
+                                                                                                                    //         for g16 in
+                                                                                                                    //         range(1)) for g17
+                                                                                                                    //         in range(1))
+                                                                                                                    std::int64_t sum_of_comp_15 =
+                                                                                                                            0;
+                                                                                                                    for (std::int64_t g3 = 0;
+                                                                                                                            g3 < 1; ) {
+                                                                                                                                SNK_POLL(12);
+                                                                                                                        const std::int64_t g3_end_1 =
+                                                                                                                                py::range_block_end(g3, 1, 1);
+                                                                                                                        for (; g3 < g3_end_1; g3++) {
+                                                                                                                            // L12: g3 + sum(g2 + sum(g1 +
+                                                                                                                            //         sum(g0 + 1 for g0
+                                                                                                                            //         in range(1)) for g1
+                                                                                                                            //         in range(1)) for g2
+                                                                                                                            //         in range(1)) for g3
+                                                                                                                            //         in range(1)) for g4
+                                                                                                                            //         in range(1)) for g5
+                                                                                                                            //         in range(1)) for g6
+                                                                                                                            //         in range(1)) for g7
+                                                                                                                            //         in range(1)) for g8
+                                                                                                                            //         in range(1)) for g9
+                                                                                                                            //         in range(1)) for
+                                                                                                                            //         g10 in range(1))
+                                                                                                                            //         for g11 in
+                                                                                                                            //         range(1)) for g12
+                                                                                                                            //         in range(1)) for
+                                                                                                                            //         g13 in range(1))
+                                                                                                                            //         for g14 in
+                                                                                                                            //         range(1)) for g15
+                                                                                                                            //         in range(1)) for
+                                                                                                                            //         g16 in range(1))
+                                                                                                                            //         for g17 in
+                                                                                                                            //         range(1))
+                                                                                                                            std::int64_t sum_of_comp_16 =
+                                                                                                                                    0;
+                                                                                                                            for (std::int64_t g2 = 0;
+                                                                                                                                    g2 < 1; ) {
+                                                                                                                                        SNK_POLL(12);
+                                                                                                                                const std::int64_t g2_end_1 =
+                                                                                                                                        py::range_block_end(g2, 1, 1);
+                                                                                                                                for (; g2 < g2_end_1; g2++) {
+                                                                                                                                    // L12: g2 + sum(g1 + sum(g0 +
+                                                                                                                                    //         1 for g0 in
+                                                                                                                                    //         range(1)) for g1 in
+                                                                                                                                    //         range(1)) for g2 in
+                                                                                                                                    //         range(1)) for g3 in
+                                                                                                                                    //         range(1)) for g4 in
+                                                                                                                                    //         range(1)) for g5 in
+                                                                                                                                    //         range(1)) for g6 in
+                                                                                                                                    //         range(1)) for g7 in
+                                                                                                                                    //         range(1)) for g8 in
+                                                                                                                                    //         range(1)) for g9 in
+                                                                                                                                    //         range(1)) for g10
+                                                                                                                                    //         in range(1)) for
+                                                                                                                                    //         g11 in range(1))
+                                                                                                                                    //         for g12 in
+                                                                                                                                    //         range(1)) for g13
+                                                                                                                                    //         in range(1)) for
+                                                                                                                                    //         g14 in range(1))
+                                                                                                                                    //         for g15 in
+                                                                                                                                    //         range(1)) for g16
+                                                                                                                                    //         in range(1)) for
+                                                                                                                                    //         g17 in range(1))
+                                                                                                                                    std::int64_t sum_of_comp_17 =
+                                                                                                                                            0;
+                                                                                                                                    for (std::int64_t g1 = 0;
+                                                                                                                                            g1 < 1; ) {
+                                                                                                                                                SNK_POLL(12);
+                                                                                                                                        const std::int64_t g1_end_1 =
+                                                                                                                                                py::range_block_end(g1, 1, 1);
+                                                                                                                                        for (; g1 < g1_end_1; g1++) {
+                                                                                                                                            // L12: g1 + sum(g0 + 1 for g0
+                                                                                                                                            //         in range(1)) for g1
+                                                                                                                                            //         in range(1)) for g2
+                                                                                                                                            //         in range(1)) for g3
+                                                                                                                                            //         in range(1)) for g4
+                                                                                                                                            //         in range(1)) for g5
+                                                                                                                                            //         in range(1)) for g6
+                                                                                                                                            //         in range(1)) for g7
+                                                                                                                                            //         in range(1)) for g8
+                                                                                                                                            //         in range(1)) for g9
+                                                                                                                                            //         in range(1)) for
+                                                                                                                                            //         g10 in range(1))
+                                                                                                                                            //         for g11 in
+                                                                                                                                            //         range(1)) for g12
+                                                                                                                                            //         in range(1)) for
+                                                                                                                                            //         g13 in range(1))
+                                                                                                                                            //         for g14 in
+                                                                                                                                            //         range(1)) for g15
+                                                                                                                                            //         in range(1)) for
+                                                                                                                                            //         g16 in range(1))
+                                                                                                                                            //         for g17 in
+                                                                                                                                            //         range(1))
+                                                                                                                                            std::int64_t sum_of_comp_18 =
+                                                                                                                                                    0;
+                                                                                                                                            for (std::int64_t g0 = 0;
+                                                                                                                                                    g0 < 1; g0++) {
+                                                                                                                                                sum_of_comp_18 += g0 + 1;
                                                                                                                                             }
-                                                                                                                                            snk_h_sum_of_comp_12_163 += snk_h_v_g1_12_163 + snk_h_sum_of_comp_12_172;
+                                                                                                                                            sum_of_comp_17 += g1 +
+                                                                                                                                                    sum_of_comp_18;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    snk_h_sum_of_comp_12_154 += snk_h_v_g2_12_154 + snk_h_sum_of_comp_12_163;
+                                                                                                                                    sum_of_comp_16 += g2 +
+                                                                                                                                            sum_of_comp_17;
                                                                                                                                 }
                                                                                                                             }
-                                                                                                                            snk_h_sum_of_comp_12_145 += snk_h_v_g3_12_145 + snk_h_sum_of_comp_12_154;
+                                                                                                                            sum_of_comp_15 += g3 +
+                                                                                                                                    sum_of_comp_16;
                                                                                                                         }
                                                                                                                     }
-                                                                                                                    snk_h_sum_of_comp_12_136 += snk_h_v_g4_12_136 + snk_h_sum_of_comp_12_145;
+                                                                                                                    sum_of_comp_14 += g4 +
+                                                                                                                            sum_of_comp_15;
                                                                                                                 }
                                                                                                             }
-                                                                                                            snk_h_sum_of_comp_12_127 += snk_h_v_g5_12_127 + snk_h_sum_of_comp_12_136;
+                                                                                                            sum_of_comp_13 += g5 +
+                                                                                                                    sum_of_comp_14;
                                                                                                         }
                                                                                                     }
-                                                                                                    snk_h_sum_of_comp_12_118 += snk_h_v_g6_12_118 + snk_h_sum_of_comp_12_127;
+                                                                                                    sum_of_comp_12 += g6 +
+                                                                                                            sum_of_comp_13;
                                                                                                 }
                                                                                             }
-                                                                                            snk_h_sum_of_comp_12_109 += snk_h_v_g7_12_109 + snk_h_sum_of_comp_12_118;
+                                                                                            sum_of_comp_11 += g7 +
+                                                                                                    sum_of_comp_12;
                                                                                         }
                                                                                     }
-                                                                                    snk_h_sum_of_comp_12_100 += snk_h_v_g8_12_100 + snk_h_sum_of_comp_12_109;
+                                                                                    sum_of_comp_10 += g8 +
+                                                                                            sum_of_comp_11;
                                                                                 }
                                                                             }
-                                                                            snk_h_sum_of_comp_12_91 += snk_h_v_g9_12_91 + snk_h_sum_of_comp_12_100;
+                                                                            sum_of_comp_9 += g9 +
+                                                                                    sum_of_comp_10;
                                                                         }
                                                                     }
-                                                                    snk_h_sum_of_comp_12_81 += snk_h_v_g10_12_81 + snk_h_sum_of_comp_12_91;
+                                                                    sum_of_comp_8 += g10 +
+                                                                            sum_of_comp_9;
                                                                 }
                                                             }
-                                                            snk_h_sum_of_comp_12_71 += snk_h_v_g11_12_71 + snk_h_sum_of_comp_12_81;
+                                                            sum_of_comp_7 += g11 + sum_of_comp_8;
                                                         }
                                                     }
-                                                    snk_h_sum_of_comp_12_61 += snk_h_v_g12_12_61 +
-                                                    snk_h_sum_of_comp_12_71;
+                                                    sum_of_comp_6 += g12 + sum_of_comp_7;
                                                 }
                                             }
-                                            snk_h_sum_of_comp_12_51 += snk_h_v_g13_12_51 +
-                                            snk_h_sum_of_comp_12_61;
+                                            sum_of_comp_5 += g13 + sum_of_comp_6;
                                         }
                                     }
-                                    snk_h_sum_of_comp_12_41 += snk_h_v_g14_12_41 +
-                                    snk_h_sum_of_comp_12_51;
+                                    sum_of_comp_4 += g14 + sum_of_comp_5;
                                 }
                             }
-                            snk_h_sum_of_comp_12_31 += snk_h_v_g15_12_31 + snk_h_sum_of_comp_12_41;
+                            sum_of_comp_3 += g15 + sum_of_comp_4;
                         }
                     }
-                    snk_h_sum_of_comp_12_21 += snk_h_v_g16_12_21 + snk_h_sum_of_comp_12_31;
+                    sum_of_comp_2 += g16 + sum_of_comp_3;
                 }
             }
-            snk_h_sum_of_comp_12_11 += snk_h_v_g17_12_11 + snk_h_sum_of_comp_12_21;
+            sum_of_comp += g17 + sum_of_comp_2;
         }
     }
-    snakehead::print(snk_h_sum_of_comp_12_11);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
+    py::print(sum_of_comp);  SNK_CHECK_GC(11);
     // L14: print(
-    //          size([1] if size([c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    //          size([1] if size([c11 for c11 in range(size([1] if size([c10 for c10 in
+    //         range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in
+    //         range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in
+    //         range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
+    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
+    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
+    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
+    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
+    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     //      )
-    snakehead::list<snakehead::Int> snk_h_comp_15_25;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_15_25);
-    // L15: [c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c11_15_25_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_c11_15_25_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_64;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_15_64);
-    // L15: [c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c10_15_64_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_c10_15_64_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_103;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_15_103);
-    // L15: [c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c9_15_103_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_v_c9_15_103_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_140;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_15_140);
-    // L15: [c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c8_15_140_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_v_c8_15_140_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_177;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_15_177);
-    // L15: [c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c7_15_177_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_v_c7_15_177_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_214;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_15_214);
-    // L15: [c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c6_15_214_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_v_c6_15_214_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_251;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_15_251);
-    // L15: [c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c5_15_251_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_v_c5_15_251_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_288;
-    snakehead::shadow::root<15>(snk_roots_, snk_h_comp_15_288);
-    // L15: [c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c4_15_288_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_v_c4_15_288_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_325;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_15_325);
-    // L15: [c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c3_15_325_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_v_c3_15_325_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_362;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_comp_15_362);
-    // L15: [c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c2_15_362_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_v_c2_15_362_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_399;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_15_399);
-    // L15: [c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
-    snakehead::Int snk_h_v_c1_15_399_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_v_c1_15_399_from_1);
-    snakehead::list<snakehead::Int> snk_h_comp_15_436;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_15_436);
-    for (std::int64_t snk_h_v_c0_15_436 = 0; snk_h_v_c0_15_436 < 1; snk_h_v_c0_15_436++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_15_436.append(snakehead::small(snk_h_v_c0_15_436));
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    // L15: [c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9
+    //         in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in
+    //         range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in
+    //         range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
+    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
+    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c11_from_1 = Int(0);  SNK_KEEP(c11_from_1);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    // L15: [c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8
+    //         in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in
+    //         range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
+    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
+    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
+    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
+    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
+    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c10_from_1 = Int(0);  SNK_KEEP(c10_from_1);
+    list<Int> comp_4;  SNK_KEEP(comp_4);
+    // L15: [c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in
+    //         range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in
+    //         range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
+    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
+    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c9_from_1 = Int(0);  SNK_KEEP(c9_from_1);
+    list<Int> comp_5;  SNK_KEEP(comp_5);
+    // L15: [c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in
+    //         range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
+    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
+    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
+    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
+    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
+    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c8_from_1 = Int(0);  SNK_KEEP(c8_from_1);
+    list<Int> comp_6;  SNK_KEEP(comp_6);
+    // L15: [c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in
+    //         range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
+    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
+    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c7_from_1 = Int(0);  SNK_KEEP(c7_from_1);
+    list<Int> comp_7;  SNK_KEEP(comp_7);
+    // L15: [c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
+    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
+    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
+    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
+    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
+    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c6_from_1 = Int(0);  SNK_KEEP(c6_from_1);
+    list<Int> comp_8;  SNK_KEEP(comp_8);
+    // L15: [c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
+    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
+    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c5_from_1 = Int(0);  SNK_KEEP(c5_from_1);
+    list<Int> comp_9;  SNK_KEEP(comp_9);
+    // L15: [c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
+    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
+    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
+    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
+    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c4_from_1 = Int(0);  SNK_KEEP(c4_from_1);
+    list<Int> comp_10;  SNK_KEEP(comp_10);
+    // L15: [c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
+    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c3_from_1 = Int(0);  SNK_KEEP(c3_from_1);
+    list<Int> comp_11;  SNK_KEEP(comp_11);
+    // L15: [c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in
+    //         range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c2_from_1 = Int(0);  SNK_KEEP(c2_from_1);
+    list<Int> comp_12;  SNK_KEEP(comp_12);
+    // L15: [c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1
+    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
+    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
+    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
+    Int c1_from_1 = Int(0);  SNK_KEEP(c1_from_1);
+    list<Int> comp_13;  SNK_KEEP(comp_13);
+    for (std::int64_t c0 = 0; c0 < 1; c0++) {  SNK_GC();
+        comp_13.append(py::small(c0));
     }
-    snakehead::Int snk_h_v_c1_15_399_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_436) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<24>(snk_roots_, snk_h_v_c1_15_399_to_1);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    std::int64_t snk_h_v_c1_15_399_a_1 = 0;
-    std::int64_t snk_h_v_c1_15_399_b_1 = 0;
-    bool snk_h_v_c1_15_399_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c1_15_399_from_1, snk_h_v_c1_15_399_to_1, 1,
-                            snk_h_v_c1_15_399_a_1, snk_h_v_c1_15_399_b_1, nullptr,
-                            &snk_h_v_c1_15_399_cut_1);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_v_c1_15_399_from_1);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_v_c1_15_399_to_1);
-    if (snk_h_v_c1_15_399_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c1_15_399_range_1 = snakehead::RangeLoop<true>(snk_h_v_c1_15_399_from_1,
-                                                                                          snk_h_v_c1_15_399_to_1,
-                                                                                          1);
-        snakehead::shadow::root<25>(snk_roots_, snk_h_v_c1_15_399_range_1);
-        snakehead::shadow::root<22>(snk_roots_, snk_h_v_c1_15_399_from_1);
-        snakehead::shadow::root<24>(snk_roots_, snk_h_v_c1_15_399_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c1_15_399_big_1;
-        snakehead::shadow::root<26>(snk_roots_, snk_h_v_c1_15_399_big_1);
-        for (; snk_h_v_c1_15_399_range_1.next(snk_h_v_c1_15_399_big_1); ) {
-            snakehead::shadow::root<26>(snk_roots_, snk_h_v_c1_15_399_big_1);
-            snakehead::shadow::root_moved<25>(snk_roots_, snk_h_v_c1_15_399_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_399.append(snk_h_v_c1_15_399_big_1);
+    Int c1_to_1 = comp_nested::size(comp_nested::size(comp_13) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_KEEP(c1_to_1); SNK_DROP(comp_13);
+    std::int64_t c1_a_1 = 0;
+    std::int64_t c1_b_1 = 0;
+    bool c1_cut_1 = false;
+    py::range_bounds(c1_from_1, c1_to_1, 1, c1_a_1, c1_b_1, nullptr, &c1_cut_1);
+            SNK_KEEP(c1_from_1, c1_to_1);
+    if (c1_cut_1) {
+        py::RangeLoop<true> c1_range_1 = py::RangeLoop<true>(c1_from_1, c1_to_1, 1);
+                SNK_KEEP(c1_range_1); SNK_GC();
+        Int c1_big_1;  SNK_KEEP(c1_big_1);
+        for (; c1_range_1.next(c1_big_1); ) {
+                    SNK_KEEP(c1_big_1); SNK_KEEP_MOVED(c1_range_1); SNK_GC_POLL(15);
+            comp_12.append(c1_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c1_15_399 = snk_h_v_c1_15_399_a_1; snk_h_v_c1_15_399 < snk_h_v_c1_15_399_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c1_15_399_end_1 = snakehead::range_block_end(snk_h_v_c1_15_399,
-                                                                                    snk_h_v_c1_15_399_b_1,
-                                                                                    1);
-            for (; snk_h_v_c1_15_399 < snk_h_v_c1_15_399_end_1; snk_h_v_c1_15_399++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_399.append(snk_h_v_c1_15_399);
+        for (std::int64_t c1 = c1_a_1; c1 < c1_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c1_end_1 = py::range_block_end(c1, c1_b_1, 1);
+            for (; c1 < c1_end_1; c1++) {  SNK_GC();
+                comp_12.append(c1);
             }
         }
     }
-    snakehead::Int snk_h_v_c2_15_362_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_399) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<27>(snk_roots_, snk_h_v_c2_15_362_to_1);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    std::int64_t snk_h_v_c2_15_362_a_1 = 0;
-    std::int64_t snk_h_v_c2_15_362_b_1 = 0;
-    bool snk_h_v_c2_15_362_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c2_15_362_from_1, snk_h_v_c2_15_362_to_1, 1,
-                            snk_h_v_c2_15_362_a_1, snk_h_v_c2_15_362_b_1, nullptr,
-                            &snk_h_v_c2_15_362_cut_1);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_v_c2_15_362_from_1);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_v_c2_15_362_to_1);
-    if (snk_h_v_c2_15_362_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c2_15_362_range_1 = snakehead::RangeLoop<true>(snk_h_v_c2_15_362_from_1,
-                                                                                          snk_h_v_c2_15_362_to_1,
-                                                                                          1);
-        snakehead::shadow::root<28>(snk_roots_, snk_h_v_c2_15_362_range_1);
-        snakehead::shadow::root<20>(snk_roots_, snk_h_v_c2_15_362_from_1);
-        snakehead::shadow::root<27>(snk_roots_, snk_h_v_c2_15_362_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c2_15_362_big_1;
-        snakehead::shadow::root<29>(snk_roots_, snk_h_v_c2_15_362_big_1);
-        for (; snk_h_v_c2_15_362_range_1.next(snk_h_v_c2_15_362_big_1); ) {
-            snakehead::shadow::root<29>(snk_roots_, snk_h_v_c2_15_362_big_1);
-            snakehead::shadow::root_moved<28>(snk_roots_, snk_h_v_c2_15_362_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_362.append(snk_h_v_c2_15_362_big_1);
+    Int c2_to_1 = comp_nested::size(comp_nested::size(comp_12) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_KEEP(c2_to_1); SNK_DROP(comp_12);
+    std::int64_t c2_a_1 = 0;
+    std::int64_t c2_b_1 = 0;
+    bool c2_cut_1 = false;
+    py::range_bounds(c2_from_1, c2_to_1, 1, c2_a_1, c2_b_1, nullptr, &c2_cut_1);
+            SNK_KEEP(c2_from_1, c2_to_1);
+    if (c2_cut_1) {
+        py::RangeLoop<true> c2_range_1 = py::RangeLoop<true>(c2_from_1, c2_to_1, 1);
+                SNK_KEEP(c2_range_1); SNK_GC();
+        Int c2_big_1;  SNK_KEEP(c2_big_1);
+        for (; c2_range_1.next(c2_big_1); ) {
+                    SNK_KEEP(c2_big_1); SNK_KEEP_MOVED(c2_range_1); SNK_GC_POLL(15);
+            comp_11.append(c2_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c2_15_362 = snk_h_v_c2_15_362_a_1; snk_h_v_c2_15_362 < snk_h_v_c2_15_362_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c2_15_362_end_1 = snakehead::range_block_end(snk_h_v_c2_15_362,
-                                                                                    snk_h_v_c2_15_362_b_1,
-                                                                                    1);
-            for (; snk_h_v_c2_15_362 < snk_h_v_c2_15_362_end_1; snk_h_v_c2_15_362++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_362.append(snk_h_v_c2_15_362);
+        for (std::int64_t c2 = c2_a_1; c2 < c2_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c2_end_1 = py::range_block_end(c2, c2_b_1, 1);
+            for (; c2 < c2_end_1; c2++) {  SNK_GC();
+                comp_11.append(c2);
             }
         }
     }
-    snakehead::Int snk_h_v_c3_15_325_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_362) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<30>(snk_roots_, snk_h_v_c3_15_325_to_1);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    std::int64_t snk_h_v_c3_15_325_a_1 = 0;
-    std::int64_t snk_h_v_c3_15_325_b_1 = 0;
-    bool snk_h_v_c3_15_325_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c3_15_325_from_1, snk_h_v_c3_15_325_to_1, 1,
-                            snk_h_v_c3_15_325_a_1, snk_h_v_c3_15_325_b_1, nullptr,
-                            &snk_h_v_c3_15_325_cut_1);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_v_c3_15_325_from_1);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_v_c3_15_325_to_1);
-    if (snk_h_v_c3_15_325_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c3_15_325_range_1 = snakehead::RangeLoop<true>(snk_h_v_c3_15_325_from_1,
-                                                                                          snk_h_v_c3_15_325_to_1,
-                                                                                          1);
-        snakehead::shadow::root<31>(snk_roots_, snk_h_v_c3_15_325_range_1);
-        snakehead::shadow::root<18>(snk_roots_, snk_h_v_c3_15_325_from_1);
-        snakehead::shadow::root<30>(snk_roots_, snk_h_v_c3_15_325_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c3_15_325_big_1;
-        snakehead::shadow::root<32>(snk_roots_, snk_h_v_c3_15_325_big_1);
-        for (; snk_h_v_c3_15_325_range_1.next(snk_h_v_c3_15_325_big_1); ) {
-            snakehead::shadow::root<32>(snk_roots_, snk_h_v_c3_15_325_big_1);
-            snakehead::shadow::root_moved<31>(snk_roots_, snk_h_v_c3_15_325_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_325.append(snk_h_v_c3_15_325_big_1);
+    Int c3_to_1 = comp_nested::size(comp_nested::size(comp_11) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_KEEP(c3_to_1); SNK_DROP(comp_11);
+    std::int64_t c3_a_1 = 0;
+    std::int64_t c3_b_1 = 0;
+    bool c3_cut_1 = false;
+    py::range_bounds(c3_from_1, c3_to_1, 1, c3_a_1, c3_b_1, nullptr, &c3_cut_1);
+            SNK_KEEP(c3_from_1, c3_to_1);
+    if (c3_cut_1) {
+        py::RangeLoop<true> c3_range_1 = py::RangeLoop<true>(c3_from_1, c3_to_1, 1);
+                SNK_KEEP(c3_range_1); SNK_GC();
+        Int c3_big_1;  SNK_KEEP(c3_big_1);
+        for (; c3_range_1.next(c3_big_1); ) {
+                    SNK_KEEP(c3_big_1); SNK_KEEP_MOVED(c3_range_1); SNK_GC_POLL(15);
+            comp_10.append(c3_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c3_15_325 = snk_h_v_c3_15_325_a_1; snk_h_v_c3_15_325 < snk_h_v_c3_15_325_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c3_15_325_end_1 = snakehead::range_block_end(snk_h_v_c3_15_325,
-                                                                                    snk_h_v_c3_15_325_b_1,
-                                                                                    1);
-            for (; snk_h_v_c3_15_325 < snk_h_v_c3_15_325_end_1; snk_h_v_c3_15_325++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_325.append(snk_h_v_c3_15_325);
+        for (std::int64_t c3 = c3_a_1; c3 < c3_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c3_end_1 = py::range_block_end(c3, c3_b_1, 1);
+            for (; c3 < c3_end_1; c3++) {  SNK_GC();
+                comp_10.append(c3);
             }
         }
     }
-    snakehead::Int snk_h_v_c4_15_288_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_325) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<33>(snk_roots_, snk_h_v_c4_15_288_to_1);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    std::int64_t snk_h_v_c4_15_288_a_1 = 0;
-    std::int64_t snk_h_v_c4_15_288_b_1 = 0;
-    bool snk_h_v_c4_15_288_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c4_15_288_from_1, snk_h_v_c4_15_288_to_1, 1,
-                            snk_h_v_c4_15_288_a_1, snk_h_v_c4_15_288_b_1, nullptr,
-                            &snk_h_v_c4_15_288_cut_1);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_v_c4_15_288_from_1);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_v_c4_15_288_to_1);
-    if (snk_h_v_c4_15_288_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c4_15_288_range_1 = snakehead::RangeLoop<true>(snk_h_v_c4_15_288_from_1,
-                                                                                          snk_h_v_c4_15_288_to_1,
-                                                                                          1);
-        snakehead::shadow::root<34>(snk_roots_, snk_h_v_c4_15_288_range_1);
-        snakehead::shadow::root<16>(snk_roots_, snk_h_v_c4_15_288_from_1);
-        snakehead::shadow::root<33>(snk_roots_, snk_h_v_c4_15_288_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c4_15_288_big_1;
-        snakehead::shadow::root<35>(snk_roots_, snk_h_v_c4_15_288_big_1);
-        for (; snk_h_v_c4_15_288_range_1.next(snk_h_v_c4_15_288_big_1); ) {
-            snakehead::shadow::root<35>(snk_roots_, snk_h_v_c4_15_288_big_1);
-            snakehead::shadow::root_moved<34>(snk_roots_, snk_h_v_c4_15_288_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_288.append(snk_h_v_c4_15_288_big_1);
+    Int c4_to_1 = comp_nested::size(comp_nested::size(comp_10) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_KEEP(c4_to_1); SNK_DROP(comp_10);
+    std::int64_t c4_a_1 = 0;
+    std::int64_t c4_b_1 = 0;
+    bool c4_cut_1 = false;
+    py::range_bounds(c4_from_1, c4_to_1, 1, c4_a_1, c4_b_1, nullptr, &c4_cut_1);
+            SNK_KEEP(c4_from_1, c4_to_1);
+    if (c4_cut_1) {
+        py::RangeLoop<true> c4_range_1 = py::RangeLoop<true>(c4_from_1, c4_to_1, 1);
+                SNK_KEEP(c4_range_1); SNK_GC();
+        Int c4_big_1;  SNK_KEEP(c4_big_1);
+        for (; c4_range_1.next(c4_big_1); ) {
+                    SNK_KEEP(c4_big_1); SNK_KEEP_MOVED(c4_range_1); SNK_GC_POLL(15);
+            comp_9.append(c4_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c4_15_288 = snk_h_v_c4_15_288_a_1; snk_h_v_c4_15_288 < snk_h_v_c4_15_288_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c4_15_288_end_1 = snakehead::range_block_end(snk_h_v_c4_15_288,
-                                                                                    snk_h_v_c4_15_288_b_1,
-                                                                                    1);
-            for (; snk_h_v_c4_15_288 < snk_h_v_c4_15_288_end_1; snk_h_v_c4_15_288++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_288.append(snk_h_v_c4_15_288);
+        for (std::int64_t c4 = c4_a_1; c4 < c4_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c4_end_1 = py::range_block_end(c4, c4_b_1, 1);
+            for (; c4 < c4_end_1; c4++) {  SNK_GC();
+                comp_9.append(c4);
             }
         }
     }
-    snakehead::Int snk_h_v_c5_15_251_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_288) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<36>(snk_roots_, snk_h_v_c5_15_251_to_1);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    std::int64_t snk_h_v_c5_15_251_a_1 = 0;
-    std::int64_t snk_h_v_c5_15_251_b_1 = 0;
-    bool snk_h_v_c5_15_251_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c5_15_251_from_1, snk_h_v_c5_15_251_to_1, 1,
-                            snk_h_v_c5_15_251_a_1, snk_h_v_c5_15_251_b_1, nullptr,
-                            &snk_h_v_c5_15_251_cut_1);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_v_c5_15_251_from_1);
-    snakehead::shadow::root<36>(snk_roots_, snk_h_v_c5_15_251_to_1);
-    if (snk_h_v_c5_15_251_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c5_15_251_range_1 = snakehead::RangeLoop<true>(snk_h_v_c5_15_251_from_1,
-                                                                                          snk_h_v_c5_15_251_to_1,
-                                                                                          1);
-        snakehead::shadow::root<37>(snk_roots_, snk_h_v_c5_15_251_range_1);
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_c5_15_251_from_1);
-        snakehead::shadow::root<36>(snk_roots_, snk_h_v_c5_15_251_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c5_15_251_big_1;
-        snakehead::shadow::root<38>(snk_roots_, snk_h_v_c5_15_251_big_1);
-        for (; snk_h_v_c5_15_251_range_1.next(snk_h_v_c5_15_251_big_1); ) {
-            snakehead::shadow::root<38>(snk_roots_, snk_h_v_c5_15_251_big_1);
-            snakehead::shadow::root_moved<37>(snk_roots_, snk_h_v_c5_15_251_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_251.append(snk_h_v_c5_15_251_big_1);
+    Int c5_to_1 = comp_nested::size(comp_nested::size(comp_9) > 1 ? list<Int>{1} : list<Int>{2, 3});
+            SNK_KEEP(c5_to_1); SNK_DROP(comp_9);
+    std::int64_t c5_a_1 = 0;
+    std::int64_t c5_b_1 = 0;
+    bool c5_cut_1 = false;
+    py::range_bounds(c5_from_1, c5_to_1, 1, c5_a_1, c5_b_1, nullptr, &c5_cut_1);
+            SNK_KEEP(c5_from_1, c5_to_1);
+    if (c5_cut_1) {
+        py::RangeLoop<true> c5_range_1 = py::RangeLoop<true>(c5_from_1, c5_to_1, 1);
+                SNK_KEEP(c5_range_1); SNK_GC();
+        Int c5_big_1;  SNK_KEEP(c5_big_1);
+        for (; c5_range_1.next(c5_big_1); ) {
+                    SNK_KEEP(c5_big_1); SNK_KEEP_MOVED(c5_range_1); SNK_GC_POLL(15);
+            comp_8.append(c5_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c5_15_251 = snk_h_v_c5_15_251_a_1; snk_h_v_c5_15_251 < snk_h_v_c5_15_251_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c5_15_251_end_1 = snakehead::range_block_end(snk_h_v_c5_15_251,
-                                                                                    snk_h_v_c5_15_251_b_1,
-                                                                                    1);
-            for (; snk_h_v_c5_15_251 < snk_h_v_c5_15_251_end_1; snk_h_v_c5_15_251++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_251.append(snk_h_v_c5_15_251);
+        for (std::int64_t c5 = c5_a_1; c5 < c5_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c5_end_1 = py::range_block_end(c5, c5_b_1, 1);
+            for (; c5 < c5_end_1; c5++) {  SNK_GC();
+                comp_8.append(c5);
             }
         }
     }
-    snakehead::Int snk_h_v_c6_15_214_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_251) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<39>(snk_roots_, snk_h_v_c6_15_214_to_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    std::int64_t snk_h_v_c6_15_214_a_1 = 0;
-    std::int64_t snk_h_v_c6_15_214_b_1 = 0;
-    bool snk_h_v_c6_15_214_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c6_15_214_from_1, snk_h_v_c6_15_214_to_1, 1,
-                            snk_h_v_c6_15_214_a_1, snk_h_v_c6_15_214_b_1, nullptr,
-                            &snk_h_v_c6_15_214_cut_1);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_v_c6_15_214_from_1);
-    snakehead::shadow::root<39>(snk_roots_, snk_h_v_c6_15_214_to_1);
-    if (snk_h_v_c6_15_214_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c6_15_214_range_1 = snakehead::RangeLoop<true>(snk_h_v_c6_15_214_from_1,
-                                                                                          snk_h_v_c6_15_214_to_1,
-                                                                                          1);
-        snakehead::shadow::root<40>(snk_roots_, snk_h_v_c6_15_214_range_1);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_c6_15_214_from_1);
-        snakehead::shadow::root<39>(snk_roots_, snk_h_v_c6_15_214_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c6_15_214_big_1;
-        snakehead::shadow::root<41>(snk_roots_, snk_h_v_c6_15_214_big_1);
-        for (; snk_h_v_c6_15_214_range_1.next(snk_h_v_c6_15_214_big_1); ) {
-            snakehead::shadow::root<41>(snk_roots_, snk_h_v_c6_15_214_big_1);
-            snakehead::shadow::root_moved<40>(snk_roots_, snk_h_v_c6_15_214_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_214.append(snk_h_v_c6_15_214_big_1);
+    Int c6_to_1 = comp_nested::size(comp_nested::size(comp_8) > 1 ? list<Int>{1} : list<Int>{2, 3});
+            SNK_KEEP(c6_to_1); SNK_DROP(comp_8);
+    std::int64_t c6_a_1 = 0;
+    std::int64_t c6_b_1 = 0;
+    bool c6_cut_1 = false;
+    py::range_bounds(c6_from_1, c6_to_1, 1, c6_a_1, c6_b_1, nullptr, &c6_cut_1);
+            SNK_KEEP(c6_from_1, c6_to_1);
+    if (c6_cut_1) {
+        py::RangeLoop<true> c6_range_1 = py::RangeLoop<true>(c6_from_1, c6_to_1, 1);
+                SNK_KEEP(c6_range_1); SNK_GC();
+        Int c6_big_1;  SNK_KEEP(c6_big_1);
+        for (; c6_range_1.next(c6_big_1); ) {
+                    SNK_KEEP(c6_big_1); SNK_KEEP_MOVED(c6_range_1); SNK_GC_POLL(15);
+            comp_7.append(c6_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c6_15_214 = snk_h_v_c6_15_214_a_1; snk_h_v_c6_15_214 < snk_h_v_c6_15_214_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c6_15_214_end_1 = snakehead::range_block_end(snk_h_v_c6_15_214,
-                                                                                    snk_h_v_c6_15_214_b_1,
-                                                                                    1);
-            for (; snk_h_v_c6_15_214 < snk_h_v_c6_15_214_end_1; snk_h_v_c6_15_214++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_214.append(snk_h_v_c6_15_214);
+        for (std::int64_t c6 = c6_a_1; c6 < c6_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c6_end_1 = py::range_block_end(c6, c6_b_1, 1);
+            for (; c6 < c6_end_1; c6++) {  SNK_GC();
+                comp_7.append(c6);
             }
         }
     }
-    snakehead::Int snk_h_v_c7_15_177_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_214) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<42>(snk_roots_, snk_h_v_c7_15_177_to_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    std::int64_t snk_h_v_c7_15_177_a_1 = 0;
-    std::int64_t snk_h_v_c7_15_177_b_1 = 0;
-    bool snk_h_v_c7_15_177_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c7_15_177_from_1, snk_h_v_c7_15_177_to_1, 1,
-                            snk_h_v_c7_15_177_a_1, snk_h_v_c7_15_177_b_1, nullptr,
-                            &snk_h_v_c7_15_177_cut_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_v_c7_15_177_from_1);
-    snakehead::shadow::root<42>(snk_roots_, snk_h_v_c7_15_177_to_1);
-    if (snk_h_v_c7_15_177_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c7_15_177_range_1 = snakehead::RangeLoop<true>(snk_h_v_c7_15_177_from_1,
-                                                                                          snk_h_v_c7_15_177_to_1,
-                                                                                          1);
-        snakehead::shadow::root<43>(snk_roots_, snk_h_v_c7_15_177_range_1);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_c7_15_177_from_1);
-        snakehead::shadow::root<42>(snk_roots_, snk_h_v_c7_15_177_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c7_15_177_big_1;
-        snakehead::shadow::root<44>(snk_roots_, snk_h_v_c7_15_177_big_1);
-        for (; snk_h_v_c7_15_177_range_1.next(snk_h_v_c7_15_177_big_1); ) {
-            snakehead::shadow::root<44>(snk_roots_, snk_h_v_c7_15_177_big_1);
-            snakehead::shadow::root_moved<43>(snk_roots_, snk_h_v_c7_15_177_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_177.append(snk_h_v_c7_15_177_big_1);
+    Int c7_to_1 = comp_nested::size(comp_nested::size(comp_7) > 1 ? list<Int>{1} : list<Int>{2, 3});
+            SNK_KEEP(c7_to_1); SNK_DROP(comp_7);
+    std::int64_t c7_a_1 = 0;
+    std::int64_t c7_b_1 = 0;
+    bool c7_cut_1 = false;
+    py::range_bounds(c7_from_1, c7_to_1, 1, c7_a_1, c7_b_1, nullptr, &c7_cut_1);
+            SNK_KEEP(c7_from_1, c7_to_1);
+    if (c7_cut_1) {
+        py::RangeLoop<true> c7_range_1 = py::RangeLoop<true>(c7_from_1, c7_to_1, 1);
+                SNK_KEEP(c7_range_1); SNK_GC();
+        Int c7_big_1;  SNK_KEEP(c7_big_1);
+        for (; c7_range_1.next(c7_big_1); ) {
+                    SNK_KEEP(c7_big_1); SNK_KEEP_MOVED(c7_range_1); SNK_GC_POLL(15);
+            comp_6.append(c7_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c7_15_177 = snk_h_v_c7_15_177_a_1; snk_h_v_c7_15_177 < snk_h_v_c7_15_177_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c7_15_177_end_1 = snakehead::range_block_end(snk_h_v_c7_15_177,
-                                                                                    snk_h_v_c7_15_177_b_1,
-                                                                                    1);
-            for (; snk_h_v_c7_15_177 < snk_h_v_c7_15_177_end_1; snk_h_v_c7_15_177++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_177.append(snk_h_v_c7_15_177);
+        for (std::int64_t c7 = c7_a_1; c7 < c7_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c7_end_1 = py::range_block_end(c7, c7_b_1, 1);
+            for (; c7 < c7_end_1; c7++) {  SNK_GC();
+                comp_6.append(c7);
             }
         }
     }
-    snakehead::Int snk_h_v_c8_15_140_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_177) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<45>(snk_roots_, snk_h_v_c8_15_140_to_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    std::int64_t snk_h_v_c8_15_140_a_1 = 0;
-    std::int64_t snk_h_v_c8_15_140_b_1 = 0;
-    bool snk_h_v_c8_15_140_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c8_15_140_from_1, snk_h_v_c8_15_140_to_1, 1,
-                            snk_h_v_c8_15_140_a_1, snk_h_v_c8_15_140_b_1, nullptr,
-                            &snk_h_v_c8_15_140_cut_1);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_v_c8_15_140_from_1);
-    snakehead::shadow::root<45>(snk_roots_, snk_h_v_c8_15_140_to_1);
-    if (snk_h_v_c8_15_140_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c8_15_140_range_1 = snakehead::RangeLoop<true>(snk_h_v_c8_15_140_from_1,
-                                                                                          snk_h_v_c8_15_140_to_1,
-                                                                                          1);
-        snakehead::shadow::root<46>(snk_roots_, snk_h_v_c8_15_140_range_1);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_v_c8_15_140_from_1);
-        snakehead::shadow::root<45>(snk_roots_, snk_h_v_c8_15_140_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c8_15_140_big_1;
-        snakehead::shadow::root<47>(snk_roots_, snk_h_v_c8_15_140_big_1);
-        for (; snk_h_v_c8_15_140_range_1.next(snk_h_v_c8_15_140_big_1); ) {
-            snakehead::shadow::root<47>(snk_roots_, snk_h_v_c8_15_140_big_1);
-            snakehead::shadow::root_moved<46>(snk_roots_, snk_h_v_c8_15_140_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_140.append(snk_h_v_c8_15_140_big_1);
+    Int c8_to_1 = comp_nested::size(comp_nested::size(comp_6) > 1 ? list<Int>{1} : list<Int>{2, 3});
+            SNK_KEEP(c8_to_1); SNK_DROP(comp_6);
+    std::int64_t c8_a_1 = 0;
+    std::int64_t c8_b_1 = 0;
+    bool c8_cut_1 = false;
+    py::range_bounds(c8_from_1, c8_to_1, 1, c8_a_1, c8_b_1, nullptr, &c8_cut_1);
+            SNK_KEEP(c8_from_1, c8_to_1);
+    if (c8_cut_1) {
+        py::RangeLoop<true> c8_range_1 = py::RangeLoop<true>(c8_from_1, c8_to_1, 1);
+                SNK_KEEP(c8_range_1); SNK_GC();
+        Int c8_big_1;  SNK_KEEP(c8_big_1);
+        for (; c8_range_1.next(c8_big_1); ) {
+                    SNK_KEEP(c8_big_1); SNK_KEEP_MOVED(c8_range_1); SNK_GC_POLL(15);
+            comp_5.append(c8_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c8_15_140 = snk_h_v_c8_15_140_a_1; snk_h_v_c8_15_140 < snk_h_v_c8_15_140_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c8_15_140_end_1 = snakehead::range_block_end(snk_h_v_c8_15_140,
-                                                                                    snk_h_v_c8_15_140_b_1,
-                                                                                    1);
-            for (; snk_h_v_c8_15_140 < snk_h_v_c8_15_140_end_1; snk_h_v_c8_15_140++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_140.append(snk_h_v_c8_15_140);
+        for (std::int64_t c8 = c8_a_1; c8 < c8_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c8_end_1 = py::range_block_end(c8, c8_b_1, 1);
+            for (; c8 < c8_end_1; c8++) {  SNK_GC();
+                comp_5.append(c8);
             }
         }
     }
-    snakehead::Int snk_h_v_c9_15_103_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_140) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<48>(snk_roots_, snk_h_v_c9_15_103_to_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    std::int64_t snk_h_v_c9_15_103_a_1 = 0;
-    std::int64_t snk_h_v_c9_15_103_b_1 = 0;
-    bool snk_h_v_c9_15_103_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c9_15_103_from_1, snk_h_v_c9_15_103_to_1, 1,
-                            snk_h_v_c9_15_103_a_1, snk_h_v_c9_15_103_b_1, nullptr,
-                            &snk_h_v_c9_15_103_cut_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_v_c9_15_103_from_1);
-    snakehead::shadow::root<48>(snk_roots_, snk_h_v_c9_15_103_to_1);
-    if (snk_h_v_c9_15_103_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c9_15_103_range_1 = snakehead::RangeLoop<true>(snk_h_v_c9_15_103_from_1,
-                                                                                          snk_h_v_c9_15_103_to_1,
-                                                                                          1);
-        snakehead::shadow::root<49>(snk_roots_, snk_h_v_c9_15_103_range_1);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_c9_15_103_from_1);
-        snakehead::shadow::root<48>(snk_roots_, snk_h_v_c9_15_103_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c9_15_103_big_1;
-        snakehead::shadow::root<50>(snk_roots_, snk_h_v_c9_15_103_big_1);
-        for (; snk_h_v_c9_15_103_range_1.next(snk_h_v_c9_15_103_big_1); ) {
-            snakehead::shadow::root<50>(snk_roots_, snk_h_v_c9_15_103_big_1);
-            snakehead::shadow::root_moved<49>(snk_roots_, snk_h_v_c9_15_103_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_103.append(snk_h_v_c9_15_103_big_1);
+    Int c9_to_1 = comp_nested::size(comp_nested::size(comp_5) > 1 ? list<Int>{1} : list<Int>{2, 3});
+            SNK_KEEP(c9_to_1); SNK_DROP(comp_5);
+    std::int64_t c9_a_1 = 0;
+    std::int64_t c9_b_1 = 0;
+    bool c9_cut_1 = false;
+    py::range_bounds(c9_from_1, c9_to_1, 1, c9_a_1, c9_b_1, nullptr, &c9_cut_1);
+            SNK_KEEP(c9_from_1, c9_to_1);
+    if (c9_cut_1) {
+        py::RangeLoop<true> c9_range_1 = py::RangeLoop<true>(c9_from_1, c9_to_1, 1);
+                SNK_KEEP(c9_range_1); SNK_GC();
+        Int c9_big_1;  SNK_KEEP(c9_big_1);
+        for (; c9_range_1.next(c9_big_1); ) {
+                    SNK_KEEP(c9_big_1); SNK_KEEP_MOVED(c9_range_1); SNK_GC_POLL(15);
+            comp_4.append(c9_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c9_15_103 = snk_h_v_c9_15_103_a_1; snk_h_v_c9_15_103 < snk_h_v_c9_15_103_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c9_15_103_end_1 = snakehead::range_block_end(snk_h_v_c9_15_103,
-                                                                                    snk_h_v_c9_15_103_b_1,
-                                                                                    1);
-            for (; snk_h_v_c9_15_103 < snk_h_v_c9_15_103_end_1; snk_h_v_c9_15_103++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_103.append(snk_h_v_c9_15_103);
+        for (std::int64_t c9 = c9_a_1; c9 < c9_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c9_end_1 = py::range_block_end(c9, c9_b_1, 1);
+            for (; c9 < c9_end_1; c9++) {  SNK_GC();
+                comp_4.append(c9);
             }
         }
     }
-    snakehead::Int snk_h_v_c10_15_64_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_103) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                            3});
-    snakehead::shadow::root<51>(snk_roots_, snk_h_v_c10_15_64_to_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    std::int64_t snk_h_v_c10_15_64_a_1 = 0;
-    std::int64_t snk_h_v_c10_15_64_b_1 = 0;
-    bool snk_h_v_c10_15_64_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c10_15_64_from_1, snk_h_v_c10_15_64_to_1, 1,
-                            snk_h_v_c10_15_64_a_1, snk_h_v_c10_15_64_b_1, nullptr,
-                            &snk_h_v_c10_15_64_cut_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_c10_15_64_from_1);
-    snakehead::shadow::root<51>(snk_roots_, snk_h_v_c10_15_64_to_1);
-    if (snk_h_v_c10_15_64_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c10_15_64_range_1 = snakehead::RangeLoop<true>(snk_h_v_c10_15_64_from_1,
-                                                                                          snk_h_v_c10_15_64_to_1,
-                                                                                          1);
-        snakehead::shadow::root<52>(snk_roots_, snk_h_v_c10_15_64_range_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_c10_15_64_from_1);
-        snakehead::shadow::root<51>(snk_roots_, snk_h_v_c10_15_64_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c10_15_64_big_1;
-        snakehead::shadow::root<53>(snk_roots_, snk_h_v_c10_15_64_big_1);
-        for (; snk_h_v_c10_15_64_range_1.next(snk_h_v_c10_15_64_big_1); ) {
-            snakehead::shadow::root<53>(snk_roots_, snk_h_v_c10_15_64_big_1);
-            snakehead::shadow::root_moved<52>(snk_roots_, snk_h_v_c10_15_64_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_64.append(snk_h_v_c10_15_64_big_1);
+    Int c10_to_1 = comp_nested::size(comp_nested::size(comp_4) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_KEEP(c10_to_1); SNK_DROP(comp_4);
+    std::int64_t c10_a_1 = 0;
+    std::int64_t c10_b_1 = 0;
+    bool c10_cut_1 = false;
+    py::range_bounds(c10_from_1, c10_to_1, 1, c10_a_1, c10_b_1, nullptr, &c10_cut_1);
+            SNK_KEEP(c10_from_1, c10_to_1);
+    if (c10_cut_1) {
+        py::RangeLoop<true> c10_range_1 = py::RangeLoop<true>(c10_from_1, c10_to_1, 1);
+                SNK_KEEP(c10_range_1); SNK_GC();
+        Int c10_big_1;  SNK_KEEP(c10_big_1);
+        for (; c10_range_1.next(c10_big_1); ) {
+                    SNK_KEEP(c10_big_1); SNK_KEEP_MOVED(c10_range_1); SNK_GC_POLL(15);
+            comp_3.append(c10_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c10_15_64 = snk_h_v_c10_15_64_a_1; snk_h_v_c10_15_64 < snk_h_v_c10_15_64_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c10_15_64_end_1 = snakehead::range_block_end(snk_h_v_c10_15_64,
-                                                                                    snk_h_v_c10_15_64_b_1,
-                                                                                    1);
-            for (; snk_h_v_c10_15_64 < snk_h_v_c10_15_64_end_1; snk_h_v_c10_15_64++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_64.append(snk_h_v_c10_15_64);
+        for (std::int64_t c10 = c10_a_1; c10 < c10_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c10_end_1 = py::range_block_end(c10, c10_b_1, 1);
+            for (; c10 < c10_end_1; c10++) {  SNK_GC();
+                comp_3.append(c10);
             }
         }
     }
-    snakehead::Int snk_h_v_c11_15_25_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_64) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                                           3});
-    snakehead::shadow::root<54>(snk_roots_, snk_h_v_c11_15_25_to_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    std::int64_t snk_h_v_c11_15_25_a_1 = 0;
-    std::int64_t snk_h_v_c11_15_25_b_1 = 0;
-    bool snk_h_v_c11_15_25_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_c11_15_25_from_1, snk_h_v_c11_15_25_to_1, 1,
-                            snk_h_v_c11_15_25_a_1, snk_h_v_c11_15_25_b_1, nullptr,
-                            &snk_h_v_c11_15_25_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_c11_15_25_from_1);
-    snakehead::shadow::root<54>(snk_roots_, snk_h_v_c11_15_25_to_1);
-    if (snk_h_v_c11_15_25_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_c11_15_25_range_1 = snakehead::RangeLoop<true>(snk_h_v_c11_15_25_from_1,
-                                                                                          snk_h_v_c11_15_25_to_1,
-                                                                                          1);
-        snakehead::shadow::root<55>(snk_roots_, snk_h_v_c11_15_25_range_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_c11_15_25_from_1);
-        snakehead::shadow::root<54>(snk_roots_, snk_h_v_c11_15_25_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_c11_15_25_big_1;
-        snakehead::shadow::root<56>(snk_roots_, snk_h_v_c11_15_25_big_1);
-        for (; snk_h_v_c11_15_25_range_1.next(snk_h_v_c11_15_25_big_1); ) {
-            snakehead::shadow::root<56>(snk_roots_, snk_h_v_c11_15_25_big_1);
-            snakehead::shadow::root_moved<55>(snk_roots_, snk_h_v_c11_15_25_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            snk_h_comp_15_25.append(snk_h_v_c11_15_25_big_1);
+    Int c11_to_1 = comp_nested::size(comp_nested::size(comp_3) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_KEEP(c11_to_1); SNK_DROP(comp_3);
+    std::int64_t c11_a_1 = 0;
+    std::int64_t c11_b_1 = 0;
+    bool c11_cut_1 = false;
+    py::range_bounds(c11_from_1, c11_to_1, 1, c11_a_1, c11_b_1, nullptr, &c11_cut_1);
+            SNK_KEEP(c11_from_1, c11_to_1);
+    if (c11_cut_1) {
+        py::RangeLoop<true> c11_range_1 = py::RangeLoop<true>(c11_from_1, c11_to_1, 1);
+                SNK_KEEP(c11_range_1); SNK_GC();
+        Int c11_big_1;  SNK_KEEP(c11_big_1);
+        for (; c11_range_1.next(c11_big_1); ) {
+                    SNK_KEEP(c11_big_1); SNK_KEEP_MOVED(c11_range_1); SNK_GC_POLL(15);
+            comp_2.append(c11_big_1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_c11_15_25 = snk_h_v_c11_15_25_a_1; snk_h_v_c11_15_25 < snk_h_v_c11_15_25_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            const std::int64_t snk_h_v_c11_15_25_end_1 = snakehead::range_block_end(snk_h_v_c11_15_25,
-                                                                                    snk_h_v_c11_15_25_b_1,
-                                                                                    1);
-            for (; snk_h_v_c11_15_25 < snk_h_v_c11_15_25_end_1; snk_h_v_c11_15_25++) {
-                snakehead::shadow::safe_point();
-                snk_h_comp_15_25.append(snk_h_v_c11_15_25);
+        for (std::int64_t c11 = c11_a_1; c11 < c11_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t c11_end_1 = py::range_block_end(c11, c11_b_1, 1);
+            for (; c11 < c11_end_1; c11++) {  SNK_GC();
+                comp_2.append(c11);
             }
         }
     }
-    snakehead::print(::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_25) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                                                    3}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    py::print(comp_nested::size(comp_nested::size(comp_2) > 1 ? list<Int>{1} : list<Int>{2, 3}));
+            SNK_DROP(comp_2); SNK_CHECK_GC(14);
 }
 
 // comp_nested.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "comp_nested.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::comp_nested::main();
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    comp_nested::main();  SNK_CHECK_GC(19);
 }
 
-// The module's initialisation (comp_nested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (comp_nested.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -1032,8 +1235,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::comp_nested::snk_h_init();
-    SNK_CHECK(19);
+
+    comp_nested::snk_h_init();  SNK_CHECK(19);
 }
 
 }  // namespace snk::comp_nested

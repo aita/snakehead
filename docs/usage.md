@@ -8,7 +8,7 @@ Needs OCaml 5.1 or later, dune, Menhir and yojson (opam), and clang++, MSVC, Ems
 the header form) g++ 13 or later for `build`.
 
 ```
-dune build                                          # _build/default/compiler/bin/main.exe is `snakehead`
+dune build                                          # _build/default/compiler/ocaml/src/cli/main.exe is `snakehead`
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
 snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
@@ -226,6 +226,9 @@ the optimised build, the one to ship and to time:
 | GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
+MSVC compiles generated C++ with its standard preprocessor, `/Zc:preprocessor` (`snakehead/roots.hpp` stops with an error without it):
+a host with a build of its own that includes a generated header needs the option too.
+
 - **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
   release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
   MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
@@ -233,6 +236,14 @@ the optimised build, the one to ship and to time:
   takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
+- **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
+  build that may use every instruction of the processor NAME, in a directory of its own
+  (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
+  `x86-64-v4` AVX-512, `native` is the machine that builds; MSVC takes the three levels `x86-64-v2` to
+  `-v4`. Without it a build runs on every machine of its target, and loops are vectorised for that
+  one's instructions (SSE2 on x86-64). The results are the same, floats included (no `a * b + c` becomes one operation).
+  On a processor without those instructions the program is stopped by the system: `--cpu native` is for a
+  program that stays where it was built. The dev profile does not change.
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
@@ -251,8 +262,8 @@ the optimised build, the one to ship and to time:
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
-  lld what nothing refers to: `print("hi")` is 324 KB instead of 460, `tests/corpus/aobench.py` 448
-  instead of 559, at the same speed. A profiler or a debugger then has no names: profile a build with
+  lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
+  instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
@@ -368,7 +379,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   `build/vm/shvm` (`shvm.exe` on Windows, with clang++; for a program that imports `zlib` or `sqlite3` with the C library, into
   `build/vm-native-zlib`; a shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
-  [build.md](build.md), "The register VM's options".
+  [build.md](build.md), "The register VM's options". On x86-64 Linux shvm compiles hot functions to machine
+  code as it runs (`SNAKEHEAD_VM_JIT=off`: it interprets); that needs a clang when shvm is built.
 - On QEMU's Cortex-M3 under FreeRTOS:
 
   ```bash
@@ -403,7 +415,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
 ## The formatter
 
-`snakehead fmt FILE...` (`compiler/lib/fmt/`) formats each file in place as `ruff format` does:
+`snakehead fmt FILE...` (`compiler/ocaml/src/fmt/`) formats each file in place as `ruff format` does:
 black's style, line length 88, double quotes, magic trailing commas, two blank lines around
 top-level definitions and one around nested ones. `--check` lists the files that would change
 and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);

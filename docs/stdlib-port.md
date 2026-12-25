@@ -83,7 +83,7 @@ What else holds back tests of CPython's in the modules here: objects of generic 
 ## Forms of CPython's code that need a change
 
 - `namedtuple()` whose names are not written in the call: a small class, which is then no tuple.
-- `__slots__`, `__class_getitem__`: left out.
+- `__class_getitem__`: left out. (`__slots__` may stay: dynamic code has it as a class attribute and does not check it.)
 - A class deriving from `dict` or `list`, from two classes, or a metaclass.
 - A module as a value, `sys.modules`, `__getattr__` of a module, imports inside a function that
   only avoid a cycle.
@@ -97,7 +97,8 @@ What else holds back tests of CPython's in the modules here: objects of generic 
 - **Two engines.** An operation of dynamic code is written twice, `runtime/vm/dynamic.inc` and
   `runtime/src/dynamic.cpp`. Compare each case on CPython, the VM and the C++ path.
 - **The border.** Dynamic code holds a typed list by reference, and a value that its hint does not take is a
-  TypeError; a list of dynamic code given to typed code becomes a new one ([differences.md](differences.md)).
+  TypeError; a list of dynamic code given to typed code becomes a new one, and a list in a typed
+  dict or given to a callback refuses every change ([differences.md](differences.md)).
   Test a typed class passed to the module.
 - **Typed classes get tables.** Importing one dynamic module gives every plain class of the program
   a C++ table: a type the conversions do not know must give no function, not C++ that fails.

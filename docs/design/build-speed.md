@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built in part** (checked 2026-12-25). Not built: S4, S5, S7, and of S6b the cache on disk and
-inference by component. What is built is described in [build.md](../build.md) and in
+inference by component. Of S6a, a function does not keep its key: the call graph compares unformatted ones (`Callgraph.key`). What is built is described in [build.md](../build.md) and in
 [usage.md](../usage.md), "Build profiles"; where this note differs, they are right.
 
 The goal
@@ -120,7 +120,7 @@ imported BMIs already built):
 puts the top samples in `Effects` (`e`, `st`: `callees_of`'s walk), `Hir.children`, `compare_val`,
 string building (`Buffer.add_string`, `CamlinternalFormat`: the keys `meth_key` and `func_key`
 are made with `Printf`), and hashing them. The cause was in `Effects.raises_and_faults`, now `raises_and_fails`
-(`compiler/lib/semantic/effects.ml`, the recursion test before "the function values the program makes").
+(`compiler/ocaml/src/semantic/effects.ml`, the recursion test before "the function values the program makes").
 For every function and method, it walks the call graph again from that node with a fresh
 table. It also walks the body again (`callees_of (body_of x)`) at every node it visits. That is
 O(N × (N + total body size)) for N functions. The fixed points after it walk every body again
@@ -331,7 +331,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - The critical path is the deepest chain of `precompile` jobs. A BMI without bodies (S2) is
   smaller, and so is its import chain. In the chain program that path is 400 deep, which is the
   case that needs S5 or S7 to beat Rust's clean build.
-- **Built (B3).** As above (`compiler/lib/driver/jobs.ml`), with these details:
+- **Built (B3).** As above (`compiler/ocaml/src/driver/jobs.ml`), with these details:
   - **The jobs.** A unit's compile is one job, or with clang a module interface's two:
     `--precompile` (the BMI, which importers wait for) and `-c` from the BMI (the object).
     The runtime's units are jobs of the same graph, so the program's modules start once

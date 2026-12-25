@@ -17,125 +17,72 @@ import snakehead;
 
 namespace snk::list_order {
 
-snakehead::Int lambda_closure_0::operator()(snakehead::list<snakehead::str> x)
-{
-    return snakehead::len(x);
-}
+constexpr const char* snk_file_ = "list_order.py";
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+Int lambda_closure_0::operator()(list<str> x)
+{
+    return py::len(x);
+}
 
 // L5: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "list_order.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> a{1, 2};
-    snakehead::list<snakehead::Int> b{1, 3};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::print(a < b, a <= b, a > b, a >= b, a < a, a <= a);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::list<snakehead::Int>{1, 2} < snakehead::list<snakehead::Int>{1, 2, 0},
-                     snakehead::list<snakehead::Int>{2} > snakehead::list<snakehead::Int>{1, 9, 9},
-                     snakehead::list<snakehead::str>{"b"} >= snakehead::list<snakehead::str>{"a", "z"},
-                     snakehead::list<double>{1.5} < snakehead::list<double>{2.0});
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 5, void);
+
+    list<Int> a{1, 2};
+    list<Int> b{1, 3};
+            SNK_ROOTS(a, b, (list<Int>) tmp_1, (list<list<str>>) xs, (list<str>) tmp_2,
+                    (list<str>) tmp_3, (list<Int>) tmp_4, (list<Int>) tmp_5,
+                    (list<list<std::pair<Int, str>>>) pairs);
+    py::print(a < b, a <= b, a > b, a >= b, a < a, a <= a);  SNK_GC();
+    py::print(list<Int>{1, 2} < list<Int>{1, 2, 0}, list<Int>{2} > list<Int>{1, 9, 9},
+            list<str>{"b"} >= list<str>{"a", "z"}, list<double>{1.5} < list<double>{2.0});
+            SNK_GC();
     // L10: print(max([a, b]), min(a, b), max(a, b, [0]), sorted([b, a]))
-    snakehead::list<snakehead::Int> tmp_1 = snakehead::list_max(snakehead::list<snakehead::list<snakehead::Int>>{a,
-                                                                                                                 b});
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_1, snakehead::min_of(a, b),
-                     snakehead::max_of(snakehead::max_of(a, b), snakehead::list<snakehead::Int>{0}),
-                     snakehead::sorted(snakehead::list<snakehead::list<snakehead::Int>>{b, a}, false));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::list<snakehead::str>> xs{snakehead::list<snakehead::str>{"b"},
-                                                        snakehead::list<snakehead::str>{"a", "z"},
-                                                        snakehead::list<snakehead::str>{"a"}};
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    xs.sort(false);
-    snakehead::shadow::safe_point();
+    list<Int> tmp_1 = py::list_max(list<list<Int>>{a, b});  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    py::print(tmp_1, py::min_of(a, b), py::max_of(py::max_of(a, b), list<Int>{0}),
+            py::sorted(list<list<Int>>{b, a}, false));  SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+    list<list<str>> xs{list<str>{"b"}, list<str>{"a", "z"}, list<str>{"a"}};  SNK_KEEP(xs);
+    xs.sort(false);  SNK_GC();
     // L13: print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
-    snakehead::list<snakehead::str> tmp_2 = snakehead::list_max(xs);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> tmp_3 = snakehead::list_min_by(xs, lambda_closure_0{});
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::print(xs, tmp_2, tmp_3, snakehead::sorted(xs, true));
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    list<str> tmp_2 = py::list_max(xs);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    list<str> tmp_3 = py::list_min_by(xs, lambda_closure_0{});  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
+    py::print(xs, tmp_2, tmp_3, py::sorted(xs, true));
+            SNK_DROP(tmp_2, tmp_3, xs); SNK_CHECK_GC(13);
     // L14: print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
-    bool snk_u = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
-                                                                  snakehead::list<snakehead::Int>{2}} < snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{3}};
-    bool snk_u_1 = a < b && b < snakehead::list<snakehead::Int>{5};
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::list<snakehead::Int> tmp_4 = snakehead::list<snakehead::Int>{1, 2};
-    snakehead::shadow::root<6>(snk_roots_, tmp_4);
-    snakehead::list<snakehead::Int> tmp_5 = snakehead::list<snakehead::Int>{1, 2};
-    snakehead::shadow::root<7>(snk_roots_, tmp_5);
-    snakehead::print(snk_u, snk_u_1,
-                     tmp_4 <= tmp_5 && tmp_5 <= snakehead::list<snakehead::Int>{1, 3});
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> pairs{snakehead::list<std::pair<snakehead::Int,
-                                                                                      snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{2, "x"}},
-                                                                                      snakehead::list<std::pair<snakehead::Int,
-                                                                                      snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "y"}, std::pair<snakehead::Int, snakehead::str>{0, "z"}}};
-    snakehead::shadow::root<8>(snk_roots_, pairs);
-    snakehead::print(snakehead::sorted(pairs, false));
-    snakehead::shadow::root<8>(snk_roots_, pairs);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
+    bool snk_u = list<list<Int>>{list<Int>{1}, list<Int>{2}} <
+            list<list<Int>>{list<Int>{1}, list<Int>{3}};
+    bool snk_u_1 = a < b && b < list<Int>{5};  SNK_DROP(a, b);
+    list<Int> tmp_4 = list<Int>{1, 2};  SNK_KEEP(tmp_4);
+    list<Int> tmp_5 = list<Int>{1, 2};  SNK_KEEP(tmp_5);
+    py::print(snk_u, snk_u_1, tmp_4 <= tmp_5 && tmp_5 <= list<Int>{1, 3});
+            SNK_DROP(tmp_4, tmp_5); SNK_GC();
+    list<list<std::pair<Int, str>>> pairs{list<std::pair<Int, str>>{std::pair<Int, str>{2, "x"}},
+            list<std::pair<Int, str>>{std::pair<Int, str>{1, "y"}, std::pair<Int, str>{0, "z"}}};
+            SNK_KEEP(pairs);
+    py::print(py::sorted(pairs, false));  SNK_DROP(pairs); SNK_CHECK_GC(16);
 }
 
 // list_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "list_order.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::list_order::main();
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    list_order::main();  SNK_CHECK_GC(19);
 }
 
-// The module's initialisation (list_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (list_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -143,8 +90,12 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::list_order::snk_h_init();
-    SNK_CHECK(19);
+
+    list_order::snk_h_init();  SNK_CHECK(19);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::list_order

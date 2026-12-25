@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file big_int_owners.cppm big_int_owners.py
 0 52 main()
-25 19 get: Callable[[], int] = lambda: a + b
+32 19 get: Callable[[], int] = lambda: a + b
 file big_int_owners.impl.cpp big_int_owners.py
 0 52 main()
-23 6 def twice(n: int) -> None:
-28 7 a = 3**200 + n
-31 8 b = 5**200 + n
-34 9 c = 7**200 + n
-44 10 for _ in range(4):
-47 11 a, b, c = c, c, a + 1
+27 6 def twice(n: int) -> None:
+31 7 a = 3**200 + n
+37 8 b = 5**200 + n
+43 9 c = 7**200 + n
+51 10 for _ in range(4):
+53 11 a, b, c = c, c, a + 1
 58 12 a = a + 1
 59 13 d = a * 3 + 11**180
-62 14 print(b % 1000003, a % 1000003, c % 1000003, d % 1000003)
-f 24 64 6 twice
-66 19 get: Callable[[], int] = lambda: a + b
-78 17 def shared(n: int) -> Callable[[], int]:
-85 18 a, b = 3**200 + n, 5**200 + n
-90 19 get: Callable[[], int] = lambda: a + b
-100 20 for i in range(6):
-107 21 a, b = a * 3 + i, b * 5 + a
-115 22 print(get() % 1000003)
-118 23 keep = [a, b]
-121 24 a, b = 7**200 + n, 11**200 + n
-131 25 x = 13**190 + n
-135 26 y = 17**190 + n
-140 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
-144 28 return get
-f 79 145 17 shared
-148 31 def rotated(n: int) -> None:
-153 32 a = 3**99 + n
-156 33 b = 5**99 + n
-159 34 c = 7**99 + n
-167 35 for i in range(5):
-170 36 a, b, c = b, c, a
-181 37 if i == 2:
-182 38 continue
-184 39 a = a + b
-185 40 t = c
-186 41 c = t * 2
-188 42 print(a, b, c)
-f 149 194 31 rotated
-197 45 def main() -> None:
-203 46 twice(1)
-207 47 print(shared(1)() % 1000003)
-213 48 rotated(1)
-f 198 215 45 main
+67 14 print(b % 1000003, a % 1000003, c % 1000003, d % 1000003)
+f 28 69 6 twice
+71 19 get: Callable[[], int] = lambda: a + b
+77 17 def shared(n: int) -> Callable[[], int]:
+83 18 a, b = 3**200 + n, 5**200 + n
+97 19 get: Callable[[], int] = lambda: a + b
+101 20 for i in range(6):
+105 21 a, b = a * 3 + i, b * 5 + a
+112 22 print(get() % 1000003)
+115 23 keep = [a, b]
+117 24 a, b = 7**200 + n, 11**200 + n
+134 25 x = 13**190 + n
+142 26 y = 17**190 + n
+150 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
+152 28 return get
+f 78 153 17 shared
+156 31 def rotated(n: int) -> None:
+160 32 a = 3**99 + n
+165 33 b = 5**99 + n
+170 34 c = 7**99 + n
+176 35 for i in range(5):
+178 36 a, b, c = b, c, a
+183 37 if i == 2:
+184 38 continue
+186 39 a = a + b
+187 40 t = c
+188 41 c = t * 2
+190 42 print(a, b, c)
+f 157 191 31 rotated
+194 45 def main() -> None:
+198 46 twice(1)
+200 47 print(shared(1)() % 1000003)
+202 48 rotated(1)
+f 195 203 45 main

@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file while_true_assigns.cppm while_true_assigns.py
 file while_true_assigns.impl.cpp while_true_assigns.py
-21 4 def halve(n: int) -> int:
-27 5 while True:
-30 6 x = n
-31 7 if n < 5:
-32 8 break
-34 9 n //= 2
-36 10 return x
-f 22 37 4 halve
-40 13 def first_big(xs: list[int]) -> int | None:
-47 14 while True:
+26 4 def halve(n: int) -> int:
+31 5 while True:
+32 6 x = n
+33 7 if n < 5:
+34 8 break
+36 9 n //= 2
+38 10 return x
+f 27 39 4 halve
+42 13 def first_big(xs: list[int]) -> int | None:
+48 14 while True:
 49 15 if not xs:
 50 16 return None
 52 17 x = xs.pop()
@@ -21,49 +21,48 @@ f 22 37 4 halve
 58 22 word = "five"
 59 23 break
 62 24 print(word)
-64 25 return x
-f 41 65 13 first_big
-68 28 def nested(n: int) -> str:
-78 29 while True:
-84 30 for i in range(n):
-106 31 if i == 3:
-107 32 break
-112 30 for i in range(n):
-113 31 if i == 3:
-114 32 break
-119 33 text = f"{n} rounds"
-123 34 while n > 0:
-125 35 n -= 2
-128 36 if n == 4:
-129 37 break
-132 38 if n <= 0:
-133 39 break
-136 40 return text
-f 69 137 28 nested
-140 43 def guarded(xs: list[int]) -> str:
-145 44 i = 0
-150 45 while True:
-154 46 try:
-158 47 v = 10 // xs[i]
-163 48 break
-l 155 164
-169 50 print(e)
-173 51 i += 1
-l 165 174
-177 53 v = -1
-178 54 break
-l 175 179
-182 56 print("tried", i)
-l 180 185
-186 46 try:
-191 57 return str(v)
-f 141 192 43 guarded
-195 60 while True:
-207 61 top = halve(40)
-211 62 if top < 5:
-212 63 break
-216 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
-238 66 print(nested(9), "/", nested(1))
-249 67 print(guarded([0, 0, 5]), guarded([0]))
-f 196 261 1 <module>
-264 60 while True:
+63 25 return x
+f 43 64 13 first_big
+67 28 def nested(n: int) -> str:
+74 29 while True:
+78 30 for i in range(n):
+91 31 if i == 3:
+92 32 break
+97 31 if i == 3:
+98 32 break
+103 33 text = f"{n} rounds"
+105 34 while n > 0:
+106 35 n -= 2
+107 36 if n == 4:
+108 37 break
+111 38 if n <= 0:
+112 39 break
+115 40 return text
+f 68 116 28 nested
+119 43 def guarded(xs: list[int]) -> str:
+123 44 i = 0
+125 45 while True:
+127 46 try:
+129 47 v = 10 // xs[i]
+134 48 break
+l 128 135
+138 50 print(e)
+140 51 i += 1
+l 136 141
+143 53 v = -1
+144 54 break
+l 142 145
+146 56 print("tried", i)
+l 146 147
+148 46 try:
+152 57 return str(v)
+f 120 153 43 guarded
+156 60 while True:
+165 61 top = halve(40)
+167 62 if top < 5:
+168 63 break
+173 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
+184 66 print(nested(9), "/", nested(1))
+188 67 print(guarded([0, 0, 5]), guarded([0]))
+f 157 192 1 <module>
+196 60 while True:

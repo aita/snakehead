@@ -1,80 +1,79 @@
 snakehead-sourcemap 1
 file star_args_order.cppm star_args_order.py
-25 36 class Row:
-40 44 class Wide(Row):
+34 36 class Row:
+49 44 class Wide(Row):
 file star_args_order.impl.cpp star_args_order.py
-23 37 def __init__(self, *cells: str, last: str = "") -> None:
-32 38 self.cells = list(cells) + [last]
-f 24 37 37 __init__
-40 40 def with_(self, *more: str) -> str:
-49 41 return join(*self.cells, *more)
-f 41 57 40 with_
-72 45 def __init__(self, names: list[str]) -> None:
-80 46 super().__init__(*names, last=grow(names, "s"))
-f 73 90 45 __init__
-106 7 def grow(xs: list[str], x: str) -> str:
-108 8 xs.append(x)
-109 9 return "g" + x
-113 12 def quiet(x: str) -> str:
-115 13 return x + "."
-119 16 def join(*a: str) -> str:
-126 17 return ",".join(list(a))
-f 120 127 16 join
-130 20 def ended(first: str, *a: str, end: str = "") -> str:
-140 21 return first + ":" + ",".join(list(a)) + end
-f 132 141 20 ended
-144 24 def only(*a: str, start: str = "", end: str = "") -> str:
-154 25 return start + ",".join(list(a)) + end
-f 146 155 24 only
-158 28 def total(*a: int) -> int:
-163 29 return sum(a)
-f 159 164 28 total
-167 32 def pop(xs: list[int]) -> int:
-173 33 return xs.pop()
-f 168 176 32 pop
-179 49 def plain_calls(names: list[str]) -> None:
-193 51 join(*names),
-198 52 join(*names, "x"),
-204 53 join(*names, quiet("y")),
-210 54 ended("e", *names, end="!"),
-218 50 print(
-219 51 join(*names),
-220 52 join(*names, "x"),
-221 53 join(*names, quiet("y")),
-222 54 ended("e", *names, end="!"),
-227 50 print(
-f 180 229 49 plain_calls
-233 58 def renew(row: Row, x: str) -> str:
-238 60 row.cells.append(x)
-239 61 row.cells = ["new"]
-241 62 return x
-f 234 242 58 renew
-245 65 def keywords(names: list[str]) -> None:
-258 66 print(only(*names, end=grow(names, "p")), names)
-274 67 row = Row("a", "b")
-282 68 print(only(*row.cells, end=renew(row, "q")), row.cells)
-302 69 print(only(*row.cells, start=renew(row, "r"), end=renew(row, "s")), row.cells)
-325 70 print(ended(*["x"], *names, end=grow(names, "t")))
-f 246 337 65 keywords
-340 73 def main() -> None:
-367 74 names = ["up", "down"]
-369 75 plain_calls(names)
-373 76 print(join(*names, grow(names, "a")), names)
-395 77 print(ended("e", *names, end=grow(names, "b")), names)
-408 78 print(ended(grow(names, "c"), *names), names)  # evaluated before the list is spread
-425 79 print(join("h", *names, *names, grow(names, "d"), *names))
-456 80 print(join(*names, *[grow(names, k) for k in "ef"]))
-490 81 print(join(*names, join(*names, grow(names, "i"))), len(names))
-523 82 ns = [1, 2, 3, 2**70]
-527 83 print(total(*ns, pop(ns)), total(*ns, -pop(ns), *ns), ns)
-568 84 row = Row(*names[:2], last=grow(names, "j"))
-582 85 print(row.with_(*names, grow(row.cells, "k")), row.cells)
-604 86 print(Row(*names, last=grow(names, "l")).cells == names)
-619 87 print(Wide(names).cells[-2:], names[-1])
-635 88 keywords(names[:2])
-638 89 for i in range(3):
-646 90 if len(join(*names, grow(names, str(i)))) > 40:
-662 91 print(i, join(*names, grow(names, "m")).count("m"))
-f 341 682 73 main
-685 94 main()
-f 686 693 1 <module>
+27 37 def __init__(self, *cells: str, last: str = "") -> None:
+31 38 self.cells = list(cells) + [last]
+f 28 33 37 __init__
+36 40 def with_(self, *more: str) -> str:
+41 41 return join(*self.cells, *more)
+f 37 45 40 with_
+48 45 def __init__(self, names: list[str]) -> None:
+53 46 super().__init__(*names, last=grow(names, "s"))
+f 49 56 45 __init__
+59 7 def grow(xs: list[str], x: str) -> str:
+61 8 xs.append(x)
+62 9 return "g" + x
+66 12 def quiet(x: str) -> str:
+68 13 return x + "."
+72 16 def join(*a: str) -> str:
+76 17 return ",".join(list(a))
+f 73 77 16 join
+80 20 def ended(first: str, *a: str, end: str = "") -> str:
+84 21 return first + ":" + ",".join(list(a)) + end
+f 81 85 20 ended
+88 24 def only(*a: str, start: str = "", end: str = "") -> str:
+92 25 return start + ",".join(list(a)) + end
+f 89 93 24 only
+96 28 def total(*a: int) -> int:
+100 29 return sum(a)
+f 97 101 28 total
+104 32 def pop(xs: list[int]) -> int:
+109 33 return xs.pop()
+f 105 111 32 pop
+114 49 def plain_calls(names: list[str]) -> None:
+125 51 join(*names),
+127 52 join(*names, "x"),
+129 53 join(*names, quiet("y")),
+132 54 ended("e", *names, end="!"),
+134 50 print(
+135 51 join(*names),
+136 52 join(*names, "x"),
+137 53 join(*names, quiet("y")),
+138 54 ended("e", *names, end="!"),
+f 115 139 49 plain_calls
+143 58 def renew(row: Row, x: str) -> str:
+147 60 row.cells.append(x)
+148 61 row.cells = ["new"]
+149 62 return x
+f 144 150 58 renew
+153 65 def keywords(names: list[str]) -> None:
+162 66 print(only(*names, end=grow(names, "p")), names)
+166 67 row = Row("a", "b")
+170 68 print(only(*row.cells, end=renew(row, "q")), row.cells)
+177 69 print(only(*row.cells, start=renew(row, "r"), end=renew(row, "s")), row.cells)
+184 70 print(ended(*["x"], *names, end=grow(names, "t")))
+f 154 188 65 keywords
+191 73 def main() -> None:
+209 74 names = ["up", "down"]
+210 75 plain_calls(names)
+212 76 print(join(*names, grow(names, "a")), names)
+218 77 print(ended("e", *names, end=grow(names, "b")), names)
+223 78 print(ended(grow(names, "c"), *names), names)  # evaluated before the list is spread
+228 79 print(join("h", *names, *names, grow(names, "d"), *names))
+237 80 print(join(*names, *[grow(names, k) for k in "ef"]))
+251 81 print(join(*names, join(*names, grow(names, "i"))), len(names))
+259 82 ns = [1, 2, 3, 2**70]
+264 83 print(total(*ns, pop(ns)), total(*ns, -pop(ns), *ns), ns)
+276 84 row = Row(*names[:2], last=grow(names, "j"))
+281 85 print(row.with_(*names, grow(row.cells, "k")), row.cells)
+287 86 print(Row(*names, last=grow(names, "l")).cells == names)
+292 87 print(Wide(names).cells[-2:], names[-1])
+299 88 keywords(names[:2])
+300 89 for i in range(3):
+305 90 if len(join(*names, grow(names, str(i)))) > 40:
+311 91 print(i, join(*names, grow(names, "m")).count("m"))
+f 192 320 73 main
+323 94 main()
+f 324 328 1 <module>
