@@ -354,7 +354,7 @@ definition:
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
 lexer (`compiler/ocaml/src/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
-literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
+literal (`"\d"`, `b"\u0041"`, `f"\{n}"`; a backslash before a character that is not ASCII is kept, as in CPython, which does not warn), an octal escape above `\377`, and a number followed
 at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
 literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
 the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
@@ -362,8 +362,9 @@ the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's
 with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
 non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
 number, a set, a generator expression, a lambda); a str, bytes, tuple or list literal indexed by
-a literal that is not an int or a slice. `return`, `break` and `continue` leaving a `finally`
-(PEP 765) are the checker's errors, as before. `tests/rejects/syntaxwarning_*.py` and the
+a literal that is not an int or a slice; and `return`, `break` and `continue` leaving a `finally`
+(PEP 765). So they are errors in a function that nothing calls too. A `return` in a loop inside a `finally`,
+of which CPython does not warn, is the checker's error. `tests/rejects/syntaxwarning_*.py` and the
 finally rejects carry a line `# cpython: SyntaxWarning`, and `tests/rejects_test.py` checks, under
 CPython 3.14 or later, that CPython warns of each.
 
