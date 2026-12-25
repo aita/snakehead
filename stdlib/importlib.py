@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT
+# mypy: disable-error-code="empty-body"
+"""importlib: import_module, for a module that the program names while it runs.
+
+It is found among the modules imported already, then among the program's own, then on sys.path, which starts
+empty: there it is NAME.shbc, which `snakehead vm --module NAME.py` makes (CPython finds NAME.py). The image is
+verified before anything of it runs. Only the register VM loads one (docs/design/loading.md).
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from snakehead.pragma import cpp
+
+__all__ = ["import_module"]
+
+
+@cpp("snakehead::loading::import_module", allocates="runs a module, which may do anything")
+def _import_module(name: str, /) -> Any: ...
+
+
+def import_module(name: str, package: str | None = None) -> Any:
+    """Import a module.
+
+    The 'package' argument is required when performing a relative import. It
+    specifies the package to use as the anchor point from which to resolve the
+    relative import to an absolute import.
+    """
+    if not name.startswith("."):
+        if not name:
+            raise ValueError("Empty module name")
+        return _import_module(name)
+    if not package:
+        raise TypeError(f"the 'package' argument is required to perform a relative import for {name!r}")
+    level = len(name) - len(name.lstrip("."))
+    parts = package.rsplit(".", level - 1)
+    if len(parts) < level:
+        raise ImportError("attempted relative import beyond top-level package")
+    rest = name[level:]
+    return _import_module(f"{parts[0]}.{rest}" if rest else parts[0])

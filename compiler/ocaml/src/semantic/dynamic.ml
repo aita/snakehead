@@ -59,6 +59,10 @@ let is_dynamic_source (src : string) =
     | l :: rest -> String.trim l = marker || scan (n + 1) rest in
   scan 0 (String.split_on_char '\n' src)
 
+(* Whether each generator is a Generator, what it is sent and returns Anys too, and not an Iterator where it gives neither:
+   in a module that is compiled alone, any generator may delegate to any (`yield from`) *)
+let full_generators = ref false
+
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
 
@@ -358,7 +362,7 @@ let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if returns_value ~only_yield:true f.body then (if gives_value f.body then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
+        | None -> if returns_value ~only_yield:true f.body then (if gives_value f.body || !full_generators then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
