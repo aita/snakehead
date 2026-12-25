@@ -342,6 +342,7 @@ PROGRAMS += [
     # module variables, and each module initialised once in CPython's order (a diamond, a
     # module imported only inside a function)
     ("tables", "tests/modules/tables/tables.py", "tests/modules/tables/tables.py", []),
+    ("valueplaces", "tests/modules/valueplaces/valueplaces.py", "tests/modules/valueplaces/valueplaces.py", []),
     # module variables in CPython's order: names a class's members hide, a top that raised
     # imported again, a Final of a variable, a variable holding a function, the main guard's
     # call before the statements after it

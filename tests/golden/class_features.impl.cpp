@@ -121,10 +121,12 @@ SNK_SMALL str Money::str_() const
 {
     SNK_DEF("__str__", 59, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
+    const Money self = *this;  SNK_ROOTS(self, (str) value_1);
     // L60: return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
-    str value_1 = py::format("$", py::floordiv(this->cents, Int(100)), ".",
-            py::to_str(this->cents % 100).zfill(2));  SNK_KEEP(value_1); SNK_CHECK_GC(60);
+    str value_1 = py::format("$", py::floordiv(self.cents, Int(100)), ".",
+            py::to_str(self.cents % 100).zfill(2));
+            SNK_KEEP(value_1); SNK_DROP(self); SNK_CHECK_GC(60);
     return value_1;
 }
 
@@ -133,9 +135,11 @@ SNK_SMALL str Money::repr_() const
 {
     SNK_DEF("__repr__", 62, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
+    const Money self = *this;  SNK_ROOTS(self, (str) value_1);
     // L63: return "Money(" + str(self.cents) + ")"
-    str value_1 = py::format("Money(", this->cents, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(63);
+    str value_1 = py::format("Money(", self.cents, ")");
+            SNK_KEEP(value_1); SNK_DROP(self); SNK_CHECK_GC(63);
     return value_1;
 }
 

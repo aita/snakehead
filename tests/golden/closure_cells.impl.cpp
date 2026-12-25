@@ -95,7 +95,8 @@ fn<Vec(double)> Vec::scaler() const
 {
     SNK_DEF("scaler", 94, fn<Vec(double)>);
 
-    return lambda_closure_13{*this};
+    const Vec self = *this;
+    return lambda_closure_13{self};
 }
 
 // L97: def dot(self, other: "Vec") -> float:
