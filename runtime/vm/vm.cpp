@@ -3905,7 +3905,7 @@ inline double any_float(Word w)   // an A_FLOAT word's value
 // is boxed as box_int boxes one: an IntBox).
 inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out);
 // ... of two ints of 48 bits, in the loop itself: what most operands are
-SNAKEHEAD_INLINE bool dyn_ints(snakehead::dyn::Op op, Word a, Word b, Word* out)
+[[gnu::always_inline]] inline bool dyn_ints(snakehead::dyn::Op op, Word a, Word b, Word* out)
 {
     using Op = snakehead::dyn::Op;
     if (((a.u & b.u) >> 48) != 0xFFFF)

@@ -128,7 +128,7 @@ inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<M*>(o)->init_(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Field snk_dyn_M_attrs_[] = {
-    {"z", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z = snakehead::stored_global<snakehead::Any>(v); }},
+    {"z", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2, snk_dyn_M_methods_, 1, snk_dyn_M_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<M>()))); }, "M.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<M>};
 inline const bool snk_dyn_M_registered_ = snakehead::dyn::register_class(&snk_dyn_M_);

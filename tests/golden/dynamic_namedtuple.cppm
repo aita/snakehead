@@ -211,7 +211,7 @@ inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<M*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_M_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields},
 };
 inline const snakehead::dyn::Param snk_dyn_M_init_[] = {{"x", 0, false}, {"y", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_M_data_[] = {
@@ -234,7 +234,7 @@ inline const snakehead::dyn::Method snk_dyn_Q_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Q*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Q_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields},
 };
 inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"k", 0, false}};
 inline const snakehead::dyn::DataField snk_dyn_Q_data_[] = {

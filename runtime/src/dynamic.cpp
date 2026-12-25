@@ -6846,7 +6846,7 @@ Int index_value(Any a)
 }
 
 namespace {
-SNAKEHEAD_NOINLINE Any getattr_by_answer(const Site& s, Any o)
+[[gnu::noinline]] Any getattr_by_answer(const Site& s, Any o)
 {
     const Answer* const a = answer_of(s, o);
     switch (a->what) {

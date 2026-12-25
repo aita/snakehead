@@ -1,0 +1,13 @@
+-o
+tests/hosts/attrs/points.shvm
+--host-glue
+/tmp/claude-0/s/957817141140/scratchpad/wtA/tests/hosts/attrs/points.host.cpp
+--host-source
+/tmp/claude-0/s/957817141140/scratchpad/wtA/tests/hosts/attrs/shapes.cppm
+--host-source
+/tmp/claude-0/s/957817141140/scratchpad/wtA/tests/hosts/attrs/shapes_trace.cpp
+--include
+/tmp/claude-0/s/957817141140/scratchpad/wtA/tests/hosts/attrs
+--modules
+
+

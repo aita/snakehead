@@ -161,7 +161,7 @@ inline const snakehead::dyn::Method snk_dyn_P_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_P_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields},
 };
 inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_P_data_[] = {
