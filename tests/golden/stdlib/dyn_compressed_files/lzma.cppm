@@ -141,13 +141,13 @@ struct LZMAFile : ::snk::compression::_streams::CompressedFile {
             Optional<Int> preset = Optional<Int>{py::nothing},
             Optional<list<Any>> filters = Optional<list<Any>>{py::nothing});
 
-    // L148: def __enter__(self) -> "LZMAFile":
+    // L150: def __enter__(self) -> "LZMAFile":
     SNK_SMALL LZMAFile* enter_();
 
-    // L152: def _packed(self, data: bytes) -> bytes:
+    // L154: def _packed(self, data: bytes) -> bytes:
     SNK_SMALL bytes _packed(bytes data) override;
 
-    // L155: def _rest(self) -> bytes:
+    // L157: def _rest(self) -> bytes:
     SNK_SMALL bytes _rest() override;
 
     void trace_fields(py::Tracer& t) const;
@@ -155,7 +155,7 @@ struct LZMAFile : ::snk::compression::_streams::CompressedFile {
 
 inline Any snk_u_ZuZuall_Zu{};
 
-// L171: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
+// L173: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
 //         None, check: int = -1, preset: int | None = None, filters: list[Any] | None = None,
 //         encoding: str | None = None, errors: str | None = None, newline: str | None = None) ->
 //         LZMAFile | io.TextIOWrapper:

@@ -96,7 +96,10 @@ void main()
                 SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
             auto& [k, v] = held_2;  SNK_POLL(53);
-            py::print(k, py::type_repr(v));  SNK_CHECK(54);
+            // L54: print(k, v)
+            py::print_with(" ", " ", k);  SNK_CHECK(54);
+            str print_text1 = py::type_repr(v);
+            py::print(print_text1);  SNK_CHECK(54);
         }
     }
     py::print(dict<str, const py::Descriptor*>{{"a", &py::int_type},

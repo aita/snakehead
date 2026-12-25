@@ -31,7 +31,7 @@ void show(Int what)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
             SNK_ROOTS(what, big, (bytes) tmp_1, (bytearray) tmp_2, (bytearray) b, (Int) tmp_3,
-                    (Int) tmp_4, (str) tmp_6);
+                    (Int) tmp_4, (str) print_text1);
     SNK_TRY {
         if (what == 0) {
             // L7: print(bytes([1, big]))
@@ -66,8 +66,9 @@ void show(Int what)
         }
     } SNK_EXCEPT(ValueError, e) {
         // L23: print(what, e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
-        py::print(what, tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(23);
+        py::print_with(" ", " ", what);  SNK_CHECK_GC(23);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(23);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(23);
     } SNK_END_TRY
 }
 

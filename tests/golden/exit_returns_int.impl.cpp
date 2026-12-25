@@ -133,7 +133,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     exit_returns_int::t = py::stored_global<Tries*>(py::init(py::make<Tries>(), 3));
-            SNK_ROOTS((str) text_1, (str) tmp_2, (Items*) items_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS((str) text_1, (str) print_text1_2, (Items*) items_1,
+                    (py::shadow::ErasedWide) held);
     for (std::int64_t _i_1 = 0; _i_1 < 4; ) {  SNK_GC_POLL(56);
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 4, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
@@ -145,8 +146,9 @@ void snk_h_top()
                 py::print(tries_1);  SNK_CHECK(58);
             } SNK_EXCEPT(ValueError, e) {
                 // L60: print("out", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(60);
-                py::print("out", tmp_1);  SNK_CHECK(60);
+                py::print_with(" ", " ", "out");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(60);
+                py::print(print_text1);  SNK_CHECK(60);
             } SNK_END_TRY
         }
     }
@@ -157,8 +159,9 @@ void snk_h_top()
         exit_returns_int::text("");  SNK_CHECK(63);
     } SNK_EXCEPT(KeyError, e) {
         // L65: print("out", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-        py::print("out", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+        py::print_with(" ", " ", "out");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(65);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(65);
     } SNK_END_TRY
     // L66: items = Items()
     Items* items_1 = py::init_rooted(py::make<Items>());  SNK_KEEP(items_1); SNK_CHECK_GC(66);

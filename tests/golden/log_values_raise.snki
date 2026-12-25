@@ -7,8 +7,8 @@ class Fails: heap
   def __repr__() -> str: may raise ValueError, RecursionError; noalloc
 def values(last: Leaves) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes last
 def after() -> str: may raise RecursionError; noalloc
-def one(k: int, held: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, SystemExit, TypeError; may allocate; escapes held
-def main() -> None: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def one(k: int, held: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, SystemExit, UnicodeEncodeError, TypeError; may allocate; escapes held
+def main() -> None: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
-def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, SystemExit, RuntimeError, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, SystemExit, RuntimeError, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 cpp-interface 8bbc40b3deb46c6611066118400af781

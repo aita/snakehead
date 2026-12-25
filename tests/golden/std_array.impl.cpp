@@ -91,16 +91,17 @@ void fill(py::array<double> a, double v)
 // L30: def attempt(what: str, f: Callable[[], None]) -> None:
 void attempt(str what, fn<void()> f)
 {
-    SNK_DEF("attempt", 30, void);  SNK_ROOTS(what, f, (str) snk_u, (str) tmp_1);
+    SNK_DEF("attempt", 30, void);  SNK_ROOTS(what, f, (str) print_arg1, (str) print_text2);
 
     SNK_TRY {
         f();  SNK_CHECK_GC(32);
         py::print(what, "ok");  SNK_CHECK_GC(33);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, IndexError, OverflowError), e) {
         // L35: print(what, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print(what, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(35);
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(35);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(35);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

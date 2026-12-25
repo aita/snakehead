@@ -37,40 +37,40 @@ f 93 99 47 as_int
 133 58 as_square(Circle(1.0))
 l 133 134
 136 60 print("TypeError:", e)
-l 135 138
-139 61 o: Shape | None = None
-140 62 try:
-141 63 narrow(Shape, o)
-l 141 142
-144 65 print("TypeError:", e)
-l 143 146
-147 66 box: Any = 41
-149 67 print(as_int(box) + 1)
-151 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
-153 69 for a in values:
-154 70 try:
-155 71 as_int(a)
-l 155 156
-158 73 print("TypeError:", e)
-l 157 160
-163 74 s: Any = "text"
-165 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-167 76 xs: Any = [1, "a"]
-169 77 print(len(narrow(list, xs)))
-171 78 u: int | str = "u"
-173 79 print(narrow(str, u) + "!")
-175 80 try:
-176 81 narrow(int, u)
-l 176 177
-179 83 print("TypeError:", e)
-l 178 181
-182 84 sq: Any = Square(2.0)
-184 85 print(narrow(Square, sq).area())
-186 86 try:
-187 87 narrow(Circle, sq)
-l 187 188
-190 89 print("TypeError:", e)
-l 189 192
-f 103 193 51 main
-196 92 main()
-f 197 201 1 <module>
+l 135 139
+140 61 o: Shape | None = None
+141 62 try:
+142 63 narrow(Shape, o)
+l 142 143
+145 65 print("TypeError:", e)
+l 144 148
+149 66 box: Any = 41
+151 67 print(as_int(box) + 1)
+153 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
+155 69 for a in values:
+156 70 try:
+157 71 as_int(a)
+l 157 158
+160 73 print("TypeError:", e)
+l 159 163
+166 74 s: Any = "text"
+168 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
+170 76 xs: Any = [1, "a"]
+172 77 print(len(narrow(list, xs)))
+174 78 u: int | str = "u"
+176 79 print(narrow(str, u) + "!")
+178 80 try:
+179 81 narrow(int, u)
+l 179 180
+182 83 print("TypeError:", e)
+l 181 185
+186 84 sq: Any = Square(2.0)
+188 85 print(narrow(Square, sq).area())
+190 86 try:
+191 87 narrow(Circle, sq)
+l 191 192
+194 89 print("TypeError:", e)
+l 193 197
+f 103 198 51 main
+201 92 main()
+f 202 206 1 <module>

@@ -10,7 +10,7 @@ class B(A): heap
 def pick(a: A | None) -> int: may raise ValueError, RecursionError; may allocate
 def loud(a: A) -> A: may raise RecursionError; noalloc; escapes a
 def opt(d: deque[int] | None) -> str: may raise RecursionError; noalloc
-def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
-def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
+def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
 cpp-interface 1b3205c16071567e265708df3dc65c6c

@@ -210,7 +210,7 @@ bool Late::eq_(K* other)
 void Late::checked()
 {
     SNK_DEF("checked", 90, void);
-    SNK_ROOTS(this, (Raising*) raising_1, (Raising*) raising_2, (str) tmp_1);
+    SNK_ROOTS(this, (Raising*) raising_1, (Raising*) raising_2, (str) print_text1);
 
     // L91: super().__eq__(self)
     bool _eq_1 = K::eq_(this);  SNK_CHECK_GC(91);
@@ -227,8 +227,9 @@ void Late::checked()
         py::print(eq_1);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L95: print("caught", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(95);
+        py::print_with(" ", " ", "caught");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(95);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(95);
     } SNK_END_TRY
 }
 

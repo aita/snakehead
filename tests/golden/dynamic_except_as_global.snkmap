@@ -8,25 +8,25 @@ file dynamic_except_as_global.impl.cpp dynamic_except_as_global.py
 38 24 print("still", e)
 l 37 41
 43 26 print("gone", n)
-l 42 45
-f 33 46 22 show
-49 0 
-57 4 e = None
-61 12 try:
-63 13 raise ValueError(1)
-l 62 64
-65 14 except ValueError as e:
-69 15 print(repr(e))
-73 16 set_e("w")
-75 17 print(repr(e))
-80 18 set_e([e])
-83 19 print(e)
-l 66 85
-86 14 except ValueError as e:
-l 86 87
-l 65 88
-90 29 show()
-91 30 set_e(3)
-92 31 show()
-f 50 93 1 <module>
-97 0 
+l 42 46
+f 33 47 22 show
+50 0 
+58 4 e = None
+62 12 try:
+64 13 raise ValueError(1)
+l 63 65
+66 14 except ValueError as e:
+70 15 print(repr(e))
+74 16 set_e("w")
+76 17 print(repr(e))
+81 18 set_e([e])
+84 19 print(e)
+l 67 86
+87 14 except ValueError as e:
+l 87 88
+l 66 89
+91 29 show()
+92 30 set_e(3)
+93 31 show()
+f 51 94 1 <module>
+98 0 

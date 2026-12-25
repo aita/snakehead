@@ -198,7 +198,7 @@ void main()
             SNK_ROOTS(comp, elt, cut_1, (list<Int>) comp_2, (Int) elt_2,
                     (generator_range_edge::cut*) cut_2, (Int) x,
                     (generator_range_edge::inside*) inside_1,
-                    (generator_range_edge::inside*) inside_2, (str) tmp_1);
+                    (generator_range_edge::inside*) inside_2, (str) print_text1);
     while (cut_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(25);
         comp.append(elt);
     }
@@ -248,8 +248,9 @@ void main()
                 SNK_KEEP(x); SNK_CHECK(30);
     } SNK_EXCEPT(OverflowError, e) {
         // L35: print("OverflowError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print("OverflowError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print_with(" ", " ", "OverflowError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(35);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

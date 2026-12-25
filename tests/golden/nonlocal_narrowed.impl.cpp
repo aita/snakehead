@@ -77,7 +77,7 @@ void none_again()
     py::Cell<Node*>* n = py::make<py::Cell<Node*>>();
     n->value = py::stored<Node*>(n, py::init(py::make<Node>(), 1));
 
-    fn<void()> clear = clear_closure_0{n};  SNK_ROOTS(n, clear, (str) tmp_1);
+    fn<void()> clear = clear_closure_0{n};  SNK_ROOTS(n, clear, (str) print_text1);
 
     if (n->value != none) {
         py::print(n->value->v);  SNK_CHECK_GC(40);
@@ -88,8 +88,9 @@ void none_again()
             py::print(py::not_none(n->value)->v);  SNK_CHECK_GC(43);
         } SNK_EXCEPT(AttributeError, e) {
             // L45: print("AttributeError:", e)
-            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(45);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(45);
         } SNK_END_TRY
     }
 }
@@ -109,7 +110,7 @@ void subclass_again()
     Big* big_1 = py::init(py::make<Big>(), 2);  SNK_CHECK(49);
     m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(49);
 
-    fn<void()> clear = clear_closure_1{m};  SNK_ROOTS(m, clear, (str) tmp_1);
+    fn<void()> clear = clear_closure_1{m};  SNK_ROOTS(m, clear, (str) print_text1);
 
     if (py::is<Big>(m->value)) {
         // L56: print(m.w)
@@ -122,8 +123,9 @@ void subclass_again()
             py::print(py::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK_GC(59);
         } SNK_EXCEPT(AttributeError, e) {
             // L61: print("AttributeError:", e)
-            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(61);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(61);
         } SNK_END_TRY
     }
 }
@@ -177,8 +179,9 @@ void loop_before_def()
                 py::print(py::not_none(n->value)->v);  SNK_CHECK(83);
             } SNK_EXCEPT(AttributeError, e) {
                 // L85: print("AttributeError:", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(85);
-                py::print("AttributeError:", tmp_1);  SNK_CHECK(85);
+                py::print_with(" ", " ", "AttributeError:");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(85);
+                py::print(print_text1);  SNK_CHECK(85);
             } SNK_END_TRY
             fn<void()> clear = clear_closure_3{n};  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(89);
@@ -211,8 +214,9 @@ void loop_before_def_subclass()
                 py::print(py::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK(99);
             } SNK_EXCEPT(AttributeError, e) {
                 // L101: print("AttributeError:", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(101);
-                py::print("AttributeError:", tmp_1);  SNK_CHECK(101);
+                py::print_with(" ", " ", "AttributeError:");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(101);
+                py::print(print_text1);  SNK_CHECK(101);
             } SNK_END_TRY
             fn<void()> clear = clear_closure_4{m};  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(105);

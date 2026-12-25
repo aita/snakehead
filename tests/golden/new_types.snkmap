@@ -25,19 +25,19 @@ f 88 94 39 apply
 101 44 a = UserId(4)
 110 45 b = next_id(a)
 112 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
-127 47 if a == 4:
-128 48 print(a)
-131 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
-140 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
-146 51 ids: list[UserId] = [b, a, UserId(1)]
-147 52 ids.sort()
-149 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
-155 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
-169 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
-177 56 big = UserId(10**20)
-183 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
-185 58 n: int = a
-186 59 print(n)
-f 98 187 43 main
-190 62 main()
-f 191 195 1 <module>
+128 47 if a == 4:
+129 48 print(a)
+132 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
+141 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
+147 51 ids: list[UserId] = [b, a, UserId(1)]
+148 52 ids.sort()
+150 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
+156 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
+170 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
+178 56 big = UserId(10**20)
+184 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
+186 58 n: int = a
+187 59 print(n)
+f 98 188 43 main
+191 62 main()
+f 192 196 1 <module>

@@ -4830,7 +4830,15 @@ and call_builtin_values fs loc n args kws =
   | "enumerate" -> builtin_enumerate fs loc args kws
   | "frozenset" -> builtin_frozenset fs loc args kws
   | "list" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) ->
-    check_expr fs (as_list_arg fs (List.hd args))
+    check_expr fs (as_list_arg fs (sized fs (List.hd args)))
+  (* (a name that no program has: [sized]) *)
+  | "iter and len" ->
+    let hold what e = hold_hidden fs loc what loc e in
+    let x, first = hold "sized" (check_expr fs (List.hd args)) in
+    let o = mk (Local x) x.vty loc in
+    let it, second = hold "sized_iter" (fst (iter_source fs o)) in
+    let c = match x.vty with TClass c -> c | _ -> assert false in
+    mk (Comp ([ first; second; mk_stmt (ExprStmt (dunder_len fs loc o c)) loc ], it)) it.vty loc
   | "set" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) -> (
     match (as_list_arg fs (List.hd args)).desc with
     | A.ListComp (x, gens) -> comp_of fs loc `Set [ x ] gens
@@ -4965,6 +4973,34 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
 
 (* print(..., file=f) of a file of the program's: f.write() of the text, made by an f-string *)
 and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
+  List.iter (fun (k : A.keyword) ->
+      match k.arg with
+      | Some ("sep" | "end" | "file") -> ()
+      | Some a -> error k.kloc "print(%s=...) is not supported yet" a
+      | None -> error k.kloc "** arguments are not supported") kws;
+  (* CPython evaluates the values and the keywords', as they are written, and then makes the texts: they are held where that
+     could tell *)
+  let fixed (x : A.expr) = match x.desc with A.Constant _ -> true | A.Name n -> lookup_local fs n <> None | _ -> false in
+  let pre = ref [] in
+  let hold (x : A.expr) =
+    if fixed x || (match x.desc with A.Starred _ -> true | _ -> false) then x
+    else begin
+      let y = check_expr fs x in
+      let y = if y.ty = TNone then to_any x.loc y else y in
+      let v, s = hold_hidden fs loc "printed" x.loc y in
+      pre := s :: !pre;
+      a_name v.vname x.loc
+    end in
+  let in_order = List.for_all (fun (k : A.keyword) -> fixed k.value) kws && (match args with [] -> true | _ :: rest -> List.for_all fixed rest) in
+  let args = if in_order then args else List.map hold args in
+  (* (the file is the write()'s object, evaluated before the text; without a name it is closed after, so it is given none where
+     no other keyword's value comes after it) *)
+  let rec held = function
+    | [] -> []
+    | (k : A.keyword) :: rest when k.arg = Some "file" && List.for_all (fun (k : A.keyword) -> fixed k.value) rest -> k :: held rest
+    | k :: rest -> let k = { k with A.value = hold k.value } in k :: held rest in
+  let kws = if in_order then kws else held kws in
+  let f = match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file") kws with Some k -> k.value | None -> f in
   let text a default =
     match List.filter (fun (k : A.keyword) -> k.arg = Some a) kws with
     | [] | { value = { desc = A.Constant A.None_; _ }; _ } :: _ -> A.mk (A.Constant (A.Str default)) loc
@@ -4974,11 +5010,6 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
         error k.value.loc "print()'s sep= is a literal or a variable here: assign it to a variable first";
       ignore (expect_ty k.value.loc ~target:TStr (check_expr fs k.value));
       A.mk (A.FormattedValue (k.value, 115, None)) k.value.loc in
-  List.iter (fun (k : A.keyword) ->
-      match k.arg with
-      | Some ("sep" | "end" | "file") -> ()
-      | Some a -> error k.kloc "print(%s=...) is not supported yet" a
-      | None -> error k.kloc "** arguments are not supported") kws;
   let sep = text "sep" " " in
   let shown (a : A.expr) = match a.desc with
     | A.Constant (A.Str _) -> a
@@ -4987,10 +5018,11 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
   let values = List.concat (List.mapi (fun i a -> if i = 0 then [ shown a ] else [ sep; shown a ]) args) in
   let line = A.mk (A.JoinedStr (values @ [ text "end" "\n" ])) loc in
   let call = check_expr fs (A.mk (A.Call (A.mk (A.Attribute (f, "write")) f.loc, [ line ], [])) loc) in
-  (* the values before the file, as print()'s arguments are written *)
-  match call.e with
-  | Call (Method m, [ file; text ], _) -> { call with e = Call (Method m, [ file; text ], [ 1; 0 ]) }
-  | _ -> call
+  if !pre = [] then call
+  else begin
+    let v, last = hold_hidden fs loc "wrote" loc call in
+    mk (Comp (List.rev (last :: !pre), v)) call.ty loc
+  end
 
 (* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
    (it is the module's, Hir.var.vglobal, only after: module_init) *)
@@ -5067,7 +5099,8 @@ and builtin_print fs loc args (kws : A.keyword list) =
       for j = i + 1 to n - 1 do
         if (not (simple va.(j))) || not (ta.(j) == va.(j)) then needs_pre := true
       done;
-      if List.exists (fun (_, x) -> not (simple x)) checked then needs_pre := true
+      if List.exists (fun (_, x) -> not (simple x)) checked then needs_pre := true;
+      if i > 0 then needs_pre := true   (* (the texts before it are written first) *)
     end
   done;
   if not !needs_pre then begin
@@ -5100,22 +5133,31 @@ and builtin_print fs loc args (kws : A.keyword list) =
     (* then sep and end, in the order they are written *)
     let checked = List.map (fun (a, x) ->
         (a, if simple x then x else hold (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
-    (* then each text, in order *)
-    let held_texts = List.mapi (fun k (v : expr) ->
+    (* then each text, in order, written before the next one that code of the program makes: that may print, or raise *)
+    let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
+    let sep = get "sep" " " and end_ = get "end" "\n" in
+    let write texts last =
+      let call =
+        if last && !seps = [] then call_builtin (Print (!stderr, false)) TNone loc texts
+        else   (* (all held: nothing is left for C++ to order) *)
+          call_builtin_ (Print (!stderr, true)) TNone loc (sep :: (if last then end_ else sep) :: texts) (List.init (List.length texts + 2) Fun.id) in
+      pre := !pre @ [ mk_stmt (ExprStmt call) loc ] in
+    let waiting = ref [] in
+    List.iteri (fun k (v : expr) ->
         let c = via_str v in
         let c = if c == v && k <= !texts_to && runs v then Hold.text_of v else c in
-        if c == v then c
-        else hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c) held in
-    let call =
-      if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc held_texts
-      else begin
-        let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
-        (* all held: nothing is left for C++ to order *)
-        call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: held_texts)
-          (List.init (n + 2) Fun.id)
-      end in
-    pre := !pre @ [ mk_stmt (ExprStmt call) loc ];
-    (* print is no value: the Comp's own (the last one held) is never read, but a Comp is how
+        if c == v && runs v then begin   (* (its text is made in the call that writes it: what is before it is written) *)
+          if !waiting <> [] then write !waiting false;
+          waiting := [ c ]
+        end
+        else if c == v then waiting := !waiting @ [ c ]
+        else begin
+          if !waiting <> [] then write !waiting false;
+          let t = hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c in
+          waiting := [ t ]
+        end) held;
+    write !waiting true;
+    (* print is no value: the Comp's own (a text just made) is never read, but a Comp is how
        statements before an expression are held (as with "...".format's arguments) *)
     let v = match !res with Some v -> v | None -> assert false in
     mk (Comp (!pre, v)) TNone loc
@@ -5936,9 +5978,21 @@ and order_lambda (loc : A.loc) op =
 and order_fn fs (loc : A.loc) (t : ty) op = check_expr fs ~expected:(TFunc ([ t; t ], TBool)) (order_lambda loc op)
 
 and builtin_sorted fs loc args kws =
-  match args with
+  match List.map (sized fs) args with
   | [ a ] when kws <> [] -> taken_after fs loc a (List.map (fun (k : A.keyword) -> k.value) kws) (fun a -> sorted_of fs loc [ a ] kws)
-  | _ -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+  | args -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+
+(* The argument of list() and sorted(): of an object of the program's with an __iter__ and a __len__, CPython takes the
+   iterator and then asks for the length, to make room *)
+and sized fs (e : A.expr) =
+  let asks (t : ty) = match t with
+    | TClass c when not (Dunders.trusted c) ->
+      let own n = match find_method c n with Some m -> m.mcls.chost = None && not (Dunders.trusted m.mcls) | None -> false in
+      own "__iter__" && own "__len__"
+    | _ -> false in
+  if Dunders.may_iterate ~builtin:(builtin_name fs) e && asks (check_expr fs e).ty then
+    A.mk (A.Call (A.mk (A.Name (Hidden.builtin "iter and len")) e.loc, [ e ], [])) e.loc
+  else e
 
 and sorted_of fs loc args kws =
   match List.map as_seq_keys (simple_args fs loc "sorted" args [] 1) with
@@ -13603,6 +13657,7 @@ and items_taken fs (x : expr) : expr =
    map(), filter() or a generator function, or a local holding an iterator; and a range(...),
    whose values the comprehension takes as a loop over it does *)
 and iterator_arg fs (e : A.expr) =
+  (match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> n = Hidden.builtin "iter and len" | _ -> false) ||
   (Dunders.may_iterate ~builtin:(builtin_name fs) e
    && (match (check_expr fs e).ty with
        | TIter _ | TGen _ -> true
@@ -14087,7 +14142,8 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
   Hashtbl.replace fs.local_names whole ();
   let v = a_name whole value.loc in
   let set x = check_stmt fs { A.s = A.Assign ([ v ], x); sloc = loc } in
-  let as_list (x : A.expr) = a_call (Hidden.builtin "list") [ x ] x.loc in
+  let as_list (x : A.expr) =   (* (not list(): that asks an object for its length) *)
+    if iterator_arg fs x then as_list_arg fs x else a_call (Hidden.builtin "list") [ x ] x.loc in
   let ty () = (Option.get (lookup_local fs whole)).vty in
   let first = match value.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> set (as_list value)

@@ -333,13 +333,13 @@ void objects()
             (bytes) decompress_2, (bytes) flush_3, (bytes) snk_u_5, (::snk::zlib::Compress_*) c,
             (bytes) head, (::snk::zlib::Compress_*) other, (bytes) compress_1, (bytes) tmp_1,
             (bytes) flush_4, (bytes) a, (bytes) compress_2, (bytes) tmp_2, (bytes) flush_5,
-            (bytes) b, (bytes) decompress_3, (bytes) decompress_4, (str) snk_u_8, (bytes) words,
-            (bytes) packed, (py::shadow::ErasedWide) held, (Int) wbits, (bytes) compress_3,
-            (bytes) flush_6, (::snk::zlib::Decompress_*) decompressobj_1,
+            (bytes) b, (bytes) decompress_3, (bytes) decompress_4, (bytes) words, (bytes) packed,
+            (py::shadow::ErasedWide) held, (Int) wbits, (bytes) compress_3, (bytes) flush_6,
+            (::snk::zlib::Decompress_*) decompressobj_1,
             (::snk::zlib::Decompress_*) decompressobj_2, (::snk::zlib::Decompress_*) copy_1,
             (py::shadow::ErasedWide) held_2, (bytes) zdict,
             (::snk::zlib::Decompress_*) decompressobj_3, (bytes) decompress_7, (str) value_1,
-            (str) tmp_4, (bytes) compress_4, (bytes) flush_7, (::snk::zlib::Decompress_*) wrong,
+            (str) tmp_3, (bytes) compress_4, (bytes) flush_7, (::snk::zlib::Decompress_*) wrong,
             (py::shadow::ErasedWide) held_3, (bytes) data);
 
     ::snk::zlib::Decompress_* d = ::snk::zlib::decompressobj(15, py::bytes_literal<"">());
@@ -413,9 +413,10 @@ void objects()
                 }
             } SNK_EXCEPT_OF(Exception, (::snk::zlib::error, ValueError), err) {
                 // L134: print(type(err).__name__, err)
-                str snk_u_8 = py::type_attr_name(py::type_of(err));  SNK_KEEP(snk_u_8);
-                str tmp_3 = py::exception_str(err);  SNK_CHECK(134);
-                py::print(snk_u_8, tmp_3);  SNK_DROP(snk_u_8); SNK_CHECK(134);
+                str print_arg0 = py::type_attr_name(py::type_of(err));
+                py::print_with(" ", " ", print_arg0);  SNK_CHECK(134);
+                str print_text1 = py::exception_str(err);  SNK_CHECK(134);
+                py::print(print_text1);  SNK_CHECK(134);
             } SNK_END_TRY
         }
     }
@@ -436,14 +437,14 @@ void objects()
                     SNK_KEEP(decompressobj_1); SNK_CHECK(140);
             bytes decompress_5 = decompressobj_1->decompress(packed, 0);
                     SNK_DROP(decompressobj_1); SNK_CHECK(140);
-            bool snk_u_9 = decompress_5 == std_zlib::TEXT_;
+            bool snk_u_8 = decompress_5 == std_zlib::TEXT_;
             ::snk::zlib::Decompress_* decompressobj_2 = ::snk::zlib::decompressobj(wbits, words);
                     SNK_KEEP(decompressobj_2); SNK_CHECK(140);
             ::snk::zlib::Decompress_* copy_1 = decompressobj_2->copy();
                     SNK_KEEP(copy_1); SNK_DROP(decompressobj_2); SNK_CHECK(140);
             bytes decompress_6 = copy_1->decompress(packed, 0);  SNK_DROP(copy_1); SNK_CHECK(140);
-            bool snk_u_10 = decompress_6 == std_zlib::TEXT_;
-            py::print(snk_u_9, snk_u_10);
+            bool snk_u_9 = decompress_6 == std_zlib::TEXT_;
+            py::print(snk_u_8, snk_u_9);
             {
                 auto&& held_2 = list<bytes>{py::bytes_literal<"other words">()};  SNK_KEEP(held_2);
                 for (bytes zdict : held_2) {  SNK_KEEP(zdict); SNK_GC_POLL(141);
@@ -459,8 +460,8 @@ void objects()
                         // L145: print(str(err)[:40] if wbits > 0 else "raw")
                         str value_1;  SNK_KEEP(value_1);
                         if (wbits > 0) {
-                            str tmp_4 = py::exception_str(err);  SNK_KEEP(tmp_4); SNK_CHECK(145);
-                            value_1 = tmp_4.slice(0, 40);  SNK_KEEP(value_1); SNK_DROP(tmp_4);
+                            str tmp_3 = py::exception_str(err);  SNK_KEEP(tmp_3); SNK_CHECK(145);
+                            value_1 = tmp_3.slice(0, 40);  SNK_KEEP(value_1); SNK_DROP(tmp_3);
                         } else {
                             value_1 = "raw";  SNK_KEEP(value_1);
                         }
@@ -498,8 +499,7 @@ void errors()
     SNK_ROOTS((::snk::zlib::Decompress_*) decompressobj_1,
             (::snk::zlib::Decompress_*) decompressobj_2,
             (::snk::zlib::Decompress_*) decompressobj_3, (::snk::zlib::Compress_*) compressobj_1,
-            (::snk::zlib::Compress_*) compressobj_2, (::snk::zlib::Decompress_*) decompressobj_4,
-            (str) snk_u);
+            (::snk::zlib::Compress_*) compressobj_2, (::snk::zlib::Decompress_*) decompressobj_4);
 
     for (std::int64_t turn = 0; turn < 17; ) {  SNK_GC_POLL(158);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 17, 1);
@@ -584,9 +584,10 @@ void errors()
                 py::print(turn, "no error");
             } SNK_EXCEPT_OF(Exception, (::snk::zlib::error, ValueError, OverflowError), err) {
                 // L196: print(turn, type(err).__name__, err)
-                str snk_u = py::type_attr_name(py::type_of(err));  SNK_KEEP(snk_u);
-                str tmp_1 = py::exception_str(err);  SNK_CHECK(196);
-                py::print(turn, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(196);
+                str print_arg1 = py::type_attr_name(py::type_of(err));
+                py::print_with(" ", " ", turn, print_arg1);  SNK_CHECK(196);
+                str print_text2 = py::exception_str(err);  SNK_CHECK(196);
+                py::print(print_text2);  SNK_CHECK(196);
             } SNK_END_TRY
         }
     }

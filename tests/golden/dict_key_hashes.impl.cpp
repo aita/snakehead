@@ -77,7 +77,7 @@ void main()
                     (Key*) target_1, (Int) item_6, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
                     (dict<Key*, Int>) c, (set<Key*>) s, (set<Key*>) tmp_7, (set<Key*>) value_1,
                     (set<Key*>) t, (Int) tmp_8, (set<Key*>) value_2, (Int) tmp_9,
-                    (set<Key*>) value_3, (dict<Key*, Int>) f, (Int) tmp_12, (list<Int>) comp_2,
+                    (set<Key*>) value_3, (dict<Key*, Int>) f, (Int) tmp_11, (list<Int>) comp_2,
                     (Key*) q);
     for (std::int64_t i_2 = 0; i_2 < 20; ) {  SNK_GC_POLL(38);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 20, 1);
@@ -162,20 +162,21 @@ void main()
                 f.set(py::init(py::make<Key>(), py::small(i)), i);  SNK_CHECK(65);
             } SNK_EXCEPT(ValueError, err) {
                 // L67: print(i, err)
-                str tmp_11 = py::exception_str(err);  SNK_CHECK(67);
-                py::print(i, tmp_11);  SNK_CHECK(67);
+                py::print_with(" ", " ", i);
+                str print_text1 = py::exception_str(err);  SNK_CHECK(67);
+                py::print(print_text1);  SNK_CHECK(67);
             } SNK_END_TRY
         }
     }
     dict_key_hashes::LOG->fail_at = py::stored<Int>(dict_key_hashes::LOG, -1);
     // L69: print(len(f), [q.n for q in f])
-    Int tmp_12 = py::len(f);  SNK_KEEP(tmp_12); SNK_CHECK(69);
+    Int tmp_11 = py::len(f);  SNK_KEEP(tmp_11); SNK_CHECK(69);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Key* q : f) {  SNK_KEEP(q); SNK_GC_POLL(69);
         comp_2.append(q->n);
     }
             SNK_DROP(f);
-    py::print(tmp_12, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(69);
+    py::print(tmp_11, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(69);
 }
 
 // dict_key_hashes.py's top, which the initialisation runs.

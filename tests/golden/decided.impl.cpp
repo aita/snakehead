@@ -452,8 +452,9 @@ void optional_fields_printed()
     Holder* print_arg1 = py::init_rooted(holder_obj_1.make(), nullptr);
             SNK_KEEP(print_arg1); SNK_GC();
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(148);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(148);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(148);
-    py::print(print_text0, print_text1);  SNK_CHECK_GC(148);
+    py::print(print_text1);  SNK_CHECK_GC(148);
     list<Tree*> xs{nullptr, a};
     py::print(xs, std::pair<Tree*, Int>{a->parent, 3});  SNK_DROP(a); SNK_CHECK_GC(150);
 }

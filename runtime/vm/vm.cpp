@@ -1104,6 +1104,8 @@ inline bool td_has(Object* o, std::int64_t k)
 
 
 namespace {
+void close_dropped_now();   // (below)
+void scrub_stack();
 
 Word hand_word(Word x, Int levels);   // (dynamic.inc)
 // Whether field i of o is set: always, but in an object that records its fields' writes (item
@@ -1439,9 +1441,11 @@ template <class F>
 #endif
 
 // A whole collection now, where one may run
-void collect_now()
+// (at_point: a safe point of the VM's loop, which holds nothing beside its registers; a loop under it may)
+void collect_now(bool at_point = false)
 {
 #if defined(SNAKEHEAD_GC_MINI)
+    static_cast<void>(at_point);
     (void)snakehead::gc::collect();
 #else
     if (!may_collect())
@@ -1452,7 +1456,7 @@ void collect_now()
         const auto st = snakehead::gc::collect();
         return marking && st == snakehead::gc::Status::ok ? snakehead::gc::collect() : st;
     };
-    if (const auto st = with_stack(vm_loops != 0, whole); st != snakehead::gc::Status::ok)
+    if (const auto st = with_stack(vm_loops > (at_point ? 1 : 0), whole); st != snakehead::gc::Status::ok)
         vm_fatal(st == snakehead::gc::Status::mark_missed ? "a store into the heap that the collector was not told of" : "the collector refused");
 #endif
 }
@@ -2808,8 +2812,13 @@ constexpr NativeEntry native_table[] = {
     {"heap.collect", NV(x)
         {
             const snakehead::detail::PauseTimer pause;
-            collect_now();
+            // (the registers from a call's own on hold what earlier calls left there: a dropped generator, maybe)
+            for (Word* w = a; w < regs_used; w++)
+                w->u = 0;
+            scrub_stack();
+            collect_now(true);
         }
+        close_dropped_now();   // (a generator dropped inside a try or a with: its cleanups run here)
         snakehead::detail::run_cleanups(false);
         *r = wp(nullptr); NE},
     {"heap.collect_for", NV(x)
@@ -3747,14 +3756,23 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             s += k + ": " + text_of(v, im, d.b, false);
         };
         if (is_dict_s(w.p)) {
-            for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).items())
+            std::size_t at = 0;
+            for (std::pair<str, Word> e{}; dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).entry_from(at, e);) {
+                const auto& [k, v] = e;
                 item(repr(k).text(), v);
+            }
         } else if (is_a_dict(w.p)) {   // (a dict of dynamic code whose values have a type to name)
-            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).items())
+            std::size_t at = 0;
+            for (std::pair<AnyKey, Word> e{}; dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).entry_from(at, e);) {
+                const auto& [k, v] = e;
                 item(text_of(k.w, im, d.a, false), v);
+            }
         } else {
-            for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).items())
+            std::size_t at = 0;
+            for (std::pair<Int, Word> e{}; dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).entry_from(at, e);) {
+                const auto& [k, v] = e;
                 item(text_of(wI(k), im, d.a, false), v);
+            }
         }
         return s + "}";
     }
@@ -4749,7 +4767,9 @@ std::string any_text(Word w, bool as_str_)
         std::string s = "{";
         bool first = true;
         SNAKEHEAD_VM_HOLD(o);
-        for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
+        std::size_t at = 0;
+        for (std::pair<AnyKey, Word> e{}; dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).entry_from(at, e);) {
+            const auto& [k, v] = e;
             if (!first)
                 s += ", ";
             first = false;
@@ -4764,7 +4784,9 @@ std::string any_text(Word w, bool as_str_)
         std::string s = "{";
         bool first = true;
         SNAKEHEAD_VM_HOLD(o);
-        for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
+        std::size_t at = 0;
+        for (std::pair<str, Word> e{}; dict<str, Word>::of_object(static_cast<VDictS*>(o)).entry_from(at, e);) {
+            const auto& [k, v] = e;
             if (!first)
                 s += ", ";
             first = false;
@@ -7300,7 +7322,6 @@ SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, R
 
 // The dispatch loop, from the top frame until the frame at `stop` returns (then its result) or
 // an exception is pending (then null in *exc's place: the caller unwinds).
-void close_dropped_now();
 std::uint32_t return_count = 0;
 
 struct LoopEnd {

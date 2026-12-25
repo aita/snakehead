@@ -71,19 +71,19 @@ void main()
             (::snk::tempfile::NamedTextFile*) tmp_4, (::snk::io::TextIOWrapper*) t, (str) name_2,
             (Int) snk_u, (str) name_3, (::snk::tempfile::NamedTextFile*) tmp_5,
             (::snk::io::TextIOWrapper*) only, (::snk::tempfile::NamedBinaryFile*) tmp_6,
-            (::snk::io::BufferedRandom*) bytes_only, (str) snk_u_2, (str) tmp_7, (str) snk_u_3,
-            (str) tmp_8, (list<str>) print_arg1, (str) print_text0,
+            (::snk::io::BufferedRandom*) bytes_only, (str) print_arg0, (str) print_text1,
+            (str) print_arg0_2, (str) print_text1_2, (list<str>) print_arg1, (str) print_text0,
             (::snk::tempfile::NamedTextFile*) kept, (::snk::tempfile::NamedBinaryFile*) late,
-            (::snk::tempfile::NamedBinaryFile*) closed, (::snk::io::BufferedRandom*) tmp_9,
-            (::snk::io::BufferedRandom*) g, (::snk::io::TextIOWrapper*) tmp_10,
+            (::snk::tempfile::NamedBinaryFile*) closed, (::snk::io::BufferedRandom*) tmp_7,
+            (::snk::io::BufferedRandom*) g, (::snk::io::TextIOWrapper*) tmp_8,
             (::snk::io::TextIOWrapper*) h, (str) d,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d_1, (str) snk_u_4,
+            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d_1, (str) snk_u_2,
             (
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_3,
-            (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) out_2,
+            (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) out_2,
             (::snk::tempfile::TemporaryDirectory*) td, (::snk::tempfile::TemporaryDirectory*) stay,
-            (str) d_2, (str) mktemp_1, (Optional<Int>) tmp_12);
+            (str) d_2, (str) mktemp_1, (Optional<Int>) tmp_10);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
@@ -316,17 +316,22 @@ void main()
                 only->read(Optional<Int>{py::some, -1});  SNK_CHECK(51);
             } SNK_EXCEPT(OSError, e) {
                 // L53: print(type(e).__name__, e)
-                str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2); SNK_GC();
-                str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(53);
-                py::print(snk_u_2, tmp_7);  SNK_DROP(snk_u_2, tmp_7); SNK_CHECK_GC(53);
+                str print_arg0 = py::type_attr_name(py::type_of(e));
+                        SNK_KEEP(print_arg0); SNK_GC();
+                py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(53);
+                str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(53);
+                py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(53);
             } SNK_END_TRY
             SNK_TRY {
                 bytes_only->read(Optional<Int>{py::some, -1});  SNK_CHECK(55);
             } SNK_EXCEPT(OSError, e) {
                 // L57: print(type(e).__name__, e)
-                str snk_u_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_3); SNK_GC();
-                str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(57);
-                py::print(snk_u_3, tmp_8);  SNK_DROP(snk_u_3, tmp_8); SNK_CHECK_GC(57);
+                str print_arg0_2 = py::type_attr_name(py::type_of(e));
+                        SNK_KEEP(print_arg0_2); SNK_GC();
+                py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(57);
+                str print_text1_2 = py::exception_str(e);
+                        SNK_KEEP(print_text1_2); SNK_CHECK_GC(57);
+                py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(57);
             } SNK_END_TRY
         } SNK_END_WITH  SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
@@ -422,10 +427,10 @@ void main()
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, Optional<str>{py::nothing});  SNK_CHECK(78);
-    ::snk::io::BufferedRandom* tmp_9 =
+    ::snk::io::BufferedRandom* tmp_7 =
             py::overload_member<0>(TemporaryFile_1, "TemporaryFile", "BufferedRandom",
-            "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_9); SNK_CHECK_GC(78);
-    SNK_WITH(tmp_9, 78, ::snk::io::BufferedRandom* g) {
+            "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_7); SNK_CHECK_GC(78);
+    SNK_WITH(tmp_7, 78, ::snk::io::BufferedRandom* g) {
                 SNK_KEEP(g);
         g->write(py::bytes_literal<"bytes">());  SNK_CHECK_GC(79);
         g->seek(1, 0);  SNK_CHECK(80);
@@ -443,10 +448,10 @@ void main()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, std_tempfile::ROOT}, Optional<str>{py::nothing});
             SNK_CHECK(82);
-    ::snk::io::TextIOWrapper* tmp_10 =
+    ::snk::io::TextIOWrapper* tmp_8 =
             py::overload_member<1>(TemporaryFile_2, "TemporaryFile", "TextIOWrapper",
-            "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_10); SNK_CHECK_GC(82);
-    SNK_WITH(tmp_10, 82, ::snk::io::TextIOWrapper* h) {
+            "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_8); SNK_CHECK_GC(82);
+    SNK_WITH(tmp_8, 82, ::snk::io::TextIOWrapper* h) {
                 SNK_KEEP(h);
         h->write("text");  SNK_CHECK(83);
         h->seek(0, 0);  SNK_CHECK(84);
@@ -471,13 +476,13 @@ void main()
                 SNK_KEEP(d_1);
         d = d_1;  SNK_KEEP(d);
         // L88: print(os.path.basename(d)[:2], os.path.isdir(d))
-        str snk_u_4 = ::snk::os::path::basename(
+        str snk_u_2 = ::snk::os::path::basename(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                d}).slice(0, 2);  SNK_KEEP(snk_u_4); SNK_GC();
+                d}).slice(0, 2);  SNK_KEEP(snk_u_2); SNK_GC();
         bool isdir_2 = ::snk::posixpath::isdir(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
                 d});  SNK_CHECK(88);
-        py::print(snk_u_4, isdir_2);  SNK_DROP(snk_u_4); SNK_CHECK_GC(88);
+        py::print(snk_u_2, isdir_2);  SNK_DROP(snk_u_2); SNK_CHECK_GC(88);
         ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, d + "/a/b"}, 511, false);  SNK_CHECK_GC(89);
         // L90: with open(d + "/a/b/c", "w") as out:
@@ -489,11 +494,11 @@ void main()
                 std::in_place_index<2>, d + "/a/b/c"}, "w", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
                 SNK_KEEP(open_3); SNK_CHECK_GC(90);
-        ::snk::io::TextIOWrapper* tmp_11 =
+        ::snk::io::TextIOWrapper* tmp_9 =
                 py::overload_member<4>(open_3, "open", "TextIOWrapper",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_11); SNK_DROP(open_3); SNK_CHECK_GC(90);
-        SNK_WITH(tmp_11, 90, ::snk::io::TextIOWrapper* out_2) {
+                SNK_KEEP(tmp_9); SNK_DROP(open_3); SNK_CHECK_GC(90);
+        SNK_WITH(tmp_9, 90, ::snk::io::TextIOWrapper* out_2) {
                     SNK_KEEP(out_2);
             out_ = out_2;  SNK_KEEP(out_);
             out_->write("x");  SNK_CHECK(91);
@@ -547,8 +552,8 @@ void main()
                 std::in_place_index<1>, std_tempfile::ROOT + "/none"});  SNK_CHECK_GC(104);
     } SNK_EXCEPT(FileNotFoundError, e) {
         // L106: print(e.errno)
-        Optional<Int> tmp_12 = py::os_error_errno(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(106);
-        py::print(std_tempfile::union_text_(tmp_12));  SNK_DROP(tmp_12); SNK_CHECK_GC(106);
+        Optional<Int> tmp_10 = py::os_error_errno(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(106);
+        py::print(std_tempfile::union_text_(tmp_10));  SNK_DROP(tmp_10); SNK_CHECK_GC(106);
     } SNK_END_TRY
     // L107: print(os.listdir(ROOT))
     list<str> listdir_1 = ::snk::os::listdir(

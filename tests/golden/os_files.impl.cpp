@@ -708,9 +708,9 @@ void descriptors()
 {
     SNK_DEF("descriptors", 129, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) write_1, (bytes) read_1, (Optional<Int>) tmp_1,
-            (str) tmp_2, (::snk::io::BufferedWriter*) tmp_3, (::snk::io::BufferedWriter*) f,
-            (Int) fd, (Int) lseek_1, (Int) dup_1, (::snk::io::BufferedWriter*) tmp_4,
-            (::snk::io::BufferedWriter*) g, (Int) write_2, (::snk::io::BufferedReader*) tmp_5,
+            (str) print_text1, (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) f,
+            (Int) fd, (Int) lseek_1, (Int) dup_1, (::snk::io::BufferedWriter*) tmp_3,
+            (::snk::io::BufferedWriter*) g, (Int) write_2, (::snk::io::BufferedReader*) tmp_4,
             (::snk::io::BufferedReader*) h);
 
     auto held = ::snk::os::pipe();  SNK_KEEP(held); SNK_GC();
@@ -731,10 +731,12 @@ void descriptors()
         ::snk::os::close(r);  SNK_CHECK(136);
     } SNK_EXCEPT(OSError, e) {
         // L138: print(e.errno == errno.EBADF, e)
+        // L138: print(e.errno == errno.EBADF, e)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
-        bool snk_u = tmp_1 == Optional<Int>{py::some, ::snk::errno_::EBADF_};  SNK_DROP(tmp_1);
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(138);
-        py::print(snk_u, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(138);
+        bool print_arg0 = tmp_1 == Optional<Int>{py::some, ::snk::errno_::EBADF_};  SNK_DROP(tmp_1);
+        py::print_with(" ", " ", print_arg0);  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(138);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(138);
     } SNK_END_TRY
     // L139: with open(Named("fd.bin"), "wb") as f:
     //           fd = f.fileno()
@@ -751,11 +753,11 @@ void descriptors()
             py::make<::snk::snakehead_files::PathLike_of<Named*>>(
             py::init(py::make<Named>(), "fd.bin"))}, "wb", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(139);
-    ::snk::io::BufferedWriter* tmp_3 =
+    ::snk::io::BufferedWriter* tmp_2 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
-    SNK_WITH(tmp_3, 139, ::snk::io::BufferedWriter* f) {
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(139);
+    SNK_WITH(tmp_2, 139, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         Int fd = f->fileno();  SNK_KEEP(fd); SNK_CHECK(140);
         ::snk::os::write(fd, py::bytes_literal<"0123456789">());  SNK_CHECK_GC(141);
@@ -775,18 +777,18 @@ void descriptors()
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                 std::in_place_index<1>, dup_1}, "wb", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(145);
-        ::snk::io::BufferedWriter* tmp_4 =
+        ::snk::io::BufferedWriter* tmp_3 =
                 py::overload_member<2>(open_2, "open", "BufferedWriter",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(145);
-        SNK_WITH(tmp_4, 145, ::snk::io::BufferedWriter* g) {
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(145);
+        SNK_WITH(tmp_3, 145, ::snk::io::BufferedWriter* g) {
                     SNK_KEEP(g);
             // L146: print(g.fileno() != fd, g.write(b"AB"))
             Int fileno_1 = g->fileno();  SNK_CHECK(146);
-            bool snk_u_1 = fileno_1 != fd;
+            bool snk_u = fileno_1 != fd;
             Int write_2 = g->write(py::bytes_literal<"AB">());
                     SNK_KEEP(write_2); SNK_CHECK_GC(146);
-            py::print(snk_u_1, write_2);  SNK_CHECK_GC(146);
+            py::print(snk_u, write_2);  SNK_CHECK_GC(146);
         } SNK_END_WITH  SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
     // L147: with open(Named("fd.bin"), "rb") as h:
@@ -798,11 +800,11 @@ void descriptors()
             py::make<::snk::snakehead_files::PathLike_of<Named*>>(
             py::init(py::make<Named>(), "fd.bin"))}, "rb", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(147);
-    ::snk::io::BufferedReader* tmp_5 =
+    ::snk::io::BufferedReader* tmp_4 =
             py::overload_member<1>(open_3, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(147);
-    SNK_WITH(tmp_5, 147, ::snk::io::BufferedReader* h) {
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(147);
+    SNK_WITH(tmp_4, 147, ::snk::io::BufferedReader* h) {
                 SNK_KEEP(h);
         // L148: print(h.read())
         bytes read_4 = h->read(Optional<Int>{py::some, -1});  SNK_CHECK(148);
@@ -815,7 +817,7 @@ void environment()
 {
     SNK_DEF("environment", 151, void);
     SNK_ROOTS((str) _getitem_1, (Optional<str>) snk_u, (str) expandvars_1, (Optional<str>) pop_1,
-            (str) setdefault_1, (str) tmp_1, (str) k,
+            (str) setdefault_1, (str) print_text1, (str) k,
             (::snk::snakehead_osbase::Environ_ZuZuiter_Zu*) Environ_iter_1, (Int) getpid_1,
             (Int) getppid_1);
 
@@ -857,8 +859,9 @@ void environment()
         py::print(_getitem_2);  SNK_CHECK_GC(158);
     } SNK_EXCEPT(KeyError, e) {
         // L160: print("KeyError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
-        py::print("KeyError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(160);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(160);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(160);
     } SNK_END_TRY
     // L161: print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() >
     //         0, os.getppid() > 0)

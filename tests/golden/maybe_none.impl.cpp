@@ -299,7 +299,7 @@ void errors(Int x)
             (Optional<list<str>>) words_1, (Optional<list<str>>) words_2, (Int) snk_u, (str) tmp_5,
             (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) elt_to_1,
             (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (Int) lshift_1,
-            (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8, (str) snk_u_2);
+            (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8);
 
     Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK_GC(100);
     Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(101);
@@ -571,9 +571,10 @@ void errors(Int x)
                 }
             } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError, KeyError), e) {
                 // L178: print(k, type(e).__name__, e)
-                str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2);
-                str tmp_9 = py::exception_str(e);  SNK_CHECK(178);
-                py::print(k, snk_u_2, tmp_9);  SNK_DROP(snk_u_2); SNK_CHECK(178);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(178);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(178);
+                py::print(print_text2);  SNK_CHECK(178);
             } SNK_END_TRY
         }
     }

@@ -75,16 +75,16 @@ f 79 111 28 describe
 139 50 setattr(a, "name", a.name.upper())
 f 115 140 40 attributes
 143 58 def tags() -> None:
-153 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
-156 60 for t in all_tags:
-158 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
-164 62 if isinstance(t, Medal):
-165 63 print("medal", t.metal, t.level)
-167 64 elif isinstance(t, Badge):
-168 65 print("badge", t.level)
-171 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-183 67 s = Spot(1, 2)
-185 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+152 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
+155 60 for t in all_tags:
+157 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+163 62 if isinstance(t, Medal):
+164 63 print("medal", t.metal, t.level)
+166 64 elif isinstance(t, Badge):
+167 65 print("badge", t.level)
+170 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+182 67 s = Spot(1, 2)
+184 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
 f 144 197 58 tags
 200 71 def main() -> None:
 206 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]

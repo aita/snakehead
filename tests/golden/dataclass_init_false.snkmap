@@ -33,8 +33,8 @@ f 76 85 23 __init__
 123 40 Range(-1)
 l 123 124
 126 42 print("caught", e)
-l 125 128
-129 44 x = Range(3)
-130 45 y = Range(3)
-132 46 print(x, y, x == y, x == r)
-f 95 137 33 main
+l 125 129
+130 44 x = Range(3)
+131 45 y = Range(3)
+133 46 print(x, y, x == y, x == r)
+f 95 139 33 main

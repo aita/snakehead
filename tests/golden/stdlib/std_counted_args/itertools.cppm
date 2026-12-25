@@ -55,7 +55,7 @@ template <class T> list<T> _take(Iterator<T>* it);
 
 export namespace snk::itertools {
 
-// L48: def count(start: int = 0, step: int = 1) -> Iterator[int]:
+// L60: def count(start: int = 0, step: int = 1) -> Iterator[int]:
 // Return a count object whose .__next__() method returns consecutive values.
 //
 // Equivalent to:
@@ -93,7 +93,7 @@ struct count final : Generator<Int, py::NoneType, py::NoneType> {
 
 namespace snk::itertools {
 
-// L335: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+// L347: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _islice final : Generator<T, py::NoneType, py::NoneType> {
@@ -152,7 +152,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
         at = start;
         while (true) {
             while (taken < at) {
-                // L341: skipped = _advance(it)
+                // L353: skipped = _advance(it)
                 _advance_1 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
                 skipped = _advance_1;
                 if (!skipped) {
@@ -165,7 +165,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            // L347: found = _take(it)
+            // L359: found = _take(it)
             _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
             found = _take_1;
             if (py::len(found) == 0) {
@@ -178,7 +178,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
             if (at < old || stop != -1 && at > stop) {
                 at = stop;
             }
-            // L355: yield found[0]
+            // L367: yield found[0]
             out = found.unchecked(0);  SNK_KEEP(out);
             state = 1;
             return true;
@@ -228,11 +228,15 @@ template <class T> const py::GcType _islice<T>::gc_type{sizeof(_islice<T>),
 template <class T> const py::Descriptor _islice<T>::descriptor{"_islice", nullptr,
         &_islice<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_islice<T>>};
 
+// L46: def _fits(n: int) -> bool:
+// Whether a C integer holds n (a Py_ssize_t).
+SNK_SMALL bool _fits(Int n);
+
 }  // namespace snk::itertools
 
 export namespace snk::itertools {
 
-// L298: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+// L310: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 // islice(iterable, stop) --> islice object
 // islice(iterable, start, stop[, step]) --> islice object
 //
@@ -250,49 +254,49 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
             SNK_ROOTS_IN(py::ctx(), iterable, args, (Optional<Int>) start, (Optional<Int>) stop,
                     (Optional<Int>) step, (Int) first, (Int) by);
     if (count < 1) {
-        // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+        // L327: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at least 2 arguments, got ", count + 1))), 315);
+                py::box(py::format("islice expected at least 2 arguments, got ", count + 1))), 327);
     }
     if (count > 3) {
-        // L317: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+        // L329: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 317);
+                py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 329);
     }
     Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];  SNK_KEEP(start);
     Optional<Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
     Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];  SNK_KEEP(step);
-    if (stop != none && *stop < 0) {
-        if (*stop == -1) {
-            // L324: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
+    if (stop != none && (*stop < 0 || !itertools::_fits(*stop))) {
+        if (*stop == -1 || !itertools::_fits(*stop)) {
+            // L336: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(
                     str(
                     "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                    324);
+                    336);
         }
-        // L325: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+        // L337: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                325);
+                337);
     }
     Int first = start == none ? Int(0) : *start;  SNK_KEEP(first);
     Int by = step == none ? Int(1) : *step;  SNK_KEEP(by);
-    if (first < 0) {
-        // L329: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+    if (first < 0 || !itertools::_fits(first)) {
+        // L341: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                329);
+                341);
     }
-    if (by < 1) {
-        // L331: raise ValueError("Step for islice() must be a positive integer or None.")
+    if (by < 1 || !itertools::_fits(by)) {
+        // L343: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Step for islice() must be a positive integer or None."))), 331);
+                py::box(str("Step for islice() must be a positive integer or None."))), 343);
     }
             SNK_DROP(args, start, step);
     return py::make<itertools::_islice<T>>(iterable, first, stop == none ? Int(-1) : *stop, by);
@@ -302,35 +306,35 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
 
 namespace snk::itertools {
 
-// L358: def _advance[T](it: Iterator[T]) -> bool:
+// L370: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
 
     T _ = py::unset<T>();
-    // L359: for _ in it:
+    // L371: for _ in it:
     //           return True
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), _, generator_1);
     while (generator_1->next(_)) {  SNK_KEEP(_);
         return true;
     }
-            SNK_KEEP(_); SNK_CHECK(359);
+            SNK_KEEP(_); SNK_CHECK(371);
     return false;
 }
 
-// L364: def _take[T](it: Iterator[T]) -> list[T]:
+// L376: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L365: for x in it:
+    // L377: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(365);
+            SNK_DROP(generator_1, x); SNK_CHECK(377);
     return list<T>();
 }
 

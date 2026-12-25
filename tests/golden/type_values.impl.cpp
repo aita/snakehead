@@ -139,8 +139,8 @@ void main()
             SNK_ROOTS(kinds, (const py::Descriptor*) k, (Shape*) tcall_value,
                     (const py::Descriptor*) tcall_type, (Shape*) s, (str) snk_u, (Int) area_1,
                     (Factory*) f, (str) snk_u_1, (const py::Descriptor*) t, (Any) a,
-                    (const py::Descriptor*) e, (const py::Descriptor*) i,
-                    (const py::Descriptor*) item_1);
+                    (const py::Descriptor*) e, (const py::Descriptor*) i, (str) print_arg0,
+                    (str) print_text1, (const py::Descriptor*) item_1);
     for (const py::Descriptor* k : kinds) {  SNK_KEEP(k); SNK_GC_POLL(48);
         Shape* tcall_value;
         // L49: s = k(3)
@@ -193,7 +193,11 @@ void main()
     const py::Descriptor* e = &Color_type_;  SNK_KEEP(e);
     py::print(py::type_attr_name(e));  SNK_DROP(e); SNK_CHECK_GC(61);
     const py::Descriptor* i = &py::int_type;  SNK_KEEP(i);
-    py::print(py::type_attr_name(i), py::type_repr(i));  SNK_DROP(i); SNK_CHECK_GC(63);
+    // L63: print(i.__name__, i)
+    str print_arg0 = py::type_attr_name(i);  SNK_KEEP(print_arg0); SNK_GC();
+    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(63);
+    str print_text1 = py::type_repr(i);  SNK_KEEP(print_text1); SNK_DROP(i); SNK_GC();
+    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(63);
     // L64: print(kinds[0])
     const py::Descriptor* item_1 = nullptr;
     SNK_REQUIRE(kinds.item(0, item_1), 64);  SNK_KEEP(item_1); SNK_DROP(kinds);

@@ -48,7 +48,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     del_module_top::a = py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4});
-            SNK_ROOTS((C*) c_1, (str) tmp_1);
+            SNK_ROOTS((C*) c_1, (str) print_text1);
     del_module_top::a.erase_slice(1, nullptr);  SNK_CHECK_GC(7);
     py::print(del_module_top::a);  SNK_CHECK_GC(8);
     del_module_top::b = py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4, 5, 6, 7});
@@ -71,8 +71,9 @@ void snk_h_top()
         del_module_top::c->d.erase("zz");  SNK_CHECK_GC(22);
     } SNK_EXCEPT(KeyError, e) {
         // L24: print("KeyError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        py::print("KeyError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(24);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(24);
     } SNK_END_TRY
     if (py::len(del_module_top::a) == 1) {
         del_module_top::a.erase(0);  SNK_CHECK_GC(26);

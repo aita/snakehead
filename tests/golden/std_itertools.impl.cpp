@@ -305,7 +305,7 @@ void main()
     while (repeat_1->snk_h_next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(26);
         comp_5.append(x_4);
     }
-            SNK_DROP(repeat_1, x_4); py::expect_none_left(); SNK_GC();
+            SNK_DROP(repeat_1, x_4); SNK_CHECK(26);
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int x_5;  SNK_KEEP(x_5);
     ::snk::itertools::repeat<Int>* repeat_2 =
@@ -314,7 +314,7 @@ void main()
     while (repeat_2->snk_h_next(x_5)) {  SNK_KEEP(x_5); SNK_GC_POLL(26);
         comp_6.append(x_5);
     }
-            SNK_KEEP(x_5); SNK_DROP(repeat_2); py::expect_none_left(); SNK_GC();
+            SNK_KEEP(x_5); SNK_DROP(repeat_2); SNK_CHECK(26);
     py::print(comp_5, comp_6);  SNK_DROP(comp_5, comp_6); SNK_CHECK_GC(26);
     // L27: print([x for x in chain([1, 2], [3], [4, 5])])
     list<Int> comp_7;  SNK_KEEP(comp_7);

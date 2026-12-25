@@ -19,69 +19,69 @@ f 29 37 7 __init__
 c 53 82 47 _genexpr_47_12_gen
 c 86 117 47 _genexpr_47_12_gen
 155 18 def tries(f, *a):
-161 19 try:
-163 20 print(f(*a))
-l 162 170
-172 22 print(type(e).__name__, e)
-l 171 175
-f 156 176 18 tries
-178 47 l.extend(x for x in [n])
-f 179 183 47 _genexpr_47_12
-186 25 def change(l, n):
-214 26 l[1:3] = [n]
-216 27 print(l)
-218 28 l[::2] = [n] * len(l[::2])
-225 29 print(l)
-227 30 l[len(l) :] = l
-230 31 print(l)
-231 32 l[0:0] = (n, n)
-235 33 l[-1:] = iter([n, n + 1])
-240 34 print(l)
-241 35 del l[::2]
-242 36 print(l)
-243 37 del l[1:2]
-245 38 del l[-1]
-246 39 print(l)
-247 40 l.insert(-100, n)
-248 41 l.insert(100, n)
-249 42 l.insert(-1, n)
-250 43 l.insert(I(), n)
-252 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
-260 45 l.extend(l)
-261 46 l.extend((n, n))
-263 47 l.extend(x for x in [n])
-270 48 l.extend({n: 1})
-275 49 l += l
-276 50 l += (n,)
-277 51 print(l)
-279 52 tries(l.pop, 99)
-283 53 tries(l.pop, -99)
-287 54 tries(l.pop, "a")
-291 55 tries(l.insert, None, 1)
-294 56 l.clear()
-295 57 print(l)
-297 58 tries(l.pop)
-f 187 299 25 change
-302 61 def steps(l):
-306 62 l[::2] = [1]
-f 303 309 61 steps
-312 65 def ends(l):
-317 66 print(l.pop(), l)
-321 67 del l[0]
-323 68 print(l)
-324 69 l.clear()
-325 70 print(l)
-f 313 326 65 ends
-329 73 t = T()
-338 74 xs = t.xs
-341 75 change(t.xs, 7)
-345 76 change(t.fs, 2.5)
-348 77 print(t.xs is xs)
-350 78 t.xs.extend([1, 2, 3, 4])
-352 79 tries(steps, t.xs)
-g 358
-359 79 tries(steps, t.xs)
-364 80 ends(t.ps)
-365 81 print(t.ps, t.xs)
-f 330 367 1 <module>
-371 73 t = T()
+162 19 try:
+164 20 print(f(*a))
+l 163 171
+173 22 print(type(e).__name__, e)
+l 172 177
+f 156 178 18 tries
+180 47 l.extend(x for x in [n])
+f 181 185 47 _genexpr_47_12
+188 25 def change(l, n):
+216 26 l[1:3] = [n]
+218 27 print(l)
+220 28 l[::2] = [n] * len(l[::2])
+227 29 print(l)
+229 30 l[len(l) :] = l
+232 31 print(l)
+233 32 l[0:0] = (n, n)
+237 33 l[-1:] = iter([n, n + 1])
+242 34 print(l)
+243 35 del l[::2]
+244 36 print(l)
+245 37 del l[1:2]
+247 38 del l[-1]
+248 39 print(l)
+249 40 l.insert(-100, n)
+250 41 l.insert(100, n)
+251 42 l.insert(-1, n)
+252 43 l.insert(I(), n)
+254 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
+262 45 l.extend(l)
+263 46 l.extend((n, n))
+265 47 l.extend(x for x in [n])
+272 48 l.extend({n: 1})
+277 49 l += l
+278 50 l += (n,)
+279 51 print(l)
+281 52 tries(l.pop, 99)
+285 53 tries(l.pop, -99)
+289 54 tries(l.pop, "a")
+293 55 tries(l.insert, None, 1)
+296 56 l.clear()
+297 57 print(l)
+299 58 tries(l.pop)
+f 189 301 25 change
+304 61 def steps(l):
+308 62 l[::2] = [1]
+f 305 311 61 steps
+314 65 def ends(l):
+319 66 print(l.pop(), l)
+323 67 del l[0]
+325 68 print(l)
+326 69 l.clear()
+327 70 print(l)
+f 315 328 65 ends
+331 73 t = T()
+340 74 xs = t.xs
+343 75 change(t.xs, 7)
+347 76 change(t.fs, 2.5)
+350 77 print(t.xs is xs)
+352 78 t.xs.extend([1, 2, 3, 4])
+354 79 tries(steps, t.xs)
+g 360
+361 79 tries(steps, t.xs)
+366 80 ends(t.ps)
+367 81 print(t.ps, t.xs)
+f 332 369 1 <module>
+373 73 t = T()

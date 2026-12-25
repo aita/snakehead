@@ -173,10 +173,10 @@ f 468 472 221 show
 547 239 show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
 f 477 560 225 order
 563 242 def main() -> None:
-575 243 body = Body(ORIGIN)
-578 244 for i in range(5):
-581 245 body.move(Vec(float(i), 1.0, 0.5))
-585 246 print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
+574 243 body = Body(ORIGIN)
+577 244 for i in range(5):
+580 245 body.move(Vec(float(i), 1.0, 0.5))
+584 246 print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
 602 247 if body.last is not None:
 604 248 print(body.last.unit(), -body.last)
 612 249 print(ORIGIN, ORIGIN.unit())
@@ -191,28 +191,28 @@ f 477 560 225 order
 635 258 print(v, g.n, g == Big(7, False), g == Big(8, True))
 636 259 a, c = Money(250), Money(99)
 639 260 print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
-657 261 s = Bare(1.5, 2.5).swapped()
-658 262 print(s.a, s.b)
-659 263 try:
-661 264 print(fails(1.0))
-664 265 print(fails(-1.0))
-l 660 666
-668 267 print(e)
-l 667 670
-671 268 grid = [[Vec(float(i), float(j)) for j in range(3)] for i in range(3)]
-687 269 grid[1][1] = grid[0][2]
-691 270 print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
-712 271 for how in range(3):
-715 272 Slot().read(how)
-718 273 names = {"a": v, "b": ORIGIN}
-721 274 names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
-725 275 print(names["c"], len(names))
-728 276 lists()
-729 277 order()
-f 564 730 242 main
-733 5 import math
-739 131 ORIGIN = Vec(0.0, 0.0)
-741 207 now = Pt(1)
-743 280 main()
-f 734 744 1 <module>
-748 5 import math
+658 261 s = Bare(1.5, 2.5).swapped()
+659 262 print(s.a, s.b)
+660 263 try:
+662 264 print(fails(1.0))
+665 265 print(fails(-1.0))
+l 661 667
+669 267 print(e)
+l 668 671
+672 268 grid = [[Vec(float(i), float(j)) for j in range(3)] for i in range(3)]
+688 269 grid[1][1] = grid[0][2]
+692 270 print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
+713 271 for how in range(3):
+716 272 Slot().read(how)
+719 273 names = {"a": v, "b": ORIGIN}
+722 274 names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
+726 275 print(names["c"], len(names))
+729 276 lists()
+730 277 order()
+f 564 731 242 main
+734 5 import math
+740 131 ORIGIN = Vec(0.0, 0.0)
+742 207 now = Pt(1)
+744 280 main()
+f 735 745 1 <module>
+749 5 import math

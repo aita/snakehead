@@ -73,8 +73,7 @@ void f(Any row)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) bad_item_1,
-            (str) snk_u);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) bad_item_1);
 
     dyn_bytes_of_items::f(py::box(list<Any>{py::box(Int(65)), py::box(Int(66))}));
             SNK_CHECK_GC(10);
@@ -96,9 +95,10 @@ void snk_h_top()
                 dyn_bytes_of_items::f(bad_1);  SNK_CHECK(13);
             } SNK_EXCEPT_OF(Exception, (ValueError, TypeError), e) {
                 // L15: print(type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_3 = py::exception_str(e);  SNK_CHECK(15);
-                py::print(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK(15);
+                str print_arg0 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", print_arg0);  SNK_CHECK(15);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(15);
+                py::print(print_text1);  SNK_CHECK(15);
             } SNK_END_TRY
         }
     }

@@ -592,12 +592,15 @@ void patterns()
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?m)x"}, 0);  SNK_KEEP(compile_3); SNK_CHECK_GC(72);
     Int print_arg5_2 = compile_3->flags;  SNK_KEEP(print_arg5_2);
+    py::print_with(" ", " ", print_arg0);  SNK_GC();
     str print_text1 = ::snk::re::RegexFlag_str_(::snk::re::I);  SNK_KEEP(print_text1);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(72);
     str print_text2 = ::snk::re::RegexFlag_str_(print_arg2_2);  SNK_KEEP(print_text2);
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(72);
     str print_text3 = print_arg3_2->str_();  SNK_KEEP(print_text3); SNK_CHECK(72);
+    py::print_with(" ", " ", print_text3);  SNK_CHECK_GC(72);
     str print_text4 = print_arg4_2->str_();  SNK_KEEP(print_text4); SNK_CHECK(72);
-    py::print(print_arg0, print_text1, print_text2, print_text3, print_text4, print_arg5_2);
-            SNK_CHECK_GC(72);
+    py::print(print_text4, print_arg5_2);  SNK_CHECK_GC(72);
     dict<::snk::re::Pattern<str>*, Int> d = dict<::snk::re::Pattern<str>*, Int>{{p, 1}};
             SNK_KEEP(d);
     d.set(q, 2);
@@ -666,12 +669,13 @@ void errors()
                 Optional<Int> print_arg6 = e->colno;  SNK_KEEP(print_arg6);
                 bool print_arg7 = py::py_eq(e->pattern,
                         std::variant<bytes, str, std::monostate>{std::in_place_index<1>, bad});
+                py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK(89);
                 str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK(89);
-                py::print(print_arg0, print_text1, "|", print_arg3, std_re::union_text_(print_arg4),
+                py::print(print_text1, "|", print_arg3, std_re::union_text_(print_arg4),
                         std_re::union_text_(print_arg5), std_re::union_text_(print_arg6),
                         print_arg7);
-                        SNK_DROP(print_arg0, print_arg3, print_arg4, print_arg5, print_arg6);
-                        SNK_DROP(print_text1); SNK_CHECK(89);
+                        SNK_DROP(print_arg3, print_arg4, print_arg5, print_arg6, print_text1);
+                        SNK_CHECK(89);
             } SNK_END_TRY
         }
     }

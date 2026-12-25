@@ -52,24 +52,24 @@ f 36 44 23 <lambda>
 198 12 print(math.log(bad))
 l 197 204
 206 14 print("log", e)
-l 205 208
-209 15 try:
-211 16 print(math.log2(bad))
-l 210 215
-217 18 print("log2", e)
-l 216 219
-220 19 try:
-222 20 print(math.log10(bad))
-l 221 226
-228 22 print("log10", e)
-l 227 230
-234 23 logs: list[Callable[[float], float]] = [math.log2, log10]
-238 24 for f in logs:
-244 25 print(f(8.0), f(1000.0))
-251 26 try:
-253 27 print(logs[0](-1.0))
-l 252 257
-259 29 print(e)
-l 258 261
-f 48 262 1 <module>
-266 3 import math
+l 205 209
+210 15 try:
+212 16 print(math.log2(bad))
+l 211 216
+218 18 print("log2", e)
+l 217 221
+222 19 try:
+224 20 print(math.log10(bad))
+l 223 228
+230 22 print("log10", e)
+l 229 233
+237 23 logs: list[Callable[[float], float]] = [math.log2, log10]
+241 24 for f in logs:
+247 25 print(f(8.0), f(1000.0))
+254 26 try:
+256 27 print(logs[0](-1.0))
+l 255 260
+262 29 print(e)
+l 261 264
+f 48 265 1 <module>
+269 3 import math

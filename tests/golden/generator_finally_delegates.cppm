@@ -38,7 +38,7 @@ struct Log : Object {
     SNK_SMALL void enter_();
 
     // L14: def __exit__(self, kind: object, e: BaseException | None, tb: object) -> None:
-    SNK_SMALL bool exit_(BaseException* e);
+    bool exit_(BaseException* e);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -89,6 +89,7 @@ struct outer final : Generator<Int, py::NoneType, py::NoneType> {
     list<Int> xs;
     Int i;
     ValueError* e = nullptr;
+    str snk_h_print_text1_35_12;
     Int item_1;
     str tmp_1;
     int tstate_1 = 0;

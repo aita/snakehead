@@ -68,7 +68,7 @@ void main()
             (bytes) decompress_8, (bytes) value_1, (bytes) decompress_9, (str) tried_1,
             (str) tried_2, (str) tried_3, (str) tried_4, (str) tried_5,
             (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_2, (Int) item_1,
-            (bytes) tmp_3, (str) snk_u_8);
+            (bytes) tmp_3);
 
     py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
     py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj;  SNK_KEEP(bz2decompressor_obj);
@@ -276,9 +276,10 @@ void main()
                 py::print("no error");
             } SNK_EXCEPT_OF(Exception, (ValueError, EOFError, OverflowError), e) {
                 // L71: print(turn, type(e).__name__, e)
-                str snk_u_8 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_8);
-                str tmp_4 = py::exception_str(e);  SNK_CHECK(71);
-                py::print(turn, snk_u_8, tmp_4);  SNK_DROP(snk_u_8); SNK_CHECK(71);
+                str print_arg1_2 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", turn, print_arg1_2);  SNK_CHECK(71);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(71);
+                py::print(print_text2);  SNK_CHECK(71);
             } SNK_END_TRY
         }
     }

@@ -218,9 +218,11 @@ void snk_h_top()
     // L56: print([shown, shown], shown, shown)
     str value_3 = py::format(print_arg0);  SNK_KEEP(value_3); SNK_CHECK_GC(56);
     str print_text0 = value_3;  SNK_DROP(value_3);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(56);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(56);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(56);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(56);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(56);
+    py::print(print_text2);  SNK_CHECK_GC(56);
     // L57: h = Holder()
     Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_1); SNK_CHECK_GC(57);
     text_order::h = py::stored_global<Holder*>(holder_1);  SNK_DROP(holder_1); SNK_CHECK(57);

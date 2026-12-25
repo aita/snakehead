@@ -44,7 +44,7 @@ f 109 131 42 make
 193 60 e: type[Color] = Color
 194 61 print(e.__name__)
 195 62 i: type[int] = int
-196 63 print(i.__name__, i)
-198 64 print(kinds[0])
-201 65 print(f.kind.__name__, f.kind.__module__)
-f 135 203 46 main
+197 63 print(i.__name__, i)
+202 64 print(kinds[0])
+205 65 print(f.kind.__name__, f.kind.__module__)
+f 135 207 46 main

@@ -275,7 +275,7 @@ void main()
     SNK_DEF("main", 120, void);
     SNK_ROOTS((py::stack<A>) a_obj, (dict<Int, Int>) shared, (Int) ints_1, (Int) ints_2,
             (Int) strs_1, (Int) objects_1, (Int) objects_2, (A*) print_arg0, (A*) print_arg1,
-            (Int) by_class_1, (Int) by_class_2, (Int) grown_1, (Int) grown_2,
+            (A*) print_arg2, (Int) by_class_1, (Int) by_class_2, (Int) grown_1, (Int) grown_2,
             (frozenset<str>) tmp_1, (frozenset<str>) tmp_2, (frozenset<str>) tmp_3, (Int) pair_1,
             (Int) pair_2, (Int) pair_or_str_1, (Int) pair_or_str_2, (Int) pair_or_str_3);
 
@@ -319,11 +319,13 @@ void main()
             dict<Int, A*>{{1, py::init_rooted(py::make<A>(), 1)}}});
             SNK_KEEP(print_arg1); SNK_CHECK_GC(125);
     A* print_arg2 = union_containers_narrowed::first(Optional<dict<Int, A*>>{py::nothing});
-            SNK_CHECK(125);
+            SNK_KEEP(print_arg2); SNK_CHECK(125);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(125);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(125);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(125);
-    str print_text2 = print_arg2->str_();  SNK_CHECK(125);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(125);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(125);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(125);
+    py::print(print_text2);  SNK_CHECK_GC(125);
     // L126: print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
     Int by_class_1 = union_containers_narrowed::by_class(
             std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<1>,

@@ -33,60 +33,64 @@ void store(Any x)
     Any d = py::dyn::unbound();  SNK_CHECK(23);
     Any k = py::dyn::unbound();  SNK_CHECK(23);  SNK_ROOTS(x, d, k, (Any) tmp_8);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(23);
-    for (std::int64_t _dyn_k_24_4 = 0; _dyn_k_24_4 < 4; _dyn_k_24_4++) {  SNK_GC();
-        k = py::box(Int(_dyn_k_24_4));  SNK_KEEP(k);
-        SNK_TRY {
-            // L26: if k == 0:
-            //          print(len({x, 1.0}))
-            //      elif k == 1:
-            //          print(len({x: 1}))
-            //      elif k == 2:
-            //          d[x] = 1
-            //      else:
-            //          print(d.setdefault(x, 2), len(d))
-            bool tmp_1 = py::dyn::eq(k, py::box(Int(0)));  SNK_CHECK(26);
-            if (tmp_1) {
-                // L27: print(len({x, 1.0}))
-                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {x, py::box(1.0)});
-                        SNK_CHECK(27);
-                Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(27);
-                py::print(tmp_3);  SNK_CHECK(27);
-            } else {
-                // L28: elif k == 1:
+    for (std::int64_t _dyn_k_24_4 = 0; _dyn_k_24_4 < 4; ) {  SNK_GC_POLL(24);
+        const std::int64_t _dyn_k_24_4_end_1 = py::range_block_end(_dyn_k_24_4, 4, 1);
+        for (; _dyn_k_24_4 < _dyn_k_24_4_end_1; _dyn_k_24_4++) {  SNK_GC();
+            k = py::box(Int(_dyn_k_24_4));  SNK_KEEP(k);
+            SNK_TRY {
+                // L26: if k == 0:
+                //          print(len({x, 1.0}))
+                //      elif k == 1:
                 //          print(len({x: 1}))
                 //      elif k == 2:
                 //          d[x] = 1
                 //      else:
                 //          print(d.setdefault(x, 2), len(d))
-                bool tmp_4 = py::dyn::eq(k, py::box(Int(1)));  SNK_CHECK(28);
-                if (tmp_4) {
-                    // L29: print(len({x: 1}))
-                    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, py::box(Int(1))});
-                            SNK_CHECK(29);
-                    Int tmp_6 = py::dyn::len(tmp_5);  SNK_CHECK(29);
-                    py::print(tmp_6);  SNK_CHECK(29);
+                bool tmp_1 = py::dyn::eq(k, py::box(Int(0)));  SNK_CHECK(26);
+                if (tmp_1) {
+                    // L27: print(len({x, 1.0}))
+                    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {x, py::box(1.0)});
+                            SNK_CHECK(27);
+                    Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(27);
+                    py::print(tmp_3);  SNK_CHECK(27);
                 } else {
-                    // L30: elif k == 2:
+                    // L28: elif k == 1:
+                    //          print(len({x: 1}))
+                    //      elif k == 2:
                     //          d[x] = 1
                     //      else:
                     //          print(d.setdefault(x, 2), len(d))
-                    bool tmp_7 = py::dyn::eq(k, py::box(Int(2)));  SNK_CHECK(30);
-                    if (tmp_7) {
-                        py::dyn::setitem(d, x, py::box(Int(1)));  SNK_CHECK(31);
+                    bool tmp_4 = py::dyn::eq(k, py::box(Int(1)));  SNK_CHECK(28);
+                    if (tmp_4) {
+                        // L29: print(len({x: 1}))
+                        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, py::box(Int(1))});
+                                SNK_CHECK(29);
+                        Int tmp_6 = py::dyn::len(tmp_5);  SNK_CHECK(29);
+                        py::print(tmp_6);  SNK_CHECK(29);
                     } else {
-                        // L33: print(d.setdefault(x, 2), len(d))
-                        Any tmp_8 = py::dyn::callmethod(site_setdefault_1, d, {x, py::box(Int(2))});
-                                SNK_KEEP(tmp_8); SNK_CHECK(33);
-                        Int tmp_9 = py::dyn::len(d);  SNK_CHECK(33);
-                        py::print(tmp_8, tmp_9);  SNK_DROP(tmp_8); SNK_CHECK(33);
+                        // L30: elif k == 2:
+                        //          d[x] = 1
+                        //      else:
+                        //          print(d.setdefault(x, 2), len(d))
+                        bool tmp_7 = py::dyn::eq(k, py::box(Int(2)));  SNK_CHECK(30);
+                        if (tmp_7) {
+                            py::dyn::setitem(d, x, py::box(Int(1)));  SNK_CHECK(31);
+                        } else {
+                            // L33: print(d.setdefault(x, 2), len(d))
+                            Any tmp_8 = py::dyn::callmethod(site_setdefault_1, d,
+                                    {x, py::box(Int(2))});  SNK_KEEP(tmp_8); SNK_CHECK(33);
+                            Int tmp_9 = py::dyn::len(d);  SNK_CHECK(33);
+                            py::print(tmp_8, tmp_9);  SNK_DROP(tmp_8); SNK_CHECK(33);
+                        }
                     }
                 }
-            }
-        } SNK_EXCEPT(ValueError, e) {
-            // L35: print("ValueError:", e)
-            str tmp_10 = py::exception_str(e);  SNK_CHECK(35);
-            py::print("ValueError:", tmp_10);  SNK_CHECK(35);
-        } SNK_END_TRY
+            } SNK_EXCEPT(ValueError, e) {
+                // L35: print("ValueError:", e)
+                py::print_with(" ", " ", "ValueError:");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(35);
+                py::print(print_text1);  SNK_CHECK(35);
+            } SNK_END_TRY
+        }
     }
 }
 
@@ -163,16 +167,18 @@ void snk_h_top()
                 py::print(tmp_14);  SNK_CHECK(13);
             } SNK_EXCEPT(KeyError, e) {
                 // L15: print("KeyError", e)
-                str tmp_15 = py::exception_str(e);  SNK_CHECK(15);
-                py::print("KeyError", tmp_15);  SNK_CHECK(15);
+                py::print_with(" ", " ", "KeyError");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(15);
+                py::print(print_text1);  SNK_CHECK(15);
             } SNK_END_TRY
             SNK_TRY {
                 py::dyn::callmethod(site_remove_1, nan_elements_dynamic::s,
                         {nan_elements_dynamic::x});  SNK_CHECK(17);
             } SNK_EXCEPT(KeyError, e) {
                 // L19: print("KeyError", e)
-                str tmp_16 = py::exception_str(e);  SNK_CHECK(19);
-                py::print("KeyError", tmp_16);  SNK_CHECK(19);
+                py::print_with(" ", " ", "KeyError");
+                str print_text1_2 = py::exception_str(e);  SNK_CHECK(19);
+                py::print(print_text1_2);  SNK_CHECK(19);
             } SNK_END_TRY
         }
     }

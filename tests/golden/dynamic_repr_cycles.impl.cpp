@@ -55,16 +55,19 @@ ValueError* f(Int n)
     // L14: print(b, [b], xs)
     Any print_arg1 = py::box(list<Any>{py::box(b)});  SNK_KEEP(print_arg1); SNK_GC();
     str print_text0 = py::exception_own_str(b);  SNK_KEEP(print_text0); SNK_CHECK_GC(14);
-    py::print(print_text0, print_arg1, xs);  SNK_CHECK_GC(14);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(14);
+    py::print_with(" ", " ", print_arg1);  SNK_CHECK_GC(14);
+    py::print(xs);  SNK_CHECK_GC(14);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(d); SNK_DROP(n, print_arg1, print_text0, tmp_1, tmp_2); SNK_CHECK_GC(15);
     py::dyn::setitem(d, py::box(str("d")), d);  SNK_CHECK_GC(16);
     // L17: print(d, ValueError(d))
     ValueError* print_arg1_2 = py::exception_with<ValueError>(d);  SNK_KEEP(print_arg1_2); SNK_GC();
     str print_text0_2 = py::format(d);  SNK_KEEP(print_text0_2); SNK_DROP(d); SNK_GC();
+    py::print_with(" ", " ", print_text0_2);  SNK_DROP(print_text0_2); SNK_CHECK_GC(17);
     str print_text1 = py::exception_own_str(print_arg1_2);
             SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK_GC(17);
-    py::print(print_text0_2, print_text1);  SNK_DROP(print_text0_2, print_text1); SNK_CHECK_GC(17);
+    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(17);
     t = py::box(std::pair<Any, Any>{py::box(Int(1)), xs});  SNK_KEEP(t); SNK_GC();
     py::dyn::callmethod(site_append_3, xs, {t});  SNK_CHECK(19);
     py::print(t);  SNK_CHECK_GC(20);

@@ -43,7 +43,7 @@ void main()
             (dict<Int, std::pair<Int, std::pair<bool, double>>>) k,
             (Optional<std::pair<Int, std::pair<bool, double>>>) m, (dict<str, P>) p,
             (Optional<P>) q, (Optional<P>) print_arg0, (Optional<P>) print_arg1, (str) value_1,
-            (str) print_text0, (str) value_2, (dict<Int, list<std::pair<Int, bool>>>) l,
+            (str) value_2, (dict<Int, list<std::pair<Int, bool>>>) l,
             (Optional<list<std::pair<Int, bool>>>) o, (Int) snk_u,
             (dict<std::pair<Int, bool>, std::pair<bool, Int>>) d,
             (Optional<std::pair<bool, Int>>) e, (list<Optional<std::pair<Int, bool>>>) f,
@@ -149,12 +149,13 @@ void main()
     // L51: print(p.get("r"), p.pop("p", None))
     str value_1 = py::format(dict_get_tuple::union_text_(print_arg0));
             SNK_KEEP(value_1); SNK_DROP(print_arg0); SNK_CHECK_GC(51);
-    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    str print_text0 = value_1;  SNK_DROP(value_1);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(51);
     // L51: print(p.get("r"), p.pop("p", None))
     str value_2 = py::format(dict_get_tuple::union_text_(print_arg1));
             SNK_KEEP(value_2); SNK_DROP(print_arg1); SNK_CHECK_GC(51);
     str print_text1 = value_2;  SNK_DROP(value_2);
-    py::print(print_text0, print_text1);  SNK_DROP(print_text0); SNK_CHECK_GC(51);
+    py::print(print_text1);  SNK_CHECK_GC(51);
     dict<Int, list<std::pair<Int, bool>>> l =
             dict<Int, list<std::pair<Int, bool>>>{
             {1, list<std::pair<Int, bool>>{std::pair<Int, bool>{3, true}}}};  SNK_KEEP(l);

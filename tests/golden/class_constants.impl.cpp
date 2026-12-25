@@ -265,7 +265,7 @@ void main()
             (str) snk_u_2, (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
             (list<str>) get0_names_3, (Int) get0_sides_2, (Shape*) make_3, (Item*) i,
             (Stack<Int>*) st, (list<bool>) comp, (list<AppError*>) errors, (AppError*) e,
-            (str) print_arg0, (Int) print_arg2_2, (str) print_arg3);
+            (Int) print_arg2_2, (str) print_arg3);
 
     py::stack<Triangle> triangle_obj;  SNK_KEEP(triangle_obj);
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
@@ -350,12 +350,12 @@ void main()
             py::exception_with<NotFound>(py::box(str("y")))};  SNK_KEEP(errors); SNK_GC();
     for (AppError* e : errors) {  SNK_KEEP(e); SNK_GC_POLL(134);
         // L135: print(type(e).__name__, e, e.code, e.text)
-        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+        str print_arg0 = py::type_attr_name(py::type_of(e));
         Int print_arg2_2 = e->snk_h_get2_code();  SNK_KEEP(print_arg2_2);
         str print_arg3 = e->snk_h_get2_text();  SNK_KEEP(print_arg3);
+        py::print_with(" ", " ", print_arg0);  SNK_CHECK(135);
         str print_text1 = py::exception_str(e);  SNK_CHECK(135);
-        py::print(print_arg0, print_text1, print_arg2_2, print_arg3);
-                SNK_DROP(print_arg0, print_arg3); SNK_CHECK(135);
+        py::print(print_text1, print_arg2_2, print_arg3);  SNK_DROP(print_arg3); SNK_CHECK(135);
     }
 }
 

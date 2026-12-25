@@ -20,18 +20,18 @@ f 53 60 11 g
 110 21 print(d.g(k=1))
 l 109 112
 114 23 print("TypeError:", e)
-l 113 116
-117 24 try:
-119 25 print(d.g(2.0))
-l 118 121
-123 27 print("TypeError:", e)
-l 122 125
-126 28 try:
-128 29 print(d.g())
-l 127 130
-132 31 print("TypeError:", e)
-l 131 134
-135 32 d.g(4.0)
-f 93 136 15 main
-139 35 main()
-f 140 144 1 <module>
+l 113 117
+118 24 try:
+120 25 print(d.g(2.0))
+l 119 122
+124 27 print("TypeError:", e)
+l 123 127
+128 28 try:
+130 29 print(d.g())
+l 129 132
+134 31 print("TypeError:", e)
+l 133 137
+138 32 d.g(4.0)
+f 93 139 15 main
+142 35 main()
+f 143 147 1 <module>

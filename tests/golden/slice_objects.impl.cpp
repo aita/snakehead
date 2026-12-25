@@ -52,9 +52,10 @@ std::variant<Int, list<Int>> Row::snk_u_ZuZugetitem_Zu(
                 SNK_KEEP(print_arg1); SNK_GC();
         Optional<Int> print_arg2 = (*std::get_if<1>(&k))->start();  SNK_KEEP(print_arg2); SNK_GC();
         bool print_arg3 = (*std::get_if<1>(&k))->step() == none;  SNK_GC();
+        py::print_with(" ", " ", "slice");  SNK_GC();
         str print_text1 = print_arg1->str_();
                 SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(11);
-        py::print("slice", print_text1, slice_objects::union_text_(print_arg2), print_arg3);
+        py::print(print_text1, slice_objects::union_text_(print_arg2), print_arg3);
                 SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(11);
         // L12: return self.d[k]
         list<Int> part_sliced = this->d;  SNK_KEEP(part_sliced);
@@ -519,7 +520,7 @@ void main()
             (list<Int>) part_sliced_4, (std::tuple<Int, Int, Int>) part_slice_bounds_4,
             (list<Int>) held_value98_22, (list<Int>) part_sliced_5,
             (std::tuple<Int, Int, Int>) part_slice_bounds_5,
-            (::snk::snakehead_slice::slice*) slice_17, (str) tmp_8);
+            (::snk::snakehead_slice::slice*) slice_17, (str) print_text1_2);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     py::stack<Text> text_obj;  SNK_KEEP(text_obj);
@@ -744,8 +745,9 @@ void main()
                         SNK_DROP(held_value98_22, part_slice_bounds_5, part_sliced_5);
             } SNK_EXCEPT(ValueError, e) {
                 // L100: print("ValueError", e)
-                str tmp_7 = py::exception_str(e);  SNK_CHECK(100);
-                py::print("ValueError", tmp_7);  SNK_CHECK(100);
+                py::print_with(" ", " ", "ValueError");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(100);
+                py::print(print_text1);  SNK_CHECK(100);
             } SNK_END_TRY
         }
     }
@@ -760,8 +762,9 @@ void main()
         py::print(indices_1);  SNK_CHECK_GC(102);
     } SNK_EXCEPT(ValueError, e) {
         // L104: print("ValueError", e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(104);
-        py::print("ValueError", tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(104);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(104);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(104);
     } SNK_END_TRY
 }
 

@@ -113,7 +113,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Rect*) rect_1, (py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1,
             (str) label_1, (Rect*) s_2, (Counter*) counter_1, (Int) total_1, (Int) total_2,
-            (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2, (str) tmp_1);
+            (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2, (str) print_text1);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
 
@@ -162,8 +162,9 @@ void snk_h_top()
         py::print(last_2);  SNK_CHECK_GC(57);
     } SNK_EXCEPT(IndexError, e) {
         // L59: print("IndexError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-        py::print("IndexError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+        py::print_with(" ", " ", "IndexError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(59);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(59);
     } SNK_END_TRY
 }
 

@@ -2574,8 +2574,8 @@ bool _destinsrc(str src, str dst)
 {
     SNK_LIB_FRAME(bool);
 
-    std::uint64_t a_room = 0;
     std::uint64_t b_room = 0;
+    std::uint64_t a_room = 0;
     a_room = 0;  SNK_ROOTS_IN(py::ctx(), src, dst, (str) a, (str) b);
     str a = ::snk::os::path::realpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},

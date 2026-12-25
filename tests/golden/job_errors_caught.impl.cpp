@@ -106,8 +106,8 @@ void main()
 {
     SNK_DEF("main", 22, void);
     SNK_ROOTS((str) tmp_1, (py::Executor*) executor, (py::Executor*) ex, (py::Future<Int>*) a,
-            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) snk_u, (str) tmp_6,
-            (Int) n, (Int) v, (job_errors_caught::gen*) gen_1);
+            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) tmp_5, (Int) n,
+            (Int) v, (job_errors_caught::gen*) gen_1);
 
     SNK_TRY {
         py::make_executor(0);  SNK_CHECK_GC(24);
@@ -132,24 +132,28 @@ void main()
         // L31: print(a.result())
         Int tmp_2 = a->result();  SNK_DROP(a); SNK_CHECK(31);
         py::print(tmp_2);  SNK_CHECK_GC(31);
-        for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
-            SNK_TRY {
-                // L34: print(b.result() if k == 0 else c.result())
-                Int value_1;  SNK_KEEP(value_1);
-                if (k == 0) {
-                    Int tmp_3 = b->result();  SNK_CHECK(34);
-                    value_1 = tmp_3;  SNK_KEEP(value_1);
-                } else {
-                    Int tmp_4 = c->result();  SNK_CHECK(34);
-                    value_1 = tmp_4;  SNK_KEEP(value_1);
-                }
-                py::print(value_1);  SNK_CHECK(34);
-            } SNK_EXCEPT_OF(LookupError, (IndexError, KeyError), e) {
-                // L36: print(type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_5 = py::exception_str(e);  SNK_CHECK(36);
-                py::print(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(36);
-            } SNK_END_TRY
+        for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(32);
+            const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
+            for (; k < k_end_1; k++) {  SNK_GC();
+                SNK_TRY {
+                    // L34: print(b.result() if k == 0 else c.result())
+                    Int value_1;  SNK_KEEP(value_1);
+                    if (k == 0) {
+                        Int tmp_3 = b->result();  SNK_CHECK(34);
+                        value_1 = tmp_3;  SNK_KEEP(value_1);
+                    } else {
+                        Int tmp_4 = c->result();  SNK_CHECK(34);
+                        value_1 = tmp_4;  SNK_KEEP(value_1);
+                    }
+                    py::print(value_1);  SNK_CHECK(34);
+                } SNK_EXCEPT_OF(LookupError, (IndexError, KeyError), e) {
+                    // L36: print(type(e).__name__, e)
+                    str print_arg0 = py::type_attr_name(py::type_of(e));
+                    py::print_with(" ", " ", print_arg0);  SNK_CHECK(36);
+                    str print_text1 = py::exception_str(e);  SNK_CHECK(36);
+                    py::print(print_text1);  SNK_CHECK(36);
+                } SNK_END_TRY
+            }
         }
                 SNK_DROP(b, c);
     } SNK_FINALLY {
@@ -160,8 +164,8 @@ void main()
                 1));  SNK_CHECK_GC(38);
     } SNK_EXCEPT(RuntimeError, e) {
         // L40: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(40);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(40);
     } SNK_END_GUARD  SNK_DROP(ex, executor); SNK_PASS();
     Int n = 0;  SNK_KEEP(n);
     Int v;  SNK_KEEP(v);

@@ -1,9 +1,10 @@
 snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
+def _fits(n: int) -> bool: noalloc
 def count(start: int, step: int) -> Iterator[int]: generator; may allocate; escapes start, step
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
-cpp-interface dd4b24b8db1a8a848c0c017de2c0ed39
+cpp-interface d721922bdf94ca09074e478062da70e5

@@ -68,7 +68,13 @@ void main()
             static_cast<std::uint64_t>(0));  SNK_KEEP(c); SNK_GC();
     fixed_u64::bump(c, 10);  SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);
-    py::print(c->hits, c->misses, fixed_u64::total(c), c->str_());  SNK_DROP(c); SNK_CHECK_GC(27);
+    // L27: print(c.hits, c.misses, total(c), c)
+    Int print_arg0 = Int::from_u64(c->hits);
+    Int print_arg1 = Int::from_u64(c->misses);
+    Int print_arg2 = fixed_u64::total(c);
+    py::print_with(" ", " ", print_arg0, print_arg1, print_arg2);  SNK_CHECK_GC(27);
+    str print_text3 = c->str_();  SNK_DROP(c);
+    py::print(print_text3);  SNK_CHECK_GC(27);
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     py::print(big, py::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));  SNK_GC();
     std::uint64_t w = static_cast<std::uint64_t>(12345);

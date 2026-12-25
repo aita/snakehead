@@ -28,8 +28,8 @@
 // Objects/longobject.c's PyLong_FromDouble.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON). Changes: C++
-// on doubles and 64-bit ints, an error raised by kind (FaultKind and its message); the results of the platform's libm (std::tgamma and std::lgamma, not CPython's own
-// m_tgamma and m_lgamma; std::remainder); frexp and modf as two functions each; ldexp's
+// on doubles and 64-bit ints, an error raised by kind (FaultKind and its message); gamma's and lgamma's
+// values in src/math.cpp; std::remainder; frexp and modf as two functions each; ldexp's
 // exponent a 64-bit int.
 SNAKEHEAD_EXPORT namespace snakehead::math {
 
@@ -149,6 +149,11 @@ inline double fabs(double x) { return std::fabs(x); }
 inline double atan2(double y, double x) { return std::atan2(y, x); }
 inline double copysign(double x, double y) { return std::copysign(x, y); }
 
+namespace detail {
+double gamma_of(double x);    // CPython's m_tgamma and m_lgamma, of a finite x that is no pole
+double lgamma_of(double x);
+}  // namespace detail
+
 // CPython's m_tgamma's errors: a pole (zero, a negative integer) or -inf is a domain error, a
 // finite argument whose result is infinite an overflow
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double gamma(double x)
@@ -158,7 +163,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double gamma(double x)
         return x;
     if (x == -HUGE_VAL || x == 0.0 || (x < 0.0 && x == std::floor(x))) [[unlikely]]
         return detail::domain_error_of("expected a noninteger or positive integer", x), 0.0;
-    const double r = std::tgamma(x);
+    const double r = detail::gamma_of(x);
     if (std::isinf(r)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "math range error"), 0.0;
     return r;
@@ -175,7 +180,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double lgamma(double x)
         return HUGE_VAL;
     if (x <= 0.0 && x == std::floor(x)) [[unlikely]]
         return detail::domain_error_of("expected a noninteger or positive integer", x), 0.0;
-    const double r = std::lgamma(x);
+    const double r = detail::lgamma_of(x);
     if (std::isinf(r)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "math range error"), 0.0;
     return r;
