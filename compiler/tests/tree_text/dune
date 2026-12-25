@@ -1,4 +1,0 @@
-; syntax trees as text, which the tests of pycompiler/ give the port
-(library
- (name tree_text)
- (libraries syntax))

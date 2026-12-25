@@ -269,7 +269,7 @@ def main() -> int:
     # linked beside and renamed: the one there may be running
     linked = exe.with_name(exe.name + ".new")
     natives = a.native_link or [f for n in a.native for f in profiles.NATIVE[n]]
-    # (Windows: the stack Linux gives, as compiler/lib/driver/toolchain.ml's executables; MinGW's
+    # (Windows: the stack Linux gives, as compiler/ocaml/src/driver/toolchain.ml's executables; MinGW's
     # libraries linked in, whose C++ one in a DLL would not take the collector's operator new)
     libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
     if a.ship and gnu:
@@ -281,7 +281,7 @@ def main() -> int:
         return 1
     linked.replace(exe)
     # what it was built with: the compiler's driver runs this script only where that is something else,
-    # or a source is newer (compiler/bin/vm_cmd.ml, built)
+    # or a source is newer (compiler/ocaml/src/cli/vm_cmd.ml, built)
     (out / "shvm.made").write_text("\n".join([*sys.argv[1:], os.environ.get("CXX", ""), os.environ.get("SNAKEHEAD_SHVM_JIT", "")]) + "\n", newline="\n")
     print(exe)
     return 0

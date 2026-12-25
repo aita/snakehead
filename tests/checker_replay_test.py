@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """The ports of parts of the checker of bodies, each run without the others (docs/design/checker-replay.md):
-compiler/tests/crossings writes what the compiler's part was asked on the test programs, what it asked the others and what they
-answered, and the port (pycompiler/run_replay.py) must ask the same and give the same HIR, or the same error, and leave the
-same state. Now: match statements (pycompiler/check_match.py), on every program with one and on those below.
+compiler/ocaml/tests/crossings writes what the compiler's part was asked on the test programs, what it asked the others and what they
+answered, and the port (compiler/python/run_replay.py) must ask the same and give the same HIR, or the same error, and leave the
+same state. Now: match statements (compiler/python/check_match.py), on every program with one and on those below.
 
     python tests/checker_replay_test.py                # the port under CPython
     python tests/checker_replay_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -117,16 +117,16 @@ SNIPPETS = [
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    build = ROOT / "_build" / "default" / "compiler"
+    build = ROOT / "_build" / "default" / "compiler" / "ocaml"
     ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
     ap.add_argument("--crossings", type=Path, default=build / "tests" / "crossings" / "crossings.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "pycompiler" / "run_replay.py")
+    port = str(ROOT / "compiler" / "python" / "run_replay.py")
     sides = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "pycompiler"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")

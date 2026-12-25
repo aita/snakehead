@@ -7,11 +7,11 @@ writes.
 
 The compiler (`snakehead`) neither runs nor links any of this. The checks, the inference and the
 interpreter are extracted to OCaml, and `snakehead-formal`, an executable of its own that the tests
-and development build, runs them on the compiler's HIR (`compiler/formal`, "Building" below).
+and development build, runs them on the compiler's HIR (`compiler/ocaml/formal`, "Building" below).
 
 ## What is here
 
-A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
+A slice of the HIR (`compiler/ocaml/src/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
 literals; its arithmetic, comparisons and conversions from `int` are opaque parts), tuples of those types (literals, an item at a
 constant index, unpacking into locals), unions whose members a run-time test tells apart
 (`int | str`, `int | None`, `C | float`; not `int | bool`): a member is the union by
@@ -108,7 +108,7 @@ their types.
   not proved, nor is that the two agree on programs the tests do not have;
 - that the verified inference finds types at all where the compiler does.
 
-**Trusted**: that `compiler/lib/formal/bridge.ml` states the HIR faithfully; and, for a part of a
+**Trusted**: that `compiler/ocaml/src/formal/bridge.ml` states the HIR faithfully; and, for a part of a
 function the slice has no rule for (a call of a built-in, say), the type the compiler gives it,
 as for the result of a virtual call or of a call of a function value. The report counts them
 (`inferred the same (5 holes, beside 1 part typed by the compiler)`): what is proved of such a
@@ -208,8 +208,8 @@ inference's: its hints are inferred per instantiation.
 
 `extraction/Extract.v` extracts the checker and the interpreter to OCaml (`Z` as zarith's big
 integers, as Python's `int`; `nat` as OCaml's `int`). The extracted `formal_hir.ml` and `.mli`
-are kept, generated, in `compiler/lib/formal/extracted/`, so `snakehead-formal` builds without Rocq.
-`compiler/lib/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
+are kept, generated, in `compiler/ocaml/src/formal/extracted/`, so `snakehead-formal` builds without Rocq.
+`compiler/ocaml/src/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
 `snakehead-formal check FILE` runs the extracted checker on it:
 
 ```
@@ -435,7 +435,7 @@ a change of that decision needs the loans held to the end in `ownership` first.
 Bringing the check to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
 `multiplied`), so that the next `+=` wrote past the end of the new one.
 
-The ranges the compiler gives ints (`compiler/lib/semantic/ranges.ml`) decide what is computed in a
+The ranges the compiler gives ints (`compiler/ocaml/src/semantic/ranges.ml`) decide what is computed in a
 machine integer with no test, and what `@noalloc` accepts. `theories/Bounds.v` has its rule for each
 operation as that file computes it, with missing bounds and the cut at 128 bits, and proves each
 (`binop_sound`, `unop_sound`): the value of an operation on values in their ranges is in the range the
@@ -447,7 +447,7 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. A bound that a relation between values gives is taken as known (`EMeet`: in a run, the value is in it):
 where the walk of `Relations.v` proves it, that is so; the others are counted (`N of them given M bounds by relations between values, not proven`: 1772 in 614 functions, most of them in the programs with threads, where the walk proves none). Both hold with ints of any size and with ints of `n` bits, for every `n` (`--int 64`, `--int 32`),
-which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
+which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/ocaml/src/formal/range_bridge.ml` states each function in these terms
 and runs the check: every function of the test programs passes (26990 functions, 304042 expressions; 24496 functions with ints
 of 64 bits, 13614 of 32, where a literal past the bits is an error), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
@@ -470,7 +470,7 @@ hold again at the end of the body), `break`, `continue` and `try` are in it. The
 function comes to a claim (`i` is inside `xs`, a divisor is not 0, an int is between two bounds), the claim is true or the walk
 has named it as not proven. Any statement may raise in these runs, so that one cut short anywhere is a run too.
 What holds in a loop, and the proofs, are found by an oracle of which the theorem assumes nothing (`Oracle` in
-`compiler/lib/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
+`compiler/ocaml/src/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
 gives the walk each place where the compiler leaves a check out by relations between values, and reads nothing of the
 compiler's proofs.
 
@@ -531,7 +531,7 @@ an int's range does not hold by the rules. It exits 0 where a claim is only not 
 left out: `tests/formal/corpus.txt` has their counts, a line for each program, which may not get worse; a program it does
 not list yet is checked the same and only told of.
 
-A build rewrites the HIR before its back end (`compiler/lib/opt`). `snakehead-formal check --opt` and `interp --opt` read
+A build rewrites the HIR before its back end (`compiler/ocaml/src/opt`). `snakehead-formal check --opt` and `interp --opt` read
 the program after that, and `tests/formal_test.py --corpus` does both for each program a rewrite changes: the same checks
 must hold, and the interpreter must do what it does with the program as written. That is a test, program by program, of
 each rewrite against the verified semantics, not a proof of the rewrite.
@@ -575,7 +575,7 @@ By sorting the cases and looking at samples:
 `RecursionError` and `KeyboardInterrupt`, which no statement of the slice raises, are not tried.
 
 `snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
-extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
+extracted interpreter. `compiler/ocaml/src/formal/interp.ml` translates every function and method the
 program reaches into the Rocq HIR; what the typed slice leaves out (float operations, containers,
 exceptions as objects, closures, generators, `with`, enums, reflection...) becomes the
 interpreter-only node `X` (`Syntax.v`), whose operations `Prims.v` defines. That translation is
@@ -623,7 +623,7 @@ program beside a stub that the interpreter does not run alone.
 
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in
-`compiler/lib/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
+`compiler/ocaml/src/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
 `printf`.
 
 Generators are state machines: the generator object is a list of a resume function, its state
@@ -806,7 +806,7 @@ out, and the compiler builds without zarith:
 
 ```
 opam install ./snakehead-formal.opam --deps-only
-dune build compiler/formal/main.exe
+dune build compiler/ocaml/formal/main.exe
 ```
 
 The proofs need Rocq 9 and dune 3.21 or later. The CI has Rocq 9.2.1 with its standard library 9.2.0:

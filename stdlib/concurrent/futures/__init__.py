@@ -2,7 +2,7 @@
 """Execute computations asynchronously using threads.
 
 Snakehead: the package of a program that uses ThreadPoolExecutor. One that uses InterpreterPoolExecutor has
-the compiler's, whose Future is another class (compiler/lib/semantic/pools.ml); ProcessPoolExecutor is not here.
+the compiler's, whose Future is another class (compiler/ocaml/src/semantic/pools.ml); ProcessPoolExecutor is not here.
 """
 
 from ._base import (ALL_COMPLETED, FIRST_COMPLETED, FIRST_EXCEPTION, BrokenExecutor, CancelledError, Future,

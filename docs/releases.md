@@ -36,7 +36,7 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
 
 ## Steps
 
-1. `version` in `compiler/bin/main.ml` and `snakehead.opam`: the release's number, without `-dev`.
+1. `version` in `compiler/ocaml/src/cli/main.ml` and `snakehead.opam`: the release's number, without `-dev`.
 2. Push the branch; wait for its CI to pass.
 3. Fast-forward `main` to that commit.
 4. The next commit on the branch sets the next number with `-dev` and adds `docs/releases/0.2.1.md`:

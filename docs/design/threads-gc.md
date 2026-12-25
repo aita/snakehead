@@ -137,7 +137,7 @@ that imports `threading`** (the compiler sees the whole program):
   without a loop that allocates nothing (bintrees' `check`) therefore has no frame and does not
   stop until it returns. That recursion is the case where a frame cost most;
 - not in a function of `stdlib/` that counts no depth: it may be called inside an expression, beside a
-  temporary in no slot (`compiler/lib/lower/shadow.ml`).
+  temporary in no slot (`compiler/ocaml/src/lower/shadow.ml`).
 
 A program without `threading` is compiled as in 0.2.
 
@@ -271,7 +271,7 @@ other mark missed is a fatal error.
   collector take it. Under `--threads=racy` an operation takes it while a cycle marks, for the collector alone (section 12).
 
 **Whether a program starts threads** is one flag for the whole compiler, `Syntax.Threads.on`
-(`compiler/lib/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
+(`compiler/ocaml/src/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
 set once the modules are loaded (`Front.load_program`), and from the module list when a program is
 read as HIR (`hirjson/read.ml`), before anything is checked or proven. An analysis that proves
 something of an object by what the code between does (a length, a bound, a field not None) asks it:

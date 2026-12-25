@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "build" / "dynamic"
-SNAKEHEAD = ROOT / "_build/default/compiler/bin/main.exe"
+SNAKEHEAD = ROOT / "_build/default/compiler/ocaml/src/cli/main.exe"
 ENGINES = ["CPython", "Cython", "VM", "C++", "VM typed", "C++ typed"]
 
 

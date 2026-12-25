@@ -121,4 +121,4 @@ python3 runtime/tests/gc/build.py
 ```
 
 and `tests/mypy_test.py` with mypy for 3.14. Don't rebuild the compiler while a corpus run is
-going: the run reads `_build/default/compiler/bin/main.exe` and fails on a half-written one.
+going: the run reads `_build/default/compiler/ocaml/src/cli/main.exe` and fails on a half-written one.

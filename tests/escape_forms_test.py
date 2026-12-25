@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The escape analysis (compiler/lib/semantic/escape.ml), against CPython, on every way to hand an object on.
+"""The escape analysis (compiler/ocaml/src/semantic/escape.ml), against CPython, on every way to hand an object on.
 
     python tests/escape_forms_test.py [--update] [--build [--release] [--cc CC]] [--programs] [--formal PATH] [--jobs N] [--snakehead PATH] [--python PATH]
 
@@ -10,7 +10,7 @@ that function has returned: tests/escape_oracle.py asks CPython, so that no luck
 there later is needed. Where each form's objects live is tests/escape_forms.txt, with the forms the compiler does not take yet
 (--update writes it): an object that is only read and moves to the heap shows there too.
 
-Every kind of expression and statement of the HIR that has an operand (compiler/lib/hirjson/write.ml) must be handed an
+Every kind of expression and statement of the HIR that has an operand (compiler/ocaml/src/hirjson/write.ml) must be handed an
 object by some form, or stand in NO_OBJECT with why: a new one fails this test until it has a form.
 
 --build also builds all forms as one program, with objects in frames built over ones (SNAKEHEAD_POISON_FRAMES), and
@@ -132,7 +132,7 @@ def operands(node: object, found: set[str], of_class: set[int]) -> bool:
 
 def kinds() -> set[str]:
     """The kinds of expression and statement with an operand, as write.ml writes them."""
-    text = (ROOT / "compiler" / "lib" / "hirjson" / "write.ml").read_text(encoding="utf-8")
+    text = (ROOT / "compiler" / "ocaml" / "src" / "hirjson" / "write.ml").read_text(encoding="utf-8")
     out: set[str] = set()
     for start in ("and expr w", "and stmt w"):
         i = text.index(start)
@@ -143,7 +143,7 @@ def kinds() -> set[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--build", action="store_true")

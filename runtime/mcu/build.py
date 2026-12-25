@@ -243,7 +243,7 @@ def main() -> int:
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
                     help="qemu-mps2's instruction set: cortex-m0plus builds for ARMv6-M, the RP2040's")
     ap.add_argument("--freertos", default=os.environ.get("FREERTOS_KERNEL_PATH"))
-    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     profiles.add_arguments(ap, "mcu")
     a = ap.parse_args()
     bare = a.board in BARE

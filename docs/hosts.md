@@ -995,7 +995,7 @@ print(lib.tiny_add(1, 2))
   other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
-- **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
+- **The cdef** (`compiler/ocaml/src/semantic/cdef.ml`): cffi's grammar without a C compiler or a
   preprocessor. It reads function declarations and typedefs of scalar types, `char`, pointers,
   arrays, pointers to functions and opaque structs (`typedef struct box box;`, `typedef ...
   box;`, and `FILE`, which cffi knows); comments are dropped. An array parameter is a pointer,
@@ -1099,7 +1099,7 @@ print(lib.tiny_add(1, 2))
   or no `libraries=`) calls macros everywhere. A failed check of the C translation unit is
   reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
   build file's line (a follow-up: say so in the build's own words).
-- **The C++** (`compiler/lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
+- **The C++** (`compiler/ocaml/src/lower/ffi_cpp.ml`), in the importing module's namespace before its
   functions, per generated module it imports: for looked-up functions a `void* const
   ffi_lib_<mod>_<i>_` per library (`snakehead::ffi::open(name, key, beside)`) and a `void* const
   ffi_sym_<mod>_<f>_` per function (`snakehead::ffi::symbol`, `either` over several libraries);
@@ -1127,7 +1127,7 @@ print(lib.tiny_add(1, 2))
 - **An unsigned 64-bit result** above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
   an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
-- **cdata** (`compiler/lib/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
+- **cdata** (`compiler/ocaml/src/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
   pointer or an array of C's, or a number `ffi.cast` made.
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
@@ -1286,7 +1286,7 @@ print(lib.tiny_add(1, 2))
   ffi`, `import _mod`, names other than `ffi` and `lib`, an import inside a function, a C
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
-  a build file and a cdef (`compiler/tests/cdef`, a dune test), what the two lists above give.
+  a build file and a cdef (`compiler/ocaml/tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
   `ffi.errno`, calls of a
   function pointer; a library chosen while the program runs (`ffi.dlopen`, decided, for 0.4:
@@ -1316,6 +1316,6 @@ print(lib.tiny_add(1, 2))
   error) and `overflow.py`; `drift.py` (a typedef, a function's result, a constant and structs
   that the header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.
-  `compiler/tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
+  `compiler/ocaml/tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
   programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
   `tests/ffi/stubs/`.

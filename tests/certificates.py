@@ -338,7 +338,7 @@ def programs(argv: list[str]) -> int:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--programs", action="store_true")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
     ap.add_argument("files", nargs="*", help="only these programs, by their paths from the repository's root")
     shard.add_option(ap)

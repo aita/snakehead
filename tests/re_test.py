@@ -480,7 +480,7 @@ def test_module(command: list[str], count: int, seed: int) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    p.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     p.add_argument("--release", action="store_true")
     p.add_argument("--vm", action="store_true")
     p.add_argument("--build", type=Path, default=ROOT / "build" / "re_test")

@@ -4086,7 +4086,7 @@ Word box_enum(const Image* im, std::uint32_t t, std::int64_t pos)
     return wp(e);
 }
 const VClass* script_class(Word w);
-// A typed module's Enum in dynamic code (compiler/lib/semantic/enum_twins.ml): the list of its members'
+// A typed module's Enum in dynamic code (compiler/ocaml/src/semantic/enum_twins.ml): the list of its members'
 // objects there, by position, or null (dynamic code has none of it, or its module has not run yet)
 Object* enum_twins(const Image* im, std::uint32_t t)
 {

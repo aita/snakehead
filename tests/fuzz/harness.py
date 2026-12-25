@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 # (SNAKEHEAD_FUZZ_ROOT: a copy of the tree, built, so that a long run is not disturbed by a rebuild of this one)
-SNAKEHEAD = Path(os.environ.get("SNAKEHEAD_FUZZ_ROOT", ROOT)) / "_build" / "default" / "compiler" / "bin" / "main.exe"
+SNAKEHEAD = Path(os.environ.get("SNAKEHEAD_FUZZ_ROOT", ROOT)) / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 MEMORY = 3 << 30
 OUTPUT = 4 << 20
 ENV = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore")

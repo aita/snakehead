@@ -42,7 +42,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the base's `__init__` calls, or, when the base's `__init__` raised after storing `self`, by
     the code that caught the exception; one assigned after a `return` may never be set. Within
     one class the checker rules it out (`Decl.init_shape`). Such a field is in its class's
-    `maybe_unset` (`Unset.classes`, `compiler/lib/semantic/unset.ml`) and has a bit in the class's
+    `maybe_unset` (`Unset.classes`, `compiler/ocaml/src/semantic/unset.ml`) and has a bit in the class's
     `fields_set_`: a write sets it (`snakehead::set_field(this, &Child::late, &Child::fields_set_,
     0) = 1`, and a reflective `setattr` too), a read checks it (`snakehead::get_field(o,
     &Child::late, &Child::fields_set_, 0, "late")`: CPython's AttributeError, `'Child' object
@@ -507,7 +507,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Classes defined inside classes
 
-`class A: class B: ...` (`compiler/lib/syntax/nested.ml`; `tests/cases/nested_classes.py`,
+`class A: class B: ...` (`compiler/ocaml/src/syntax/nested.ml`; `tests/cases/nested_classes.py`,
 `tests/modules/innerclasses`, `tests/vm/cases/dynamic_nested_classes.py`): the inner class is a plain class, a
 dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic class, to any depth. It is no closure, as in CPython.
 
@@ -713,7 +713,7 @@ cannot see) or names another collector type. Every reflective read of an object 
 Values of the types no heap object has (`int`, a value struct, an Enum) have descriptors with a
 null `type`.
 
-**The member tables** (`compiler/lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
+**The member tables** (`compiler/ocaml/src/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
 program reflects at all (a computed name, a `snakehead.reflect` call, `dataclasses.fields()` or
 `vars()` anywhere: R2 = b), every class that is not generic gets a constant `snakehead::TypeTable`,
 emitted after its struct and before its descriptor, whose `members` points to it; a program that

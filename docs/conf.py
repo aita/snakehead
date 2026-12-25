@@ -18,7 +18,7 @@ REPOSITORY = "https://github.com/aita/snakehead"
 project = "Snakehead"
 author = "The Snakehead authors"
 version = release = re.search(
-    r'^let version = "([^"]+)"', (ROOT / "compiler" / "bin" / "main.ml").read_text(encoding="utf-8"), re.M
+    r'^let version = "([^"]+)"', (ROOT / "compiler" / "ocaml" / "src" / "cli" / "main.ml").read_text(encoding="utf-8"), re.M
 )[1]
 
 extensions = ["myst_parser"]

@@ -1260,7 +1260,7 @@ template <class T> void DoneAndNotDoneFutures<T>::init_(snakehead::set<Future<T>
 }
 
 // L345: def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
-// What `done, not_done = wait(fs)` unpacks (compiler/lib/semantic/check.ml).
+// What `done, not_done = wait(fs)` unpacks (compiler/ocaml/src/semantic/check.ml).
 template <class T> std::pair<snakehead::set<Future<T>*>, snakehead::set<Future<T>*>> DoneAndNotDoneFutures<T>::_pair()
 {
     return {snakehead::load(done), snakehead::load(not_done)};

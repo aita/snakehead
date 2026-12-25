@@ -214,7 +214,7 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
-// A typed module's Enum that dynamic code uses (compiler/lib/semantic/enum_twins.ml), which has an
+// A typed module's Enum that dynamic code uses (compiler/ocaml/src/semantic/enum_twins.ml), which has an
 // enum_twin_ giving the name its members are known by there: in an Any it is dynamic code's object for the
 // member. (dynamic.cpp; None before that code has given them)
 namespace dyn {

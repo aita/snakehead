@@ -97,7 +97,7 @@ def sources(load: str) -> tuple[str, Path]:
 def build(load: str, tree: Path, label: str) -> Path:
     out = ROOT / "build" / "host_frames" / f"{load}-{label}"
     load, here = sources(load)
-    must([str(tree / "_build/default/compiler/bin/main.exe"), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.build"),
+    must([str(tree / "_build/default/compiler/ocaml/src/cli/main.exe"), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.build"),
           "--cc", "clang", "--release", "--modules", "--no-debug", "-o", str(out)], cwd=tree)
     return sorted(out.glob(f"*-release/{load}.exe"))[0]
 

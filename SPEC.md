@@ -38,7 +38,9 @@ flowchart LR
 
 ```
 snakehead/
-  dune-project, snakehead.opam, compiler/   the compiler (OCaml): bin/, lib/ and its unit tests
+  dune-project, snakehead.opam           the build of the compiler
+  compiler/ocaml/                        the compiler: src/ (the command in src/cli/) and its unit tests
+  compiler/python/                       parts of the compiler in Snakehead
   runtime/include/snakehead/, runtime/src/   the runtime, written as headers and sources; the collector is `gc/` in each
   runtime/modules/                       snakehead.cppm, snakehead_impl.cpp: the runtime as the module `snakehead`
   runtime/vm/, native/, mcu/             the register VM; the bindings of C libraries; the boards
@@ -46,7 +48,7 @@ snakehead/
   tests/corpus/                          Python programs: compiler input and test oracle
   tests/                                 the other test suites (section 8)
   cpython-compat/snakehead/              the small Python support package user programs import
-  pycompiler/, backend/, formal/           parts of the compiler in Snakehead; an experimental back end; the formal model
+  backend/, formal/                      an experimental back end; the formal model
   bench/, tools/                         benchmarks; scripts that generate tables and measure builds
   docs/                                  how the compiler implements this text (`COMPILER.md` is its index)
 ```
@@ -1067,8 +1069,8 @@ Each is tested against a mock host first (`tests/hosts`).
 - **0.4: the relations between values in the Python port of the compiler** (2026-12-24). `relations.ml`, `linear.ml` and `touches.ml`, about 3,000 lines; until then the port is compared with a compiler that proves nothing by them ([docs/design/self-hosting.md](docs/design/self-hosting.md)).
 - **0.3.x: the faults of 0.3** (decided, 2026-12-25). What goes wrong when 0.3 is used, and its known gaps that end a program, are mended in 0.3's patches and do not wait for 0.4.
 - **The compiler in Python, and the OCaml one** (decided, 2026-12-25).
-  - The OCaml compiler stays as the reference: a port in `pycompiler/` is right when it gives the same output.
-  - The OCaml's lowering to C++ (`compiler/lib/lower`, `cpp`) stays until the compiler in Python compiles itself whole. Then it may go; the reference is from then on the path Python, AST, HIR, MIR, LIR to an abstract CPU (one of no real machine, with an interpreter), with proofs.
+  - The OCaml compiler stays as the reference: a port in `compiler/python/` is right when it gives the same output.
+  - The OCaml's lowering to C++ (`compiler/ocaml/src/lower`, `cpp`) stays until the compiler in Python compiles itself whole. Then it may go; the reference is from then on the path Python, AST, HIR, MIR, LIR to an abstract CPU (one of no real machine, with an interpreter), with proofs.
   - MIR, LIR and the abstract CPU are not built for that alone: they come with the C compiler, the JIT and the compiler ahead of time that need them. Of them there is an experiment today ([docs/design/backend-experiment.md](docs/design/backend-experiment.md)).
   - The port of the lowering keeps the OCaml's output, byte for byte; its own structure is free. It begins when `lower/` changes little: after 0.3.0 and its first patches, and after loading.
   - **[Open]** Whether today's JIT of the VM moves onto that path. How the C++ that is shipped is held to the reference once the OCaml's lowering is gone: by running the same programs on both.

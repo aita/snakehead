@@ -337,7 +337,7 @@ and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
-`compiler/lib/semantic/bytes_check.ml`.
+`compiler/ocaml/src/semantic/bytes_check.ml`.
 
 - **Literals**: `b"..."` with every escape the parser takes.
 - **Constructors**: `bytes()`, `bytes(n)` (zeros; a negative `n` is CPython's ValueError, a

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""What is proved in Rocq (formal/), run on the compiler's HIR by snakehead-formal (compiler/formal;
-`dune build compiler/formal/main.exe`, which needs zarith).
+"""What is proved in Rocq (formal/), run on the compiler's HIR by snakehead-formal (compiler/ocaml/formal;
+`dune build compiler/ocaml/formal/main.exe`, which needs zarith).
 
 tests/formal/*.py against their *.txt, the expected `snakehead-formal check` output, and each of
 them that `snakehead-formal interp` runs against CPython (stdout and exit status). With --corpus,
@@ -30,7 +30,7 @@ In none of them may
   interpreter stops with that text (and not its `# expect-not:`), with the compiled program's
   output and exit status (built with `snakehead build`).
 
-Each program the rewrites of the HIR change (compiler/lib/opt) is checked once more as a build compiles it
+Each program the rewrites of the HIR change (compiler/ocaml/src/opt) is checked once more as a build compiles it
 (snakehead-formal's --opt), and the interpreter must do with it what it does with the program as written.
 
 The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
@@ -570,7 +570,7 @@ def controls(exe: Path, update: bool) -> int:
     return failed
 
 
-# How many programs the interpreter runs as they are written and not rewritten (a form of lib/opt's it does
+# How many programs the interpreter runs as they are written and not rewritten (a form of src/opt's it does
 # not know): each is a NOTE, more than this fails. Teach interp.ml the form, or say the number here.
 REWRITTEN_NOT_RUN = 0
 
@@ -584,7 +584,7 @@ def told(stderr: str) -> str:
 
 
 def rewritten(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess.CompletedProcess | None) -> tuple[Counter[str], str]:
-    """The program as a build compiles it, its HIR rewritten (compiler/lib/opt): the same checks hold of it, and
+    """The program as a build compiles it, its HIR rewritten (compiler/ocaml/src/opt): the same checks hold of it, and
     the verified interpreter does with it what it does without ([plain], its run where it ran), or what CPython
     does where it did not."""
     at = f.relative_to(ROOT).as_posix()
@@ -894,8 +894,8 @@ def lists(argv: list[str]) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
-    ap.add_argument("--formal", type=Path, default=ROOT / "_build" / "default" / "compiler" / "formal" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
+    ap.add_argument("--formal", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "formal" / "main.exe")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--corpus", action="store_true")
@@ -908,7 +908,7 @@ def main() -> int:
         return lists(sys.argv[1:])
     args.snakehead, args.formal = args.snakehead.resolve(), args.formal.resolve()
     if not args.formal.is_file():
-        ap.error(f"{args.formal}: not built: dune build compiler/formal/main.exe")
+        ap.error(f"{args.formal}: not built: dune build compiler/ocaml/formal/main.exe")
     failed = 0
     files = sorted((ROOT / "tests" / "formal").glob("*.py"))
     for f in files:
@@ -980,7 +980,7 @@ def main() -> int:
         if n["rewritten_not_run"] > REWRITTEN_NOT_RUN:
             print(f"FAIL {n['rewritten_not_run']} programs are no longer run by the verified interpreter once rewritten, {REWRITTEN_NOT_RUN} are expected (REWRITTEN_NOT_RUN)")
             failed += 1
-        print(f"rewritten (lib/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
+        print(f"rewritten (src/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
               f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")

@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from selfhost_test import PORT, generate, programs  # noqa: E402
 
 TIME = "/usr/bin/time"
-DUNE = ROOT / "_build" / "default" / "compiler"
+DUNE = ROOT / "_build" / "default" / "compiler" / "ocaml"
 
 
 def measured(cmd: list[str]) -> tuple[str, float]:
@@ -45,7 +45,7 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=3, help="passes over each program (default 3)")
     ap.add_argument("--compiled", action="append", default=[], type=Path, help="the port as Snakehead compiled it (several are compared)")
     args = ap.parse_args()
-    built = args.compiled or sorted((ROOT / "build" / "pycompiler").glob("*-release/print_cpp.exe"))
+    built = args.compiled or sorted((ROOT / "build" / "compiler" / "python").glob("*-release/print_cpp.exe"))
     main_exe = DUNE / "bin" / "main.exe"
     implementations = {
         "OCaml": [str(DUNE / "tests" / "cpp_tree" / "replay.exe")],

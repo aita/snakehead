@@ -26,7 +26,7 @@ Built so far (section 9 has the measurements):
 - The FreeRTOS glue, and two boards: QEMU's `mps2-an385` (Cortex-M3) and FreeRTOS's POSIX
   simulator.
 - `snakehead run --gc mini`.
-- The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/lib/vm`,
+- The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/ocaml/src/vm`,
   `snakehead vm`), and the tethered REPL (`snakehead repl`). The VM runs on desktops (`shvm`), on
   QEMU's Cortex-M3 under FreeRTOS with the REPL on the serial line, and builds for the Pico.
 - The Pico (RP2040) build: `runtime/mcu/boards/pico`, for the VM's REPL or a compiled program.
@@ -473,7 +473,7 @@ host, a host that embeds the VM, wherever clang or GCC is installed; never on a 
 
 As built ([repl.md](repl.md) has the details): `snakehead repl [FILE [ARGS]] [--device CMD] [--typed]`.
 What is typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host's
-side is `compiler/bin/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
+side is `compiler/ocaml/src/cli/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
 annotated variables) as syntax trees and, of the statements that ran, the names of their variables.
 Each chunk is checked against those and compiled to an image of only what the device does not have:
 the chunk's own code, the modules it is the first to import, and the instances of generics it is
@@ -576,8 +576,8 @@ section 9.14.
 | Opcode list (157 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (now vm.cpp ~8,600, and `dynamic.inc` ~6,300) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
-| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines then (~4,800 now) |
-| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`, `repl.ml`) | |
+| Backend: HIR to images | `compiler/ocaml/src/vm/vmgen.ml` | ~1,400 lines then (~4,800 now) |
+| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/ocaml/src/cli/vm_cmd.ml`, `repl.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
@@ -991,7 +991,7 @@ a typed module instead). Other modules keep today's checks.
 
 - **First as an ordinary module** (`Front.load_program`), its types inferred (dynamic-speed.md, 1): one that
   passes is no more dynamic than any other. What follows is of one that does not, and of the REPL's.
-- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): each name without a hint that inference
+- **The rewrite** (`compiler/ocaml/src/semantic/dynamic.ml`, before the checker): each name without a hint that inference
   finds no type for (dynamic-speed.md, 2), and every one in the REPL, becomes an `Any`:
   - parameters get `: Any` (a method's `self` excepted);
   - a function without a return annotation gets `-> Any`, `-> None` where it returns no value,
@@ -1041,7 +1041,7 @@ a typed module instead). Other modules keep today's checks.
     `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
     `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`;
   - stage 3, classes: the compiler writes one `snakehead::dyn::ClassTable` for each class of a
-    dynamic module (`compiler/lib/lower/dyn_tables.ml`), filed when the program starts by an
+    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by an
     inline variable's initialiser (`register_class`, as `register_exception_str` files an
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts

@@ -2,7 +2,7 @@
 (** * Relations between ints and lengths: a function
 
     The compiler leaves out the check of an index, a divisor, a shift's count or a [pop()] where inequalities
-    between the function's values prove it (docs/design/relations.md, [compiler/lib/semantic/relations.ml]). This
+    between the function's values prove it (docs/design/relations.md, [compiler/ocaml/src/semantic/relations.ml]). This
     file checks such claims of a function by a walk of its own.
 
     The function is a statement [stm] over int locals and locals that name an object with a length (a list), whatever

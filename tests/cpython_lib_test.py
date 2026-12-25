@@ -2113,7 +2113,7 @@ def main() -> int:
     ap.add_argument("--cpp", action="store_true", help="build the tests through the C++ path too")
     ap.add_argument("-k", default="", help="only the tests whose Class.test holds this text")
     ap.add_argument("-v", action="store_true", help="name each test")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     require_oracle("tests/cpython_lib_test.py")
     exe = str(args.snakehead.resolve())

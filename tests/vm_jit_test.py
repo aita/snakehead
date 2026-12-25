@@ -211,7 +211,7 @@ main()
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path, required=True)
     a = ap.parse_args()
     require_oracle("tests/vm_jit_test.py")

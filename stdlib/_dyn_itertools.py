@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
 """itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of any
-types (compiler/lib/syntax/twins.ml); the others are the typed module's, which take Anys as they are.
+types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as they are.
 
 The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

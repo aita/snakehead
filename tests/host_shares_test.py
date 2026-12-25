@@ -73,7 +73,7 @@ def linked(tmp: Path) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     a = ap.parse_args()
 
     def one(case: tuple[str, tuple[str, bool, str, list[str]]]) -> str | None:

@@ -1,8 +1,0 @@
-; dune test: every constructor of the HIR is written as JSON and read back (docs/design/hir-json.md)
-
-(test
- (name hirjson_test)
- (libraries syntax hir semantic hirjson compiler-libs.common)
- (deps ../../lib/hir/hir.ml ../../lib/syntax/ast.ml)
- (flags
-  (:standard -warn-error +8)))

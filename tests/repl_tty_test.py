@@ -632,7 +632,7 @@ def random_keys(cmd: list[str], env: dict[str, str], seed: int, rounds: int) -> 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="*")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--seed", type=int, default=1, help="the first of the random runs")

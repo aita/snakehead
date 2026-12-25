@@ -3,7 +3,7 @@
 """Implements ThreadPoolExecutor.
 
 Snakehead: submit(f, a, b) and map(f, xs) are calls of _submit2 and _map1 below, which are generic in the
-arguments' types, so that they are checked against f's parameters (compiler/lib/semantic/check.ml): up to six
+arguments' types, so that they are checked against f's parameters (compiler/ocaml/src/semantic/check.ml): up to six
 arguments, by position, and up to three iterables. There is no initializer=, and a map() submits all its calls
 at once (no buffersize=). An executor that is not shut down keeps its threads until the program ends, where
 CPython lets them end once it is collected.

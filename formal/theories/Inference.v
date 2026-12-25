@@ -872,7 +872,7 @@ Proof.
   rewrite IH. unfold fsig. rewrite Hp, Hr. reflexivity.
 Qed.
 
-(** One function, as the compiler's HIR gives them (the bridge, compiler/lib/formal): its holes
+(** One function, as the compiler's HIR gives them (the bridge, compiler/ocaml/src/formal): its holes
     filled, then the verified checker's verdict on it alone, the other functions typed by their
     signatures. *)
 Definition infer_check_func (hier : hierarchy) (cl : list cls) (sg : list sig) (ef : efunc) : option func :=

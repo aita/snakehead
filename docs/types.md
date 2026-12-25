@@ -77,7 +77,7 @@ or loses a key during the loop faults, as CPython raises RuntimeError.
 
 The whole-program analyses (the raise sets and fault flags, the recursive functions, the
 escaping parameters, the unsafe sites, the side-effect levels) run on
-`compiler/lib/semantic/callgraph.ml`, which keeps them linear in the program:
+`compiler/ocaml/src/semantic/callgraph.ml`, which keeps them linear in the program:
 
 - The edges are collected once per function: what its body calls, or what its effects read
   of other functions. A method call is a node of its own, a virtual call, whose edges go to
@@ -981,7 +981,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   annotated source, the same C++ for P and annotated(P) (comments and place-named temporaries
   aside), the record and the warning; `corpus_test.py` runs them against CPython.
 - A program that leaves no hint out has no inference run: it is checked exactly as before.
-- **`snakehead annotate FILE...`** (`compiler/lib/driver/annotate.ml`) writes the hints: for each def whose
+- **`snakehead annotate FILE...`** (`compiler/ocaml/src/driver/annotate.ml`) writes the hints: for each def whose
   header gets one it prints the filled header with the formatter (`Pyfmt.def_header`, the
   defaults and written hints quoted from the source) in place of the header's lines, and each
   assignment that gets one with `Pyfmt.simple_stmt`; a comment inside such a header (which the

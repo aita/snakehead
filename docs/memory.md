@@ -386,7 +386,7 @@ are the firmer figure.
 
 **Measured in the compiler**, before the collector read the slots (what is built now is in the next section). The compiler
 then made the frames only where its environment set `SNAKEHEAD_SHADOW_STACK`
-(`compiler/lib/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`). A slot was one word,
+(`compiler/ocaml/src/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`). A slot was one word,
 written where its local is declared or assigned. Three modes, and
 a fourth, `ctx`, below:
 
@@ -484,7 +484,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
 - **The roots.** `core.cpp` registers `snakehead::shadow::trace_frames`, which traces every frame
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
-- **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`), in a function that may
+- **Safe points** (`compiler/ocaml/src/lower/shadow.ml`, `with_safe_points`), in a function that may
   allocate and counts its depth (below): `snakehead::shadow::safe_point()` at the head of each
   loop's body that calls anything, before its statements (step 4), and outside loops after the
   first statement on each path that makes a call which may come back to the function (a call of
@@ -939,7 +939,7 @@ the sweep freed a live node; `gc_a_vacant_page_taken_before_the_next_sweep_reach
 
 ## Objects in their function's frame (escape analysis)
 
-The rules are SPEC.md 5.1. The pass is `compiler/lib/semantic/escape.ml`; it runs after the effects pass
+The rules are SPEC.md 5.1. The pass is `compiler/ocaml/src/semantic/escape.ml`; it runs after the effects pass
 and before the @noalloc classification, which uses its result. Generated code declares the
 storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in place,
 `Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.

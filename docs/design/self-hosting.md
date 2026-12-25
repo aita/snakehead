@@ -5,9 +5,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: built in part** (checked 2026-12-25). Not ported: the parser, the checker but for its leaves and `match`,
 the rewrites of the HIR, the lowering, the driver, the formatter, and the relations between values, which are decided for 0.4 (SPEC.md).
 
-Could the compiler be written in Snakehead? This note is a pilot: `compiler/lib/cpp` (the C++
+Could the compiler be written in Snakehead? This note is a pilot: `compiler/ocaml/src/cpp` (the C++
 tree, its printer, the header and module forms, import cycles) ported to Python inside the subset,
-in `pycompiler/`. The OCaml compiler stays the reference; nothing in it uses the port. Measured in
+in `compiler/python/`. The OCaml compiler stays the reference; nothing in it uses the port. Measured in
 December 2026 on Snakehead 0.2, Linux x86-64 (4 cores), clang 18, OCaml 5.3.0, CPython 3.14.6.
 
 **Since the pilot**, the gaps it found costliest are closed or answered ("The gaps", the paragraph "Now"), and more is
@@ -28,13 +28,13 @@ is left.
 
 | Piece | What |
 |---|---|
-| `snakehead cpp --dump-cpp-tree FILE` (`compiler/lib/driver/tree_dump.ml`) | writes the program's trees, before they are split and printed, as JSON, with what `Build.generate` reads beside them (the statements' Python lines, the import closures, the cycles) and the function digests to compare with |
-| `pycompiler/cpp.py`, `emit.py`, `split.py`, `cycle_unit.py` | the port of the four OCaml files |
-| `pycompiler/generate.py` | what `Build.generate` does with the trees after the lowering, and `Decls.source_map` |
-| `pycompiler/tree_json.py`, `md5.py`, `chars.py` | the dump's reader, MD5 for the function digests, the characters the scanners look for |
-| `pycompiler/hostio.hpp`, `.pyi`, `.py` | two host functions, `read_text` and `write_text` |
-| `pycompiler/print_cpp.py` | the program: a list of trees in, their files out |
-| `compiler/tests/cpp_tree/replay.ml` | the OCaml side: reads the trees back and prints them |
+| `snakehead cpp --dump-cpp-tree FILE` (`compiler/ocaml/src/driver/tree_dump.ml`) | writes the program's trees, before they are split and printed, as JSON, with what `Build.generate` reads beside them (the statements' Python lines, the import closures, the cycles) and the function digests to compare with |
+| `compiler/python/cpp.py`, `emit.py`, `split.py`, `cycle_unit.py` | the port of the four OCaml files |
+| `compiler/python/generate.py` | what `Build.generate` does with the trees after the lowering, and `Decls.source_map` |
+| `compiler/python/tree_json.py`, `md5.py`, `chars.py` | the dump's reader, MD5 for the function digests, the characters the scanners look for |
+| `compiler/python/hostio.hpp`, `.pyi`, `.py` | two host functions, `read_text` and `write_text` |
+| `compiler/python/print_cpp.py` | the program: a list of trees in, their files out |
+| `compiler/ocaml/tests/cpp_tree/replay.ml` | the OCaml side: reads the trees back and prints them |
 | `tests/selfhost_test.py`, `bench/selfhost.py` | the comparison and the measurements below |
 
 **Input and output.** 0.2 had no `json`, `open()`, `input()` or `sys.stdin` (`json` and `open()` came since; the port
@@ -155,19 +155,19 @@ be switched over whole.
 
 ## The effects pass
 
-`pycompiler/effects.py` is `Effects.raises_and_fails`: the exceptions each function and method may raise,
+`compiler/python/effects.py` is `Effects.raises_and_fails`: the exceptions each function and method may raise,
 by class, and whether a call of it may fail, a fixed point over the call graph, with the recursion
 test and the loops that poll for an interrupt. What may allocate and the claims were ported later
 (`allocations.py`, `claims.py`); "The analyses over the HIR" says what of `effects.ml` is not.
 
 | Piece | What |
 |---|---|
-| `pycompiler/hir.py` | the HIR's types, records, expressions and statements, and its walkers |
-| `pycompiler/json_value.py`, `hir_json.py` | JSON as a union of dataclasses, and the reader of the HIR's (docs/design/hir-json.md) |
-| `pycompiler/callgraph.py` | `callgraph.ml`: the graph, Tarjan's components, the worklist |
-| `pycompiler/effects.py` | the pass |
-| `pycompiler/leaves.py` | the functions that begin no activation, which count no depth (`Effects.find_leaves`) |
-| `pycompiler/check_effects.py` | the program: each function's result against the OCaml's, which the JSON has |
+| `compiler/python/hir.py` | the HIR's types, records, expressions and statements, and its walkers |
+| `compiler/python/json_value.py`, `hir_json.py` | JSON as a union of dataclasses, and the reader of the HIR's (docs/design/hir-json.md) |
+| `compiler/python/callgraph.py` | `callgraph.ml`: the graph, Tarjan's components, the worklist |
+| `compiler/python/effects.py` | the pass |
+| `compiler/python/leaves.py` | the functions that begin no activation, which count no depth (`Effects.find_leaves`) |
+| `compiler/python/check_effects.py` | the program: each function's result against the OCaml's, which the JSON has |
 
 **The same result.** `tests/selfhost_test.py --compiled` runs it on the HIR of every program of the
 corpus (441; 4,203 functions and methods): each raise set, its classes in their order, and each fail
@@ -197,7 +197,7 @@ in ("a", "b")` wants a local for `f(x)`; a display of a narrowed local, `[p, p]`
 
 ## The lexer
 
-`pycompiler/lexer.py` is `syntax/lexer.ml` (680 lines; the port has 910 with its tables): the first piece of the front end, needed
+`compiler/python/lexer.py` is `syntax/lexer.ml` (680 lines; the port has 910 with its tables): the first piece of the front end, needed
 whatever makes the parser. One thing is another way: the tokens of an f-string's field stand in the f-string's token,
 where the OCaml has them parsed while it reads the string. So a parser on it must report an error in a field before an
 error of the lexer further on.
@@ -216,15 +216,15 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 
 | Piece | What |
 |---|---|
-| `pycompiler/pyast.py`, `ast_walk.py`, `ast_names.py` | the tree's types (`ast.ml`), the walkers the passes use, and which names a body binds |
-| `pycompiler/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
-| `pycompiler/suspend.py` | a `yield` or `await` inside a larger expression into statements |
-| `pycompiler/mangle.py` | private names |
-| `pycompiler/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
-| `pycompiler/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
-| `pycompiler/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |
-| `pycompiler/dynamic_classes.py` | what comes before that: named tuples, Enums, built-in functions as values, defaults held in variables |
-| `pycompiler/made.py` | the names of what is put beside a definition (`syntax/made.ml`) |
+| `compiler/python/pyast.py`, `ast_walk.py`, `ast_names.py` | the tree's types (`ast.ml`), the walkers the passes use, and which names a body binds |
+| `compiler/python/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
+| `compiler/python/suspend.py` | a `yield` or `await` inside a larger expression into statements |
+| `compiler/python/mangle.py` | private names |
+| `compiler/python/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
+| `compiler/python/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
+| `compiler/python/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |
+| `compiler/python/dynamic_classes.py` | what comes before that: named tuples, Enums, built-in functions as values, defaults held in variables |
+| `compiler/python/made.py` | the names of what is put beside a definition (`syntax/made.ml`) |
 
 **The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
 place: 13,247 programs with `--stdlib --damaged 20000`, 1,299 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
@@ -243,12 +243,12 @@ The parts of the checker that depend on nothing else of it, before the checker i
 
 | Piece | What |
 |---|---|
-| `pycompiler/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
-| `pycompiler/ranges.py`, `range_walk.py` | `ranges.ml`: the bounds and operations (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)); the facts, the walk over a function and the ranges of its locals (2.2, 2.4 to 2.6) |
-| `pycompiler/format_parse.py` | the languages of `str.format`, `%` and format specs (`format_parse.ml`); the OCaml calls back for each piece it meets, the port is a generator of them |
-| `pycompiler/jobs_check.py` | what a job may reach (`jobs_check.ml`) |
-| `pycompiler/type_names.py` | a type as a message writes it (`Hir.ty_name`), from the VM generator |
-| `pycompiler/type_ops.py` | operations on types (`types.ml`): instances of generic classes, unions, comparing and hashing, what fits where, Protocols, what an Any holds, matching to infer. What the OCaml reads from the checker's state (the bounds in scope, the class being read) is given |
+| `compiler/python/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
+| `compiler/python/ranges.py`, `range_walk.py` | `ranges.ml`: the bounds and operations (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)); the facts, the walk over a function and the ranges of its locals (2.2, 2.4 to 2.6) |
+| `compiler/python/format_parse.py` | the languages of `str.format`, `%` and format specs (`format_parse.ml`); the OCaml calls back for each piece it meets, the port is a generator of them |
+| `compiler/python/jobs_check.py` | what a job may reach (`jobs_check.ml`) |
+| `compiler/python/type_names.py` | a type as a message writes it (`Hir.ty_name`), from the VM generator |
+| `compiler/python/type_ops.py` | operations on types (`types.ml`): instances of generic classes, unions, comparing and hashing, what fits where, Protocols, what an Any holds, matching to infer. What the OCaml reads from the checker's state (the bounds in scope, the class being read) is given |
 | not yet | `type_args.ml` is tables the checker fills as it runs, and the rest of `types.ml` reads annotations or makes expressions: they come with it |
 
 The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
@@ -269,19 +269,19 @@ the compiler found.
 
 | Piece | What |
 |---|---|
-| `pycompiler/instances.py` | generic functions whose instances have no end (`instances.ml`) |
-| `pycompiler/unset.py` | the fields that may be read before they are set, the order `vars()` lists fields in, which reads through a Protocol are checked (`unset.ml`) |
-| `pycompiler/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
-| `pycompiler/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
-| `pycompiler/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
-| `pycompiler/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
-| `pycompiler/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes, which C++ names meet (`cpp_shape.ml`) |
-| `pycompiler/names.py`, `c_macros.py`, `hidden.py` | the C++ name of a Python name (`names.ml`); the 22,490 macros it escapes, written by `tools/gen_c_macros.sh` with the compiler's; the compiler's own names |
-| `pycompiler/restrictions.py` | what the lowering cannot write (`restrictions.ml`), and a call of None used as a value (`passes.ml`) |
-| `pycompiler/hashed_keys.py` | what generic code is given for a type parameter it hashes, and the dataclasses hashed by their fields (`passes.ml`) |
-| `pycompiler/allocations.py` | what allocates, where a collection may run and where a thread may stop (`effects.ml`) |
-| `pycompiler/claims.py` | the claims `@noalloc` and `@noraise`, with the calls that lead to what breaks one, and what a generator or an override of a host's method may raise (`effects.ml`) |
-| `pycompiler/may_differ.py` | the warnings of code that may differ from CPython (`passes.ml`) |
+| `compiler/python/instances.py` | generic functions whose instances have no end (`instances.ml`) |
+| `compiler/python/unset.py` | the fields that may be read before they are set, the order `vars()` lists fields in, which reads through a Protocol are checked (`unset.ml`) |
+| `compiler/python/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
+| `compiler/python/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
+| `compiler/python/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
+| `compiler/python/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
+| `compiler/python/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes, which C++ names meet (`cpp_shape.ml`) |
+| `compiler/python/names.py`, `c_macros.py`, `hidden.py` | the C++ name of a Python name (`names.ml`); the 22,490 macros it escapes, written by `tools/gen_c_macros.sh` with the compiler's; the compiler's own names |
+| `compiler/python/restrictions.py` | what the lowering cannot write (`restrictions.ml`), and a call of None used as a value (`passes.ml`) |
+| `compiler/python/hashed_keys.py` | what generic code is given for a type parameter it hashes, and the dataclasses hashed by their fields (`passes.ml`) |
+| `compiler/python/allocations.py` | what allocates, where a collection may run and where a thread may stop (`effects.ml`) |
+| `compiler/python/claims.py` | the claims `@noalloc` and `@noraise`, with the calls that lead to what breaks one, and what a generator or an override of a host's method may raise (`effects.ml`) |
+| `compiler/python/may_differ.py` | the warnings of code that may differ from CPython (`passes.ml`) |
 | not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document; the relations between values (`relations.ml`, [relations.md](relations.md)) |
 
 Without the relations a port cannot know that an index is inside or a divisor is not 0, so the tests make the documents, and ask the
@@ -313,7 +313,7 @@ of another module's had none; a constant power beyond an int counted as one with
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the
-OCaml outside `compiler/lib/cpp` and the generated `c_macros.ml` (50,700 lines with comments), by
+OCaml outside `compiler/ocaml/src/cpp` and the generated `c_macros.ml` (50,700 lines with comments), by
 regular expression, so they give the size of a gap, not an exact number. Ordered by what each would
 cost in porting the rest.
 

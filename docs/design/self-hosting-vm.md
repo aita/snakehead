@@ -7,14 +7,14 @@ is the one in use.
 
 Why this pass: [self-hosting.md](self-hosting.md), "The next pass: the VM's generator".
 
-`compiler/lib/vm/vmgen.ml` (4,792 lines) makes the image of a checked program (`runtime/vm`). The port reads the
+`compiler/ocaml/src/vm/vmgen.ml` (4,792 lines) makes the image of a checked program (`runtime/vm`). The port reads the
 HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`chunk.ml`,
 `repl_chunk.ml`; in `vmgen.ml` `late_bind`, echo and the device's names are asked, and give a whole program nothing)
 and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`pycompiler/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
+`compiler/python/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
 CPython and compiled (`tests/selfhost_vm_same.txt` lists 1,199 programs now). Of the other 42 it refused 35 for a host
 (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for `reflect.fields()`, whose record classes no
 document describes, and 3 as the OCaml does.
@@ -37,7 +37,7 @@ an alias of a union with a class of another module (`P = D | other.C`); `d.get(k
 function, by far the most often. Two are closed: `case Not(a) | Test("is_none", a)`, where the last alternative takes a part out and
 tests another, and `is` between two lists.
 
-## Modules (`pycompiler/`)
+## Modules (`compiler/python/`)
 
 | Module | From `vmgen.ml` | Holds |
 |---|---|---|
@@ -48,7 +48,7 @@ tests another, and `is` between two lists.
 | `vm_builtin.py` | `builtin` | the calls, by far the most arms |
 | `vm_iter.py` | `dict_walk_head`, `iter_generator`, `request_iter` | dicts walked by position; the generators of `iter()`, `map()`, `zip()` and their like |
 | `vm_layout.py`, `qualname.py`, `texts.py` | `vtable_names`, `field_index`, the links; `Unset`; `closure_qualnames`; `exception_texts` | what the classes, closures and exceptions of a program are, asked by the arms |
-| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; the natives are in `vm_native_table.py`, which `tools/natives.py` writes from `compiler/lib/vm/natives.def` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
+| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; the natives are in `vm_native_table.py`, which `tools/natives.py` writes from `compiler/ocaml/src/vm/natives.def` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
 | `defassign.py` | `semantic/defassign.ml` | dynamic code's locals that may be read before they are assigned (the checker's own run is not in the document) |
 | `vm_class.py` | `emit_class`, `compile_dc_init`, `class_fields`, `tag_value` | the classes' records |
 | `vmgen.py` | `compile`, the instances' queue | the program, and `main()`: documents in, images out |

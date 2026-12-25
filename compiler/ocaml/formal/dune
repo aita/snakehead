@@ -1,0 +1,10 @@
+; snakehead-formal: the checks, the inference and the interpreter proved in Rocq (formal/), on the
+; compiler's HIR. For the tests and development: the compiler (compiler/ocaml/src/cli) links none of it. It
+; needs zarith, so `dune build` leaves it out (../../../dune): dune build compiler/ocaml/formal/main.exe
+
+(executable
+ (name main)
+ (public_name snakehead-formal)
+ (package snakehead-formal)
+ (optional)
+ (libraries syntax hir semantic lowering driver opt formal unix))

@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 MARKER = "# snakehead: dynamic"
 CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py"}
 WHEN_RUN = {"hash_of_large.py", "int_big.py", "sequences.py", "std_sys.py", "system_exit.py"}

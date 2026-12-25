@@ -284,7 +284,7 @@ def calcsize(format: str | bytes, /) -> int:
 
 
 # -- a format read when the program runs (dynamic code's calls; typed code's, whose formats are
-#    constants, are written out by the compiler: compiler/lib/semantic/struct_expand.ml) -------
+#    constants, are written out by the compiler: compiler/ocaml/src/semantic/struct_expand.ml) -------
 
 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
     little = not format.startswith((">", "!"))
