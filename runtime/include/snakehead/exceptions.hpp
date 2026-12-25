@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime, exceptions: the exception object (E1, COMPILER.md "Exceptions (
-// planned)", question 2), its traceback entries and CPython's built-in hierarchy as classes.
+// Snakehead runtime, exceptions: the exception object (E1, COMPILER.md "Exceptions",
+// question 2), its traceback entries and CPython's built-in hierarchy as classes.
 // Included by core.hpp after the objects and their descriptors (make, describe), before
 // generators.hpp, which raises GeneratorExit and StopIteration; not on its own.
 //

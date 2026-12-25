@@ -13,7 +13,7 @@ their compiled meaning. Nothing is meant to be imported from the package itself:
   cffi (COMPILER.md, "snakehead.ffi"). There is no module of this package for it.
 
 The names below were the package's own in 0.2 and are kept in 0.3 as the same objects: import them from
-their modules (SPEC.md 3.3). `wrap_i32(x)`, `wrap_u8(x)`... have no new place: `i32(x)` wraps the same way.
+their modules (SPEC.md 3.4). `wrap_i32(x)`, `wrap_u8(x)`... have no new place: `i32(x)` wraps the same way.
 
 A host's own types, its exception classes included, come from that host's stub (`from host
 import Name`), not from this package.

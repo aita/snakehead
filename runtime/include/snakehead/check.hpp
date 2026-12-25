@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions (planned)",
+// Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions",
 // question 7, decided the return form, the prefix SNK_, a test on a line of its own).
 // Macros only, so a generated module includes this header in its global module fragment (a macro
 // does not cross a module boundary) and the header form includes it directly. The lowering
@@ -38,7 +38,7 @@
 #define SNK_ALWAYS_INLINE
 #endif
 
-// On a small function (compiler/lib/lower/small.ml), which an optimised build inlines although its
+// On a small function (compiler/lib/semantic/small.ml), which an optimised build inlines although its
 // slow paths count against it. Not in a build for size (--size=small); nor in one with no
 // optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fatal
 // error's traceback is read from the engine's stack of functions: in a release build it lost the callers

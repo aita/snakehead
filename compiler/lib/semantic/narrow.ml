@@ -868,6 +868,7 @@ let rec narrowings_of fs (c : expr) =
   | InstanceOf (({ ty = TOptional (TClass c); _ } as x), d) when narrow_key x <> None && all_of c d ->
     let id = Option.get (narrow_key x) in
     ((if d.tparams = [] then [ (id, TClass d) ] else []), [ none_left id ])
+  | InstanceOf (({ ty = TOptional (TClass c); _ } as x), d) when d.tparams <> [] && narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass c) ], [])
   | InstanceOf (_, d) when d.tparams <> [] -> ([], [])   (* a generic class: which instance, nothing says *)
   | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])
   | Or (({ e = InstanceOf (x, _); _ } :: _) as xs)
@@ -878,6 +879,7 @@ let rec narrowings_of fs (c : expr) =
     let common a b = match List.find_opt (fun k -> subclass b k) (a :: strict_ancestors a) with Some k -> k | None -> a in
     let j = List.fold_left common (List.hd ds) (List.tl ds) in
     match x.ty with
+    | TOptional (TClass c) when List.exists (fun (d : cls) -> d.tparams <> []) ds -> ([ (Option.get (narrow_key x), TClass c) ], [])
     | _ when List.exists (fun (d : cls) -> d.tparams <> []) ds -> ([], [])
     | TClass c | TOptional (TClass c) when j != unself c && subclass j (unself c) -> ([ (Option.get (narrow_key x), TClass j) ], [])
     | _ -> ([], []))

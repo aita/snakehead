@@ -2,7 +2,8 @@
 
 Machine-checked proofs about Snakehead's front end, in [Rocq](https://rocq-prover.org)
 (formerly Coq). The scope is the compiler up to the typed HIR and the analysis passes on the
-HIR; the C++ lowering is out of scope.
+HIR. Of the C++ lowering only some rules are covered (`LowBits.v`, `Frames.v`, `Owner.v`), not the C++ it
+writes.
 
 The compiler (`snakehead`) neither runs nor links any of this. The checks, the inference and the
 interpreter are extracted to OCaml, and `snakehead-formal`, an executable of its own that the tests
@@ -66,7 +67,9 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | File | |
 |---|---|
 | `theories/Syntax.v` | the core HIR |
+| `theories/Vec.v`, `theories/Values.v` | arrays with a list view; the values, the heap and the interpreter's helpers |
 | `theories/Semantics.v` | the HIR interpreter: a function with fuel, the dynamic semantics the proofs are about |
+| `theories/Prims.v`, `theories/Listsort.v` | the operations only the interpreter runs; CPython's list sort |
 | `theories/Typing.v` | the typing rules, as relations |
 | `theories/Soundness.v` | type soundness: a well-typed program never gets stuck, and its values have their types |
 | `theories/Checker.v` | an executable typed-HIR checker, proved to accept only well-typed programs |
@@ -76,6 +79,9 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Effects.v` | what a call leaves as it was: side-effect levels, and functions that allocate nothing |
 | `theories/Unset.v` | the fields that may be read before an `__init__` has set them |
 | `theories/Owner.v` | objects given back early or changed in place: only by the one reference to them |
+| `theories/Bounds.v`, `theories/Ranges.v` | the ranges of ints: the rule of each operation; a function |
+| `theories/Linear.v`, `theories/Relations.v` | inequalities between ints: a proof of one from others; the walk that proves what the compiler leaves unchecked |
+| `theories/LowBits.v`, `theories/Frames.v` | two rules of the lowering: the low 64 bits of an int; which functions need a frame of the shadow stack |
 | `theories/Generic.v` | a generic function checked once, its type parameters abstract: every instance is well typed |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 | `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
@@ -119,7 +125,7 @@ generic functions instantiated only by way of another's constraints, reflection)
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
 the HIR does not keep, the instances of a function without hints, a list display in `[x] * n`, a field that only a
 function outside the slice fills. On the programs as they are
-written (`--corpus`) one definition is left to the compiler's inference, and eight functions, named in the
+written (`--corpus`) one definition is left to the compiler's inference, and 39 functions, named in the
 test (`UNTYPED`), are not inferred.
 
 Inference runs in three steps:
@@ -265,9 +271,10 @@ operation takes; and a value put into a union outside the slice is an opaque par
 type. Two things the typing rules cannot see leave a function out rather than fail, each named in
 `tests/formal/corpus.txt`; a function accepted there that is left out now fails the test:
 
-- a `match` that covers every value, or a `while True` with no `break`, has no way past it (28 functions of
-  the test programs: the check must pass with those places taken as not reached, and no others);
-- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (12 functions).
+- a `match` that covers every value, or a `while True` with no `break`, has no way past it (449 in the list,
+  which has a standard module's function under each program that imports it; 42 different names). The check must pass with
+  those places taken as not reached, and no others;
+- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (23 in the list, 16 different names).
 
 A function that makes an object at a frame site whose `__init__` is outside the slice is left out too.
 
@@ -537,7 +544,7 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 111 | 0 | 9 |
+| a class left out of a raise set | 153 | 0 | 72 |
 | another return type | 387 | 0 | 0 |
 | another parameter type | 408 | 0 | 3 |
 | a parameter said to be lent | 179 | 3 | 74 |
@@ -629,9 +636,9 @@ reference counting).
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
 module as plain Python), as `tests/corpus_test.py` does. The corpus (1277
-programs) gives: 823 identical to CPython, 33 stopping as their
+programs) gives: 824 identical to CPython, 33 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
-compiler's checker (programs the compiler refuses, exit 1), 24 different, named with why in the test
+compiler's checker (programs the compiler refuses, exit 1), 23 different, named with why in the test
 (`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
 `__eq__` that changes the list being searched), 8 that take more than its 60 s, and 369 not run: they
@@ -756,7 +763,7 @@ the ranges; one it does not prove is taken on the compiler's word, and the verdi
 walk's statements, `raises_sound` and `ranges_sound` of theirs, all three made from the same HIR.
 For a place the walk does not prove, and for every one of a program with threads, there are the compiler's certificates, which
 `tests/certificates.py --programs`, a checker that shares nothing with the compiler and is not itself proved, checks in
-CI at every push: a removal without one fails it. It counts them again in the 1130 programs of the corpus test: 2761 checks removed
+CI at every push: a removal without one fails it. It counts them again in the programs of the corpus test. When the test had 1130 of them: 2761 checks removed
 (2274 of an index, 152 of a divisor, 250 of a shift's count, 85 of a `pop()`) and 6389 ranges narrowed, each with its certificate. What a certificate does not say (that a fact holds where it is used) is then tested,
 not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`.
 

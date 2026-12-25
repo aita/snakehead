@@ -268,6 +268,7 @@ let meth_lents (m : meth) =
   else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
 (* What a back end writes of a function for the calls that dynamic code makes: LKeep where no typed list is passed *)
 let rec typed_list (t : ty) = match t with
+  | TDict (TStr, TAny) -> true   (* (a dict of dynamic code stays as it is where it is only read) *)
   | TList TAny -> false
   | TList _ -> true
   | TTuple ts | TUnion ts -> List.exists typed_list ts

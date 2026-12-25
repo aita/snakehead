@@ -6766,6 +6766,8 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
   if is_protocol c then mk (InstanceOf (x, d)) TBool loc   (* the object it was made from (Cnames.object_of) *)
   else if subclass c d then mk (IsNone (x, false)) TBool loc   (* an optional x: anything but None is one *)
   else if subclass d c then mk (InstanceOf (x, d)) TBool loc
+  (* a generic class below c's (class Sub[T, U](Base[T]) of a Base[int]): the object may be of an instance of it *)
+  else if d.tparams <> [] && derives d c then mk (InstanceOf (x, d)) TBool loc
   else if plain_read x then mk (Bool false) TBool loc   (* unrelated classes: single inheritance, no object is both *)
   else error t.A.loc "isinstance() of a %s with %s, which does not derive from it: always false" (ty_name x.ty) d.cname
 
@@ -12599,6 +12601,7 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
         | TOptional (TClass c) when derives c d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
         (* (a Protocol's value: the object's class asked) *)
         | (TClass c | TOptional (TClass c)) when subclass d c || subclass d (generic_of c) || (is_protocol c && not d.value) -> ([ MTest (isinstance path ce l) ], d)
+        | (TClass c | TOptional (TClass c)) when d.tparams <> [] && derives d c && ps = [] && kws = [] -> ([ MTest (isinstance path ce l) ], d)
         | (TClass c | TOptional (TClass c)) when derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) ->
           error l "%s() on a %s, whose type arguments are type parameters, is not supported yet" n (ty_name ty)
         | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)

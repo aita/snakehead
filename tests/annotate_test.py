@@ -51,6 +51,7 @@ def code_lines(d: Path) -> list[str]:
                     # is inserted; the lowering comparison ignores them (golden/corpus check them)
                     line = re.sub(r'(\bFunction fn_\{"[^"]*", "[^"]*", )\d+', r"\1L", line)
                     line = re.sub(r"\b(SNK_(?:SAFEPOINT|CHECK))\(\d+\)", r"\1(L)", line)
+                    line = re.sub(r"\b(SNK_REQUIRE\(.*, )\d+\);", r"\1L);", line)
                     # location arguments of the runtime's helpers: a Python line
                     for marker in ("snakehead::tb_here(", "snakehead::run_main("):
                         if marker in line:

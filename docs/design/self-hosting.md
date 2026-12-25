@@ -1,15 +1,20 @@
-# Self-hosting: a pilot with the C++ printer and the effects pass
+# Self-hosting: what is ported, and what the pilot found
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-25). Not ported: the parser, the checker but for its leaves and `match`, the lowering,
+and the relations between values, which are decided for 0.4 (SPEC.md).
 
 Could the compiler be written in Snakehead? This note is a pilot: `compiler/lib/cpp` (the C++
 tree, its printer, the header and module forms, import cycles) ported to Python inside the subset,
 in `selfhost/`. The OCaml compiler stays the reference; nothing in it uses the port. Measured in
 December 2026 on Snakehead 0.2, Linux x86-64 (4 cores), clang 18, OCaml 5.3.0, CPython 3.14.6.
 
-**Since the pilot**, the gaps it found costliest are closed or answered ("The gaps", the column
-"Now"), and a second part is ported, the effects pass: "The effects pass" below. The sections on the
-printer are as they were measured before that, but for "Speed and memory", which says so.
+**Since the pilot**, the gaps it found costliest are closed or answered ("The gaps", the paragraph "Now"), and more is
+ported: the effects pass, the lexer, the passes over the syntax tree, the checker's leaves and the analyses over the
+HIR, each in a section below; the VM's generator ([self-hosting-vm.md](self-hosting-vm.md)); and `match` of the checker
+([self-hosting-checker.md](self-hosting-checker.md)). The sections on the printer are as they were measured before that,
+but for "Speed and memory", which says so.
 
 **The answer in short.** The port works: every file and source map of the corpus is byte for byte
 the OCaml printer's, under CPython and compiled. The subset was enough for this part, with
@@ -32,10 +37,10 @@ is left.
 | `compiler/tests/cpp_tree/replay.ml` | the OCaml side: reads the trees back and prints them |
 | `tests/selfhost_test.py`, `bench/selfhost.py` | the comparison and the measurements below |
 
-**Input and output.** 0.2 has no `json`, `open()`, `input()` or `sys.stdin`. The simplest of the
-ways round it was a host API of two functions: 45 lines of C++, a stub `snakehead stubgen` writes
-and a CPython twin of 6 lines. Generating the tree as a Python module would have compiled C++ for
-every tree. The reader takes the values in the dump's order straight into the tree's classes, so no
+**Input and output.** 0.2 had no `json`, `open()`, `input()` or `sys.stdin` (`json` and `open()` came since; the port
+still reads and writes as follows). The simplest of the ways round it was a host API of two functions: 45 lines of C++,
+a stub `snakehead stubgen` writes and a CPython twin of 6 lines. Generating the tree as a Python module would have
+compiled C++ for every tree. The reader takes the values in the dump's order straight into the tree's classes, so no
 type for a JSON value is needed (a type alias cannot name itself).
 
 ## What the test says
@@ -152,8 +157,8 @@ be switched over whole.
 
 `selfhost/effects.py` is `Effects.raises_and_fails`: the exceptions each function and method may raise,
 by class, and whether a call of it may fail, a fixed point over the call graph, with the recursion
-test and the loops that poll for an interrupt. The rest of `effects.ml` is not ported (what may
-allocate, which needs the range analysis; the claims' messages; the report).
+test and the loops that poll for an interrupt. What may allocate and the claims were ported later
+(`allocations.py`, `claims.py`); "The analyses over the HIR" says what of `effects.ml` is not.
 
 | Piece | What |
 |---|---|
@@ -313,9 +318,11 @@ regular expression, so they give the size of a gap, not an exact number. Ordered
 cost in porting the rest.
 
 **Now:** 1, 2, 6, 8, 9, 11 and 12 are closed, in C++ and in the VM, and 4 in C++
-([recursion-limit.md](recursion-limit.md): `sys.setrecursionlimit`, with a test of the stack pointer, which
-cost nothing measurable; the VM has 1001 frames). 3, 5, 7, 10, 13, 14 and 15 are as
-they were. The table is the pilot's.
+([recursion-limit.md](recursion-limit.md): `sys.setrecursionlimit`, with a test of the stack pointer, which cost nothing
+measurable; the VM has 1001 frames). 5 and 14 are closed too: the standard library has files, processes, threads, `re`,
+`json`, `hashlib` and `argparse`, and `assert_never(x)` is taken after `isinstance()` tests. Of 13 the `type` statement
+and a parameter of type `Sequence` are built. 3, 7, 10, 15 and the rest of 13 are as they were. The table is the
+pilot's.
 
 - 1: a member whose class has an `__eq__` of its own is rejected; a key's members are frozen
   dataclasses, ints, strs, bools, None and plain Enums (docs/types.md, "Unions").
@@ -354,14 +361,15 @@ of `RecursionError`, 26 for this port; a compiler is made of such functions. The
 
 - **The passes over the HIR carry over**, the printer and the effects pass say, at twice to two and a
   half times the OCaml's time. They can be ported and compared one by one, through the HIR's JSON.
-- **The VM's generator next**: "The next pass", below. The lexer and the parser (gap 3) wait for the
-  parser's own way; the checker comes after them, where names of one type (gap 10) and stores into
+- **The VM's generator came next**: "The next pass", below. The lexer is ported too; the parser (gap 3) waits for
+  its own way. The checker comes after them, where names of one type (gap 10) and stores into
   another module (gap 7) will cost most.
 
 ## The next pass: the VM's generator
 
-Written after the gaps above were closed (December 2026). The port run on itself first: its two
-programs (`print_cpp.py` and `check_effects.py`, 6,731 lines with their modules), as HIR and as C++ trees.
+It is ported since ([self-hosting-vm.md](self-hosting-vm.md)); this is why it was chosen. Written after the gaps above
+were closed (December 2026). The port run on itself first: its two programs (`print_cpp.py` and `check_effects.py`,
+6,731 lines with their modules), as HIR and as C++ trees.
 
 | | Compiled (release) | CPython |
 |---|---|---|

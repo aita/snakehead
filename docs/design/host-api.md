@@ -1,7 +1,9 @@
 # The host API: containers, operators, parameters
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design for 0.3.
-Built: the three steps of section 8; what is built is described in docs/hosts.md. What a host can describe today is [docs/hosts.md](../hosts.md).
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). What a host can describe is in [docs/hosts.md](../hosts.md); what section 8 has
+under "Later" is not built.
 
 Goal: a host's C++ class can be a container and have operators, and a host's function can take `*args`,
 keyword-only parameters and "one or a list of them":
@@ -72,8 +74,8 @@ functions={"ns::Controls::button": function(args="keys", allocates=True)}
 - `args="keys"`: `keys` is `*keys`. In Python every parameter after `*args` is keyword-only, so `pad` and
   `mouse` need no word of their own.
 - `keyword_only="pad"`: `pad` and those after it are keyword-only, in a function without `args`.
-- A span that is not `args` is `T | list[T]`. (Such a function is left out of the stub today, so no stub
-  changes its meaning.) T is `std::string_view`, `std::int64_t`, `double`, `bool`, a fixed-width number (as
+- A span that is not `args` is `T | list[T]`. (Such a function was left out of the stub before, so no stub
+  changed its meaning.) T is `std::string_view`, `std::int64_t`, `double`, `bool`, a fixed-width number (as
   `*args` only: a union takes none yet) or a pointer to a class of the API (`std::span<Pad* const>`). A `std::span<T>` that is not const is left out.
 - The kinds of a constructor's parameters are given on its `init`.
 
@@ -155,16 +157,15 @@ Checked with mypy `--strict` on such a stub: `for`, `pads[1]`, `p in pads`, `v +
 - **`a + b`** is `a.add(b)` where a's class has it and its parameter takes b (an int where a float is
   wanted, as in any call). Otherwise it is `b.radd(a)`, with a still evaluated first. Otherwise it is a compile
   error. mypy chooses the same way; CPython does when the twin gives `NotImplemented`. (CPython asks b first
-  where b's class derives from a's and has a reflected method of its own: see "Refused" below.) Reflected
-  operators are new to the checker: the program's own classes do not have them yet (docs/classes.md), and this
-  work adds them for host classes only.
+  where b's class derives from a's and has a reflected method of its own: see "Refused" below.) The program's own classes go by
+  the same rule (docs/classes.md).
 - **`a += b`** is `a = a + b`, for a name, a field and a property with a setter (`node.pos += v` reads, adds, and
   calls the setter once). A header's `iadd` is an error: other names of the object would see it change.
 - **`a == b`** is `eq`, of an object and itself too, as CPython calls `__eq__`; `!=` is its negation. `in`, `==` of
   lists and tuples, `index()` and `count()` find the same object first, in the runtime (`py_eq` asks for the marker). `v == 3` is a compile
   error, as it is for the program's own classes.
 - **Dict keys and `hash(v)`** need `hash`. With `eq` alone the class is unhashable, as in CPython, and a key of
-  it is a compile error that says so. With neither, it stays refused as today (SPEC.md 5.2 B14 changes to say this).
+  it is a compile error that says so. With neither, it is refused (SPEC.md 5.2 B14).
 
 ## 4. Raises, effects, roots
 

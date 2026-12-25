@@ -34,7 +34,7 @@ void gc_lock_give() noexcept
 // A collection runs with the scheduler suspended: no other task runs until it ends, and every
 // other task's registers are on its stack, which the board's ranges hold. With FreeRTOS's SMP
 // (RP2040's two cores) that stops only this core's tasks: the program's tasks stay on one core
-// (docs/design/microcontroller.md, "Two cores").
+// (docs/design/microcontroller.md, "Limits").
 void stop_world() noexcept
 {
     if (scheduler_running())
