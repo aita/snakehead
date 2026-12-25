@@ -1,5 +1,5 @@
 # error: 10:9: assigning cls.made, an attribute of the class the method is called on, is not supported yet: name the class (Counter.made)
-"""cls.made = v assigns the attribute of the class the method is called on."""
+"""cls.made = v assigns the attribute of the class the method is called on, which may be one that derives from it."""
 
 
 class Counter:
@@ -10,4 +10,8 @@ class Counter:
         cls.made = 1
 
 
-Counter.make()
+class Other(Counter):
+    pass
+
+
+Other.make()
