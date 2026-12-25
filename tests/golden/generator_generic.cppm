@@ -90,7 +90,7 @@ struct each final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     list<T> xs;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     list<T> x_seq_1;
     py::iterator_of<list<T>> x_it_1;
 
@@ -189,10 +189,10 @@ struct last_of final : Generator<T, py::NoneType, T> {
     using py::Generator<T, py::NoneType, T>::sent;
     using py::Generator<T, py::NoneType, T>::returned;
     list<T> xs;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     list<T> x_seq_1;
     py::iterator_of<list<T>> x_it_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
 
     explicit last_of(list<T> xs);
 
@@ -301,7 +301,7 @@ struct tagged final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     list<T> xs;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     list<T> x_seq_1;
     py::iterator_of<list<T>> x_it_1;
     int tstate_1 = 0;
@@ -468,8 +468,8 @@ struct pairs final : Generator<std::pair<K, V>, py::NoneType, py::NoneType> {
     std::int64_t i_a_1;
     std::int64_t i_b_1;
     bool i_cut_1;
-    K item_1 = py::unset<K>();
-    V item_2 = py::unset<V>();
+    K item_1 = snakehead::unset<K>();
+    V item_2 = snakehead::unset<V>();
 
     pairs(list<K> ks, list<V> vs);
 
@@ -611,7 +611,7 @@ struct Bag_each final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     Bag<T>* self = nullptr;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     list<T> x_seq_1;
     py::iterator_of<list<T>> x_it_1;
 

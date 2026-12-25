@@ -97,7 +97,7 @@ struct merge final : Generator<T, py::NoneType, py::NoneType> {
     Int s;
     list<T> got;
     Int last;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     list<Iterator<T>*> iterable_seq_1;
     py::iterator_of<list<Iterator<T>*>> iterable_it_1;
     list<T> _take_1;
@@ -105,11 +105,11 @@ struct merge final : Generator<T, py::NoneType, py::NoneType> {
     Int i_to_1;
     Int i_by_1;
     std::uint64_t i_left_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Iterator<T>* item_2 = nullptr;
     list<T> _take_2;
     Int tmp_1;
-    T item_3 = py::unset<T>();
+    T item_3 = snakehead::unset<T>();
     Iterator<T>* item_4 = nullptr;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;

@@ -48,7 +48,7 @@ struct fragile final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* held_1 = nullptr;

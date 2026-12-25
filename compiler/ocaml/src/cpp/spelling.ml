@@ -122,7 +122,7 @@ let locals : (string, string) Hashtbl.t = Hashtbl.create 16
 
 let local name = Option.value (Hashtbl.find_opt locals name) ~default:name
 
-let respell text =
+let respell_part text =
   let text = optionals text in
   if !names = None && Hashtbl.length locals = 0 then text
   else begin
@@ -149,6 +149,19 @@ let respell text =
     Buffer.add_substring buf text !last (n - !last);
     Buffer.contents buf
   end
+
+(* What stands between these two in a text (or after the first) keeps its full names: in_full. *)
+(* (not those of the printer's own marks: Emit) *)
+let full_from = '\006' and full_to = '\007'
+
+let rec respell text =
+  match String.index_opt text full_from with
+  | None -> respell_part text
+  | Some i ->
+    let n = String.length text in
+    let j = Option.value (String.index_from_opt text i full_to) ~default:n in
+    let rest = if j + 1 < n then respell (String.sub text (j + 1) (n - j - 1)) else "" in
+    respell_part (String.sub text 0 i) ^ optionals (String.sub text (i + 1) (j - i - 1)) ^ rest
 
 (* -- what a file has ---------------------------------------------------------------------- *)
 
@@ -318,6 +331,52 @@ let split_file_constant (header : file) =
     let constant = List.find_map (function DNamespace (_, _, ds) -> List.find_opt is_file_constant ds | _ -> None) header.decls in
     ({ header with decls }, match constant with Some (DText t) -> Some (String.sub t 7 (String.length t - 7)) | _ -> None)
 
+(* A declaration's text (or a parameter's) with what stands after each " = " marked to keep its full names: up to the ", ",
+   the bracket or the semicolon that ends it. *)
+let full_defaults t =
+  let n = String.length t in
+  let buf = Buffer.create (n + 8) in
+  (* [depth]: of the brackets open in the value under way, or -1 outside one *)
+  let rec go i depth quoted =
+    if i >= n then (if depth >= 0 then Buffer.add_char buf full_to)
+    else
+      let c = t.[i] in
+      let put c' depth quoted = Buffer.add_char buf c'; go (i + 1) depth quoted in
+      if quoted then
+        if c = '\\' && i + 1 < n then (Buffer.add_char buf c; Buffer.add_char buf t.[i + 1]; go (i + 2) depth true)
+        else put c depth (c <> '"')
+      else if c = '"' then put c depth true
+      else if depth < 0 then
+        if c = ' ' && i + 3 <= n && String.sub t i 3 = " = " then (Buffer.add_string buf " = "; Buffer.add_char buf full_from; go (i + 3) 0 false)
+        else put c depth false
+      else
+        match c with
+        | '(' | '[' | '{' | '<' -> put c (depth + 1) false
+        | (')' | ',' | ';') when depth = 0 -> Buffer.add_char buf full_to; put c (-1) false
+        | ')' | ']' | '}' | '>' when depth > 0 -> put c (depth - 1) false
+        | _ -> put c depth false in
+  go 0 (-1) false;
+  Buffer.contents buf
+
+(* The default arguments of an interface's templates, and what the fields of its class templates start with, in full names:
+   MSVC (19.44) reads them anew in the unit that instantiates the template, and does not find the interface's alias and
+   using-declarations from there. *)
+let in_full (interface : file) =
+  let func (f : func) = { f with params = List.map full_defaults f.params } in
+  let rec decl = function
+    | DNamespace (n, e, ds) -> DNamespace (n, e, List.map decl ds)
+    | DFunc f when starts "template" f.prefix -> DFunc (func f)
+    | DText t when starts "template" t -> DText (full_defaults t)
+    | DStruct (c, n, b, ms, src) ->
+      let template = starts "template" n in
+      DStruct (c, n, b, List.map (function
+          | MFunc f when template || starts "template" f.prefix -> MFunc (func f)
+          | MText t when (template || starts "template" t) && not (starts "//" t) -> MText (full_defaults t)
+          | MField (t, n, i) when template && i <> NoInit -> MField (t, n ^ String.make 1 full_from, i)
+          | m -> m) ms, src)
+    | d -> d in
+  { interface with decls = List.map decl interface.decls }
+
 (* A module's header and source (or its interface and implementation unit) with their short names, and the declarations
    of those at the top of their namespace. *)
 let give (all : module_ list) (m : module_) (header, source) =
@@ -353,7 +412,7 @@ let give (all : module_ list) (m : module_) (header, source) =
     | DNamespace (n, e, ds) :: rest when n = m.ns -> DNamespace (n, e, spaced lines @ (DBlank :: ds)) :: rest
     | d :: rest -> d :: put rest
     | [] -> [] in
-  (header, if lines = [] then source else { source with decls = put source.decls })
+  ((if unit then in_full header else header), if lines = [] then source else { source with decls = put source.decls })
 
 (* -- a function's locals -------------------------------------------------------------------- *)
 

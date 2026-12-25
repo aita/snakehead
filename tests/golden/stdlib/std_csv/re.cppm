@@ -285,7 +285,7 @@ struct Match : Object {
     Optional<AnyStr> _part(Int i);
 
     Optional<AnyStr> group(std::variant<Int, str> group =
-            std::variant<Int, str>{std::in_place_index<0>, 0});
+            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
 
     AnyStr _whole();
 
@@ -293,17 +293,20 @@ struct Match : Object {
 
     Optional<AnyStr> snk_u_ZuZugetitem_Zu(std::variant<Int, str> group);
 
-    tuple_of<Optional<AnyStr>> groups(Optional<AnyStr> default_ = Optional<AnyStr>{py::nothing});
+    tuple_of<Optional<AnyStr>> groups(
+            Optional<AnyStr> default_ = snakehead::Optional<AnyStr>{snakehead::nothing});
 
     dict<str, Optional<AnyStr>> groupdict(
-            Optional<AnyStr> default_ = Optional<AnyStr>{py::nothing});
+            Optional<AnyStr> default_ = snakehead::Optional<AnyStr>{snakehead::nothing});
 
-    Int start(std::variant<Int, str> group = std::variant<Int, str>{std::in_place_index<0>, 0});
+    Int start(std::variant<Int, str> group =
+            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
 
-    Int end(std::variant<Int, str> group = std::variant<Int, str>{std::in_place_index<0>, 0});
+    Int end(std::variant<Int, str> group =
+            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
 
     std::pair<Int, Int> span(std::variant<Int, str> group =
-            std::variant<Int, str>{std::in_place_index<0>, 0});
+            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
 
     AnyStr expand(AnyStr template_);
 
@@ -458,7 +461,7 @@ struct Pattern_finditer final : Generator<Match<AnyStr>*, py::NoneType, py::None
     using py::Generator<Match<AnyStr>*, py::NoneType, py::NoneType>::sent;
     using py::Generator<Match<AnyStr>*, py::NoneType, py::NoneType>::returned;
     Pattern<AnyStr>* self = nullptr;
-    AnyStr string = py::unset<AnyStr>();
+    AnyStr string = snakehead::unset<AnyStr>();
     Int pos;
     Int endpos;
     re::_engine::State* st = nullptr;
