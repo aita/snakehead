@@ -7714,6 +7714,12 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
 
 (* b.attr(...) of an Any in dynamic code: the method found by its name as it runs *)
 and method_by_name fs loc (b : expr) attr args kws =
+    (* g.throw(ValueError): an exception of the class, made here *)
+    let args = match attr, args with
+      | "throw", [ ({ desc = A.Name n; _ } as a : A.expr) ] when lookup_local fs n = None
+                                               && (match global_of fs n with Some (GClass c) -> subclass c Exceptions.base_exc | _ -> false) ->
+        [ A.mk (A.Call (a, [], [])) a.loc ]
+      | _ -> args in
     if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
     let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
@@ -8388,6 +8394,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
 and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.expr list) kws =
   if kws <> [] then error loc "%s() takes no keyword arguments" attr;
   match (attr, args, t) with
+  | ("throw" | "close"), _, TIter _ when dynamic_now () -> method_by_name fs loc (to_any loc b) attr args kws
   | ("throw" | "close"), _, TIter _ ->
     error loc "an Iterator has no %s(): annotate the generator Generator[Y, S, R]" attr
   | "close", [], _ -> call_builtin (GenOp "close") TNone loc [ b ]

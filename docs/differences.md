@@ -233,6 +233,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
+  `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
