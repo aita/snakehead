@@ -41,6 +41,7 @@
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <pthread.h>
+#include <sys/auxv.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -2183,6 +2184,25 @@ void find_stack(StackBounds& b)
     b.high = reinterpret_cast<std::uintptr_t>(pthread_get_stackaddr_np(pthread_self()));
     b.low = b.high - pthread_get_stacksize_np(pthread_self());
 #elif defined(__linux__)
+    // The first thread's stack ends where the kernel put the program's name (AT_EXECFN), the last thing on it but a
+    // null word, and grows up to the limit set where the program started; without one (ulimit -s unlimited), to
+    // 256 MiB here, so that an endless recursion ends. (pthread_getattr_np reads /proc/self/maps for the same.)
+    if (getpid() == static_cast<pid_t>(syscall(SYS_gettid))) {
+        rlimit most{};
+        const char* const name = reinterpret_cast<const char*>(getauxval(AT_EXECFN));
+        const long page = sysconf(_SC_PAGESIZE);
+        if (name != nullptr && page > 0 && getrlimit(RLIMIT_STACK, &most) == 0) {
+            const std::uintptr_t last = reinterpret_cast<std::uintptr_t>(name) + std::strlen(name) + 1 + sizeof(void*);
+            const std::uintptr_t high = (last + static_cast<std::uintptr_t>(page) - 1) & ~(static_cast<std::uintptr_t>(page) - 1);
+            const std::uintptr_t bytes = (std::min)(most.rlim_cur == RLIM_INFINITY ? std::uintptr_t{256} << 20 : static_cast<std::uintptr_t>(most.rlim_cur), high);
+            // (another kernel may lay it out in another way: then as for any thread)
+            if (const std::uintptr_t here = stack_address(); here < high && high - here < bytes) {
+                b.high = high;
+                b.low = high - bytes;
+                return;
+            }
+        }
+    }
     pthread_attr_t attr;
     if (pthread_getattr_np(pthread_self(), &attr) != 0)
         return;

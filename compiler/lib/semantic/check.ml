@@ -8663,7 +8663,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         error loc "%s would be %s, which does not meet its %s" orig (ty_name t)
           (match b with
            | TBound b -> "bound " ^ ty_name b
-           | TConstraints cs when Types.is_numeric cs -> "bound Numeric (int, float, the fixed-width ints i8 ... u64 and decimal.Decimal)"
+           | TConstraints cs when Types.is_numeric cs -> "bound Numeric (int, float, the fixed-width ints i8 ... u64, decimal.Decimal and fractions.Fraction)"
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
            | TOrdered -> "bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)")
       | _ -> ()) fresh tys;
@@ -14327,7 +14327,7 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
    each is a specialisation compiled on its own, and their number is the product of the
    constraints' sizes (ten parameters of two types each would be 1024). *)
 and check_combinations loc name (cs : (string * ty list) list) =
-  let max_combinations = if List.exists (fun (_, ts) -> Types.is_numeric ts) cs then 2 * max_combinations else max_combinations in
+  let max_combinations = if List.exists (fun (_, ts) -> Types.is_numeric ts) cs then 3 * max_combinations else max_combinations in
   let n = List.fold_left (fun acc (_, ts) -> if acc > max_combinations then acc else acc * List.length ts) 1 cs in
   if n > max_combinations then
     error loc "%s has %s combinations of its constrained type parameters (%s), more than the %d compiled per function: each is a specialisation of its own; constrain fewer parameters, or give some a bound"

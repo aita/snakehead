@@ -1146,13 +1146,13 @@ std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     if (text) {
-        // L428: return io.TextIOWrapper(file, encoding, errors, newline)
-        ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-                                                                           file, encoding, errors,
-                                                                           newline, false, false);
+        // L428: return as_text(file, encoding, errors, newline)
+        ::snk::io::TextIOWrapper* as_text_1 = ::snk::compression::_streams::as_text(file, encoding,
+                                                                                    errors,
+                                                                                    newline);
         SNK_CHECK(428);
         return std::variant<GzipFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
-                                                                  textiowrapper_1};
+                                                                  as_text_1};
     }
     return std::variant<GzipFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>, file};
 }

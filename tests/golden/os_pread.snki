@@ -1,6 +1,6 @@
 snakehead-interface 1
 module os_pread (os_pread.py)
-imports snakehead_sys os os.path
+imports snakehead_sys errno_ os os.path
 def shown(name: str, call: Callable[[], bytes | int]) -> None: may raise AttributeError, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError; may allocate
 def main() -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate
 def $init() -> None: may raise Exception, ValueError, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, LookupError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate

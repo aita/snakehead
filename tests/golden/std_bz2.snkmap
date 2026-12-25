@@ -1181,7 +1181,7 @@ file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 file bz2.cppm ../../stdlib/bz2.py
 file bz2.impl.cpp ../../stdlib/bz2.py
 35 16 import io
-38 23 from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, underlying
+38 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 42 16 import io
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py

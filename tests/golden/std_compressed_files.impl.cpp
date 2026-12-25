@@ -9,6 +9,7 @@ module;
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -1094,10 +1095,13 @@ void main()
               std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>,
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::Int, snakehead::str,
               ::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*, snakehead::str,
-              snakehead::list<snakehead::str>, ::snk::bz2::BZ2File*, ::snk::bz2::BZ2File*,
-              ::snk::bz2::BZ2File*, ::snk::compression::zstd::ZstdFile*,
+              snakehead::list<snakehead::str>, ::snk::io::BufferedReader*, snakehead::Int,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedReader*, snakehead::shadow::ErasedWide,
+              ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
+              ::snk::io::TextIOWrapper*, ::snk::io::BufferedReader*, ::snk::io::BufferedReader*,
+              snakehead::Int, ::snk::bz2::BZ2File*, ::snk::bz2::BZ2File*, ::snk::bz2::BZ2File*,
               ::snk::compression::zstd::ZstdFile*, ::snk::compression::zstd::ZstdFile*,
-              snakehead::str);
+              ::snk::compression::zstd::ZstdFile*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, wrong);
     snakehead::shadow::root<1>(snk_roots_, g);
     snakehead::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
@@ -1636,6 +1640,26 @@ void main()
     //              except (OSError, ValueError, TypeError) as e:
     //                  print(turn, type(e).__name__, str(e).split(": ")[0])
     //          print(os.path.getsize(path) == size, os.listdir(folder))
+    //          # a file opened for text that is refused is closed at once: the next one has its descriptor
+    //          with open(path, "rb") as plain:
+    //              descriptor = plain.fileno()
+    //          for turn in range(8):
+    //              newline, encoding = ("x", "utf-8") if turn < 4 else ("", "no-such-encoding")
+    //              try:
+    //                  if turn % 4 == 0:
+    //                      gzip.open(path, "rt", encoding=encoding, newline=newline)
+    //                  elif turn % 4 == 1:
+    //                      bz2.open(path, "rt", encoding=encoding, newline=newline)
+    //                  elif turn % 4 == 2:
+    //                      lzma.open(path, "rt", encoding=encoding, newline=newline)
+    //                  else:
+    //                      zstd.open(path, "rt", encoding=encoding, newline=newline)
+    //                  print("no error")
+    //              except (ValueError, LookupError) as e:
+    //                  print(turn, type(e).__name__)
+    //              # (after the clause: CPython's exception holds the file until then)
+    //              with open(path, "rb") as plain:
+    //                  print(plain.fileno() == descriptor)
     //          with bz2.BZ2File(path, "w") as closed:
     //              closed.write(b"x")
     //          with zstd.ZstdFile(path, "w") as closed_zstd:
@@ -2181,6 +2205,7 @@ void main()
                                                         snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)});
         snakehead::shadow::root<104>(snk_roots_, size);
         SNK_CHECK(129);
+        std::int64_t turn;
         for (std::int64_t turn = 0; turn < 9; ) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(130);
@@ -2347,28 +2372,218 @@ void main()
         SNK_CHECK(153);
         snakehead::print(snk_u_8, listdir_1);
         snakehead::shadow::safe_point();
+        ::snk::io::BufferedReader* plain;
+        snakehead::Int descriptor_;
+        snakehead::shadow::root<111>(snk_roots_, descriptor_);
+        // L155: with open(path, "rb") as plain:
+        //           descriptor = plain.fileno()
+        std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_18 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                                                                                  snakehead::Int,
+                                                                                                                                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
+                                                                                                                                                                                  "rb",
+                                                                                                                                                                                  -1,
+                                                                                                                                                                                  std::variant<snakehead::str,
+                                                                                                                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                  std::variant<snakehead::str,
+                                                                                                                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                  std::variant<snakehead::str,
+                                                                                                                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                  true);
+        SNK_CHECK(155);
+        ::snk::io::BufferedReader* tmp_19 = snakehead::overload_member<1>(open_18, "open",
+                                                                          "BufferedReader",
+                                                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+        snakehead::shadow::root<112>(snk_roots_, tmp_19);
+        SNK_CHECK(155);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 155, tmp_19, [&](::snk::io::BufferedReader* plain_1) {
+            SNK_FRAME(void);
+            snakehead::shadow::root<113>(snk_roots_, plain_1);
+            snakehead::shadow::root<110>(snk_roots_, plain = plain_1);
+            // L156: descriptor = plain.fileno()
+            snakehead::Int fileno_2 = plain->fileno();
+            SNK_CHECK(156);
+            snakehead::shadow::root<111>(snk_roots_, descriptor_ = fileno_2);
+        });
+        SNK_PASS
+        for (std::int64_t turn = 0; turn < 8; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(157);
+            const std::int64_t turn_end_2 = snakehead::range_block_end(turn, 8, 1);
+            for (; turn < turn_end_2; turn++) {
+                snakehead::shadow::safe_point();
+                auto snk_held_38 = turn < 4 ? std::pair<snakehead::str, snakehead::str>{"x",
+                                                                                        "utf-8"} : std::pair<snakehead::str, snakehead::str>{"", "no-such-encoding"};
+                snakehead::shadow::root<114>(snk_roots_, snk_held_38);
+                auto& [newline, encoding] = snk_held_38;
+                snakehead::try_(
+                    [&] {
+                        SNK_FRAME(void);
+                        if (snakehead::mod64(turn, 4) == 0) {
+                            // L161: gzip.open(path, "rt", encoding=encoding, newline=newline)
+                            std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*> open_19 = ::snk::gzip::open(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                        ::snk::io::BinaryBase_*,
+                                                                                                                        snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
+                                                                                                                        "rt",
+                                                                                                                        9,
+                                                                                                                        std::variant<snakehead::str,
+                                                                                                                        std::monostate>{std::in_place_index<0>, encoding},
+                                                                                                                        std::variant<snakehead::str,
+                                                                                                                        std::monostate>{std::in_place_index<1>},
+                                                                                                                        std::variant<snakehead::str,
+                                                                                                                        std::monostate>{std::in_place_index<0>, newline});
+                            SNK_CHECK(161);
+                            ::snk::io::TextIOWrapper* tmp_20 = snakehead::overload_member<1>(open_19,
+                                                                                             "open",
+                                                                                             "TextIOWrapper",
+                                                                                             "GzipFile|TextIOWrapper");
+                            snakehead::shadow::root<115>(snk_roots_, tmp_20);
+                            SNK_CHECK(161);
+                            tmp_20->close();
+                            snakehead::shadow::unroot<115>(snk_roots_);
+                            SNK_CHECK(161);
+                        } else if (snakehead::mod64(turn, 4) == 1) {
+                            // L163: bz2.open(path, "rt", encoding=encoding, newline=newline)
+                            std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_20 = ::snk::bz2::open(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                     ::snk::io::BinaryBase_*,
+                                                                                                                     snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
+                                                                                                                     "rt",
+                                                                                                                     9,
+                                                                                                                     std::variant<snakehead::str,
+                                                                                                                     std::monostate>{std::in_place_index<0>, encoding},
+                                                                                                                     std::variant<snakehead::str,
+                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                     std::variant<snakehead::str,
+                                                                                                                     std::monostate>{std::in_place_index<0>, newline});
+                            SNK_CHECK(163);
+                            ::snk::io::TextIOWrapper* tmp_21 = snakehead::overload_member<1>(open_20,
+                                                                                             "open",
+                                                                                             "TextIOWrapper",
+                                                                                             "BZ2File|TextIOWrapper");
+                            snakehead::shadow::root<116>(snk_roots_, tmp_21);
+                            SNK_CHECK(163);
+                            tmp_21->close();
+                            snakehead::shadow::unroot<116>(snk_roots_);
+                            SNK_CHECK(163);
+                        } else if (snakehead::mod64(turn, 4) == 2) {
+                            // L165: lzma.open(path, "rt", encoding=encoding, newline=newline)
+                            std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_21 = ::snk::lzma::open(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                        ::snk::io::BinaryBase_*,
+                                                                                                                        snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
+                                                                                                                        "rt",
+                                                                                                                        std::variant<snakehead::Int,
+                                                                                                                        std::monostate>{std::in_place_index<1>},
+                                                                                                                        -1,
+                                                                                                                        std::variant<snakehead::Int,
+                                                                                                                        std::monostate>{std::in_place_index<1>},
+                                                                                                                        std::variant<snakehead::list<snakehead::Any>,
+                                                                                                                        std::monostate>{std::in_place_index<1>},
+                                                                                                                        std::variant<snakehead::str,
+                                                                                                                        std::monostate>{std::in_place_index<0>, encoding},
+                                                                                                                        std::variant<snakehead::str,
+                                                                                                                        std::monostate>{std::in_place_index<1>},
+                                                                                                                        std::variant<snakehead::str,
+                                                                                                                        std::monostate>{std::in_place_index<0>, newline});
+                            SNK_CHECK(165);
+                            ::snk::io::TextIOWrapper* tmp_22 = snakehead::overload_member<1>(open_21,
+                                                                                             "open",
+                                                                                             "TextIOWrapper",
+                                                                                             "LZMAFile|TextIOWrapper");
+                            snakehead::shadow::root<117>(snk_roots_, tmp_22);
+                            SNK_CHECK(165);
+                            tmp_22->close();
+                            snakehead::shadow::unroot<117>(snk_roots_);
+                            SNK_CHECK(165);
+                        } else {
+                            // L167: zstd.open(path, "rt", encoding=encoding, newline=newline)
+                            std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*> open_22 = ::snk::compression::zstd::open(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                                                  ::snk::io::BinaryBase_*,
+                                                                                                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
+                                                                                                                                                  "rt",
+                                                                                                                                                  std::variant<snakehead::Int,
+                                                                                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                                                                                  std::variant<snakehead::dict<snakehead::Int,
+                                                                                                                                                  snakehead::Int>,
+                                                                                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                                                                                  snakehead::Any(),
+                                                                                                                                                  std::variant<snakehead::str,
+                                                                                                                                                  std::monostate>{std::in_place_index<0>, encoding},
+                                                                                                                                                  std::variant<snakehead::str,
+                                                                                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                                                                                  std::variant<snakehead::str,
+                                                                                                                                                  std::monostate>{std::in_place_index<0>, newline});
+                            SNK_CHECK(167);
+                            ::snk::io::TextIOWrapper* tmp_23 = snakehead::overload_member<0>(open_22,
+                                                                                             "open",
+                                                                                             "TextIOWrapper",
+                                                                                             "TextIOWrapper|ZstdFile");
+                            snakehead::shadow::root<118>(snk_roots_, tmp_23);
+                            SNK_CHECK(167);
+                            tmp_23->close();
+                            snakehead::shadow::unroot<118>(snk_roots_);
+                            SNK_CHECK(167);
+                        }
+                        snakehead::print("no error");
+                    },
+                    snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::LookupError>([&](snakehead::Exception* e) {
+                        snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)));
+                    }));
+                SNK_PASS
+                // L172: with open(path, "rb") as plain:
+                //           print(plain.fileno() == descriptor)
+                std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_23 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                                                                                          snakehead::Int,
+                                                                                                                                                                                          snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
+                                                                                                                                                                                          "rb",
+                                                                                                                                                                                          -1,
+                                                                                                                                                                                          std::variant<snakehead::str,
+                                                                                                                                                                                          std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                          std::variant<snakehead::str,
+                                                                                                                                                                                          std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                          std::variant<snakehead::str,
+                                                                                                                                                                                          std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                          true);
+                SNK_CHECK(172);
+                ::snk::io::BufferedReader* tmp_24 = snakehead::overload_member<1>(open_23, "open",
+                                                                                  "BufferedReader",
+                                                                                  "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+                snakehead::shadow::root<119>(snk_roots_, tmp_24);
+                SNK_CHECK(172);
+                snakehead::with_(snk_fn_, 172, tmp_24, [&](::snk::io::BufferedReader* plain_2) {
+                    SNK_FRAME(void);
+                    snakehead::shadow::root<120>(snk_roots_, plain_2);
+                    snakehead::shadow::root<110>(snk_roots_, plain = plain_2);
+                    // L173: print(plain.fileno() == descriptor)
+                    snakehead::Int fileno_3 = plain->fileno();
+                    snakehead::shadow::root<121>(snk_roots_, fileno_3);
+                    SNK_CHECK(173);
+                    snakehead::print(fileno_3 == descriptor_);
+                });
+                SNK_PASS
+            }
+        }
         ::snk::bz2::BZ2File* closed;
-        // L154: with bz2.BZ2File(path, "w") as closed:
+        // L174: with bz2.BZ2File(path, "w") as closed:
         //           closed.write(b"x")
         ::snk::bz2::BZ2File* bz2file_2 = snakehead::init_rooted(snakehead::make<::snk::bz2::BZ2File>(),
                                                                 std::variant<::snk::snakehead_files::PathLike*,
                                                                 ::snk::io::BinaryBase_*,
                                                                 snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
                                                                 "w", 9);
-        snakehead::shadow::root<111>(snk_roots_, bz2file_2);
-        SNK_CHECK(154);
+        snakehead::shadow::root<123>(snk_roots_, bz2file_2);
+        SNK_CHECK(174);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 154, bz2file_2, [&](::snk::bz2::BZ2File* closed_2) {
+        snakehead::with_(snk_fn_, 174, bz2file_2, [&](::snk::bz2::BZ2File* closed_2) {
             SNK_FRAME(void);
-            snakehead::shadow::root<112>(snk_roots_, closed_2);
-            snakehead::shadow::root<110>(snk_roots_, closed = closed_2);
+            snakehead::shadow::root<124>(snk_roots_, closed_2);
+            snakehead::shadow::root<122>(snk_roots_, closed = closed_2);
             closed->write(snakehead::bytes_literal<"x">());
-            SNK_CHECK(155);
+            SNK_CHECK(175);
             snakehead::shadow::safe_point();
         });
         SNK_PASS
         ::snk::compression::zstd::ZstdFile* closed_zstd;
-        // L156: with zstd.ZstdFile(path, "w") as closed_zstd:
+        // L176: with zstd.ZstdFile(path, "w") as closed_zstd:
         //           closed_zstd.write(b"x")
         ::snk::compression::zstd::ZstdFile* zstdfile_3 = snakehead::init_rooted(snakehead::make<::snk::compression::zstd::ZstdFile>(),
                                                                                 std::variant<::snk::snakehead_files::PathLike*,
@@ -2381,25 +2596,25 @@ void main()
                                                                                 snakehead::Int>,
                                                                                 std::monostate>{std::in_place_index<1>},
                                                                                 snakehead::Any());
-        snakehead::shadow::root<114>(snk_roots_, zstdfile_3);
+        snakehead::shadow::root<126>(snk_roots_, zstdfile_3);
         snakehead::shadow::unroot<58>(snk_roots_);
-        SNK_CHECK(156);
+        SNK_CHECK(176);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 156, zstdfile_3, [&](::snk::compression::zstd::ZstdFile* closed_zstd_1) {
+        snakehead::with_(snk_fn_, 176, zstdfile_3, [&](::snk::compression::zstd::ZstdFile* closed_zstd_1) {
             SNK_FRAME(void);
-            snakehead::shadow::root<115>(snk_roots_, closed_zstd_1);
-            snakehead::shadow::root<113>(snk_roots_, closed_zstd = closed_zstd_1);
+            snakehead::shadow::root<127>(snk_roots_, closed_zstd_1);
+            snakehead::shadow::root<125>(snk_roots_, closed_zstd = closed_zstd_1);
             closed_zstd->write(snakehead::bytes_literal<"x">());
-            SNK_CHECK(157);
+            SNK_CHECK(177);
             snakehead::shadow::safe_point();
         });
         SNK_PASS
-        // L158: print(closed.mode, closed_zstd.mode)
+        // L178: print(closed.mode, closed_zstd.mode)
         snakehead::str mode_2 = closed->mode();
-        snakehead::shadow::root<116>(snk_roots_, mode_2);
+        snakehead::shadow::root<128>(snk_roots_, mode_2);
         snakehead::print(mode_2, closed_zstd->mode());
-        snakehead::shadow::root<116>(snk_roots_, mode_2);
-        snakehead::shadow::unroot<116>(snk_roots_);
+        snakehead::shadow::root<128>(snk_roots_, mode_2);
+        snakehead::shadow::unroot<128>(snk_roots_);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
@@ -2411,12 +2626,12 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_compressed_files.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::io::snk_h_init();
     ::snk::bz2::snk_h_init();
     SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::list<snakehead::bytes>);
     ::snk::gzip::snk_h_init();
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
-    ::snk::io::snk_h_init();
     ::snk::lzma::snk_h_init();
     ::snk::os::snk_h_init();
     SNK_CHECK(7);
@@ -2453,7 +2668,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::std_compressed_files::main();
-    SNK_CHECK(161);
+    SNK_CHECK(181);
 }
 
 // The module's initialisation (std_compressed_files.py's top): it runs once, at the first import of the module (again after one that raised).

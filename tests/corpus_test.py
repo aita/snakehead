@@ -394,6 +394,7 @@ PROGRAMS += [
     ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
     ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
     ("numeric_decimal", "tests/modules/numeric_decimal/numeric_decimal.py", "tests/modules/numeric_decimal/numeric_decimal.py", []),
+    ("numeric_fraction", "tests/modules/numeric_fraction/numeric_fraction.py", "tests/modules/numeric_fraction/numeric_fraction.py", []),
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),

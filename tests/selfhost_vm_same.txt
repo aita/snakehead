@@ -248,6 +248,7 @@ dynamic_namedtuple
 dynamic_namedtuple_class
 dynamic_namedtuple_eq
 dynamic_namedtuple_values
+dynamic_nested_class_names
 dynamic_object_identity
 dynamic_object_index
 dynamic_operator_order
@@ -380,7 +381,9 @@ float_nan_branches
 float_nan_conditions
 float_percent_inf
 for_concat
+for_place_bound_again
 for_tuple_items
+format_conversions
 format_digits_limit
 format_fraction_separators
 format_spec_checks
@@ -648,6 +651,8 @@ maybeset
 member_spellings
 memory_sizes
 methmain
+method_object_dropped
+methods_collect
 min_max_empty
 mixed
 module_var_augmented_unassigned
@@ -858,6 +863,7 @@ star_args_order
 star_targets
 star_targets_module
 std_abc
+std_argparse
 std_array
 std_base64
 std_binascii
@@ -891,6 +897,7 @@ std_deque
 std_difflib
 std_difflib_bytes
 std_fnmatch
+std_fraction_typed
 std_functools_operator
 std_getopt
 std_glob
@@ -1026,9 +1033,9 @@ typechecking
 typed_dicts
 types_closable
 types_closable_files
+typesonly
 typestmt
 typevar_generics
-typesonly
 typing_cast
 typing_forms
 typing_names
@@ -1064,6 +1071,7 @@ unpack_wide_loops
 unpack_wide_values
 unpacked_in_loops
 unpacked_loop_roots
+unset_field_of_field
 value_aug_operator
 value_operator_keeps
 value_operators
