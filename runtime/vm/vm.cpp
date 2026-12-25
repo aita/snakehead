@@ -731,6 +731,7 @@ namespace jit {
 struct FnCode;
 void start();   // (jit/jit.inc)
 void forget(const Func* f);
+void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
 void forgotten();
 void loaded_after(const Image* before, const Image* now);
 }
@@ -950,6 +951,8 @@ struct VClass {
     int keys_slot = -1;
     // "<attrs>": the attributes an object of dynamic code was given after __init__ (extra_attr)
     int attrs_slot = -1;
+    // whether an object of it was given one of a method's name: a call asks the object first from then on (own_attr)
+    mutable bool hides = false;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;

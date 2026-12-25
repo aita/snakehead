@@ -10,7 +10,7 @@ from interrupter import send_sigint
 
 
 def long(ended: list[int]) -> None:
-    ended.append((3 ** 6_000_000) & 7)
+    ended.append((3 ** 16_000_000) & 7)
 
 
 def later() -> None:

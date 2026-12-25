@@ -248,6 +248,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/memoryview_cast.py::error": OBJECT_PARAMETER,
     "tests/cases/struct_memoryview.py::error": OBJECT_PARAMETER,
     "tests/cases/std_mmap.py::error": OBJECT_PARAMETER,
+    "tests/cases/mmap_unix.py::error": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::shown": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::kind": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,
