@@ -5,9 +5,10 @@ just made, a constant), on values at the limits (small and big integers, the 48 
 int, zeros, NaN, infinities, indexes in and out of range), run by a shvm with the JIT, every
 function compiled at its first call, and by CPython, which must print the same.
 
-    python tests/vm_jit_test.py --shvm SHVM [--snakehead EXE]
+    python tests/vm_jit_test.py [--shvm SHVM] [--snakehead EXE]
 
-SHVM: runtime/vm/build.py --jit. (tests/vm_test.py --shvm SHVM runs the VM's whole suite with it.)
+shvm is built first (runtime/vm/build.py) unless --shvm names one. (SNAKEHEAD_VM_JIT=1 makes tests/vm_test.py
+run the VM's whole suite so compiled.)
 """
 from __future__ import annotations
 
@@ -330,8 +331,14 @@ def redefined(snakehead: Path, shvm: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
-    ap.add_argument("--shvm", type=Path, required=True)
+    ap.add_argument("--shvm", type=Path, help="(default: built as vm_test.py's, which has the JIT where there is a clang)")
     a = ap.parse_args()
+    if a.shvm is None:
+        built = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+        a.shvm = Path((built.stdout.strip().splitlines() or ["?"])[-1])
+        if built.returncode != 0 or (a.shvm.parent / "shvm.nojit").exists():
+            print(built.stdout + built.stderr + "FAIL: shvm does not build with the JIT")
+            return 1
     require_oracle("tests/vm_jit_test.py")
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)

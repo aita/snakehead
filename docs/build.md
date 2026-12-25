@@ -475,8 +475,9 @@ python runtime/vm/build.py --profile mcu --caches on
 python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --profile mcu-fast --run
 ```
 
-`runtime/vm/build.py --jit` adds a baseline JIT to shvm, an experiment for x86-64 Linux that is off
-by default: [design/jit.md](design/jit.md).
+On x86-64 Linux `runtime/vm/build.py` builds a JIT into shvm, whose code a clang compiles; without one shvm
+only interprets, and the build says so once. `--no-jit` leaves it out, `SNAKEHEAD_VM_JIT=off` turns it off in a
+run: [design/jit.md](design/jit.md), section 1.
 
 With a PROGRAM, `runtime/mcu/build.py --vm` links the program's image into the firmware as a
 constant (in flash), and the VM runs it: in place with `--image flash`, from a copy in RAM with

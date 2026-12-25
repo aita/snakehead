@@ -2,31 +2,36 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: experiment** (checked 2026-12-25). It is a build option for x86-64 Linux, off by default; on by
-default is decided, for 0.4 (section 7).
+**Status: built, on by default on x86-64 Linux** (checked 2026-12-25). Everywhere else the VM
+interprets; arm64 and macOS are planned for 0.5 (section 8).
 
-The register VM ([microcontroller.md](microcontroller.md)) interprets. This is an experiment that
-gives it a baseline JIT on x86-64 Linux: one stencil per instruction, compiled by clang when the
-VM is built, copied into a code cache and patched at run time, as CPython 3.13's JIT does. It
-measures what that gains, what it costs, and what a second target would need.
+The register VM ([microcontroller.md](microcontroller.md)) has a baseline JIT on x86-64 Linux: one
+stencil per instruction, compiled by clang when the VM is built, copied into a code cache and patched
+at run time, as CPython 3.13's JIT does.
 
-**Result.** Typed code runs 2.9 times as fast as interpreted (1.2 to 7.0), at twice the time of
-the compiled C++ path; dynamic code 4.4 times (3.7 to 4.7). Code that is mostly generators, str
-building, exceptions or big integers gains nothing and loses up to 9%. Compiling takes about a
-microsecond an instruction. The price is 89 KB in the VM, about 2,100 lines, clang at build time and
-a second place where each fast path is written. The recommendation is in section 7.
+**Result.** Typed code runs 2.6 times as fast as interpreted (1.3 to 7.1), at 2.6 times the time of the
+compiled C++ path; dynamic code 2.9 times (2.3 to 3.7). Code whose time is the runtime's (generators,
+texts, exceptions, big integers) gains 1.2 times and loses nothing. Against CPython 3.14 that is 7.5, 7.8 and
+1.5 times. Compiling takes 20 to 40 microseconds a function. The price is 160 KB in the VM, about 2,800
+lines, a clang at build time and a second place where each fast path is written.
 
 ## 1. Use
 
 ```bash
-python runtime/vm/build.py --jit -o build/vm-jit     # needs clang as --cxx, x86-64 Linux
-SNAKEHEAD_VM_JIT=stats build/vm-jit/shvm prog.shbc    # off | N | stats | stats,N
+python runtime/vm/build.py                           # with the JIT where it can be: x86-64 Linux, a clang
+python runtime/vm/build.py --no-jit                  # without; --jit: an error where it cannot be
+SNAKEHEAD_VM_JIT=stats build/vm/shvm prog.shbc        # off | N | stats | stats,N
 ```
 
 `SNAKEHEAD_VM_JIT=N` compiles a function after N calls, returns into it and loop rounds (1,000
 by default; 1: at once), `off` interprets, `stats` prints what was compiled and at which instructions
-compiled code was left. `SNAKEHEAD_SHVM_JIT=1` in the environment makes build.py act as with
-`--jit`, for the shvms that `snakehead vm --run` builds for a program's hosts.
+compiled code was left.
+
+The stencils are compiled by build.py's `--cxx` where that is a clang, else by the `clang++` on the PATH (or
+`--jit-cxx CLANG`); the VM itself may be GCC's. Where there is no clang, shvm is built without the JIT, and
+build.py says so, once a directory. The same goes for the shvms that `snakehead vm --run`, `repl` and
+`build --kind=bundle` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
+these. A VM of another profile than `desktop`, for another system, or for one program (`--uses`) has none.
 
 The JIT is for hosts that may make code at run time. It is not for microcontrollers, iOS or
 browsers, and jit.inc refuses to compile for them.
@@ -100,52 +105,61 @@ browsers, and jit.inc refuses to compile for them.
 
 ## 3. Speed
 
-`bench/vm_jit/measure.py`, the fastest of 15 runs (milliseconds; the median in brackets). A shared
-4-CPU virtual machine (Xeon, 2.8 GHz), clang 18, CPython 3.14.6 (a uv build, `PYTHON_JIT=0` and
-`1`; `sys._jit.is_enabled()` is true with the second). Medians were up to twice the fastest here, so
-ratios use the fastest. `nbody`, `bintrees` and `aobench` are bench/'s programs with smaller sizes.
+`bench/vm_jit/measure.py`, the fastest of 7 runs (milliseconds; the median in brackets; 2026-12-25). A
+shared 4-CPU virtual machine, clang 18, CPython 3.14.6 (a uv build, `PYTHON_JIT=0` and `1`). "interpreter" is a VM
+built with `--no-jit`. `nbody`, `bintrees` and `aobench` are bench/'s programs with smaller sizes.
 
 | ms | interpreter | JIT | C++ | CPython | CPython JIT | interpreter / JIT |
 |---|---|---|---|---|---|---|
-| fib | 24.8 (32.3) | 5.1 (10.1) | 4.3 (5.1) | 32.8 (58.0) | 32.5 (50.0) | 4.9 |
-| float_loop | 37.3 (53.5) | 16.8 (18.8) | 14.7 (15.3) | 107.8 (137.0) | 106.2 (171.2) | 2.2 |
-| int_loop | 55.0 (62.7) | 7.9 (11.8) | 4.2 (6.4) | 335.9 (416.3) | 357.5 (455.2) | 7.0 |
-| sieve | 73.7 (117.5) | 25.6 (47.6) | 18.0 (24.8) | 224.5 (290.8) | 260.5 (393.1) | 2.9 |
-| matmul | 17.7 (33.5) | 5.3 (9.0) | 5.1 (6.0) | 45.9 (52.6) | 63.0 (103.5) | 3.3 |
-| words | 32.9 (59.2) | 27.2 (50.2) | 8.9 (12.5) | 39.3 (46.8) | 43.7 (68.0) | 1.2 |
-| objects | 54.6 (96.5) | 25.9 (48.0) | 8.1 (14.3) | 100.7 (128.3) | 100.7 (152.5) | 2.1 |
-| generators | 12.4 (13.2) | 13.5 (14.3) | 2.3 (2.3) | 20.8 (22.0) | 21.4 (22.3) | 0.9 |
-| closures | 11.3 (11.6) | 5.5 (5.8) | 1.8 (1.9) | 26.9 (28.2) | 34.5 (35.9) | 2.1 |
-| strings | 20.8 (21.4) | 22.3 (24.3) | 13.1 (13.6) | 22.6 (23.9) | 23.8 (24.3) | 0.9 |
-| exceptions | 47.6 (48.4) | 46.4 (49.4) | 4.5 (4.9) | 6.7 (7.0) | 8.1 (8.3) | 1.0 |
-| big | 23.5 (24.2) | 25.1 (26.8) | 15.0 (15.7) | 14.9 (16.0) | 18.3 (19.0) | 0.9 |
-| arith | 47.3 (52.0) | 10.0 (10.8) | 53.3 (55.8) | 71.6 (76.2) | 80.5 (86.3) | 4.7 |
-| dfib | 8.0 (8.2) | 1.7 (1.8) | 7.0 (7.4) | 7.6 (8.4) | 7.5 (7.9) | 4.7 |
-| dobjects | 46.3 (51.7) | 10.0 (10.7) | 102.9 (109.4) | 59.0 (67.3) | 81.0 (83.9) | 4.6 |
-| dlist | 64.3 (68.1) | 17.2 (18.9) | 65.0 (69.2) | 74.3 (83.7) | 83.8 (93.0) | 3.7 |
-| nbody | 117.3 (126.6) | 28.4 (29.3) | 9.5 (11.8) | 430.5 (468.5) | 585.9 (652.1) | 4.1 |
-| bintrees | 151.6 (166.9) | 70.2 (75.7) | 37.7 (45.1) | 245.9 (281.5) | 251.8 (279.0) | 2.2 |
-| aobench | 95.2 (101.3) | 39.5 (72.5) | 6.9 (10.4) | 331.3 (368.4) | 375.6 (555.3) | 2.4 |
+| fib | 14.4 (14.7) | 4.7 (5.1) | 3.0 (3.2) | 21.9 (22.4) | 21.4 (22.7) | 3.1 |
+| float_loop | 21.4 (21.8) | 12.9 (13.2) | 10.9 (11.1) | 70.5 (72.6) | 72.5 (74.6) | 1.7 |
+| int_loop | 32.0 (32.3) | 4.5 (5.1) | 2.1 (2.2) | 204.6 (227.4) | 213.4 (221.5) | 7.1 |
+| sieve | 39.8 (41.5) | 12.6 (12.8) | 3.7 (3.8) | 117.0 (121.5) | 119.5 (128.1) | 3.2 |
+| matmul | 9.3 (9.5) | 3.4 (3.4) | 1.4 (1.5) | 34.7 (36.3) | 33.0 (33.4) | 2.7 |
+| words | 18.0 (18.5) | 13.6 (14.1) | 5.4 (5.5) | 25.8 (27.1) | 26.0 (27.4) | 1.3 |
+| objects | 30.2 (31.4) | 14.7 (15.4) | 3.2 (3.3) | 64.3 (64.7) | 64.3 (66.5) | 2.1 |
+| generators | 9.2 (9.5) | 7.3 (7.4) | 1.8 (1.9) | 14.1 (14.3) | 14.5 (14.7) | 1.3 |
+| closures | 7.4 (7.5) | 4.4 (4.4) | 0.7 (0.8) | 19.2 (19.4) | 22.7 (23.5) | 1.7 |
+| strings | 11.1 (11.2) | 10.8 (11.2) | 6.5 (6.6) | 14.0 (14.7) | 14.8 (15.2) | 1.0 |
+| exceptions | 4.0 (4.1) | 3.3 (3.5) | 1.5 (1.5) | 4.0 (4.1) | 5.0 (5.1) | 1.2 |
+| big | 12.9 (13.0) | 13.0 (13.1) | 10.2 (10.4) | 10.1 (10.3) | 12.0 (13.1) | 1.0 |
+| item | 7.6 (8.1) | 6.9 (7.0) | 2.7 (3.0) | 6.0 (7.0) | 6.9 (7.1) | 1.1 |
+| key | 6.5 (6.9) | 6.0 (6.3) | 2.3 (2.5) | 5.5 (5.7) | 6.5 (6.7) | 1.1 |
+| here | 6.0 (6.3) | 5.3 (5.4) | 1.7 (1.8) | 6.0 (6.2) | 6.6 (6.7) | 1.1 |
+| called | 9.0 (9.5) | 7.5 (7.9) | 2.2 (2.4) | 10.3 (10.5) | 10.7 (11.7) | 1.2 |
+| deep | 28.8 (29.7) | 19.0 (19.9) | 9.2 (9.2) | 58.8 (60.4) | 69.8 (75.2) | 1.5 |
+| own | 7.3 (7.7) | 6.2 (6.9) | 2.5 (2.6) | 18.9 (19.1) | 19.8 (20.6) | 1.2 |
+| cleanup | 9.6 (10.3) | 7.6 (8.8) | 3.0 (3.2) | 25.1 (25.5) | 26.5 (27.3) | 1.3 |
+| untyped | 3.9 (5.5) | 3.4 (5.4) | 1.9 (2.5) | 5.2 (5.9) | 5.6 (6.8) | 1.1 |
+| factorials | 1.8 (2.0) | 1.8 (1.9) | 1.1 (1.1) | 2.8 (2.9) | 3.3 (3.4) | 1.0 |
+| fibonacci | 10.0 (10.2) | 9.9 (11.2) | 2.6 (2.8) | 6.1 (6.2) | 6.6 (6.6) | 1.0 |
+| texts | 8.6 (9.1) | 8.4 (9.1) | 3.7 (3.7) | 7.3 (7.4) | 7.6 (7.8) | 1.0 |
+| small_generators | 5.9 (6.2) | 5.4 (5.5) | 1.2 (1.3) | 4.8 (5.0) | 4.9 (5.2) | 1.1 |
+| comprehensions | 6.8 (7.0) | 6.3 (6.8) | 1.9 (2.0) | 6.6 (6.7) | 6.9 (7.0) | 1.1 |
+| walks | 14.6 (15.1) | 10.1 (11.0) | 2.0 (2.1) | 9.8 (10.4) | 11.4 (11.7) | 1.4 |
+| scopes | 3.2 (3.3) | 1.0 (1.1) | 0.3 (0.3) | 8.0 (8.1) | 9.2 (9.7) | 3.2 |
+| sorts | 3.8 (3.9) | 3.8 (3.9) | 1.4 (1.5) | 3.8 (3.8) | 4.0 (4.2) | 1.0 |
+| arith | 10.1 (10.6) | 4.3 (4.4) | 2.1 (2.2) | 46.0 (46.5) | 51.2 (51.6) | 2.3 |
+| dfib | 3.3 (3.4) | 1.1 (1.1) | 0.7 (0.8) | 5.0 (5.1) | 5.3 (5.3) | 3.0 |
+| dobjects | 17.3 (17.4) | 4.7 (4.8) | 1.4 (1.5) | 38.0 (39.1) | 42.7 (43.1) | 3.7 |
+| dlist | 14.2 (14.6) | 5.3 (5.4) | 4.4 (4.6) | 49.4 (49.9) | 53.4 (53.9) | 2.7 |
+| nbody | 70.1 (70.6) | 20.2 (20.3) | 5.1 (5.1) | 304.5 (312.1) | 400.2 (404.5) | 3.5 |
+| bintrees | 80.7 (81.8) | 36.3 (37.2) | 19.4 (19.9) | 162.8 (164.8) | 163.6 (165.2) | 2.2 |
+| aobench | 52.5 (53.4) | 23.8 (24.1) | 4.2 (4.3) | 219.0 (222.9) | 245.3 (257.0) | 2.2 |
 
 | geometric mean of interpreter / | JIT | C++ | JIT / C++ | CPython / JIT |
 |---|---|---|---|---|
-| typed (fib to objects, nbody, bintrees, aobench) | 2.9 | 5.8 | 2.0 | 7.1 |
-| dynamic (arith to dlist) | 4.4 | 0.8 | 0.2 | 5.3 |
-| no stencils (generators to big) | 1.1 | 3.9 | 3.5 | 0.9 |
+| typed (fib to objects, nbody, bintrees, aobench) | 2.6 | 6.9 | 2.6 | 7.5 |
+| dynamic (arith to dlist) | 2.9 | 5.5 | 1.9 | 7.8 |
+| the runtime's time (generators to sorts) | 1.2 | 3.4 | 2.8 | 1.5 |
 
-- `matmul`, `float_loop` and `fib` are within 20% of the C++ path's time, `sieve` 1.4 times it and
-  `int_loop` 1.9.
+The interpreter itself became 1.2 times as fast with this ("Nothing slower" below): against the one before,
+the JIT is 3.3 times as fast on typed code and 3.6 on dynamic.
+
 - What remains is the runtime's: `words` is dict lookups, `objects` and `bintrees` allocation. A
   faster JIT would not help those.
-- Dynamic code with the JIT was about five times as fast as the same source through the C++ path, whose
-  dynamic operations were calls of the runtime then. They are faster since: that path now takes less
-  time than the interpreting VM in all five programs of [dynamic-speed.md](dynamic-speed.md),
-  section 9 (in four of them where every name is an `Any`). The JIT has not been measured against it again.
-- `generators`, `strings` and `big` were 7 to 9% slower than interpreted: they left the compiled code
-  every iteration. They do not any more: "Nothing slower" below.
-- `exceptions` took 46 ms on the VM then, with or without the JIT, against CPython's 7. Raising was a
-  `longjmp` and an entry of the runtime for each; since exceptions are pending values
-  ([exceptions.md](exceptions.md)) it is a return from the dispatch loop: "Exceptions" below.
+- Dynamic code is at twice the time of the same source through the C++ path, whose dynamic operations
+  have fast paths of their own since [dynamic-speed.md](dynamic-speed.md).
 
 **Exceptions** (2026-12-25, another machine of the same kind; `bench/vm_jit/excs.py`, 100,000 rounds of
 each, half of them raising; the fastest of 9 runs and the median, milliseconds, no JIT). A raise and
@@ -198,12 +212,11 @@ has the programs from `factorials` on: loops whose work is the runtime's.
 
 | | |
 |---|---|
-| stencils | 420, 30.9 KB of machine code, 2,197 holes |
-| shvm's text | 1,452,623 bytes; with the JIT 1,541,910 (+89 KB) |
-| building the stencils | 1.3 s with clang 18 |
-| compiled code | 40 to 70 bytes an instruction (`typed.py`: 430 instructions, 17.3 KB; `aobench`: 744, 29.7 KB) |
-| compiling | 0.36 ms for `typed.py`'s 12 functions, 0.34 ms for `aobench`'s 22: 0.5 to 1.5 µs an instruction, two `mprotect`s a function included |
-| memory beside the code | 8 bytes a word of bytecode (the entry table) and 32 bytes a dynamic attribute or method call |
+| stencils | 432, 30.6 KB of machine code, 2,159 holes |
+| shvm's text | 2,401,277 bytes; with the JIT 2,563,564 (+162 KB, of which the dispatch loop's second copy is about 50) |
+| building the stencils | about a second with clang 18 |
+| compiled code | 45 to 65 bytes an instruction (`typed.py`: 323 instructions, 16.9 KB; `aobench`: 679, 30.2 KB) |
+| memory beside the code | 8 bytes a word of bytecode (the entry table) and 16 bytes a dynamic attribute or method call |
 
 A compile takes 20 to 40 µs a function, about 15 of them the system's (`mmap`, `mprotect`, `mremap`): with
 two `mprotect`s, which would take the right to execute from code that runs, it was about 10. The
@@ -238,41 +251,42 @@ small callees.
 
 | what | result |
 |---|---|
-| `tests/vm_test.py --corpus` with the JIT, each function compiled at its first call | all OK; 419 of 419 corpus programs as CPython |
-| the same without `--corpus`, compiled after 30 | all OK |
+| `tests/vm_test.py` with each function compiled at its first call, its host programs too | all OK |
+| the corpus's and the VM's own programs, 1,345: compiled at the first call, after 50, with the JIT off, and by a VM without it | all as CPython |
+| the same at the first call, the stencils by clang 14, 15, 16, 17, 18, 19 and 20, and the VM itself by GCC 13 | all as CPython |
+| the same at the first call under AddressSanitizer | no report; one program out of its 60 s |
 | `tests/vm_jit_test.py`: each operation with its operands in each place, on values at the limits; exceptions, recursion, generators (ended, left, closed, sent to), big ints, texts, callbacks | all OK, compiled at once, after 20 calls, and while collecting and moving |
-| the VM's 447 test images, a collection every 41 allocations with moving, against the interpreter so | 438 the same; the other 9 ran out of the time limit there and are the same at every 2,003 |
+| the same, a collection every 211 allocations with moving | 1,336 the same, 8 out of their 12 s; `gc_module` differs, as it does interpreted so |
 
-The first two ran the host programs with shvms built with the JIT, module-form hosts included.
-Not run: other CPUs than this one, clang other than 18, a sanitizer build, `perf` or a debugger's
-unwinding through compiled code (it has no unwind information).
+The CI runs the corpus compiled at the first call in one job, with `vm_jit_test.py`, and with the JIT off in
+another. Not run: other CPUs than this one, clang of another system, `perf` or a debugger's unwinding through
+compiled code (it has no unwind information), code freed while a frame is still in it (no program
+loads code in a running one yet).
 
 `vm_jit_test.py` found one error that was not the JIT's, since fixed: the shared runtime compared a
 negative int with a float wrongly (`num_cmp` in runtime/src/dynamic.cpp). The interpreter's fast path
 hid it up to 48 bits.
 
-## 7. Recommendation
+## 7. What was decided, and what is open
 
-**Worth keeping as an option, not yet as a default.** The gain on dynamic code is the reason: it is
-where the VM has no other way to be fast (the C++ path was slower there when measured: section 3), and it needs no compiler
-on the user's machine and almost no warm-up. For typed code a desktop has the C++ path, twice as fast
-again; the JIT matters there only for code that arrives at run time.
+**Decided (2026-12-25): on by default in 0.4 on x86-64 Linux; arm64 and macOS in 0.5** (SPEC.md 10). The
+gain on dynamic code was the first reason: it needs no compiler on the user's machine and almost no
+warm-up. For typed code a desktop has the C++ path, twice as fast again and more; the JIT matters there for
+code that arrives at run time. What had to come first is done:
 
-**Decided (2026-12-25): on by default in 0.4 on x86-64 Linux; arm64 and macOS in 0.5.** SPEC.md 10 has the order: nothing slower (1 and 2 below), then threads and
-freed code (3), then arm64 and macOS (section 8). 4 and 5 are open.
-
-Before it can be on by default:
-
-1. Done (section 3, "Nothing slower"): generators in compiled code, big ints and texts by helpers.
-2. Done (the same): a second jump table, and a copy of the loop for a JIT switched off.
-3. Done (section 2, "Threads" and "Freeing"). A REPL that defines a function, its caller and a class 150
+1. Section 3, "Nothing slower": generators in compiled code, big ints and texts by helpers.
+2. The same: a second jump table, and a copy of the loop for a JIT switched off.
+3. Section 2, "Threads" and "Freeing". A REPL that defines a function, its caller and a class 150
    times needs 3 KB of the cache, where each definition took 300 to 400 bytes more.
+
+Open:
+
 4. Unwind information, for debuggers and profilers.
 5. One source for the fast paths. The stencils repeat what vm.cpp's cases say; the tests above are
    what keeps them equal. Generating both from one description would be the larger change.
 
 An optimising tier is a separate question. These numbers say that it would mostly gain on float
-code with many live values (nbody and aobench are 3 and 6 times C++'s time), partly by not
+code with many live values (nbody and aobench are 4 and 6 times C++'s time), partly by not
 allocating small objects.
 
 ## 8. A second target

@@ -4,7 +4,7 @@ its own JIT (docs/design/jit.md).
 
     python bench/vm_jit/measure.py --interp SHVM --jit SHVM --snakehead EXE [--runs 5] [--no-cpp]
 
---interp: a shvm built without the JIT; --jit: one built with it (runtime/vm/build.py --jit). The
+--interp: a shvm built without the JIT (runtime/vm/build.py --no-jit); --jit: one built with it. The
 CPython is the one that runs this script. Each program is compiled once and run --runs times by
 each engine, the engines taking turns; every output must equal the interpreter's. Prints Markdown:
 the fastest and (the median) of the program's own times, in milliseconds, and the interpreter's fastest over
