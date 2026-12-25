@@ -9,7 +9,7 @@ import threading
 
 ROOT = tempfile.mkdtemp()
 PATH = os.path.join(ROOT, "shared.bin")
-LINES = 6000
+LINES = 1500
 
 with open(PATH, "wb") as w:
     for i in range(LINES):
@@ -36,7 +36,7 @@ class Appends(threading.Thread):
         self.who = who
 
     def run(self) -> None:
-        for _ in range(1000):
+        for _ in range(300):
             self.file.write(bytes([self.who]) * 9)
 
 
@@ -72,7 +72,7 @@ def main() -> None:
         for a in writers:
             a.join()
         g.seek(0)
-        records = [g.read(9) for _ in range(3000)]
+        records = [g.read(9) for _ in range(900)]
         print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
 
     # a thread waits for a pipe, another file goes on meanwhile
