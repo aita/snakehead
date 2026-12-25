@@ -1,0 +1,18 @@
+snakehead-sourcemap 1
+file or_nested_dynamic.cppm or_nested_dynamic.py
+file or_nested_dynamic.impl.cpp or_nested_dynamic.py
+22 4 def pick(s):
+24 5 return s
+28 8 def two(a):
+32 9 a = 1
+33 10 a = "s"
+34 11 return a
+f 29 35 8 two
+38 14 print(
+60 15 pick("" or pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and "z")))))))))))))))))))))))))))))))))))))))), two(1)
+1393 14 print(
+1394 15 pick("" or pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and "z")))))))))))))))))))))))))))))))))))))))), two(1)
+1395 14 print(
+1396 15 pick("" or pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and "z")))))))))))))))))))))))))))))))))))))))), two(1)
+f 39 1397 1 <module>
+1401 14 print(
