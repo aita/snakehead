@@ -227,12 +227,20 @@ Word typed_ref_item(Object* o, std::int64_t i)
     }
 }
 void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how);
+// dyn.hand: x, a list that nothing else holds, for the operation it is given to
+Word hand_word(Word x, Int levels)
+{
+    if (any_kind(x) == A_OBJ && x.p != nullptr && is_list_object(x.p) && !is_typed_ref(x.p))
+        snakehead::dyn::hand_list(x.p, static_cast<int>(levels.value()), nframes);
+    return x;
+}
 // x as an item of the typed list f, or the TypeError
 Word item_for(const FieldListW* f, Word x)
 {
     const std::uint32_t e = f->im->types[f->t].a;
     if (f->im->types[e].tag == T_TUPLE || f->im->types[e].tag == T_TUPOF)
         snakehead::dyn::refuse_field_list("a change");
+    snakehead::dyn::changing_typed(f->of);
     Word out;
     if (!dyn_to(x, f->im, e, &out))
         throw_text<TypeError>("a " + type_text(f->im, f->t) + " takes no " + any_type_name(x) + " (typed code holds the list, whose hint gives its items' type)");
@@ -243,6 +251,7 @@ Word item_for(const FieldListW* f, Word x)
 void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Word>& xs)
 {
     const auto* typed = static_cast<const FieldListW*>(v.p);
+    snakehead::dyn::changing_typed(typed->of);
     list<Word> back;   // (typed words, kept by the items they are of)
     hold_raw(back);
     for (const Word x : xs)
@@ -257,12 +266,14 @@ void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, co
 }
 void erase_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step)
 {
+    snakehead::dyn::changing_typed(static_cast<const FieldListW*>(v.p)->of);
     visit_list(static_cast<const FieldListW*>(v.p)->of, [&](auto l) { l.erase_slice(lo, hi, step); });
 }
 // A change of a whole typed list, by f of a list of Anys with its items, which go back into it
 template <class F>
 Word change_typed(Word v, F&& f)
 {
+    snakehead::dyn::changing_typed(static_cast<const FieldListW*>(v.p)->of);
     list<Word> items;
     const std::int64_t n = list_size(v.p);
     for (std::int64_t i = 0; i < n; i++)
@@ -1409,14 +1420,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         const snakehead::gc::Type* want = list_storage(im, d.a);
         if (is_field_list(w)) {   // the list itself, or a list of its own
             const auto* f = static_cast<const FieldListW*>(w.p);
-            if (f->of->type == want && ((im == f->im && t == f->t) || im->types[d.a].tag == T_INT || im->types[d.a].tag == T_FLOAT
+            if (plain_type(f->of) == want && ((im == f->im && t == f->t) || im->types[d.a].tag == T_INT || im->types[d.a].tag == T_FLOAT
                                         || im->types[d.a].tag == T_BOOL || type_text(im, t) == type_text(f->im, f->t))) {
                 *out = wp(f->of);
                 return true;
             }
             *out = w = wp(any_list_of(w.p));
         }
-        if (w.p->type == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p)))
+        if (plain_type(w.p) == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p)))
             return true;
         if (want == nullptr)
             return false;
@@ -1515,7 +1526,7 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
     case T_OPT: return lend_word(w, im, d.a, out, how);
     case T_UNION:   // the member it was converted to (union_takes: the first)
         for (const std::uint32_t m : d.items)
-            if (Word x; im->types[m].tag == T_LIST && any_kind(out) == A_OBJ && list_storage(im, im->types[m].a) == out.p->type
+            if (Word x; im->types[m].tag == T_LIST && any_kind(out) == A_OBJ && list_storage(im, im->types[m].a) == plain_type(out.p)
                         && dyn_to(w, im, m, &x))
                 return lend_word(w, im, m, out, how);
         return;
@@ -1523,17 +1534,22 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
         const std::string type = type_text(im, t);
         const TypeTag e = im->types[d.a].tag;
         if (is_field_list(w)) {
+            if (static_cast<const FieldListW*>(w.p)->of == out.p && (how == Given::Back || how == Given::Refuse))
+                snakehead::dyn::changing_typed(out.p);
             if (static_cast<const FieldListW*>(w.p)->of != out.p && how != Given::Read && how != Given::Hold)
                 throw_text<TypeError>("a " + type_text(static_cast<const FieldListW*>(w.p)->im, static_cast<const FieldListW*>(w.p)->t)
                                       + " given where typed code keeps or changes a " + type);
             return;
         }
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(w.p, nframes) : 0;
         const std::int64_t n = list_size(out.p);
         bool same = true;
         if (how == Given::Back && (e == T_INT || e == T_FLOAT))
             for (std::int64_t i = 0; i < n && same; i++)
                 same = any_kind(list_get(w.p, i)) == (e == T_INT ? A_INT : A_FLOAT);
-        snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same);
+        if (hand == 0)
+            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same);
+        const snakehead::dyn::HandedItems inside{hand - 1};
         if (e == T_LIST || e == T_OPT || e == T_TUPLE || e == T_TUPOF)
             for (std::int64_t i = 0; i < n; i++)
                 lend_word(list_get(w.p, i), im, d.a, list_get(out.p, i), how);
@@ -2263,6 +2279,11 @@ int ranges_or_views_equal(Word a, Word b)
 
 bool dyn_compare(DOp op, Word a, Word b)
 {
+    if ((op == DOp::Is || op == DOp::IsNot) && is_field_list(a) != is_field_list(b)) {
+        const Word typed = is_field_list(a) ? a : b, other = is_field_list(a) ? b : a;
+        if (any_kind(other) == A_OBJ && other.p != nullptr && is_any_list(other.p))
+            snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
+    }
     if (op == DOp::Is || op == DOp::IsNot)
         return (a.u == b.u || same_typebox(a, b)
                 || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
@@ -3889,6 +3910,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "clear" && n == 1 && kws.empty()) {
             erase_typed(v, nullptr, nullptr, Int(1));
             return wp(nullptr);
+        }
+        if (DOp op; kws.empty() && snakehead::dyn::dunder_operation(name, n - 1, op) && (op == DOp::SetItem || op == DOp::DelItem)) {
+            Word x[3] = {v, args[1], n > 2 ? args[2] : wp(nullptr)};   // on the list itself, not on its copy
+            return dyn_exec(op, "", x, n);
         }
         if (snakehead::dyn::changes_list(name))
             return change_typed(v, [&](Word l) {

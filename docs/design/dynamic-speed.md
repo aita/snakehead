@@ -172,6 +172,17 @@ by copying. A copy that anything else can see is a wrong program. So:
    A list that takes no change has a header type of its own, which each change compares (`list<T>::changing`), and
    no read does. On the C++ path that is 1% of the instructions of the engine of section 9, none of section 9's programs,
    4% of a loop of nothing but `append` and `pop`, and 12% of one of nothing but `xs[i] = k`. The VM tests the type there anyway.
+   The new list has a header type of its own as well (`CopyType`; no list has a word more), and dynamic code asks for it before it
+   changes a typed list: the runtime where the list is in an `Any`, else a call that `Opt.Lend` writes before the change
+   (`own_list`). Not for a list that the function made, nor for a field or a module variable that only such lists are stored in, and once
+   for a local that is not assigned again, before a loop that changes it at every turn. Typed modules have nothing new. Measured: no
+   more instructions in typed code, on both back ends; in a loop of nothing but `if c: xs[i] = k` on a parameter, 2.5 (28%) in C++ and 37 (23%) in the VM.
+   A list written in the operation that gives it (`h.xs = [i, 1]`, `rows.append([i])`, `f([i])` of a value `f`) has no other holder,
+   so neither list is marked: `Opt.Lend` (`handing`) puts `dyn::hand` around the argument, with the levels of lists that are written there,
+   and `dyn::handed_over` around the operation. The conversion finds the list among those handed at its own level of calls; the code that the
+   operation calls is at another, where the list is any other's (it may keep it), and a raise forgets them. Only for an operation that may
+   reach typed code taking a list (an attribute, a method, a parameter of such a type, a typed list of lists). In instructions:
+   `h.xs = [i, 1]` 1073 to 903 in C++ (no marks) and 3770 to 3943 in the VM; an `append([i, 1])` to a list of dynamic code 885 to 909 and 1371 to 1578.
 5. The same for dicts and sets, whose keys keep the hash they have.
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
