@@ -14,7 +14,7 @@
 // memory (sys_file), so that a file the program let go of is flushed and closed when the collector
 // finds it, and those still open at the program's end then.
 //
-// Narrower than typeshed: a path is a str or a PathLike of one; write() takes a bytes, readinto() a bytearray, and the compiler gives them what a memoryview shows; no
+// Narrower than typeshed: a path is a str or a PathLike of one; write() takes a bytes; readinto() a bytearray; no
 // opener=, detach() or memoryview; the buffered classes take a FileIO; newlines is no tuple; no weak references, and no
 // attributes set on a file but its own. UnsupportedOperation derives from OSError alone (a class has
 // one base), where CPython's is a ValueError too.
