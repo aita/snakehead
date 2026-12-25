@@ -53,7 +53,7 @@ path and the VM against CPython and Cython, with the instructions of a step unde
 `--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md
 has the figures).
 
-`bench/awfy/` and `bench/duum/` measure whole programs without hints against PyPy: "Code without hints, against
+`bench/awfy/`, `bench/pyperformance/` and `bench/duum/` measure whole programs without hints against PyPy: "Code without hints, against
 PyPy" below.
 
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
@@ -69,28 +69,31 @@ collector stops threads (docs/memory.md, "The pauses of threads"); `bench/vm_jit
 
 ## Code without hints, against PyPy
 
-The measure of code without hints is that no program is slower than under PyPy (SPEC.md section 10, 0.4). Two
+The measure of code without hints is that no program is slower than under PyPy (SPEC.md section 10, 0.4). Three
 scripts, for programs that are not ours:
 
 ```
 python bench/awfy/measure.py       # are-we-fast-yet's 14 programs; --only NAME, --runs, --seconds, --json FILE
+python bench/pyperformance/measure.py   # six programs of pyperformance; the same options
 python bench/duum/measure.py       # duum, a Doom engine: frames a second; --frames, --runs, --no-check, --json FILE
 ```
 
-Both need the network at their first run: what they fetch is kept in `SNAKEHEAD_BENCH_CACHE`, or
+All need the network at their first run: what they fetch is kept in `SNAKEHEAD_BENCH_CACHE`, or
 `snakehead-bench` in the user's cache directory, and is checked by its hash at each run (`bench/fetch.py`).
 No test of the CI runs them. PyPy is `PYPY`, or `pypy3` on PATH; CPython is the interpreter that runs the
 script; an engine the machine lacks is left out. `--tree DIR` measures another checkout of Snakehead, its
-compiler and its runtime.
+compiler and its runtime; `--before DIR` a second one in the same turns, which tells a change from the machine's noise.
 
 | what is fetched | pinned at | licence |
 |---|---|---|
 | [are-we-fast-yet](https://github.com/smarr/are-we-fast-yet) | commit 18be3568b637 | several, by program: its `LICENSE.md` (MIT, a BSD licence and others) |
+| [pyperformance](https://github.com/python/pyperformance) 1.14.0 | commit 2ab96f98f982 | MIT |
 | [duum](https://github.com/hmofet/duum) | commit 4eac9d5a7214 | MPL-2.0 |
 | [Freedoom](https://github.com/freedoom/freedoom) 0.13.0, the levels | the SHA-256 of its archive | a BSD licence, `COPYING.txt` in the archive |
 
 None of it is in this repository. duum's files are built as they are; are-we-fast-yet's get the line
-`# snakehead: dynamic`, and `run.py` an import in place of `__import__(name)`. `bench/duum/` holds the
+`# snakehead: dynamic`, and `run.py` an import in place of `__import__(name)`;
+in pyperformance's a loop that times the calls stands in place of pyperf, for every engine. `bench/duum/` holds the
 platform duum asks for (no window, no sound), the input of the run and the program that times it. Every engine
 must give CPython 3.14's pictures and game state, for 1200 frames and 54 still views, before it is timed.
 
@@ -104,6 +107,23 @@ duum, frames a second at 320x200, three runs in turns:
 | Snakehead | 186.6 | 184.2, 186.6, 184.8 |
 | CPython | 37.3 | 35.2, 37.3, 37.1 |
 | PyPy | 144.0 | 138.6, 144.0, 133.4 |
+
+What it costs to compile: 7.2 s of the compiler alone, 1,145 KB of C++ and 1,391 KB of machine code for `engine.py`,
+and 3,383 KB for the whole program.
+
+pyperformance, milliseconds a call, the fastest:
+
+| program | Snakehead | PyPy | CPython | Snakehead / PyPy |
+|---|---:|---:|---:|---:|
+| richards | 3.53 | 1.04 | 25.79 | 3.41 |
+| nqueens | 57.44 | 35.86 | 53.54 | 1.60 |
+| fannkuch | 190.40 | 63.75 | 224.58 | 2.99 |
+| nbody | 3.94 | 6.79 | 56.63 | 0.58 |
+| chaos | 10.60 | 7.09 | 33.63 | 1.49 |
+| deltablue | does not build | 0.28 | 1.73 |  |
+
+deltablue does not build: it has a class whose base is `list` ("unknown base class list"). The geometric mean of the
+other five is 1.70.
 
 are-we-fast-yet, milliseconds an iteration, the fastest:
 
