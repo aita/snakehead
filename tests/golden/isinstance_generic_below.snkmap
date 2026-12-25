@@ -1,0 +1,64 @@
+snakehead-sourcemap 1
+file isinstance_generic_below.cppm isinstance_generic_below.py
+19 6 class Base[T]:
+35 7 def __init__(self, t: T) -> None:
+37 8 self.v = t
+41 10 def look(self) -> int:
+43 11 return 7
+62 14 class Sub[T, U](Base[T]):
+75 15 def __init__(self, t: T, u: U) -> None:
+80 16 super().__init__(t)
+81 17 self.u = u
+f 76 82 15 __init__
+108 20 class Fixed[U](Base[int]):
+121 21 def __init__(self, u: U) -> None:
+126 22 super().__init__(1)
+127 23 self.u = u
+f 122 128 21 __init__
+150 26 class Lst[A](Base[list[A]]):
+162 27 def __init__(self, a: A) -> None:
+169 28 super().__init__([a])
+f 163 172 27 __init__
+193 31 class Fn[U](Base[Callable[[U], int]]):
+206 32 def __init__(self, f: Callable[[U], int], u: U) -> None:
+211 33 super().__init__(f)
+212 34 self.u = u
+f 207 213 32 __init__
+235 37 class Plain:
+243 41 class G[U](Plain):
+256 42 def __init__(self, u: U) -> None:
+258 43 self.u = u
+file isinstance_generic_below.impl.cpp isinstance_generic_below.py
+28 46 def num(s: str) -> int:
+30 47 return len(s)
+34 50 def kind(b: Base[int] | None) -> str:
+41 51 if isinstance(b, Sub):
+43 52 return f"sub {b.look()}"
+48 53 if isinstance(b, (Fixed, Lst)):
+51 54 return f"fixed {b.look()}"
+57 55 return "none"
+f 35 58 50 kind
+61 58 def main() -> None:
+78 59 a: Base[int] = Sub(1, "x")
+82 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
+87 61 b: Base[int] = Fixed("x")
+90 62 print(isinstance(b, Sub), isinstance(b, Fixed))
+94 63 c: Base[list[int]] = Lst(3)
+98 64 print(isinstance(c, Lst))
+101 65 d: Base[Callable[[str], int]] = Fn(num, "a")
+107 66 print(isinstance(d, Fn))
+110 67 e: Plain = G(3)
+113 68 print(isinstance(e, G))
+116 69 if isinstance(a, Sub):
+118 70 print("sub")
+124 72 case Fixed():
+126 73 print("fixed")
+130 74 case Sub():
+132 75 print("match")
+136 77 print("none")
+142 78 f: Base[int] | None = b
+145 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
+163 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
+f 62 188 58 main
+191 83 main()
+f 192 199 1 <module>
