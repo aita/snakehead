@@ -20,6 +20,9 @@ import arcade.board;
 
 namespace snk::arcade::rules {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "arcade/rules.py";
 
 // L14: def walk(b: Board, moves: list[Move]) -> int:

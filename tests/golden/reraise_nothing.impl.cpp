@@ -15,6 +15,7 @@ import snakehead;
 
 namespace snk::reraise_nothing {
 
+namespace py = snakehead;
 using py::KeyError, py::str;
 
 constexpr const char* snk_file_ = "reraise_nothing.py";

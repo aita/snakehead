@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::bigint_exception_args {
 
-using py::KeyError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "bigint_exception_args.py";
 

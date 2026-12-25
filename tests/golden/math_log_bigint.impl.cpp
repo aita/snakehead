@@ -16,7 +16,8 @@ import math;
 
 namespace snk::math_log_bigint {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "math_log_bigint.py";
 

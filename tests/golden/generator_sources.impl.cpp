@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::generator_sources {
 
-using py::dict, py::fn, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "generator_sources.py";
 

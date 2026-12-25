@@ -21,6 +21,9 @@ import host;
 
 namespace snk::reentry {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "reentry.py";
 
 // L12: def __init__(self, i: int) -> None:

@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file unicode_error_attributes.cppm unicode_error_attributes.py
 file unicode_error_attributes.impl.cpp unicode_error_attributes.py
-27 6 def main() -> None:
-38 7 try:
-39 8 b"\xff".decode("utf-8")
-l 39 40
-42 10 print(e.start, e.end, e.reason, e.encoding, e.object)
-l 41 49
-50 11 try:
-51 12 b"ab\xc3".decode()
-l 51 52
-54 14 print(e.start, e.end, e.reason, e.object, len(e.object), e)
-l 53 63
-64 15 try:
-65 16 b"ok\x80\x81".decode("ascii")
-l 65 66
-68 18 print(e.encoding, e.start, e.end, e.reason)
-l 67 73
-74 19 try:
-75 20 "\xe9".encode("ascii")
-l 75 76
-78 22 print(e.start, e.end, e.reason, e.encoding, e.object)
-l 77 85
-86 23 try:
-87 24 "a\u20ac\u20acb".encode("latin-1")
-l 87 88
-90 26 print(e)
-92 27 if isinstance(e, UnicodeEncodeError):
-94 28 print(e.start, e.end, e.object, e.object[e.start:e.end])
-l 89 109
-110 29 try:
-112 30 print("ab" + chr(0xD800) + chr(0xDC00) + "c")
-l 111 116
-118 32 print(e.encoding, e.start, e.end, e.reason, len(e.object))
-l 117 125
-126 33 try:
-128 34 raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
-l 127 130
-132 36 print(e.encoding, e.start, e.end, e.reason, e.object)
-l 131 139
-f 28 140 6 main
-143 39 main()
-f 144 148 1 <module>
+28 6 def main() -> None:
+39 7 try:
+40 8 b"\xff".decode("utf-8")
+l 40 41
+43 10 print(e.start, e.end, e.reason, e.encoding, e.object)
+l 42 50
+51 11 try:
+52 12 b"ab\xc3".decode()
+l 52 53
+55 14 print(e.start, e.end, e.reason, e.object, len(e.object), e)
+l 54 64
+65 15 try:
+66 16 b"ok\x80\x81".decode("ascii")
+l 66 67
+69 18 print(e.encoding, e.start, e.end, e.reason)
+l 68 74
+75 19 try:
+76 20 "\xe9".encode("ascii")
+l 76 77
+79 22 print(e.start, e.end, e.reason, e.encoding, e.object)
+l 78 86
+87 23 try:
+88 24 "a\u20ac\u20acb".encode("latin-1")
+l 88 89
+91 26 print(e)
+93 27 if isinstance(e, UnicodeEncodeError):
+95 28 print(e.start, e.end, e.object, e.object[e.start:e.end])
+l 90 110
+111 29 try:
+113 30 print("ab" + chr(0xD800) + chr(0xDC00) + "c")
+l 112 117
+119 32 print(e.encoding, e.start, e.end, e.reason, len(e.object))
+l 118 126
+127 33 try:
+129 34 raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
+l 128 131
+133 36 print(e.encoding, e.start, e.end, e.reason, e.object)
+l 132 140
+f 29 141 6 main
+144 39 main()
+f 145 149 1 <module>

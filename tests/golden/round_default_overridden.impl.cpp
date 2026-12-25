@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::round_default_overridden {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "round_default_overridden.py";
 
 // L4: def __round__(self, ndigits: int = 1) -> int:

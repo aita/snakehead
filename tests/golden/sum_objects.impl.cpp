@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::sum_objects {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "sum_objects.py";
 

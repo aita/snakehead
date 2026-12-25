@@ -916,6 +916,12 @@ STRESS_NOT_RUN: dict[str, str] = {
 # Programs that are not run on Windows, and why
 WINDOWS_NOT_RUN = {
     "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
+    "mmap_unix": "mmap has no flags=, prot= or madvise() there",
+}
+
+# Programs that are not run on WebAssembly, and why
+WASM_NOT_RUN = {
+    "mmap_two_maps": "a map of a file is a copy of it there (docs/differences.md)",
 }
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
@@ -1135,6 +1141,9 @@ def main() -> int:
             continue
         if program in CHILDREN and (sys.platform == "win32" or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports subprocess, which Windows and WebAssembly do not have yet | | | |")
+            continue
+        if toolchains == ["wasm"] and program in WASM_NOT_RUN:
+            rows.append(f"| {program} | | not run on WebAssembly: {WASM_NOT_RUN[program]} | | | |")
             continue
         if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
             rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")

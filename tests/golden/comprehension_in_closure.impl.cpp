@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::comprehension_in_closure {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::set;
 
 constexpr const char* snk_file_ = "comprehension_in_closure.py";
 

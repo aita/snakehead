@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::except_as_leaving {
 
-using py::RuntimeError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::RuntimeError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "except_as_leaving.py";
 

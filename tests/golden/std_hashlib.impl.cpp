@@ -18,6 +18,7 @@ import random;
 
 namespace snk::std_hashlib {
 
+namespace py = snakehead;
 using py::Exception, py::Int, py::Optional, py::OverflowError, py::ValueError, py::bytes, py::list,
         py::str;
 

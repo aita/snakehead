@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::decorators_closures {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_closures.py";
 

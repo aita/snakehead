@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::function_values_in_comprehension {
 
-using py::LookupError, py::ValueError;
+namespace py = snakehead;
+using py::Int, py::LookupError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "function_values_in_comprehension.py";
 

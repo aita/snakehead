@@ -16,6 +16,7 @@ import snakehead;
 
 namespace snk::sorted_set_kinds {
 
+namespace py = snakehead;
 using py::Int, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "sorted_set_kinds.py";

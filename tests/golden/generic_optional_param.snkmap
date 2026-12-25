@@ -25,12 +25,12 @@ f 82 92 15 total
 142 32 return b.v
 file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
-20 35 def main() -> None:
-33 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
-37 37 n = Node(1, Node(2, Node(3)))
-41 38 print(n.v, n.total(), n.nxt is None)
-44 39 s = Node("a")
-45 40 print(s.v, s.nxt is None)
-46 41 h = Holder(Box(2.5))
-49 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 21 59 35 main
+21 35 def main() -> None:
+34 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
+38 37 n = Node(1, Node(2, Node(3)))
+42 38 print(n.v, n.total(), n.nxt is None)
+45 39 s = Node("a")
+46 40 print(s.v, s.nxt is None)
+47 41 h = Holder(Box(2.5))
+50 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
+f 22 60 35 main

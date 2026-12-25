@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::std_re_threads {
 
-using py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "std_re_threads.py";
 

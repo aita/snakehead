@@ -17,8 +17,9 @@ import math;
 
 namespace snk::dynamic_math_floor {
 
-using py::Exception, py::OverflowError, py::TypeError, py::ValueError, py::bytearray, py::fn,
-        py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::OverflowError, py::TypeError, py::ValueError,
+        py::bytearray, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_math_floor.py";
 

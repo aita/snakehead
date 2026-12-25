@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::generic_key_raises {
 
-using py::Exception, py::KeyError, py::OverflowError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::OverflowError, py::ValueError, py::dict, py::list,
+        py::set, py::str;
 
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Key::init_(Int n)

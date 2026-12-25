@@ -16,6 +16,9 @@ import methlib;
 
 namespace snk::methmain {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "methmain.py";
 
 // L16: @mine def m(self, x: int) -> int:

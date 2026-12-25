@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::dynamic_cpp_containers {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::Iterator, py::KeyError, py::RuntimeError, py::StopIteration,
         py::TypeError, py::UnboundLocalError, py::ValueError, py::list, py::str;
 

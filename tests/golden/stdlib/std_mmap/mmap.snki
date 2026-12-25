@@ -7,7 +7,6 @@ const ACCESS_WRITE: int = 2
 const ACCESS_COPY: int = 3
 const PROT_READ: int = 1
 const PROT_WRITE: int = 2
-const MADV_WILLNEED: int = 3
 def _wait_for_readers() -> bool: noalloc
 class _Views(snakehead_memoryview.Export): heap
   field _held: cdata_struct_Ssys_export_P_Msnakehead_system
@@ -58,4 +57,4 @@ class mmap(snakehead_memoryview.Memory): heap
   def __repr__() -> str: may raise Exception, IndexError, ValueError; may allocate
 def mmap___iter__(self: mmap) -> Iterator[bytes]: generator; may raise ValueError, Exception; may allocate; escapes self
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 949798ca58a243a2b4c3b38a4619b3a2
+cpp-interface 237b21547b25cbfa5103fb39bfbb8234

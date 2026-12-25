@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::sort_key_fault {
 
-using py::BaseException, py::IndexError, py::ZeroDivisionError, py::fn, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::IndexError, py::Int, py::ZeroDivisionError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "sort_key_fault.py";
 

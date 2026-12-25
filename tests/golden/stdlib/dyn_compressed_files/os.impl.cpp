@@ -39,7 +39,8 @@ import snakehead_osbase;
 
 namespace snk::os {
 
-using py::OSError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::ValueError, py::bytes, py::list, py::none, py::str;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);

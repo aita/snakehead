@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_reads {
 
-using py::IndexError, py::Optional, py::fn;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::fn, py::list, py::str;
 
 // L8: def __init__(self, v: int) -> None:
 SNK_SMALL void Node::init_(Int v)

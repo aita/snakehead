@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::taken_after_arguments {
 
-using py::ValueError, py::fn, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "taken_after_arguments.py";
 

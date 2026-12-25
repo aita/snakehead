@@ -22,7 +22,8 @@ import itertools;
 
 namespace snk::std_counted_args {
 
-using py::Iterator, py::Optional, py::TypeError, py::list, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::TypeError, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_counted_args.py";
 

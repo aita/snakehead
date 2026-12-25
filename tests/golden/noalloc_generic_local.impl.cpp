@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::noalloc_generic_local {
 
-using py::bytearray, py::bytes, py::set;
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::dict, py::frozenset, py::list, py::set, py::str;
 
 // L51: def __init__(self, x: int) -> None:
 SNK_SMALL void Point::init_(Int x)

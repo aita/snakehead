@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::isinstance_generic {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 // L8: def name(self) -> str:
 str A::name()

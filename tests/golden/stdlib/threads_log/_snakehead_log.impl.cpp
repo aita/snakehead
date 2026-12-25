@@ -30,7 +30,9 @@ import snakehead;
 
 namespace snk::_snakehead_log {
 
-using py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // (the __init__ @dataclass generates)

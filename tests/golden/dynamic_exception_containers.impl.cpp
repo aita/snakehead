@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::dynamic_exception_containers {
 
-using py::BaseException, py::Int, py::KeyError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_containers.py";
 

@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::unpack_wide_values {
 
-using py::dict, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "unpack_wide_values.py";
 

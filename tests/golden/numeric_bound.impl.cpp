@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::numeric_bound {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 // L43: def __init__(self) -> None:
 SNK_SMALL void Sums::init_()
 {

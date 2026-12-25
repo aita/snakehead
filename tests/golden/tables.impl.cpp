@@ -23,6 +23,9 @@ import rules;
 
 namespace snk::tables {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "tables.py";
 
 // L30: def __init__(self) -> None:

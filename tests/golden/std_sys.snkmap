@@ -2,54 +2,54 @@ snakehead-sourcemap 1
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 41 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
-g 29
-35 36 def __init__(self) -> None:
-37 37 self.max = 1.7976931348623157e308
-38 38 self.max_exp = 1024
-39 39 self.max_10_exp = 308
-40 40 self.min = 2.2250738585072014e-308
-41 41 self.min_exp = -1021
-42 42 self.min_10_exp = -307
-43 43 self.dig = 15
-44 44 self.mant_dig = 53
-45 45 self.epsilon = 2.220446049250313e-16
-46 46 self.radix = 2
-47 47 self.rounds = 1
-51 49 def __repr__(self) -> str:
-61 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-63 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-65 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-66 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-75 21 def _platform() -> str: ...
-86 58 def _sys_getdefaultencoding() -> str:
-88 60 return "utf-8"
-98 68 def _sys_exit(status: int | str | None = None, /) -> None:
-103 75 sys.exit(status)
-107 24 _sys_platform: str = _platform()
-110 25 _sys_byteorder: str = "little"
-111 26 _sys_maxunicode: int = 0x10FFFF
-113 55 _sys_float_info = float_info()
-119 24 _sys_platform: str = _platform()
+g 32
+38 36 def __init__(self) -> None:
+40 37 self.max = 1.7976931348623157e308
+41 38 self.max_exp = 1024
+42 39 self.max_10_exp = 308
+43 40 self.min = 2.2250738585072014e-308
+44 41 self.min_exp = -1021
+45 42 self.min_10_exp = -307
+46 43 self.dig = 15
+47 44 self.mant_dig = 53
+48 45 self.epsilon = 2.220446049250313e-16
+49 46 self.radix = 2
+50 47 self.rounds = 1
+54 49 def __repr__(self) -> str:
+64 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+66 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+68 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+69 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+78 21 def _platform() -> str: ...
+89 58 def _sys_getdefaultencoding() -> str:
+91 60 return "utf-8"
+101 68 def _sys_exit(status: int | str | None = None, /) -> None:
+106 75 sys.exit(status)
+110 24 _sys_platform: str = _platform()
+113 25 _sys_byteorder: str = "little"
+114 26 _sys_maxunicode: int = 0x10FFFF
+116 55 _sys_float_info = float_info()
+122 24 _sys_platform: str = _platform()
 file std_sys.cppm std_sys.py
 file std_sys.impl.cpp std_sys.py
-27 7 def leave(how: Callable[[int | str | None], None]) -> None:
-31 8 how(3)
-f 28 33 7 leave
-36 11 def main() -> None:
-40 12 print(sys.platform in ("linux", "darwin", "win32", "emscripten"), sys.byteorder, sys.maxunicode, sys.getdefaultencoding())
-46 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
-51 14 print(sys.float_info)
-53 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
-54 17 if sys.platform == "win32":
-55 18 print("windows"[:0], end="")
-57 19 try:
-58 20 leave(sys.exit)
-l 58 59
-61 22 print("exit", e.code)
-l 60 64
-66 23 sys.exit(0)
-f 37 67 11 main
-70 1 """sys: platform, float_info, version_info and exit as a value."""
-76 26 main()
-f 71 77 1 <module>
-81 1 """sys: platform, float_info, version_info and exit as a value."""
+28 7 def leave(how: Callable[[int | str | None], None]) -> None:
+32 8 how(3)
+f 29 34 7 leave
+37 11 def main() -> None:
+41 12 print(sys.platform in ("linux", "darwin", "win32", "emscripten"), sys.byteorder, sys.maxunicode, sys.getdefaultencoding())
+47 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
+52 14 print(sys.float_info)
+54 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
+55 17 if sys.platform == "win32":
+56 18 print("windows"[:0], end="")
+58 19 try:
+59 20 leave(sys.exit)
+l 59 60
+62 22 print("exit", e.code)
+l 61 65
+67 23 sys.exit(0)
+f 38 68 11 main
+71 1 """sys: platform, float_info, version_info and exit as a value."""
+77 26 main()
+f 72 78 1 <module>
+82 1 """sys: platform, float_info, version_info and exit as a value."""

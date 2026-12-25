@@ -216,6 +216,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
   registers conservatively. After `release()` it does not; a compiled program knows exactly.
+- On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
+  map and `read()`, do not see each other's writes before that.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)

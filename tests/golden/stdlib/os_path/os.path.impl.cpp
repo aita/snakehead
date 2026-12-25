@@ -33,6 +33,9 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
+namespace py = snakehead;
+using py::Optional, py::str, py::tuple_of;
+
 // L50: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
 bool isabs(std::variant<::snk::snakehead_files::PathLike*, str> s)

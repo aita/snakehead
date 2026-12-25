@@ -13,7 +13,8 @@ import snakehead;
 
 namespace snk::dyn_int_of_bool {
 
-using py::Int, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_int_of_bool.py";
 

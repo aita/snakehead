@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::union_methods {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::list, py::none, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "union_methods.py";
 

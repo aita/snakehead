@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::generator_close_raises {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int;
+
 constexpr const char* snk_file_ = "generator_close_raises.py";
 
 fragile::fragile() {}

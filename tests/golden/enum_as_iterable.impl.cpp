@@ -23,7 +23,9 @@ import itertools;
 
 namespace snk::enum_as_iterable {
 
-using py::dict, py::fn, py::frozenset, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::frozenset, py::list, py::set,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "enum_as_iterable.py";
 

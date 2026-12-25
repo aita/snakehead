@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::exception_text_deep {
 
-using py::Any, py::RecursionError, py::dict, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::RecursionError, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "exception_text_deep.py";
 

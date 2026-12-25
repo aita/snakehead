@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::closure_defaults {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "closure_defaults.py";
 
 // L7: def trace(label: str, n: int) -> int:

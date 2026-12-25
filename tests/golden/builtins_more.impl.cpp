@@ -26,7 +26,9 @@ import snakehead;
 
 namespace snk::builtins_more {
 
-using py::dict, py::fn, py::frozenset, py::set;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::frozenset, py::list, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "builtins_more.py";
 

@@ -19,6 +19,7 @@ import time;
 
 namespace snk::std_time {
 
+namespace py = snakehead;
 using py::Int, py::fn;
 
 constexpr const char* snk_file_ = "std_time.py";

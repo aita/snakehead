@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::fixed_of_big {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "fixed_of_big.py";
 

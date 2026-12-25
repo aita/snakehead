@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::typevar_generics {
 
-using py::bytes;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::list, py::str;
 
 // L12: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(str name)

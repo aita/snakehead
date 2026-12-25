@@ -18,7 +18,9 @@ import csv._writer;
 
 namespace snk::std_csv {
 
-using py::Exception, py::Iterator, py::Optional, py::TypeError, py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::Optional, py::TypeError, py::ValueError,
+        py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_csv.py";
 

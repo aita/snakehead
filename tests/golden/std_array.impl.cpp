@@ -17,8 +17,9 @@ import snakehead;
 
 namespace snk::std_array {
 
-using py::Exception, py::IndexError, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::list;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::OverflowError, py::TypeError, py::ValueError,
+        py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_array.py";
 

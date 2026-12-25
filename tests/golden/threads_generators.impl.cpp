@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_generators {
 
-using py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_generators.py";
 

@@ -2825,6 +2825,10 @@ static sys_map *map_new(int64_t fd, int64_t length, int64_t shared, int64_t prot
         } else {
             flags |= MAP_ANONYMOUS;
         }
+        if (m->length == 0) {   /* (Emscripten's mmap() takes it) */
+            m->failed = -sys_code(EINVAL);
+            return m;
+        }
         p = mmap(NULL, (size_t)m->length, (int)prot, flags, m->fd, (off_t)offset);
         if (p == MAP_FAILED)
             m->failed = sys_error();
@@ -3042,9 +3046,12 @@ static int64_t map_flush(sys_map *m, int64_t start, int64_t n)
 
 static int64_t map_advise(sys_map *m, int64_t advice, int64_t start, int64_t n)
 {
-#if defined(_WIN32) || defined(__EMSCRIPTEN__)
+#if defined(_WIN32)
     (void)m; (void)advice; (void)start; (void)n;
     return -sys_code(EINVAL);
+#elif defined(__EMSCRIPTEN__)   /* (the memory is there whatever is advised) */
+    (void)m; (void)start; (void)n;
+    return advice >= 0 && advice <= 4 ? 0 : -sys_code(EINVAL);
 #else
     return madvise(m->at + start, (size_t)n, (int)advice) == 0 ? 0 : sys_error();
 #endif

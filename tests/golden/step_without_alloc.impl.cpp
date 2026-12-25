@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::step_without_alloc {
 
-using py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::fn, py::list, py::str;
 
 // L9: def __enter__(self) -> None:
 SNK_SMALL void Quiet::enter_() {}

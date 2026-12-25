@@ -6,21 +6,21 @@ g 56
 g 59
 60 2 class L(Exception):
 file dynamic_exception_in_args.impl.cpp dynamic_exception_in_args.py
-23 3 def __str__(self):
-25 4 return "loud"
-29 6 def __repr__(self):
-31 7 return "L!"
-35 10 def f(x):
-41 11 try:
-43 12 raise ValueError(x)
-l 42 44
-46 14 print(str(e), repr(e), e, [e], f"{e}", {"a": e})
-l 45 58
-f 36 59 10 f
-62 17 f(L("a"))
-68 18 f([L("a"), 1])
-71 19 f((L("a"), 1))
-74 20 f(KeyError(L("b")))
-78 21 print(L("c"), [L("c")], repr(L("c")))
-f 63 86 1 <module>
-90 17 f(L("a"))
+25 3 def __str__(self):
+27 4 return "loud"
+31 6 def __repr__(self):
+33 7 return "L!"
+37 10 def f(x):
+43 11 try:
+45 12 raise ValueError(x)
+l 44 46
+48 14 print(str(e), repr(e), e, [e], f"{e}", {"a": e})
+l 47 60
+f 38 61 10 f
+64 17 f(L("a"))
+70 18 f([L("a"), 1])
+73 19 f((L("a"), 1))
+76 20 f(KeyError(L("b")))
+80 21 print(L("c"), [L("c")], repr(L("c")))
+f 65 88 1 <module>
+92 17 f(L("a"))

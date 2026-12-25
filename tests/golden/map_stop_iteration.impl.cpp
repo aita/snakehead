@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::map_stop_iteration {
 
-using py::Exception, py::RuntimeError, py::StopIteration, py::fn, py::str;
+namespace py = snakehead;
+using py::Exception, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration,
+        py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "map_stop_iteration.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::assignment_expr_comprehensions {
 
-using py::dict, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_comprehensions.py";
 

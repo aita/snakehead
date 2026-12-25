@@ -19,7 +19,9 @@ import copy;
 
 namespace snk::dynamic_bytes {
 
-using py::Exception, py::Iterator, py::KeyError, py::ValueError, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::Optional, py::ValueError,
+        py::bytearray, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_bytes.py";

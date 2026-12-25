@@ -22,8 +22,9 @@ import snakehead_memoryview;
 
 namespace snk::memoryview_cast {
 
-using py::Exception, py::IndexError, py::Optional, py::TypeError, py::ValueError, py::list,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::Optional, py::TypeError, py::ValueError,
+        py::bytearray, py::bytes, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "memoryview_cast.py";
 

@@ -14,8 +14,9 @@ import snakehead;
 
 namespace snk::dynamic_cpp {
 
-using py::AttributeError, py::IndexError, py::Int, py::Iterator, py::KeyError, py::TypeError,
-        py::ValueError, py::ZeroDivisionError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::IndexError, py::Int, py::Iterator, py::KeyError,
+        py::TypeError, py::ValueError, py::ZeroDivisionError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_cpp.py";
 

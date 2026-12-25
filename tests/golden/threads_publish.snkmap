@@ -2,69 +2,69 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 57 92 class Lock:
 file threading.impl.cpp ../../stdlib/threading.py
-46 97 def __init__(self) -> None:
-48 98 self._state: int = 0
-55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-59 105 _check_timeout(blocking, timeout)
-61 106 return _lock_acquire(self, blocking, timeout)
-69 108 def release(self) -> None:
-73 113 _lock_release(self)
-78 115 def locked(self) -> bool:
-80 117 return _lock_locked(self)
-84 119 def __enter__(self) -> bool:
-89 120 return _lock_acquire(self, True, -1.0)
-95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-99 123 _lock_release(self)
-106 34 def get_ident() -> int:
-116 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-126 49 def _lock_release(lock: Lock) -> None: ...
-134 53 def _lock_locked(lock: Lock) -> bool: ...
-140 74 def _isnan(x: float) -> bool: ...
-146 77 def _check_range(timeout: float) -> None:
-150 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-152 79 raise ValueError("Invalid value NaN (not a number)")
-155 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-158 81 raise OverflowError("timestamp out of range for platform time_t")
-164 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-168 85 _check_range(timeout)
-169 86 if not blocking and timeout != -1.0:
-171 87 raise ValueError("can't specify a timeout for a non-blocking call")
-174 88 if timeout < 0 and timeout != -1.0:
-176 89 raise ValueError("timeout value must be a non-negative number")
-186 30 TIMEOUT_MAX: float = 9223372036.0
-190 400 _counter_lock = Lock()
-192 401 _counter: int = 0
-197 30 TIMEOUT_MAX: float = 9223372036.0
+47 97 def __init__(self) -> None:
+49 98 self._state: int = 0
+56 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+60 105 _check_timeout(blocking, timeout)
+62 106 return _lock_acquire(self, blocking, timeout)
+70 108 def release(self) -> None:
+74 113 _lock_release(self)
+79 115 def locked(self) -> bool:
+81 117 return _lock_locked(self)
+85 119 def __enter__(self) -> bool:
+90 120 return _lock_acquire(self, True, -1.0)
+96 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+100 123 _lock_release(self)
+107 34 def get_ident() -> int:
+117 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+127 49 def _lock_release(lock: Lock) -> None: ...
+135 53 def _lock_locked(lock: Lock) -> bool: ...
+141 74 def _isnan(x: float) -> bool: ...
+147 77 def _check_range(timeout: float) -> None:
+151 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+153 79 raise ValueError("Invalid value NaN (not a number)")
+156 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+159 81 raise OverflowError("timestamp out of range for platform time_t")
+165 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+169 85 _check_range(timeout)
+170 86 if not blocking and timeout != -1.0:
+172 87 raise ValueError("can't specify a timeout for a non-blocking call")
+175 88 if timeout < 0 and timeout != -1.0:
+177 89 raise ValueError("timeout value must be a non-negative number")
+187 30 TIMEOUT_MAX: float = 9223372036.0
+191 400 _counter_lock = Lock()
+193 401 _counter: int = 0
+198 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_publish.cppm threads_publish.py
 33 7 class Box:
 file threads_publish.impl.cpp threads_publish.py
-26 8 def __init__(self) -> None:
-30 9 self.n = 0
-31 10 self.s = ""
-32 11 self.xs: list[str] = []
-f 27 33 8 __init__
-36 17 def churn(n: int) -> int:
-40 18 total = 0
-44 19 for i in range(n):
-59 20 xs = [str(i), str(i + 1), str(i + 2)]
-63 21 total += len(xs[1]) + ((1 << 90) + i) % 3
-77 20 xs = [str(i), str(i + 1), str(i + 2)]
-78 21 total += len(xs[1]) + ((1 << 90) + i) % 3
-89 22 return total
-f 37 90 17 churn
-93 25 def main(number: str, text: str) -> None:
-97 26 bad = 0
-98 27 total = 0
-99 28 for i in range(60):
-102 29 setattr(BOX, number, (1 << 200) + i)
-108 30 setattr(BOX, text, "text-" + str(i))
-111 31 total += churn(400)
-113 32 if BOX.n != (1 << 200) + i or BOX.s != "text-" + str(i):
-120 33 bad += 1
-125 34 print(bad, total > 0, threading.get_ident() > 0)
-f 94 126 25 main
-129 4 import threading
-136 14 BOX = Box()
-140 37 main("n", "s")
-f 130 141 1 <module>
-145 4 import threading
+29 8 def __init__(self) -> None:
+33 9 self.n = 0
+34 10 self.s = ""
+35 11 self.xs: list[str] = []
+f 30 36 8 __init__
+39 17 def churn(n: int) -> int:
+43 18 total = 0
+47 19 for i in range(n):
+62 20 xs = [str(i), str(i + 1), str(i + 2)]
+66 21 total += len(xs[1]) + ((1 << 90) + i) % 3
+80 20 xs = [str(i), str(i + 1), str(i + 2)]
+81 21 total += len(xs[1]) + ((1 << 90) + i) % 3
+92 22 return total
+f 40 93 17 churn
+96 25 def main(number: str, text: str) -> None:
+100 26 bad = 0
+101 27 total = 0
+102 28 for i in range(60):
+105 29 setattr(BOX, number, (1 << 200) + i)
+111 30 setattr(BOX, text, "text-" + str(i))
+114 31 total += churn(400)
+116 32 if BOX.n != (1 << 200) + i or BOX.s != "text-" + str(i):
+123 33 bad += 1
+128 34 print(bad, total > 0, threading.get_ident() > 0)
+f 97 129 25 main
+132 4 import threading
+139 14 BOX = Box()
+143 37 main("n", "s")
+f 133 144 1 <module>
+148 4 import threading

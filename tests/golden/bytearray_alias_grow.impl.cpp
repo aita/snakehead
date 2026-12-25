@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::bytearray_alias_grow {
 
+namespace py = snakehead;
+using py::Int, py::bytearray;
+
 constexpr const char* snk_file_ = "bytearray_alias_grow.py";
 
 // L8: def grow(ba: bytearray) -> int:

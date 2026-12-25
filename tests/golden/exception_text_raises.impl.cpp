@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::exception_text_raises {
 
-using py::KeyError, py::OSError, py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::OSError, py::ValueError, py::dict, py::str;
 
 constexpr const char* snk_file_ = "exception_text_raises.py";
 

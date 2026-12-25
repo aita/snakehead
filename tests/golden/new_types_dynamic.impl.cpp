@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::new_types_dynamic {
 
-using py::Any, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
 
 constexpr const char* snk_file_ = "new_types_dynamic.py";
 

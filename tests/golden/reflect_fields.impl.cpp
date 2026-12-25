@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::reflect_fields {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "reflect_fields.py";

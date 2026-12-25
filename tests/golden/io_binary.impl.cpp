@@ -20,8 +20,9 @@ import snakehead_files;
 
 namespace snk::io_binary {
 
-using py::FileExistsError, py::FileNotFoundError, py::Iterator, py::OSError, py::Optional,
-        py::ValueError, py::bytearray, py::bytes, py::list;
+namespace py = snakehead;
+using py::BaseException, py::FileExistsError, py::FileNotFoundError, py::Int, py::Iterator,
+        py::OSError, py::Optional, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "io_binary.py";
 

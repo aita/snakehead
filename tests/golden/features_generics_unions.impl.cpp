@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::features_generics_unions {
 
-using py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 // L10: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(str name)

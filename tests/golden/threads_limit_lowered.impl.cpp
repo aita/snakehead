@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_limit_lowered {
 
-using py::Optional, py::RecursionError, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::RecursionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_limit_lowered.py";
 

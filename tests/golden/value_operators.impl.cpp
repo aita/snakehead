@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::value_operators {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "value_operators.py";
 
 // (the __repr__ @dataclass generates)

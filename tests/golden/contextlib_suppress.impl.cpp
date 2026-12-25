@@ -21,8 +21,10 @@ import contextlib;
 
 namespace snk::contextlib_suppress {
 
-using py::IndexError, py::KeyError, py::LookupError, py::SystemExit, py::TypeError, py::ValueError,
-        py::ZeroDivisionError, py::dict, py::list, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::IndexError, py::Int, py::KeyError,
+        py::LookupError, py::SystemExit, py::TypeError, py::ValueError, py::ZeroDivisionError,
+        py::dict, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "contextlib_suppress.py";
 

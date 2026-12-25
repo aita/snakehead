@@ -23,8 +23,9 @@ import snakehead;
 
 namespace snk::runtime_hunt {
 
-using py::IndexError, py::Iterator, py::OverflowError, py::RuntimeError, py::StopIteration,
-        py::UnicodeEncodeError, py::ValueError, py::bytearray, py::dict;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Iterator, py::OverflowError, py::RuntimeError, py::StopIteration,
+        py::UnicodeEncodeError, py::ValueError, py::bytearray, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "runtime_hunt.py";
 

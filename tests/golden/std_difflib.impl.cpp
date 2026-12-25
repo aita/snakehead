@@ -19,6 +19,7 @@ import difflib;
 
 namespace snk::std_difflib {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::Iterator, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_difflib.py";

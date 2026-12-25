@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::dict_pop_none_calls {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list;
 
 constexpr const char* snk_file_ = "dict_pop_none_calls.py";
 

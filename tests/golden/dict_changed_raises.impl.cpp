@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_changed_raises {
 
-using py::RuntimeError;
+namespace py = snakehead;
+using py::Generator, py::Int, py::RuntimeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_changed_raises.py";
 

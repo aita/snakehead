@@ -15,6 +15,9 @@ import tomllib._parser;
 
 namespace snk::tomllib {
 
+namespace py = snakehead;
+using py::Any;
+
 // ../../stdlib/tomllib/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {

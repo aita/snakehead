@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::eq_none_container {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::none;
 
 constexpr const char* snk_file_ = "eq_none_container.py";
 

@@ -5,16 +5,16 @@ file value_optional_alias.cppm value_optional_alias.py
 71 17 class Mem:
 file value_optional_alias.impl.cpp value_optional_alias.py
 0 34 run()
-g 29
-g 35
-g 48
-g 57
-63 22 def describe(r: OptReg = None) -> str:
-68 23 return "none" if r is None else f"r{r.num}"
-f 64 76 22 describe
-79 26 def run() -> None:
-84 27 m = Mem(None, 4)
-86 28 n = Mem(Reg(3), 8)
-88 29 print(m, n, m.base is None, n.base is not None)
-90 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
-f 80 99 26 run
+g 30
+g 36
+g 49
+g 58
+64 22 def describe(r: OptReg = None) -> str:
+69 23 return "none" if r is None else f"r{r.num}"
+f 65 77 22 describe
+80 26 def run() -> None:
+85 27 m = Mem(None, 4)
+87 28 n = Mem(Reg(3), 8)
+89 29 print(m, n, m.base is None, n.base is not None)
+91 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
+f 81 100 26 run

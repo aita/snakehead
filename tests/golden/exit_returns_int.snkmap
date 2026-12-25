@@ -4,63 +4,63 @@ file exit_returns_int.cppm exit_returns_int.py
 46 16 class Text:
 64 27 class Items:
 file exit_returns_int.impl.cpp exit_returns_int.py
-26 5 def __init__(self, left: int) -> None:
-28 6 self.left = left
-32 8 def __enter__(self) -> int:
-34 9 return self.left
-38 11 def __exit__(self, t: object, v: object, tb: object) -> int:
-40 12 self.left -= 1
-41 13 return self.left
-45 17 def __init__(self, s: str) -> None:
-47 18 self.s = s
-51 20 def __enter__(self) -> None:
-54 23 def __exit__(self, t: object, v: object, tb: object) -> str:
-56 24 return self.s
-60 28 def __init__(self) -> None:
-64 29 self.seen: list[str] = []
-f 61 65 28 __init__
-68 31 def __enter__(self) -> None:
-71 34 def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:
-76 35 if v is not None and self.seen:
-78 36 self.seen.append(str(v))
-82 37 return self.seen
-f 72 83 34 __exit__
-86 40 def tries(t: Tries) -> int:
-92 41 n = -1
-93 42 with t as k:
-95 43 n = k
-97 44 n = int("a")
-99 45 return 5
-l 93 101
-104 42 with t as k:
-107 46 return n
-f 87 108 40 tries
-111 49 def text(s: str) -> str:
-117 50 with Text(s):
-121 51 raise KeyError(s)
-l 119 122
-124 50 with Text(s):
-125 52 return "after " + s
-f 112 126 49 text
-129 55 t = Tries(3)
-135 56 for _ in range(4):
-140 57 try:
-142 58 print(tries(t))
-l 141 144
-146 60 print("out", e)
-l 145 148
-152 61 print(text("x"))
-154 62 try:
-155 63 text("")
-l 155 156
-158 65 print("out", e)
-l 157 160
-162 66 items = Items()
-164 67 items.seen.append("first")
-165 68 with items:
-169 69 raise OSError("second")
-l 167 170
-172 68 with items:
-173 70 print(items.seen)
-f 130 174 1 <module>
-178 55 t = Tries(3)
+28 5 def __init__(self, left: int) -> None:
+30 6 self.left = left
+34 8 def __enter__(self) -> int:
+36 9 return self.left
+40 11 def __exit__(self, t: object, v: object, tb: object) -> int:
+42 12 self.left -= 1
+43 13 return self.left
+47 17 def __init__(self, s: str) -> None:
+49 18 self.s = s
+53 20 def __enter__(self) -> None:
+56 23 def __exit__(self, t: object, v: object, tb: object) -> str:
+58 24 return self.s
+62 28 def __init__(self) -> None:
+66 29 self.seen: list[str] = []
+f 63 67 28 __init__
+70 31 def __enter__(self) -> None:
+73 34 def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:
+78 35 if v is not None and self.seen:
+80 36 self.seen.append(str(v))
+84 37 return self.seen
+f 74 85 34 __exit__
+88 40 def tries(t: Tries) -> int:
+94 41 n = -1
+95 42 with t as k:
+97 43 n = k
+99 44 n = int("a")
+101 45 return 5
+l 95 103
+106 42 with t as k:
+109 46 return n
+f 89 110 40 tries
+113 49 def text(s: str) -> str:
+119 50 with Text(s):
+123 51 raise KeyError(s)
+l 121 124
+126 50 with Text(s):
+127 52 return "after " + s
+f 114 128 49 text
+131 55 t = Tries(3)
+137 56 for _ in range(4):
+142 57 try:
+144 58 print(tries(t))
+l 143 146
+148 60 print("out", e)
+l 147 150
+154 61 print(text("x"))
+156 62 try:
+157 63 text("")
+l 157 158
+160 65 print("out", e)
+l 159 162
+164 66 items = Items()
+166 67 items.seen.append("first")
+167 68 with items:
+171 69 raise OSError("second")
+l 169 172
+174 68 with items:
+175 70 print(items.seen)
+f 132 176 1 <module>
+180 55 t = Tries(3)

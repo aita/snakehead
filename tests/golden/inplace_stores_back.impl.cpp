@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::inplace_stores_back {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::set;
+
 constexpr const char* snk_file_ = "inplace_stores_back.py";
 
 // L19: def __init__(self) -> None:

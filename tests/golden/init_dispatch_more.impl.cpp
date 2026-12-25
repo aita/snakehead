@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::init_dispatch_more {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::str;
 
 // L11: def __init__(self, n: int) -> None:
 void Lam::init_(Int n)

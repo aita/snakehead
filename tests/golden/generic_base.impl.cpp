@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::generic_base {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
+
 // L70: def __init__(self, name: str, n: int) -> None:
 SNK_SMALL void Named::init_(str name, Int n)
 {

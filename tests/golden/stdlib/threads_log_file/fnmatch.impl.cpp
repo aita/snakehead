@@ -29,6 +29,8 @@ import snakehead_sys;
 
 namespace snk::fnmatch {
 
+namespace py = snakehead;
+
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top()
 {

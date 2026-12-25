@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::exception_args_unboxed {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "exception_args_unboxed.py";
 

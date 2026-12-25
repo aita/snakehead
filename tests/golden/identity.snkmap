@@ -5,34 +5,34 @@ file identity.cppm identity.py
 46 16 class Leaf(Node):
 file identity.impl.cpp identity.py
 0 48 main()
-25 7 def __init__(self, name: str) -> None:
-27 8 self.name = name
-28 9 self.parent: Node | None = None
-32 11 def __eq__(self, other: object) -> bool:
-36 12 print("eq called")
-37 13 return isinstance(other, Node) and other.name == self.name
-f 33 38 11 __eq__
-41 20 def root_of(n: Node) -> Node:
-45 21 while n.parent is not None:
-47 22 n = n.parent
-50 23 return n
-f 42 51 20 root_of
-54 26 def main() -> None:
-63 27 a = Node("a")
-64 28 b = Node("a")
-65 29 leaf = Leaf("x")
-66 30 leaf.parent = a
-68 31 print(a is b, a is not b, a == b)
-74 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-80 33 base: Node = leaf
-82 34 print(base is leaf, leaf is base, leaf is not a)
-87 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-92 36 seen: list[Node] = [a, b]
-94 37 print([n.name for n in seen if n is b])
-103 38 same = seen[0] is a
-104 39 print(same)
-105 41 p = Node("p")
-106 42 q = p
-107 43 r = Leaf("r")
-109 44 print(p is q, p is r, r is not q)
-f 55 113 26 main
+26 7 def __init__(self, name: str) -> None:
+28 8 self.name = name
+29 9 self.parent: Node | None = None
+33 11 def __eq__(self, other: object) -> bool:
+37 12 print("eq called")
+38 13 return isinstance(other, Node) and other.name == self.name
+f 34 39 11 __eq__
+42 20 def root_of(n: Node) -> Node:
+46 21 while n.parent is not None:
+48 22 n = n.parent
+51 23 return n
+f 43 52 20 root_of
+55 26 def main() -> None:
+64 27 a = Node("a")
+65 28 b = Node("a")
+66 29 leaf = Leaf("x")
+67 30 leaf.parent = a
+69 31 print(a is b, a is not b, a == b)
+75 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+81 33 base: Node = leaf
+83 34 print(base is leaf, leaf is base, leaf is not a)
+88 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+93 36 seen: list[Node] = [a, b]
+95 37 print([n.name for n in seen if n is b])
+104 38 same = seen[0] is a
+105 39 print(same)
+106 41 p = Node("p")
+107 42 q = p
+108 43 r = Leaf("r")
+110 44 print(p is q, p is r, r is not q)
+f 56 114 26 main

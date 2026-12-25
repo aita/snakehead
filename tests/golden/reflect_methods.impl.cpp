@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::reflect_methods {
 
-using py::AttributeError, py::TypeError, py::fn, py::list;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "reflect_methods.py";
 

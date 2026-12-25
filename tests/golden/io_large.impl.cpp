@@ -21,7 +21,8 @@ import snakehead_files;
 
 namespace snk::io_large {
 
-using py::Int, py::Optional, py::bytearray;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::str;
 
 constexpr const char* snk_file_ = "io_large.py";
 

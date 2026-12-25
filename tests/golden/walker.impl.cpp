@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::walker {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int;
 
 constexpr const char* snk_file_ = "walker.py";
 

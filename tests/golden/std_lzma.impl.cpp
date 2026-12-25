@@ -20,7 +20,9 @@ import random;
 
 namespace snk::std_lzma {
 
-using py::EOFError, py::Exception, py::OverflowError, py::TypeError, py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Any, py::EOFError, py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_lzma.py";
 

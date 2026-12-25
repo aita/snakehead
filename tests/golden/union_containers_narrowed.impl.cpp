@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::union_containers_narrowed {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::frozenset, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "union_containers_narrowed.py";

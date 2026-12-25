@@ -24,8 +24,9 @@ import time;
 
 namespace snk::thread_pool {
 
-using py::Any, py::BaseException, py::KeyError, py::Optional, py::TimeoutError, py::ValueError,
-        py::fn;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::KeyError, py::Optional, py::TimeoutError,
+        py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "thread_pool.py";
 

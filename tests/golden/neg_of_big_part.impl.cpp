@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::neg_of_big_part {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "neg_of_big_part.py";
 

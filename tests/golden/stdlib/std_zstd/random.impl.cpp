@@ -72,7 +72,9 @@ import math;
 
 namespace snk::random {
 
-using py::IndexError, py::OverflowError, py::TypeError, py::ValueError, py::set, py::str;
+namespace py = snakehead;
+using py::Any, py::IndexError, py::Int, py::Iterator, py::Optional, py::OverflowError,
+        py::TypeError, py::ValueError, py::bytes, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 // L594: def _start(self, x: int | None) -> None:

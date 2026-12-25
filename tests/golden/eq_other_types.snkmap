@@ -9,23 +9,23 @@ file eq_other_types.cppm eq_other_types.py
 92 40 return x
 f 88 93 38 say
 file eq_other_types.impl.cpp eq_other_types.py
-23 9 def __init__(self, n: int) -> None:
-25 10 self.n = n
-29 12 def __eq__(self, other: object) -> bool:
-31 15 return self.n == other.n
-35 19 def __init__(self, n: int) -> None:
-37 20 self.n = n
-41 22 def __eq__(self, other: object) -> bool:
-43 23 return isinstance(other, B) and self.n == other.n
-47 27 def __eq__(self, other: object) -> bool:
-49 29 return True
-59 43 a = A(1)
-76 44 b = B(1)
-77 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
-80 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
-89 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
-104 48 print(say("left", a) == say("right", 3))
-109 49 print(say("left", 3) != say("right", b))
-113 51 print("different")
-f 60 114 1 <module>
-118 43 a = A(1)
+24 9 def __init__(self, n: int) -> None:
+26 10 self.n = n
+30 12 def __eq__(self, other: object) -> bool:
+32 15 return self.n == other.n
+36 19 def __init__(self, n: int) -> None:
+38 20 self.n = n
+42 22 def __eq__(self, other: object) -> bool:
+44 23 return isinstance(other, B) and self.n == other.n
+48 27 def __eq__(self, other: object) -> bool:
+50 29 return True
+60 43 a = A(1)
+77 44 b = B(1)
+78 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
+81 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
+90 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
+105 48 print(say("left", a) == say("right", 3))
+110 49 print(say("left", 3) != say("right", b))
+114 51 print("different")
+f 61 115 1 <module>
+119 43 a = A(1)

@@ -7,27 +7,27 @@ file init_names_later.cppm init_names_later.py
 70 21 def numbers(n: int, step: int) -> Iterator[int]:
 file init_names_later.impl.cpp init_names_later.py
 0 41 main()
-24 16 def __init__(self) -> None:
-29 17 self.bag = Bag(2)
-31 18 self.count = 0
-f 25 32 16 __init__
-35 27 def __init__(self, name: str) -> None:
-37 28 self.name = name
-53 22 for i in range(n):
-58 23 yield i * step
-c 44 67 21 numbers
-94 7 def __init__(self, n: int, step: int = 10) -> None:
-98 8 self.items = numbers(n, step)
-99 9 self.tag = Tag("bag")
-f 95 100 7 __init__
-103 11 def take(self) -> int:
-108 12 return next(self.items)
-f 104 110 11 take
-113 31 def main() -> None:
-120 32 b = Bag(3)
-122 33 print(b.take(), b.take(), b.tag.name)
-125 34 c = Bag(2, step=7)
-127 35 print(c.take(), c.take())
-130 36 s = Shelf()
-132 37 print(s.bag.take(), s.count)
-f 114 134 31 main
+27 16 def __init__(self) -> None:
+32 17 self.bag = Bag(2)
+34 18 self.count = 0
+f 28 35 16 __init__
+38 27 def __init__(self, name: str) -> None:
+40 28 self.name = name
+56 22 for i in range(n):
+61 23 yield i * step
+c 47 70 21 numbers
+97 7 def __init__(self, n: int, step: int = 10) -> None:
+101 8 self.items = numbers(n, step)
+102 9 self.tag = Tag("bag")
+f 98 103 7 __init__
+106 11 def take(self) -> int:
+111 12 return next(self.items)
+f 107 113 11 take
+116 31 def main() -> None:
+123 32 b = Bag(3)
+125 33 print(b.take(), b.take(), b.tag.name)
+128 34 c = Bag(2, step=7)
+130 35 print(c.take(), c.take())
+133 36 s = Shelf()
+135 37 print(s.bag.take(), s.count)
+f 117 137 31 main

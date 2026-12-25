@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_repr_cycles {
 
-using py::BaseException, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_repr_cycles.py";
 

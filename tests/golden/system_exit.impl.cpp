@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::system_exit {
 
-using py::BaseException, py::Exception, py::list, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::SystemExit, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "system_exit.py";
 

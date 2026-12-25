@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_get_union {
 
-using py::Optional, py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dict_get_union.py";
 

@@ -13,7 +13,8 @@ import snakehead;
 
 namespace snk::for_concat {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "for_concat.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::bool_values {
 
-using py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "bool_values.py";

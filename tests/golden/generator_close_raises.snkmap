@@ -6,28 +6,28 @@ file generator_close_raises.cppm generator_close_raises.py
 46 15 def fragile() -> Iterator[int]:
 file generator_close_raises.impl.cpp generator_close_raises.py
 0 38 main()
-33 17 yield 1
-43 18 yield 2
-c 27 55 15 fragile
-70 16 try:
-78 20 print("fragile finally")
-80 21 raise Oops()
-84 16 try:
-c 59 93 15 fragile
-129 24 def main() -> None:
-134 25 for n in fragile():
-138 26 print(n)
-139 27 break
-l 137 142
-l 143 144
-145 28 print("went on")
-146 29 try:
-147 30 for n in fragile():
-151 31 print(n)
-153 32 raise Stop()
-l 150 156
-l 157 158
-l 147 159
-160 34 print("stop, not oops")
+36 17 yield 1
+46 18 yield 2
+c 30 58 15 fragile
+73 16 try:
+81 20 print("fragile finally")
+83 21 raise Oops()
+87 16 try:
+c 62 96 15 fragile
+132 24 def main() -> None:
+137 25 for n in fragile():
+141 26 print(n)
+142 27 break
+l 140 145
+l 146 147
+148 28 print("went on")
+149 29 try:
+150 30 for n in fragile():
+154 31 print(n)
+156 32 raise Stop()
+l 153 159
 l 160 161
-f 130 162 24 main
+l 150 162
+163 34 print("stop, not oops")
+l 163 164
+f 133 165 24 main

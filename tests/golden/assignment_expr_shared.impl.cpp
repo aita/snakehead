@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::assignment_expr_shared {
 
-using py::IndexError, py::dict, py::none;
+namespace py = snakehead;
+using py::Generator, py::IndexError, py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_shared.py";
 

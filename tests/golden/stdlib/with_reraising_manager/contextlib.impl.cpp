@@ -42,6 +42,9 @@ import snakehead;
 
 namespace snk::contextlib {
 
+namespace py = snakehead;
+using py::BaseException, py::none, py::tuple_of;
+
 // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
 SNK_SMALL void suppress::init_(tuple_of<const py::Descriptor*> exceptions)
 {

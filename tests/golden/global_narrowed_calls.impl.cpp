@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::global_narrowed_calls {
 
-using py::AttributeError, py::list, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "global_narrowed_calls.py";
 

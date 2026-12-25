@@ -4,57 +4,57 @@ file jobs_many.cppm jobs_many.py
 30 8 class Odd(Exception):
 file jobs_many.impl.cpp jobs_many.py
 0 73 main()
-28 9 def __init__(self, n: int) -> None:
-33 10 super().__init__(f"odd {n}")
-35 11 self.n = n
-f 29 36 9 __init__
-39 14 def label(i: int) -> str:
-43 15 parts = [str(i * k) for k in range(4)]
-51 16 return "-".join(parts)
-f 40 52 14 label
-55 19 def pair(i: int, name: str) -> tuple[str, int]:
-60 20 return (name + str(i), i * 2)
-f 56 62 19 pair
-65 23 def grid(n: int) -> list[list[str]]:
-69 24 return [[str(i), str(i * i)] for i in range(n)]
-f 66 100 23 grid
-103 27 def even(i: int) -> int:
-107 28 if i % 2 == 1:
-109 29 raise Odd(i)
-112 30 return i
-f 104 113 27 even
-116 33 def tick(i: int) -> None:
-120 34 xs = [i, i + 1, i + 2]
-121 35 xs.clear()
-f 117 122 33 tick
-125 38 def main() -> None:
-139 39 ex = InterpreterPoolExecutor()   # never shut down: the program waits for its jobs at exit
-140 40 total = 0
-142 41 for i in range(17000):
-146 42 total += len(ex.submit(label, i).result())
-153 43 print("labels", total)
-155 45 for i in range(17000):
-159 46 ex.submit(tick, i)   # not kept: its heap goes when it ends
-164 47 print("ticks submitted")
-166 49 waiting = [ex.submit(pair, i, "p") for i in range(500)]
-181 50 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-195 52 grids = [ex.submit(grid, n) for n in range(1, 60)]
-207 53 kept = [j.result() for j in grids]
-215 54 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
-230 56 odd = 0
-231 57 seen = 0
-232 58 for i in range(300):
-233 59 j = ex.submit(even, i)
-235 60 try:
-237 61 seen += j.result()
-l 236 239
-240 63 odd += 1
-241 64 try:
-242 65 j.result()
-l 242 243
-246 67 if again.n == e.n == i:
-249 68 seen += 1
-l 244 251
-l 240 252
-256 69 print("odds", odd, seen)
-f 126 257 38 main
+29 9 def __init__(self, n: int) -> None:
+34 10 super().__init__(f"odd {n}")
+36 11 self.n = n
+f 30 37 9 __init__
+40 14 def label(i: int) -> str:
+44 15 parts = [str(i * k) for k in range(4)]
+52 16 return "-".join(parts)
+f 41 53 14 label
+56 19 def pair(i: int, name: str) -> tuple[str, int]:
+61 20 return (name + str(i), i * 2)
+f 57 63 19 pair
+66 23 def grid(n: int) -> list[list[str]]:
+70 24 return [[str(i), str(i * i)] for i in range(n)]
+f 67 101 23 grid
+104 27 def even(i: int) -> int:
+108 28 if i % 2 == 1:
+110 29 raise Odd(i)
+113 30 return i
+f 105 114 27 even
+117 33 def tick(i: int) -> None:
+121 34 xs = [i, i + 1, i + 2]
+122 35 xs.clear()
+f 118 123 33 tick
+126 38 def main() -> None:
+140 39 ex = InterpreterPoolExecutor()   # never shut down: the program waits for its jobs at exit
+141 40 total = 0
+143 41 for i in range(17000):
+147 42 total += len(ex.submit(label, i).result())
+154 43 print("labels", total)
+156 45 for i in range(17000):
+160 46 ex.submit(tick, i)   # not kept: its heap goes when it ends
+165 47 print("ticks submitted")
+167 49 waiting = [ex.submit(pair, i, "p") for i in range(500)]
+182 50 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+196 52 grids = [ex.submit(grid, n) for n in range(1, 60)]
+208 53 kept = [j.result() for j in grids]
+216 54 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
+231 56 odd = 0
+232 57 seen = 0
+233 58 for i in range(300):
+234 59 j = ex.submit(even, i)
+236 60 try:
+238 61 seen += j.result()
+l 237 240
+241 63 odd += 1
+242 64 try:
+243 65 j.result()
+l 243 244
+247 67 if again.n == e.n == i:
+250 68 seen += 1
+l 245 252
+l 241 253
+257 69 print("odds", odd, seen)
+f 127 258 38 main

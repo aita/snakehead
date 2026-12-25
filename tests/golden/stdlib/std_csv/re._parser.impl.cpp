@@ -33,7 +33,8 @@ import re._constants;
 
 namespace snk::re::_parser {
 
-using py::IndexError, py::bytes, py::none;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::bytes, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L366: def __init__(self, string: str, istext: bool) -> None:

@@ -15,7 +15,8 @@ import heapq;
 
 namespace snk::heapq_objects_expression {
 
-using py::dict, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "heapq_objects_expression.py";
 

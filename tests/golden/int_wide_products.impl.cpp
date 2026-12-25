@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::int_wide_products {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "int_wide_products.py";
 
 // L12: def mix(seed: int) -> int:

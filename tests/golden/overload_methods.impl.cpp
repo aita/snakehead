@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::overload_methods {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 // (object.__str__: its __repr__)

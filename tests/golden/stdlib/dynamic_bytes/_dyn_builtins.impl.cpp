@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::_dyn_builtins {
 
-using py::Int;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
 // L67: def len_(obj, /):
 SNK_SMALL Any len_(Any obj)

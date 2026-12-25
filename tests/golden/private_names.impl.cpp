@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::private_names {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "private_names.py";
 
 // L10: def __init__(self) -> None:

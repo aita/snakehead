@@ -19,7 +19,8 @@ import collections;
 
 namespace snk::dict_reversed {
 
-using py::Optional, py::RuntimeError;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::RuntimeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_reversed.py";
 

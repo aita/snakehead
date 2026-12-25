@@ -23,7 +23,9 @@ import threading;
 
 namespace snk::threads_mmap {
 
-using py::Optional, py::ValueError, py::bytearray, py::bytes, py::fn, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_mmap.py";
 

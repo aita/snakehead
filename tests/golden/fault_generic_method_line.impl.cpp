@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::fault_generic_method_line {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 // L6: def __init__(self, a: int) -> None:
 SNK_SMALL void Box::init_(Int a)
 {

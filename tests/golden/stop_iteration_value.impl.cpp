@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::stop_iteration_value {
 
-using py::StopIteration;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::StopIteration, py::str;
 
 constexpr const char* snk_file_ = "stop_iteration_value.py";
 

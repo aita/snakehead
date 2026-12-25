@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::generator_in_method {
 
-using py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::fn, py::list;
 
 constexpr const char* snk_file_ = "generator_in_method.py";
 

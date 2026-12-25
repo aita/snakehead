@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::big_displays {
 
-using py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "big_displays.py";
 

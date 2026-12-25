@@ -29,7 +29,9 @@ import json._encode;
 
 namespace snk::json::encoder {
 
-using py::Int, py::Optional, py::TypeError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Optional, py::TypeError,
+        py::ValueError, py::list, py::str;
 
 // L190: def __init__(self, encoder):
 SNK_SMALL void Writer_::init_(Any encoder)

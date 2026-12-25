@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::protocol_prototype {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 // L23: def __init__(self, o: Goes, n: Named) -> None:
 SNK_SMALL void Trip::init_(Goes* o, Named* n)
 {

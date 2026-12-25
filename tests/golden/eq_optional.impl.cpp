@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_optional {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_optional.py";

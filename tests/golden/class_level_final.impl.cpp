@@ -18,7 +18,8 @@ import abc;
 
 namespace snk::class_level_final {
 
-using py::NotImplementedError, py::TypeError;
+namespace py = snakehead;
+using py::Int, py::NotImplementedError, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "class_level_final.py";
 

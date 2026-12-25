@@ -20,6 +20,7 @@ import string;
 
 namespace snk::std_string {
 
+namespace py = snakehead;
 using py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_string.py";

@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::int_machine_ops {
 
-using py::ValueError, py::ZeroDivisionError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::ZeroDivisionError, py::str;
 
 constexpr const char* snk_file_ = "int_machine_ops.py";
 

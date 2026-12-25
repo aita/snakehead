@@ -16,6 +16,7 @@ import snakehead;
 
 namespace snk::int_bit_count {
 
+namespace py = snakehead;
 using py::Int;
 
 constexpr const char* snk_file_ = "int_bit_count.py";

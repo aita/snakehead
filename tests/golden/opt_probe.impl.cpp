@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::opt_probe {
 
-using py::RuntimeError, py::fn;
+namespace py = snakehead;
+using py::Int, py::RuntimeError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "opt_probe.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::class_attributes {
 
-using py::AttributeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "class_attributes.py";
 

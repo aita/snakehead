@@ -75,7 +75,9 @@ import snakehead;
 
 namespace snk::copy {
 
-using py::BaseException, py::Int, py::Iterator, py::KeyError, py::TypeError, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Iterator, py::KeyError, py::TypeError,
+        py::dict, py::fn, py::list, py::str;
 
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x)

@@ -24,7 +24,9 @@ import threading;
 
 namespace snk::threads_first_start {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::none,
+        py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_first_start.py";
 

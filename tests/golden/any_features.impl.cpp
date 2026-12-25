@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::any_features {
 
-using py::dict, py::fn;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "any_features.py";
 

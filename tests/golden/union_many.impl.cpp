@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::union_many {
 
-using py::dict;
+namespace py = snakehead;
+using py::dict, py::str;
 
 constexpr const char* snk_file_ = "union_many.py";
 

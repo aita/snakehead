@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::union_nested_fields {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "union_nested_fields.py";
 
 // (the __init__ @dataclass generates)

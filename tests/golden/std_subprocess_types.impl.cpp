@@ -29,7 +29,9 @@ import subprocess;
 
 namespace snk::std_subprocess_types {
 
-using py::FileNotFoundError, py::OSError, py::Optional, py::dict, py::none;
+namespace py = snakehead;
+using py::FileNotFoundError, py::Int, py::OSError, py::Optional, py::bytes, py::dict, py::list,
+        py::none, py::str;
 
 constexpr const char* snk_file_ = "std_subprocess_types.py";
 

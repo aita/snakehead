@@ -29,7 +29,9 @@ import snakehead;
 
 namespace snk::ipaddress {
 
-using py::BaseException, py::Exception, py::NotImplementedError, py::TypeError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::NotImplementedError, py::Optional,
+        py::TypeError, py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // (object.__format__: str(self), for an empty spec)

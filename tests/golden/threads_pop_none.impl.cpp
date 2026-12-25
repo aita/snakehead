@@ -20,7 +20,8 @@ import threading;
 
 namespace snk::threads_pop_none {
 
-using py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "threads_pop_none.py";

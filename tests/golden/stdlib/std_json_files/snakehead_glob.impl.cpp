@@ -31,7 +31,8 @@ import snakehead_pattern;
 
 namespace snk::snakehead_glob {
 
-using py::OSError;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::OSError, py::list, py::str;
 
 Globber_Zurecursive::Globber_Zurecursive(Globber* self, str path, str joined, list<str> parts,
         Int at, bool exists)

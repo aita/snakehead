@@ -28,7 +28,8 @@ import snakehead;
 
 namespace snk::vars_assignment_order {
 
-using py::Any, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "vars_assignment_order.py";
 

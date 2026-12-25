@@ -23,7 +23,8 @@ import copy;
 
 namespace snk::std_copy {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "std_copy.py";
 

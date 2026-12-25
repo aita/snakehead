@@ -19,7 +19,8 @@ import bisect;
 
 namespace snk::std_bisect {
 
-using py::Optional, py::list;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_bisect.py";
 

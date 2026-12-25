@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::callable_unions {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::bytes, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "callable_unions.py";
 

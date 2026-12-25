@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::next_genexp {
 
-using py::StopIteration, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::StopIteration, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "next_genexp.py";
 

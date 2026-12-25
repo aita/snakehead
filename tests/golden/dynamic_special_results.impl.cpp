@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dynamic_special_results {
 
-using py::Exception, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::fn, py::str;
 
 constexpr const char* snk_file_ = "dynamic_special_results.py";
 

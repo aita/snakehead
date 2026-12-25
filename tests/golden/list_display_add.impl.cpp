@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::list_display_add {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "list_display_add.py";
 
 // (the __repr__ @dataclass generates)

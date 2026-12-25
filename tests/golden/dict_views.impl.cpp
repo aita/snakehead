@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::dict_views {
 
-using py::Iterator, py::RuntimeError, py::dict, py::fn, py::list, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::RuntimeError, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dict_views.py";
 

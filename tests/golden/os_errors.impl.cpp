@@ -20,8 +20,9 @@ import snakehead_sys;
 
 namespace snk::os_errors {
 
-using py::BaseException, py::Exception, py::FileExistsError, py::FileNotFoundError, py::Int,
-        py::NotADirectoryError, py::Optional, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::FileExistsError, py::FileNotFoundError,
+        py::Int, py::NotADirectoryError, py::OSError, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "os_errors.py";

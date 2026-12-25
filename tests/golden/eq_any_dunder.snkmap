@@ -4,45 +4,45 @@ file eq_any_dunder.cppm eq_any_dunder.py
 82 22 class Ne(Key):
 94 31 class Box:
 file eq_any_dunder.impl.cpp eq_any_dunder.py
-g 30
-36 10 def __init__(self, v: int) -> None:
-38 11 self.v = v
-42 13 def __hash__(self) -> int:
-44 14 return self.v % 3
-48 16 def __eq__(self, other: Any) -> bool:
-52 17 if isinstance(other, Key):
-54 18 return self.v == other.v
-58 19 return False
-f 49 59 16 __eq__
-62 23 def __ne__(self, other: Any) -> bool:
-66 24 print("ne called")
-67 25 if isinstance(other, Key):
-69 26 return self.v != other.v
-73 27 return True
-f 63 74 23 __ne__
-g 83
-89 35 def main() -> None:
-107 36 a = Key(1)
-108 37 b = Key(1)
-109 38 c = Key(2)
-111 39 print(a == b, a == c, a != b, a != c)
-124 40 s = {a}
-126 41 print(b in s, c in s)
-129 42 s.discard(b)
-131 43 print(len(s))
-133 44 d = {a: 1}
-135 45 print(b in d, d[b], d.get(b), len(d))
-142 46 d[b] = 2
-144 47 print(len(d), d[a])
-148 48 xs = [a, c]
-150 49 print(b in xs, xs.index(b), xs.count(b))
-154 50 xs.remove(b)
-156 51 print(len(xs), xs[0].v)
-160 52 n1 = Ne(1)
-161 53 n2 = Ne(1)
-163 54 print(n1 != n2, n1 == n2)
-167 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-175 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-f 90 184 35 main
-187 59 main()
-f 188 192 1 <module>
+g 31
+37 10 def __init__(self, v: int) -> None:
+39 11 self.v = v
+43 13 def __hash__(self) -> int:
+45 14 return self.v % 3
+49 16 def __eq__(self, other: Any) -> bool:
+53 17 if isinstance(other, Key):
+55 18 return self.v == other.v
+59 19 return False
+f 50 60 16 __eq__
+63 23 def __ne__(self, other: Any) -> bool:
+67 24 print("ne called")
+68 25 if isinstance(other, Key):
+70 26 return self.v != other.v
+74 27 return True
+f 64 75 23 __ne__
+g 84
+90 35 def main() -> None:
+108 36 a = Key(1)
+109 37 b = Key(1)
+110 38 c = Key(2)
+112 39 print(a == b, a == c, a != b, a != c)
+125 40 s = {a}
+127 41 print(b in s, c in s)
+130 42 s.discard(b)
+132 43 print(len(s))
+134 44 d = {a: 1}
+136 45 print(b in d, d[b], d.get(b), len(d))
+143 46 d[b] = 2
+145 47 print(len(d), d[a])
+149 48 xs = [a, c]
+151 49 print(b in xs, xs.index(b), xs.count(b))
+155 50 xs.remove(b)
+157 51 print(len(xs), xs[0].v)
+161 52 n1 = Ne(1)
+162 53 n2 = Ne(1)
+164 54 print(n1 != n2, n1 == n2)
+168 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
+176 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 91 185 35 main
+188 59 main()
+f 189 193 1 <module>

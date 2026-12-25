@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_with_none_fields {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none;
 
 constexpr const char* snk_file_ = "eq_with_none_fields.py";
 

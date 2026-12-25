@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::exception_args_inherited_text {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::Object, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "exception_args_inherited_text.py";
 

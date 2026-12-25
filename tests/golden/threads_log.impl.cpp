@@ -21,7 +21,9 @@ import threading;
 
 namespace snk::threads_log {
 
-using py::Any, py::Optional, py::dict, py::none, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::set, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "threads_log.py";

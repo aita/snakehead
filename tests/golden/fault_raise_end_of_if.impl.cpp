@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::fault_raise_end_of_if {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
 
 // L6: def __init__(self, a: int) -> None:
 SNK_SMALL void Box::init_(Int a)

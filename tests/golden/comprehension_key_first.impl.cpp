@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::comprehension_key_first {
 
-using py::ZeroDivisionError, py::dict, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::ZeroDivisionError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "comprehension_key_first.py";
 

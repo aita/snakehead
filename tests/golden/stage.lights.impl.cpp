@@ -14,6 +14,9 @@ import stage;
 
 namespace snk::stage::lights {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "stage/lights.py";
 
 // stage/lights.py's top, which the initialisation runs.

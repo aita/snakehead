@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::min_max_empty {
 
-using py::ValueError, py::list;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "min_max_empty.py";
 

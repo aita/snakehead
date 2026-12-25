@@ -6,39 +6,39 @@ file union_fields.cppm union_fields.py
 92 29 class D:
 105 34 class Plain:
 file union_fields.impl.cpp union_fields.py
-49 35 def __init__(self, line: int) -> None:
-53 36 self.line = line
-54 37 self.kids: list[A | Plain] = []
-f 50 56 35 __init__
-59 39 def twice(self) -> int:
-61 40 return self.line * 2
-65 24 def f(r: A | B | C) -> int:
-67 25 return r.line + 1
-72 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
-84 44 if r is not None:
-85 45 print(r.line)
-89 46 print(d.line)
-93 47 if p is None or p.line == 3:
-95 48 return
-98 49 both: list[A | Plain] = [p, p]
-101 50 print(p.line, [q.line for q in both])
-109 51 if not isinstance(p, A):
-110 52 for k in p.kids:
-113 53 print(k.line, end=" ")
-118 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 74 137 43 many
-140 57 def pick(n: int) -> A | B:
-144 58 print("pick", n)
-145 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 141 148 57 pick
-151 62 def deep(d: D) -> str:
-156 63 return f"{d.next.line}" if d.next is not None else "end"
-f 152 174 62 deep
-177 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-217 67 pl = Plain(9)
-220 68 pl.kids += [A(4, "x"), Plain(8)]
-227 69 many(A(7, ""), D("dd", None), pl)
-235 70 many(None, A(1, ""), Plain(3))
-242 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 178 257 1 <module>
-261 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+50 35 def __init__(self, line: int) -> None:
+54 36 self.line = line
+55 37 self.kids: list[A | Plain] = []
+f 51 57 35 __init__
+60 39 def twice(self) -> int:
+62 40 return self.line * 2
+66 24 def f(r: A | B | C) -> int:
+68 25 return r.line + 1
+73 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
+85 44 if r is not None:
+86 45 print(r.line)
+90 46 print(d.line)
+94 47 if p is None or p.line == 3:
+96 48 return
+99 49 both: list[A | Plain] = [p, p]
+102 50 print(p.line, [q.line for q in both])
+110 51 if not isinstance(p, A):
+111 52 for k in p.kids:
+114 53 print(k.line, end=" ")
+119 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 75 138 43 many
+141 57 def pick(n: int) -> A | B:
+145 58 print("pick", n)
+146 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 142 149 57 pick
+152 62 def deep(d: D) -> str:
+157 63 return f"{d.next.line}" if d.next is not None else "end"
+f 153 175 62 deep
+178 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+218 67 pl = Plain(9)
+221 68 pl.kids += [A(4, "x"), Plain(8)]
+228 69 many(A(7, ""), D("dd", None), pl)
+236 70 many(None, A(1, ""), Plain(3))
+243 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 179 258 1 <module>
+262 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

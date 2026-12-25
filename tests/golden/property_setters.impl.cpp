@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::property_setters {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "property_setters.py";
 

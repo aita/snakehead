@@ -21,8 +21,10 @@ import tomllib._re;
 
 namespace snk::tomllib::_parser {
 
-using py::AttributeError, py::Exception, py::IndexError, py::KeyError, py::Optional,
-        py::RecursionError, py::RuntimeError, py::StopIteration, py::TypeError, py::none;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Generator, py::IndexError,
+        py::Int, py::Iterator, py::KeyError, py::Optional, py::RecursionError, py::RuntimeError,
+        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::none, py::str;
 
 // L75: def __init__(self, msg: str, doc: str, pos: int) -> None:
 void TOMLDecodeError::init_(str msg, str doc, Int pos)

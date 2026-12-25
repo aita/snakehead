@@ -18,6 +18,7 @@ import http;
 
 namespace snk::std_http {
 
+namespace py = snakehead;
 using py::Int, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_http.py";

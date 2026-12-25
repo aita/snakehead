@@ -20,7 +20,8 @@ import functools;
 
 namespace snk::functools_cache_depth {
 
-using py::KeyError, py::Optional, py::str;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::str;
 
 constexpr const char* snk_file_ = "functools_cache_depth.py";
 

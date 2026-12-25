@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_none {
 
-using py::AttributeError, py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::Optional, py::fn, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_none.py";
 

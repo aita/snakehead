@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dynamic_int_or_float {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_int_or_float.py";
 

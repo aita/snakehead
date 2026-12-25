@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::numeric_listed {
 
+namespace py = snakehead;
+using py::Int;
+
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<Int>::init_(Int x)
 {

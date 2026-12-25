@@ -32,7 +32,8 @@ import snakehead;
 
 namespace snk::textwrap {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::fn, py::list, py::none, py::str;
 
 // L335: def dedent(text: str) -> str:
 // Remove any common leading whitespace from every line in `text`.

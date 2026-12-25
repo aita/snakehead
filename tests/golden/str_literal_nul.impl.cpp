@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::str_literal_nul {
 
-using py::ValueError, py::list;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_literal_nul.py";
 

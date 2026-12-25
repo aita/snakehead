@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::objects {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "objects.py";
 
 // L10: def __init__(self, name: str, sides: int) -> None:

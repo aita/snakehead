@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::default_values_computed {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "default_values_computed.py";
 

@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::closure_cells {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "closure_cells.py";
 
 // L79: def __init__(self, label: str) -> None:

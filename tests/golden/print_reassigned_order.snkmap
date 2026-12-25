@@ -4,25 +4,25 @@ file print_reassigned_order.cppm print_reassigned_order.py
 30 7 class P:
 file print_reassigned_order.impl.cpp print_reassigned_order.py
 0 34 main()
-25 8 def __init__(self, n: int) -> None:
-27 9 self.n = n
-31 11 def __str__(self) -> str:
-37 12 return "P" + str(self.n)
-f 32 39 11 __str__
-42 19 def bump() -> P:
-46 21 p = P(p.n + 1)
-48 22 n = n + 1
-49 23 return p
-f 43 50 19 bump
-53 26 def main() -> None:
-58 27 print(p, bump())
-69 28 print(p, bump(), sep="-")
-77 29 print(n, bump(), n)
-82 30 print(n, p, end=str(bump()) + "\n")
-f 54 91 26 main
-94 15 p = P(1)
-99 16 n = 1
-f 95 100 1 <module>
-104 15 p = P(1)
-123 26 def main() -> None:
-128 34 main()
+28 8 def __init__(self, n: int) -> None:
+30 9 self.n = n
+34 11 def __str__(self) -> str:
+40 12 return "P" + str(self.n)
+f 35 42 11 __str__
+45 19 def bump() -> P:
+49 21 p = P(p.n + 1)
+51 22 n = n + 1
+52 23 return p
+f 46 53 19 bump
+56 26 def main() -> None:
+61 27 print(p, bump())
+72 28 print(p, bump(), sep="-")
+80 29 print(n, bump(), n)
+85 30 print(n, p, end=str(bump()) + "\n")
+f 57 94 26 main
+97 15 p = P(1)
+102 16 n = 1
+f 98 103 1 <module>
+107 15 p = P(1)
+126 26 def main() -> None:
+131 34 main()

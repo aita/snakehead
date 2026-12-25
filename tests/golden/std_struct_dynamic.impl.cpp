@@ -18,6 +18,7 @@ import struct_;
 
 namespace snk::std_struct_dynamic {
 
+namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::Iterator, py::OverflowError, py::bytearray, py::bytes,
         py::str, py::tuple_of;
 

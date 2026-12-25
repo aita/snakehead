@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::opt_len_conversions {
 
-using py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "opt_len_conversions.py";
 

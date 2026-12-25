@@ -16,6 +16,7 @@ import snakehead;
 
 namespace snk::optional_subclass {
 
+namespace py = snakehead;
 using py::none;
 
 constexpr const char* snk_file_ = "optional_subclass.py";

@@ -31,7 +31,8 @@ import snakehead;
 
 namespace snk::textwrap {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::fn, py::list, py::none, py::str;
 
 // L364: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // Adds 'prefix' to the beginning of selected lines in 'text'.

@@ -460,7 +460,6 @@ constexpr std::int64_t ACCESS_WRITE = 2;
 constexpr std::int64_t ACCESS_COPY = 3;
 constexpr std::int64_t PROT_READ_ = 1;
 constexpr std::int64_t PROT_WRITE_ = 2;
-constexpr std::int64_t MADV_WILLNEED_ = 3;
 
 }  // namespace snk::mmap
 

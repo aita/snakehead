@@ -21,7 +21,8 @@ import snakehead_files;
 
 namespace snk::io_dynamic {
 
-using py::Any, py::Exception, py::OSError, py::Optional, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "io_dynamic.py";
 

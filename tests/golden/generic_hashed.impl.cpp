@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::generic_hashed {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // (the __repr__ @dataclass generates)
 str Key::repr_() const
 {

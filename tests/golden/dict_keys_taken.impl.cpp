@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dict_keys_taken {
 
-using py::fn, py::list, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dict_keys_taken.py";
 

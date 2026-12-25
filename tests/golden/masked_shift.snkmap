@@ -4,44 +4,44 @@ file masked_shift.cppm masked_shift.py
 36 13 class Rng:
 file masked_shift.impl.cpp masked_shift.py
 0 72 main()
-25 16 def __init__(self, seed: int) -> None:
-27 17 self.state = seed
-31 19 def next(self) -> int:
-33 20 x = self.state
-34 21 x ^= (x << 13) & M32
-35 22 x ^= x >> 17
-36 23 x ^= (x << 5) & M32
-37 24 self.state = x
-38 25 return x
-42 28 def masked(x: int, n: int) -> list[int]:
-48 29 return [(x << n) & M32, M32 & (x << n), (x << n) & 0xFF, (x << n) & M63, (x << n) & 0, (x << 1) & 1]
-f 43 60 28 masked
-63 32 def calls(log: list[int], v: int) -> int:
-65 33 log.append(v)
-66 34 return v
-70 37 def mods(a: int, b: int) -> list[int]:
-75 38 return [a % b, -a % b, a % -b, -a % -b]
-f 71 84 37 mods
-88 41 def lowest(a: int, b: int) -> list[int]:
-93 43 return [a % b, 0 % b, 5 % b, -5 % b]
-f 89 102 41 lowest
-105 46 def main() -> None:
-116 47 for x in [0, 1, -1, 12345, -12345, 1 << 40, -(1 << 40), BIG, LOW, BIG - 1, LOW + 1]:
-122 48 for n in [0, 1, 5, 13, 31, 32, 33, 62, 63, 64, 70, 200]:
-142 49 print(x, n, masked(x, n))
-148 51 print((BIG << 13) & M32, (LOW << 5) & M32, M32 & (BIG << 62), (BIG << 63) & M63, (-1 << 64) & M63)
-149 53 log: list[int] = []
-152 54 print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
-162 56 print((12345 << 13) & -256, -256 & (-12345 << 13), (1 << 62) & LOW)
-164 58 mask = M32
-165 59 print((12345 << 13) & mask)
-166 60 rng = Rng(2463534242)
-168 61 print([rng.next() for _ in range(8)], rng.state)
-177 62 rng = Rng(BIG)   # a state past 32 bits: its high bits stay, the shifts' do not
-179 63 print([rng.next() for _ in range(4)])
-190 64 for a in [0, 1, 7, 8, 12345, BIG, BIG - 1]:
-194 65 for b in [1, 2, 7, 8, 12345, BIG]:
-200 66 print(a, b, mods(a, b))
-206 67 for b in [7, -7, BIG, -1, LOW]:
-212 68 print(b, lowest(LOW, b), lowest(b, LOW))
-f 106 218 46 main
+28 16 def __init__(self, seed: int) -> None:
+30 17 self.state = seed
+34 19 def next(self) -> int:
+36 20 x = self.state
+37 21 x ^= (x << 13) & M32
+38 22 x ^= x >> 17
+39 23 x ^= (x << 5) & M32
+40 24 self.state = x
+41 25 return x
+45 28 def masked(x: int, n: int) -> list[int]:
+51 29 return [(x << n) & M32, M32 & (x << n), (x << n) & 0xFF, (x << n) & M63, (x << n) & 0, (x << 1) & 1]
+f 46 63 28 masked
+66 32 def calls(log: list[int], v: int) -> int:
+68 33 log.append(v)
+69 34 return v
+73 37 def mods(a: int, b: int) -> list[int]:
+78 38 return [a % b, -a % b, a % -b, -a % -b]
+f 74 87 37 mods
+91 41 def lowest(a: int, b: int) -> list[int]:
+96 43 return [a % b, 0 % b, 5 % b, -5 % b]
+f 92 105 41 lowest
+108 46 def main() -> None:
+119 47 for x in [0, 1, -1, 12345, -12345, 1 << 40, -(1 << 40), BIG, LOW, BIG - 1, LOW + 1]:
+125 48 for n in [0, 1, 5, 13, 31, 32, 33, 62, 63, 64, 70, 200]:
+145 49 print(x, n, masked(x, n))
+151 51 print((BIG << 13) & M32, (LOW << 5) & M32, M32 & (BIG << 62), (BIG << 63) & M63, (-1 << 64) & M63)
+152 53 log: list[int] = []
+155 54 print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
+165 56 print((12345 << 13) & -256, -256 & (-12345 << 13), (1 << 62) & LOW)
+167 58 mask = M32
+168 59 print((12345 << 13) & mask)
+169 60 rng = Rng(2463534242)
+171 61 print([rng.next() for _ in range(8)], rng.state)
+180 62 rng = Rng(BIG)   # a state past 32 bits: its high bits stay, the shifts' do not
+182 63 print([rng.next() for _ in range(4)])
+193 64 for a in [0, 1, 7, 8, 12345, BIG, BIG - 1]:
+197 65 for b in [1, 2, 7, 8, 12345, BIG]:
+203 66 print(a, b, mods(a, b))
+209 67 for b in [7, -7, BIG, -1, LOW]:
+215 68 print(b, lowest(LOW, b), lowest(b, LOW))
+f 109 221 46 main

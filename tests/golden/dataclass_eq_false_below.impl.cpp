@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dataclass_eq_false_below {
 
-using py::dict, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::none;
 
 constexpr const char* snk_file_ = "dataclass_eq_false_below.py";
 

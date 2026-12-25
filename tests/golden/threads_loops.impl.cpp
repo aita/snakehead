@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_loops {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_loops.py";
 

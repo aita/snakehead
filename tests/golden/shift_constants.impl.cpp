@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::shift_constants {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "shift_constants.py";
 
 // L20: def hash32(x: int, n: int) -> int:

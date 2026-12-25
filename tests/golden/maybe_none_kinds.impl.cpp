@@ -24,7 +24,9 @@ import snakehead;
 
 namespace snk::maybe_none_kinds {
 
-using py::AttributeError, py::Iterator, py::TypeError, py::list, py::none, py::set;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::Iterator, py::Optional, py::TypeError, py::list, py::none,
+        py::set, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "maybe_none_kinds.py";

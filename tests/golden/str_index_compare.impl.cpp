@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::str_index_compare {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_index_compare.py";
 

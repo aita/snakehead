@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::bytes_unions {
 
-using py::dict, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L5: def __init__(self, v: str | bytes | None) -> None:

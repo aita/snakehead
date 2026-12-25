@@ -24,6 +24,9 @@ import snakehead;
 
 namespace snk::features_match_aliases {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "features_match_aliases.py";
 
 // (the __init__ @dataclass generates)

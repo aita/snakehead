@@ -48,22 +48,22 @@ c 214 247 48 doubles
 c 319 352 48 doubles
 file generic_constrained_shapes.impl.cpp generic_constrained_shapes.py
 0 70 main()
-36 39 def __init__(self, x: T) -> None:
-38 40 self.x: T = x * 2
-42 39 def __init__(self, x: T) -> None:
-44 40 self.x: T = x * 2
-48 54 def main() -> None:
-63 55 h = Holder("x")
-64 56 print(h.twice(5), h.twice(1.5))
-66 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
-70 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
-74 59 b = Box(3)
-76 60 print(b.bump("a"))
-78 61 c = Box(1.5)
-80 62 print(c.bump(7), c.bump([1.0]))
-84 63 for v in doubles(2, "a"):
-87 64 print(v)
-91 65 for w in doubles(1.5, 3):
-95 66 print(w)
-97 65 for w in doubles(1.5, 3):
-f 49 98 54 main
+37 39 def __init__(self, x: T) -> None:
+39 40 self.x: T = x * 2
+43 39 def __init__(self, x: T) -> None:
+45 40 self.x: T = x * 2
+49 54 def main() -> None:
+64 55 h = Holder("x")
+65 56 print(h.twice(5), h.twice(1.5))
+67 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
+71 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
+75 59 b = Box(3)
+77 60 print(b.bump("a"))
+79 61 c = Box(1.5)
+81 62 print(c.bump(7), c.bump([1.0]))
+85 63 for v in doubles(2, "a"):
+88 64 print(v)
+92 65 for w in doubles(1.5, 3):
+96 66 print(w)
+98 65 for w in doubles(1.5, 3):
+f 50 99 54 main

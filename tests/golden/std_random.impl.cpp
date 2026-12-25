@@ -17,7 +17,8 @@ import random;
 
 namespace snk::std_random {
 
-using py::IndexError, py::Optional, py::ValueError, py::bytes;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::ValueError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_random.py";
 

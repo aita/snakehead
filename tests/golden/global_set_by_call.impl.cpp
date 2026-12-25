@@ -18,6 +18,8 @@ import snakehead;
 
 namespace snk::global_set_by_call {
 
+namespace py = snakehead;
+
 constexpr const char* snk_file_ = "global_set_by_call.py";
 
 // L6: def setx() -> None:

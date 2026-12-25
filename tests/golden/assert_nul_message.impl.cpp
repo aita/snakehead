@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::assert_nul_message {
 
+namespace py = snakehead;
 using py::AssertionError, py::str;
 
 constexpr const char* snk_file_ = "assert_nul_message.py";

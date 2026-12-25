@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::reflect_errors {
 
-using py::AttributeError, py::OverflowError, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Optional, py::OverflowError,
+        py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "reflect_errors.py";
 

@@ -2,53 +2,53 @@ snakehead-sourcemap 1
 file decolib.cppm decolib.py
 29 10 def wrapper(x: int) -> int:
 file decolib.impl.cpp decolib.py
-20 10 def wrapper(x: int) -> int:
-25 11 return f(f(x))
-f 21 28 10 wrapper
-31 7 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-35 8 log.append("twice")
-37 10 def wrapper(x: int) -> int:
-39 13 return wrapper
-f 32 40 7 twice
-47 16 @twice
-49 18 return x + 1
-57 4 log: list[str] = []
-64 16 @twice
-f 58 66 1 <module>
-70 4 log: list[str] = []
+23 10 def wrapper(x: int) -> int:
+28 11 return f(f(x))
+f 24 31 10 wrapper
+34 7 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
+38 8 log.append("twice")
+40 10 def wrapper(x: int) -> int:
+42 13 return wrapper
+f 35 43 7 twice
+50 16 @twice
+52 18 return x + 1
+60 4 log: list[str] = []
+67 16 @twice
+f 61 69 1 <module>
+73 4 log: list[str] = []
 file classreg.cppm classreg.py
 30 6 def register[T](cls: type[T]) -> type[T]:
 34 7 names.append(cls.__name__)
 35 8 return cls
 f 31 36 6 register
 file classreg.impl.cpp classreg.py
-19 3 names: list[str] = []
-f 20 24 1 <module>
+22 3 names: list[str] = []
+f 23 27 1 <module>
 file decorated.cppm decorated.py
 0 33 main()
 28 21 @twice
 35 18 @classreg.register
 file decorated.impl.cpp decorated.py
 0 33 main()
-23 20 def m(self, k: int) -> int:
-27 21 @twice
-33 25 return local(0)
-f 24 35 20 m
-38 21 @twice
-40 23 return x + k
-48 8 @twice
-50 10 return x * 3
-54 13 @decolib.twice
-56 15 return x - 1
-64 28 def main() -> None:
-72 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
-f 65 79 28 main
-82 3 import decolib
-87 4 import classreg
-90 8 @twice
-95 13 @decolib.twice
-98 18 @classreg.register
-f 83 99 1 <module>
-103 3 import decolib
-122 28 def main() -> None:
-127 33 main()
+26 20 def m(self, k: int) -> int:
+30 21 @twice
+36 25 return local(0)
+f 27 38 20 m
+41 21 @twice
+43 23 return x + k
+51 8 @twice
+53 10 return x * 3
+57 13 @decolib.twice
+59 15 return x - 1
+67 28 def main() -> None:
+75 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
+f 68 82 28 main
+85 3 import decolib
+90 4 import classreg
+93 8 @twice
+98 13 @decolib.twice
+101 18 @classreg.register
+f 86 102 1 <module>
+106 3 import decolib
+125 28 def main() -> None:
+130 33 main()

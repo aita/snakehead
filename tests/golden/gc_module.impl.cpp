@@ -18,7 +18,8 @@ import gc;
 
 namespace snk::gc_module {
 
-using py::ValueError, py::list, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "gc_module.py";
 

@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::generator_expressions {
 
-using py::StopIteration;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::StopIteration, py::dict,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_expressions.py";
 

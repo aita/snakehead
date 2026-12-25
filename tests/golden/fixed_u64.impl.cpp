@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::fixed_u64 {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "fixed_u64.py";
 

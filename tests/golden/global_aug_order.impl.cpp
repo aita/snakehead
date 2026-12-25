@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::global_aug_order {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "global_aug_order.py";
 
 // L6: def __init__(self, v: int) -> None:

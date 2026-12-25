@@ -19,6 +19,7 @@ import pprint;
 
 namespace snk::std_pprint {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_pprint.py";

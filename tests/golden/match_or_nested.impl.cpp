@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::match_or_nested {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "match_or_nested.py";
 

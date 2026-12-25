@@ -16,6 +16,9 @@ import textwrap;
 
 namespace snk::std_textwrap {
 
+namespace py = snakehead;
+using py::str;
+
 constexpr const char* snk_file_ = "std_textwrap.py";
 
 bool lambda_closure_0::operator()(str line)

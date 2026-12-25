@@ -24,7 +24,9 @@ import snakehead;
 
 namespace snk::generator_finally_suspends {
 
-using py::KeyError, py::StopIteration, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError, py::StopIteration,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "generator_finally_suspends.py";
 

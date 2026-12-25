@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::list_order {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "list_order.py";
 
 Int lambda_closure_0::operator()(list<str> x)

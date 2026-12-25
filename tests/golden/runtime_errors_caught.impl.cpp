@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::runtime_errors_caught {
 
-using py::Exception, py::OverflowError, py::bytearray, py::bytes, py::dict;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::bytearray, py::bytes, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "runtime_errors_caught.py";
 

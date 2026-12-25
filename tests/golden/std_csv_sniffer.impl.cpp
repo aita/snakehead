@@ -22,7 +22,9 @@ import csv._writer;
 
 namespace snk::std_csv_sniffer {
 
-using py::Iterator, py::StopIteration, py::TypeError, py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::TypeError,
+        py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_csv_sniffer.py";
 

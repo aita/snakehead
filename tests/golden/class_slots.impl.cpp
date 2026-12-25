@@ -20,7 +20,9 @@ import abc;
 
 namespace snk::class_slots {
 
-using py::BaseException, py::NotImplementedError, py::Optional, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::NotImplementedError, py::Optional, py::list,
+        py::none, py::str;
 
 constexpr const char* snk_file_ = "class_slots.py";
 

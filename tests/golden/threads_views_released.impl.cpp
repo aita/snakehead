@@ -24,8 +24,9 @@ import threading;
 
 namespace snk::threads_views_released {
 
-using py::BufferError, py::Optional, py::ValueError, py::bytearray, py::bytes, py::fn, py::set,
-        py::tuple_of;
+namespace py = snakehead;
+using py::BufferError, py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::fn,
+        py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_views_released.py";
 

@@ -20,7 +20,8 @@ import math;
 
 namespace snk::nan_tuples_by_value {
 
-using py::fn, py::list;
+namespace py = snakehead;
+using py::Int, py::fn, py::list;
 
 constexpr const char* snk_file_ = "nan_tuples_by_value.py";
 

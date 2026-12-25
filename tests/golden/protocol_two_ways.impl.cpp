@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::protocol_two_ways {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // L7: def __init__(self, items: list[int]) -> None:
 SNK_SMALL void Bag::init_(list<Int> items)
 {

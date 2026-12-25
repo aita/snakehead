@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::global_narrowed_others {
 
-using py::AttributeError, py::BaseException, py::TypeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+        py::Optional, py::TypeError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "global_narrowed_others.py";

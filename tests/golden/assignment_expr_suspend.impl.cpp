@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::assignment_expr_suspend {
 
-using py::StopIteration;
+namespace py = snakehead;
+using py::Generator, py::Int, py::StopIteration, py::list;
 
 constexpr const char* snk_file_ = "assignment_expr_suspend.py";
 

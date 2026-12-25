@@ -32,7 +32,9 @@ import zlib;
 
 namespace snk::_gzip {
 
-using py::BaseException, py::Exception, py::list, py::none, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::OSError, py::Optional, py::bytes, py::list,
+        py::none, py::str;
 using py::operator*;
 
 // L74: def compress(data: bytes, compresslevel: int = 9, *, mtime: float | None = 0.0) -> bytes:

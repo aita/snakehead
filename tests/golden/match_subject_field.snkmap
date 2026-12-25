@@ -5,65 +5,65 @@ file match_subject_field.cppm match_subject_field.py
 56 19 class X:
 70 82 class Y:
 file match_subject_field.impl.cpp match_subject_field.py
-46 83 def __init__(self, x: X) -> None:
-48 84 self.x = x
-52 86 def go(self) -> int:
-56 87 match self.x.e:
-58 88 case A() if self.x.e.n > 100:
-64 89 return -1
-65 90 case A():
-66 91 self.x.e = B("changed")
-70 92 return len(self.x.e.s)
-74 94 print(self.x.e.s)
-76 95 self.x = X(A(1), None, 1)
-79 96 return 0
-f 53 81 86 go
-84 25 def h(a: A) -> int:
-86 26 return a.n
-90 29 def f(x: X) -> int:
-94 30 match x.e:
-95 31 case A():
-97 32 return h(x.e)
-100 33 case B(s):
-102 34 return len(x.e.s) + len(s)
-f 91 105 29 f
-108 37 def g(x: X) -> int:
-112 38 match x.v:
-113 39 case int():
-115 40 return x.v + 1
-119 42 return len(x.v)
-f 109 122 37 g
-125 45 def k(x: X) -> int:
-129 46 match x.o:
-130 47 case None:
-131 48 return 0
-134 50 return x.o.n
-f 126 137 45 k
-140 53 def r(x: X, c: bool) -> int:
-144 54 match x.e:
-146 55 case A(n) if c:
-150 56 x.v = n
-153 57 return x.e.n + n
-157 55 case A(n) if c:
-158 58 case A():
-160 59 return -h(x.e)
-164 61 print(x.e.s)
-168 62 return 9
-f 141 169 53 r
-172 70 def pair(x: X, y: X) -> int:
-176 71 match x.e, y.v:
-178 72 case A(), int():
-180 73 return x.e.n + y.v
-184 74 case A(), str():
-186 75 return len(y.v) + h(x.e)
-190 76 case B(), _:
-192 77 return len(x.e.s)
-195 79 return 0
-f 173 197 70 pair
-200 65 a = X(A(3), None, 4)
-212 66 b = X(B("xy"), A(6), "abc")
-218 67 print(f(a), f(b), g(a), g(b), k(a), k(b), r(a, True), r(a, False), r(b, True))
-230 99 print(pair(a, a), pair(a, b), pair(b, a))
-238 100 print(Y(a).go(), Y(b).go())
-f 201 243 1 <module>
-247 65 a = X(A(3), None, 4)
+47 83 def __init__(self, x: X) -> None:
+49 84 self.x = x
+53 86 def go(self) -> int:
+57 87 match self.x.e:
+59 88 case A() if self.x.e.n > 100:
+65 89 return -1
+66 90 case A():
+67 91 self.x.e = B("changed")
+71 92 return len(self.x.e.s)
+75 94 print(self.x.e.s)
+77 95 self.x = X(A(1), None, 1)
+80 96 return 0
+f 54 82 86 go
+85 25 def h(a: A) -> int:
+87 26 return a.n
+91 29 def f(x: X) -> int:
+95 30 match x.e:
+96 31 case A():
+98 32 return h(x.e)
+101 33 case B(s):
+103 34 return len(x.e.s) + len(s)
+f 92 106 29 f
+109 37 def g(x: X) -> int:
+113 38 match x.v:
+114 39 case int():
+116 40 return x.v + 1
+120 42 return len(x.v)
+f 110 123 37 g
+126 45 def k(x: X) -> int:
+130 46 match x.o:
+131 47 case None:
+132 48 return 0
+135 50 return x.o.n
+f 127 138 45 k
+141 53 def r(x: X, c: bool) -> int:
+145 54 match x.e:
+147 55 case A(n) if c:
+151 56 x.v = n
+154 57 return x.e.n + n
+158 55 case A(n) if c:
+159 58 case A():
+161 59 return -h(x.e)
+165 61 print(x.e.s)
+169 62 return 9
+f 142 170 53 r
+173 70 def pair(x: X, y: X) -> int:
+177 71 match x.e, y.v:
+179 72 case A(), int():
+181 73 return x.e.n + y.v
+185 74 case A(), str():
+187 75 return len(y.v) + h(x.e)
+191 76 case B(), _:
+193 77 return len(x.e.s)
+196 79 return 0
+f 174 198 70 pair
+201 65 a = X(A(3), None, 4)
+213 66 b = X(B("xy"), A(6), "abc")
+219 67 print(f(a), f(b), g(a), g(b), k(a), k(b), r(a, True), r(a, False), r(b, True))
+231 99 print(pair(a, a), pair(a, b), pair(b, a))
+239 100 print(Y(a).go(), Y(b).go())
+f 202 244 1 <module>
+248 65 a = X(A(3), None, 4)
