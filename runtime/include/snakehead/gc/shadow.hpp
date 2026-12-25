@@ -303,7 +303,7 @@ struct NoStep : Frame {
                 waited_under(static_cast<const NoStep*>(f)->name_);
     }
 
-    static bool is(const Frame* f) noexcept { return f != nullptr && f->trace == &found; }
+    static inline bool is(const Frame* f) noexcept { return f != nullptr && f->trace == &found; }
 
 private:
     [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp
