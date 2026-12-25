@@ -104,14 +104,14 @@ struct repeat final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
-    T object = py::unset<T>();
+    T object = snakehead::unset<T>();
     Optional<Int> times;
     Int _;
     Int _from_1;
     Int _to_1;
     py::RangeLoop<true> _range_1;
 
-    repeat(T object, Optional<Int> times = Optional<Int>{py::nothing});
+    repeat(T object, Optional<Int> times = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
@@ -215,7 +215,7 @@ struct chain final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     tuple_of<Iterator<T>*> iterables;
     Iterator<T>* it = nullptr;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     list<Iterator<T>*> it_seq_1;
     py::iterator_of<list<Iterator<T>*>> it_it_1;
     Iterator<T>* generator_1 = nullptr;
@@ -501,7 +501,7 @@ struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     list<T> pool;
     list<list<T>> grown;
     list<T> x;
-    T y = py::unset<T>();
+    T y = snakehead::unset<T>();
     list<T> prod;
     Int _from_1;
     Int _to_1;
@@ -681,7 +681,7 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     bool snk_h_v_i_529_14_cut_1;
     list<Int> snk_h_v_i_530_21_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_530_21_it_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
@@ -694,7 +694,7 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     Int item_3;
     list<Int> snk_h_v_i_542_25_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_542_25_it_1;
-    T item_4 = py::unset<T>();
+    T item_4 = snakehead::unset<T>();
 
     _combinations(list<T> pool, Int r);
 

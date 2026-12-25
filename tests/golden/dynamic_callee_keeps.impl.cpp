@@ -567,6 +567,8 @@ void main()
     static constinit const py::dyn::Site site_alone_1{"alone"};
     static constinit const py::dyn::Site site_swap_1{"swap"};
     static constinit const py::dyn::Site site_defaulted_1{"defaulted"};
+    static constinit const py::dyn::Site site_alone_2{"alone"};
+    static constinit const py::dyn::Site site_swap_2{"swap"};
     static constinit const py::dyn::Site site_fire_1{"fire"};
     static constinit const py::dyn::Site site_f_1{"f"};
     static constinit const py::dyn::Site site_drop_1{"drop"};
@@ -764,11 +766,7 @@ void main()
                     SNK_KEEP(tmp_27); SNK_CHECK(137);
             Node* node_21 = py::init_rooted(py::make<Node>(), py::box("bound" + tmp_27));
                     SNK_KEEP(node_21); SNK_CHECK(137);
-            Any tmp_28 = py::dyn::function(fn<Any()>(py::bind_method(node_21, &Node::alone)),
-                    []() -> const py::dyn::FuncInfo* {
-                     static constexpr py::dyn::FuncInfo info{"Node.alone", nullptr, 0};
-                    return &info; }(),
-                    [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            Any tmp_28 = py::dyn::getattr(site_alone_2, py::box(node_21));
                     SNK_KEEP(tmp_28); SNK_CHECK(137);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), tmp_28);  SNK_CHECK(137);
             // L138: print(box["n"]())
@@ -781,12 +779,8 @@ void main()
                     SNK_KEEP(tmp_31); SNK_CHECK(139);
             Node* node_22 = py::init_rooted(py::make<Node>(), py::box("bound" + tmp_31));
                     SNK_KEEP(node_22); SNK_CHECK(139);
-            Any tmp_32 = py::dyn::function(fn<Any(Any)>(py::bind_method(node_22, &Node::swap)),
-                    []() -> const py::dyn::FuncInfo* {
-                     static constexpr py::dyn::Param ps[] = {{"other", 0, false}};
-                    static constexpr py::dyn::FuncInfo info{"Node.swap", ps, 1}; return &info; }(),
-                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_32); SNK_CHECK(139);
+            Any tmp_32 = py::dyn::getattr(site_swap_2, py::box(node_22));
+                    SNK_KEEP(tmp_32); SNK_CHECK(139);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), tmp_32);  SNK_CHECK(139);
             // L140: print(box["n"](Node("x")))
             Any tmp_33 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));

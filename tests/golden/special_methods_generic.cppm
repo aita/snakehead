@@ -218,7 +218,7 @@ struct Box_ZuZuiter_Zu final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     Box<T>* self = nullptr;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     list<T> x_seq_1;
     py::iterator_of<list<T>> x_it_1;
 

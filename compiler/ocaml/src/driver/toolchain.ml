@@ -373,7 +373,11 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
    BMI goes to [bmi]. *)
 (* SNAKEHEAD_CLANG_FLAGS: more clang flags for compiling and linking, for testing (the escape
    analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
+(* [vm_flags]: what every unit of a program that holds the register VM is compiled with, its runtime too (Build) *)
+let vm_flags : string list ref = ref []
+
 let extra_clang_flags () =
+  !vm_flags @
   match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
   | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
   | None -> []

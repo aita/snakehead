@@ -132,7 +132,8 @@ struct Queue : Object {
     // is ignored in that case).
     //
     // Raises ShutDown if the queue has been shut down.
-    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    void put(T item, bool block = true,
+            Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L139: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -147,7 +148,8 @@ struct Queue : Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    T get(bool block = true, Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L179: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -593,7 +595,8 @@ struct LifoQueue : Object {
     // is ignored in that case).
     //
     // Raises ShutDown if the queue has been shut down.
-    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    void put(T item, bool block = true,
+            Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L308: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -608,7 +611,8 @@ struct LifoQueue : Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    T get(bool block = true, Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L348: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -998,7 +1002,8 @@ struct SimpleQueue : Object {
     //
     // The optional 'block' and 'timeout' arguments are ignored, as this method
     // never blocks.
-    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    void put(T item, bool block = true,
+            Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L393: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -1010,7 +1015,8 @@ struct SimpleQueue : Object {
     // Otherwise ('block' is false), return an item if one is immediately
     // available, else raise the Empty exception ('timeout' is ignored
     // in that case).
-    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    T get(bool block = true, Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L423: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.

@@ -261,6 +261,8 @@ namespace detail {
 inline constexpr std::uint64_t lent_type = 0x6c656e74;
 // ... and of the type that copy has, whose changes dynamic code asks about first (dynamic.hpp, own_list)
 inline constexpr std::uint64_t copy_type = 0x636f7079;
+// ... and of the VM's own types of a list or a dict that another function traces (runtime/vm/vm.cpp)
+inline constexpr std::uint64_t variant_type = 0x76617269;
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
@@ -271,6 +273,10 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     const snakehead::gc::Type* t = o->type;
     const auto* d = static_cast<const Descriptor*>(t->extension);
 #if defined(SNAKEHEAD_DEBUG)
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (t->id == detail::variant_type)
+        return d;
+#endif
     if (d == nullptr || (d->type != t && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif

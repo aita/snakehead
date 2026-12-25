@@ -134,7 +134,7 @@ struct Pair : Object {
     Optional<T> v{};
 
     // L56: def __init__(self, k: K, v: Optional[T] = None) -> None:
-    void init_(K k, Optional<T> v = Optional<T>{py::nothing});
+    void init_(K k, Optional<T> v = snakehead::Optional<T>{snakehead::nothing});
 
     void trace_fields(py::Tracer& t) const;
 };

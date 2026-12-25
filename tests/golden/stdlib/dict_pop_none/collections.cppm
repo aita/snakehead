@@ -86,7 +86,8 @@ struct defaultdict : Object {
     //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None,
     //         _shown: str = "<function>") -> None:
     void init_(fn<V()> default_factory = nullptr, Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing},
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing},
             str _shown = "<function>");
 
     // L383: def _dict(self) -> dict[K, V]:
@@ -527,7 +528,8 @@ struct OrderedDict : Object {
     bool _in_repr{};
 
     void init_(Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing});
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     dict<K, V> _dict();
 
@@ -560,7 +562,8 @@ struct OrderedDict : Object {
     odict_items<K, V>* items();
 
     void update(Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing});
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     void clear();
 
@@ -630,7 +633,8 @@ struct Counter : Object {
     str str_();
 
     void init_(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     dict<K, Int> _dict();
 
@@ -652,15 +656,18 @@ struct Counter : Object {
 
     Int total();
 
-    list<std::pair<K, Int>> most_common(Optional<Int> n = Optional<Int>{py::nothing});
+    list<std::pair<K, Int>> most_common(
+            Optional<Int> n = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     Iterator<K>* elements();
 
     void update(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     void subtract(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     std::pair<K, Int> popitem();
 
@@ -947,8 +954,8 @@ struct _values_of final : Generator<V, py::NoneType, py::NoneType> {
     using py::Generator<V, py::NoneType, py::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
     Iterator<K>* keys = nullptr;
-    K key = py::unset<K>();
-    V _getitem_1 = py::unset<V>();
+    K key = snakehead::unset<K>();
+    V _getitem_1 = snakehead::unset<V>();
     Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1090,8 +1097,8 @@ struct _items_of final : Generator<std::pair<K, V>, py::NoneType, py::NoneType> 
     using py::Generator<std::pair<K, V>, py::NoneType, py::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
     Iterator<K>* keys = nullptr;
-    K key = py::unset<K>();
-    V _getitem_1 = py::unset<V>();
+    K key = snakehead::unset<K>();
+    V _getitem_1 = snakehead::unset<V>();
     Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1237,7 +1244,7 @@ struct Counter_elements final : Generator<K, py::NoneType, py::NoneType> {
     using py::Generator<K, py::NoneType, py::NoneType>::returned;
     Counter<K>* self = nullptr;
     std::pair<K, Int> snk_h_item816_12;
-    K elem = py::unset<K>();
+    K elem = snakehead::unset<K>();
     Int count;
     Int _;
     typename dict<K, Int>::template view<typename dict<K, Int>::Item> snk_h_item816_12_seq_1;

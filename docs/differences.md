@@ -81,7 +81,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
   runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
   loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
-  (`m.f = g` is an `AttributeError`; its variables are), and it has standard modules of its own: `isinstance(x, defaultdict)` is
+  (`m.f = g` is an `AttributeError`; its variables are; in a program compiled to C++ a loaded module cannot set one of the program's), and it has standard modules of its own: `isinstance(x, defaultdict)` is
   False there for one that the program made (`tests/loading`). The `ImportError` of an import that fails has
   no `name` and no `path` (no exception has: `e.name` is an `AttributeError`). **Its hints are not checked**, neither when it is compiled nor
   at a call, as in CPython; the program's own are.
@@ -276,6 +276,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
   `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
   holds, a later change of `s.items` does not reach that list, without an error.
+- A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
+  A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
+  subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
   dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
   that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its

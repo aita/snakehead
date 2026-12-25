@@ -43,30 +43,32 @@ Int Grid::_cached_functools_cache_methods_4_Grid_ways(Int x, Int y) const
 {
     SNK_DEF_RECURSIVE("ways", 13, Int);
 
-    if (x >= this->w || y >= this->h) {
+    const Grid self = *this;
+    if (x >= self.w || y >= self.h) {
         return 0;
     }
-            SNK_ROOTS(x, y, (Int) cached_GridZd_ways_1);
-    if (py::py_eq(std::pair<Int, Int>{x, y}, std::pair<Int, Int>{this->w - 1, this->h - 1})) {
+            SNK_ROOTS(x, y, self, (Int) cached_GridZd_ways_1);
+    if (py::py_eq(std::pair<Int, Int>{x, y}, std::pair<Int, Int>{self.w - 1, self.h - 1})) {
         return 1;
     }
             SNK_GC();
     // L19: return self.ways(x + 1, y) + self.ways(x, y + 1)
-    Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, *this, x + 1,
-            y);  SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK(19);
-    Int cached_GridZd_ways_2 = functools_cache_methods::snk_h_cached_GridZd_ways(4, *this, x,
-            y + 1);  SNK_CHECK(19);
+    Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, self, x + 1, y);
+            SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK(19);
+    Int cached_GridZd_ways_2 = functools_cache_methods::snk_h_cached_GridZd_ways(4, self, x, y + 1);
+            SNK_CHECK(19);
     return cached_GridZd_ways_1 + cached_GridZd_ways_2;
 }
 
 // L13: cache def ways(self, x: int, y: int) -> int:
 SNK_SMALL Int Grid::ways(Int x, Int y) const
 {
-    SNK_DEF("ways", 13, Int);  SNK_ROOTS((Int) cached_GridZd_ways_1);
+    SNK_DEF("ways", 13, Int);
 
+    const Grid self = *this;  SNK_ROOTS((Int) cached_GridZd_ways_1);
     // L13: cache
 
-    Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, *this, x, y);
+    Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, self, x, y);
             SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK_GC(13);
     return cached_GridZd_ways_1;
 }
@@ -74,12 +76,13 @@ SNK_SMALL Int Grid::ways(Int x, Int y) const
 // L21: @lru_cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
 SNK_SMALL str Grid::_cached_functools_cache_methods_4_Grid_name(str p, Int n) const
 {
-    SNK_DEF("name", 21, str);  SNK_ROOTS(p, n, (str) value_1, (str) value_2);
+    SNK_DEF("name", 21, str);
 
-    py::print("name", *this, p, n);  SNK_CHECK_GC(23);
+    const Grid self = *this;  SNK_ROOTS(p, n, self, (str) value_1, (str) value_2);
+    py::print("name", self, p, n);  SNK_CHECK_GC(23);
     // L24: return f"{p}{self.w}x{self.h}" * n
-    str value_1 = py::format(p, this->w, "x", this->h);
-            SNK_KEEP(value_1); SNK_DROP(p); SNK_CHECK_GC(24);
+    str value_1 = py::format(p, self.w, "x", self.h);
+            SNK_KEEP(value_1); SNK_DROP(p, self); SNK_CHECK_GC(24);
     str value_2 = value_1 * n;  SNK_KEEP(value_2); SNK_DROP(n, value_1); SNK_CHECK_GC(24);
     return value_2;
 }
@@ -87,11 +90,12 @@ SNK_SMALL str Grid::_cached_functools_cache_methods_4_Grid_name(str p, Int n) co
 // L21: lru_cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
 SNK_SMALL str Grid::name(str p, Int n) const
 {
-    SNK_DEF("name", 21, str);  SNK_ROOTS((str) cached_GridZd_name_1);
+    SNK_DEF("name", 21, str);
 
+    const Grid self = *this;  SNK_ROOTS((str) cached_GridZd_name_1);
     // L21: lru_cache(maxsize=2)
 
-    str cached_GridZd_name_1 = functools_cache_methods::snk_h_cached_GridZd_name(4, *this, p, n);
+    str cached_GridZd_name_1 = functools_cache_methods::snk_h_cached_GridZd_name(4, self, p, n);
             SNK_KEEP(cached_GridZd_name_1); SNK_CHECK_GC(21);
     return cached_GridZd_name_1;
 }
@@ -109,7 +113,9 @@ SNK_SMALL void Grid::show() const
 {
     SNK_DEF("show", 26, void);
 
-    functools_cache_methods::snk_h_cached_GridZd_show(2, *this);  SNK_CHECK_GC(26);
+    const Grid self = *this;
+
+    functools_cache_methods::snk_h_cached_GridZd_show(2, self);  SNK_CHECK_GC(26);
 }
 
 // L32: def __init__(self, k: int) -> None:
