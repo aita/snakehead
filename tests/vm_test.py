@@ -440,7 +440,8 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
                 got.append(line)
         p.stdin.close()
         p.wait(timeout=60)
-    got = [l.replace(str(Path(d).resolve()) + os.sep, "").replace(d + os.sep, "") for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
+    # (the compiler writes a module's path with "/", on Windows too)
+    got = [re.sub(f"({re.escape(str(Path(d).resolve()))}|{re.escape(d)})[/{re.escape(os.sep)}]", "", l) for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
     if got != want:
         print(f"FAIL repl %reload:\n  got  {got}\n  want {want}")
         return 1
@@ -513,7 +514,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
-    ap.add_argument("--gc", choices=["mini", "incremental", "checked"], default="mini", help="build shvm with this collector; checked: the incremental one, "
+    ap.add_argument("--gc", choices=["mini", "incremental", "checked"], help="build shvm with this collector (default: the one it has by itself); checked: the incremental one, "
                     "at work at every safe point, each mark checked by a second one (runtime/vm/build.py --gc-stress)")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
@@ -541,14 +542,18 @@ def main() -> int:
 
     shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
-        kind = "-".join(["vm", *([args.sanitize] if args.sanitize else []), *([args.gc] if args.gc != "mini" else [])])
+        kind = "-".join(["vm", *([args.sanitize] if args.sanitize else []), *([args.gc] if args.gc else [])])
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / kind),
-                            *(["--sanitize", args.sanitize] if args.sanitize else []), *(["--gc", "incremental"] if args.gc != "mini" else []),
+                            *(["--sanitize", args.sanitize] if args.sanitize else []), *(["--gc", "incremental" if args.gc == "checked" else args.gc] if args.gc else []),
                             *(["--gc-stress"] if args.gc == "checked" else [])], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
             return 1
+        # (its path and nothing else, which the driver reads: a linker's notes do not belong there)
+        if len(r.stdout.splitlines()) != 1:
+            print(f"FAIL: runtime/vm/build.py's stdout is not shvm's path alone: {r.stdout!r}")
+            failures += 1
         shvm = Path(r.stdout.strip().splitlines()[-1])
     if args.gc == "checked":
         os.environ["SNAKEHEAD_VM_GC_STEPS"] = "1"

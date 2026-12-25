@@ -128,7 +128,7 @@ void Pen::init_(Animal* animal, Int number)
 // (the __eq__ @dataclass generates)
 bool Pen::eq_(const Pen* other) const
 {
-    return this == other || py::py_eq(animal, other->animal) && number == other->number;
+    return this == other || py::objects_eq(animal, other->animal) && number == other->number;
 }
 
 // L69: def __eq__(self, other: object) -> bool:

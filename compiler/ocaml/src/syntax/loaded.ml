@@ -28,6 +28,13 @@ module A = Ast
 let compiled = [ "typing"; "typing_extensions"; "__future__"; "dataclasses"; "enum"; "abc"; "collections"; "collections.abc"; "functools"; "itertools";
                  "operator"; "bisect"; "heapq"; "math"; "time"; "sys"; "string"; "textwrap"; "pprint"; "graphlib"; "colorsys"; "snakehead" ]
 
+(* The functions of them whose code the check of an image does not follow yet (runtime/vm/verify.cpp): said here, not first by
+   the program that loads the module *)
+let not_yet = [ ("itertools", [ "compress"; "islice"; "tee" ]) ]
+let refuse_not_yet m n at =
+  if List.mem n (Option.value ~default:[] (List.assoc_opt m not_yet)) then
+    Diag.error at "%s.%s: a module that is loaded while the program runs cannot use it yet" m n
+
 let helper = "_snakehead_load"
 let import_ = "_snk_import" and import_as = "_snk_import_as" and import_from = "_snk_import_from"
 
@@ -160,6 +167,9 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(absolute : A.
           match a.asname with
           | Some n -> assign n (call import_as [ text a.aname a.alias_loc ] at)
           | None -> assign (List.hd (String.split_on_char '.' a.aname)) (call import_ [ text a.aname a.alias_loc ] at)) others
+    | A.ImportFrom (Some from, names, 0) when own from ->
+      List.iter (fun (a : A.alias) -> refuse_not_yet from a.aname a.alias_loc) names;
+      [ s ]
     | A.ImportFrom (from, names, level) when not (own (absolute s from level)) ->
       let from = absolute s from level in
       outside s.sloc from;
@@ -170,6 +180,8 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(absolute : A.
     | A.Try (b, hs, orelse, finally) when Hashtbl.length names > 0 ->
       [ Ast_walk.map_blocks (block ~fields:false) { s with s = A.Try (b, handlers ~scope:!scope names hs, orelse, finally) } ]
     | _ -> [ Ast_walk.map_blocks (block ~fields:false) s ] in
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->
+      (match e.desc with A.Attribute ({ desc = A.Name m; _ }, n) -> refuse_not_yet m n e.loc | _ -> ()); e) s)) m.body;
   let body = List.concat_map (stmt ~fields:false) m.body in
   if not !used then { A.body }
   else { A.body = List.fold_left (fun body n -> Implicit_import.add ~m:helper n body) body [ import_from; import_as; import_ ] }

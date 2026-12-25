@@ -403,7 +403,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
 - **The forms to distribute.** `ship-linux`, of the full set, runs `build_kinds_test` and `pack_test` with one
-  shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), not the whole `vm_test`.
+  shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several

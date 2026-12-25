@@ -1274,7 +1274,8 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     let runs (s : A.stmt) = match W.main_block s with
       | Some block -> { s with s = A.If (mk (A.Constant (A.Bool true)) s.sloc, block, []) }
       | None -> s in
-    Hashtbl.replace loaded path (src, { A.body = List.map runs body });
+    (* (by the path the loader finds it at: on Windows, not the one the command line gives) *)
+    Hashtbl.replace loaded (Option.value (Complete.module_file m) ~default:path) (src, { A.body = List.map runs body });
     Semantic.Front.main_module := m;
     let imports = List.filter (fun (s : A.stmt) -> match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false) body in
     let imported = List.concat_map W.import_names imports in

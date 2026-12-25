@@ -44,7 +44,7 @@ let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
      | Some (("mcu" | "mcu-fast") as p) when g = "incremental" ->
        failwith (Printf.sprintf "--gc incremental: the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
      | _ -> ());
-    { project with vm_options = (if g = default_gc ?runtime () then others else others @ [ "gc=" ^ g ]) }
+    { project with vm_options = (if g = (match project.vm_profile with Some ("mcu" | "mcu-fast") -> "mini" | _ -> default_gc ?runtime ()) then others else others @ [ "gc=" ^ g ]) }
 
 (* The C libraries of the standard modules the program just loaded imports (Driver.Native): the
    arguments of runtime/vm/build.py that build shvm with them, in the directory [dir]. *)

@@ -3098,10 +3098,12 @@ bool key_equal(T* a, T* b)
     return py_eq(a, b);
 }
 
+// a == b of two objects, or None: the class's __eq__, asked of one object and itself too. (A container, a tuple among
+// them, asks whether the two are one object first: py_eq.)
 template <class T>
-bool py_eq(T* a, T* b)
+bool objects_eq(T* a, T* b)
 {
-    if (a == b)
+    if (a == nullptr && b == nullptr)
         return true;
     if (a == nullptr || b == nullptr) {
         // None and an object, on either side: CPython calls the object's __eq__ with None
@@ -3122,7 +3124,7 @@ bool py_eq(T* a, T* b)
         else if constexpr (requires { x->eq_(box(y)); })
             return x->eq_(box(y));   // __eq__(self, other: Any): y boxed (any.hpp's box, found by ADL)
         else
-            return false;
+            return x == y;
     };
     // b's method first where its class is a proper subclass of a's, in a class with subclasses
     // and an __eq__ of its own (the compiler marks it: Decls.reflects_marker). The
@@ -3133,6 +3135,29 @@ bool py_eq(T* a, T* b)
         if (reflected_first(a, b))
             return eq(b, a);
     return eq(a, b);
+}
+
+template <class T>
+bool objects_eq(const member<T>& a, const member<T>& b)
+{
+    return objects_eq(static_cast<T*>(a), static_cast<T*>(b));
+}
+// (held differently, or of a class and one it derives from: as py_eq below)
+template <class A, class B>
+    requires (!std::is_same_v<A, B>)
+bool objects_eq(const A& a, const B& b)
+{
+    using X = decltype(detail::raw_object(a));
+    using Y = decltype(detail::raw_object(b));
+    if constexpr (std::is_convertible_v<X, Y>)
+        return objects_eq(static_cast<Y>(detail::raw_object(a)), detail::raw_object(b));
+    else
+        return objects_eq(detail::raw_object(a), static_cast<X>(detail::raw_object(b)));
+}
+template <class T>
+bool py_eq(T* a, T* b)
+{
+    return a == b || objects_eq(a, b);
 }
 
 // the same of two operands held differently (a local's pointer and a field's member<T>), or of a

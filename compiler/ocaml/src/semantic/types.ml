@@ -1286,6 +1286,15 @@ let to_any loc (e : expr) =
         { x with e = Call (Builtin { b with info }, xs, order) }
       | _ -> x))
 
+(* The types that to_any takes in dynamic code *)
+let boxed_in_dynamic (t : ty) =
+  match t with
+  | TList (TTuple ts) when List.for_all dyn_tuple_item ts -> true
+  | TList e -> unboxable e = None
+  | TTuple ts when List.for_all dyn_tuple_item ts -> true
+  | TFunc _ | TGen _ | TIter _ -> true
+  | t -> unboxable t = None
+
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
   if Hashtbl.length mixed_mods > 0 then begin

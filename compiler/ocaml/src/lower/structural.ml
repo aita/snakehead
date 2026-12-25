@@ -109,8 +109,7 @@ let td_eq (c : cls) : C.member =
     let other = C.Arrow (C.Id other, n) in
     let eq = match base_ty f.fty with
       | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other ])
-      | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other ])   (* CPython's reflected operand *)
-      | TClass k when k.dataclass || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k other ])
+      (* (a dict's ==: py_eq, the same object first) *)
       | TList _ | TDict _ | TTuple _ | TOptional _ | TClass _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other ])
       | _ -> C.Bin ("==", C.Id n, other) in
     if td_required c f.fname then eq else C.Bin ("||", C.Un ("!", C.Call (C.Id "keys_.has", [ C.Id (string_of_int i) ])), eq) in
