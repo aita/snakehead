@@ -53,6 +53,9 @@ path and the VM against CPython and Cython, with the instructions of a step unde
 `--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md
 has the figures).
 
+`bench/awfy/` and `bench/duum/` measure whole programs without hints against PyPy: "Code without hints, against
+PyPy" below.
+
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
 (docs/memory.md, "A shadow stack, measured"), each program built with and without frames
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).
@@ -63,6 +66,67 @@ The other directories: `bench/collections/` and `bench/files/` time `deque` and 
 `bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
 collector stops threads (docs/memory.md, "The pauses of threads"); `bench/vm_jit/` the VM's JIT
 (docs/design/jit.md); `bench/selfhost.py` the port of the C++ printer (docs/design/self-hosting.md).
+
+## Code without hints, against PyPy
+
+The measure of code without hints is that no program is slower than under PyPy (SPEC.md section 10, 0.4). Two
+scripts, for programs that are not ours:
+
+```
+python bench/awfy/measure.py       # are-we-fast-yet's 14 programs; --only NAME, --runs, --seconds, --json FILE
+python bench/duum/measure.py       # duum, a Doom engine: frames a second; --frames, --runs, --no-check, --json FILE
+```
+
+Both need the network at their first run: what they fetch is kept in `SNAKEHEAD_BENCH_CACHE`, or
+`snakehead-bench` in the user's cache directory, and is checked by its hash at each run (`bench/fetch.py`).
+No test of the CI runs them. PyPy is `PYPY`, or `pypy3` on PATH; CPython is the interpreter that runs the
+script; an engine the machine lacks is left out. `--tree DIR` measures another checkout of Snakehead, its
+compiler and its runtime.
+
+| what is fetched | pinned at | licence |
+|---|---|---|
+| [are-we-fast-yet](https://github.com/smarr/are-we-fast-yet) | commit 18be3568b637 | several, by program: its `LICENSE.md` (MIT, a BSD licence and others) |
+| [duum](https://github.com/hmofet/duum) | commit 4eac9d5a7214 | MPL-2.0 |
+| [Freedoom](https://github.com/freedoom/freedoom) 0.13.0, the levels | the SHA-256 of its archive | a BSD licence, `COPYING.txt` in the archive |
+
+None of it is in this repository. duum's files are built as they are; are-we-fast-yet's get the line
+`# snakehead: dynamic`, and `run.py` an import in place of `__import__(name)`. `bench/duum/` holds the
+platform duum asks for (no window, no sound), the input of the run and the program that times it. Every engine
+must give CPython 3.14's pictures and game state, for 1200 frames and 54 still views, before it is timed.
+
+Figures of 2026-12-25: ef3834834, which is 0.4 at c60000900 with 7cae51806 merged (without it duum's
+`hostapi.py` does not build). A virtual machine with Linux and 4 CPUs of a Xeon at 2.3 GHz, whose speed moves by up
+to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
+
+duum, frames a second at 320x200, three runs in turns:
+
+| engine | the fastest | all runs |
+|---|---:|---|
+| Snakehead | 181.9 | 124.1, 132.1, 181.9 |
+| CPython | 41.0 | 40.1, 25.6, 41.0 |
+| PyPy | 124.7 | 91.7, 109.4, 124.7 |
+
+are-we-fast-yet, milliseconds an iteration, the fastest:
+
+| program | inner | Snakehead | PyPy | CPython | node | java | C++ | ruby | Snakehead / PyPy |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 50 | wrong result | 74.0 | 1152.8 | 45.9 | 38.0 | 26.7 | 1220.8 |  |
+| DeltaBlue | 6000 | does not build | 54.5 | 172.4 | 11.5 | 10.4 | 7.8 | 193.5 |  |
+| Json | 60 | does not build | 88.4 | 288.4 | 48.9 | 35.2 | 20.7 | 589.8 |  |
+| CD | 100 | 85.5 | 163.9 | 552.6 | 30.2 | 11.6 | 10.3 | 672.8 | 0.52 |
+| Havlak | 15 | does not build | 680.8 | 3619.1 | 170.5 | 58.2 | 88.0 | 2736.5 |  |
+| Bounce | 3000 | wrong result | 56.0 | 1880.1 | 53.6 | 21.2 | 21.3 | 1526.5 |  |
+| List | 300 | wrong result | 162.5 | 126.2 | 7.4 | 3.6 | 3.2 | 181.3 |  |
+| Permute | 300 | wrong result | 173.0 | 321.4 | 11.6 | 6.2 | 4.2 | 323.1 |  |
+| Queens | 600 | wrong result | 105.6 | 428.2 | 17.5 | 9.1 | 8.6 | 504.7 |  |
+| Sieve | 2000 | wrong result | 69.6 | 705.9 | 42.8 | 16.3 | 17.4 | 1038.4 |  |
+| Storage | 200 | wrong result | 82.5 | 219.0 | 30.4 | 12.6 | 40.8 | 223.1 |  |
+| Towers | 150 | wrong result | 155.9 | 172.1 | 8.5 | 4.6 | 5.5 | 230.3 |  |
+| Mandelbrot | 500 | 92.8 | 37.5 | 540.9 | 32.9 | 36.8 | 31.7 | 678.4 | 2.47 |
+| NBody | 250000 | 243.5 | 109.3 | 918.5 | 14.5 | 12.6 | 10.1 | 1736.1 | 2.23 |
+
+Eight programs give a wrong result because a base method whose body is `pass` gives None where a subclass has
+the method; the other three do not build. The script prints the reason for each.
 
 ## Results (one run of the script)
 
