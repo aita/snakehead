@@ -2,4 +2,4 @@ snakehead-interface 1
 module fnmatch (../../stdlib/fnmatch.py)
 imports snakehead_sys snakehead_pattern
 def $init() -> None: may allocate
-cpp-interface 73d0d9f9e22e6b4a32364db7532a02cd
+cpp-interface 196a07e848a4371e64f5bd3f2471ad0b

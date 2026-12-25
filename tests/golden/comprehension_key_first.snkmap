@@ -1,19 +1,18 @@
 snakehead-sourcemap 1
 file comprehension_key_first.cppm comprehension_key_first.py
 file comprehension_key_first.impl.cpp comprehension_key_first.py
-21 5 def say(n: int, x: int) -> int:
+22 5 def say(n: int, x: int) -> int:
 26 6 print("say", n, x)
-28 7 return x
-f 22 29 5 say
-32 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
-129 11 print({say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
-204 12 print({k: [say(5, i) for i in range(k)] for k in [2]})
-275 13 print({"a": [say(6, i) for i in range(k)] for k in [1]})
-345 14 try:
-349 15 print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
-l 346 388
-392 17 print(e)
-l 389 401
-402 14 try:
-f 33 403 1 <module>
-406 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
+27 7 return x
+f 23 28 5 say
+31 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
+136 11 print({say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
+191 12 print({k: [say(5, i) for i in range(k)] for k in [2]})
+241 13 print({"a": [say(6, i) for i in range(k)] for k in [1]})
+290 14 try:
+292 15 print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
+l 291 318
+320 17 print(e)
+l 319 322
+f 32 323 1 <module>
+327 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})

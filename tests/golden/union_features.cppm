@@ -24,11 +24,12 @@ import snakehead;
 
 export namespace snk::union_features {
 
+inline constexpr const char* snk_file_ = "union_features.py";
+
 // L10: class Color(Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -81,7 +82,8 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::union_features
@@ -167,8 +169,8 @@ struct Holder : snakehead::Object {
 SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x);
 
 // L43: def kind(x: int | str | float | None) -> str:
-SNK_SMALL snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str,
-                              std::monostate> x);
+SNK_SMALL snakehead::str kind(
+        std::variant<double, snakehead::Int, snakehead::str, std::monostate> x);
 
 // L51: def total(xs: list[int | str]) -> int:
 snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);

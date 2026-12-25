@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A fixed-width conversion right around the int of a float: the low bits of the int math.floor(), ceil(), trunc(),
+// A fixed-width conversion right around the int of a float: the low bits of the int math.floor(),
+//         ceil(), trunc(),
 // int() and round() give, however large, with no big int made, so that @noalloc code may do it.
 module;
 
@@ -24,14 +25,12 @@ namespace snk::fixed_of_float {
 // L12: def cell(x: float, size: float) -> i32:
 SNK_SMALL std::int32_t cell(double x, double size)
 {
-    static constexpr snakehead::Function fn_{"cell", "fixed_of_float.py", 12};
-    SNK_FRAME(std::int32_t);
-    SNK_ENTER();
+    SNK_DEF("cell", 12, std::int32_t);
+
     // L13: return i32(math.floor(x / size))
     double div_1{};
     SNK_REQUIRE(snakehead::div(x, size, div_1), 13);
-    std::int64_t tmp_1 = snakehead::floor_bits(div_1);
-    SNK_CHECK(13);
+    std::int64_t tmp_1 = snakehead::floor_bits(div_1);  SNK_CHECK(13);
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(tmp_1));
 }
 
@@ -39,21 +38,16 @@ SNK_SMALL std::int32_t cell(double x, double size)
 // L17: def signed(x: float) -> tuple[i8, i16, i32, i64]:
 SNK_SMALL std::tuple<std::int8_t, std::int16_t, std::int32_t, std::int64_t> signed_(double x)
 {
-    static constexpr snakehead::Function fn_{"signed", "fixed_of_float.py", 17};
-    SNK_FRAME(std::tuple<std::int8_t, std::int16_t, std::int32_t, std::int64_t>);
-    SNK_ENTER();
+    SNK_DEF("signed", 17, std::tuple<std::int8_t, std::int16_t, std::int32_t, std::int64_t>);
+
     // L18: return (i8(math.floor(x)), i16(math.ceil(x)), i32(math.trunc(x)), i64(int(x)))
-    std::int64_t tmp_1 = snakehead::floor_bits(x);
-    SNK_CHECK(18);
+    std::int64_t tmp_1 = snakehead::floor_bits(x);  SNK_CHECK(18);
     std::int8_t tmp_2 = static_cast<std::int8_t>(static_cast<std::uint8_t>(tmp_1));
-    std::int64_t tmp_3 = snakehead::ceil_bits(x);
-    SNK_CHECK(18);
+    std::int64_t tmp_3 = snakehead::ceil_bits(x);  SNK_CHECK(18);
     std::int16_t tmp_4 = static_cast<std::int16_t>(static_cast<std::uint16_t>(tmp_3));
-    std::int64_t tmp_5 = snakehead::trunc_bits(x);
-    SNK_CHECK(18);
+    std::int64_t tmp_5 = snakehead::trunc_bits(x);  SNK_CHECK(18);
     std::int32_t tmp_6 = static_cast<std::int32_t>(static_cast<std::uint32_t>(tmp_5));
-    std::int64_t tmp_7 = snakehead::trunc_bits(x);
-    SNK_CHECK(18);
+    std::int64_t tmp_7 = snakehead::trunc_bits(x);  SNK_CHECK(18);
     return {tmp_2, tmp_4, tmp_6, static_cast<std::int64_t>(tmp_7)};
 }
 
@@ -61,21 +55,16 @@ SNK_SMALL std::tuple<std::int8_t, std::int16_t, std::int32_t, std::int64_t> sign
 // L22: def unsigned(x: float) -> tuple[u8, u16, u32, u64]:
 SNK_SMALL std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> unsigned_(double x)
 {
-    static constexpr snakehead::Function fn_{"unsigned", "fixed_of_float.py", 22};
-    SNK_FRAME(std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t>);
-    SNK_ENTER();
+    SNK_DEF("unsigned", 22, std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t>);
+
     // L23: return (u8(round(x)), u16(math.floor(x)), u32(math.ceil(x)), u64(math.trunc(x)))
-    std::int64_t tmp_1 = snakehead::round_bits(x);
-    SNK_CHECK(23);
+    std::int64_t tmp_1 = snakehead::round_bits(x);  SNK_CHECK(23);
     std::uint8_t tmp_2 = static_cast<std::uint8_t>(tmp_1);
-    std::int64_t tmp_3 = snakehead::floor_bits(x);
-    SNK_CHECK(23);
+    std::int64_t tmp_3 = snakehead::floor_bits(x);  SNK_CHECK(23);
     std::uint16_t tmp_4 = static_cast<std::uint16_t>(tmp_3);
-    std::int64_t tmp_5 = snakehead::ceil_bits(x);
-    SNK_CHECK(23);
+    std::int64_t tmp_5 = snakehead::ceil_bits(x);  SNK_CHECK(23);
     std::uint32_t tmp_6 = static_cast<std::uint32_t>(tmp_5);
-    std::int64_t tmp_7 = snakehead::trunc_bits(x);
-    SNK_CHECK(23);
+    std::int64_t tmp_7 = snakehead::trunc_bits(x);  SNK_CHECK(23);
     return {tmp_2, tmp_4, tmp_6, static_cast<std::uint64_t>(tmp_7)};
 }
 
@@ -83,20 +72,16 @@ SNK_SMALL std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> 
 // L27: def wide(x: float) -> tuple[i64, i64, i64, i64, i64]:
 std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t> wide(double x)
 {
-    static constexpr snakehead::Function fn_{"wide", "fixed_of_float.py", 27};
-    SNK_FRAME(std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t>);
-    SNK_ENTER();
-    // L28: return (i64(math.floor(x)), i64(math.ceil(x)), i64(math.trunc(x)), i64(round(x)), i64(int(x)))
-    std::int64_t tmp_1 = snakehead::floor_bits(x);
-    SNK_CHECK(28);
-    std::int64_t tmp_2 = snakehead::ceil_bits(x);
-    SNK_CHECK(28);
-    std::int64_t tmp_3 = snakehead::trunc_bits(x);
-    SNK_CHECK(28);
-    std::int64_t tmp_4 = snakehead::round_bits(x);
-    SNK_CHECK(28);
-    std::int64_t tmp_5 = snakehead::trunc_bits(x);
-    SNK_CHECK(28);
+    SNK_DEF("wide", 27,
+            std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t>);
+
+    // L28: return (i64(math.floor(x)), i64(math.ceil(x)), i64(math.trunc(x)), i64(round(x)),
+    //         i64(int(x)))
+    std::int64_t tmp_1 = snakehead::floor_bits(x);  SNK_CHECK(28);
+    std::int64_t tmp_2 = snakehead::ceil_bits(x);  SNK_CHECK(28);
+    std::int64_t tmp_3 = snakehead::trunc_bits(x);  SNK_CHECK(28);
+    std::int64_t tmp_4 = snakehead::round_bits(x);  SNK_CHECK(28);
+    std::int64_t tmp_5 = snakehead::trunc_bits(x);  SNK_CHECK(28);
     return {static_cast<std::int64_t>(tmp_1), static_cast<std::int64_t>(tmp_2),
             static_cast<std::int64_t>(tmp_3), static_cast<std::int64_t>(tmp_4),
             static_cast<std::int64_t>(tmp_5)};
@@ -105,91 +90,65 @@ std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t>
 // L31: def failing(x: float, how: int) -> str:
 snakehead::str failing(double x, snakehead::Int how)
 {
-    static constexpr snakehead::Function fn_{"failing", "fixed_of_float.py", 31};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("failing", 31, snakehead::str);
+
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(how), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, how);
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            if (how == 0) {
-                // L34: return str(i32(math.floor(x)))
-                std::int64_t tmp_1 = snakehead::floor_bits(x);
-                SNK_CHECK(34);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(tmp_1))))));
-                snakehead::shadow::safe_point();
-                return;
-            }
-            if (how == 1) {
-                // L36: return str(u64(math.ceil(x)))
-                std::int64_t tmp_2 = snakehead::ceil_bits(x);
-                SNK_CHECK(36);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::to_str(static_cast<std::uint64_t>(tmp_2)));
-                snakehead::shadow::safe_point();
-                return;
-            }
-            if (how == 2) {
-                // L38: return str(i8(math.trunc(x)))
-                std::int64_t tmp_3 = snakehead::trunc_bits(x);
-                SNK_CHECK(38);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(static_cast<std::int8_t>(static_cast<std::uint8_t>(tmp_3))))));
-                snakehead::shadow::safe_point();
-                return;
-            }
-            if (how == 3) {
-                // L40: return str(i64(round(x)))
-                std::int64_t tmp_4 = snakehead::round_bits(x);
-                SNK_CHECK(40);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(tmp_4))));
-                snakehead::shadow::safe_point();
-                return;
-            }
-            // L41: return str(u16(int(x)))
-            std::int64_t tmp_5 = snakehead::trunc_bits(x);
-            SNK_CHECK(41);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint16_t>(tmp_5)))));
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-            SNK_FRAME(void);
-            // L43: return type(e).__name__ + ": " + str(e)
-            snakehead::str tmp_6 = snakehead::type_attr_name(snakehead::type_of(e));
-            snakehead::shadow::root<2>(snk_roots_, tmp_6);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_7 = snakehead::exception_str(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_7);
-            SNK_CHECK(43);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = snakehead::format(tmp_6, ": ", tmp_7));
-            snakehead::shadow::root<2>(snk_roots_, tmp_6);
-            snakehead::shadow::root<3>(snk_roots_, tmp_7);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_ROOTS(how, result, (snakehead::str) tmp_6, (snakehead::str) tmp_7);
+    SNK_TRY {
+        if (how == 0) {
+            // L34: return str(i32(math.floor(x)))
+            std::int64_t tmp_1 = snakehead::floor_bits(x);  SNK_CHECK_GC(34);
+            result =
+                    snakehead::to_str(snakehead::Int(
+                    static_cast<std::int64_t>(static_cast<std::int32_t>(
+                    static_cast<std::uint32_t>(tmp_1)))));  SNK_KEEP(result); SNK_GC();
+            return;
+        }
+        if (how == 1) {
+            // L36: return str(u64(math.ceil(x)))
+            std::int64_t tmp_2 = snakehead::ceil_bits(x);  SNK_CHECK_GC(36);
+            result = snakehead::to_str(static_cast<std::uint64_t>(tmp_2));
+                    SNK_KEEP(result); SNK_GC();
+            return;
+        }
+        if (how == 2) {
+            // L38: return str(i8(math.trunc(x)))
+            std::int64_t tmp_3 = snakehead::trunc_bits(x);  SNK_CHECK_GC(38);
+            result =
+                    snakehead::to_str(snakehead::Int(
+                    static_cast<std::int64_t>(static_cast<std::int8_t>(
+                    static_cast<std::uint8_t>(tmp_3)))));  SNK_KEEP(result); SNK_GC();
+            return;
+        }
+        if (how == 3) {
+            // L40: return str(i64(round(x)))
+            std::int64_t tmp_4 = snakehead::round_bits(x);  SNK_CHECK_GC(40);
+            result = snakehead::to_str(snakehead::Int(static_cast<std::int64_t>(tmp_4)));
+                    SNK_KEEP(result); SNK_GC();
+            return;
+        }
+        // L41: return str(u16(int(x)))
+        std::int64_t tmp_5 = snakehead::trunc_bits(x);  SNK_CHECK_GC(41);
+        result =
+                snakehead::to_str(snakehead::Int(
+                static_cast<std::int64_t>(static_cast<std::uint16_t>(tmp_5))));
+                SNK_KEEP(result); SNK_GC();
+    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError), e) {
+        // L43: return type(e).__name__ + ": " + str(e)
+        snakehead::str tmp_6 = snakehead::type_attr_name(snakehead::type_of(e));
+                SNK_KEEP(tmp_6); SNK_GC();
+        snakehead::str tmp_7 = snakehead::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(43);
+        result = snakehead::format(tmp_6, ": ", tmp_7);
+                SNK_KEEP(result, tmp_6, tmp_7); SNK_DROP(tmp_6, tmp_7); SNK_GC();
+    } SNK_END_TRY
     return result;
 }
 
 // L46: def values() -> list[float]:
 snakehead::list<double> values()
 {
-    static constexpr snakehead::Function fn_{"values", "fixed_of_float.py", 46};
-    SNK_FRAME(snakehead::list<double>);
-    SNK_ENTER();
+    SNK_DEF("values", 46, snakehead::list<double>);
+
     snakehead::list<double> out_ = [] {
         static constexpr double snk_rows_[] = {
             0.0,
@@ -209,9 +168,8 @@ snakehead::list<double> values()
         };
         return snakehead::of_rows<snakehead::list<double>>(snk_rows_);
     }();
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::list<double>);
-    snakehead::shadow::root<0>(snk_roots_, out_);
+            SNK_ROOTS(out_, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) power,
+                    (snakehead::list<double>) snk_h_comp_52_17);
     {
         auto&& snk_held_1 = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -227,39 +185,31 @@ snakehead::list<double> values()
                 1000,
             };
             return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-        }();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::Int power : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, power);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(48);
+        }();  SNK_KEEP(snk_held_1);
+        for (snakehead::Int power : snk_held_1) {  SNK_KEEP(power); SNK_GC_POLL(48);
             // L49: p = 2.0**power
             double value_1{};
             SNK_REQUIRE(snakehead::to_float(power, value_1), 49);
             double fpow_1{};
             SNK_REQUIRE(snakehead::fpow(2.0, value_1, fpow_1), 49);
             double p = fpow_1;
-            // L50: out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
-            double nextafter_1 = ::snk::math::nextafter(p, 0.0, std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(50);
+            // L50: out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p *
+            //         1.5]
+            double nextafter_1 = ::snk::math::nextafter(p, 0.0,
+                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    SNK_CHECK(50);
             double nextafter_2 = ::snk::math::nextafter(p, ::snk::math::inf,
-                                                        std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(50);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       out_ += snakehead::list<double>{p, nextafter_1, nextafter_2, p + 0.5, p * 1.5});
+                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    SNK_CHECK(50);
+            out_ += snakehead::list<double>{p, nextafter_1, nextafter_2, p + 0.5, p * 1.5};
+                    SNK_KEEP(out_);
         }
     }
-    snakehead::shadow::root<0>(snk_roots_,
-                               out_ += snakehead::list<double>{1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0});
-    snakehead::shadow::safe_point();
+    out_ += snakehead::list<double>{1e19, 1e300, 1.7976931348623157e308,
+            18446744073709549568.0 * 3.0};  SNK_KEEP(out_); SNK_GC();
     // L52: return out + [-x for x in out]
-    snakehead::list<double> snk_h_comp_52_17;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_52_17);
-    for (double snk_h_v_x_52_17 : out_) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(52);
+    snakehead::list<double> snk_h_comp_52_17;  SNK_KEEP(snk_h_comp_52_17);
+    for (double snk_h_v_x_52_17 : out_) {  SNK_GC_POLL(52);
         snk_h_comp_52_17.append(-snk_h_v_x_52_17);
     }
     return out_ + snk_h_comp_52_17;
@@ -268,68 +218,47 @@ snakehead::list<double> values()
 // L56: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "fixed_of_float.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 56, void);
+
     // L57: print(cell(-1.0, 16.0), cell(33.0, 16.0), cell(1e30, 1.0))
-    std::int32_t cell_1 = ::snk::fixed_of_float::cell(-1.0, 16.0);
-    SNK_CHECK(57);
-    std::int32_t cell_2 = ::snk::fixed_of_float::cell(33.0, 16.0);
-    SNK_CHECK(57);
-    std::int32_t cell_3 = ::snk::fixed_of_float::cell(1e30, 1.0);
-    SNK_CHECK(57);
-    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::str, snakehead::str,
-              snakehead::str);
+    std::int32_t cell_1 = ::snk::fixed_of_float::cell(-1.0, 16.0);  SNK_CHECK(57);
+    std::int32_t cell_2 = ::snk::fixed_of_float::cell(33.0, 16.0);  SNK_CHECK(57);
+    std::int32_t cell_3 = ::snk::fixed_of_float::cell(1e30, 1.0);  SNK_CHECK(57);
+            SNK_ROOTS((snakehead::list<double>) values_1, (snakehead::str) failing_1,
+                    (snakehead::str) failing_2, (snakehead::str) failing_3);
     snakehead::print(static_cast<std::int64_t>(cell_1), static_cast<std::int64_t>(cell_2),
-                     static_cast<std::int64_t>(cell_3));
-    snakehead::shadow::safe_point();
+            static_cast<std::int64_t>(cell_3));  SNK_GC();
     // L58: for x in values():
     //          print(x, signed(x), unsigned(x), wide(x))
     snakehead::list<double> values_1 = ::snk::fixed_of_float::values();
-    snakehead::shadow::root<0>(snk_roots_, values_1);
-    SNK_CHECK(58);
-    for (double x : values_1) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(58);
+            SNK_KEEP(values_1); SNK_CHECK(58);
+    for (double x : values_1) {  SNK_GC_POLL(58);
         // L59: print(x, signed(x), unsigned(x), wide(x))
-        std::tuple<std::int8_t, std::int16_t, std::int32_t, std::int64_t> signed_1 = ::snk::fixed_of_float::signed_(x);
-        SNK_CHECK(59);
-        std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> unsigned_1 = ::snk::fixed_of_float::unsigned_(x);
-        SNK_CHECK(59);
-        std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t> wide_1 = ::snk::fixed_of_float::wide(x);
-        SNK_CHECK(59);
+        std::tuple<std::int8_t, std::int16_t, std::int32_t, std::int64_t> signed_1 =
+                ::snk::fixed_of_float::signed_(x);  SNK_CHECK(59);
+        std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> unsigned_1 =
+                ::snk::fixed_of_float::unsigned_(x);  SNK_CHECK(59);
+        std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t> wide_1 =
+                ::snk::fixed_of_float::wide(x);  SNK_CHECK(59);
         snakehead::print(x, signed_1, unsigned_1, wide_1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    for (std::int64_t how = 0; how < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(60);
+            SNK_DROP(values_1);
+    for (std::int64_t how = 0; how < 5; ) {  SNK_GC_POLL(60);
         const std::int64_t how_end_1 = snakehead::range_block_end(how, 5, 1);
-        for (; how < how_end_1; how++) {
-            snakehead::shadow::safe_point();
-            // L61: print(failing(math.nan, how), "|", failing(math.inf, how), "|", failing(-math.inf, how), "|", failing(-3.5, how))
+        for (; how < how_end_1; how++) {  SNK_GC();
+            // L61: print(failing(math.nan, how), "|", failing(math.inf, how), "|",
+            //         failing(-math.inf, how), "|", failing(-3.5, how))
             snakehead::str failing_1 = ::snk::fixed_of_float::failing(::snk::math::nan,
-                                                                      snakehead::small(how));
-            snakehead::shadow::root<1>(snk_roots_, failing_1);
-            SNK_CHECK(61);
+                    snakehead::small(how));  SNK_KEEP(failing_1); SNK_CHECK(61);
             snakehead::str failing_2 = ::snk::fixed_of_float::failing(::snk::math::inf,
-                                                                      snakehead::small(how));
-            snakehead::shadow::root<2>(snk_roots_, failing_2);
-            SNK_CHECK(61);
+                    snakehead::small(how));  SNK_KEEP(failing_2); SNK_CHECK(61);
             snakehead::str failing_3 = ::snk::fixed_of_float::failing(-::snk::math::inf,
-                                                                      snakehead::small(how));
-            snakehead::shadow::root<3>(snk_roots_, failing_3);
-            SNK_CHECK(61);
+                    snakehead::small(how));  SNK_KEEP(failing_3); SNK_CHECK(61);
             snakehead::str failing_4 = ::snk::fixed_of_float::failing(-3.5, snakehead::small(how));
-            SNK_CHECK(61);
+                    SNK_CHECK(61);
             snakehead::print(failing_1, "|", failing_2, "|", failing_3, "|", failing_4);
-            snakehead::shadow::root<1>(snk_roots_, failing_1);
-            snakehead::shadow::root<2>(snk_roots_, failing_2);
-            snakehead::shadow::root<3>(snk_roots_, failing_3);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(61);
+                    SNK_KEEP(failing_1, failing_2, failing_3);
+                    SNK_DROP(failing_1, failing_2, failing_3); SNK_CHECK(61);
         }
     }
 }
@@ -337,14 +266,13 @@ void main()
 // fixed_of_float.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "fixed_of_float.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::math::snk_h_init();
-    SNK_CHECK(6);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(6);
 }
 
-// The module's initialisation (fixed_of_float.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fixed_of_float.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -362,10 +290,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::fixed_of_float::snk_h_init();
-    SNK_CHECK(56);
-    ::snk::fixed_of_float::main();
-    SNK_CHECK(65);
+
+    ::snk::fixed_of_float::snk_h_init();  SNK_CHECK(56);
+    ::snk::fixed_of_float::main();  SNK_CHECK(65);
 }
 
 }  // namespace snk::fixed_of_float

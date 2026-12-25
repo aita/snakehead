@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::closure_cells {
 
+inline constexpr const char* snk_file_ = "closure_cells.py";
+
 std::pair<snakehead::Int, snakehead::Int> assigned_inside();
 
 struct Button;
@@ -117,7 +119,8 @@ struct peek_closure_1 {
 };
 
 // L10: def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
-std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make_counter(snakehead::Int start);
+std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make_counter(
+        snakehead::Int start);
 
 // L26: def add(s: str) -> str:
 struct add_closure_2 {
@@ -167,7 +170,7 @@ snakehead::Int fib_memo(snakehead::Int n);
 // L67: def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
 struct greet_closure_6 {
     snakehead::str operator()(snakehead::str name, snakehead::str greeting = "hello",
-                              snakehead::Int times = 1);
+            snakehead::Int times = 1);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -177,7 +180,7 @@ snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
 
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                     snakehead::Int x);
+        snakehead::Int x);
 
 // L148: def remember(k: int) -> None:
 struct remember_closure_7 {

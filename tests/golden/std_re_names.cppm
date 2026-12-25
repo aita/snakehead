@@ -16,6 +16,12 @@ export module std_re_names;
 import snakehead;
 import re;
 
+export namespace snk::std_re_names {
+
+inline constexpr const char* snk_file_ = "std_re_names.py";
+
+}  // namespace snk::std_re_names
+
 namespace snk::std_re_names {
 
 template <class... Ts>
@@ -103,7 +109,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_re_names.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re_names.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_re_names.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import re from typing import Any def shown(xs: list[Any]) -> str:

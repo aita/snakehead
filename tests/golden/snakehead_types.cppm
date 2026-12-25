@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::snakehead_types {
 
+inline constexpr const char* snk_file_ = "snakehead_types.py";
+
 // L12: class Quiet:
 struct Quiet : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -23,9 +25,10 @@ struct Quiet : snakehead::Object {
     // L13: def __enter__(self) -> i32:
     SNK_SMALL std::int32_t enter_();
 
-    // L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+    // L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb:
+    //         TracebackType | None) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException* value,
-                         snakehead::Traceback* tb);
+            snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -33,15 +36,13 @@ struct Quiet : snakehead::Object {
 // L20: def largest[T: Ordered](xs: list[T]) -> T:
 template <class T> T largest(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "snakehead_types.py", 20};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 20, T);
+
     // L21: best = xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 21);
     T best = item_1;
-    for (T x : xs) {
-        SNK_SAFEPOINT(22);
+    for (T x : xs) {  SNK_POLL(22);
         if (best < x) {
             best = x;
         }
@@ -61,7 +62,8 @@ void main();
 // snakehead_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import heapq from types import TracebackType from snakehead import u8

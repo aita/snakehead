@@ -23,6 +23,8 @@ import snakehead;
 
 export namespace snk::varargs {
 
+inline constexpr const char* snk_file_ = "varargs.py";
+
 struct Logger;
 
 // L63: class Part:
@@ -77,7 +79,8 @@ struct Child : Base {
 
 // L81: def squares(*ns: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct squares final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -92,7 +95,8 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -103,7 +107,8 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct Logger_numbers final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -120,7 +125,8 @@ struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::No
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -134,7 +140,7 @@ snakehead::Int total(snakehead::tuple_of<snakehead::Int> xs);
 
 // L18: def describe(label: str, *values: float, sep: str = ", ", scale: float = 1.0) -> str:
 snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values,
-                        snakehead::str sep = ", ", double scale = 1.0);
+        snakehead::str sep = ", ", double scale = 1.0);
 
 // L22: def show(*args: str) -> None:
 void show(snakehead::tuple_of<snakehead::str> args);
@@ -146,7 +152,8 @@ SNK_SMALL snakehead::Int clamp(snakehead::Int x, snakehead::Int lo = 0, snakehea
 SNK_SMALL snakehead::Int window(snakehead::Int width, snakehead::Int height = 2);
 
 // L38: def stats(*xs: int) -> tuple[int, int, int]:
-SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(
+        snakehead::tuple_of<snakehead::Int> xs);
 
 // L42: def rest(*xs: int) -> tuple[int, ...]:
 SNK_SMALL snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead::Int> xs);
@@ -166,12 +173,10 @@ SNK_SMALL snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead:
 // L86: def biggest[T: (int, str)](first: T, *more: T) -> T:
 template <class T> T biggest(T first, snakehead::tuple_of<T> more)
 {
-    static constexpr snakehead::Function fn_{"biggest", "varargs.py", 86};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("biggest", 86, T);
+
     T best = first;
-    for (T m : more) {
-        SNK_SAFEPOINT(88);
+    for (T m : more) {  SNK_POLL(88);
         if (m > best) {
             best = m;
         }
@@ -190,7 +195,7 @@ SNK_SMALL snakehead::str point(snakehead::Int x, snakehead::Int y, snakehead::In
 
 // L102: def head_tail(first: int, *others: int) -> str:
 SNK_SMALL snakehead::str head_tail(snakehead::Int first,
-                                   snakehead::tuple_of<snakehead::Int> others);
+        snakehead::tuple_of<snakehead::Int> others);
 
 // L116: def order(tag: str) -> int:
 SNK_SMALL snakehead::Int order(snakehead::str tag);

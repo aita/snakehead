@@ -18,6 +18,12 @@ export module std_shlex;
 import snakehead;
 import shlex;
 
+export namespace snk::std_shlex {
+
+inline constexpr const char* snk_file_ = "std_shlex.py";
+
+}  // namespace snk::std_shlex
+
 namespace snk::std_shlex {
 
 template <class... Ts>
@@ -57,7 +63,8 @@ void main();
 // std_shlex.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_shlex.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_shlex.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L16: def main() -> None:

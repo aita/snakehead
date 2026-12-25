@@ -18,6 +18,12 @@ export module std_sqlite3;
 import snakehead;
 import sqlite3;
 
+export namespace snk::std_sqlite3 {
+
+inline constexpr const char* snk_file_ = "std_sqlite3.py";
+
+}  // namespace snk::std_sqlite3
+
 namespace snk::std_sqlite3 {
 
 template <class... Ts>
@@ -50,7 +56,9 @@ export namespace snk::std_sqlite3 {
 
 // L185: def parameters_that_use(cur: sqlite3.Cursor, how: int) -> Iterator[list[Any]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct parameters_that_use final : snakehead::Generator<snakehead::list<snakehead::Any>, snakehead::NoneType, snakehead::NoneType> {
+struct parameters_that_use final
+        : snakehead::Generator<snakehead::list<snakehead::Any>, snakehead::NoneType,
+        snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -63,7 +71,8 @@ struct parameters_that_use final : snakehead::Generator<snakehead::list<snakehea
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::list<snakehead::Any>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::list<snakehead::Any>& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -97,7 +106,7 @@ void errors(::snk::sqlite3::Connection* con);
 
 // L149: def nothing(cursor: sqlite3.Cursor, row: tuple[Any, ...]) -> Any:
 SNK_SMALL snakehead::Any nothing(::snk::sqlite3::Cursor* cursor,
-                                 snakehead::tuple_of<snakehead::Any> row);
+        snakehead::tuple_of<snakehead::Any> row);
 
 // L153: def nones() -> None:
 void nones();
@@ -111,7 +120,7 @@ void recursion();
 // L211: def first(con: sqlite3.Connection, sql: str) -> list[str]:
 // the first row of more, from a cursor that nothing holds afterwards
 SNK_SMALL snakehead::list<snakehead::str> first(::snk::sqlite3::Connection* con,
-                                                snakehead::str sql);
+        snakehead::str sql);
 
 // L216: def dropped() -> None:
 void dropped();
@@ -127,7 +136,7 @@ void many();
 
 // L332: def lengths(cursor: sqlite3.Cursor, row: tuple[Any, ...]) -> Any:
 SNK_SMALL snakehead::Any lengths(::snk::sqlite3::Cursor* cursor,
-                                 snakehead::tuple_of<snakehead::Any> row);
+        snakehead::tuple_of<snakehead::Any> row);
 
 // L361: lambda cursor, row:
 struct lambda_closure_0 {
@@ -145,10 +154,12 @@ void main();
 // std_sqlite3.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_sqlite3.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_sqlite3.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L3: import sqlite3 from collections.abc import Iterator from typing import Any def show(v: object) -> str:
+// L3: import sqlite3 from collections.abc import Iterator from typing import Any def show(v:
+//         object) -> str:
 void snk_h_start();
 
 }  // namespace snk::std_sqlite3

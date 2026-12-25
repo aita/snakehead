@@ -7,4 +7,4 @@ class CacheInfo: heap dataclass frozen
   field maxsize: int | None
   field currsize: int
   dataclass eq repr; init(hits: int, misses: int, maxsize: int | None, currsize: int)
-cpp-interface 37fec7284962ca64555fdcbdbd32b5a5
+cpp-interface 2bbd6b12186acfd0c4e3d5dcf6413d9e

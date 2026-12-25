@@ -17,6 +17,12 @@ export module eq_declined;
 
 import snakehead;
 
+export namespace snk::eq_declined {
+
+inline constexpr const char* snk_file_ = "eq_declined.py";
+
+}  // namespace snk::eq_declined
+
 namespace snk::eq_declined {
 
 template <class... Ts>
@@ -52,8 +58,10 @@ struct Animal : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(snakehead::str name);
@@ -102,7 +110,8 @@ struct Draft : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::Int, std::monostate> n{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L39: def __init__(self, n: int | None) -> None:
     SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> n);
@@ -118,7 +127,8 @@ struct Odd : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L50: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(snakehead::Int n);
@@ -171,7 +181,8 @@ void main();
 // eq_declined.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_declined.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_declined.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L95: main()

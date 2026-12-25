@@ -20,7 +20,8 @@ void snk_h_top()
     ::snk::pkg::SPEED = snakehead::stored_global<snakehead::str>("slow");
 }
 
-// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

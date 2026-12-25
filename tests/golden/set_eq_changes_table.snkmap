@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file set_eq_changes_table.cppm set_eq_changes_table.py
-18 3 class K:
+21 3 class K:
 file set_eq_changes_table.impl.cpp set_eq_changes_table.py
-31 4 def __init__(self, n: int, act: int) -> None:
-33 5 self.n = n
-34 6 self.act = act
-38 8 def __hash__(self) -> int:
-40 9 return 7
-44 11 def __eq__(self, o: object) -> bool:
-50 12 LOG.append(self.n)
-54 15 if self.act == 1:
-55 16 self.act = 0
-56 17 S.clear()
-58 18 S.add(K(9, 0))
-61 19 return True
-63 20 if self.act == 2:
-64 21 self.act = 0
-65 22 S.discard(self)
-68 23 S.add(K(8, 0))
-71 24 return True
-73 25 return self.n == o.n
-f 45 74 11 __eq__
-77 32 def main() -> None:
-83 33 for act in range(3):
-89 34 for wanted in (9, 8, 1, 5):
-96 35 for how in range(3):
-102 36 S.clear()
-103 37 S.add(K(1, act))
-107 38 LOG.clear()
-108 39 r = "-"
-110 40 if how == 0:
-112 41 r = str(K(wanted, 0) in S)
-118 42 elif how == 1:
-119 43 S.add(K(wanted, 0))
-123 45 S.discard(K(wanted, 0))
-128 46 print(act, wanted, how, r, len(S), LOG)
-f 78 142 32 main
-145 28 S: set[K] = set()
-152 29 LOG: list[int] = []
-154 49 main()
-f 146 156 1 <module>
-159 28 S: set[K] = set()
+19 4 def __init__(self, n: int, act: int) -> None:
+21 5 self.n = n
+22 6 self.act = act
+26 8 def __hash__(self) -> int:
+28 9 return 7
+32 11 def __eq__(self, o: object) -> bool:
+37 12 LOG.append(self.n)
+38 15 if self.act == 1:
+39 16 self.act = 0
+40 17 S.clear()
+41 18 S.add(K(9, 0))
+43 19 return True
+45 20 if self.act == 2:
+46 21 self.act = 0
+47 22 S.discard(self)
+48 23 S.add(K(8, 0))
+50 24 return True
+52 25 return self.n == o.n
+f 33 53 11 __eq__
+56 32 def main() -> None:
+62 33 for act in range(3):
+65 34 for wanted in (9, 8, 1, 5):
+69 35 for how in range(3):
+72 36 S.clear()
+73 37 S.add(K(1, act))
+76 38 LOG.clear()
+77 39 r = "-"
+78 40 if how == 0:
+80 41 r = str(K(wanted, 0) in S)
+84 42 elif how == 1:
+85 43 S.add(K(wanted, 0))
+89 45 S.discard(K(wanted, 0))
+94 46 print(act, wanted, how, r, len(S), LOG)
+f 57 105 32 main
+108 28 S: set[K] = set()
+114 29 LOG: list[int] = []
+118 49 main()
+f 109 119 1 <module>
+123 28 S: set[K] = set()

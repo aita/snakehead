@@ -4,9 +4,12 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-// it, whether another thread reaches a list. The same loops over a list of the thread's own and over one
-// that another thread shortens and lengthens meanwhile: each read gives an element or an IndexError. Loops
+// One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once,
+//         before
+// it, whether another thread reaches a list. The same loops over a list of the thread's own and
+//         over one
+// that another thread shortens and lengthens meanwhile: each read gives an element or an
+//         IndexError. Loops
 // that share the list on the way (a field's store, a call that stores, a closure's cell, a thread's
 // start) ask at each operation.
 module;
@@ -21,6 +24,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_asked {
+
+inline constexpr const char* snk_file_ = "threads_asked.py";
 
 void clear_slowly(snakehead::list<snakehead::Int> xs);
 
@@ -65,7 +70,7 @@ snakehead::Int nested(snakehead::list<Cell*> cells);
 // L58: def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
 // Reads under a bound that the other thread breaks: a value it put there, or IndexError.
 std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::Int> xs,
-                                                   snakehead::Int rounds);
+        snakehead::Int rounds);
 
 // L82: def shorten(box: Box) -> None:
 void shorten(Box* box);
@@ -100,12 +105,13 @@ struct drain_closure_0 {
 // L154: def shares_by_closure(own: list[int]) -> int:
 snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own);
 
-// L173: def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int:
+// L173: def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out:
+//         list[int], n: int) -> int:
 // Each operation that takes the answer, on dicts of the thread's own or shared ones.
 snakehead::Int tables(snakehead::dict<snakehead::Int, snakehead::Int> d,
-                      snakehead::dict<snakehead::str, snakehead::Int> names,
-                      snakehead::dict<snakehead::Int, Cell*> cells,
-                      snakehead::list<snakehead::Int> out_, snakehead::Int n);
+        snakehead::dict<snakehead::str, snakehead::Int> names,
+        snakehead::dict<snakehead::Int, Cell*> cells, snakehead::list<snakehead::Int> out_,
+        snakehead::Int n);
 
 // L195: def fill(box: Box, n: int) -> None:
 void fill(Box* box, snakehead::Int n);
@@ -113,7 +119,7 @@ void fill(Box* box, snakehead::Int n);
 // L200: def shares_a_dict(own: dict[int, int], go: Event) -> int:
 // The dict is shared by the loop's first step, and another thread takes its keys out.
 snakehead::Int shares_a_dict(snakehead::dict<snakehead::Int, snakehead::Int> own,
-                             ::snk::threading::Event* go);
+        ::snk::threading::Event* go);
 
 // L215: def take_out(go: Event) -> None:
 void take_out(::snk::threading::Event* go);
@@ -148,7 +154,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_asked.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_asked.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_asked.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L256: def main() -> None:

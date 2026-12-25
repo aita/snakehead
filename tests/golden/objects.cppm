@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::objects {
 
+inline constexpr const char* snk_file_ = "objects.py";
+
 // L9: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;

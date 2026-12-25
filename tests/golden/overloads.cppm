@@ -20,6 +20,12 @@ export module overloads;
 
 import snakehead;
 
+export namespace snk::overloads {
+
+inline constexpr const char* snk_file_ = "overloads.py";
+
+}  // namespace snk::overloads
+
 namespace snk::overloads {
 
 template <class... Ts>
@@ -70,20 +76,19 @@ struct Box : snakehead::Object {
 };
 
 // L19: def double(x: int | str) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
-                                                               snakehead::str> x);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(
+        std::variant<snakehead::Int, snakehead::str> x);
 
 // L29: def find(name: str, missing_ok: bool = False) -> Box | None:
 SNK_SMALL Box* find(snakehead::str name, bool missing_ok = false);
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:
 SNK_SMALL std::variant<double, snakehead::Int> scale(std::variant<double, snakehead::Int> x,
-                                                     snakehead::Int by = 3);
+        snakehead::Int by = 3);
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:
-SNK_SMALL std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehead::Int,
-                                                                     snakehead::str> text,
-                                                                     bool as_int = true);
+SNK_SMALL std::variant<double, snakehead::Int, snakehead::str> parse(
+        std::variant<snakehead::Int, snakehead::str> text, bool as_int = true);
 
 // L57: def main() -> None:
 void main();

@@ -40,4 +40,4 @@ def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, para
 def urlsplit(url: str, scheme: str, allow_fragments: bool) -> SplitResult: may raise IndexError, ValueError; may allocate; escapes url, scheme
 def urlparse(url: str, scheme: str, allow_fragments: bool) -> ParseResult: may raise IndexError, ValueError; may allocate; escapes url, scheme
 def $init() -> None: noalloc
-cpp-interface ed3c89fd31a49f58daccd3b723f9ced1
+cpp-interface 3353e392799703fc52e0f6006ea66bb9

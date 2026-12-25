@@ -24,6 +24,12 @@ export module fixed_wrap;
 
 import snakehead;
 
+export namespace snk::fixed_wrap {
+
+inline constexpr const char* snk_file_ = "fixed_wrap.py";
+
+}  // namespace snk::fixed_wrap
+
 namespace snk::fixed_wrap {
 
 // reflection's string pool: the names in this module's member tables (N6)
@@ -37,7 +43,7 @@ constexpr std::uint64_t FILE_A = static_cast<std::uint64_t>(72340172838076673);
 constexpr std::uint64_t FILE_H = std::uint64_t{9259542123273814144ULL};
 constexpr std::uint64_t RANK_8 = std::uint64_t{18374686479671623680ULL};
 constexpr std::uint64_t ALL = snakehead::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
-                                                                  static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
+        static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
 
 // L21: @dataclass
 // L22: class Board:
@@ -66,17 +72,20 @@ struct Board : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Board_types_[] = {{snakehead::Kind::Fixed, 7, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Fixed, 7, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Board_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Board_types_[0], static_cast<std::uint32_t>(offsetof(Board, white) - snakehead::object_offset_of<Board>), 0, 0, 0, 0, nullptr},
-                                                       {6, snakehead::MemberKind::Field, 1039, &Board_types_[1], static_cast<std::uint32_t>(offsetof(Board, black) - snakehead::object_offset_of<Board>), 0, 0, 0, 0, nullptr},
-                                                       {12, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Board_types_[] =
+        {{snakehead::Kind::Fixed, 7, false, 0, nullptr, nullptr},
+        {snakehead::Kind::Fixed, 7, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member Board_members_[] =
+        {{0, snakehead::MemberKind::Field, 1039, &Board_types_[0],
+        static_cast<std::uint32_t>(offsetof(Board, white) - snakehead::object_offset_of<Board>), 0,
+        0, 0, 0, nullptr}, {6, snakehead::MemberKind::Field, 1039, &Board_types_[1],
+        static_cast<std::uint32_t>(offsetof(Board, black) - snakehead::object_offset_of<Board>), 0,
+        0, 0, 0, nullptr}, {12, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Board_by_name_[] = {1, 2, 0};
 inline constexpr snakehead::MemberRef Board_fields_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::MemberRef Board_vars_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Board_table_{reflect_pool_, Board_members_, Board_by_name_, 3,
-                                                   nullptr, nullptr, Board_fields_, 2, Board_vars_,
-                                                   2, 5};
+        nullptr, nullptr, Board_fields_, 2, Board_vars_, 2, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -104,18 +113,17 @@ struct Drone : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Drone_types_[] = {{snakehead::Kind::Fixed, 2, false, 0,
-                                                         nullptr, nullptr}};
-inline constexpr snakehead::Member Drone_members_[] = {{21, snakehead::MemberKind::Field, 1039,
-                                                        &Drone_types_[0],
-                                                        static_cast<std::uint32_t>(offsetof(Drone, armour) - snakehead::object_offset_of<Drone>),
-                                                        0, 0, 0, 0, nullptr}};
+inline constexpr snakehead::FieldType Drone_types_[] =
+        {{snakehead::Kind::Fixed, 2, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member Drone_members_[] =
+        {{21, snakehead::MemberKind::Field, 1039, &Drone_types_[0],
+        static_cast<std::uint32_t>(offsetof(Drone, armour) - snakehead::object_offset_of<Drone>), 0,
+        0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Drone_by_name_[] = {0};
 inline constexpr snakehead::MemberRef Drone_fields_[] = {{0, 0}};
 inline constexpr snakehead::MemberRef Drone_vars_[] = {{0, 0}};
 inline constexpr snakehead::TypeTable Drone_table_{reflect_pool_, Drone_members_, Drone_by_name_, 1,
-                                                   nullptr, nullptr, Drone_fields_, 1, Drone_vars_,
-                                                   1, 5};
+        nullptr, nullptr, Drone_fields_, 1, Drone_vars_, 1, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

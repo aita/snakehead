@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::late {
 
+inline constexpr const char* snk_file_ = "late.py";
+
 inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L8: def longest() -> int:
@@ -33,7 +35,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // late.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (late.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (late.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::late

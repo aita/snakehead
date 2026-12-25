@@ -18,6 +18,8 @@ import io;
 
 export namespace snk::io_binary {
 
+inline constexpr const char* snk_file_ = "io_binary.py";
+
 // L7: def fails(what: str, e: BaseException) -> None:
 SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
 
@@ -48,10 +50,12 @@ void main();
 // io_binary.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_binary.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_binary.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """Binary files: open(), the buffered classes and the raw one, and what they raise.""" import io import os def fails(what: str, e: BaseException) -> None:
+// L1: """Binary files: open(), the buffered classes and the raw one, and what they raise.""" import
+//         io import os def fails(what: str, e: BaseException) -> None:
 void snk_h_start();
 
 }  // namespace snk::io_binary

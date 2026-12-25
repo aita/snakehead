@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::map_goes_on {
 
+inline constexpr const char* snk_file_ = "map_goes_on.py";
+
 inline snakehead::Int x{};
 inline bool snk_h_set_x{};
 inline snakehead::Iterator<snakehead::Int>* it{};
@@ -45,7 +47,8 @@ struct g final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snake
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -78,7 +81,8 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -125,10 +129,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // map_goes_on.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (map_goes_on.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (map_goes_on.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L32: print(drain(map(f, [1, 2, 3, 4, 5]))) print(drain(filter(big, [1, 2, 3, 4, 5]))) for x in map(f, [1, 2, 3]):
+// L32: print(drain(map(f, [1, 2, 3, 4, 5]))) print(drain(filter(big, [1, 2, 3, 4, 5]))) for x in
+//         map(f, [1, 2, 3]):
 void snk_h_start();
 
 }  // namespace snk::map_goes_on

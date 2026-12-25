@@ -17,6 +17,8 @@ import re;
 
 export namespace snk::std_re_threads {
 
+inline constexpr const char* snk_file_ = "std_re_threads.py";
+
 inline ::snk::re::Pattern<snakehead::str>* NUM{};
 
 // L9: def work(n: int, out: list[str]) -> None:
@@ -34,7 +36,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_re_threads.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re_threads.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_re_threads.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L21: def main() -> None:

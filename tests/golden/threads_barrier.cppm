@@ -17,10 +17,13 @@ import threading;
 
 export namespace snk::threads_barrier {
 
+inline constexpr const char* snk_file_ = "threads_barrier.py";
+
 inline ::snk::threading::Lock* lock{};
 inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> rounds = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> arrived = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> arrived =
+        snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L13: def note(text: str) -> None:
 void note(snakehead::str text);
@@ -45,9 +48,8 @@ void until_waiting(::snk::threading::Barrier* barrier, snakehead::Int n);
 
 // L72: def start(barrier: Barrier, n: int, timeout: float | None = None) -> list[Thread]:
 snakehead::list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier,
-                                                 snakehead::Int n, std::variant<double,
-                                                 std::monostate> timeout = std::variant<double,
-                                                 std::monostate>{std::in_place_index<1>});
+        snakehead::Int n, std::variant<double, std::monostate> timeout =
+        std::variant<double, std::monostate>{std::in_place_index<1>});
 
 // L79: def check_abort() -> None:
 void check_abort();
@@ -82,7 +84,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_barrier.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_barrier.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_barrier.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L140: def main() -> None:

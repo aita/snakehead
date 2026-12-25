@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::std_gzip {
 
+inline constexpr const char* snk_file_ = "std_gzip.py";
+
 // L9: def tried(data: bytes) -> str:
 snakehead::str tried(snakehead::bytes data);
 
@@ -28,7 +30,8 @@ void main();
 // std_gzip.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_gzip.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_gzip.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L3: import gzip import random import struct import zlib def tried(data: bytes) -> str:

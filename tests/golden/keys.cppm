@@ -21,11 +21,12 @@ import snakehead;
 
 export namespace snk::keys {
 
+inline constexpr const char* snk_file_ = "keys.py";
+
 // L6: class Side(Enum):
 enum class Side { LEFT, RIGHT };
 inline constexpr snakehead::Descriptor Side_type_{"Side", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Side"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Side"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Side, 2> enum_members_(Side)
 {
@@ -78,7 +79,8 @@ inline std::string repr_text(Side c)
     return std::string("<Side.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Side c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Side c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Side a, Side b) { return a == b; }
 
 // L11: def main() -> None:

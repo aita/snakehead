@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::str_join_tuple {
 
+inline constexpr const char* snk_file_ = "str_join_tuple.py";
+
 // L4: def listed(first: str, *rest: str) -> str:
 snakehead::str listed(snakehead::str first, snakehead::tuple_of<snakehead::str> rest);
 

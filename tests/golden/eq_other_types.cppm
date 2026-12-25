@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::eq_other_types {
 
+inline constexpr const char* snk_file_ = "eq_other_types.py";
+
 // L8: class A:
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -77,11 +79,9 @@ inline B* b{};
 // L38: def say[T](text: str, x: T) -> T:
 template <class T> T say(snakehead::str text, T x)
 {
-    static constexpr snakehead::Function fn_{"say", "eq_other_types.py", 38};
-    SNK_FRAME(T);
-    SNK_ENTER();
-    snakehead::print(text);
-    SNK_CHECK(39);
+    SNK_DEF("say", 38, T);
+
+    snakehead::print(text);  SNK_CHECK(39);
     return x;
 }
 
@@ -95,10 +95,14 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // eq_other_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_other_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_other_types.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L43: a = A(1) b = B(1) print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2)) print(a == b, b == a, b != C(), C() == C(), C() == 1.5) print(D(1) == a, a == D(1), a == [1], (1, 2) != b) print(say("left", a) == say("right", 3)) print(say("left", 3) != say("right", b)) if a == b or a != b:
+// L43: a = A(1) b = B(1) print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2)) print(a ==
+//         b, b == a, b != C(), C() == C(), C() == 1.5) print(D(1) == a, a == D(1), a == [1], (1, 2)
+//         != b) print(say("left", a) == say("right", 3)) print(say("left", 3) != say("right", b))
+//         if a == b or a != b:
 void snk_h_start();
 
 }  // namespace snk::eq_other_types

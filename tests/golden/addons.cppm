@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::addons {
 
+inline constexpr const char* snk_file_ = "addons.py";
+
 // L5: class Plugin:
 struct Plugin : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -68,7 +70,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // addons.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (addons.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (addons.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::addons

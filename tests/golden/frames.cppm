@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::frames {
 
+inline constexpr const char* snk_file_ = "frames.py";
+
 // L9: @dataclass
 // L10: class Vec:
 struct Vec : snakehead::Object {

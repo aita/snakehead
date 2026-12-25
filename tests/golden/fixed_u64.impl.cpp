@@ -37,19 +37,6 @@ snakehead::str Counter::str_()
     return repr_();
 }
 
-void Counter::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->hits);
-    snakehead::trace(t, this->misses);
-}
-
-const snakehead::GcType Counter::gc_type{sizeof(Counter), nullptr, nullptr, false, 0,
-                                         &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
-
 // L15: def total(c: Counter) -> int:
 SNK_SMALL snakehead::Int total(Counter* c)
 {
@@ -59,51 +46,55 @@ SNK_SMALL snakehead::Int total(Counter* c)
 // L19: def bump(c: Counter, n: int) -> None:
 SNK_SMALL void bump(Counter* c, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"bump", "fixed_u64.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("bump", 19, void);
+
     c->hits = snakehead::fixed_add<std::uint64_t>(c->hits,
-                                                  static_cast<std::uint64_t>(static_cast<std::int64_t>(n.low_bits())));
+            static_cast<std::uint64_t>(static_cast<std::int64_t>(n.low_bits())));
 }
 
 // L23: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "fixed_u64.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Counter>, Counter*,
-              snakehead::list<std::uint64_t>);
-    snakehead::stack<Counter> counter_obj;
-    snakehead::shadow::root<0>(snk_roots_, counter_obj);
+    SNK_DEF("main", 23, void);
+    SNK_ROOTS((snakehead::stack<Counter>) counter_obj, (Counter*) c,
+            (snakehead::list<std::uint64_t>) xs);
+
+    snakehead::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
     Counter* c = snakehead::init_rooted(counter_obj.make(), static_cast<std::uint64_t>(5),
-                                        static_cast<std::uint64_t>(0));
-    snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::safe_point();
-    ::snk::fixed_u64::bump(c, 10);
-    SNK_CHECK(25);
+            static_cast<std::uint64_t>(0));  SNK_KEEP(c); SNK_GC();
+    ::snk::fixed_u64::bump(c, 10);  SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);
     snakehead::print(c->hits, c->misses, ::snk::fixed_u64::total(c), c->str_());
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+            SNK_DROP(c); SNK_CHECK_GC(27);
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));
-    snakehead::shadow::safe_point();
+            SNK_GC();
     std::uint64_t w = static_cast<std::uint64_t>(12345);
     snakehead::print(w, snakehead::fixed_mul<std::uint64_t>(w, static_cast<std::uint64_t>(2)));
-    snakehead::shadow::safe_point();
+            SNK_GC();
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
-    snakehead::shadow::root<2>(snk_roots_, xs);
+            SNK_KEEP(xs);
     xs.append(static_cast<std::uint64_t>(3));
     snakehead::print(snakehead::fixed_add<std::uint64_t>(xs.unchecked(0), xs.unchecked(2)),
-                     snakehead::len(xs));
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
+            snakehead::len(xs));  SNK_DROP(xs); SNK_GC();
     std::int64_t n = -3;
     snakehead::print(static_cast<std::uint64_t>(n),
-                     snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n), static_cast<std::uint64_t>(4)));
-    snakehead::shadow::safe_point();
+            snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n),
+            static_cast<std::uint64_t>(4)));  SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Counter::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->hits);
+    snakehead::trace(t, this->misses);
+}
+
+const snakehead::GcType Counter::gc_type{sizeof(Counter), nullptr, nullptr, false, 0,
+        &Counter::descriptor};
+const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
+        snakehead::type_id("__main__", "Counter"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Counter>};
 
 }  // namespace snk::fixed_u64

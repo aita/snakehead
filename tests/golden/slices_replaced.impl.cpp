@@ -18,256 +18,192 @@ namespace snk::slices_replaced {
 
 // L6: def check(xs: list[int], lo: int, hi: int, vs: list[int]) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> check(snakehead::list<snakehead::Int> xs,
-                                                snakehead::Int lo, snakehead::Int hi,
-                                                snakehead::list<snakehead::Int> vs)
+        snakehead::Int lo, snakehead::Int hi, snakehead::list<snakehead::Int> vs)
 {
-    static constexpr snakehead::Function fn_{"check", "slices_replaced.py", 6};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(lo), decltype(hi), decltype(vs),
-              snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, lo);
-    snakehead::shadow::root<2>(snk_roots_, hi);
-    snakehead::shadow::root<3>(snk_roots_, vs);
-    snakehead::list<snakehead::Int> ys = xs.slice(0,
-                                                  snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<4>(snk_roots_, ys);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ys.set_slice(lo, hi, vs);
-    snakehead::shadow::root<2>(snk_roots_, hi);
-    snakehead::shadow::root<1>(snk_roots_, lo);
-    snakehead::shadow::root<3>(snk_roots_, vs);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+    SNK_DEF("check", 6, snakehead::list<snakehead::Int>);
+    SNK_ROOTS(xs, lo, hi, vs, (snakehead::list<snakehead::Int>) ys);
+
+    snakehead::list<snakehead::Int> ys =
+            xs.slice(0, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
+    ys.set_slice(lo, hi, vs);  SNK_KEEP(hi, lo, vs); SNK_DROP(hi, lo, vs); SNK_CHECK_GC(8);
     return ys;
 }
 
 // slices_replaced.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "slices_replaced.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
-    ::snk::random::snk_h_init();
-    SNK_CHECK(3);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::list<snakehead::Int>) snk_h_comp_15_9,
+            (snakehead::Int) snk_h_v_ZuZu15_9_from_1, (snakehead::Int) snk_h_v_ZuZu15_9_to_1,
+            (snakehead::RangeLoop<true>) snk_h_v_ZuZu15_9_range_1,
+            (snakehead::Int) snk_h_v_ZuZu15_9_big_1,
+            (snakehead::list<snakehead::Int>) snk_h_comp_16_9,
+            (snakehead::Int) snk_h_v_ZuZu16_9_from_1, (snakehead::Int) snk_h_v_ZuZu16_9_to_1,
+            (snakehead::RangeLoop<true>) snk_h_v_ZuZu16_9_range_1,
+            (snakehead::Int) snk_h_v_ZuZu16_9_big_1, (snakehead::list<snakehead::Int>) xs_3,
+            (snakehead::list<snakehead::Int>) xs_5);
+
+    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+
     ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-    for (std::int64_t i_i_1 = 0; i_i_1 < 60; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(14);
+
+    for (std::int64_t i_i_1 = 0; i_i_1 < 60; ) {  SNK_GC_POLL(14);
+
         const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 60, 1);
-        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
-            snakehead::shadow::safe_point();
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             ::snk::slices_replaced::i = i_i_1;
+
             ::snk::slices_replaced::snk_h_set_i = true;
-            snakehead::list<snakehead::Int> snk_h_comp_15_9;
-            snakehead::shadow::root<0>(snk_roots_, snk_h_comp_15_9);
+            snakehead::list<snakehead::Int> snk_h_comp_15_9;  SNK_KEEP(snk_h_comp_15_9);
             // L15: [random.randrange(9) for _ in range(random.randrange(12))]
             snakehead::Int snk_h_v_ZuZu15_9_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_ZuZu15_9_from_1);
-            snakehead::Int randrange_1 = ::snk::random::randrange(12, std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>},
-                                                                  1);
-            SNK_CHECK(15);
-            snakehead::Int snk_h_v_ZuZu15_9_to_1 = randrange_1;
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_ZuZu15_9_to_1);
+                    SNK_KEEP(snk_h_v_ZuZu15_9_from_1);
+            snakehead::Int randrange_1 = ::snk::random::randrange(12,
+                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
+                    SNK_CHECK(15);
+            snakehead::Int snk_h_v_ZuZu15_9_to_1 = randrange_1;  SNK_KEEP(snk_h_v_ZuZu15_9_to_1);
             std::int64_t snk_h_v_ZuZu15_9_a_1 = 0;
             std::int64_t snk_h_v_ZuZu15_9_b_1 = 0;
             bool snk_h_v_ZuZu15_9_cut_1 = false;
             snakehead::range_bounds(snk_h_v_ZuZu15_9_from_1, snk_h_v_ZuZu15_9_to_1, 1,
-                                    snk_h_v_ZuZu15_9_a_1, snk_h_v_ZuZu15_9_b_1, nullptr,
-                                    &snk_h_v_ZuZu15_9_cut_1);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_ZuZu15_9_from_1);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_ZuZu15_9_to_1);
+                    snk_h_v_ZuZu15_9_a_1, snk_h_v_ZuZu15_9_b_1, nullptr, &snk_h_v_ZuZu15_9_cut_1);
+                    SNK_KEEP(snk_h_v_ZuZu15_9_from_1, snk_h_v_ZuZu15_9_to_1);
             if (snk_h_v_ZuZu15_9_cut_1) {
-                snakehead::RangeLoop<true> snk_h_v_ZuZu15_9_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu15_9_from_1,
-                                                                                                 snk_h_v_ZuZu15_9_to_1,
-                                                                                                 1);
-                snakehead::shadow::root<3>(snk_roots_, snk_h_v_ZuZu15_9_range_1);
-                snakehead::shadow::root<1>(snk_roots_, snk_h_v_ZuZu15_9_from_1);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_ZuZu15_9_to_1);
-                snakehead::Int snk_h_v_ZuZu15_9_big_1;
-                snakehead::shadow::root<4>(snk_roots_, snk_h_v_ZuZu15_9_big_1);
+                snakehead::RangeLoop<true> snk_h_v_ZuZu15_9_range_1 =
+                        snakehead::RangeLoop<true>(snk_h_v_ZuZu15_9_from_1, snk_h_v_ZuZu15_9_to_1,
+                        1);
+                        SNK_KEEP(snk_h_v_ZuZu15_9_range_1, snk_h_v_ZuZu15_9_from_1);
+                        SNK_KEEP(snk_h_v_ZuZu15_9_to_1);
+                snakehead::Int snk_h_v_ZuZu15_9_big_1;  SNK_KEEP(snk_h_v_ZuZu15_9_big_1);
                 for (; snk_h_v_ZuZu15_9_range_1.next(snk_h_v_ZuZu15_9_big_1); ) {
-                    snakehead::shadow::root<4>(snk_roots_, snk_h_v_ZuZu15_9_big_1);
-                    snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_ZuZu15_9_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(15);
+                            SNK_KEEP(snk_h_v_ZuZu15_9_big_1);
+                            SNK_KEEP_MOVED(snk_h_v_ZuZu15_9_range_1); SNK_GC_POLL(15);
                     // L15: [random.randrange(9) for _ in range(random.randrange(12))]
-                    snakehead::Int randrange_2 = ::snk::random::randrange(9,
-                                                                          std::variant<snakehead::Int,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          1);
-                    SNK_CHECK(15);
+                    snakehead::Int randrange_2 =
+                            ::snk::random::randrange(9,
+                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                            1);  SNK_CHECK(15);
                     snk_h_comp_15_9.append(randrange_2);
                 }
             } else {
-                for (std::int64_t snk_h_v_ZuZu15_9 = snk_h_v_ZuZu15_9_a_1; snk_h_v_ZuZu15_9 < snk_h_v_ZuZu15_9_b_1; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(15);
-                    const std::int64_t snk_h_v_ZuZu15_9_end_1 = snakehead::range_block_end(snk_h_v_ZuZu15_9,
-                                                                                           snk_h_v_ZuZu15_9_b_1,
-                                                                                           1);
+                for (std::int64_t snk_h_v_ZuZu15_9 = snk_h_v_ZuZu15_9_a_1;
+                        snk_h_v_ZuZu15_9 < snk_h_v_ZuZu15_9_b_1; ) {  SNK_GC_POLL(15);
+                    const std::int64_t snk_h_v_ZuZu15_9_end_1 =
+                            snakehead::range_block_end(snk_h_v_ZuZu15_9, snk_h_v_ZuZu15_9_b_1, 1);
                     for (; snk_h_v_ZuZu15_9 < snk_h_v_ZuZu15_9_end_1; snk_h_v_ZuZu15_9++) {
-                        snakehead::shadow::safe_point();
+                                SNK_GC();
                         // L15: [random.randrange(9) for _ in range(random.randrange(12))]
-                        snakehead::Int randrange_3 = ::snk::random::randrange(9,
-                                                                              std::variant<snakehead::Int,
-                                                                              std::monostate>{std::in_place_index<1>},
-                                                                              1);
-                        SNK_CHECK(15);
+                        snakehead::Int randrange_3 =
+                                ::snk::random::randrange(9,
+                                std::variant<snakehead::Int, std::monostate>{
+                                std::in_place_index<1>}, 1);  SNK_CHECK(15);
                         snk_h_comp_15_9.append(randrange_3);
                     }
                 }
             }
-            ::snk::slices_replaced::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_15_9);
-            snakehead::shadow::unroot<0>(snk_roots_);
+            ::snk::slices_replaced::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(
+                    snk_h_comp_15_9);  SNK_DROP(snk_h_comp_15_9);
             ::snk::slices_replaced::snk_h_set_xs = true;
-            snakehead::list<snakehead::Int> snk_h_comp_16_9;
-            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_16_9);
+            snakehead::list<snakehead::Int> snk_h_comp_16_9;  SNK_KEEP(snk_h_comp_16_9);
             // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
             snakehead::Int snk_h_v_ZuZu16_9_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu16_9_from_1);
-            snakehead::Int randrange_4 = ::snk::random::randrange(9, std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>},
-                                                                  1);
-            SNK_CHECK(16);
-            snakehead::Int snk_h_v_ZuZu16_9_to_1 = randrange_4;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu16_9_to_1);
+                    SNK_KEEP(snk_h_v_ZuZu16_9_from_1);
+            snakehead::Int randrange_4 = ::snk::random::randrange(9,
+                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
+                    SNK_CHECK(16);
+            snakehead::Int snk_h_v_ZuZu16_9_to_1 = randrange_4;  SNK_KEEP(snk_h_v_ZuZu16_9_to_1);
             std::int64_t snk_h_v_ZuZu16_9_a_1 = 0;
             std::int64_t snk_h_v_ZuZu16_9_b_1 = 0;
             bool snk_h_v_ZuZu16_9_cut_1 = false;
             snakehead::range_bounds(snk_h_v_ZuZu16_9_from_1, snk_h_v_ZuZu16_9_to_1, 1,
-                                    snk_h_v_ZuZu16_9_a_1, snk_h_v_ZuZu16_9_b_1, nullptr,
-                                    &snk_h_v_ZuZu16_9_cut_1);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu16_9_from_1);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu16_9_to_1);
+                    snk_h_v_ZuZu16_9_a_1, snk_h_v_ZuZu16_9_b_1, nullptr, &snk_h_v_ZuZu16_9_cut_1);
+                    SNK_KEEP(snk_h_v_ZuZu16_9_from_1, snk_h_v_ZuZu16_9_to_1);
             if (snk_h_v_ZuZu16_9_cut_1) {
-                snakehead::RangeLoop<true> snk_h_v_ZuZu16_9_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu16_9_from_1,
-                                                                                                 snk_h_v_ZuZu16_9_to_1,
-                                                                                                 1);
-                snakehead::shadow::root<8>(snk_roots_, snk_h_v_ZuZu16_9_range_1);
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu16_9_from_1);
-                snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu16_9_to_1);
-                snakehead::Int snk_h_v_ZuZu16_9_big_1;
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu16_9_big_1);
+                snakehead::RangeLoop<true> snk_h_v_ZuZu16_9_range_1 =
+                        snakehead::RangeLoop<true>(snk_h_v_ZuZu16_9_from_1, snk_h_v_ZuZu16_9_to_1,
+                        1);
+                        SNK_KEEP(snk_h_v_ZuZu16_9_range_1, snk_h_v_ZuZu16_9_from_1);
+                        SNK_KEEP(snk_h_v_ZuZu16_9_to_1);
+                snakehead::Int snk_h_v_ZuZu16_9_big_1;  SNK_KEEP(snk_h_v_ZuZu16_9_big_1);
                 for (; snk_h_v_ZuZu16_9_range_1.next(snk_h_v_ZuZu16_9_big_1); ) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu16_9_big_1);
-                    snakehead::shadow::root_moved<8>(snk_roots_, snk_h_v_ZuZu16_9_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(16);
+                            SNK_KEEP(snk_h_v_ZuZu16_9_big_1);
+                            SNK_KEEP_MOVED(snk_h_v_ZuZu16_9_range_1); SNK_GC_POLL(16);
                     // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
-                    snakehead::Int randrange_5 = ::snk::random::randrange(100,
-                                                                          std::variant<snakehead::Int,
-                                                                          std::monostate>{std::in_place_index<0>, 109},
-                                                                          1);
-                    SNK_CHECK(16);
+                    snakehead::Int randrange_5 =
+                            ::snk::random::randrange(100,
+                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                            109}, 1);  SNK_CHECK(16);
                     snk_h_comp_16_9.append(randrange_5);
                 }
             } else {
-                for (std::int64_t snk_h_v_ZuZu16_9 = snk_h_v_ZuZu16_9_a_1; snk_h_v_ZuZu16_9 < snk_h_v_ZuZu16_9_b_1; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(16);
-                    const std::int64_t snk_h_v_ZuZu16_9_end_1 = snakehead::range_block_end(snk_h_v_ZuZu16_9,
-                                                                                           snk_h_v_ZuZu16_9_b_1,
-                                                                                           1);
+                for (std::int64_t snk_h_v_ZuZu16_9 = snk_h_v_ZuZu16_9_a_1;
+                        snk_h_v_ZuZu16_9 < snk_h_v_ZuZu16_9_b_1; ) {  SNK_GC_POLL(16);
+                    const std::int64_t snk_h_v_ZuZu16_9_end_1 =
+                            snakehead::range_block_end(snk_h_v_ZuZu16_9, snk_h_v_ZuZu16_9_b_1, 1);
                     for (; snk_h_v_ZuZu16_9 < snk_h_v_ZuZu16_9_end_1; snk_h_v_ZuZu16_9++) {
-                        snakehead::shadow::safe_point();
+                                SNK_GC();
                         // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
-                        snakehead::Int randrange_6 = ::snk::random::randrange(100,
-                                                                              std::variant<snakehead::Int,
-                                                                              std::monostate>{std::in_place_index<0>, 109},
-                                                                              1);
-                        SNK_CHECK(16);
+                        snakehead::Int randrange_6 =
+                                ::snk::random::randrange(100,
+                                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                109}, 1);  SNK_CHECK(16);
                         snk_h_comp_16_9.append(randrange_6);
                     }
                 }
             }
-            ::snk::slices_replaced::vs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_16_9);
-            snakehead::shadow::unroot<5>(snk_roots_);
+            ::snk::slices_replaced::vs = snakehead::stored_global<snakehead::list<snakehead::Int>>(
+                    snk_h_comp_16_9);  SNK_DROP(snk_h_comp_16_9);
             ::snk::slices_replaced::snk_h_set_vs = true;
             // L17: lo = random.choice([0, 1, 3, -2, 20])
-            snakehead::Int choice_1 = ::snk::random::choice<snakehead::Int>(snakehead::list<snakehead::Int>{0,
-                                                                                                            1,
-                                                                                                            3,
-                                                                                                            -2,
-                                                                                                            20});
-            SNK_CHECK(17);
+            snakehead::Int choice_1 = ::snk::random::choice<snakehead::Int>(
+                    snakehead::list<snakehead::Int>{0, 1, 3, -2, 20});  SNK_CHECK(17);
             ::snk::slices_replaced::lo = snakehead::stored_global<snakehead::Int>(choice_1);
-            SNK_CHECK(17);
+                    SNK_CHECK(17);
             ::snk::slices_replaced::snk_h_set_lo = true;
             // L18: hi = random.choice([0, 2, 5, -1, 20])
-            snakehead::Int choice_2 = ::snk::random::choice<snakehead::Int>(snakehead::list<snakehead::Int>{0,
-                                                                                                            2,
-                                                                                                            5,
-                                                                                                            -1,
-                                                                                                            20});
-            SNK_CHECK(18);
+            snakehead::Int choice_2 = ::snk::random::choice<snakehead::Int>(
+                    snakehead::list<snakehead::Int>{0, 2, 5, -1, 20});  SNK_CHECK(18);
             ::snk::slices_replaced::hi = snakehead::stored_global<snakehead::Int>(choice_2);
-            SNK_CHECK(18);
+                    SNK_CHECK(18);
             ::snk::slices_replaced::snk_h_set_hi = true;
             // L19: print(check(xs, lo, hi, vs))
             snakehead::list<snakehead::Int> xs_1 = ::snk::slices_replaced::xs;
             snakehead::Int lo_1 = ::snk::slices_replaced::lo;
             snakehead::Int hi_1 = ::snk::slices_replaced::hi;
             snakehead::list<snakehead::Int> vs_1 = ::snk::slices_replaced::vs;
-            snakehead::list<snakehead::Int> check_1 = ::snk::slices_replaced::check(xs_1, lo_1,
-                                                                                    hi_1, vs_1);
-            SNK_CHECK(19);
-            snakehead::print(check_1);
-            SNK_CHECK(19);
+            snakehead::list<snakehead::Int> check_1 =
+                    ::snk::slices_replaced::check(xs_1, lo_1, hi_1, vs_1);  SNK_CHECK(19);
+            snakehead::print(check_1);  SNK_CHECK(19);
             // L20: xs[lo:hi] = xs
             snakehead::list<snakehead::Int> xs_2 = ::snk::slices_replaced::xs;
-            snakehead::list<snakehead::Int> xs_3 = ::snk::slices_replaced::xs;
-            snakehead::shadow::root<10>(snk_roots_, xs_3);
+            snakehead::list<snakehead::Int> xs_3 = ::snk::slices_replaced::xs;  SNK_KEEP(xs_3);
             snakehead::Int lo_2 = ::snk::slices_replaced::lo;
             snakehead::Int hi_2 = ::snk::slices_replaced::hi;
-            xs_3.set_slice(lo_2, hi_2, xs_2);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(20);
+            xs_3.set_slice(lo_2, hi_2, xs_2);  SNK_DROP(xs_3); SNK_CHECK(20);
             // L21: print(xs)
             snakehead::list<snakehead::Int> xs_4 = ::snk::slices_replaced::xs;
-            snakehead::print(xs_4);
-            SNK_CHECK(21);
+            snakehead::print(xs_4);  SNK_CHECK(21);
             // L22: xs[lo:] = []
             snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>();
-            snakehead::list<snakehead::Int> xs_5 = ::snk::slices_replaced::xs;
-            snakehead::shadow::root<11>(snk_roots_, xs_5);
+            snakehead::list<snakehead::Int> xs_5 = ::snk::slices_replaced::xs;  SNK_KEEP(xs_5);
             snakehead::Int lo_3 = ::snk::slices_replaced::lo;
-            xs_5.set_slice(lo_3, nullptr, snk_u);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(22);
+            xs_5.set_slice(lo_3, nullptr, snk_u);  SNK_DROP(xs_5); SNK_CHECK(22);
             // L23: print(xs)
             snakehead::list<snakehead::Int> xs_6 = ::snk::slices_replaced::xs;
-            snakehead::print(xs_6);
-            SNK_CHECK(23);
+            snakehead::print(xs_6);  SNK_CHECK(23);
         }
     }
-    ::snk::slices_replaced::a = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                          2,
-                                                                                                                          3,
-                                                                                                                          4});
+    ::snk::slices_replaced::a = snakehead::stored_global<snakehead::list<snakehead::Int>>(
+            snakehead::list<snakehead::Int>{1, 2, 3, 4});
     ::snk::slices_replaced::a.set_slice(nullptr, nullptr, 2, snakehead::list<snakehead::Int>{9, 9});
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    ::snk::slices_replaced::a.set_slice(1, 1, ::snk::slices_replaced::a);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::slices_replaced::a);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+            SNK_CHECK_GC(25);
+    ::snk::slices_replaced::a.set_slice(1, 1, ::snk::slices_replaced::a);  SNK_CHECK_GC(26);
+    snakehead::print(::snk::slices_replaced::a);  SNK_CHECK_GC(27);
 }
 
-// The module's initialisation (slices_replaced.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (slices_replaced.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -290,8 +226,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::slices_replaced::snk_h_init();
-    SNK_CHECK(3);
+
+    ::snk::slices_replaced::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::slices_replaced

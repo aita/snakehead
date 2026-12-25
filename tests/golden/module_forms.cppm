@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The modules of names that stand for something when compiling, imported as modules: `import typing as t`, `dataclasses`,
+// The modules of names that stand for something when compiling, imported as modules: `import typing
+//         as t`, `dataclasses`,
 // enum, types, collections.abc (Syntax.Module_forms).
 module;
 
@@ -22,11 +23,12 @@ import snakehead;
 
 export namespace snk::module_forms {
 
+inline constexpr const char* snk_file_ = "module_forms.py";
+
 // L17: class Color(enum.Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -79,7 +81,8 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::module_forms
@@ -147,8 +150,8 @@ struct Q : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>> as_tuple_(const Q* o) { return {o->a,
-                                                                                                               o->b}; }
+inline std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>> as_tuple_(
+        const Q* o) { return {o->a, o->b}; }
 
 // L34: class R(t.Protocol):
 struct R : snakehead::Object {
@@ -188,13 +191,9 @@ template <class T> void R_of<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType R_of<T>::gc_type{sizeof(R_of<T>),
-                                                            &snakehead::trace_object<R_of<T>>,
-                                                            nullptr, false, 0,
-                                                            &R_of<T>::descriptor};
+        &snakehead::trace_object<R_of<T>>, nullptr, false, 0, &R_of<T>::descriptor};
 template <class T> const snakehead::Descriptor R_of<T>::descriptor{"R", nullptr, &R_of<T>::gc_type,
-                                                                   nullptr, 0,
-                                                                   snakehead::Kind::Class, 0,
-                                                                   snakehead::object_offset_of<R_of<T>>};
+        nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<R_of<T>>};
 
 // what R asks of a class (the checker has checked the types)
 template <class T>
@@ -208,7 +207,8 @@ struct C : snakehead::Object {
     // L39: def __enter__(self) -> C:
     SNK_SMALL C* enter_();
 
-    // L42: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: types.TracebackType | None) -> None:
+    // L42: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
+    //         types.TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     // L45: def run(self) -> int:
@@ -255,8 +255,8 @@ struct Named : snakehead::Object {
 // L49: def first(xs: t.Sequence[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"first", "module_forms.py", 49};
-    SNK_FRAME(T);
+    SNK_DEF_LEAF("first", 49, T);
+
     // L50: return xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 50);
@@ -266,8 +266,8 @@ template <class T> T first(snakehead::list<T> xs)
 // L49: def first(xs: t.Sequence[T]) -> T:
 template <class T> T snk_h_ov1_first(snakehead::tuple_of<T> xs)
 {
-    static constexpr snakehead::Function fn_{"first", "module_forms.py", 49};
-    SNK_FRAME(T);
+    SNK_DEF_LEAF("first", 49, T);
+
     // L50: return xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 50);
@@ -276,15 +276,15 @@ template <class T> T snk_h_ov1_first(snakehead::tuple_of<T> xs)
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
 snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                      snakehead::list<snakehead::Int> xs);
+        snakehead::list<snakehead::Int> xs);
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
 snakehead::list<snakehead::Int> snk_h_ov1_apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                                snakehead::tuple_of<snakehead::Int> xs);
+        snakehead::tuple_of<snakehead::Int> xs);
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
 snakehead::list<snakehead::Int> snk_h_ov2_apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-                                                snakehead::Iterator<snakehead::Int>* xs);
+        snakehead::Iterator<snakehead::Int>* xs);
 
 // L57: def shadow(t: list[int], field: int) -> int:
 SNK_SMALL snakehead::Int shadow(snakehead::list<snakehead::Int> t, snakehead::Int field);
@@ -292,17 +292,12 @@ SNK_SMALL snakehead::Int shadow(snakehead::list<snakehead::Int> t, snakehead::In
 // L83: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
 template <R_protocol R_r> snakehead::str go(R_r r, snakehead::Int u, snakehead::str m)
 {
-    static constexpr snakehead::Function fn_{"go", "module_forms.py", 83};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("go", 83, snakehead::str);
+
     // L84: return f"{r.run()} {u} {m} {u + 1}"
-    snakehead::Int run_1 = r->run();
-    SNK_CHECK(84);
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::Int run_1 = r->run();  SNK_CHECK(84);  SNK_ROOTS((snakehead::str) value_1);
     snakehead::str value_1 = snakehead::format(run_1, " ", u, " ", m, " ", u + 1);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
-    SNK_CHECK(84);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(value_1); SNK_CHECK_GC(84);
     return value_1;
 }
 

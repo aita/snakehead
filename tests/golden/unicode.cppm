@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::unicode {
 
+inline constexpr const char* snk_file_ = "unicode.py";
+
 constexpr std::int64_t MODULUS = 1000000007;
 
 // L14: def mix(h: int, s: str) -> int:

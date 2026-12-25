@@ -24,42 +24,24 @@ SNK_SMALL void Shape::init_(snakehead::Int sides)
 // L9: def label(self) -> str:
 SNK_SMALL snakehead::str Shape::label()
 {
-    static constexpr snakehead::Function fn_{"label", "tcheck_shapes.py", 9};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("label", 9, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+
     // L10: return str(self.sides) + " sides"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format(sides, " sides");
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(value_1); SNK_CHECK_GC(10);
     return value_1;
 }
-
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->sides);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"tcheck_shapes.Shape", nullptr, &Shape::gc_type,
-                                              "tcheck_shapes",
-                                              snakehead::type_id("tcheck_shapes", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // tcheck_shapes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "tcheck_shapes.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     snakehead::print("shapes top");
 }
 
-// The module's initialisation (tcheck_shapes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tcheck_shapes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -72,5 +54,18 @@ void snk_h_init()
         snk_h_done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shape::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->sides);
+}
+
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
+        false, 0, &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"tcheck_shapes.Shape", nullptr, &Shape::gc_type,
+        "tcheck_shapes", snakehead::type_id("tcheck_shapes", "Shape"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Shape>};
 
 }  // namespace snk::tcheck_shapes

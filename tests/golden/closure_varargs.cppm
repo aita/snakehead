@@ -16,10 +16,12 @@ import snakehead;
 
 export namespace snk::closure_varargs {
 
+inline constexpr const char* snk_file_ = "closure_varargs.py";
+
 // L8: def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 struct f_closure_0 {
     snakehead::str operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
-                              snakehead::Int k, snakehead::str m = "x");
+            snakehead::Int k, snakehead::str m = "x");
 
     void trace_fields(snakehead::Tracer&) const;
 };

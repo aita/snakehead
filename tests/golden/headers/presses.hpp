@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Host functions that take several values (controls.hpp): *args, `T | list[T]` parameters, one value
+// Host functions that take several values (controls.hpp): *args, `T | list[T]` parameters, one
+//         value
 // or a list of them, and keyword-only ones.
 #pragma once
 
@@ -17,6 +18,8 @@
 #include "controls.hpp"
 
 namespace snk::presses {
+
+inline constexpr const char* snk_file_ = "presses.py";
 
 // L38: class Combo(Button):
 struct Combo : controls::Button {
@@ -59,7 +62,7 @@ SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str
 
 // L30: def forward(controls: Controls, *keys: str, pad: str = "") -> str:
 snakehead::str forward(controls::Controls* controls, snakehead::tuple_of<snakehead::str> keys,
-                       snakehead::str pad = "");
+        snakehead::str pad = "");
 
 // L34: def add_up(*ns: int) -> int:
 SNK_SMALL snakehead::Int add_up(snakehead::tuple_of<snakehead::Int> ns);
@@ -81,7 +84,7 @@ void numbers();
 // L112: total print(f([1.0, 2.0], 2.0), f(4.0, 0.5)) def errors() -> None:
 struct lambda_closure_0 {
     double operator()(std::variant<double, snakehead::list<double>> snk_u_ZuZusnakehead_a0,
-                      double snk_u_ZuZusnakehead_a1);
+            double snk_u_ZuZusnakehead_a1);
 
     void trace_fields(snakehead::Tracer&) const;
 };

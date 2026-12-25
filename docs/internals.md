@@ -271,6 +271,7 @@ python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every cor
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
                                                     # the JSON as from the source; the names in docs/design/hir-json.md
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
+python tests/readability_test.py                    # the golden C++ stays readable: three statements seen at a glance, no management between them, long lines
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
 python tests/infer_roundtrip_test.py                # the hints of typed programs taken out: what inference puts back

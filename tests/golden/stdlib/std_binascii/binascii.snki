@@ -13,4 +13,4 @@ def a2b_base64(data: bytes, strict_mode: bool) -> bytes: may raise binascii.Erro
 def _crc_table() -> list[int]: may allocate
 def crc32(data: bytes, value: int) -> int: may raise IndexError; may allocate
 def $init() -> None: may allocate
-cpp-interface 9ef04f11075637c9620909feb5f42935
+cpp-interface cc6a94186993d8725e327e195170f591

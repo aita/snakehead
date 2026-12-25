@@ -18,9 +18,8 @@ namespace snk::placelib {
 // L11: def f(x: int) -> int:
 snakehead::Int f(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"f", "placelib.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("f", 11, snakehead::Int);
+
     if (x > 1) {
         // L13: raise ValueError(x)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(x)), 13);

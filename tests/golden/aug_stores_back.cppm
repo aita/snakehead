@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::aug_stores_back {
 
+inline constexpr const char* snk_file_ = "aug_stores_back.py";
+
 // L13: class C:
 struct C : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -66,14 +68,15 @@ inline snakehead::bytearray G = snakehead::bytearray::of_object(nullptr);
 SNK_SMALL snakehead::list<snakehead::Int> show(snakehead::list<snakehead::list<snakehead::Int>> xs);
 
 // L8: def shift(xs: list[list[int]]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> shift(snakehead::list<snakehead::list<snakehead::Int>> xs);
+SNK_SMALL snakehead::list<snakehead::Int> shift(
+        snakehead::list<snakehead::list<snakehead::Int>> xs);
 
 // L18: def swap(c: C) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> swap(C* c);
 
 // L23: def drop(d: dict[str, list[int]]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> drop(snakehead::dict<snakehead::str,
-                                               snakehead::list<snakehead::Int>> d);
+SNK_SMALL snakehead::list<snakehead::Int> drop(
+        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d);
 
 // L28: def main() -> None:
 void main();
@@ -101,7 +104,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // aug_stores_back.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (aug_stores_back.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (aug_stores_back.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L74: main() class Key:

@@ -13,4 +13,4 @@ def slices(k: int) -> None: may raise IndexError, ValueError, RecursionError, Ke
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError, Exception; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError, Exception; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError, Exception; may allocate
-cpp-interface 8e04531f592afb59c652c978791487c3
+cpp-interface 8f10e38f5249f7e5f60be922665245e5

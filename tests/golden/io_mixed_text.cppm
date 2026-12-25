@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Reads, seeks and writes of one text file in every order, with buffers of several sizes, line ends and
+// Reads, seeks and writes of one text file in every order, with buffers of several sizes, line ends
+//         and
 // encodings: each result and the position, as CPython's. (A write or a truncate() follows a seek.)
 module;
 
@@ -16,6 +17,12 @@ module;
 export module io_mixed_text;
 
 import snakehead;
+
+export namespace snk::io_mixed_text {
+
+inline constexpr const char* snk_file_ = "io_mixed_text.py";
+
+}  // namespace snk::io_mixed_text
 
 namespace snk::io_mixed_text {
 
@@ -52,7 +59,7 @@ inline snakehead::list<snakehead::str> TEXT_ = snakehead::list<snakehead::str>::
 
 // L12: def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
 void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> newline,
-           snakehead::str encoding, snakehead::Int seed);
+        snakehead::str encoding, snakehead::Int seed);
 
 // L49: def main() -> None:
 void main();
@@ -67,10 +74,17 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_mixed_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_mixed_text.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_mixed_text.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Reads, seeks and writes of one text file in every order, with buffers of several sizes, line ends and encodings: each result and the position, as CPython's. (A write or a truncate() follows a seek.)""" import binascii import os import random os.makedirs("build", exist_ok=True) PATH = "build/io_mixed_text.tmp" TEXT = ["one line\n", "é and ü\r\n", "\n", "日本語の行\n", "ends\rhere\r", "\r\n", "x" * 90 + "\n", "🙂\n"] def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
+// L1: """Reads, seeks and writes of one text file in every order, with buffers of several sizes,
+//         line ends and encodings: each result and the position, as CPython's. (A write or a
+//         truncate() follows a seek.)""" import binascii import os import random
+//         os.makedirs("build", exist_ok=True) PATH = "build/io_mixed_text.tmp" TEXT = ["one
+//         line\n", "é and ü\r\n", "\n", "日本語の行\n", "ends\rhere\r", "\r\n", "x" * 90 +
+//         "\n", "🙂\n"] def mixed(size: int, newline: str | None, encoding: str, seed: int) ->
+//         None:
 void snk_h_start();
 
 }  // namespace snk::io_mixed_text

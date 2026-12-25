@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::eq_asked_more {
 
+inline constexpr const char* snk_file_ = "eq_asked_more.py";
+
 struct Num;
 Num* convert(snakehead::Any x);
 
@@ -25,8 +27,10 @@ struct Num : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L6: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(snakehead::Int n);
@@ -100,7 +104,8 @@ struct Never : snakehead::Object {
 struct Raises : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L53: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Raises* other);
@@ -165,8 +170,8 @@ Num* convert(snakehead::Any x);
 bool either(std::variant<Num*, snakehead::Int> x, std::variant<Num*, snakehead::Int> y);
 
 // L73: def maybe(x: Num | str | None, y: int | None) -> bool:
-bool maybe(std::variant<Num*, snakehead::str, std::monostate> x, std::variant<snakehead::Int,
-           std::monostate> y);
+bool maybe(std::variant<Num*, snakehead::str, std::monostate> x,
+        std::variant<snakehead::Int, std::monostate> y);
 
 // L131: def same(a: Always | Plain, b: Always | Plain) -> bool:
 bool same(std::variant<Always*, Plain*> a, std::variant<Always*, Plain*> b);
@@ -185,7 +190,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // eq_asked_more.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_asked_more.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_asked_more.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L77: n

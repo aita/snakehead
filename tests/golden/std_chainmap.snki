@@ -4,4 +4,4 @@ imports collections
 def show() -> None: may raise ValueError, KeyError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 2fe0ecffb721c5deb2d8358558f33ebe
+cpp-interface 47563720fbdb9e59e16d84addf6c75bc

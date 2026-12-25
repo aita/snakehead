@@ -17,12 +17,15 @@ import snakehead;
 
 export namespace snk::eq_override {
 
+inline constexpr const char* snk_file_ = "eq_override.py";
+
 // L4: class A:
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
     virtual bool ne_(snakehead::Any other);
@@ -69,7 +72,8 @@ struct C : B {
 struct A2 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L44: def __eq__(self, other: object) -> bool:
     virtual bool eq_(A2* other);
@@ -94,7 +98,8 @@ void run();
 // eq_override.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_override.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_override.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L53: run() print(A2() == B2(), B2() == B2())

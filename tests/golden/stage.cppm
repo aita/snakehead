@@ -15,7 +15,10 @@ import snakehead;
 
 export namespace snk::stage {
 
-inline snakehead::list<snakehead::str> OPENED_AT = snakehead::list<snakehead::str>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "stage/__init__.py";
+
+inline snakehead::list<snakehead::str> OPENED_AT =
+        snakehead::list<snakehead::str>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -26,7 +29,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // stage/__init__.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (stage/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (stage/__init__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::stage

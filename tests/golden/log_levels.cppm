@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::log_levels {
 
+inline constexpr const char* snk_file_ = "log_levels.py";
+
 // L6: class Out:
 struct Out : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -44,7 +46,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // log_levels.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_levels.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_levels.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L27: def main() -> None:

@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file eq_reflected.cppm eq_reflected.py
-58 14 class Base:
-82 26 class Sub(Base):
-98 35 class Ne(Base):
-109 41 class Deep(Sub):
-117 45 class Left:
-133 54 class Right(Left):
-142 59 class Holder:
-157 63 class Entry(TypedDict):
+64 14 class Base:
+89 26 class Sub(Base):
+105 35 class Ne(Base):
+116 41 class Deep(Sub):
+124 45 class Left:
+141 54 class Right(Left):
+150 59 class Holder:
+165 63 class Entry(TypedDict):
 file eq_reflected.impl.cpp eq_reflected.py
 g 30
 36 15 def __init__(self, v: int) -> None:
@@ -15,82 +15,82 @@ g 30
 42 18 def __hash__(self) -> int:
 44 19 return 0
 48 21 def __eq__(self, other: Any) -> bool:
-53 22 print("  Base.__eq__", self.v)
-56 23 return isinstance(other, Base) and self.v == other.v
-f 49 65 21 __eq__
-80 27 def __eq__(self, other: Any) -> bool:
-85 28 print("  Sub.__eq__", self.v)
-87 29 return False
-f 81 88 27 __eq__
-91 31 def __hash__(self) -> int:
-93 32 return 0
-110 36 def __ne__(self, other: Any) -> bool:
-115 37 print("  Ne.__ne__", self.v)
-117 38 return False
-f 111 118 36 __ne__
-147 46 def __init__(self, v: int) -> None:
-149 47 self.v = v
-153 49 def __eq__(self, other: Any) -> bool:
-158 50 print("  Left.__eq__ of", self.v)
-161 51 return isinstance(other, Left) and self.v < other.v
-f 154 169 49 __eq__
-g 203
-243 67 def same(x: Base, y: Base) -> bool:
-249 68 return x == y
-f 244 253 67 same
-256 71 def differ(x: Base, y: Base) -> bool:
-262 72 return x != y
-f 257 266 71 differ
-269 75 def main() -> None:
-297 76 b1: Base = Base(1)
-299 77 b2: Base = Base(2)
-301 78 s: Base = Sub(3)
-303 79 n: Base = Ne(4)
-306 80 d: Base = Deep(5)
-309 81 print("b1 == s")
-312 82 print(b1 == s)
-320 83 print("s == b1")
-323 84 print(s == b1)
-331 85 print("b1 != s")
-334 86 print(b1 != s)
-342 87 print("b1 != n")
-345 88 print(b1 != n)
-353 89 print("n != b1")
-356 90 print(n != b1)
-364 91 print("b1 == b2")
-367 92 print(b1 == b2)
-375 93 print("s == d")
-378 94 print(s == d)
-386 95 print("d == s")
-389 96 print(d == s)
-397 97 print("same")
-400 98 print(same(b1, s), same(b2, b1))
-406 99 print("differ")
-409 100 print(differ(b1, n), differ(b1, b2))
-415 101 print("b1 == Sub(6)")
-418 102 print(b1 == Sub(6))
-425 103 print("in a list")
-428 104 print(s in [b1], b1 in [s], b2 in [b1])
-442 105 xs = [b1, b2]
-444 106 print("index, count")
-447 107 print(xs.index(Base(2)), xs.count(s))
-463 108 print("in a set")
-466 109 print(s in {b1}, b1 in {s})
-482 110 print("in a dict")
-485 111 print(s in {b1: 1}, {b1: 1}.get(s))
-503 112 print("list ==")
-506 113 print([b1] == [s], [s] == [b1])
-514 114 print("dataclass field")
-517 115 print(Holder(b1) == Holder(s))
-523 116 print("TypedDict field")
-525 117 e1: Entry = {"b": b1}
-529 118 e2: Entry = {"b": s}
-534 119 print(e1 == e2)
-539 120 print("inherited, not symmetric")
-541 121 lo = Left(1)
-543 122 hi: Left = Right(2)
-546 123 print(lo == hi, hi == lo, lo != hi, hi == Right(3))
-585 124 print(hi in [lo], lo in [hi], [lo].count(hi))
-f 270 604 75 main
-607 127 main()
-f 608 615 1 <module>
+52 22 print("  Base.__eq__", self.v)
+54 23 return isinstance(other, Base) and self.v == other.v
+f 49 62 21 __eq__
+65 27 def __eq__(self, other: Any) -> bool:
+69 28 print("  Sub.__eq__", self.v)
+70 29 return False
+f 66 71 27 __eq__
+74 31 def __hash__(self) -> int:
+76 32 return 0
+80 36 def __ne__(self, other: Any) -> bool:
+84 37 print("  Ne.__ne__", self.v)
+85 38 return False
+f 81 86 36 __ne__
+89 46 def __init__(self, v: int) -> None:
+91 47 self.v = v
+95 49 def __eq__(self, other: Any) -> bool:
+99 50 print("  Left.__eq__ of", self.v)
+101 51 return isinstance(other, Left) and self.v < other.v
+f 96 108 49 __eq__
+g 117
+133 67 def same(x: Base, y: Base) -> bool:
+138 68 return x == y
+f 134 142 67 same
+145 71 def differ(x: Base, y: Base) -> bool:
+150 72 return x != y
+f 146 154 71 differ
+157 75 def main() -> None:
+179 76 b1: Base = Base(1)
+180 77 b2: Base = Base(2)
+181 78 s: Base = Sub(3)
+182 79 n: Base = Ne(4)
+183 80 d: Base = Deep(5)
+184 81 print("b1 == s")
+186 82 print(b1 == s)
+190 83 print("s == b1")
+192 84 print(s == b1)
+196 85 print("b1 != s")
+198 86 print(b1 != s)
+202 87 print("b1 != n")
+204 88 print(b1 != n)
+208 89 print("n != b1")
+210 90 print(n != b1)
+214 91 print("b1 == b2")
+216 92 print(b1 == b2)
+220 93 print("s == d")
+222 94 print(s == d)
+226 95 print("d == s")
+228 96 print(d == s)
+232 97 print("same")
+234 98 print(same(b1, s), same(b2, b1))
+237 99 print("differ")
+239 100 print(differ(b1, n), differ(b1, b2))
+242 101 print("b1 == Sub(6)")
+244 102 print(b1 == Sub(6))
+248 103 print("in a list")
+250 104 print(s in [b1], b1 in [s], b2 in [b1])
+257 105 xs = [b1, b2]
+258 106 print("index, count")
+260 107 print(xs.index(Base(2)), xs.count(s))
+264 108 print("in a set")
+266 109 print(s in {b1}, b1 in {s})
+271 110 print("in a dict")
+273 111 print(s in {b1: 1}, {b1: 1}.get(s))
+281 112 print("list ==")
+283 113 print([b1] == [s], [s] == [b1])
+288 114 print("dataclass field")
+290 115 print(Holder(b1) == Holder(s))
+293 116 print("TypedDict field")
+294 117 e1: Entry = {"b": b1}
+295 118 e2: Entry = {"b": s}
+297 119 print(e1 == e2)
+299 120 print("inherited, not symmetric")
+300 121 lo = Left(1)
+301 122 hi: Left = Right(2)
+303 123 print(lo == hi, hi == lo, lo != hi, hi == Right(3))
+318 124 print(hi in [lo], lo in [hi], [lo].count(hi))
+f 158 325 75 main
+328 127 main()
+f 329 333 1 <module>

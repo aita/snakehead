@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::order {
 
+inline constexpr const char* snk_file_ = "order.py";
+
 // L12: class Counter:
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;

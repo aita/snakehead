@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// NamedTuple and TypedDict made by a call, a TypedDict below others, and parameters of typing's Supports types.
+// NamedTuple and TypedDict made by a call, a TypedDict below others, and parameters of typing's
+//         Supports types.
 module;
 
 #include <cstdint>
@@ -18,6 +19,12 @@ module;
 export module typing_forms;
 
 import snakehead;
+
+export namespace snk::typing_forms {
+
+inline constexpr const char* snk_file_ = "typing_forms.py";
+
+}  // namespace snk::typing_forms
 
 namespace snk::typing_forms {
 
@@ -49,7 +56,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::typing_forms {
 
-// L6: Point = NamedTuple("Point", [("x", int), ("y", "float")]) Empty = NamedTuple("Empty", []) Movie = TypedDict("Movie", {"title": str, "year": int}) Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class Base(TypedDict):
+// L6: Point = NamedTuple("Point", [("x", int), ("y", "float")]) Empty = NamedTuple("Empty", [])
+//         Movie = TypedDict("Movie", {"title": str, "year": int}) Partial = TypedDict("Partial",
+//         {"name": str, "size": int}, total=False) class Base(TypedDict):
 struct Point {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
@@ -65,7 +74,9 @@ struct Point {
 };
 inline std::pair<snakehead::Int, double> as_tuple_(const Point& o) { return {o.x, o.y}; }
 
-// L7: Empty = NamedTuple("Empty", []) Movie = TypedDict("Movie", {"title": str, "year": int}) Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class Base(TypedDict):
+// L7: Empty = NamedTuple("Empty", []) Movie = TypedDict("Movie", {"title": str, "year": int})
+//         Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class
+//         Base(TypedDict):
 struct Empty {
     static const snakehead::Descriptor descriptor;
 
@@ -77,9 +88,10 @@ struct Empty {
 inline std::tuple<> as_tuple_(const Empty& o) { return {}; }
 inline std::uint64_t hash_key(const Empty& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Empty& a,
-                      const Empty& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Empty& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-// L8: Movie = TypedDict("Movie", {"title": str, "year": int}) Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class Base(TypedDict):
+// L8: Movie = TypedDict("Movie", {"title": str, "year": int}) Partial = TypedDict("Partial",
+//         {"name": str, "size": int}, total=False) class Base(TypedDict):
 struct Movie : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -96,7 +108,8 @@ struct Movie : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L9: Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class Base(TypedDict):
+// L9: Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class
+//         Base(TypedDict):
 struct Partial : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -140,7 +153,7 @@ struct More : snakehead::Object {
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
     More(snakehead::KeyOrder<4> snk_h_keys, snakehead::Int id, snakehead::str tag,
-         snakehead::str note, const Point& at);
+            snakehead::str note, const Point& at);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
@@ -161,7 +174,7 @@ struct Most : snakehead::Object {
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
     Most(snakehead::KeyOrder<5> snk_h_keys, snakehead::Int id, snakehead::str tag,
-         snakehead::str note, const Point& at, bool last);
+            snakehead::str note, const Point& at, bool last);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
@@ -182,7 +195,7 @@ struct Both : snakehead::Object {
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
     Both(snakehead::KeyOrder<5> snk_h_keys, snakehead::str title, snakehead::Int year,
-         snakehead::str name, snakehead::Int size, double rate);
+            snakehead::str name, snakehead::Int size, double rate);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
@@ -206,9 +219,8 @@ struct Scale : snakehead::Object {
 // L52: def of(self, x: SupportsInt, *, times: int = 1) -> float:
 template <> inline double Scale::of<snakehead::Int>(snakehead::Int x, snakehead::Int times)
 {
-    static constexpr snakehead::Function fn_{"of", "typing_forms.py", 52};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("of", 52, double);
+
     // L53: return self.by * int(x) * times
     double tmp_1 = by;
     double value_1{};
@@ -220,13 +232,11 @@ template <> inline double Scale::of<snakehead::Int>(snakehead::Int x, snakehead:
 // L52: def of(self, x: SupportsInt, *, times: int = 1) -> float:
 template <> inline double Scale::of<double>(double x, snakehead::Int times)
 {
-    static constexpr snakehead::Function fn_{"of", "typing_forms.py", 52};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("of", 52, double);
+
     // L53: return self.by * int(x) * times
     double tmp_1 = by;
-    snakehead::Int tmp_2 = snakehead::to_int(x);
-    SNK_CHECK(53);
+    snakehead::Int tmp_2 = snakehead::to_int(x);  SNK_CHECK(53);
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(tmp_2, value_1), 53);
     double value_2{};
@@ -238,30 +248,27 @@ template <class SupportsInt> snakehead::Int whole(SupportsInt x);
 
 template <> inline snakehead::Int whole<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"whole", "typing_forms.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("whole", 32, snakehead::Int);
+
     return x;
 }
 
 template <> inline snakehead::Int whole<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"whole", "typing_forms.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("whole", 32, snakehead::Int);
+
     // L33: return int(x)
-    snakehead::Int tmp_1 = snakehead::to_int(x);
-    SNK_CHECK(33);
+    snakehead::Int tmp_1 = snakehead::to_int(x);  SNK_CHECK(33);
     return tmp_1;
 }
 
 template <class SupportsFloat, class SupportsFloat2> double ratio(SupportsFloat a,
-                                                                  SupportsFloat2 b);
+        SupportsFloat2 b);
 
 template <> inline double ratio<snakehead::Int, snakehead::Int>(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"ratio", "typing_forms.py", 36};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("ratio", 36, double);
+
     // L37: return float(a) / float(b)
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(a, value_1), 37);
@@ -274,8 +281,8 @@ template <> inline double ratio<snakehead::Int, snakehead::Int>(snakehead::Int a
 
 template <> inline double ratio<snakehead::Int, double>(snakehead::Int a, double b)
 {
-    static constexpr snakehead::Function fn_{"ratio", "typing_forms.py", 36};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("ratio", 36, double);
+
     // L37: return float(a) / float(b)
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(a, value_1), 37);
@@ -286,8 +293,8 @@ template <> inline double ratio<snakehead::Int, double>(snakehead::Int a, double
 
 template <> inline double ratio<double, double>(double a, double b)
 {
-    static constexpr snakehead::Function fn_{"ratio", "typing_forms.py", 36};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("ratio", 36, double);
+
     // L37: return float(a) / float(b)
     double div_1{};
     SNK_REQUIRE(snakehead::div(a, b, div_1), 37);
@@ -309,7 +316,8 @@ void main();
 // typing_forms.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (typing_forms.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (typing_forms.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L81: main()

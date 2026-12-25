@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::str_tables {
 
+inline constexpr const char* snk_file_ = "str_tables.py";
+
 // L6: @dataclass
 // L7: class Point:
 struct Point : snakehead::Object {

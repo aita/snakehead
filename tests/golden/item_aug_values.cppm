@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::item_aug_values {
 
+inline constexpr const char* snk_file_ = "item_aug_values.py";
+
 // L7: def main() -> None:
 void main();
 

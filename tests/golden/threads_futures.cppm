@@ -18,6 +18,8 @@ import threading;
 
 export namespace snk::threads_futures {
 
+inline constexpr const char* snk_file_ = "threads_futures.py";
+
 // L7: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -42,18 +44,18 @@ snakehead::Int fails(snakehead::Int n);
 
 // L27: def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None:
 void take(snakehead::Future<snakehead::list<snakehead::str>>* f,
-          snakehead::Future<snakehead::str>* g, snakehead::list<snakehead::Int> out_);
+        snakehead::Future<snakehead::str>* g, snakehead::list<snakehead::Int> out_);
 
 // L34: def watch(f: Future[list[str]], out: list[int]) -> None:
 void watch(snakehead::Future<snakehead::list<snakehead::str>>* f,
-           snakehead::list<snakehead::Int> out_);
+        snakehead::list<snakehead::Int> out_);
 
 // L43: def take_error(f: Future[int], out: list[str]) -> None:
 void take_error(snakehead::Future<snakehead::Int>* f, snakehead::list<snakehead::str> out_);
 
 // L53: def submits(pool: InterpreterPoolExecutor, k: int, lock: Lock, out: list[int]) -> None:
 void submits(snakehead::Executor* pool, snakehead::Int k, ::snk::threading::Lock* lock,
-             snakehead::list<snakehead::Int> out_);
+        snakehead::list<snakehead::Int> out_);
 
 // L60: def churn(out: list[int]) -> None:
 void churn(snakehead::list<snakehead::Int> out_);
@@ -68,7 +70,7 @@ struct lambda_closure_0 {
 
 // L69: def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]:
 snakehead::list<snakehead::Int> by_result(snakehead::Executor* pool,
-                                          snakehead::list<snakehead::Int> xs);
+        snakehead::list<snakehead::Int> xs);
 
 // L73: def main() -> None:
 void main();
@@ -76,7 +78,8 @@ void main();
 // threads_futures.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_futures.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_futures.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L73: def main() -> None:

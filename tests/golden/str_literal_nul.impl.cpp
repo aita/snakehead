@@ -20,52 +20,32 @@ namespace snk::str_literal_nul {
 // L4: def f(s: str) -> None:
 void f(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"f", "str_literal_nul.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_DEF("f", 4, void);  SNK_ROOTS(s);
+
     snakehead::print(snakehead::len(snakehead::format("\000", s)),
-                     snakehead::len(snakehead::format(s, "\000b", s, "\000")),
-                     snakehead::len(snakehead::str(std::string_view("a\000b", 3))),
-                     snakehead::len(snakehead::str(std::string_view("a\000b", 3)) + s),
-                     snakehead::str(std::string_view("a\000b", 3)) == "a" + s.slice(1, snakehead::len(s)),
-                     snakehead::repr(snakehead::format("x\000", s, "y")));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    SNK_CHECK(5);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format("a\000b", s));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+            snakehead::len(snakehead::format(s, "\000b", s, "\000")),
+            snakehead::len(snakehead::str(std::string_view("a\000b", 3))),
+            snakehead::len(snakehead::str(std::string_view("a\000b", 3)) + s),
+            snakehead::str(std::string_view("a\000b", 3)) == "a" + s.slice(1, snakehead::len(s)),
+            snakehead::repr(snakehead::format("x\000", s, "y")));  SNK_KEEP(s); SNK_CHECK_GC(5);
+    snakehead::print(snakehead::format("a\000b", s));  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(13);
 }
 
 // L19: def g(s: str) -> str:
 snakehead::str g(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"g", "str_literal_nul.py", 19};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("g", 19, snakehead::str);
+
     std::uint64_t out_room = 0;
     out_room = 0;
-    snakehead::str out_ = "";
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (std::int64_t i = 0; i < 3; i++) {
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, snakehead::str(std::string_view("\000", 1))));
-        snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, snakehead::format("a\000", s)));
-        snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::root<0>(snk_roots_, s);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, snakehead::str(std::string_view("x\000y", 3)), s));
-        snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::str out_ = "";  SNK_ROOTS(s, out_);
+    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
+        out_ = snakehead::own::append(out_, out_room, snakehead::str(std::string_view("\000", 1)));
+                SNK_KEEP(out_, out_);
+        out_ = snakehead::own::append(out_, out_room, snakehead::format("a\000", s));
+                SNK_KEEP(out_, out_, s);
+        out_ = snakehead::own::append(out_, out_room, snakehead::str(std::string_view("x\000y", 3)),
+                s);  SNK_KEEP(out_, out_, s);
     }
     return snakehead::own::share(out_, out_room);
 }
@@ -73,73 +53,44 @@ snakehead::str g(snakehead::str s)
 // str_literal_nul.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "str_literal_nul.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>);
-    ::snk::str_literal_nul::f("x");
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::Int) snk_u, (snakehead::str) g_2, (snakehead::str) tmp_1,
+            (snakehead::str) tmp_2, (snakehead::Int) snk_u_1, (snakehead::Int) item_1,
+            (snakehead::list<snakehead::str>) tmp_3);
+
+    ::snk::str_literal_nul::f("x");  SNK_CHECK_GC(16);
+
     // L28: print(len(g("k")), repr(g("k")))
-    snakehead::str g_1 = ::snk::str_literal_nul::g("k");
-    SNK_CHECK(28);
-    snakehead::Int snk_u = snakehead::len(g_1);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::str g_2 = ::snk::str_literal_nul::g("k");
-    snakehead::shadow::root<1>(snk_roots_, g_2);
-    SNK_CHECK(28);
+    snakehead::str g_1 = ::snk::str_literal_nul::g("k");  SNK_CHECK(28);
+    snakehead::Int snk_u = snakehead::len(g_1);  SNK_KEEP(snk_u);
+    snakehead::str g_2 = ::snk::str_literal_nul::g("k");  SNK_KEEP(g_2); SNK_CHECK(28);
     snakehead::print(snk_u, snakehead::repr(g_2));
-    snakehead::shadow::root<1>(snk_roots_, g_2);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(g_2, snk_u); SNK_DROP(g_2); SNK_CHECK_GC(28);
     snakehead::print_with(snakehead::str(std::string_view("\000", 1)),
-                          snakehead::str(std::string_view("\000\n", 2)),
-                          snakehead::str(std::string_view("p\000q", 3)), 1);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L31: raise ValueError("a\0b")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str(std::string_view("a\000b", 3)))),
-                      31);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L33: print(len(str(e)))
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            SNK_CHECK(33);
-            snakehead::shadow::safe_point();
-            snakehead::print(snakehead::len(tmp_1));
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L35: raise ValueError(f"a\0b{len('x')}")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("a\000b", snakehead::len("x")))),
-                      35);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L37: print(len(str(e)))
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            SNK_CHECK(37);
-            snakehead::shadow::safe_point();
-            snakehead::print(snakehead::len(tmp_2));
-            snakehead::shadow::unroot<3>(snk_roots_);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    ::snk::str_literal_nul::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
-                                                                                                          snakehead::Int>{{snakehead::str(std::string_view("a\000b", 3)), 1}, {"a", 2}});
-    snakehead::shadow::safe_point();
+            snakehead::str(std::string_view("\000\n", 2)),
+            snakehead::str(std::string_view("p\000q", 3)), 1);  SNK_GC();
+    SNK_TRY {
+        // L31: raise ValueError("a\0b")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                snakehead::box(snakehead::str(std::string_view("a\000b", 3)))), 31);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L33: print(len(str(e)))
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+        snakehead::print(snakehead::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+    } SNK_END_TRY
+    SNK_TRY {
+        // L35: raise ValueError(f"a\0b{len('x')}")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                snakehead::box(snakehead::format("a\000b", snakehead::len("x")))), 35);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L37: print(len(str(e)))
+        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
+        snakehead::print(snakehead::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
+    } SNK_END_TRY
+    ::snk::str_literal_nul::d =
+            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(
+            snakehead::dict<snakehead::str, snakehead::Int>{
+            {snakehead::str(std::string_view("a\000b", 3)), 1}, {"a", 2}});  SNK_GC();
     // L39: print(
     //          len(d),
     //          d["a\0b"],
@@ -150,29 +101,30 @@ void snk_h_top()
     //          "%s\0%d" % ("z", 3) == "z\03",
     //          "{}\0{}".format(1, 2) == "1\02",
     //      )
-    snakehead::Int snk_u_1 = snakehead::len(::snk::str_literal_nul::d);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::Int snk_u_1 = snakehead::len(::snk::str_literal_nul::d);  SNK_KEEP(snk_u_1);
     snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::str_literal_nul::d.item(snakehead::str(std::string_view("a\000b", 3)), item_1),
-                41);
-    snakehead::shadow::root<5>(snk_roots_, item_1);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> tmp_3 = snakehead::str(std::string_view("a\000b",
-                                                                            3)).split(snakehead::str(std::string_view("\000", 1)));
-    snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(::snk::str_literal_nul::d.item(snakehead::str(std::string_view("a\000b", 3)),
+            item_1), 41);  SNK_KEEP(item_1); SNK_GC();
+    snakehead::list<snakehead::str> tmp_3 =
+            snakehead::str(std::string_view("a\000b", 3)).split(
+            snakehead::str(std::string_view("\000", 1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
     snakehead::print(snk_u_1,
             snakehead::line_arg(item_1),
-            snakehead::line_arg(tmp_3), snakehead::str(std::string_view("\000",
-                                                                        1)).join(snakehead::list<snakehead::str>{"x", "y"}) == snakehead::str(std::string_view("x\000y", 3)), snakehead::str(std::string_view("a\000b", 3)).contains(snakehead::str(std::string_view("\000", 1))), snakehead::str(std::string_view("a\000b", 3)).replace(snakehead::str(std::string_view("\000", 1)), "-"), snakehead::format("z", "\000", snakehead::format_int(3, "d")) == "z\003", snakehead::format(1, "\000", 2) == "1\002");
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
+            snakehead::line_arg(tmp_3),
+                    snakehead::str(std::string_view("\000", 1)).join(
+                    snakehead::list<snakehead::str>{"x", "y"}) == snakehead::str(
+                    std::string_view("x\000y", 3)),
+                    snakehead::str(std::string_view("a\000b", 3)).contains(
+                    snakehead::str(std::string_view("\000", 1))),
+                    snakehead::str(std::string_view("a\000b", 3)).replace(
+                    snakehead::str(std::string_view("\000", 1)), "-"),
+                    snakehead::format("z", "\000", snakehead::format_int(3, "d")) == "z\003",
+                    snakehead::format(1, "\000", 2) == "1\002");
+            SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_CHECK_GC(42);
 }
 
-// The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -195,8 +147,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::str_literal_nul::snk_h_init();
-    SNK_CHECK(16);
+
+    ::snk::str_literal_nul::snk_h_init();  SNK_CHECK(16);
 }
 
 }  // namespace snk::str_literal_nul

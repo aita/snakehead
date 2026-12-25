@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::numeric_listed {
 
+inline constexpr const char* snk_file_ = "numeric_listed.py";
+
 // L10: class Vec[T: Numeric]:
 template <class T>
 struct Vec : snakehead::Object {
@@ -34,13 +36,10 @@ template <class T> void Vec<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Vec<T>::gc_type{sizeof(Vec<T>),
-                                                           &snakehead::trace_object<Vec<T>>,
-                                                           nullptr, false, 0, &Vec<T>::descriptor};
+        &snakehead::trace_object<Vec<T>>, nullptr, false, 0, &Vec<T>::descriptor};
 template <class T> const snakehead::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Vec"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Vec<T>>};
+        "__main__", snakehead::type_id("__main__", "Vec"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Vec<T>>};
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<snakehead::Int>::init_(snakehead::Int x);
 // L11: def __init__(self, x: T) -> None:
@@ -54,54 +53,49 @@ template <class T> T poly(T x);
 
 template <> inline snakehead::Int poly<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("poly", 6, snakehead::Int);
+
     return snakehead::own::add<1>(x * x, snakehead::Int(1));
 }
 
 template <> inline double poly<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("poly", 6, double);
+
     return x * x + 1.0;
 }
 
 template <> inline std::int32_t poly<std::int32_t>(std::int32_t x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
-    SNK_FRAME(std::int32_t);
-    SNK_ENTER();
+    SNK_DEF("poly", 6, std::int32_t);
+
     return snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(x, x),
-                                              static_cast<std::int32_t>(1));
+            static_cast<std::int32_t>(1));
 }
 
 // L18: def both[T: (int, float)](x: T) -> T:
 template <class T> T both(T x)
 {
-    static constexpr snakehead::Function fn_{"both", "numeric_listed.py", 18};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("both", 18, T);
+
     // L19: return poly(x)
-    T poly_1 = ::snk::numeric_listed::poly<T>(x);
-    SNK_CHECK(19);
+    T poly_1 = ::snk::numeric_listed::poly<T>(x);  SNK_CHECK(19);
     return poly_1;
 }
 
 // L22: def made[T: (int, float)](x: T) -> T:
 template <class T> T made(T x)
 {
-    static constexpr snakehead::Function fn_{"made", "numeric_listed.py", 22};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("made", 22, T);
+
     return snakehead::init(snakehead::make<Vec<T>>(), x)->twice();
 }
 
 // numeric_listed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (numeric_listed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (numeric_listed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L26: print(both(3), both(1.5), poly(i32(4)), made(4), made(2.5))

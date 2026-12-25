@@ -5,4 +5,4 @@ def add(n: int, step: int) -> int: may raise KeyboardInterrupt, RuntimeError, Re
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError, IndexError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface dd77b8fee838ac2d01a5730be42d4ea4
+cpp-interface 2b3c45357ac60c948e94442f173a9f33

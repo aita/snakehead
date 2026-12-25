@@ -1,38 +1,38 @@
 snakehead-sourcemap 1
 file identity.cppm identity.py
 0 48 main()
-21 6 class Node:
-38 16 class Leaf(Node):
+23 6 class Node:
+41 16 class Leaf(Node):
 file identity.impl.cpp identity.py
 0 48 main()
 21 7 def __init__(self, name: str) -> None:
 23 8 self.name = name
 24 9 self.parent: Node | None = None
 28 11 def __eq__(self, other: object) -> bool:
-33 12 print("eq called")
-34 13 return isinstance(other, Node) and other.name == self.name
-f 29 35 11 __eq__
-64 20 def root_of(n: Node) -> Node:
-69 21 while n.parent is not None:
-72 22 n = n.parent
-75 23 return n
-f 65 76 20 root_of
-79 26 def main() -> None:
-90 27 a = Node("a")
-92 28 b = Node("a")
-94 29 leaf = Leaf("x")
-96 30 leaf.parent = a
-98 31 print(a is b, a is not b, a == b)
-111 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-123 33 base: Node = leaf
-125 34 print(base is leaf, leaf is base, leaf is not a)
-134 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-145 36 seen: list[Node] = [a, b]
-148 37 print([n.name for n in seen if n is b])
-167 38 same = seen[0] is a
-171 39 print(same)
-173 41 p = Node("p")
-176 42 q = p
-178 43 r = Leaf("r")
-182 44 print(p is q, p is r, r is not q)
-f 80 193 26 main
+32 12 print("eq called")
+33 13 return isinstance(other, Node) and other.name == self.name
+f 29 34 11 __eq__
+37 20 def root_of(n: Node) -> Node:
+41 21 while n.parent is not None:
+43 22 n = n.parent
+46 23 return n
+f 38 47 20 root_of
+50 26 def main() -> None:
+60 27 a = Node("a")
+61 28 b = Node("a")
+62 29 leaf = Leaf("x")
+63 30 leaf.parent = a
+65 31 print(a is b, a is not b, a == b)
+72 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+78 33 base: Node = leaf
+80 34 print(base is leaf, leaf is base, leaf is not a)
+85 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+91 36 seen: list[Node] = [a, b]
+93 37 print([n.name for n in seen if n is b])
+104 38 same = seen[0] is a
+105 39 print(same)
+106 41 p = Node("p")
+107 42 q = p
+108 43 r = Leaf("r")
+110 44 print(p is q, p is r, r is not q)
+f 51 114 26 main

@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file overloads.cppm overloads.py
 0 71 main()
-55 11 class Box:
+61 11 class Box:
 file overloads.impl.cpp overloads.py
 0 71 main()
 g 32
 g 38
-56 19 def double(x: int | str) -> int | str:
-59 20 if isinstance(x, int):
-60 21 return x * 2
-63 22 return x + x
-68 29 def find(name: str, missing_ok: bool = False) -> Box | None:
-73 30 if name == "" and missing_ok:
-74 31 return None
-78 32 return Box(name.upper())
-f 69 79 29 find
-82 39 def scale(x: int | float, by: int = 3) -> int | float:
-87 40 if isinstance(x, int):
-88 41 return x * by
-92 42 return x * by
-f 84 96 39 scale
-99 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
-106 50 if isinstance(text, int):
-107 51 return text
-110 52 if as_int:
-112 53 return int(text)
-116 54 return text
-f 102 118 49 parse
-121 57 def main() -> None:
-130 58 n = double(21)
-135 59 s = double("ab")
-140 60 print(n + 1, s.upper())
-145 61 b = find("key")
-151 62 print(b.label)
-155 63 maybe = find("", True)
-159 64 print(maybe is None, find("x", missing_ok=False))
-166 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-202 66 v = parse("12", True)
-217 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
-f 122 241 57 main
+44 19 def double(x: int | str) -> int | str:
+47 20 if isinstance(x, int):
+48 21 return x * 2
+51 22 return x + x
+56 29 def find(name: str, missing_ok: bool = False) -> Box | None:
+60 30 if name == "" and missing_ok:
+61 31 return None
+64 32 return Box(name.upper())
+f 57 65 29 find
+68 39 def scale(x: int | float, by: int = 3) -> int | float:
+73 40 if isinstance(x, int):
+74 41 return x * by
+78 42 return x * by
+f 70 82 39 scale
+85 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
+90 50 if isinstance(text, int):
+91 51 return text
+94 52 if as_int:
+96 53 return int(text)
+99 54 return text
+f 87 101 49 parse
+104 57 def main() -> None:
+113 58 n = double(21)
+117 59 s = double("ab")
+121 60 print(n + 1, s.upper())
+123 61 b = find("key")
+125 62 print(b.label)
+126 63 maybe = find("", True)
+128 64 print(maybe is None, find("x", missing_ok=False))
+131 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
+153 66 v = parse("12", True)
+164 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+f 105 180 57 main

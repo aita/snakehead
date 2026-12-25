@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::generics {
 
+inline constexpr const char* snk_file_ = "generics.py";
+
 // L10: @dataclass
 // L11: class Unit:
 struct Unit : snakehead::Object {
@@ -37,8 +39,8 @@ struct Unit : snakehead::Object {
 // L16: def first[T](xs: list[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"first", "generics.py", 16};
-    SNK_FRAME(T);
+    SNK_DEF_LEAF("first", 16, T);
+
     // L17: return xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 17);
@@ -48,8 +50,8 @@ template <class T> T first(snakehead::list<T> xs)
 // L20: def last[T](xs: list[T]) -> T:
 template <class T> T last(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"last", "generics.py", 20};
-    SNK_FRAME(T);
+    SNK_DEF_LEAF("last", 20, T);
+
     // L21: return xs[len(xs) - 1]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(snakehead::len(xs).value() - 1, item_1), 21);
@@ -58,24 +60,14 @@ template <class T> T last(snakehead::list<T> xs)
 
 // L24: def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
 template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs,
-                                                        snakehead::fn<U(T)> f)
+        snakehead::fn<U(T)> f)
 {
-    static constexpr snakehead::Function fn_{"map_list", "generics.py", 24};
-    SNK_FRAME(snakehead::list<U>);
-    SNK_ENTER();
-    snakehead::list<U> out_;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(f), snakehead::list<U>, T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, f);
-    snakehead::shadow::root<2>(snk_roots_, out_);
-    for (T x : xs) {
-        snakehead::shadow::root<3>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(26);
+    SNK_DEF("map_list", 24, snakehead::list<U>);
+
+    snakehead::list<U> out_;  SNK_ROOTS(xs, f, out_, (T) x);
+    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(26);
         // L27: out.append(f(x))
-        U result_1 = f(x);
-        snakehead::shadow::root<3>(snk_roots_, x);
-        SNK_CHECK(27);
+        U result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(27);
         out_.append(result_1);
     }
     return out_;
@@ -84,23 +76,13 @@ template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs,
 // L31: def keep[T](xs: list[T], test: Callable[[T], bool]) -> list[T]:
 template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
 {
-    static constexpr snakehead::Function fn_{"keep", "generics.py", 31};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
-    snakehead::list<T> out_;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(test), snakehead::list<T>, T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, test);
-    snakehead::shadow::root<2>(snk_roots_, out_);
-    for (T x : xs) {
-        snakehead::shadow::root<3>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(33);
-        if (test(x)) {
-            snakehead::shadow::root<3>(snk_roots_, x);
+    SNK_DEF("keep", 31, snakehead::list<T>);
+
+    snakehead::list<T> out_;  SNK_ROOTS(xs, test, out_, (T) x);
+    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
+        if (test(x)) {  SNK_KEEP(x);
             out_.append(x);
-        } else {
-            snakehead::shadow::root<3>(snk_roots_, x);
+        } else {  SNK_KEEP(x);
         }
     }
     return out_;
@@ -109,9 +91,8 @@ template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<
 // L39: def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
 template <class A, class B> std::pair<B, A> swap(std::pair<A, B> p)
 {
-    static constexpr snakehead::Function fn_{"swap", "generics.py", 39};
-    SNK_FRAME(std::pair<B, A>);
-    SNK_ENTER();
+    SNK_DEF("swap", 39, std::pair<B, A>);
+
     auto [a, b] = p;
     return {b, a};
 }
@@ -119,13 +100,11 @@ template <class A, class B> std::pair<B, A> swap(std::pair<A, B> p)
 // L44: def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
 template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
 {
-    static constexpr snakehead::Function fn_{"get_or", "generics.py", 44};
-    SNK_FRAME(V);
-    SNK_ENTER();
+    SNK_DEF("get_or", 44, V);
+
     // L45: if k in d:
     //          return d[k]
-    bool tmp_1 = d.contains(k);
-    SNK_CHECK(45);
+    bool tmp_1 = d.contains(k);  SNK_CHECK(45);
     if (tmp_1) {
         // L46: return d[k]
         V item_1 = snakehead::unfilled<V>();
@@ -138,9 +117,8 @@ template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
 // L50: def repeat[T](x: T, n: int) -> list[T]:
 template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"repeat", "generics.py", 50};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("repeat", 50, snakehead::list<T>);
+
     snakehead::list<T> out_;
     // L52: for _ in range(n):
     //          out.append(x)
@@ -152,21 +130,16 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::safe_point_with(x, out_, _range_1);
+                SNK_GC_WITH(x, out_, _range_1);
         snakehead::Int _big_1;
-        for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::safe_point_with(x, out_, _range_1, _big_1);
-            SNK_SAFEPOINT(52);
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(x, out_, _range_1, _big_1); SNK_POLL(52);
             out_.append(x);
         }
-        snakehead::shadow::safe_point_with(out_);
+                SNK_GC_WITH(out_);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point_with(x, out_);
-            SNK_SAFEPOINT(52);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(x, out_); SNK_POLL(52);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {
-                snakehead::shadow::safe_point_with(x, out_);
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(x, out_);
                 out_.append(x);
             }
         }
@@ -177,28 +150,22 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
 // L57: def ends[T](xs: list[T]) -> list[T]:
 template <class T> snakehead::list<T> ends(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"ends", "generics.py", 57};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("ends", 57, snakehead::list<T>);
+
     // L58: return [first(xs), last(xs)]
-    T first_1 = ::snk::generics::first<T>(xs);
-    SNK_CHECK(58);
-    T last_1 = ::snk::generics::last<T>(xs);
-    SNK_CHECK(58);
+    T first_1 = ::snk::generics::first<T>(xs);  SNK_CHECK(58);
+    T last_1 = ::snk::generics::last<T>(xs);  SNK_CHECK(58);
     return snakehead::list<T>{first_1, last_1};
 }
 
 // L61: def reversed_copy[T](xs: list[T]) -> list[T]:
 template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"reversed_copy", "generics.py", 61};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("reversed_copy", 61, snakehead::list<T>);
+
     snakehead::list<T> out_;
     std::int64_t i = snakehead::len(xs).value() - 1;
-    while (i >= 0) {
-        snakehead::shadow::safe_point_with(xs, out_);
-        SNK_SAFEPOINT(64);
+    while (i >= 0) {  SNK_GC_WITH(xs, out_); SNK_POLL(64);
         out_.append(xs.unchecked(i));
         i -= 1;
     }

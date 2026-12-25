@@ -19,6 +19,12 @@ import snakehead;
 import html;
 import html.parser;
 
+export namespace snk::std_htmlparser {
+
+inline constexpr const char* snk_file_ = "std_htmlparser.py";
+
+}  // namespace snk::std_htmlparser
+
 namespace snk::std_htmlparser {
 
 template <class... Ts>
@@ -55,8 +61,9 @@ struct P : ::snk::html::parser::HTMLParser {
     static const snakehead::Descriptor descriptor;
 
     // L7: def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-    SNK_SMALL void handle_starttag(snakehead::str tag, snakehead::list<std::pair<snakehead::str,
-                                   std::variant<snakehead::str, std::monostate>>> attrs) override;
+    SNK_SMALL void handle_starttag(snakehead::str tag,
+            snakehead::list<std::pair<snakehead::str,
+            std::variant<snakehead::str, std::monostate>>> attrs) override;
 
     // L10: def handle_endtag(self, tag: str) -> None:
     SNK_SMALL void handle_endtag(snakehead::str tag) override;
@@ -91,9 +98,9 @@ struct Q : ::snk::html::parser::HTMLParser {
     static const snakehead::Descriptor descriptor;
 
     // L36: def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-    SNK_SMALL void handle_startendtag(snakehead::str tag, snakehead::list<std::pair<snakehead::str,
-                                      std::variant<snakehead::str,
-                                      std::monostate>>> attrs) override;
+    SNK_SMALL void handle_startendtag(snakehead::str tag,
+            snakehead::list<std::pair<snakehead::str,
+            std::variant<snakehead::str, std::monostate>>> attrs) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -117,7 +124,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_htmlparser.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_htmlparser.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_htmlparser.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: from html.parser import HTMLParser class P(HTMLParser):

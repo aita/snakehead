@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::neg_of_big_part {
 
+inline constexpr const char* snk_file_ = "neg_of_big_part.py";
+
 // L2: def two(n: int) -> int:
 SNK_SMALL snakehead::Int two(snakehead::Int n);
 
@@ -22,7 +24,8 @@ void main();
 // neg_of_big_part.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (neg_of_big_part.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (neg_of_big_part.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L12: main()

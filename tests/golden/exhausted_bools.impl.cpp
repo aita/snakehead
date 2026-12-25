@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// assert_never() where the tests of a bool leave nothing: match, if and not, of a union with bool too.
+// assert_never() where the tests of a bool leave nothing: match, if and not, of a union with bool
+//         too.
 module;
 
 #include <variant>
@@ -25,45 +26,31 @@ SNK_SMALL void Switch::init_(bool on)
 // L76: def text(self) -> str:
 SNK_SMALL snakehead::str Switch::text()
 {
-    static constexpr snakehead::Function fn_{"text", "exhausted_bools.py", 76};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("text", 76, snakehead::str);
+
     if (on) {
         return "on";
     } else if (!on) {
         return "off";
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-        SNK_CHECK(82);
+                SNK_CHECK(82);
     }
     snakehead::unreachable();
 }
 
-void Switch::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->on);
-}
-
-const snakehead::GcType Switch::gc_type{sizeof(Switch), nullptr, nullptr, false, 0,
-                                        &Switch::descriptor};
-const snakehead::Descriptor Switch::descriptor{"Switch", nullptr, &Switch::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Switch"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Switch>};
-
 // L7: def matched(b: bool) -> int:
 SNK_SMALL snakehead::Int matched(bool b)
 {
-    static constexpr snakehead::Function fn_{"matched", "exhausted_bools.py", 7};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("matched", 7, snakehead::Int);
+
     if (b) {
         return 1;
     } else if (!b) {
         return 0;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-        SNK_CHECK(14);
+                SNK_CHECK(14);
     }
     snakehead::unreachable();
 }
@@ -71,16 +58,15 @@ SNK_SMALL snakehead::Int matched(bool b)
 // L17: def tested(b: bool) -> int:
 SNK_SMALL snakehead::Int tested(bool b)
 {
-    static constexpr snakehead::Function fn_{"tested", "exhausted_bools.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("tested", 17, snakehead::Int);
+
     if (b) {
         return 1;
     } else if (!b) {
         return 0;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-        SNK_CHECK(23);
+                SNK_CHECK(23);
     }
     snakehead::unreachable();
 }
@@ -88,26 +74,23 @@ SNK_SMALL snakehead::Int tested(bool b)
 // L26: def not_first(b: bool) -> str:
 SNK_SMALL snakehead::str not_first(bool b)
 {
-    static constexpr snakehead::Function fn_{"not_first", "exhausted_bools.py", 26};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("not_first", 26, snakehead::str);
+
     if (!b) {
         return "no";
     }
     if (b) {
         return "yes";
     }
-    snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-    SNK_CHECK(31);
+    snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));  SNK_CHECK(31);
     snakehead::unreachable();
 }
 
 // L34: def none_first(b: bool | None) -> int:
 SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b)
 {
-    static constexpr snakehead::Function fn_{"none_first", "exhausted_bools.py", 34};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("none_first", 34, snakehead::Int);
+
     if (b.index() == 1) {
         return 2;
     } else if (*std::get_if<0>(&b)) {
@@ -116,7 +99,7 @@ SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b)
         return 0;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-        SNK_CHECK(43);
+                SNK_CHECK(43);
     }
     snakehead::unreachable();
 }
@@ -124,9 +107,8 @@ SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b)
 // L46: def none_last(b: bool | None) -> int:
 SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b)
 {
-    static constexpr snakehead::Function fn_{"none_last", "exhausted_bools.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("none_last", 46, snakehead::Int);
+
     if (b.index() == 0 && *std::get_if<0>(&b)) {
         return 1;
     } else if (b.index() == 0 && !*std::get_if<0>(&b)) {
@@ -135,7 +117,7 @@ SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b)
         return 2;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-        SNK_CHECK(55);
+                SNK_CHECK(55);
     }
     snakehead::unreachable();
 }
@@ -143,21 +125,14 @@ SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b)
 // L58: def among(b: bool | float | str) -> str:
 SNK_SMALL snakehead::str among(std::variant<bool, double, snakehead::str> b)
 {
-    static constexpr snakehead::Function fn_{"among", "exhausted_bools.py", 58};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, b);
-    if (b.index() == 0 && *std::get_if<0>(&b)) {
-        snakehead::shadow::root<0>(snk_roots_, b);
+    SNK_DEF("among", 58, snakehead::str);  SNK_ROOTS(b);
+
+    if (b.index() == 0 && *std::get_if<0>(&b)) {  SNK_KEEP(b);
         return "yes";
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, b);
-        if (b.index() == 0 && !*std::get_if<0>(&b)) {
-            snakehead::shadow::root<0>(snk_roots_, b);
+    } else {  SNK_KEEP(b);
+        if (b.index() == 0 && !*std::get_if<0>(&b)) {  SNK_KEEP(b);
             return "no";
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, b);
+        } else {  SNK_KEEP(b);
             if (b.index() == 2) {
                 return *std::get_if<2>(&b);
             } else {
@@ -170,95 +145,67 @@ SNK_SMALL snakehead::str among(std::variant<bool, double, snakehead::str> b)
 // L85: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "exhausted_bools.py", 85};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Switch>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::str);
-    snakehead::stack<Switch> switch_obj;
-    snakehead::shadow::root<0>(snk_roots_, switch_obj);
+    SNK_DEF("main", 85, void);
+    SNK_ROOTS((snakehead::stack<Switch>) switch_obj, (snakehead::shadow::ErasedWide) snk_held_1,
+            (snakehead::Int) matched_1, (snakehead::Int) tested_1, (snakehead::str) not_first_1,
+            (snakehead::Int) none_first_1, (snakehead::Int) none_last_1, (snakehead::str) among_1,
+            (snakehead::Int) none_first_2, (snakehead::Int) none_last_2, (snakehead::str) among_2);
+
+    snakehead::stack<Switch> switch_obj;  SNK_KEEP(switch_obj);
     {
-        auto&& snk_held_1 = snakehead::list<bool>{true, false};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (bool b : snk_held_1) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(86);
-            // L87: print(matched(b), tested(b), not_first(b), none_first(b), none_last(b), among(b), Switch(b).text())
+        auto&& snk_held_1 = snakehead::list<bool>{true, false};  SNK_KEEP(snk_held_1);
+        for (bool b : snk_held_1) {  SNK_GC_POLL(86);
+            // L87: print(matched(b), tested(b), not_first(b), none_first(b), none_last(b),
+            //         among(b), Switch(b).text())
             snakehead::Int matched_1 = ::snk::exhausted_bools::matched(b);
-            snakehead::shadow::root<2>(snk_roots_, matched_1);
-            SNK_CHECK(87);
+                    SNK_KEEP(matched_1); SNK_CHECK(87);
             snakehead::Int tested_1 = ::snk::exhausted_bools::tested(b);
-            snakehead::shadow::root<3>(snk_roots_, tested_1);
-            SNK_CHECK(87);
+                    SNK_KEEP(tested_1); SNK_CHECK(87);
             snakehead::str not_first_1 = ::snk::exhausted_bools::not_first(b);
-            snakehead::shadow::root<4>(snk_roots_, not_first_1);
-            SNK_CHECK(87);
-            snakehead::Int none_first_1 = ::snk::exhausted_bools::none_first(std::variant<bool,
-                                                                             std::monostate>{std::in_place_index<0>, b});
-            snakehead::shadow::root<5>(snk_roots_, none_first_1);
-            SNK_CHECK(87);
-            snakehead::Int none_last_1 = ::snk::exhausted_bools::none_last(std::variant<bool,
-                                                                           std::monostate>{std::in_place_index<0>, b});
-            snakehead::shadow::root<6>(snk_roots_, none_last_1);
-            SNK_CHECK(87);
-            snakehead::str among_1 = ::snk::exhausted_bools::among(std::variant<bool, double,
-                                                                   snakehead::str>{std::in_place_index<0>, b});
-            snakehead::shadow::root<7>(snk_roots_, among_1);
-            SNK_CHECK(87);
-            snakehead::str text_1 = snakehead::init(switch_obj.make(), b)->text();
-            SNK_CHECK(87);
+                    SNK_KEEP(not_first_1); SNK_CHECK(87);
+            snakehead::Int none_first_1 = ::snk::exhausted_bools::none_first(
+                    std::variant<bool, std::monostate>{std::in_place_index<0>, b});
+                    SNK_KEEP(none_first_1); SNK_CHECK(87);
+            snakehead::Int none_last_1 = ::snk::exhausted_bools::none_last(
+                    std::variant<bool, std::monostate>{std::in_place_index<0>, b});
+                    SNK_KEEP(none_last_1); SNK_CHECK(87);
+            snakehead::str among_1 = ::snk::exhausted_bools::among(
+                    std::variant<bool, double, snakehead::str>{std::in_place_index<0>, b});
+                    SNK_KEEP(among_1); SNK_CHECK(87);
+            snakehead::str text_1 = snakehead::init(switch_obj.make(), b)->text();  SNK_CHECK(87);
             snakehead::print(matched_1, tested_1, not_first_1, none_first_1, none_last_1, among_1,
-                             text_1);
-            snakehead::shadow::root<7>(snk_roots_, among_1);
-            snakehead::shadow::root<2>(snk_roots_, matched_1);
-            snakehead::shadow::root<5>(snk_roots_, none_first_1);
-            snakehead::shadow::root<6>(snk_roots_, none_last_1);
-            snakehead::shadow::root<4>(snk_roots_, not_first_1);
-            snakehead::shadow::root<3>(snk_roots_, tested_1);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(87);
+                    text_1);
+                    SNK_KEEP(among_1, matched_1, none_first_1, none_last_1, not_first_1, tested_1);
+                    SNK_DROP(among_1, not_first_1); SNK_CHECK(87);
         }
     }
     // L88: print(none_first(None), none_last(None), among(2.5), among("s"))
-    snakehead::Int none_first_2 = ::snk::exhausted_bools::none_first(std::variant<bool,
-                                                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<8>(snk_roots_, none_first_2);
-    SNK_CHECK(88);
-    snakehead::Int none_last_2 = ::snk::exhausted_bools::none_last(std::variant<bool,
-                                                                   std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<9>(snk_roots_, none_last_2);
-    SNK_CHECK(88);
-    snakehead::str among_2 = ::snk::exhausted_bools::among(std::variant<bool, double,
-                                                           snakehead::str>{std::in_place_index<1>, 2.5});
-    snakehead::shadow::root<10>(snk_roots_, among_2);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
-    snakehead::str among_3 = ::snk::exhausted_bools::among(std::variant<bool, double,
-                                                           snakehead::str>{std::in_place_index<2>, "s"});
-    SNK_CHECK(88);
+    snakehead::Int none_first_2 = ::snk::exhausted_bools::none_first(
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(none_first_2); SNK_CHECK(88);
+    snakehead::Int none_last_2 = ::snk::exhausted_bools::none_last(
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(none_last_2); SNK_CHECK(88);
+    snakehead::str among_2 = ::snk::exhausted_bools::among(
+            std::variant<bool, double, snakehead::str>{std::in_place_index<1>, 2.5});
+            SNK_KEEP(among_2); SNK_CHECK_GC(88);
+    snakehead::str among_3 = ::snk::exhausted_bools::among(
+            std::variant<bool, double, snakehead::str>{std::in_place_index<2>, "s"});
+            SNK_CHECK(88);
     snakehead::print(none_first_2, none_last_2, among_2, among_3);
-    snakehead::shadow::root<10>(snk_roots_, among_2);
-    snakehead::shadow::root<8>(snk_roots_, none_first_2);
-    snakehead::shadow::root<9>(snk_roots_, none_last_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(among_2, none_first_2, none_last_2); SNK_DROP(among_2); SNK_CHECK_GC(88);
 }
 
 // exhausted_bools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "exhausted_bools.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::exhausted_bools::main();
-    SNK_CHECK(91);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::exhausted_bools::main();  SNK_CHECK_GC(91);
 }
 
-// The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -276,8 +223,21 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::exhausted_bools::snk_h_init();
-    SNK_CHECK(91);
+
+    ::snk::exhausted_bools::snk_h_init();  SNK_CHECK(91);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Switch::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->on);
+}
+
+const snakehead::GcType Switch::gc_type{sizeof(Switch), nullptr, nullptr, false, 0,
+        &Switch::descriptor};
+const snakehead::Descriptor Switch::descriptor{"Switch", nullptr, &Switch::gc_type, "__main__",
+        snakehead::type_id("__main__", "Switch"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Switch>};
 
 }  // namespace snk::exhausted_bools

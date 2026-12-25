@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Classes defined inside classes: named A.B from outside, B in the body of A, self.B and cls.B in its methods.
+// Classes defined inside classes: named A.B from outside, B in the body of A, self.B and cls.B in
+//         its methods.
 module;
 
 #include <array>
@@ -19,12 +20,12 @@ import snakehead;
 
 export namespace snk::nested_classes {
 
+inline constexpr const char* snk_file_ = "nested_classes.py";
+
 // L55: class Kind(Enum):
 enum class snk_u_ShapeZpKind { ROUND, SQUARE };
 inline constexpr snakehead::Descriptor snk_u_ShapeZpKind_type_{"Shape.Kind", nullptr, nullptr,
-                                                               "__main__",
-                                                               snakehead::type_id("__main__", "Shape.Kind"),
-                                                               snakehead::Kind::Enum};
+        "__main__", snakehead::type_id("__main__", "Shape.Kind"), snakehead::Kind::Enum};
 
 inline constexpr std::array<snk_u_ShapeZpKind, 2> enum_members_(snk_u_ShapeZpKind)
 {
@@ -55,7 +56,7 @@ inline int enum_index_(snk_u_ShapeZpKind, const snakehead::str& value)
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpKind, const snakehead::str& value,
-                                                   int)
+        int)
 {
     static std::string message;
     message = snakehead::repr(value).text() + " is not a valid Shape.Kind";
@@ -76,18 +77,17 @@ inline std::string to_text(snk_u_ShapeZpKind c) { return std::string("Kind.") + 
 inline std::string repr_text(snk_u_ShapeZpKind c)
 {
     return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::repr(enum_value_(c)).text() +
-">";
+        ">";
 }
 
-inline std::uint64_t hash_key(snk_u_ShapeZpKind c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(snk_u_ShapeZpKind c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(snk_u_ShapeZpKind a, snk_u_ShapeZpKind b) { return a == b; }
 
 // L62: class Level(IntEnum):
 enum class snk_u_ShapeZpLevel { LOW, HIGH };
 inline constexpr snakehead::Descriptor snk_u_ShapeZpLevel_type_{"Shape.Level", nullptr, nullptr,
-                                                                "__main__",
-                                                                snakehead::type_id("__main__", "Shape.Level"),
-                                                                snakehead::Kind::Enum};
+        "__main__", snakehead::type_id("__main__", "Shape.Level"), snakehead::Kind::Enum};
 
 inline constexpr std::array<snk_u_ShapeZpLevel, 2> enum_members_(snk_u_ShapeZpLevel)
 {
@@ -133,22 +133,22 @@ inline int enum_name_index_(snk_u_ShapeZpLevel, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(snk_u_ShapeZpLevel c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
+inline std::string to_text(snk_u_ShapeZpLevel c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an IntEnum member: its value
 
 inline std::string repr_text(snk_u_ShapeZpLevel c)
 {
     return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(snk_u_ShapeZpLevel c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(snk_u_ShapeZpLevel c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(snk_u_ShapeZpLevel a, snk_u_ShapeZpLevel b) { return a == b; }
 
 // L66: class Opt(Flag):
 enum class snk_u_ShapeZpOpt : std::int64_t { A = 1, B = 2 };
 inline constexpr snakehead::Descriptor snk_u_ShapeZpOpt_type_{"Shape.Opt", nullptr, nullptr,
-                                                              "__main__",
-                                                              snakehead::type_id("__main__", "Shape.Opt"),
-                                                              snakehead::Kind::Enum};
+        "__main__", snakehead::type_id("__main__", "Shape.Opt"), snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<snk_u_ShapeZpOpt, 2> enum_members_(snk_u_ShapeZpOpt)
@@ -174,7 +174,8 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(snk_u_Sha
     return snakehead::str(name);
 }
 
-// Shape.Opt(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
+// Shape.Opt(value): the value when its bits are members', -1 otherwise (then the caller raises
+//         ValueError)
 inline std::int64_t enum_index_(snk_u_ShapeZpOpt, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{3}) == 0 ? value.value() : -1;
@@ -188,7 +189,8 @@ inline std::int64_t enum_index_(snk_u_ShapeZpOpt, snakehead::Int value)
     message = "<flag 'Opt'> invalid value " + snakehead::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
+        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -219,14 +221,20 @@ inline std::int64_t enum_name_index_(snk_u_ShapeZpOpt, const snakehead::str& nam
 
 // combinations
 inline snk_u_ShapeZpOpt operator|(snk_u_ShapeZpOpt a,
-                                  snk_u_ShapeZpOpt b) { return static_cast<snk_u_ShapeZpOpt>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+        snk_u_ShapeZpOpt b) { return static_cast<snk_u_ShapeZpOpt>(
+        static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
 inline snk_u_ShapeZpOpt operator&(snk_u_ShapeZpOpt a,
-                                  snk_u_ShapeZpOpt b) { return static_cast<snk_u_ShapeZpOpt>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+        snk_u_ShapeZpOpt b) { return static_cast<snk_u_ShapeZpOpt>(
+        static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
 inline snk_u_ShapeZpOpt operator^(snk_u_ShapeZpOpt a,
-                                  snk_u_ShapeZpOpt b) { return static_cast<snk_u_ShapeZpOpt>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
-inline snk_u_ShapeZpOpt enum_invert_(snk_u_ShapeZpOpt a) { return static_cast<snk_u_ShapeZpOpt>(static_cast<std::int64_t>(a) ^ 3); }
+        snk_u_ShapeZpOpt b) { return static_cast<snk_u_ShapeZpOpt>(
+        static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline snk_u_ShapeZpOpt enum_invert_(snk_u_ShapeZpOpt a) {
+         return static_cast<snk_u_ShapeZpOpt>(static_cast<std::int64_t>(a) ^ 3); }
 inline bool enum_contains_(snk_u_ShapeZpOpt whole,
-                           snk_u_ShapeZpOpt part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+        snk_u_ShapeZpOpt part) { return (
+        static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
+        part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<snk_u_ShapeZpOpt> enum_value_members_(snk_u_ShapeZpOpt v)
@@ -240,22 +248,25 @@ inline snakehead::list<snk_u_ShapeZpOpt> enum_value_members_(snk_u_ShapeZpOpt v)
 inline snakehead::Int enum_bit_count_(snk_u_ShapeZpOpt v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
+        bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(snk_u_ShapeZpOpt c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Opt(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Opt.") + name; }
+inline std::string to_text(snk_u_ShapeZpOpt c) { std::string name = enum_flag_name_(c);
+        return name.empty() ? std::string("Opt(") + snakehead::to_text(enum_value_(c)) + ")"
+        : std::string("Opt.") + name; }
 
 inline std::string repr_text(snk_u_ShapeZpOpt c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Opt") + (name.empty() ? "" : "." + name) + ": " +
-snakehead::to_text(enum_value_(c)) +
-">";
+        snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(snk_u_ShapeZpOpt c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(snk_u_ShapeZpOpt c) {
+         return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(snk_u_ShapeZpOpt a, snk_u_ShapeZpOpt b) { return a == b; }
 struct Tree;
 snakehead::str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self);
@@ -273,7 +284,7 @@ struct snk_u_TreeZpNode : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int value, snk_u_TreeZpNode* left = nullptr,
-               snk_u_TreeZpNode* right = nullptr);
+            snk_u_TreeZpNode* right = nullptr);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -366,7 +377,8 @@ struct snk_u_ShapeZpNamed : snakehead::Object {
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
-// a T that conforms to Shape.Named, stored as a Shape.Named (type erasure): its functions call the object's
+// a T that conforms to Shape.Named, stored as a Shape.Named (type erasure): its functions call the
+//         object's
 template <class T>
 struct snk_u_ShapeZpNamed_of final : snk_u_ShapeZpNamed {
     static const snakehead::GcType gc_type;
@@ -394,17 +406,12 @@ template <class T> void snk_u_ShapeZpNamed_of<T>::trace_fields(snakehead::Tracer
     snakehead::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType snk_u_ShapeZpNamed_of<T>::gc_type{sizeof(snk_u_ShapeZpNamed_of<T>),
-                                                                             &snakehead::trace_object<snk_u_ShapeZpNamed_of<T>>,
-                                                                             nullptr, false, 0,
-                                                                             &snk_u_ShapeZpNamed_of<T>::descriptor};
+template <class T> const snakehead::GcType snk_u_ShapeZpNamed_of<T>::gc_type{
+        sizeof(snk_u_ShapeZpNamed_of<T>), &snakehead::trace_object<snk_u_ShapeZpNamed_of<T>>,
+        nullptr, false, 0, &snk_u_ShapeZpNamed_of<T>::descriptor};
 template <class T> const snakehead::Descriptor snk_u_ShapeZpNamed_of<T>::descriptor{"Shape.Named",
-                                                                                    nullptr,
-                                                                                    &snk_u_ShapeZpNamed_of<T>::gc_type,
-                                                                                    nullptr, 0,
-                                                                                    snakehead::Kind::Class,
-                                                                                    0,
-                                                                                    snakehead::object_offset_of<snk_u_ShapeZpNamed_of<T>>};
+        nullptr, &snk_u_ShapeZpNamed_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<snk_u_ShapeZpNamed_of<T>>};
 
 // what Shape.Named asks of a class (the checker has checked the types)
 template <class T>
@@ -451,16 +458,11 @@ template <class T> void snk_u_ShapeZpBox<T>::trace_fields(snakehead::Tracer& t) 
 }
 
 template <class T> const snakehead::GcType snk_u_ShapeZpBox<T>::gc_type{sizeof(snk_u_ShapeZpBox<T>),
-                                                                        &snakehead::trace_object<snk_u_ShapeZpBox<T>>,
-                                                                        nullptr, false, 0,
-                                                                        &snk_u_ShapeZpBox<T>::descriptor};
+        &snakehead::trace_object<snk_u_ShapeZpBox<T>>, nullptr, false, 0,
+        &snk_u_ShapeZpBox<T>::descriptor};
 template <class T> const snakehead::Descriptor snk_u_ShapeZpBox<T>::descriptor{"Shape.Box", nullptr,
-                                                                               &snk_u_ShapeZpBox<T>::gc_type,
-                                                                               "__main__",
-                                                                               snakehead::type_id("__main__", "Shape.Box"),
-                                                                               snakehead::Kind::Class,
-                                                                               0,
-                                                                               snakehead::object_offset_of<snk_u_ShapeZpBox<T>>};
+        &snk_u_ShapeZpBox<T>::gc_type, "__main__", snakehead::type_id("__main__", "Shape.Box"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<snk_u_ShapeZpBox<T>>};
 
 // L54: class Shape:
 struct Shape : snakehead::Object {
@@ -471,7 +473,7 @@ struct Shape : snakehead::Object {
 
     // L94: def __init__(self, kind: Kind = Kind.ROUND, at: Point | None = None) -> None:
     SNK_SMALL void init_(snk_u_ShapeZpKind kind = snk_u_ShapeZpKind::ROUND,
-                         snk_u_ShapeZpPoint* at = nullptr);
+            snk_u_ShapeZpPoint* at = nullptr);
 
     // L98: def is_round(self) -> bool:
     SNK_SMALL bool is_round();
@@ -524,10 +526,12 @@ struct snk_u_ConfZpDb : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(snk_u_ConfZpDb* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->host,
-                                                                                                                                                 o->port); }
-inline std::int64_t tuple_hash(snk_u_ConfZpDb* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->host,
-                                                                                                                                                       o->port); }
+inline std::uint64_t hash_key(snk_u_ConfZpDb* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        return snakehead::hash_fields(o->host, o->port); }
+inline std::int64_t tuple_hash(snk_u_ConfZpDb* o) {
+         if (o == nullptr) return snakehead::detail::hash_of_none;
+        return snakehead::detail::hash_of_fields(o->host, o->port); }
 inline bool key_equal(snk_u_ConfZpDb* a, snk_u_ConfZpDb* b) { return snakehead::py_eq(a, b); }
 
 // L115: @dataclass(order=True)
@@ -540,8 +544,8 @@ struct Conf : snakehead::Object {
     snakehead::dict<snakehead::str, snk_u_ConfZpDb*> more{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snk_u_ConfZpDb* db, snakehead::dict<snakehead::str,
-               snk_u_ConfZpDb*> more);
+    void init_(snakehead::str name, snk_u_ConfZpDb* db,
+            snakehead::dict<snakehead::str, snk_u_ConfZpDb*> more);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -552,11 +556,13 @@ struct Conf : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_sizes = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_sizes =
+        snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L43: def values(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Tree_values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Tree_values final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -569,7 +575,8 @@ struct Tree_values final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -579,19 +586,13 @@ struct Tree_values final : snakehead::Generator<snakehead::Int, snakehead::NoneT
 };
 
 // L127: def label(x: Shape.Named) -> str:
-template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> snakehead::str label(snk_u_ShapeZpNamed_x x)
+template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> snakehead::str label(
+        snk_u_ShapeZpNamed_x x)
 {
-    static constexpr snakehead::Function fn_{"label", "nested_classes.py", 127};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("label", 127, snakehead::str);  SNK_ROOTS(x, (snakehead::str) label_1);
+
     // L128: return x.label()
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::str label_1 = x->label();
-    snakehead::shadow::root<1>(snk_roots_, label_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(128);
-    snakehead::shadow::safe_point();
+    snakehead::str label_1 = x->label();  SNK_KEEP(label_1); SNK_DROP(x); SNK_CHECK_GC(128);
     return label_1;
 }
 
@@ -610,7 +611,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // nested_classes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (nested_classes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (nested_classes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L131: def main() -> None:

@@ -16,6 +16,12 @@ export module dict_get_union;
 
 import snakehead;
 
+export namespace snk::dict_get_union {
+
+inline constexpr const char* snk_file_ = "dict_get_union.py";
+
+}  // namespace snk::dict_get_union
+
 namespace snk::dict_get_union {
 
 template <class... Ts>
@@ -59,8 +65,9 @@ struct P : snakehead::Object {
 };
 
 // L13: def show(v: Value | None) -> str:
-SNK_SMALL snakehead::str show(std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>,
-                              snakehead::str, std::monostate> v);
+SNK_SMALL snakehead::str show(
+        std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
+        std::monostate> v);
 
 // L25: def main() -> None:
 void main();
@@ -68,7 +75,8 @@ void main();
 // dict_get_union.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_get_union.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_get_union.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L47: main()

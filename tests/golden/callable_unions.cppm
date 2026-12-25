@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::callable_unions {
 
+inline constexpr const char* snk_file_ = "callable_unions.py";
+
 snakehead::str hexa(snakehead::Int n);
 
 // L24: class Adder:
@@ -63,31 +65,29 @@ template <class S> void Holder<S>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class S> const snakehead::GcType Holder<S>::gc_type{sizeof(Holder<S>),
-                                                              &snakehead::trace_object<Holder<S>>,
-                                                              nullptr, false, 0,
-                                                              &Holder<S>::descriptor};
+        &snakehead::trace_object<Holder<S>>, nullptr, false, 0, &Holder<S>::descriptor};
 template <class S> const snakehead::Descriptor Holder<S>::descriptor{"Holder", nullptr,
-                                                                     &Holder<S>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "Holder"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<Holder<S>>};
+        &Holder<S>::gc_type, "__main__", snakehead::type_id("__main__", "Holder"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Holder<S>>};
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-template <> snakehead::str Holder<snakehead::str>::put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>,
-                                                       snakehead::str> r);
+template <> snakehead::str Holder<snakehead::str>::put(
+        std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str> r);
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-template <> snakehead::bytes Holder<snakehead::bytes>::put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-                                                           snakehead::bytes> r);
+template <> snakehead::bytes Holder<snakehead::bytes>::put(
+        std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
+        snakehead::bytes> r);
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-SNK_SMALL snakehead::str sub(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                             snakehead::str> repl, snakehead::Int n);
+SNK_SMALL snakehead::str sub(
+        std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> repl,
+        snakehead::Int n);
 
 // L12: def opt(f: str | Callable[[int], str] | None = None) -> str:
-SNK_SMALL snakehead::str opt(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                             snakehead::str,
-                             std::monostate> f = std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                             snakehead::str, std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str opt(
+        std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
+        std::monostate> f =
+        std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str, std::monostate>{
+        std::in_place_index<2>});
 
 // L20: def hexa(n: int) -> str:
 SNK_SMALL snakehead::str hexa(snakehead::Int n);
@@ -152,7 +152,8 @@ void main();
 // callable_unions.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (callable_unions.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (callable_unions.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L71: main()

@@ -22,13 +22,14 @@ namespace snk::int_eager_jobs {
 // L7: def total(k: int, n: int) -> int:
 snakehead::Int total(snakehead::Int k, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"total", "int_eager_jobs.py", 7};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("total", 7, snakehead::Int);
+
     snakehead::Int s = 0;
-    snakehead::Int p = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
-                                                                                          4, 4,
-                                                                                          {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) * k;
+    snakehead::Int p =
+            (
+            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
+            &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+            return snakehead::bigint::constant_int(k); }()) * k;
     // L10: for i in range(n):
     //          s = s + p * (i + 1)
     //          s = s - (i + 1)
@@ -40,22 +41,17 @@ snakehead::Int total(snakehead::Int k, snakehead::Int n)
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::safe_point_with(s, p, i_range_1);
+                SNK_GC_WITH(s, p, i_range_1);
         snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::safe_point_with(s, p, i_range_1, i_big_1);
-            SNK_SAFEPOINT(10);
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(s, p, i_range_1, i_big_1); SNK_POLL(10);
             s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, i_big_1 + 1));
             s = snakehead::own::sub<3>(s, i_big_1 + 1);
         }
-        snakehead::shadow::safe_point_with(s);
+                SNK_GC_WITH(s);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point_with(s, p);
-            SNK_SAFEPOINT(10);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(s, p); SNK_POLL(10);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point_with(s, p);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(s, p);
                 s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1));
                 s = snakehead::own::sub<3>(s, snakehead::Int(i) + 1);
             }
@@ -67,50 +63,38 @@ snakehead::Int total(snakehead::Int k, snakehead::Int n)
 // L16: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "int_eager_jobs.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Executor*,
-              snakehead::list<snakehead::Future<snakehead::Int>*>,
-              snakehead::list<snakehead::Future<snakehead::Int>*>, snakehead::Int,
-              snakehead::Future<snakehead::Int>*, snakehead::Int);
-    snakehead::Executor* ex = snakehead::make_executor();
-    snakehead::shadow::root<0>(snk_roots_, ex);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 16, void);
+    SNK_ROOTS((snakehead::Executor*) ex,
+            (snakehead::list<snakehead::Future<snakehead::Int>*>) snk_h_comp_18_14,
+            (snakehead::list<snakehead::Future<snakehead::Int>*>) futures, (snakehead::Int) whole,
+            (snakehead::Future<snakehead::Int>*) f, (snakehead::Int) r);
+
+    snakehead::Executor* ex = snakehead::make_executor();  SNK_KEEP(ex); SNK_CHECK_GC(17);
     snakehead::list<snakehead::Future<snakehead::Int>*> snk_h_comp_18_14;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_14);
-    for (std::int64_t snk_h_v_k_18_14 = 1; snk_h_v_k_18_14 < 9; snk_h_v_k_18_14++) {
-        snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_18_14);
+    for (std::int64_t snk_h_v_k_18_14 = 1; snk_h_v_k_18_14 < 9; snk_h_v_k_18_14++) {  SNK_GC();
         // L18: [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
-        snakehead::Future<snakehead::Int>* tmp_1 = snakehead::submit_job(ex,
-                                                                         +[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::int_eager_jobs::total(a0, a1); },
-                                                                         ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::small(snk_h_v_k_18_14),
-                                                                         20000);
-        snakehead::shadow::root<0>(snk_roots_, ex);
-        SNK_CHECK(18);
+        snakehead::Future<snakehead::Int>* tmp_1 =
+                snakehead::submit_job(ex, +[](snakehead::Int a0,
+                snakehead::Int a1) -> snakehead::Int { return ::snk::int_eager_jobs::total(a0, a1);
+                },
+                (
+                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
+                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                return snakehead::bigint::constant_int(k); }()) + snakehead::small(snk_h_v_k_18_14),
+                20000);  SNK_KEEP(ex); SNK_CHECK(18);
         snk_h_comp_18_14.append(tmp_1);
     }
     snakehead::list<snakehead::Future<snakehead::Int>*> futures = snk_h_comp_18_14;
-    snakehead::shadow::root<2>(snk_roots_, futures);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::Int whole = 0;
-    snakehead::shadow::root<3>(snk_roots_, whole);
-    for (snakehead::Future<snakehead::Int>* f : futures) {
-        snakehead::shadow::root<4>(snk_roots_, f);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(20);
-        snakehead::Int r = f->result();
-        snakehead::shadow::root<5>(snk_roots_, r);
-        SNK_CHECK(21);
-        snakehead::shadow::root<3>(snk_roots_, whole = whole + r);
+            SNK_KEEP(futures); SNK_DROP(snk_h_comp_18_14);
+    snakehead::Int whole = 0;  SNK_KEEP(whole);
+    for (snakehead::Future<snakehead::Int>* f : futures) {  SNK_KEEP(f); SNK_GC_POLL(20);
+        snakehead::Int r = f->result();  SNK_KEEP(r); SNK_CHECK(21);
+        whole = whole + r;  SNK_KEEP(whole);
         snakehead::print(r % 1000000007);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::print(whole);
-    snakehead::shadow::root<3>(snk_roots_, whole);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
+            SNK_DROP(futures);
+    snakehead::print(whole);  SNK_KEEP(whole); SNK_CHECK_GC(24);
     ex->shutdown(true);
 }
 

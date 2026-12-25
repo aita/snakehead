@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
+// functools.cache and lru_cache called by several threads at once: every call gives its value,
+//         whatever
 // another one stores, moves or drops meanwhile (CPython's cache is one C object; a value may be
 // computed twice in both). A cached method is keyed by its object, whose class has no __hash__.
 module;
@@ -22,10 +23,12 @@ import functools;
 
 export namespace snk::threads_cache {
 
+inline constexpr const char* snk_file_ = "threads_cache.py";
+
 struct Shape;
 snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n);
 snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                         snakehead::Int times);
+        snakehead::Int times);
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
@@ -44,16 +47,27 @@ struct Shape : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Shape* o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }
+inline std::uint64_t hash_key(Shape* o) {
+         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
+        }
 inline bool key_equal(Shape* a, Shape* b) { return a == b; }
 
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> snk_h_cache_small = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>::of_object(nullptr);
+inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
+        snakehead::str> snk_h_cache_small =
+        snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>::of_object(
+        nullptr);
 inline snakehead::Int snk_h_hits_small{};
 inline snakehead::Int snk_h_misses_small{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_every = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
+        snakehead::Int> snk_h_cache_every =
+        snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(
+        nullptr);
 inline snakehead::Int snk_h_hits_every{};
 inline snakehead::Int snk_h_misses_every{};
-inline snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int> snk_h_cache_ShapeZd_area = snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>,
+        snakehead::Int> snk_h_cache_ShapeZd_area =
+        snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>,
+        snakehead::Int>::of_object(nullptr);
 inline snakehead::Int snk_h_hits_ShapeZd_area{};
 inline snakehead::Int snk_h_misses_ShapeZd_area{};
 inline snakehead::list<Shape*> SHAPES = snakehead::list<Shape*>::of_object(nullptr);
@@ -112,7 +126,7 @@ void snk_h_clear_every();
 
 // L22: e def area(self, times: int) -> int:
 snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                         snakehead::Int times);
+        snakehead::Int times);
 
 // L22: def area(self, times: int) -> int:
 snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times);
@@ -147,7 +161,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_cache.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_cache.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_cache.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L42: def main() -> None:

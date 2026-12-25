@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::loop_else_print {
 
+inline constexpr const char* snk_file_ = "loop_else_print.py";
+
 // L7: def find(xs: list[int], x: int) -> int:
 snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x);
 

@@ -19,62 +19,64 @@ namespace snk::wrap_i64_big {
 // L6: def f(n: int) -> None:
 SNK_SMALL void f(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"f", "wrap_i64_big.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("f", 6, void);
+
     snakehead::print(static_cast<std::int64_t>(n.low_bits()),
-                     static_cast<std::int64_t>(n.low_bits()),
-                     static_cast<std::uint64_t>(static_cast<std::int64_t>(n.low_bits())),
-                     static_cast<std::int64_t>(n.low_bits() * n.low_bits()),
-                     static_cast<std::int64_t>(0ULL - n.low_bits()));
+            static_cast<std::int64_t>(n.low_bits()),
+            static_cast<std::uint64_t>(static_cast<std::int64_t>(n.low_bits())),
+            static_cast<std::int64_t>(n.low_bits() * n.low_bits()),
+            static_cast<std::int64_t>(0ULL - n.low_bits()));
 }
 
 // L14: def g(n: int) -> None:
 SNK_SMALL void g(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"g", "wrap_i64_big.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("g", 14, void);
+
     std::int64_t a = static_cast<std::int64_t>(n.low_bits());
     std::int64_t b = snakehead::fixed_add<std::int64_t>(a, static_cast<std::int64_t>(1));
     snakehead::print(a, b, snakehead::fixed_mul<std::int64_t>(a, a),
-                     snakehead::Int::from_i128(snakehead::i128(a) + 1));
+            snakehead::Int::from_i128(snakehead::i128(a) + 1));
 }
 
 // wrap_i64_big.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "wrap_i64_big.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     {
         auto snk_held_1 = snakehead::list<snakehead::Int>{0, 5, std::int64_t{9223372036854775807}};
-        for (snakehead::Int k_item_1 : snk_held_1) {
-            snakehead::shadow::safe_point_with(snk_held_1, k_item_1);
-            ::snk::wrap_i64_big::k = k_item_1;
-            SNK_SAFEPOINT(10);
+
+        for (snakehead::Int k_item_1 : snk_held_1) {  SNK_GC_WITH(snk_held_1, k_item_1);
+            ::snk::wrap_i64_big::k = k_item_1;  SNK_POLL(10);
+
+
             ::snk::wrap_i64_big::snk_h_set_k = true;
             // L11: f(k)
             snakehead::Int k_1 = ::snk::wrap_i64_big::k;
-            ::snk::wrap_i64_big::f(k_1);
-            SNK_CHECK(11);
+            ::snk::wrap_i64_big::f(k_1);  SNK_CHECK(11);
         }
     }
-    ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                              3, 3,
-                                                                                              {7u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(20);
-    ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                              3, 3,
-                                                                                              {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(21);
-    ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                              3, -3,
-                                                                                              {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(22);
+
+    ::snk::wrap_i64_big::g(
+            (
+            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
+            &snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 16u}};
+            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(20);
+    ::snk::wrap_i64_big::g(
+            (
+            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
+            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
+            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(21);
+    ::snk::wrap_i64_big::g(
+            (
+            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
+            &snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}};
+            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(22);
 }
 
-// The module's initialisation (wrap_i64_big.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (wrap_i64_big.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -97,8 +99,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::wrap_i64_big::snk_h_init();
-    SNK_CHECK(10);
+
+    ::snk::wrap_i64_big::snk_h_init();  SNK_CHECK(10);
 }
 
 }  // namespace snk::wrap_i64_big

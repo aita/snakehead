@@ -20,6 +20,12 @@ export module std_traceback;
 
 import snakehead;
 
+export namespace snk::std_traceback {
+
+inline constexpr const char* snk_file_ = "std_traceback.py";
+
+}  // namespace snk::std_traceback
+
 namespace snk::std_traceback {
 
 template <class... Ts>
@@ -79,9 +85,10 @@ struct Watch : snakehead::Object {
     // L60: def __enter__(self) -> "Watch":
     SNK_SMALL Watch* enter_();
 
-    // L63: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+    // L63: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, tb:
+    //         TracebackType | None) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-                         snakehead::Traceback* tb);
+            snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -91,11 +98,11 @@ snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
 
 // L27: def lookup(d: dict[str, int], k: str) -> int:
 SNK_SMALL snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d,
-                                snakehead::str k);
+        snakehead::str k);
 
 // L31: def through(d: dict[str, int], k: str) -> int:
 SNK_SMALL snakehead::Int through(snakehead::dict<snakehead::str, snakehead::Int> d,
-                                 snakehead::str k);
+        snakehead::str k);
 
 // L36: def reraise() -> None:
 void reraise();
@@ -112,7 +119,8 @@ void main();
 // std_traceback.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_traceback.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_traceback.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L69: def main() -> None:

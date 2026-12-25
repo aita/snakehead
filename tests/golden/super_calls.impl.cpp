@@ -25,44 +25,12 @@ snakehead::str Entity::format_(snakehead::str)
     return str_();
 }
 
-void Entity::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->log);
-}
-
-const snakehead::GcType Entity::gc_type{sizeof(Entity), &snakehead::trace_object<Entity>, nullptr,
-                                        false, 0, &Entity::descriptor};
-const snakehead::Descriptor Entity::descriptor{"Entity", nullptr, &Entity::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Entity"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Entity>};
-
-void Mover::trace_fields(snakehead::Tracer& t) const
-{
-    Entity::trace_fields(t);
-    snakehead::trace(t, this->speed);
-}
-
-const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
-                                       Entity::gc_type.finalize, false, 0, &Mover::descriptor};
-const snakehead::Descriptor Mover::descriptor{"Mover", &Entity::descriptor, &Mover::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Mover"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Mover>, 1,
-                                              snakehead::ancestors<Entity>};
-
 // L50: def update(self, dt: float) -> float:
 SNK_SMALL double Player::update(double dt)
 {
-    static constexpr snakehead::Function fn_{"update", "super_calls.py", 50};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    double r = Mover::update(dt);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
+    SNK_DEF("update", 50, double);  SNK_ROOTS(this);
+
+    double r = Mover::update(dt);  SNK_CHECK_GC(51);
     log.append("Player.update");
     return r * 2.0;
 }
@@ -70,125 +38,78 @@ SNK_SMALL double Player::update(double dt)
 // L55: def describe(self) -> str:
 SNK_SMALL snakehead::str Player::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "super_calls.py", 55};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("describe", 55, snakehead::str);  SNK_ROOTS((snakehead::str) describe_1);
+
     // L57: return "player, " + super().describe()
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str describe_1 = Entity::describe();
-    snakehead::shadow::root<0>(snk_roots_, describe_1);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
+    snakehead::str describe_1 = Entity::describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(57);
     return "player, " + describe_1;
 }
 
 // L59: def lines(self) -> list[str]:
 snakehead::list<snakehead::str> Player::lines()
 {
-    static constexpr snakehead::Function fn_{"lines", "super_calls.py", 59};
-    SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_DEF("lines", 59, snakehead::list<snakehead::str>);
+
     snakehead::list<snakehead::str> snk_h_comp_62_12;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::Iterator<snakehead::str>*, snakehead::Iterator<snakehead::str>*,
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_62_12);
-    for (std::int64_t snk_h_v_i_62_12 = 0; snk_h_v_i_62_12 < 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(62);
-        const std::int64_t snk_h_v_i_62_12_end_1 = snakehead::range_block_end(snk_h_v_i_62_12, 2,
-                                                                              1);
-        for (; snk_h_v_i_62_12 < snk_h_v_i_62_12_end_1; snk_h_v_i_62_12++) {
-            snakehead::shadow::safe_point();
+            SNK_ROOTS(snk_h_comp_62_12, (snakehead::str) describe_1,
+                    (snakehead::list<snakehead::str>) a,
+                    (snakehead::list<snakehead::str>) snk_h_comp_63_18,
+                    (snakehead::str) snk_h_v_p_63_18,
+                    (snakehead::Iterator<snakehead::str>*) parts_1,
+                    (snakehead::Iterator<snakehead::str>*) generator_1,
+                    (snakehead::list<snakehead::str>) b);
+    for (std::int64_t snk_h_v_i_62_12 = 0; snk_h_v_i_62_12 < 2; ) {  SNK_GC_POLL(62);
+        const std::int64_t snk_h_v_i_62_12_end_1 =
+                snakehead::range_block_end(snk_h_v_i_62_12, 2, 1);
+        for (; snk_h_v_i_62_12 < snk_h_v_i_62_12_end_1; snk_h_v_i_62_12++) {  SNK_GC();
             // L62: [super().describe() + str(i) for i in range(2)]
-            snakehead::str describe_1 = Entity::describe();
-            snakehead::shadow::root<1>(snk_roots_, describe_1);
-            SNK_CHECK(62);
+            snakehead::str describe_1 = Entity::describe();  SNK_KEEP(describe_1); SNK_CHECK(62);
             snk_h_comp_62_12.append(snakehead::format(describe_1, snk_h_v_i_62_12));
-            snakehead::shadow::root<1>(snk_roots_, describe_1);
-            snakehead::shadow::unroot<1>(snk_roots_);
+                    SNK_KEEP(describe_1); SNK_DROP(describe_1);
         }
     }
-    snakehead::list<snakehead::str> a = snk_h_comp_62_12;
-    snakehead::shadow::root<2>(snk_roots_, a);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::list<snakehead::str> a = snk_h_comp_62_12;  SNK_KEEP(a); SNK_DROP(snk_h_comp_62_12);
     // L63: b = sorted(p for p in super().parts())
-    snakehead::list<snakehead::str> snk_h_comp_63_18;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_63_18);
-    snakehead::str snk_h_v_p_63_18;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_63_18);
+    snakehead::list<snakehead::str> snk_h_comp_63_18;  SNK_KEEP(snk_h_comp_63_18);
+    snakehead::str snk_h_v_p_63_18;  SNK_KEEP(snk_h_v_p_63_18);
     // L63: (p for p in super().parts())
     snakehead::Iterator<snakehead::str>* parts_1 = Mover::parts();
-    snakehead::shadow::root<5>(snk_roots_, parts_1);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(parts_1); SNK_CHECK_GC(63);
     snakehead::Iterator<snakehead::str>* generator_1 = parts_1;
-    snakehead::shadow::root<6>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (generator_1->next(snk_h_v_p_63_18)) {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_63_18);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(63);
-                snk_h_comp_63_18.append(snk_h_v_p_63_18);
-            }
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_63_18);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-            snakehead::shadow::root<6>(snk_roots_, generator_1);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(63);
-    snk_h_comp_63_18.sort(false);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> b = snk_h_comp_63_18;
-    snakehead::shadow::root<7>(snk_roots_, b);
-    snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_KEEP(generator_1); SNK_DROP(parts_1);
+    SNK_TRY {
+        while (generator_1->next(snk_h_v_p_63_18)) {  SNK_KEEP(snk_h_v_p_63_18); SNK_GC_POLL(63);
+            snk_h_comp_63_18.append(snk_h_v_p_63_18);
+        }
+                SNK_KEEP(snk_h_v_p_63_18);
+    } SNK_FINALLY {
+        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_v_p_63_18); SNK_CHECK(63);
+    snk_h_comp_63_18.sort(false);  SNK_GC();
+    snakehead::list<snakehead::str> b = snk_h_comp_63_18;  SNK_KEEP(b); SNK_DROP(snk_h_comp_63_18);
     return a + b;
 }
-
-void Player::trace_fields(snakehead::Tracer& t) const
-{
-    Mover::trace_fields(t);
-}
-
-const snakehead::GcType Player::gc_type{sizeof(Player), &snakehead::trace_object<Player>,
-                                        Mover::gc_type.finalize, false, 0, &Player::descriptor};
-const snakehead::Descriptor Player::descriptor{"Player", &Mover::descriptor, &Player::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Player"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Player>, 2,
-                                               snakehead::ancestors<Entity, Mover>};
 
 Entity_parts::Entity_parts(Entity* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool Entity_parts::snk_h_step(snakehead::str& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"Entity_parts", "super_calls.py", 27};
+    SNK_PART_OF("Entity_parts", 27);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L28: yield "base"
-        snakehead::shadow::root<1>(snk_roots_, out = "base");
+        out = "base";  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 28);
-            snakehead::shadow::safe_point();
+            snakehead::tb_here(&fn_, 28);  SNK_GC();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -221,61 +142,40 @@ bool Entity_parts::next(snakehead::str& out)
     return yielded_;
 }
 
-void Entity_parts::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-}
-
-const snakehead::GcType Entity_parts::gc_type{sizeof(Entity_parts),
-                                              &snakehead::trace_object<Entity_parts>, nullptr, true,
-                                              0, &Entity_parts::descriptor};
-const snakehead::Descriptor Entity_parts::descriptor{"Entity_parts", nullptr,
-                                                     &Entity_parts::gc_type, nullptr, 0,
-                                                     snakehead::Kind::Class, 0,
-                                                     snakehead::object_offset_of<Entity_parts>};
-
 Mover_parts::Mover_parts(Mover* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool Mover_parts::snk_h_step(snakehead::str& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"Mover_parts", "super_calls.py", 44};
+    SNK_PART_OF("Mover_parts", 44);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L45: yield from super().parts()
-        inner_1 = self->Entity::parts();
-        snakehead::shadow::safe_point();
+        inner_1 = self->Entity::parts();  SNK_GC();
     case 1:;
-        if (snakehead::delegate(inner_1, out)) {
-            snakehead::shadow::root<1>(snk_roots_, out);
+        if (snakehead::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<1>(snk_roots_, out);
+        } else {  SNK_KEEP(out);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 45);
-            snakehead::shadow::safe_point();
+            snakehead::tb_here(&fn_, 45);  SNK_GC();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L46: yield "mover"
-        snakehead::shadow::root<1>(snk_roots_, out = "mover");
+        out = "mover";  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 46);
-            snakehead::shadow::safe_point();
+            snakehead::tb_here(&fn_, 46);  SNK_GC();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -308,6 +208,185 @@ bool Mover_parts::next(snakehead::str& out)
     return yielded_;
 }
 
+// L9: def __init__(self, name: str) -> None:
+void Entity::init_(snakehead::str name)
+{
+    SNK_DEF("__init__", 9, void);
+
+    this->name = snakehead::stored<snakehead::str>(this, name);  SNK_ROOTS(this);
+    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
+            snakehead::list<snakehead::str>());  SNK_GC();
+}
+
+// L13: def update(self, dt: float) -> float:
+double Entity::update(double dt)
+{
+    SNK_DEF("update", 13, double);  SNK_ROOTS(this);
+
+    log.append(snakehead::format("Entity.update ", dt));  SNK_GC();
+    return dt;
+}
+
+// L17: def describe(self) -> str:
+snakehead::str Entity::describe()
+{
+    SNK_DEF("describe", 17, snakehead::str);  SNK_ROOTS(this);
+
+    return snakehead::format("entity ", name);
+}
+
+// L20: def tick(self) -> None:
+void Entity::tick()
+{
+    SNK_DEF("tick", 20, void);  SNK_ROOTS(this);
+
+    update(0.5);  SNK_CHECK_GC(22);
+}
+
+// L24: def __str__(self) -> str:
+snakehead::str Entity::str_()
+{
+    SNK_DEF("__str__", 24, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
+    return snakehead::format("<", name, ">");
+}
+
+// L27: def parts(self) -> Iterator[str]:
+snakehead::Iterator<snakehead::str>* Entity::parts()
+{
+    SNK_DEF("parts", 27, snakehead::Iterator<snakehead::str>*);
+
+    return snakehead::make<::snk::super_calls::Entity_parts>(this);
+}
+
+// L32: def __init__(self, name: str, speed: float) -> None:
+void Mover::init_(snakehead::str name, double speed)
+{
+    SNK_DEF("__init__", 32, void);  SNK_ROOTS(this);
+
+    Entity::init_(name);  SNK_CHECK_GC(33);
+    this->speed = speed;
+}
+
+// L36: def update(self, dt: float) -> float:
+double Mover::update(double dt)
+{
+    SNK_DEF("update", 36, double);  SNK_ROOTS(this);
+
+    double moved = Entity::update(dt * speed);  SNK_CHECK_GC(37);
+    log.append(snakehead::format("Mover.update ", moved));  SNK_GC();
+    return moved;
+}
+
+// L41: def __str__(self) -> str:
+snakehead::str Mover::str_()
+{
+    SNK_DEF("__str__", 41, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS((snakehead::str) _str_1);
+    // L42: return "mover " + super().__str__()
+    snakehead::str _str_1 = Entity::str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(42);
+    return "mover " + _str_1;
+}
+
+// L44: def parts(self) -> Iterator[str]:
+snakehead::Iterator<snakehead::str>* Mover::parts()
+{
+    SNK_DEF("parts", 44, snakehead::Iterator<snakehead::str>*);
+
+    return snakehead::make<::snk::super_calls::Mover_parts>(this);
+}
+
+// L67: def main() -> None:
+void main()
+{
+    SNK_DEF("main", 67, void);
+    SNK_ROOTS((snakehead::stack<Mover>) mover_obj, (Player*) player_1, (Player*) p,
+            (snakehead::str) _str_1, (snakehead::str) _format_1, (snakehead::str) part,
+            (::snk::super_calls::Mover_parts*) Mover_parts_1, (Entity*) m);
+
+    snakehead::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
+    // L68: print(Player("p", 1.0).lines())
+    Player* player_1 = snakehead::init_rooted(snakehead::make<Player>(), "p", 1.0);
+            SNK_KEEP(player_1); SNK_CHECK_GC(68);
+    snakehead::list<snakehead::str> lines_1 = player_1->lines();  SNK_DROP(player_1); SNK_CHECK(68);
+    snakehead::print(lines_1);  SNK_CHECK_GC(68);
+    Player* p = snakehead::init_rooted(snakehead::make<Player>(), "ann", 3.0);
+            SNK_KEEP(p); SNK_CHECK_GC(69);
+    // L70: print(p.update(1.0))
+    double update_1 = p->update(1.0);  SNK_CHECK(70);
+    snakehead::print(update_1);  SNK_GC();
+    p->tick();  SNK_CHECK(71);
+    snakehead::print(p->log);  SNK_CHECK_GC(72);
+    // L73: print(p.describe())
+    snakehead::str describe_1 = p->describe();  SNK_CHECK(73);
+    snakehead::print(describe_1);  SNK_CHECK_GC(73);
+    // L74: print(str(p), f"{p}")
+    snakehead::str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK(74);
+    snakehead::str _format_1 = p->format_("");  SNK_KEEP(_format_1); SNK_CHECK(74);
+    snakehead::print(_str_1, snakehead::format(_format_1));
+            SNK_KEEP(_format_1, _str_1); SNK_DROP(_format_1, _str_1); SNK_CHECK_GC(74);
+    snakehead::str part;  SNK_KEEP(part);
+    ::snk::super_calls::Mover_parts* Mover_parts_1 =
+            snakehead::make<::snk::super_calls::Mover_parts>(p);
+            SNK_KEEP(Mover_parts_1); SNK_DROP(p);
+    SNK_TRY {
+        while (Mover_parts_1->snk_h_next(part)) {  SNK_KEEP(part); SNK_GC_POLL(75);
+            snakehead::print(part);  SNK_KEEP(part); SNK_CHECK(76);
+        }
+                SNK_KEEP(part); SNK_CHECK(75);
+    } SNK_FINALLY {
+        snakehead::close_generator(Mover_parts_1);  SNK_KEEP(Mover_parts_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(Mover_parts_1, part); SNK_PASS();
+    Entity* m = snakehead::init_rooted(mover_obj.make(), "bob", 2.0);
+            SNK_KEEP(m); SNK_CHECK_GC(77);
+    // L78: print(m.update(0.25), m.log)
+    double update_2 = m->update(0.25);  SNK_CHECK(78);
+    snakehead::print(update_2, m->log);  SNK_DROP(m); SNK_CHECK_GC(78);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Entity::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+    snakehead::trace(t, this->log);
+}
+
+SNK_CLASS_TABLES(Entity, "Entity", "__main__");
+
+void Mover::trace_fields(snakehead::Tracer& t) const
+{
+    Entity::trace_fields(t);
+    snakehead::trace(t, this->speed);
+}
+
+const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
+        Entity::gc_type.finalize, false, 0, &Mover::descriptor};
+const snakehead::Descriptor Mover::descriptor{"Mover", &Entity::descriptor, &Mover::gc_type,
+        "__main__", snakehead::type_id("__main__", "Mover"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Mover>, 1, snakehead::ancestors<Entity>};
+
+void Player::trace_fields(snakehead::Tracer& t) const
+{
+    Mover::trace_fields(t);
+}
+
+const snakehead::GcType Player::gc_type{sizeof(Player), &snakehead::trace_object<Player>,
+        Mover::gc_type.finalize, false, 0, &Player::descriptor};
+const snakehead::Descriptor Player::descriptor{"Player", &Mover::descriptor, &Player::gc_type,
+        "__main__", snakehead::type_id("__main__", "Player"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Player>, 2, snakehead::ancestors<Entity, Mover>};
+
+void Entity_parts::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->self);
+}
+
+SNK_GENERATOR_TABLES(Entity_parts, "Entity_parts");
+
 void Mover_parts::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
@@ -316,233 +395,9 @@ void Mover_parts::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType Mover_parts::gc_type{sizeof(Mover_parts),
-                                             &snakehead::trace_object<Mover_parts>, nullptr, true,
-                                             0, &Mover_parts::descriptor, nullptr, false, nullptr,
-                                             &snakehead::keep_suspended<Mover_parts>};
+        &snakehead::trace_object<Mover_parts>, nullptr, true, 0, &Mover_parts::descriptor, nullptr,
+        false, nullptr, &snakehead::keep_suspended<Mover_parts>};
 const snakehead::Descriptor Mover_parts::descriptor{"Mover_parts", nullptr, &Mover_parts::gc_type,
-                                                    nullptr, 0, snakehead::Kind::Class, 0,
-                                                    snakehead::object_offset_of<Mover_parts>};
-
-// L9: def __init__(self, name: str) -> None:
-void Entity::init_(snakehead::str name)
-{
-    static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
-                                                             snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
-}
-
-// L13: def update(self, dt: float) -> float:
-double Entity::update(double dt)
-{
-    static constexpr snakehead::Function fn_{"update", "super_calls.py", 13};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    log.append(snakehead::format("Entity.update ", dt));
-    snakehead::shadow::safe_point();
-    return dt;
-}
-
-// L17: def describe(self) -> str:
-snakehead::str Entity::describe()
-{
-    static constexpr snakehead::Function fn_{"describe", "super_calls.py", 17};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("entity ", name);
-}
-
-// L20: def tick(self) -> None:
-void Entity::tick()
-{
-    static constexpr snakehead::Function fn_{"tick", "super_calls.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    update(0.5);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-}
-
-// L24: def __str__(self) -> str:
-snakehead::str Entity::str_()
-{
-    static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 24};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("<", name, ">");
-}
-
-// L27: def parts(self) -> Iterator[str]:
-snakehead::Iterator<snakehead::str>* Entity::parts()
-{
-    static constexpr snakehead::Function fn_{"parts", "super_calls.py", 27};
-    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
-    SNK_ENTER();
-    return snakehead::make<::snk::super_calls::Entity_parts>(this);
-}
-
-// L32: def __init__(self, name: str, speed: float) -> None:
-void Mover::init_(snakehead::str name, double speed)
-{
-    static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    Entity::init_(name);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    this->speed = speed;
-}
-
-// L36: def update(self, dt: float) -> float:
-double Mover::update(double dt)
-{
-    static constexpr snakehead::Function fn_{"update", "super_calls.py", 36};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    double moved = Entity::update(dt * speed);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    log.append(snakehead::format("Mover.update ", moved));
-    snakehead::shadow::safe_point();
-    return moved;
-}
-
-// L41: def __str__(self) -> str:
-snakehead::str Mover::str_()
-{
-    static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    // L42: return "mover " + super().__str__()
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str _str_1 = Entity::str_();
-    snakehead::shadow::root<0>(snk_roots_, _str_1);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    return "mover " + _str_1;
-}
-
-// L44: def parts(self) -> Iterator[str]:
-snakehead::Iterator<snakehead::str>* Mover::parts()
-{
-    static constexpr snakehead::Function fn_{"parts", "super_calls.py", 44};
-    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
-    SNK_ENTER();
-    return snakehead::make<::snk::super_calls::Mover_parts>(this);
-}
-
-// L67: def main() -> None:
-void main()
-{
-    static constexpr snakehead::Function fn_{"main", "super_calls.py", 67};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Mover>, Player*, Player*, snakehead::str,
-              snakehead::str, snakehead::str, ::snk::super_calls::Mover_parts*, Entity*);
-    snakehead::stack<Mover> mover_obj;
-    snakehead::shadow::root<0>(snk_roots_, mover_obj);
-    // L68: print(Player("p", 1.0).lines())
-    Player* player_1 = snakehead::init_rooted(snakehead::make<Player>(), "p", 1.0);
-    snakehead::shadow::root<1>(snk_roots_, player_1);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> lines_1 = player_1->lines();
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(68);
-    snakehead::print(lines_1);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
-    Player* p = snakehead::init_rooted(snakehead::make<Player>(), "ann", 3.0);
-    snakehead::shadow::root<2>(snk_roots_, p);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    // L70: print(p.update(1.0))
-    double update_1 = p->update(1.0);
-    SNK_CHECK(70);
-    snakehead::print(update_1);
-    snakehead::shadow::safe_point();
-    p->tick();
-    SNK_CHECK(71);
-    snakehead::print(p->log);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    // L73: print(p.describe())
-    snakehead::str describe_1 = p->describe();
-    SNK_CHECK(73);
-    snakehead::print(describe_1);
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
-    // L74: print(str(p), f"{p}")
-    snakehead::str _str_1 = p->str_();
-    snakehead::shadow::root<3>(snk_roots_, _str_1);
-    SNK_CHECK(74);
-    snakehead::str _format_1 = p->format_("");
-    snakehead::shadow::root<4>(snk_roots_, _format_1);
-    SNK_CHECK(74);
-    snakehead::print(_str_1, snakehead::format(_format_1));
-    snakehead::shadow::root<4>(snk_roots_, _format_1);
-    snakehead::shadow::root<3>(snk_roots_, _str_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    snakehead::str part;
-    snakehead::shadow::root<5>(snk_roots_, part);
-    ::snk::super_calls::Mover_parts* Mover_parts_1 = snakehead::make<::snk::super_calls::Mover_parts>(p);
-    snakehead::shadow::root<6>(snk_roots_, Mover_parts_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (Mover_parts_1->snk_h_next(part)) {
-                snakehead::shadow::root<5>(snk_roots_, part);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(75);
-                snakehead::print(part);
-                snakehead::shadow::root<5>(snk_roots_, part);
-                SNK_CHECK(76);
-            }
-            snakehead::shadow::root<5>(snk_roots_, part);
-            SNK_CHECK(75);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(Mover_parts_1);
-            snakehead::shadow::root<6>(snk_roots_, Mover_parts_1);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_PASS
-    Entity* m = snakehead::init_rooted(mover_obj.make(), "bob", 2.0);
-    snakehead::shadow::root<7>(snk_roots_, m);
-    SNK_CHECK(77);
-    snakehead::shadow::safe_point();
-    // L78: print(m.update(0.25), m.log)
-    double update_2 = m->update(0.25);
-    SNK_CHECK(78);
-    snakehead::print(update_2, m->log);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
-}
+        nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<Mover_parts>};
 
 }  // namespace snk::super_calls

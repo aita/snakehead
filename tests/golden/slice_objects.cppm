@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods.
+// slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a
+//         class's methods.
 module;
 
 #include <string>
@@ -18,6 +19,12 @@ export module slice_objects;
 
 import snakehead;
 import snakehead_slice;
+
+export namespace snk::slice_objects {
+
+inline constexpr const char* snk_file_ = "slice_objects.py";
+
+}  // namespace snk::slice_objects
 
 namespace snk::slice_objects {
 
@@ -59,12 +66,12 @@ struct Row : snakehead::Object {
     SNK_SMALL void init_(snakehead::list<snakehead::Int> d);
 
     // L9: def __getitem__(self, k: int | slice) -> int | list[int]:
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
-                                                                                       ::snk::snakehead_slice::slice*> k);
+    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> snk_u_ZuZugetitem_Zu(
+            std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k);
 
     // L15: def __setitem__(self, k: int | slice, v: int) -> None:
     void snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k,
-                              snakehead::Int v);
+            snakehead::Int v);
 
     // L22: def __delitem__(self, k: slice) -> None:
     void snk_u_ZuZudelitem_Zu(::snk::snakehead_slice::slice* k);
@@ -82,8 +89,8 @@ struct Text : snakehead::Object {
     SNK_SMALL void init_(snakehead::str s);
 
     // L34: def __getitem__(self, k: int | slice) -> "str | Text":
-    std::variant<Text*, snakehead::str> snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
-                                                             ::snk::snakehead_slice::slice*> k);
+    std::variant<Text*, snakehead::str> snk_u_ZuZugetitem_Zu(
+            std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -103,10 +110,12 @@ void main();
 // slice_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (slice_objects.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (slice_objects.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods.""" from typing import overload class Row:
+// L1: """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given
+//         to a class's methods.""" from typing import overload class Row:
 void snk_h_start();
 
 }  // namespace snk::slice_objects

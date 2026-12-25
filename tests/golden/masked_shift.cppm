@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::masked_shift {
 
+inline constexpr const char* snk_file_ = "masked_shift.py";
+
 constexpr std::int64_t M32 = std::int64_t{4294967295};
 constexpr std::int64_t M63 = std::int64_t{9223372036854775807};
 constexpr std::int64_t BIG = std::int64_t{9223372036854775807};

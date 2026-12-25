@@ -19,6 +19,12 @@ export module io_text;
 import snakehead;
 import io;
 
+export namespace snk::io_text {
+
+inline constexpr const char* snk_file_ = "io_text.py";
+
+}  // namespace snk::io_text
+
 namespace snk::io_text {
 
 template <class... Ts>
@@ -93,10 +99,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_text.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_text.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """Text files: encodings, error handlers, line ends, positions, and what they raise.""" import io import os import sys from typing import IO
+// L1: """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+//         import io import os import sys from typing import IO
 void snk_h_start();
 
 }  // namespace snk::io_text

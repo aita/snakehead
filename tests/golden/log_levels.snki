@@ -7,4 +7,4 @@ def each(what: str) -> None: may raise UnicodeEncodeError, KeyboardInterrupt, Re
 def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, RuntimeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface fc1646e98bf0b62bc122c47aac6d1ef4
+cpp-interface f3056d3fbc40ff29f7877ec8ab6b2239

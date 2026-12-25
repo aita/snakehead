@@ -1,55 +1,55 @@
 snakehead-sourcemap 1
 file declared_types_kept.cppm declared_types_kept.py
-48 4 class Grid:
-68 21 class Shape:
-76 25 class Sq(Shape):
+55 4 class Grid:
+75 21 class Shape:
+83 25 class Sq(Shape):
 file declared_types_kept.impl.cpp declared_types_kept.py
-21 5 def __init__(self, w: int, h: int) -> None:
+22 5 def __init__(self, w: int, h: int) -> None:
 26 6 self.rows: list[list[int]] = [[] for _ in range(h)]
-77 7 self.by: dict[str, list[int]] = {}
-81 8 self.fs: list[float] = []
-83 9 self.opt: list[int] | None = None
-86 10 self.sets: list[set[int]] = []
-89 11 self.w = w
-f 22 90 5 __init__
-93 13 def reset(self, n: int) -> None:
-98 14 self.rows = [[] for _ in range(n)]
-157 15 self.by = {str(i): [] for i in range(n)}
-212 16 self.fs = [i * 0.5 for i in range(n)]
-262 17 self.opt = [i for i in range(n)]
-311 18 self.sets = [set() for _ in range(n)]
-f 94 360 13 reset
-389 26 def area(self) -> int:
-391 27 return 4
-408 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
-421 31 for v in ["a", "b"]:
-430 32 if v == "a":
-432 33 continue
-436 34 print(v.upper())
-441 35 print(v)
-444 36 for x in [1, 2]:
-453 37 print(x + 1)
-456 38 if x == 2:
-458 39 break
-464 40 print(x)
-467 41 for s in [Sq(), Sq()]:
-475 42 print(isinstance(s, Sq))
-479 43 for v in {"k": 1}:
-488 44 for v in ["in"]:
-497 45 v = None
-501 46 print(v)
-506 47 for x in range(2):
-511 48 x = str(x)
-516 49 print(x + "!")
-f 410 520 30 loops
-523 52 g = Grid(1, 2)
-540 53 g.rows[0].append(5)
-543 54 print(g.rows)
-546 55 g.reset(3)
-549 56 g.rows[1].append(6)
-553 57 g.by["2"].append(7)
-557 58 g.sets[0].add(1)
-563 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
-569 60 loops(None, 5, Shape())
-f 524 575 1 <module>
-578 52 g = Grid(1, 2)
+62 7 self.by: dict[str, list[int]] = {}
+64 8 self.fs: list[float] = []
+65 9 self.opt: list[int] | None = None
+67 10 self.sets: list[set[int]] = []
+69 11 self.w = w
+f 23 70 5 __init__
+73 13 def reset(self, n: int) -> None:
+77 14 self.rows = [[] for _ in range(n)]
+132 15 self.by = {str(i): [] for i in range(n)}
+171 16 self.fs = [i * 0.5 for i in range(n)]
+208 17 self.opt = [i for i in range(n)]
+243 18 self.sets = [set() for _ in range(n)]
+f 74 278 13 reset
+281 26 def area(self) -> int:
+283 27 return 4
+287 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
+297 31 for v in ["a", "b"]:
+303 32 if v == "a":
+304 33 continue
+307 34 print(v.upper())
+310 35 print(v)
+311 36 for x in [1, 2]:
+317 37 print(x + 1)
+318 38 if x == 2:
+319 39 break
+324 40 print(x)
+325 41 for s in [Sq(), Sq()]:
+330 42 print(isinstance(s, Sq))
+334 43 for v in {"k": 1}:
+341 44 for v in ["in"]:
+347 45 v = None
+351 46 print(v)
+355 47 for x in range(2):
+359 48 x = str(x)
+362 49 print(x + "!")
+f 289 364 30 loops
+367 52 g = Grid(1, 2)
+381 53 g.rows[0].append(5)
+384 54 print(g.rows)
+385 55 g.reset(3)
+387 56 g.rows[1].append(6)
+391 57 g.by["2"].append(7)
+395 58 g.sets[0].add(1)
+398 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
+402 60 loops(None, 5, Shape())
+f 368 406 1 <module>
+410 52 g = Grid(1, 2)

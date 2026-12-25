@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Displays of eight literals and more, which the C++ makes from constant tables: the order, equal keys,
+// Displays of eight literals and more, which the C++ makes from constant tables: the order, equal
+//         keys,
 // the types of a row, and what stays an ordinary display.
 module;
 
@@ -21,6 +22,8 @@ import snakehead;
 
 export namespace snk::display_tables {
 
+inline constexpr const char* snk_file_ = "display_tables.py";
+
 // L62: class Table:
 struct Table : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -34,7 +37,8 @@ struct Table : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::str, snakehead::Int> CODES = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::Int> CODES =
+        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> WIDE = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> BIG = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<double> RATIOS = snakehead::list<double>::of_object(nullptr);
@@ -50,7 +54,8 @@ snakehead::list<std::tuple<snakehead::Int, snakehead::str, std::pair<double, boo
 SNK_SMALL snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> grid();
 
 // L54: def fixed() -> tuple[list[i32], list[u8], list[u64]]:
-std::tuple<snakehead::list<std::int32_t>, snakehead::list<std::uint8_t>, snakehead::list<std::uint64_t>> fixed();
+std::tuple<snakehead::list<std::int32_t>, snakehead::list<std::uint8_t>,
+        snakehead::list<std::uint64_t>> fixed();
 
 // L68: def noisy(n: int) -> int:
 SNK_SMALL snakehead::Int noisy(snakehead::Int n);
@@ -80,7 +85,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // display_tables.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (display_tables.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (display_tables.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L85: def main() -> None:

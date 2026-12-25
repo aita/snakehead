@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and
+// Files in a program with threads: one that several write, a wait for a pipe that holds up no
+//         collection, and
 // each thread's own.
 module;
 
@@ -20,6 +21,8 @@ import io;
 import threading;
 
 export namespace snk::threads_files {
+
+inline constexpr const char* snk_file_ = "threads_files.py";
 
 // L21: class Reader(threading.Thread):
 struct Reader : ::snk::threading::Thread {
@@ -76,10 +79,15 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_files.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_files.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_files.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and each thread's own.""" import os import tempfile import threading ROOT = tempfile.mkdtemp() SHARED = open(os.path.join(ROOT, "shared.txt"), "w", encoding="utf-8") RAW = open(os.path.join(ROOT, "raw.bin"), "wb") def writes(who: int) -> None:
+// L1: """Files in a program with threads: one that several write, a wait for a pipe that holds up
+//         no collection, and each thread's own.""" import os import tempfile import threading ROOT
+//         = tempfile.mkdtemp() SHARED = open(os.path.join(ROOT, "shared.txt"), "w",
+//         encoding="utf-8") RAW = open(os.path.join(ROOT, "raw.bin"), "wb") def writes(who: int) ->
+//         None:
 void snk_h_start();
 
 }  // namespace snk::threads_files

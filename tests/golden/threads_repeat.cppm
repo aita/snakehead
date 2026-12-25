@@ -17,13 +17,15 @@ import threading;
 
 export namespace snk::threads_repeat {
 
+inline constexpr const char* snk_file_ = "threads_repeat.py";
+
 // L6: def add(start: Event, ba: bytearray, xs: list[int]) -> None:
 void add(::snk::threading::Event* start, snakehead::bytearray ba,
-         snakehead::list<snakehead::Int> xs);
+        snakehead::list<snakehead::Int> xs);
 
 // L13: def repeat(start: Event, ba: bytearray, xs: list[int]) -> None:
 void repeat(::snk::threading::Event* start, snakehead::bytearray ba,
-            snakehead::list<snakehead::Int> xs);
+        snakehead::list<snakehead::Int> xs);
 
 // L20: def main() -> None:
 void main();
@@ -31,7 +33,8 @@ void main();
 // threads_repeat.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_repeat.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_repeat.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L20: def main() -> None:

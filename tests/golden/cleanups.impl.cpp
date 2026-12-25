@@ -20,65 +20,44 @@ namespace snk::cleanups {
 // L6: def outer(xs: list[int], zero: int) -> None:
 void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
 {
-    static constexpr snakehead::Function fn_{"outer", "cleanups.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::cleanups::inner(xs);
-            SNK_CHECK(8);
-        },
-        snakehead::finally([&] {
-            SNK_FRAME(void);
-            // L10: print("outer cleanup", 10 // zero)
-            snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), zero, floordiv_1), 10);
-            snakehead::print("outer cleanup", floordiv_1);
-        }));
-    SNK_PASS
+    SNK_DEF("outer", 6, void);
+
+    SNK_TRY {
+        ::snk::cleanups::inner(xs);  SNK_CHECK(8);
+    } SNK_FINALLY {
+        // L10: print("outer cleanup", 10 // zero)
+        snakehead::Int floordiv_1{};
+        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), zero, floordiv_1), 10);
+        snakehead::print("outer cleanup", floordiv_1);
+    } SNK_END_TRY
 }
 
 // L13: def inner(xs: list[int]) -> None:
 void inner(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"inner", "cleanups.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L15: print(xs[5])
-            snakehead::Int item_1{};
-            SNK_REQUIRE(xs.item(5, item_1), 15);
-            snakehead::print(item_1);
-            SNK_CHECK(15);
-        },
-        snakehead::finally([&] {
-            snakehead::print("inner cleanup", snakehead::len(xs));
-        }));
-    SNK_PASS
+    SNK_DEF("inner", 13, void);
+
+    SNK_TRY {
+        // L15: print(xs[5])
+        snakehead::Int item_1{};
+        SNK_REQUIRE(xs.item(5, item_1), 15);
+        snakehead::print(item_1);  SNK_CHECK(15);
+    } SNK_FINALLY {
+        snakehead::print("inner cleanup", snakehead::len(xs));
+    } SNK_END_TRY
 }
 
 // L20: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "cleanups.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::try_(
-        [&] {
-            snakehead::print("calm", 7);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::finally([&] {
-            snakehead::print("calm cleanup");
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
-    ::snk::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
-    SNK_CHECK(25);
+    SNK_DEF("main", 20, void);
+
+    SNK_TRY {
+        snakehead::print("calm", 7);  SNK_GC();
+    } SNK_FINALLY {
+        snakehead::print("calm cleanup");  SNK_GC();
+    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    ::snk::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);  SNK_CHECK(25);
 }
 
 }  // namespace snk::cleanups

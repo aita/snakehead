@@ -18,39 +18,28 @@ namespace snk::decorated_main {
 
 void wrapper_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"wrapper", "decorated_main.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_POLL();
-    snakehead::print("start");
-    snakehead::shadow::safe_point();
-    f();
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::print("end");
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF_RECURSIVE("wrapper", 8, void);
 
-void wrapper_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->f);
+    snakehead::print("start");  SNK_GC();
+    f();  SNK_CHECK_GC(10);
+    snakehead::print("end");  SNK_GC();
 }
 
 // L7: def show(f: Callable[[], None]) -> Callable[[], None]:
 snakehead::fn<void()> show(snakehead::fn<void()> f)
 {
-    static constexpr snakehead::Function fn_{"show", "decorated_main.py", 7};
-    SNK_FRAME(snakehead::fn<void()>);
-    SNK_ENTER();
+    SNK_DEF("show", 7, snakehead::fn<void()>);
+
     snakehead::fn<void()> wrapper = wrapper_closure_0{f};
+
     return wrapper;
 }
 
 // L16: def first(f: Callable[[], None]) -> Callable[[], None]:
 SNK_SMALL snakehead::fn<void()> first(snakehead::fn<void()> f)
 {
-    static constexpr snakehead::Function fn_{"first", "decorated_main.py", 16};
-    SNK_FRAME(snakehead::fn<void()>);
-    SNK_ENTER();
+    SNK_DEF("first", 16, snakehead::fn<void()>);
+
     snakehead::print("first");
     return f;
 }
@@ -62,18 +51,16 @@ namespace snk::decorated_main {
 // L21: @first def main() -> None:
 SNK_SMALL void _decorated_main()
 {
-    static constexpr snakehead::Function fn_{"main", "decorated_main.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 21, void);
+
     snakehead::print("main");
 }
 
 // L26: @first def other() -> None:
 SNK_SMALL void _decorated_other()
 {
-    static constexpr snakehead::Function fn_{"other", "decorated_main.py", 26};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("other", 26, void);
+
     snakehead::print("other");
 }
 
@@ -84,27 +71,26 @@ namespace snk::decorated_main {
 // decorated_main.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "decorated_main.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     // L21: first
-    snakehead::fn<void()> first_1 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_main);
-    SNK_CHECK(21);
+    snakehead::fn<void()> first_1 = ::snk::decorated_main::first(
+            ::snk::decorated_main::_decorated_main);  SNK_CHECK(21);
     ::snk::decorated_main::main = snakehead::stored_global<snakehead::fn<void()>>(first_1);
-    SNK_CHECK(21);
+            SNK_CHECK(21);
+
     // L26: first
-    snakehead::fn<void()> first_2 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_other);
-    SNK_CHECK(26);
+    snakehead::fn<void()> first_2 = ::snk::decorated_main::first(
+            ::snk::decorated_main::_decorated_other);  SNK_CHECK(26);
     ::snk::decorated_main::other = snakehead::stored_global<snakehead::fn<void()>>(first_2);
-    SNK_CHECK(26);
-    ::snk::decorated_main::other();
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    ::snk::decorated_main::main();
-    SNK_CHECK(34);
+            SNK_CHECK(26);
+
+    ::snk::decorated_main::other();  SNK_CHECK_GC(31);
+    ::snk::decorated_main::main();  SNK_CHECK(34);
 }
 
-// The module's initialisation (decorated_main.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorated_main.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -127,8 +113,15 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::decorated_main::snk_h_init();
-    SNK_CHECK(21);
+
+    ::snk::decorated_main::snk_h_init();  SNK_CHECK(21);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void wrapper_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->f);
 }
 
 }  // namespace snk::decorated_main

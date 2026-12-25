@@ -18,30 +18,20 @@ namespace snk::decorplaces {
 
 snakehead::Int wrapped_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"wrapped", "decorplaces.py", 7};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
-    // L8: return f(x)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int result_1 = f(x);
-    snakehead::shadow::root<0>(snk_roots_, result_1);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    return result_1;
-}
+    SNK_DEF_RECURSIVE("wrapped", 7, snakehead::Int);  SNK_ROOTS((snakehead::Int) result_1);
 
-void wrapped_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->f);
+    // L8: return f(x)
+    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(8);
+    return result_1;
 }
 
 // L6: def d(f: Callable[[int], int]) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> d(snakehead::fn<snakehead::Int(snakehead::Int)> f)
 {
-    static constexpr snakehead::Function fn_{"d", "decorplaces.py", 6};
-    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
+    SNK_DEF("d", 6, snakehead::fn<snakehead::Int(snakehead::Int)>);
+
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapped = wrapped_closure_0{f};
+
     return wrapped;
 }
 
@@ -52,12 +42,10 @@ namespace snk::decorplaces {
 // L11: @d def f(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"f", "decorplaces.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("f", 11, snakehead::Int);
+
     // L13: return placelib.f(x)
-    snakehead::Int f_1 = ::snk::placelib::f(x);
-    SNK_CHECK(13);
+    snakehead::Int f_1 = ::snk::placelib::f(x);  SNK_CHECK(13);
     return f_1;
 }
 
@@ -68,34 +56,28 @@ namespace snk::decorplaces {
 // L11: d def f(x: int) -> int:
 SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"wrapped", "decorplaces.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("wrapped", 11, snakehead::Int);
+
     // L8: return f(x)
-    snakehead::Int _decorated_f_1 = ::snk::decorplaces::_decorated_f(x);
-    SNK_CHECK(8);
+    snakehead::Int _decorated_f_1 = ::snk::decorplaces::_decorated_f(x);  SNK_CHECK(8);
     return _decorated_f_1;
 }
 
 // decorplaces.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "decorplaces.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     // L16: print(f(1))
-    snakehead::Int f_1 = ::snk::decorplaces::f(1);
-    SNK_CHECK(16);
-    snakehead::print(f_1);
-    SNK_CHECK(16);
+    snakehead::Int f_1 = ::snk::decorplaces::f(1);  SNK_CHECK(16);
+    snakehead::print(f_1);  SNK_CHECK(16);
     // L17: print(f(2))
-    snakehead::Int f_2 = ::snk::decorplaces::f(2);
-    SNK_CHECK(17);
-    snakehead::print(f_2);
-    SNK_CHECK(17);
+    snakehead::Int f_2 = ::snk::decorplaces::f(2);  SNK_CHECK(17);
+    snakehead::print(f_2);  SNK_CHECK(17);
 }
 
-// The module's initialisation (decorplaces.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorplaces.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -109,12 +91,20 @@ void snk_h_init()
     }
 }
 
-// L2: import placelib from collections.abc import Callable def d(f: Callable[[int], int]) -> Callable[[int], int]:
+// L2: import placelib from collections.abc import Callable def d(f: Callable[[int], int]) ->
+//         Callable[[int], int]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::decorplaces::snk_h_init();
-    SNK_CHECK(2);
+
+    ::snk::decorplaces::snk_h_init();  SNK_CHECK(2);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void wrapped_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->f);
 }
 
 }  // namespace snk::decorplaces

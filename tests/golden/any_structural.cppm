@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::any_structural {
 
+inline constexpr const char* snk_file_ = "any_structural.py";
+
 // L9: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -81,7 +83,7 @@ struct Release : Version {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags,
-               snakehead::str title = "");
+            snakehead::str title = "");
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Version* snk_h_other_) const override;
@@ -101,8 +103,8 @@ struct Span : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::pair<snakehead::str, snakehead::list<snakehead::Int>> as_tuple_(const Span* o) { return {o->label,
-                                                                                                     o->parts}; }
+inline std::pair<snakehead::str, snakehead::list<snakehead::Int>> as_tuple_(const Span* o) {
+         return {o->label, o->parts}; }
 
 // L42: class Oops(Exception):
 struct Oops : snakehead::Exception {

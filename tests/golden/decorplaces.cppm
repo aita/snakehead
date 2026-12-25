@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::decorplaces {
 
+inline constexpr const char* snk_file_ = "decorplaces.py";
+
 // L7: def wrapped(x: int) -> int:
 struct wrapped_closure_0 {
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -43,10 +45,12 @@ SNK_SMALL snakehead::Int f(snakehead::Int x);
 // decorplaces.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decorplaces.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorplaces.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L2: import placelib from collections.abc import Callable def d(f: Callable[[int], int]) -> Callable[[int], int]:
+// L2: import placelib from collections.abc import Callable def d(f: Callable[[int], int]) ->
+//         Callable[[int], int]:
 void snk_h_start();
 
 }  // namespace snk::decorplaces

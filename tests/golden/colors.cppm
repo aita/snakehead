@@ -21,8 +21,7 @@ export namespace snk::colors {
 // L10: class Shade(Enum):
 enum class Shade { LIGHT, DARK };
 inline constexpr snakehead::Descriptor Shade_type_{"Shade", nullptr, nullptr, "colors",
-                                                   snakehead::type_id("colors", "Shade"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("colors", "Shade"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Shade, 2> enum_members_(Shade)
 {
@@ -75,7 +74,8 @@ inline std::string repr_text(Shade c)
     return std::string("<Shade.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Shade c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Shade c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Shade a, Shade b) { return a == b; }
 
 constexpr std::int64_t RED = 1;

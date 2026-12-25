@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::except_as_paths {
 
+inline constexpr const char* snk_file_ = "except_as_paths.py";
+
 // L6: class Quiet:
 struct Quiet : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -69,10 +71,12 @@ snakehead::Int swallowed(Node* n);
 // except_as_paths.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (except_as_paths.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (except_as_paths.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L51: assigned_each_pass(["1", "x"]) print(quiet(Node(4))) print(swallowed(Node(5)), swallowed(None))
+// L51: assigned_each_pass(["1", "x"]) print(quiet(Node(4))) print(swallowed(Node(5)),
+//         swallowed(None))
 void snk_h_start();
 
 }  // namespace snk::except_as_paths

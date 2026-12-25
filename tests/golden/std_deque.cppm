@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// collections.deque from snakehead's standard modules (stdlib/collections.py), against CPython's: the
+// collections.deque from snakehead's standard modules (stdlib/collections.py), against CPython's:
+//         the
 // methods, what changing one while it is iterated does, and the errors.
 module;
 
@@ -18,6 +19,8 @@ import snakehead;
 import collections;
 
 export namespace snk::std_deque {
+
+inline constexpr const char* snk_file_ = "std_deque.py";
 
 // L8: class E:
 struct E : snakehead::Object {
@@ -76,7 +79,8 @@ void main();
 // std_deque.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_deque.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_deque.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L4: from collections import deque from dataclasses import dataclass class E:

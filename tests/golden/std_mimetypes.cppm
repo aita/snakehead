@@ -17,6 +17,12 @@ export module std_mimetypes;
 
 import snakehead;
 
+export namespace snk::std_mimetypes {
+
+inline constexpr const char* snk_file_ = "std_mimetypes.py";
+
+}  // namespace snk::std_mimetypes
+
 namespace snk::std_mimetypes {
 
 template <class... Ts>
@@ -53,10 +59,12 @@ void main();
 // std_mimetypes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """mimetypes: the guesses, both ways, and files of the mime.types form.""" import mimetypes import os def main() -> None:
+// L1: """mimetypes: the guesses, both ways, and files of the mime.types form.""" import mimetypes
+//         import os def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::std_mimetypes

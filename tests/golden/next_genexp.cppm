@@ -17,6 +17,12 @@ export module next_genexp;
 
 import snakehead;
 
+export namespace snk::next_genexp {
+
+inline constexpr const char* snk_file_ = "next_genexp.py";
+
+}  // namespace snk::next_genexp
+
 namespace snk::next_genexp {
 
 template <class... Ts>
@@ -79,8 +85,8 @@ K* find(snakehead::list<K*> ks, snakehead::str name);
 snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n);
 
 // L25: def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(snakehead::list<snakehead::list<snakehead::Int>> xs,
-                                                                             snakehead::Int n);
+std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(
+        snakehead::list<snakehead::list<snakehead::Int>> xs, snakehead::Int n);
 
 // L32: def bump(x: int) -> bool:
 SNK_SMALL bool bump(snakehead::Int x);
@@ -105,7 +111,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // next_genexp.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (next_genexp.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (next_genexp.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L38: def main() -> None:

@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // Reflection's step 3, methods by name (N1): reflect.method() and reflect.as_method(getattr(o, n))
-// give a bound method of exactly the signature asked for, as a reflect.MethodN; a field, a property, a
+// give a bound method of exactly the signature asked for, as a reflect.MethodN; a field, a
+//         property, a
 // method of another signature, a name the object lacks and a dunder raise as under CPython.
 module;
 
@@ -16,6 +17,8 @@ export module reflect_methods;
 import snakehead;
 
 export namespace snk::reflect_methods {
+
+inline constexpr const char* snk_file_ = "reflect_methods.py";
 
 // L8: class Shape:
 struct Shape : snakehead::Object {

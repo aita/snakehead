@@ -1,110 +1,106 @@
 snakehead-sourcemap 1
 file next_genexp_order.cppm next_genexp_order.py
-57 14 class Box:
-72 58 class S:
-84 63 class T(S):
-96 40 def fail_gen(n: int) -> Iterator[int]:
+64 14 class Box:
+79 58 class S:
+91 63 class T(S):
+103 40 def fail_gen(n: int) -> Iterator[int]:
 file next_genexp_order.impl.cpp next_genexp_order.py
-36 59 def __init__(self, n: int) -> None:
-38 60 self.n = n
-66 15 def __init__(self) -> None:
-71 16 self.xs = [1, 2]
-f 67 73 15 __init__
-76 19 def changing(self) -> list[int]:
-81 21 total += 10
-83 22 return []
-f 77 84 19 changing
-87 24 def fresh(self, n: int) -> list[int]:
-92 25 return [n]
-f 88 93 24 fresh
-112 41 yield fail_list(0)[n]
-c 99 140 40 fail_gen
-181 8 def items() -> list[int]:
-186 10 total += 1
-188 11 return []
-f 182 189 8 items
-192 28 def fail(x: int) -> int:
-197 29 if x == 2:
-199 30 raise StopIteration
-201 31 return x
-f 193 202 28 fail
-205 34 def fail_list(n: int) -> list[int]:
-210 35 if n:
-212 36 raise StopIteration
-214 37 return [1, 2, 3]
-f 206 215 34 fail_list
-218 44 def say(n: int) -> int:
-223 45 print("default", n)
-225 46 return n
-f 219 226 44 say
-229 49 def pick(xs: list[int], n: int, d: int) -> int:
-235 50 return next((x for x in xs if x > n), d)
-f 230 252 49 pick
-255 67 def defaults(ss: list[S], t: T) -> None:
-265 69 next((s for s in ss if s.n > 5), t).n,
-293 68 print(
-294 69 next((s for s in ss if s.n > 5), t).n,
-297 70 next((x for x in [1.5] if x > 2), 0),
-321 71 next((x for x in [[1]] if len(x) > 1), []),
-343 68 print(
-f 256 351 67 defaults
-354 75 def main() -> None:
-388 76 defaults([S(1)], T(7))
-392 78 b = Box()
-397 79 print(next((x for x in b.changing), total), total)
-427 81 next((x for x in items()), total),
-449 82 next((x for x in range(total) if x > 100), total),
-504 80 print(
-514 85 next((x for x in b.xs if x > 5), say(3)),
-538 86 next((x for x in b.fresh(4)), say(4)),
-561 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
-580 84 print(
-591 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
-619 91 pick([1], 2, 7),
-623 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
-655 89 print(
-656 91 pick([1], 2, 7),
-660 89 print(
-663 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
-711 95 for n in range(4):
-717 96 try:
-721 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
-l 724 742
-l 743 748
-l 718 758
-760 99 print("stop")
-l 759 761
-767 101 print(
-l 762 780
-781 96 try:
-784 104 for n in range(2):
-790 105 try:
-794 106 print(next((fail(x) for x in fail_list(n)), 9))
-l 798 816
-l 817 827
-l 791 840
-842 108 print("stop")
-l 841 843
-847 110 print("runtime", e)
-l 844 851
-852 105 try:
-856 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
-897 112 try:
-901 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
-l 904 932
-l 933 938
-l 898 952
-956 115 print("runtime", e)
-l 953 965
-966 112 try:
-967 116 f = 0.5
-969 117 g: float = next((x for x in [f] if x > 1), 0.0)
-990 118 print(g)
-f 355 992 75 main
-995 5 total = 0
-1006 53 print(next((x for x in items()), total), total)
-1034 54 box = Box()
-1042 55 print(next((x for x in box.changing), total), total)
-1068 121 main()
-f 996 1070 1 <module>
-1073 5 total = 0
+25 59 def __init__(self, n: int) -> None:
+27 60 self.n = n
+31 15 def __init__(self) -> None:
+35 16 self.xs = [1, 2]
+f 32 37 15 __init__
+40 19 def changing(self) -> list[int]:
+44 21 total += 10
+47 22 return []
+f 41 48 19 changing
+51 24 def fresh(self, n: int) -> list[int]:
+55 25 return [n]
+f 52 56 24 fresh
+72 41 yield fail_list(0)[n]
+c 62 96 40 fail_gen
+123 8 def items() -> list[int]:
+127 10 total += 1
+130 11 return []
+f 124 131 8 items
+134 28 def fail(x: int) -> int:
+138 29 if x == 2:
+140 30 raise StopIteration
+142 31 return x
+f 135 143 28 fail
+146 34 def fail_list(n: int) -> list[int]:
+150 35 if n:
+152 36 raise StopIteration
+154 37 return [1, 2, 3]
+f 147 155 34 fail_list
+158 44 def say(n: int) -> int:
+162 45 print("default", n)
+163 46 return n
+f 159 164 44 say
+167 49 def pick(xs: list[int], n: int, d: int) -> int:
+172 50 return next((x for x in xs if x > n), d)
+f 168 186 49 pick
+189 67 def defaults(ss: list[S], t: T) -> None:
+198 69 next((s for s in ss if s.n > 5), t).n,
+222 68 print(
+223 69 next((s for s in ss if s.n > 5), t).n,
+224 70 next((x for x in [1.5] if x > 2), 0),
+242 71 next((x for x in [[1]] if len(x) > 1), []),
+259 68 print(
+f 190 263 67 defaults
+266 75 def main() -> None:
+327 76 defaults([S(1)], T(7))
+330 78 b = Box()
+332 79 print(next((x for x in b.changing), total), total)
+355 81 next((x for x in items()), total),
+371 82 next((x for x in range(total) if x > 100), total),
+413 80 print(
+420 85 next((x for x in b.xs if x > 5), say(3)),
+438 86 next((x for x in b.fresh(4)), say(4)),
+454 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
+470 84 print(
+478 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
+500 91 pick([1], 2, 7),
+502 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
+524 89 print(
+525 91 pick([1], 2, 7),
+529 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
+563 95 for n in range(4):
+566 96 try:
+568 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
+l 570 584
+l 585 590
+l 567 598
+599 99 print("stop")
+l 599 600
+604 101 print(
+l 601 618
+621 104 for n in range(2):
+624 105 try:
+626 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 629 643
+l 644 653
+l 625 662
+663 108 print("stop")
+l 663 664
+666 110 print("runtime", e)
+l 665 668
+672 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
+699 112 try:
+701 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
+l 703 724
+l 725 730
+l 700 738
+740 115 print("runtime", e)
+l 739 742
+743 116 f = 0.5
+745 117 g: float = next((x for x in [f] if x > 1), 0.0)
+761 118 print(g)
+f 267 762 75 main
+765 5 total = 0
+780 53 print(next((x for x in items()), total), total)
+809 54 box = Box()
+813 55 print(next((x for x in box.changing), total), total)
+833 121 main()
+f 766 834 1 <module>
+838 5 total = 0

@@ -22,10 +22,6 @@ CPP_KEYWORDS = [
     "snakehead", "std", "state", "out", "descriptor", "type",
     # functions it calls unqualified, which a member would hide
     "repr_text", "to_text",
-    # the test macros (snakehead/check.hpp)
-    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL",
-    "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
-    "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
     # members every class struct has
     "gc_type", "trace_fields",
     # a function of the C library that no macro covers
@@ -65,7 +61,8 @@ ESCAPE_PREFIX = "snk_u_"
 
 
 def is_cpp_keyword(name: str) -> bool:
-    return name in ESCAPED
+    # (SNK_...: the macros of generated code, snakehead/check.hpp)
+    return name in ESCAPED or name.startswith("SNK_")
 
 
 def keyword_name(stem: str) -> bool:

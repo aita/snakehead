@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log: loggers with values of their own, the order of equal keys, and what a call says of its place.
+// snakehead.log: loggers with values of their own, the order of equal keys, and what a call says of
+//         its place.
 module;
 
 #include <variant>
@@ -16,6 +17,8 @@ import snakehead;
 import _snakehead_log;
 
 export namespace snk::log_bind {
+
+inline constexpr const char* snk_file_ = "log_bind.py";
 
 // L8: class Out:
 struct Out : snakehead::Object {
@@ -45,7 +48,8 @@ struct Server : snakehead::Object {
 
 // L50: def numbers(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct numbers final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -62,7 +66,8 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -106,7 +111,8 @@ void main();
 // log_bind.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_bind.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_bind.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L5: from snakehead import log class Out:

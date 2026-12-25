@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Sets that several threads change at once: each operation is one, with elements the runtime compares and
+// Sets that several threads change at once: each operation is one, with elements the runtime
+//         compares and
 // with elements whose own __eq__ and __hash__ run; a set's order is CPython's after them.
 module;
 
@@ -18,6 +19,8 @@ export module threads_sets;
 import snakehead;
 
 export namespace snk::threads_sets {
+
+inline constexpr const char* snk_file_ = "threads_sets.py";
 
 // L7: class Key:
 struct Key : snakehead::Object {
@@ -59,7 +62,7 @@ struct Shared : snakehead::Object {
 
 // L32: def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None:
 void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
-          snakehead::list<snakehead::Int> lost);
+        snakehead::list<snakehead::Int> lost);
 
 // L58: def reads(s: Shared, rounds: int, lost: list[int]) -> None:
 void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> lost);
@@ -78,7 +81,8 @@ void main();
 // threads_sets.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_sets.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_sets.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L71: def main() -> None:

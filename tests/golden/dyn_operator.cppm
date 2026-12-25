@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::dyn_operator {
 
+inline constexpr const char* snk_file_ = "dyn_operator.py";
+
 // L10: class V:
 struct V : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -64,7 +66,7 @@ inline snakehead::Int total{};
 
 // L56: def fold(f, xs, *start):
 SNK_SMALL snakehead::Any fold(snakehead::Any f, snakehead::Any xs,
-                              snakehead::tuple_of<snakehead::Any> _dyn_start);
+        snakehead::tuple_of<snakehead::Any> _dyn_start);
 
 // L60: def local(xs):
 SNK_SMALL snakehead::Any local(snakehead::Any xs);
@@ -155,30 +157,52 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // dyn_operator.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_operator.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_operator.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L3: import functools import functools as ft import operator from functools import reduce from operator import itemgetter
+// L3: import functools import functools as ft import operator from functools import reduce from
+//         operator import itemgetter
 void snk_h_start();
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_V_fields_[] = {
-    snakehead::dyn::any_field("x", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->x; }),
+    snakehead::dyn::any_field("x",
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->x; }),
 };
 inline const snakehead::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_V_params5_[] = {{"n", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_V_methods_[] = {
-    {"__init__", snk_dyn_V_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<V*>(o)->init_(a[0]); return snakehead::Any(); }},
-    {"__add__", snk_dyn_V_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->operator+(a[0]); }},
-    {"__iadd__", snk_dyn_V_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->snk_u_ZuZuiadd_Zu(a[0]); }},
-    {"__abs__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->snk_u_ZuZuabs_Zu(); }},
-    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<V*>(o)->repr_()); }},
-    {"times", snk_dyn_V_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->times(a[0]); }},
+    {"__init__", snk_dyn_V_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         static_cast<V*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__add__", snk_dyn_V_params1_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return static_cast<V*>(o)->operator+(a[0]); }},
+    {"__iadd__", snk_dyn_V_params2_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return static_cast<V*>(o)->snk_u_ZuZuiadd_Zu(a[0]); }},
+    {"__abs__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return static_cast<V*>(o)->snk_u_ZuZuabs_Zu(); }},
+    {"__repr__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<V*>(o)->repr_()); }},
+    {"times", snk_dyn_V_params5_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return static_cast<V*>(o)->times(a[0]); }},
 };
 inline const snakehead::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1, snk_dyn_V_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<V>(), a[0]))); }, "V.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<V>};
+inline const snakehead::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
+        snk_dyn_V_methods_, 6, nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->dyn_attrs_; },
+        snk_dyn_V_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<V>(), a[0]))); }, "V.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = snakehead::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dyn_operator

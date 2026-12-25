@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // What the shadow stack's pass passes over (docs/memory.md, "The shadow stack"): functions in which
-// no collection can run, which have no frame and no safe point, called while their callers hold objects
+// no collection can run, which have no frame and no safe point, called while their callers hold
+//         objects
 // nothing else does; loops whose safe point stands at a block of steps, or in the branch that
 // allocates; and what must not be passed over: an override, an argument of `raise`, an
 // __init__ that allocates. tests/corpus_test.py --stress collects at every safe point.
@@ -19,6 +20,8 @@ export module shadow_quiet;
 import snakehead;
 
 export namespace snk::shadow_quiet {
+
+inline constexpr const char* snk_file_ = "shadow_quiet.py";
 
 // L9: class Node:
 struct Node : snakehead::Object {

@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::type_statement {
 
+inline constexpr const char* snk_file_ = "type_statement.py";
+
 // L17: @dataclass
 // L18: class Circle:
 struct Circle : snakehead::Object {
@@ -58,13 +60,12 @@ struct Held : snakehead::Object {
     std::variant<Circle*, Rect*, std::monostate> last{};
 
     // L55: def __init__(self, t: Table) -> None:
-    SNK_SMALL void init_(snakehead::dict<snakehead::str, std::pair<snakehead::Int,
-                         snakehead::str>> t);
+    SNK_SMALL void init_(
+            snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::str>> t);
 
     // L59: def put(self, k: str, v: Pair) -> Shapes:
     SNK_SMALL snakehead::list<std::variant<Circle*, Rect*>> put(snakehead::str k,
-                                                                std::pair<snakehead::Int,
-                                                                snakehead::str> v);
+            std::pair<snakehead::Int, snakehead::str> v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -86,9 +87,8 @@ SNK_SMALL snakehead::Int speed(snakehead::str m);
 SNK_SMALL snakehead::Int twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L50: def first(m: Maybe = None) -> str:
-SNK_SMALL snakehead::str first(std::variant<Circle*, Rect*,
-                               std::monostate> m = std::variant<Circle*, Rect*,
-                               std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str first(std::variant<Circle*, Rect*, std::monostate> m =
+        std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>});
 
 // L65: def size(n: Number) -> str:
 SNK_SMALL snakehead::str size(std::variant<double, snakehead::Int> n);
@@ -111,7 +111,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // type_statement.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (type_statement.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (type_statement.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L69: type = 3 type += 1 print(type) c:

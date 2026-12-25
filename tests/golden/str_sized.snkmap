@@ -2,39 +2,39 @@ snakehead-sourcemap 1
 file str_sized.cppm str_sized.py
 file str_sized.impl.cpp str_sized.py
 18 5 def show(xs: list[str]) -> None:
-25 6 print(len(xs), xs)
-f 19 30 5 show
-33 9 def one(s: str, t: str, n: int, k: int) -> None:
-49 10 show(s.split())
-53 11 show(s.split(None, n))
-62 12 show(s.rsplit(None, n))
-70 13 show(s.splitlines())
-73 14 show(s.splitlines(True))
-76 15 if t:
-78 16 show(s.split(t))
-87 17 show(s.split(t, n))
-97 18 show(s.rsplit(t, n))
-108 19 show([s.replace("", t), s.replace("", t, n), s.replace(t, "é-", n), s.strip(t), s.lstrip(t), s.rstrip(t)])
-133 20 show([s.expandtabs(n), s.expandtabs(), s.center(k), s.ljust(k, "é"), s.rjust(k, "😀"), s.zfill(k), s * n, t * k])
-181 21 show([s.upper(), s.lower(), s.title(), s.capitalize(), s.swapcase()])
-185 22 for step in [-11, -3, -1, 1, 2, 9]:
-192 23 part = s[n:k:step]
-198 24 whole = s[::step]
-202 25 print(repr(part), len(part), repr(whole), len(whole))
-f 34 211 9 one
-214 28 def main() -> None:
-221 29 pieces = [" ", "\t", "\n", "\r", "\r\n", "\x0b", "\x1c", "\x85", "\u2028", "\u3000", "a", "B", "ab", "é", "â", "漢", "😀", "-", "+", "0", "ß"]
-247 30 state = 1223
-250 31 for i in range(120):
-256 32 s = ""
-259 33 t = ""
-263 34 for j in range(i % 23):
-270 35 state = (state * 1103515245 + 12345) % 2147483648
-272 36 s += pieces[state // 65536 % (len(pieces) if i % 3 else 12)]
-277 37 for j in range(i % 3):
-284 38 state = (state * 1103515245 + 12345) % 2147483648
-286 39 t += pieces[state // 65536 % len(pieces)]
-291 40 one(s, t, i % 7 - 1, i % 31)
-f 215 300 28 main
-303 43 main()
-f 304 311 1 <module>
+22 6 print(len(xs), xs)
+f 19 23 5 show
+26 9 def one(s: str, t: str, n: int, k: int) -> None:
+39 10 show(s.split())
+41 11 show(s.split(None, n))
+45 12 show(s.rsplit(None, n))
+48 13 show(s.splitlines())
+49 14 show(s.splitlines(True))
+50 15 if t:
+52 16 show(s.split(t))
+55 17 show(s.split(t, n))
+59 18 show(s.rsplit(t, n))
+65 19 show([s.replace("", t), s.replace("", t, n), s.replace(t, "é-", n), s.strip(t), s.lstrip(t), s.rstrip(t)])
+73 20 show([s.expandtabs(n), s.expandtabs(), s.center(k), s.ljust(k, "é"), s.rjust(k, "😀"), s.zfill(k), s * n, t * k])
+85 21 show([s.upper(), s.lower(), s.title(), s.capitalize(), s.swapcase()])
+87 22 for step in [-11, -3, -1, 1, 2, 9]:
+91 23 part = s[n:k:step]
+92 24 whole = s[::step]
+94 25 print(repr(part), len(part), repr(whole), len(whole))
+f 27 99 9 one
+102 28 def main() -> None:
+108 29 pieces = [" ", "\t", "\n", "\r", "\r\n", "\x0b", "\x1c", "\x85", "\u2028", "\u3000", "a", "B", "ab", "é", "â", "漢", "😀", "-", "+", "0", "ß"]
+134 30 state = 1223
+135 31 for i in range(120):
+138 32 s = ""
+140 33 t = ""
+143 34 for j in range(i % 23):
+147 35 state = (state * 1103515245 + 12345) % 2147483648
+149 36 s += pieces[state // 65536 % (len(pieces) if i % 3 else 12)]
+155 37 for j in range(i % 3):
+159 38 state = (state * 1103515245 + 12345) % 2147483648
+161 39 t += pieces[state // 65536 % len(pieces)]
+166 40 one(s, t, i % 7 - 1, i % 31)
+f 103 171 28 main
+174 43 main()
+f 175 179 1 <module>

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly) raises
+// An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly)
+//         raises
 // ImportError there when it runs, and the program does without: the same lines on every system.
 module;
 
@@ -16,6 +17,8 @@ export module some_systems;
 import snakehead;
 
 export namespace snk::some_systems {
+
+inline constexpr const char* snk_file_ = "some_systems.py";
 
 // L31: class Runner:
 struct Runner : snakehead::Object {
@@ -53,10 +56,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // some_systems.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (some_systems.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (some_systems.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly) raises ImportError there when it runs, and the program does without: the same lines on every system.""" try:
+// L1: """An import of a module that some systems do not have yet (subprocess, on Windows and
+//         WebAssembly) raises ImportError there when it runs, and the program does without: the
+//         same lines on every system.""" try:
 void snk_h_start();
 
 }  // namespace snk::some_systems

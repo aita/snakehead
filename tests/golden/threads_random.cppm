@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// One random.Random, and the module's own generator, drawn from by several threads: which thread gets
+// One random.Random, and the module's own generator, drawn from by several threads: which thread
+//         gets
 // which number is open, and none gets an error.
 module;
 
@@ -18,6 +19,8 @@ import random;
 
 export namespace snk::threads_random {
 
+inline constexpr const char* snk_file_ = "threads_random.py";
+
 // L8: def draw(rng: random.Random, out: list[bool]) -> None:
 void draw(::snk::random::Random* rng, snakehead::list<bool> out_);
 
@@ -27,10 +30,13 @@ void main();
 // threads_random.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_random.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_random.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """One random.Random, and the module's own generator, drawn from by several threads: which thread gets which number is open, and none gets an error.""" import random from threading import Thread def draw(rng: random.Random, out: list[bool]) -> None:
+// L1: """One random.Random, and the module's own generator, drawn from by several threads: which
+//         thread gets which number is open, and none gets an error.""" import random from threading
+//         import Thread def draw(rng: random.Random, out: list[bool]) -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_random

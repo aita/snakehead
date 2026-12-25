@@ -17,13 +17,17 @@ import threading;
 
 export namespace snk::threads_zstd {
 
-inline snakehead::list<snakehead::bytes> DATA = snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "threads_zstd.py";
+
+inline snakehead::list<snakehead::bytes> DATA =
+        snakehead::list<snakehead::bytes>::of_object(nullptr);
 inline snakehead::list<bool> found = snakehead::list<bool>::of_object(nullptr);
 inline ::snk::threading::Lock* lock{};
 
-// L12: def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames: list[bytes]) -> None:
+// L12: def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames:
+//         list[bytes]) -> None:
 void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
-          ::snk::_zstd::ZstdCompressor* shared, snakehead::list<snakehead::bytes> frames);
+        ::snk::_zstd::ZstdCompressor* shared, snakehead::list<snakehead::bytes> frames);
 
 // L23: def main() -> None:
 void main();
@@ -39,10 +43,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_zstd.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_zstd.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_zstd.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L3: import threading from compression import zstd DATA = [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)] found:
+// L3: import threading from compression import zstd DATA = [f"shared words and more shared words,
+//         number {i}; ".encode() * 40 for i in range(4)] found:
 void snk_h_start();
 
 }  // namespace snk::threads_zstd

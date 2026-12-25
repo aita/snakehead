@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// sorted(), list.sort(), min() and max() of objects ordered by a method of their class (__lt__) or by
+// sorted(), list.sort(), min() and max() of objects ordered by a method of their class (__lt__) or
+//         by
 // @dataclass(order=True), without key=: CPython's comparisons in CPython's order.
 module;
 
@@ -15,6 +16,8 @@ export module sorting_objects;
 import snakehead;
 
 export namespace snk::sorting_objects {
+
+inline constexpr const char* snk_file_ = "sorting_objects.py";
 
 // L10: class V:
 struct V : snakehead::Object {
@@ -161,7 +164,8 @@ struct lambda_closure_1 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L64: s.sort() print(xs, min(xs), max(xs)) xs.sort(reverse=True) print(xs) print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y"))) for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
+// L64: s.sort() print(xs, min(xs), max(xs)) xs.sort(reverse=True) print(xs) print(min(V(2), V(1),
+//         V(3)), max(V(2, "x"), V(2, "y"))) for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
 struct lambda_closure_2 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
@@ -182,7 +186,8 @@ struct lambda_closure_4 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L66: s.sort(reverse=True) print(xs) print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y"))) for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
+// L66: s.sort(reverse=True) print(xs) print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y"))) for n
+//         in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
 struct lambda_closure_5 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
@@ -203,7 +208,10 @@ struct lambda_closure_7 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L71: orted(fresh(n)) print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)])) loud = [Loud(2), Loud(1), Loud(3)] print(sorted(loud), min(loud), max(loud)) print(V(1) > V(0), V(1) < V(0)) ps = [Picky(3), Picky(1), Picky(2)] print([p.n for p in sorted(ps)], max(ps).n, min(ps).n) try:
+// L71: orted(fresh(n)) print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)])) loud =
+//         [Loud(2), Loud(1), Loud(3)] print(sorted(loud), min(loud), max(loud)) print(V(1) > V(0),
+//         V(1) < V(0)) ps = [Picky(3), Picky(1), Picky(2)] print([p.n for p in sorted(ps)],
+//         max(ps).n, min(ps).n) try:
 struct lambda_closure_8 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
@@ -337,7 +345,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // sorting_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sorting_objects.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (sorting_objects.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L7: calls = 0 class V:

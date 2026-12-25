@@ -9,7 +9,8 @@
 //
 // The driver (tree_run.cpp; run.py under CPython) holds only the root, in a Handle. Every other
 // Item, with its name, tags and payload, is reachable only through the host's TreeNode links,
-// whose trace function snakehead stubgen generated. Each step re-links nodes, drops subtrees and makes
+// whose trace function snakehead stubgen generated. Each step re-links nodes, drops subtrees and
+//         makes
 // garbage while the collector marks in its test mode (one object per step, each mark checked
 // against a stop-the-world one), so a store through the host's links that missed the write barrier
 // would stop the program. A link handler, a closure the host keeps in a Handle, counts the links
@@ -25,6 +26,8 @@ import snakehead;
 import tree;
 
 export namespace snk::forest {
+
+inline constexpr const char* snk_file_ = "forest.py";
 
 // L17: class Payload:
 struct Payload : snakehead::Object {

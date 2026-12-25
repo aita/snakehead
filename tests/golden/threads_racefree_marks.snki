@@ -34,4 +34,4 @@ def work(k: int, bad: list[int]) -> None: may raise IndexError, ZeroDivisionErro
 def main() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError, ZeroDivisionError, KeyError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate
-cpp-interface 1dd3261ca376c9a8e72e066bf5a43a36
+cpp-interface 55756094840ac82e083f685b689c10c0

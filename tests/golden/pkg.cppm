@@ -24,7 +24,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // pkg/__init__.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::pkg

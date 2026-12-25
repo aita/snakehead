@@ -24,13 +24,13 @@ SNK_SMALL snakehead::Int twice(snakehead::Int n)
 // fast.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "fast.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     snakehead::print("fast is loaded");
 }
 
-// The module's initialisation (fast.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fast.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

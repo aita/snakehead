@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::int_base {
 
+inline constexpr const char* snk_file_ = "int_base.py";
+
 constexpr std::int64_t BASE = 16;
 
 // L10: def base_zero(s: str) -> int:

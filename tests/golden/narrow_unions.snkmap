@@ -1,80 +1,75 @@
 snakehead-sourcemap 1
 file narrow_unions.cppm narrow_unions.py
-22 7 class Base:
-33 12 class A(Base):
-44 17 class B(Base):
-55 22 class C(A):
+24 7 class Base:
+35 12 class A(Base):
+46 17 class B(Base):
+57 22 class C(A):
 file narrow_unions.impl.cpp narrow_unions.py
 22 8 def name(self) -> str:
 24 9 return "base"
-36 13 def name(self) -> str:
-38 14 return "a"
-54 18 def name(self) -> str:
-56 19 return "b"
-84 26 def pick_a(x: A | B) -> str:
-90 27 return narrow(A, x).name()
-f 85 93 26 pick_a
-96 30 def pick_a3(x: A | int | None) -> str:
-102 31 return narrow(A, x).name()
-f 97 105 30 pick_a3
-108 34 def up(x: C) -> str:
-113 35 return narrow(A, x).name()
-f 109 114 34 up
-117 38 def to_base(x: A | None) -> str:
-123 39 return narrow(Base, x).name()
-f 118 126 38 to_base
-129 42 def down(x: Base | int) -> str:
-135 43 return narrow(A, x).name()
-f 130 138 42 down
-141 46 def widen(x: A | int) -> str:
-147 47 return narrow(Base, x).name()
-f 142 150 46 widen
-153 50 def report(f: str) -> None:
-158 51 print("TypeError:", f)
-f 154 160 50 report
-163 54 def main() -> None:
-197 55 print(pick_a(A()), pick_a(C()))
-214 56 try:
-217 57 pick_a(B())
-l 215 221
-225 59 report(str(e))
-l 222 232
-233 56 try:
-235 60 print(pick_a3(A()))
-245 61 vs: list[A | int | None] = [3, None]
-252 62 for v in vs:
-256 63 try:
-259 64 pick_a3(v)
-l 257 261
-265 66 report(str(e))
-l 262 269
-270 63 try:
-274 67 print(up(C()))
-284 68 print(to_base(A()), to_base(C()))
-299 69 try:
-302 70 to_base(None)
-l 300 304
-308 72 report(str(e))
-l 305 315
-316 69 try:
-318 73 print(down(A()), down(C()))
-335 74 ws: list[Base | int] = [B(), 5]
-340 75 for w in ws:
-344 76 try:
-347 77 down(w)
-l 345 349
-353 79 report(str(e))
-l 350 357
-358 76 try:
-362 80 print(widen(A()))
-372 81 try:
-375 82 widen(7)
-l 373 378
-382 84 report(str(e))
-l 379 389
-390 81 try:
-391 85 flag = True
-392 86 print(narrow(int, flag) + 1)
-f 164 395 54 main
-398 89 main()
-f 399 406 1 <module>
+28 13 def name(self) -> str:
+30 14 return "a"
+34 18 def name(self) -> str:
+36 19 return "b"
+40 26 def pick_a(x: A | B) -> str:
+45 27 return narrow(A, x).name()
+f 41 47 26 pick_a
+50 30 def pick_a3(x: A | int | None) -> str:
+55 31 return narrow(A, x).name()
+f 51 57 30 pick_a3
+60 34 def up(x: C) -> str:
+64 35 return narrow(A, x).name()
+f 61 65 34 up
+68 38 def to_base(x: A | None) -> str:
+73 39 return narrow(Base, x).name()
+f 69 75 38 to_base
+78 42 def down(x: Base | int) -> str:
+83 43 return narrow(A, x).name()
+f 79 85 42 down
+88 46 def widen(x: A | int) -> str:
+93 47 return narrow(Base, x).name()
+f 89 95 46 widen
+98 50 def report(f: str) -> None:
+102 51 print("TypeError:", f)
+f 99 103 50 report
+106 54 def main() -> None:
+134 55 print(pick_a(A()), pick_a(C()))
+142 56 try:
+143 57 pick_a(B())
+l 143 145
+147 59 report(str(e))
+l 146 149
+151 60 print(pick_a3(A()))
+155 61 vs: list[A | int | None] = [3, None]
+159 62 for v in vs:
+160 63 try:
+161 64 pick_a3(v)
+l 161 162
+164 66 report(str(e))
+l 163 166
+170 67 print(up(C()))
+174 68 print(to_base(A()), to_base(C()))
+180 69 try:
+181 70 to_base(None)
+l 181 182
+184 72 report(str(e))
+l 183 186
+188 73 print(down(A()), down(C()))
+196 74 ws: list[Base | int] = [B(), 5]
+199 75 for w in ws:
+200 76 try:
+201 77 down(w)
+l 201 202
+204 79 report(str(e))
+l 203 206
+210 80 print(widen(A()))
+214 81 try:
+215 82 widen(7)
+l 215 217
+219 84 report(str(e))
+l 218 221
+222 85 flag = True
+223 86 print(narrow(int, flag) + 1)
+f 107 224 54 main
+227 89 main()
+f 228 232 1 <module>

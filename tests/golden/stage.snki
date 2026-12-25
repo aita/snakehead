@@ -2,4 +2,4 @@ snakehead-interface 1
 module stage (stage/__init__.py)
 imports 
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 26fc9779328db9868b91680a3fff89c5
+cpp-interface ec5a6d6cb38f985933a7a2c266832c1e

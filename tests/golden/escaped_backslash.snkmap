@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file escaped_backslash.cppm escaped_backslash.py
 file escaped_backslash.impl.cpp escaped_backslash.py
-21 5 def main() -> None:
+22 5 def main() -> None:
 26 6 a = "a\\ub"
 30 7 print(a, len(a))
-34 8 b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9"
-36 9 print(b, len(b))
-40 10 c = b"a\\ub \\x41 \\N{x}"
-43 11 print(c, len(c))
-47 12 d = r"a\\ub \x41 \N{x}"
-49 13 print(d, len(d))
-54 14 e = """\\u1234
-56 16 print(e, len(e))
-61 17 f = f"\\u{a}\\x{len(b)}\\N"
-66 18 print(f, len(f))
-71 19 g = f"\\{a}"
-76 20 print(g, len(g))
-81 21 h = rb"\\u\x41"
-84 22 print(h, len(h))
-88 23 i = "\\\u00e9\\\\u"
-90 24 print(i, len(i), repr(i))
-f 22 95 5 main
-98 27 main()
-f 99 106 1 <module>
+31 8 b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9"
+32 9 print(b, len(b))
+33 10 c = b"a\\ub \\x41 \\N{x}"
+34 11 print(c, len(c))
+35 12 d = r"a\\ub \x41 \N{x}"
+36 13 print(d, len(d))
+37 14 e = """\\u1234
+38 16 print(e, len(e))
+39 17 f = f"\\u{a}\\x{len(b)}\\N"
+41 18 print(f, len(f))
+42 19 g = f"\\{a}"
+43 20 print(g, len(g))
+44 21 h = rb"\\u\x41"
+45 22 print(h, len(h))
+46 23 i = "\\\u00e9\\\\u"
+47 24 print(i, len(i), repr(i))
+f 23 49 5 main
+52 27 main()
+f 53 57 1 <module>

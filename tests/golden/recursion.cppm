@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::recursion {
 
+inline constexpr const char* snk_file_ = "recursion.py";
+
 bool is_odd(snakehead::Int n);
 
 // L5: class Tree:

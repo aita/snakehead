@@ -14,11 +14,14 @@ import snakehead;
 
 export namespace snk::math_log_bigint {
 
+inline constexpr const char* snk_file_ = "math_log_bigint.py";
+
 inline snakehead::Int k{};
 inline bool snk_h_set_k{};
 inline snakehead::Int bad{};
 inline bool snk_h_set_bad{};
-inline snakehead::list<snakehead::fn<double(double)>> logs = snakehead::list<snakehead::fn<double(double)>>::of_object(nullptr);
+inline snakehead::list<snakehead::fn<double(double)>> logs =
+        snakehead::list<snakehead::fn<double(double)>>::of_object(nullptr);
 inline snakehead::fn<double(double)> f{};
 inline bool snk_h_set_f{};
 
@@ -48,10 +51,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // math_log_bigint.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (math_log_bigint.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (math_log_bigint.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L3: import math from collections.abc import Callable from math import log10 for k in (1, 7, 2**53 + 1, 10**308, 2**1023, 2**1024 - 2**970, 2**1024 - 2**969, 2**1024 - 1, 2**1024, 10**309, 10**1000, 3**2000):
+// L3: import math from collections.abc import Callable from math import log10 for k in (1, 7, 2**53
+//         + 1, 10**308, 2**1023, 2**1024 - 2**970, 2**1024 - 2**969, 2**1024 - 1, 2**1024, 10**309,
+//         10**1000, 3**2000):
 void snk_h_start();
 
 }  // namespace snk::math_log_bigint

@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::or_nested {
 
+inline constexpr const char* snk_file_ = "or_nested.py";
+
 // L2: def pick(s: str) -> str:
 SNK_SMALL snakehead::str pick(snakehead::str s);
 
@@ -22,7 +24,8 @@ void main();
 // or_nested.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (or_nested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (or_nested.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L12: main()

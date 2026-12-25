@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::comp_nested {
 
+inline constexpr const char* snk_file_ = "comp_nested.py";
+
 // L3: def size(xs: list[int]) -> int:
 SNK_SMALL snakehead::Int size(snakehead::list<snakehead::Int> xs);
 
@@ -22,7 +24,8 @@ void main();
 // comp_nested.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (comp_nested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (comp_nested.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L19: main()

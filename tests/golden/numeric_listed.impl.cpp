@@ -41,32 +41,22 @@ template <> double Vec<double>::twice()
 // numeric_listed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "numeric_listed.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     // L26: print(both(3), both(1.5), poly(i32(4)), made(4), made(2.5))
-    snakehead::Int both_1 = ::snk::numeric_listed::both<snakehead::Int>(3);
-    SNK_CHECK(26);
-    double both_2 = ::snk::numeric_listed::both<double>(1.5);
-    SNK_CHECK(26);
+    snakehead::Int both_1 = ::snk::numeric_listed::both<snakehead::Int>(3);  SNK_CHECK(26);
+    double both_2 = ::snk::numeric_listed::both<double>(1.5);  SNK_CHECK(26);
     std::int32_t poly_1 = ::snk::numeric_listed::poly<std::int32_t>(static_cast<std::int32_t>(4));
-    SNK_CHECK(26);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, both_1);
+            SNK_CHECK(26);  SNK_ROOTS(both_1, (snakehead::Int) made_1);
     snakehead::Int made_1 = ::snk::numeric_listed::made<snakehead::Int>(4);
-    snakehead::shadow::root<1>(snk_roots_, made_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    double made_2 = ::snk::numeric_listed::made<double>(2.5);
-    SNK_CHECK(26);
+            SNK_KEEP(made_1); SNK_CHECK_GC(26);
+    double made_2 = ::snk::numeric_listed::made<double>(2.5);  SNK_CHECK(26);
     snakehead::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);
-    snakehead::shadow::root<0>(snk_roots_, both_1);
-    snakehead::shadow::root<1>(snk_roots_, made_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(both_1, made_1); SNK_CHECK_GC(26);
 }
 
-// The module's initialisation (numeric_listed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (numeric_listed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -84,8 +74,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::numeric_listed::snk_h_init();
-    SNK_CHECK(26);
+
+    ::snk::numeric_listed::snk_h_init();  SNK_CHECK(26);
 }
 
 }  // namespace snk::numeric_listed

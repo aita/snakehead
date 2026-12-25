@@ -17,6 +17,12 @@ export module opt_lines;
 
 import snakehead;
 
+export namespace snk::opt_lines {
+
+inline constexpr const char* snk_file_ = "opt_lines.py";
+
+}  // namespace snk::opt_lines
+
 namespace snk::opt_lines {
 
 template <class... Ts>
@@ -65,7 +71,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // opt_lines.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (opt_lines.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_lines.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L4: import traceback def bad(x: int) -> int:

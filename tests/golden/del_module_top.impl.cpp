@@ -19,154 +19,70 @@ namespace snk::del_module_top {
 // L3: def __init__(self) -> None:
 SNK_SMALL void C::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "del_module_top.py", 3};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 3, void);
+
     d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this,
-                                                                           snakehead::dict<snakehead::str,
-                                                                           snakehead::Int>{{"a", 1}, {"b", 2}});
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}});
 }
-
-void C::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->d);
-}
-
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0,
-                                   &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "C"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<C>};
 
 // L29: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "del_module_top.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 29, void);
+
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2},
-                                                                                                        {3, 4}};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int,
-              snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, d);
-    xs.erase(0);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    d.erase(3);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    xs.erase(0);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    snakehead::print(xs, d);
-    snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::Int, snakehead::Int> d =
+            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2}, {3, 4}};  SNK_ROOTS(xs, d);
+    xs.erase(0);  SNK_CHECK_GC(32);
+    d.erase(3);  SNK_CHECK_GC(32);
+    xs.erase(0);  SNK_CHECK_GC(32);
+    snakehead::print(xs, d);  SNK_KEEP(d, xs); SNK_DROP(d, xs); SNK_CHECK_GC(33);
 }
 
 // del_module_top.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "del_module_top.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::del_module_top::a = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                         2,
-                                                                                                                         3,
-                                                                                                                         4});
-    SNK_ROOTS(depth_.context(), C*, snakehead::str);
-    ::snk::del_module_top::a.erase_slice(1, nullptr);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::del_module_top::a);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::b = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                         2,
-                                                                                                                         3,
-                                                                                                                         4,
-                                                                                                                         5,
-                                                                                                                         6,
-                                                                                                                         7});
-    ::snk::del_module_top::b.erase(0);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::b.erase_slice(nullptr, nullptr, 2);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::del_module_top::b);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::b.erase_slice(-1, nullptr);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::b.erase(0);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::del_module_top::b);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::del_module_top::a = snakehead::stored_global<snakehead::list<snakehead::Int>>(
+            snakehead::list<snakehead::Int>{1, 2, 3, 4});
+            SNK_ROOTS((C*) c_1, (snakehead::str) tmp_1);
+    ::snk::del_module_top::a.erase_slice(1, nullptr);  SNK_CHECK_GC(7);
+    snakehead::print(::snk::del_module_top::a);  SNK_CHECK_GC(8);
+    ::snk::del_module_top::b = snakehead::stored_global<snakehead::list<snakehead::Int>>(
+            snakehead::list<snakehead::Int>{1, 2, 3, 4, 5, 6, 7});
+    ::snk::del_module_top::b.erase(0);  SNK_CHECK_GC(10);
+    ::snk::del_module_top::b.erase_slice(nullptr, nullptr, 2);  SNK_CHECK_GC(11);
+    snakehead::print(::snk::del_module_top::b);  SNK_CHECK_GC(12);
+    ::snk::del_module_top::b.erase_slice(-1, nullptr);  SNK_CHECK_GC(13);
+    ::snk::del_module_top::b.erase(0);  SNK_CHECK_GC(13);
+    snakehead::print(::snk::del_module_top::b);  SNK_CHECK_GC(14);
     // L15: c = C()
-    C* c_1 = snakehead::init_rooted(snakehead::make<C>());
-    snakehead::shadow::root<0>(snk_roots_, c_1);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::c = snakehead::stored_global<C*>(c_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(15);
-    ::snk::del_module_top::c->d.erase("a");
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::del_module_top::c->d);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::ba = snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">()));
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::ba.erase_slice(1, 3);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::del_module_top::ba);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::del_module_top::c->d.erase("zz");
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            SNK_FRAME(void);
-            // L24: print("KeyError", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
-            SNK_CHECK(24);
-            snakehead::shadow::safe_point();
-            snakehead::print("KeyError", tmp_1);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(24);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    C* c_1 = snakehead::init_rooted(snakehead::make<C>());  SNK_KEEP(c_1); SNK_CHECK_GC(15);
+    ::snk::del_module_top::c = snakehead::stored_global<C*>(c_1);  SNK_DROP(c_1); SNK_CHECK(15);
+    ::snk::del_module_top::c->d.erase("a");  SNK_CHECK_GC(16);
+    snakehead::print(::snk::del_module_top::c->d);  SNK_CHECK_GC(17);
+    ::snk::del_module_top::ba = snakehead::stored_global<snakehead::bytearray>(
+            snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">()));  SNK_GC();
+    ::snk::del_module_top::ba.erase_slice(1, 3);  SNK_CHECK_GC(19);
+    snakehead::print(::snk::del_module_top::ba);  SNK_GC();
+    SNK_TRY {
+        ::snk::del_module_top::c->d.erase("zz");  SNK_CHECK_GC(22);
+    } SNK_EXCEPT(snakehead::KeyError, e) {
+        // L24: print("KeyError", e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+        snakehead::print("KeyError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+    } SNK_END_TRY
     if (snakehead::len(::snk::del_module_top::a) == 1) {
-        ::snk::del_module_top::a.erase(0);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
+        ::snk::del_module_top::a.erase(0);  SNK_CHECK_GC(26);
     }
-    snakehead::print(::snk::del_module_top::a);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ::snk::del_module_top::main();
-    SNK_CHECK(35);
+    snakehead::print(::snk::del_module_top::a);  SNK_CHECK_GC(27);
+
+    ::snk::del_module_top::main();  SNK_CHECK(35);
 }
 
-// The module's initialisation (del_module_top.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (del_module_top.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -189,8 +105,17 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::del_module_top::snk_h_init();
-    SNK_CHECK(6);
+
+    ::snk::del_module_top::snk_h_init();  SNK_CHECK(6);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void C::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->d);
+}
+
+SNK_CLASS_TABLES(C, "C", "__main__");
 
 }  // namespace snk::del_module_top

@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::order_reflected {
 
+inline constexpr const char* snk_file_ = "order_reflected.py";
+
 // L8: class Version:
 struct Version : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -135,7 +137,9 @@ struct lambda_closure_5 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L76: eapq.heappush(heap, x) print(shown(heap)) print(shown([heapq.heappop(heap) for _ in vs])) vs.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4))) print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
+// L76: eapq.heappush(heap, x) print(shown(heap)) print(shown([heapq.heappop(heap) for _ in vs]))
+//         vs.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+//         print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
 struct lambda_closure_6 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
@@ -149,7 +153,8 @@ struct lambda_closure_7 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L79: s.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4))) print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
+// L79: s.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+//         print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
 struct lambda_closure_8 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
@@ -176,7 +181,8 @@ void main();
 // order_reflected.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (order_reflected.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (order_reflected.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import bisect import heapq class Version:

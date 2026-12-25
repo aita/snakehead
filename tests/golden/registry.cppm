@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::registry {
 
+inline constexpr const char* snk_file_ = "registry.py";
+
 // L4: class Player:
 struct Player : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -28,7 +30,8 @@ struct Player : snakehead::Object {
 
 inline snakehead::list<snakehead::str> EVENTS = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<Player*> REGISTRY = snakehead::list<Player*>::of_object(nullptr);
-inline snakehead::tuple_of<snakehead::Int> LEVELS = snakehead::tuple_of<snakehead::Int>(snakehead::list<snakehead::Int>::of_object(nullptr));
+inline snakehead::tuple_of<snakehead::Int> LEVELS =
+        snakehead::tuple_of<snakehead::Int>(snakehead::list<snakehead::Int>::of_object(nullptr));
 inline snakehead::list<snakehead::Int> items = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline Player* HERO{};
 inline snakehead::Int FIRST{};
@@ -53,7 +56,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // registry.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (registry.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (registry.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::registry

@@ -1,112 +1,111 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-35 22 class ABC:
-60 30 def abstractmethod[F](funcobj: F, /) -> F:
-62 49 return funcobj
+36 22 class ABC:
+61 30 def abstractmethod[F](funcobj: F, /) -> F:
+63 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file override_wider.cppm override_wider.py
-58 8 class Shape(ABC):
-83 32 class Square(Shape):
-138 56 class Tile(Square):
-171 68 class Mosaic(Tile):
+65 8 class Shape(ABC):
+90 32 class Square(Shape):
+146 56 class Tile(Square):
+178 68 class Mosaic(Tile):
 file override_wider.impl.cpp override_wider.py
-41 33 def grown(self, k: int, twice: bool = False) -> "Square":
-62 34 return Square(self.n + k * (2 if twice else 1))
-f 58 64 33 grown
-67 37 def parent(self) -> "Square":
-88 38 return Square(0)
-f 84 89 37 parent
-92 40 def __add__(self, k: int) -> "Square":
-117 41 return self.grown(k, True)
-f 110 122 40 __add__
-125 43 def label(self, sep: str = "=", end: str = ".") -> str:
-149 44 return super().label(sep) + end
-f 142 154 43 label
-157 46 def find(self, k: int) -> int:
-172 47 return k * 10
-176 49 def note(self, x: Shape, loud: bool = False) -> None:
-196 50 print("square notes", x.label(), loud)
-f 189 206 49 note
-209 52 def side(self) -> int:
-211 53 return self.n
-215 43 def label(self, sep: str = "=", end: str = ".") -> str:
-276 57 def grown(self, k: int, twice: bool = False) -> "Square":
-283 58 print("tile")
-286 59 return super().grown(k + 1, twice)
-f 277 289 57 grown
-292 61 def find(self, k: int, more: int = 5) -> int:
-302 62 return k + more
-306 64 def label(self, sep: str = "~", end: str = "!") -> str:
-330 65 return f"tile{sep}{self.n}{end}"
-f 323 335 64 label
-338 64 def label(self, sep: str = "~", end: str = "!") -> str:
-399 69 def grown(self, k: int, twice: bool = False, thrice: bool = False) -> "Mosaic":
-420 70 return Mosaic(self.n + (100 if thrice else k))
-f 416 421 69 grown
-424 72 def __add__(self, k: int) -> "Mosaic":
-445 73 return Mosaic(self.n - k)
-f 441 446 72 __add__
-463 9 def __init__(self, n: int) -> None:
-465 10 self.n = n
-469 13 def grown(self, k: int) -> "Shape": ...
-f 470 476 13 grown
-479 16 def parent(self) -> "Shape | None":
-481 17 return None
-485 19 def __add__(self, k: int) -> "Shape":
-494 20 return self.grown(k)
-f 486 499 19 __add__
-502 22 def label(self, sep: str = "-") -> str:
-510 23 return f"shape{sep}{self.n}"
-f 503 515 22 label
-518 25 def find(self, k: int) -> "int | str | None":
-520 26 return None if k == 0 else k
-525 28 def note(self, x: "Square") -> None:
-530 29 print("shape notes", x.n)
-f 526 532 28 note
-535 22 def label(self, sep: str = "-") -> str:
-556 76 def through_shape(s: Shape) -> None:
-568 77 g = s.grown(1)
-573 78 print(g.label(), (s + 2).label(), s.label(), s.label(":"), s.find(2), s.find(0))
-611 79 p = s.parent
-615 80 print("none" if p is None else p.label())
-630 81 s.note(Square(9))
-f 557 634 76 through_shape
-637 84 def through_square(s: Square) -> None:
-652 86 s.grown(1).side(),
-656 85 print(
-657 86 s.grown(1).side(),
-660 87 s.grown(1, twice=True).side(),
-662 85 print(
-663 87 s.grown(1, twice=True).side(),
-665 88 (s + 1).side(),
-667 85 print(
-668 88 (s + 1).side(),
-670 89 s.label(),
-673 90 s.label(end="?"),
-676 85 print(
-677 89 s.label(),
-678 90 s.label(end="?"),
-684 85 print(
-687 92 print(s.find(3) + 1, s.parent.side())
-697 93 s.note(s, loud=True)
-f 638 699 84 through_square
-702 5 from abc import ABC, abstractmethod
-712 96 for s in [Square(1), Tile(2), Mosaic(3)]:
-724 97 through_shape(s)
-728 98 through_square(s)
-733 99 m = Mosaic(5)
-742 101 m.grown(1, thrice=True).grown(2).n,
-753 100 print(
-754 101 m.grown(1, thrice=True).grown(2).n,
-756 102 (m + 1).grown(1).n,
-764 100 print(
-765 102 (m + 1).grown(1).n,
-767 100 print(
-771 105 Tile(1).grown(1).n,
-776 100 print(
-777 105 Tile(1).grown(1).n,
-779 100 print(
-787 107 m += 2
-791 108 print(m.n)
-f 703 794 1 <module>
-797 5 from abc import ABC, abstractmethod
+26 33 def grown(self, k: int, twice: bool = False) -> "Square":
+42 34 return Square(self.n + k * (2 if twice else 1))
+f 39 44 33 grown
+47 37 def parent(self) -> "Square":
+63 38 return Square(0)
+f 60 64 37 parent
+67 40 def __add__(self, k: int) -> "Square":
+86 41 return self.grown(k, True)
+f 82 89 40 __add__
+92 43 def label(self, sep: str = "=", end: str = ".") -> str:
+110 44 return super().label(sep) + end
+f 106 112 43 label
+115 46 def find(self, k: int) -> int:
+130 47 return k * 10
+134 49 def note(self, x: Shape, loud: bool = False) -> None:
+147 50 print("square notes", x.label(), loud)
+f 143 151 49 note
+154 52 def side(self) -> int:
+156 53 return self.n
+160 43 def label(self, sep: str = "=", end: str = ".") -> str:
+199 57 def grown(self, k: int, twice: bool = False) -> "Square":
+203 58 print("tile")
+205 59 return super().grown(k + 1, twice)
+f 200 208 57 grown
+211 61 def find(self, k: int, more: int = 5) -> int:
+221 62 return k + more
+225 64 def label(self, sep: str = "~", end: str = "!") -> str:
+243 65 return f"tile{sep}{self.n}{end}"
+f 239 246 64 label
+249 64 def label(self, sep: str = "~", end: str = "!") -> str:
+288 69 def grown(self, k: int, twice: bool = False, thrice: bool = False) -> "Mosaic":
+304 70 return Mosaic(self.n + (100 if thrice else k))
+f 301 305 69 grown
+308 72 def __add__(self, k: int) -> "Mosaic":
+325 73 return Mosaic(self.n - k)
+f 322 326 72 __add__
+329 9 def __init__(self, n: int) -> None:
+331 10 self.n = n
+335 13 def grown(self, k: int) -> "Shape": ...
+f 336 341 13 grown
+344 16 def parent(self) -> "Shape | None":
+346 17 return None
+350 19 def __add__(self, k: int) -> "Shape":
+356 20 return self.grown(k)
+f 351 358 19 __add__
+361 22 def label(self, sep: str = "-") -> str:
+366 23 return f"shape{sep}{self.n}"
+f 362 369 22 label
+372 25 def find(self, k: int) -> "int | str | None":
+374 26 return None if k == 0 else k
+381 28 def note(self, x: "Square") -> None:
+385 29 print("shape notes", x.n)
+f 382 386 28 note
+389 22 def label(self, sep: str = "-") -> str:
+405 76 def through_shape(s: Shape) -> None:
+417 77 g = s.grown(1)
+419 78 print(g.label(), (s + 2).label(), s.label(), s.label(":"), s.find(2), s.find(0))
+436 79 p = s.parent
+438 80 print("none" if p is None else p.label())
+447 81 s.note(Square(9))
+f 406 448 76 through_shape
+451 84 def through_square(s: Square) -> None:
+467 86 s.grown(1).side(),
+469 85 print(
+470 86 s.grown(1).side(),
+472 87 s.grown(1, twice=True).side(),
+473 85 print(
+474 87 s.grown(1, twice=True).side(),
+475 88 (s + 1).side(),
+476 85 print(
+477 88 (s + 1).side(),
+478 89 s.label(),
+480 90 s.label(end="?"),
+482 85 print(
+483 89 s.label(),
+484 90 s.label(end="?"),
+489 92 print(s.find(3) + 1, s.parent.side())
+495 93 s.note(s, loud=True)
+f 452 496 84 through_square
+499 5 from abc import ABC, abstractmethod
+510 96 for s in [Square(1), Tile(2), Mosaic(3)]:
+521 97 through_shape(s)
+524 98 through_square(s)
+528 99 m = Mosaic(5)
+537 101 m.grown(1, thrice=True).grown(2).n,
+543 100 print(
+544 101 m.grown(1, thrice=True).grown(2).n,
+545 102 (m + 1).grown(1).n,
+551 100 print(
+552 102 (m + 1).grown(1).n,
+553 100 print(
+557 105 Tile(1).grown(1).n,
+560 100 print(
+561 105 Tile(1).grown(1).n,
+562 100 print(
+565 107 m += 2
+569 108 print(m.n)
+f 500 570 1 <module>
+574 5 from abc import ABC, abstractmethod

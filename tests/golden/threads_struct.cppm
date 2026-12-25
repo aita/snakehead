@@ -18,12 +18,14 @@ import threading;
 
 export namespace snk::threads_struct {
 
+inline constexpr const char* snk_file_ = "threads_struct.py";
+
 inline ::snk::struct_::Struct* REC{};
 inline snakehead::Int ROUNDS{};
 
 // L11: def reader(buf: bytearray, bad: list[int], lock: threading.Lock) -> None:
 void reader(snakehead::bytearray buf, snakehead::list<snakehead::Int> bad,
-            ::snk::threading::Lock* lock);
+        ::snk::threading::Lock* lock);
 
 // L22: def resizer(buf: bytearray) -> None:
 void resizer(snakehead::bytearray buf);
@@ -46,10 +48,12 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_struct.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_struct.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_struct.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L4: import struct import threading REC = struct.Struct("<4H") ROUNDS = 3000 def reader(buf: bytearray, bad: list[int], lock: threading.Lock) -> None:
+// L4: import struct import threading REC = struct.Struct("<4H") ROUNDS = 3000 def reader(buf:
+//         bytearray, bad: list[int], lock: threading.Lock) -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_struct

@@ -18,6 +18,12 @@ export module match_or_nested;
 
 import snakehead;
 
+export namespace snk::match_or_nested {
+
+inline constexpr const char* snk_file_ = "match_or_nested.py";
+
+}  // namespace snk::match_or_nested
+
 namespace snk::match_or_nested {
 
 template <class... Ts>
@@ -112,7 +118,7 @@ struct TFun : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
-               std::variant<TFun*, TInt, TList*, TPair*, TStr> ret);
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> ret);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -133,8 +139,8 @@ struct TPair : snakehead::Object {
     snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt, TList*,
-               TPair*, TStr> b, snakehead::Int n);
+    void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> b, snakehead::Int n);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -155,7 +161,7 @@ struct Shape : snakehead::Object {
 
     // L97: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
     SNK_SMALL void init_(snakehead::str tag, std::pair<snakehead::Int, snakehead::Int> at,
-                         snakehead::list<snakehead::Int> xs);
+            snakehead::list<snakehead::Int> xs);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -175,12 +181,12 @@ SNK_SMALL bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 snakehead::str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L66: def two(a: Ty, b: Ty) -> int:
-snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
-                   TList*, TPair*, TStr> b);
+snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> b);
 
 // L76: def both(a: Ty, b: Ty) -> str:
-snakehead::str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
-                    TList*, TPair*, TStr> b);
+snakehead::str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> b);
 
 // L84: def captured_last(t: Ty) -> int:
 snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
@@ -189,12 +195,12 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 snakehead::str shapes(Shape* s);
 
 // L120: def table(d: dict[str, list[int]]) -> list[int]:
-snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
-                                      snakehead::list<snakehead::Int>> d);
+snakehead::list<snakehead::Int> table(
+        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d);
 
 // L132: def loop(ts: list[Ty]) -> list[str]:
-snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, TList*, TPair*,
-                                     TStr>> ts);
+snakehead::list<snakehead::str> loop(
+        snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts);
 
 // L145: def params(t: Ty) -> str:
 snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);

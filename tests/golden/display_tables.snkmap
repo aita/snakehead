@@ -1,81 +1,79 @@
 snakehead-sourcemap 1
 file display_tables.cppm display_tables.py
 0 139 main()
-25 62 class Table:
+28 62 class Table:
 file display_tables.impl.cpp display_tables.py
 0 139 main()
-25 63 def __init__(self) -> None:
+26 63 def __init__(self) -> None:
 30 64 self.primes = [2, 3, 5, 7, 11, 13, 17, 19]
 43 65 self.names = {"x": 1, "y": 2, "z": 3, "u": 4, "v": 5, "w": 6, "s": 7, "t": 8}
-f 26 56 63 __init__
-72 28 def points() -> list[tuple[int, str, tuple[float, bool]]]:
-77 29 return [
-f 73 90 28 points
-93 41 def grid() -> dict[tuple[int, int], str]:
-98 42 return {
-f 94 111 41 grid
-114 54 def fixed() -> tuple[list[i32], list[u8], list[u64]]:
-120 55 return (
-f 115 152 54 fixed
-155 68 def noisy(n: int) -> int:
-160 69 print("noisy", n)
-162 70 return n
-f 156 163 68 noisy
-166 73 def total(xs: list[int], start: int) -> int:
-171 74 return sum(xs) + start
-f 167 172 73 total
-175 77 def rows_of_words() -> list[list[str]]:
-180 78 return [
-f 176 206 77 rows_of_words
-209 85 def main() -> None:
-222 86 print(CODES, len(CODES))
-225 87 print(WIDE, BIG)
-229 88 print(RATIOS, [x / 2 for x in MIXED], FLAGS)
-244 89 print(LIMITS)
-247 90 print([len(s) for s in NUL])
-265 91 print(points())
-271 92 print(grid(), list(grid())[0])
-290 93 print(fixed())
-296 94 a, b = Table(), Table()
-309 95 a.primes.append(23)
-310 96 a.names["x"] = 0
-312 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
-321 99 seen: list[list[int]] = []
-323 100 for i in range(3):
-325 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
-338 102 row[i] = 0
-339 103 seen.append(row)
-341 104 print(seen)
-347 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
-370 107 print(
-398 111 print(
-427 114 for n, name in [
-447 124 if n % 3 == 0:
-448 125 print(n, name)
-454 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
-472 127 print(rows_of_words())
-477 128 try:
-481 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
-l 478 483
-487 131 print(e)
-l 484 496
-497 128 try:
-498 132 try:
-502 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
-l 499 522
-526 135 print(e)
-l 523 535
-536 132 try:
-f 210 537 85 main
-540 7 CODES = {
-548 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
-558 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
-568 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
-581 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
-589 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
-602 24 FLAGS = [True, False, True, True, False, False, True, False]
-615 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
-f 541 624 1 <module>
-627 7 CODES = {
-646 85 def main() -> None:
-651 139 main()
+f 27 56 63 __init__
+59 28 def points() -> list[tuple[int, str, tuple[float, bool]]]:
+64 29 return [
+f 60 79 28 points
+82 41 def grid() -> dict[tuple[int, int], str]:
+86 42 return {
+f 83 101 41 grid
+104 54 def fixed() -> tuple[list[i32], list[u8], list[u64]]:
+111 55 return (
+f 106 141 54 fixed
+144 68 def noisy(n: int) -> int:
+148 69 print("noisy", n)
+149 70 return n
+f 145 150 68 noisy
+153 73 def total(xs: list[int], start: int) -> int:
+157 74 return sum(xs) + start
+f 154 158 73 total
+161 77 def rows_of_words() -> list[list[str]]:
+165 78 return [
+f 162 191 77 rows_of_words
+194 85 def main() -> None:
+209 86 print(CODES, len(CODES))
+211 87 print(WIDE, BIG)
+213 88 print(RATIOS, [x / 2 for x in MIXED], FLAGS)
+222 89 print(LIMITS)
+224 90 print([len(s) for s in NUL])
+235 91 print(points())
+239 92 print(grid(), list(grid())[0])
+249 93 print(fixed())
+254 94 a, b = Table(), Table()
+261 95 a.primes.append(23)
+262 96 a.names["x"] = 0
+264 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
+271 99 seen: list[list[int]] = []
+272 100 for i in range(3):
+273 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
+286 102 row[i] = 0
+287 103 seen.append(row)
+289 104 print(seen)
+291 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
+309 107 print(
+335 111 print(
+362 114 for n, name in [
+379 124 if n % 3 == 0:
+380 125 print(n, name)
+385 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
+401 127 print(rows_of_words())
+404 128 try:
+406 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
+l 405 412
+414 131 print(e)
+l 413 416
+417 132 try:
+419 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
+l 418 436
+438 135 print(e)
+l 437 440
+f 195 441 85 main
+444 7 CODES = {
+453 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
+458 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
+468 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
+481 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+483 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
+496 24 FLAGS = [True, False, True, True, False, False, True, False]
+509 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
+f 445 512 1 <module>
+516 7 CODES = {
+535 85 def main() -> None:
+540 139 main()

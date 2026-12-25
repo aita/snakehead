@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::opt_probe {
 
+inline constexpr const char* snk_file_ = "opt_probe.py";
+
 // L6: @dataclass
 // L7: class Tally:
 struct Tally : snakehead::Object {
@@ -26,7 +28,7 @@ struct Tally : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::dict<snakehead::str, snakehead::Int> counts,
-               snakehead::dict<std::pair<snakehead::Int, bool>, double> sums);
+            snakehead::dict<std::pair<snakehead::Int, bool>, double> sums);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;

@@ -10,4 +10,4 @@ def pairs(it: Iterator[tuple[int, int]]) -> None: may raise ValueError, RuntimeE
 def main() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
-cpp-interface 6d525dea9479a5524a5c7d5a0780412b
+cpp-interface 7c376899fab0a9548ab2b32e94fc75f5

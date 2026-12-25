@@ -2,4 +2,4 @@ snakehead-interface 1
 module tomllib (../../stdlib/tomllib/__init__.py)
 imports tomllib._parser
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError, KeyboardInterrupt, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate
-cpp-interface c74c7b5508ae2f3fd73a66b832725def
+cpp-interface e8d071ff76852c8bb74865019623b3e3

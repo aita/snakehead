@@ -2,33 +2,33 @@ snakehead-sourcemap 1
 file hashes.cppm hashes.py
 file hashes.impl.cpp hashes.py
 21 5 def numbers() -> None:
-29 6 for n in [0, 1, -1, -2, 2**31, 2**61 - 2, 2**61 - 1, 2**61, 1 - 2**61, -(2**61), 2**62, 2**63 - 1, -(2**63), 2**64, -(2**200), 10**40]:
-48 7 print(hash(n))
-55 8 for x in [0.0, -0.0, 1.0, -1.0, -2.0, 0.5, -0.1, 3.14, 1e16, 2.0**61, -(2.0**61), 2.0**62 + 2.0**12, 1e300, -1e-300, 5e-324, 2.2250738585072014e-308]:
-77 9 print(hash(x), hash(-x))
-85 10 x = 1.0
-86 11 y = 1.0
-87 12 for i in range(1000):
-88 13 x *= 2.0
-89 14 y /= 2.0
-90 15 if i % 7 == 0:
-93 16 print(hash(x), hash(y * 3.0))
-102 17 print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) == hash(12345678901))
-f 22 126 5 numbers
-129 20 def texts() -> None:
-137 22 for unit in ["a", "é", "aé", "漢", "a漢", "😀", "aé漢😀", "ÿ", "Ā", "\uffff", "\U00010000", "\x00", "\x7f"]:
-148 23 for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 40]:
-173 24 s = unit * n
-178 25 print(hash(s), hash(s.encode("utf-8")))
-f 130 195 20 texts
-198 28 def groups() -> None:
-211 29 print(hash((1, 2)), hash((-1, 0)), hash((1.5, "a", True)), hash((1, (2, 3))), hash(("", "é", 0)))
-232 30 print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])), hash(frozenset([-1, 2**61])))
-275 31 seen = {(i, str(i)): i for i in range(50)}
-287 32 print(sum(hash(k) % 1000 for k in seen))
-f 199 299 28 groups
-302 35 numbers()
-310 36 texts()
-312 37 groups()
-f 303 314 1 <module>
-317 35 numbers()
+28 6 for n in [0, 1, -1, -2, 2**31, 2**61 - 2, 2**61 - 1, 2**61, 1 - 2**61, -(2**61), 2**62, 2**63 - 1, -(2**63), 2**64, -(2**200), 10**40]:
+49 7 print(hash(n))
+56 8 for x in [0.0, -0.0, 1.0, -1.0, -2.0, 0.5, -0.1, 3.14, 1e16, 2.0**61, -(2.0**61), 2.0**62 + 2.0**12, 1e300, -1e-300, 5e-324, 2.2250738585072014e-308]:
+71 9 print(hash(x), hash(-x))
+76 10 x = 1.0
+77 11 y = 1.0
+78 12 for i in range(1000):
+79 13 x *= 2.0
+80 14 y /= 2.0
+81 15 if i % 7 == 0:
+83 16 print(hash(x), hash(y * 3.0))
+90 17 print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) == hash(12345678901))
+f 22 98 5 numbers
+101 20 def texts() -> None:
+108 22 for unit in ["a", "é", "aé", "漢", "a漢", "😀", "aé漢😀", "ÿ", "Ā", "\uffff", "\U00010000", "\x00", "\x7f"]:
+114 23 for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 40]:
+135 24 s = unit * n
+138 25 print(hash(s), hash(s.encode("utf-8")))
+f 102 147 20 texts
+150 28 def groups() -> None:
+166 29 print(hash((1, 2)), hash((-1, 0)), hash((1.5, "a", True)), hash((1, (2, 3))), hash(("", "é", 0)))
+181 30 print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])), hash(frozenset([-1, 2**61])))
+201 31 seen = {(i, str(i)): i for i in range(50)}
+210 32 print(sum(hash(k) % 1000 for k in seen))
+f 151 218 28 groups
+221 35 numbers()
+226 36 texts()
+227 37 groups()
+f 222 228 1 <module>
+232 35 numbers()

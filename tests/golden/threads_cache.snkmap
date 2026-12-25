@@ -1,142 +1,142 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-35 26 class CacheInfo(NamedTuple):
+37 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
 file threading.cppm ../../stdlib/threading.py
-47 92 class Lock:
-86 577 class Thread:
-188 664 def run() -> None:
-201 665 function(a, b)
-213 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-216 664 def run() -> None:
-217 666 return run
+53 92 class Lock:
+93 577 class Thread:
+197 664 def run() -> None:
+211 665 function(a, b)
+222 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+225 664 def run() -> None:
+226 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
-37 97 def __init__(self) -> None:
-39 98 self._state: int = 0
-46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-49 105 _check_timeout(blocking, timeout)
-52 106 return _lock_acquire(self, blocking, timeout)
-61 108 def release(self) -> None:
-64 113 _lock_release(self)
-70 115 def locked(self) -> bool:
-72 117 return _lock_locked(self)
-76 119 def __enter__(self) -> bool:
-80 120 return _lock_acquire(self, True, -1.0)
-86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-89 123 _lock_release(self)
-112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 593 self._target = target
-118 595 self.name = _newname(_target_name) if name is None or name == "" else name
-136 596 self._ident: int = 0  # set before the thread runs
-137 597 self._started: int = 0
-138 598 self._done: int = 0
-146 600 def start(self) -> None:
-151 606 _thread_start(self, self.name, self.run)
-162 608 def run(self) -> None:
-166 615 target = self._target
-169 616 if target is not None:
-170 617 target()
-182 619 def join(self, timeout: float | None = None) -> None:
-187 626 if self._started == 0:
-189 627 raise RuntimeError("cannot join thread before it is started")
-192 628 if self._ident == get_ident():
-194 629 raise RuntimeError("cannot join current thread")
-197 630 if timeout is None:
-198 631 _thread_join(self, -1.0)
-201 633 _check_range(timeout)
-203 634 _thread_join(self, max(timeout, 0.0))
-211 637 def ident(self) -> int | None:
-213 639 ident = self._ident
-214 640 return ident if ident != 0 else None
-220 642 def is_alive(self) -> bool:
-222 644 return self._started != 0 and not _thread_done(self)
-245 34 def get_ident() -> int:
-255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-265 49 def _lock_release(lock: Lock) -> None: ...
-273 53 def _lock_locked(lock: Lock) -> bool: ...
-279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-297 70 def _thread_done(thread: Thread) -> bool: ...
-303 74 def _isnan(x: float) -> bool: ...
-309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-314 79 raise ValueError("Invalid value NaN (not a number)")
-317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-319 81 raise OverflowError("timestamp out of range for platform time_t")
-325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-328 85 _check_range(timeout)
-330 86 if not blocking and timeout != -1.0:
-332 87 raise ValueError("can't specify a timeout for a non-blocking call")
-335 88 if timeout < 0 and timeout != -1.0:
-337 89 raise ValueError("timeout value must be a non-negative number")
-343 567 def _newname(target: str) -> str:
-350 569 with _counter_lock:
-354 570 _counter += 1
-356 571 n = _counter
-l 353 358
-360 569 with _counter_lock:
-361 572 if target != "":
-363 573 return f"Thread-{n} ({target})"
-371 574 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 400 _counter_lock = Lock()
-387 401 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+43 97 def __init__(self) -> None:
+45 98 self._state: int = 0
+52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+56 105 _check_timeout(blocking, timeout)
+58 106 return _lock_acquire(self, blocking, timeout)
+66 108 def release(self) -> None:
+70 113 _lock_release(self)
+75 115 def locked(self) -> bool:
+77 117 return _lock_locked(self)
+81 119 def __enter__(self) -> bool:
+86 120 return _lock_acquire(self, True, -1.0)
+92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+96 123 _lock_release(self)
+107 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+112 593 self._target = target
+114 595 self.name = _newname(_target_name) if name is None or name == "" else name
+122 596 self._ident: int = 0  # set before the thread runs
+123 597 self._started: int = 0
+124 598 self._done: int = 0
+132 600 def start(self) -> None:
+136 606 _thread_start(self, self.name, self.run)
+146 608 def run(self) -> None:
+150 615 target = self._target
+151 616 if target is not None:
+152 617 target()
+162 619 def join(self, timeout: float | None = None) -> None:
+166 626 if self._started == 0:
+168 627 raise RuntimeError("cannot join thread before it is started")
+171 628 if self._ident == get_ident():
+173 629 raise RuntimeError("cannot join current thread")
+176 630 if timeout is None:
+177 631 _thread_join(self, -1.0)
+179 633 _check_range(timeout)
+180 634 _thread_join(self, max(timeout, 0.0))
+187 637 def ident(self) -> int | None:
+189 639 ident = self._ident
+190 640 return ident if ident != 0 else None
+196 642 def is_alive(self) -> bool:
+198 644 return self._started != 0 and not _thread_done(self)
+204 34 def get_ident() -> int:
+214 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+224 49 def _lock_release(lock: Lock) -> None: ...
+232 53 def _lock_locked(lock: Lock) -> bool: ...
+238 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+246 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+256 70 def _thread_done(thread: Thread) -> bool: ...
+262 74 def _isnan(x: float) -> bool: ...
+268 77 def _check_range(timeout: float) -> None:
+272 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+274 79 raise ValueError("Invalid value NaN (not a number)")
+277 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+280 81 raise OverflowError("timestamp out of range for platform time_t")
+286 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+290 85 _check_range(timeout)
+291 86 if not blocking and timeout != -1.0:
+293 87 raise ValueError("can't specify a timeout for a non-blocking call")
+297 88 if timeout < 0 and timeout != -1.0:
+299 89 raise ValueError("timeout value must be a non-negative number")
+305 567 def _newname(target: str) -> str:
+311 569 with _counter_lock:
+315 570 _counter += 1
+318 571 n = _counter
+l 314 319
+321 569 with _counter_lock:
+322 572 if target != "":
+324 573 return f"Thread-{n} ({target})"
+330 574 return f"Thread-{n}"
+339 30 TIMEOUT_MAX: float = 9223372036.0
+343 400 _counter_lock = Lock()
+345 401 _counter: int = 0
+350 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_cache.cppm threads_cache.py
 0 54 main()
-31 18 class Shape:
+34 18 class Shape:
 file threads_cache.impl.cpp threads_cache.py
 0 54 main()
-27 19 def __init__(self, side: int) -> None:
-29 20 self.side = side
-33 22 @cache
-35 24 return self.side * self.side * times
-40 22 @cache
-f 41 46 22 area
-65 8 @lru_cache(maxsize=8)
-72 10 return "value " + str(n)
-f 66 77 8 small
-84 8 @lru_cache(maxsize=8)
-l 101 113
-l 114 116
-f 152 163 8 small
+28 19 def __init__(self, side: int) -> None:
+30 20 self.side = side
+34 22 @cache
+36 24 return self.side * self.side * times
+41 22 @cache
+f 42 46 22 area
+53 8 @lru_cache(maxsize=8)
+58 10 return "value " + str(n)
+f 54 60 8 small
+67 8 @lru_cache(maxsize=8)
+l 83 96
+l 97 98
+f 133 141 8 small
+168 13 @cache
+173 15 return n if n < 2 else every(n - 1) + n
+f 169 182 13 every
 189 13 @cache
-195 15 return n if n < 2 else every(n - 1) + n
-f 190 209 13 every
-216 13 @cache
-l 231 240
-l 241 243
-f 269 280 13 every
-302 22 @cache
-l 319 329
-l 330 332
-372 30 def work(seed: int, bad: list[str]) -> None:
-380 31 for i in range(1500):
-386 32 n = (i * seed) % 11
-390 33 if small(n) != "value " + str(n):
-395 34 bad.append("small")
-400 35 if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
-405 36 bad.append("every")
-408 37 s = SHAPES[(i * seed) % 20]
-415 38 if s.area(n) != s.side * s.side * n:
-421 39 bad.append("area")
-f 373 426 30 work
-429 42 def main() -> None:
-434 43 bad: list[str] = []
-435 44 ts = [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]
-469 45 for t in ts:
-474 46 t.start()
-477 47 for t in ts:
-482 48 t.join()
-487 49 info = small.cache_info()
-490 50 print(bad, info.currsize <= 8, info.hits + info.misses, every.cache_info().currsize)
-f 430 498 42 main
-501 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
-509 8 @lru_cache(maxsize=8)
-516 13 @cache
-523 22 @cache
-530 27 SHAPES: list[Shape] = [Shape(i) for i in range(20)]
-f 502 545 1 <module>
-548 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
-564 42 def main() -> None:
-569 54 main()
+l 204 212
+l 213 214
+f 242 250 13 every
+273 22 @cache
+l 288 297
+l 298 299
+342 30 def work(seed: int, bad: list[str]) -> None:
+347 31 for i in range(1500):
+350 32 n = (i * seed) % 11
+354 33 if small(n) != "value " + str(n):
+358 34 bad.append("small")
+363 35 if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
+368 36 bad.append("every")
+371 37 s = SHAPES[(i * seed) % 20]
+378 38 if s.area(n) != s.side * s.side * n:
+383 39 bad.append("area")
+f 343 388 30 work
+391 42 def main() -> None:
+395 43 bad: list[str] = []
+396 44 ts = [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]
+420 45 for t in ts:
+422 46 t.start()
+424 47 for t in ts:
+426 48 t.join()
+429 49 info = small.cache_info()
+431 50 print(bad, info.currsize <= 8, info.hits + info.misses, every.cache_info().currsize)
+f 392 435 42 main
+438 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
+444 8 @lru_cache(maxsize=8)
+454 13 @cache
+464 22 @cache
+475 27 SHAPES: list[Shape] = [Shape(i) for i in range(20)]
+f 439 490 1 <module>
+494 1 """functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
+510 42 def main() -> None:
+515 54 main()

@@ -10,4 +10,4 @@ def tx(db: DB) -> _GeneratorContextManager[DB]: may raise RecursionError; may al
 def use(db: DB, n: int | None) -> int: may raise RecursionError, ValueError, RuntimeError, BaseException; may allocate; escapes db
 def $init() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 6d7870398931bface2dfe652182d09e5
+cpp-interface 2cf574e9207c119f6a611054ad678270

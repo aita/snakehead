@@ -3,58 +3,57 @@ file places_in_lists.cppm places_in_lists.py
 0 58 main()
 file places_in_lists.impl.cpp places_in_lists.py
 0 58 main()
-22 5 def at(xs: list[int], i: int) -> str:
-33 6 try:
-37 7 return str(xs[i])
-l 34 44
-48 9 return str(e)
-l 45 53
-54 6 try:
-f 23 56 5 at
-59 12 def put(xs: list[int], i: int) -> str:
-70 13 try:
-73 14 xs[i] = i
-75 15 return str(xs)
-l 71 81
-85 17 return str(e)
-l 82 90
-91 13 try:
-f 60 93 12 put
-96 20 def part(xs: list[tuple[int, str]], i: int) -> str:
-106 21 try:
-110 22 return xs[i][1]
-l 107 113
-117 24 return str(e)
-l 114 122
-123 21 try:
-f 97 125 20 part
-128 27 def near(xs: list[int], i: int, d: dict[int, int]) -> int:
-134 28 n = 0
-137 29 if i > 0 and xs[i - 1] == 0:
-141 30 n += 1
-150 31 if i < len(xs) - 1 and xs[i + 1] == 0 and i in d and d[i] > 1:
-159 32 n += 10
-168 33 if xs[i] == 0 and i >= 0 and xs[-i] == 0:
-171 34 n += 100
-176 35 if i > 1 and (m := xs[i - 2]) > 0 and m < 9:
-179 36 n += m * 1000
-182 37 return n
-f 130 183 27 near
-186 40 def main() -> None:
-191 41 far = 2**63 - 1
-198 42 lists: list[list[int]] = [[], [5], [5, 6, 7]]
-203 43 for xs in lists:
-207 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
-219 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
-250 46 for k in range(-4, 5):
-257 47 print(k, at(xs, k), end=" ")
-263 48 print()
-266 49 ys = [0, 1, 0, 0, 3, 0]
-269 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-330 51 try:
-333 52 near(ys, 6, {})
-l 331 336
-340 54 print(e)
-l 337 349
-350 51 try:
-f 187 351 40 main
+23 5 def at(xs: list[int], i: int) -> str:
+29 6 try:
+31 7 return str(xs[i])
+l 30 35
+37 9 return str(e)
+l 36 39
+40 6 try:
+f 24 41 5 at
+44 12 def put(xs: list[int], i: int) -> str:
+50 13 try:
+51 14 xs[i] = i
+53 15 return str(xs)
+l 51 56
+58 17 return str(e)
+l 57 60
+61 13 try:
+f 45 62 12 put
+65 20 def part(xs: list[tuple[int, str]], i: int) -> str:
+70 21 try:
+72 22 return xs[i][1]
+l 71 75
+77 24 return str(e)
+l 76 79
+80 21 try:
+f 66 81 20 part
+84 27 def near(xs: list[int], i: int, d: dict[int, int]) -> int:
+89 28 n = 0
+92 29 if i > 0 and xs[i - 1] == 0:
+96 30 n += 1
+102 31 if i < len(xs) - 1 and xs[i + 1] == 0 and i in d and d[i] > 1:
+109 32 n += 10
+117 33 if xs[i] == 0 and i >= 0 and xs[-i] == 0:
+120 34 n += 100
+125 35 if i > 1 and (m := xs[i - 2]) > 0 and m < 9:
+128 36 n += m * 1000
+131 37 return n
+f 86 132 27 near
+135 40 def main() -> None:
+139 41 far = 2**63 - 1
+150 42 lists: list[list[int]] = [[], [5], [5, 6, 7]]
+153 43 for xs in lists:
+154 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
+167 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
+187 46 for k in range(-4, 5):
+191 47 print(k, at(xs, k), end=" ")
+196 48 print()
+199 49 ys = [0, 1, 0, 0, 3, 0]
+201 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
+244 51 try:
+245 52 near(ys, 6, {})
+l 245 247
+249 54 print(e)
+l 248 251
+f 136 252 40 main

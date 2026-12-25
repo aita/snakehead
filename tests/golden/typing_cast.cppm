@@ -18,6 +18,12 @@ export module typing_cast;
 
 import snakehead;
 
+export namespace snk::typing_cast {
+
+inline constexpr const char* snk_file_ = "typing_cast.py";
+
+}  // namespace snk::typing_cast
+
 namespace snk::typing_cast {
 
 template <class... Ts>
@@ -110,7 +116,8 @@ void main();
 // typing_cast.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (typing_cast.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (typing_cast.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L92: main()

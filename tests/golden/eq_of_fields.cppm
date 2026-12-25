@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::eq_of_fields {
 
+inline constexpr const char* snk_file_ = "eq_of_fields.py";
+
 // L6: @dataclass
 // L7: class Node:
 struct Node : snakehead::Object {
@@ -71,7 +73,8 @@ struct Own : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int k{};
     snakehead::member<Own> o{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
     SNK_SMALL void init_(snakehead::Int k, Own* o = nullptr);
@@ -135,10 +138,15 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // eq_of_fields.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_of_fields.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_of_fields.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L71: l = L() n = Node(1, Node(2, Node(1))) print(l.has(n)) l.head = Node(1, Node(2, Node(1))) print(l.has(n), l.has(Node(1))) nn = n.next assert nn is not None print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None) go(l, P(1), None) go(l, Q(1), P(1)) t = (n, l.p) print(t == (l.head, l.p), (l.p, 1) == (P(1), 1), [l.p] == [P(1)], {"a": l.head} == {"a": n},)
+// L71: l = L() n = Node(1, Node(2, Node(1))) print(l.has(n)) l.head = Node(1, Node(2, Node(1)))
+//         print(l.has(n), l.has(Node(1))) nn = n.next assert nn is not None print(n == nn.next,
+//         nn.next == n, nn.next == n.next, n == n.next, n.next != None) go(l, P(1), None) go(l,
+//         Q(1), P(1)) t = (n, l.p) print(t == (l.head, l.p), (l.p, 1) == (P(1), 1), [l.p] ==
+//         [P(1)], {"a": l.head} == {"a": n},)
 void snk_h_start();
 
 }  // namespace snk::eq_of_fields

@@ -6,4 +6,4 @@ class Closable: heap
 class Seekable: heap
   def seek(pos: int, whence: int) -> int: virtual; noalloc; overridden in io.BufferedReader, io.TextIOWrapper
   def tell() -> int: virtual; noalloc; overridden in io.BufferedReader, io.TextIOWrapper
-cpp-interface 21280d62a25fc655889e809ae06aa26b
+cpp-interface 32c77a4e6bc6d1e8b3661a37bb2fd78c

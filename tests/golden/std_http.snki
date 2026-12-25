@@ -4,4 +4,4 @@ imports http
 def show() -> None: may raise ValueError, KeyError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 7921f16e6cade3664397cf2ecae13d9f
+cpp-interface aea8b1be10fcc9b4efe553552e318ca0

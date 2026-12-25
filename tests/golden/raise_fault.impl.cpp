@@ -19,41 +19,26 @@ import math;
 
 namespace snk::raise_fault {
 
-void Empty::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr,
-                                       false, 0, &Empty::descriptor};
-const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor,
-                                              &Empty::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Empty"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Empty>, 2,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception>};
-
 // L13: def checked_sqrt(x: float) -> float:
 double checked_sqrt(double x)
 {
-    static constexpr snakehead::Function fn_{"checked_sqrt", "raise_fault.py", 13};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("checked_sqrt", 13, double);
+
     if (x < 0) {
         // L15: raise ValueError(f"math domain error: {x}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("math domain error: ", x))),
-                  15);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                snakehead::box(snakehead::format("math domain error: ", x))), 15);
     }
     // L16: return math.sqrt(x)
-    double tmp_1 = snakehead::math::sqrt(x);
-    SNK_CHECK(16);
+    double tmp_1 = snakehead::math::sqrt(x);  SNK_CHECK(16);
     return tmp_1;
 }
 
 // L19: def kind(n: int) -> str:
 snakehead::str kind(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"kind", "raise_fault.py", 19};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("kind", 19, snakehead::str);
+
     if (n == 0) {
         return "zero";
     }
@@ -64,24 +49,23 @@ snakehead::str kind(snakehead::Int n)
         return "negative";
     }
     // L26: raise RuntimeError("unreachable")
-    SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("unreachable"))),
-              26);
+    SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
+            snakehead::box(snakehead::str("unreachable"))), 26);
 }
 
 // L29: def first(xs: list[int]) -> int:
 snakehead::Int first(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"first", "raise_fault.py", 29};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("first", 29, snakehead::Int);
+
     if (snakehead::len(xs) == 0) {
         // L31: raise Empty()
         SNK_RAISE(snakehead::make<Empty>(), 31);
     }
     if (xs.unchecked(0) < 0) {
         // L33: raise IndexError("negative head")
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("negative head"))),
-                  33);
+        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
+                snakehead::box(snakehead::str("negative head"))), 33);
     }
     return xs.unchecked(0);
 }
@@ -89,9 +73,8 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
 // L37: def pick(d: dict[str, int], k: str) -> int:
 snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k)
 {
-    static constexpr snakehead::Function fn_{"pick", "raise_fault.py", 37};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("pick", 37, snakehead::Int);
+
     if (d.contains(k)) {
         // L39: return d[k]
         snakehead::Int item_1{};
@@ -105,57 +88,37 @@ snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 // L43: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "raise_fault.py", 43};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 43, void);
+
     // L44: print(checked_sqrt(16.0))
-    double checked_sqrt_1 = ::snk::raise_fault::checked_sqrt(16.0);
-    SNK_CHECK(44);
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>);
-    snakehead::print(checked_sqrt_1);
-    snakehead::shadow::safe_point();
+    double checked_sqrt_1 = ::snk::raise_fault::checked_sqrt(16.0);  SNK_CHECK(44);
+            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1,
+                    (snakehead::list<snakehead::Int>) xs);
+    snakehead::print(checked_sqrt_1);  SNK_GC();
     // L45: print(kind(3), kind(0), kind(-2))
-    snakehead::str kind_1 = ::snk::raise_fault::kind(3);
-    SNK_CHECK(45);
-    snakehead::str kind_2 = ::snk::raise_fault::kind(0);
-    SNK_CHECK(45);
-    snakehead::str kind_3 = ::snk::raise_fault::kind(-2);
-    SNK_CHECK(45);
-    snakehead::print(kind_1, kind_2, kind_3);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+    snakehead::str kind_1 = ::snk::raise_fault::kind(3);  SNK_CHECK(45);
+    snakehead::str kind_2 = ::snk::raise_fault::kind(0);  SNK_CHECK(45);
+    snakehead::str kind_3 = ::snk::raise_fault::kind(-2);  SNK_CHECK(45);
+    snakehead::print(kind_1, kind_2, kind_3);  SNK_CHECK_GC(45);
     // L46: print(pick({"a": 1, "b": 2}, "b"))
-    snakehead::Int pick_1 = ::snk::raise_fault::pick(snakehead::dict<snakehead::str,
-                                                     snakehead::Int>{{"a", 1}, {"b", 2}}, "b");
-    SNK_CHECK(46);
-    snakehead::print(pick_1);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
+    snakehead::Int pick_1 = ::snk::raise_fault::pick(
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}}, "b");
+            SNK_CHECK(46);
+    snakehead::print(pick_1);  SNK_CHECK_GC(46);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
-                                                                             snakehead::list<snakehead::Int>()};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (snakehead::list<snakehead::Int> xs : snk_held_1) {
-            snakehead::shadow::root<1>(snk_roots_, xs);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(47);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L49: print(first(xs))
-                    snakehead::Int first_1 = ::snk::raise_fault::first(xs);
-                    SNK_CHECK(49);
-                    snakehead::print(first_1);
-                    SNK_CHECK(49);
-                },
-                snakehead::except<Empty>([&](Empty*) {
-                    snakehead::print("empty");
-                }),
-                snakehead::finally([&] {
-                    snakehead::print("checked", snakehead::len(xs));
-                }));
-            SNK_PASS
+        auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{
+                snakehead::list<snakehead::Int>{4, 5}, snakehead::list<snakehead::Int>()};
+                SNK_KEEP(snk_held_1); SNK_GC();
+        for (snakehead::list<snakehead::Int> xs : snk_held_1) {  SNK_KEEP(xs); SNK_GC_POLL(47);
+            SNK_TRY {
+                // L49: print(first(xs))
+                snakehead::Int first_1 = ::snk::raise_fault::first(xs);  SNK_CHECK(49);
+                snakehead::print(first_1);  SNK_CHECK(49);
+            } SNK_EXCEPT(Empty) {
+                snakehead::print("empty");
+            } SNK_FINALLY {
+                snakehead::print("checked", snakehead::len(xs));
+            } SNK_END_TRY
         }
     }
 }
@@ -163,14 +126,13 @@ void main()
 // raise_fault.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "raise_fault.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::math::snk_h_init();
-    SNK_CHECK(6);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(6);
 }
 
-// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -188,10 +150,20 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::raise_fault::snk_h_init();
-    SNK_CHECK(43);
-    ::snk::raise_fault::main();
-    SNK_CHECK(57);
+
+    ::snk::raise_fault::snk_h_init();  SNK_CHECK(43);
+    ::snk::raise_fault::main();  SNK_CHECK(57);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Empty::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr,
+        false, 0, &Empty::descriptor};
+const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor,
+        &Empty::gc_type, "__main__", snakehead::type_id("__main__", "Empty"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Empty>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 }  // namespace snk::raise_fault

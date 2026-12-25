@@ -16,6 +16,12 @@ export module local_declared;
 
 import snakehead;
 
+export namespace snk::local_declared {
+
+inline constexpr const char* snk_file_ = "local_declared.py";
+
+}  // namespace snk::local_declared
+
 namespace snk::local_declared {
 
 template <class... Ts>
@@ -69,7 +75,8 @@ snakehead::Int closure();
 // local_declared.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (local_declared.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (local_declared.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L54: print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())

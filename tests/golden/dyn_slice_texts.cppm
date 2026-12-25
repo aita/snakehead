@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::dyn_slice_texts {
 
+inline constexpr const char* snk_file_ = "dyn_slice_texts.py";
+
 // L3: class Plain:
 struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -39,14 +41,22 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // dyn_slice_texts.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_slice_texts.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_slice_texts.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+// L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True,
+//         frozenset({1})]:
 void snk_h_start();
 
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Plain>())); }, "Plain", 0, nullptr, 0, &snakehead::dyn::clone_object<Plain>};
+inline const snakehead::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Plain*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Plain>())); },
+        "Plain", 0, nullptr, 0, &snakehead::dyn::clone_object<Plain>};
 inline const bool snk_dyn_Plain_registered_ = snakehead::dyn::register_class(&snk_dyn_Plain_);
 
 }  // namespace snk::dyn_slice_texts

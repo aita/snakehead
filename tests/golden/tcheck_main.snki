@@ -4,4 +4,4 @@ imports tcheck_a tcheck_b tcheck_shapes
 def main() -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError; may allocate
-cpp-interface 7611dd7efd5e679671bd9143c9c243ce
+cpp-interface a7c36da7450ef56cc44c9017b2ea7397

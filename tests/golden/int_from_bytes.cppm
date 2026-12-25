@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::int_from_bytes {
 
+inline constexpr const char* snk_file_ = "int_from_bytes.py";
+
 // L6: def told(b: bytes, note: str) -> bytes:
 SNK_SMALL snakehead::bytes told(snakehead::bytes b, snakehead::str note);
 
@@ -26,7 +28,8 @@ void main();
 // int_from_bytes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_from_bytes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_from_bytes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L37: main()

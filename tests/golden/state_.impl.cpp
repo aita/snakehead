@@ -15,29 +15,17 @@ import snakehead;
 
 namespace snk::state_ {
 
-void Flaky::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Flaky::gc_type{sizeof(Flaky), &snakehead::trace_object<Flaky>, nullptr,
-                                       false, 0, &Flaky::descriptor};
-const snakehead::Descriptor Flaky::descriptor{"state.Flaky", &snakehead::Exception::descriptor,
-                                              &Flaky::gc_type, "state",
-                                              snakehead::type_id("state", "Flaky"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Flaky>, 2,
-                                              snakehead::ancestors<snakehead::BaseException,
-                                              snakehead::Exception>};
-
 // state.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "state.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::state_::TRIES = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::state_::TRIES = snakehead::stored_global<snakehead::list<snakehead::Int>>(
+            snakehead::list<snakehead::Int>());  SNK_GC();
 }
 
-// The module's initialisation (state.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (state.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -55,5 +43,16 @@ void snk_h_init()
         snk_h_done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Flaky::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Flaky::gc_type{sizeof(Flaky), &snakehead::trace_object<Flaky>, nullptr,
+        false, 0, &Flaky::descriptor};
+const snakehead::Descriptor Flaky::descriptor{"state.Flaky", &snakehead::Exception::descriptor,
+        &Flaky::gc_type, "state", snakehead::type_id("state", "Flaky"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Flaky>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
 
 }  // namespace snk::state_

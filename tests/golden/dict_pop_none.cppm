@@ -19,11 +19,12 @@ import snakehead;
 
 export namespace snk::dict_pop_none {
 
+inline constexpr const char* snk_file_ = "dict_pop_none.py";
+
 // L8: class Colour(Enum):
 enum class Colour { RED };
 inline constexpr snakehead::Descriptor Colour_type_{"Colour", nullptr, nullptr, "__main__",
-                                                    snakehead::type_id("__main__", "Colour"),
-                                                    snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Colour"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Colour, 1> enum_members_(Colour)
 {
@@ -74,10 +75,11 @@ inline std::string to_text(Colour c) { return std::string("Colour.") + enum_name
 inline std::string repr_text(Colour c)
 {
     return std::string("<Colour.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) +
-">";
+        ">";
 }
 
-inline std::uint64_t hash_key(Colour c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Colour c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Colour a, Colour b) { return a == b; }
 
 }  // namespace snk::dict_pop_none
@@ -178,7 +180,8 @@ void main();
 // dict_pop_none.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_pop_none.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_pop_none.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: from collections import Counter

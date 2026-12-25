@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::protocol_or_str {
 
+inline constexpr const char* snk_file_ = "protocol_or_str.py";
+
 // L6: class PathLike(Protocol):
 struct PathLike : snakehead::Object {
 
@@ -25,7 +27,8 @@ struct PathLike : snakehead::Object {
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
-// a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the object's
+// a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the
+//         object's
 template <class T>
 struct PathLike_of final : PathLike {
     static const snakehead::GcType gc_type;
@@ -54,14 +57,10 @@ template <class T> void PathLike_of<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType PathLike_of<T>::gc_type{sizeof(PathLike_of<T>),
-                                                                   &snakehead::trace_object<PathLike_of<T>>,
-                                                                   nullptr, false, 0,
-                                                                   &PathLike_of<T>::descriptor};
+        &snakehead::trace_object<PathLike_of<T>>, nullptr, false, 0, &PathLike_of<T>::descriptor};
 template <class T> const snakehead::Descriptor PathLike_of<T>::descriptor{"PathLike", nullptr,
-                                                                          &PathLike_of<T>::gc_type,
-                                                                          nullptr, 0,
-                                                                          snakehead::Kind::Class, 0,
-                                                                          snakehead::object_offset_of<PathLike_of<T>>};
+        &PathLike_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<PathLike_of<T>>};
 
 // what PathLike asks of a class (the checker has checked the types)
 template <class T>
@@ -97,9 +96,9 @@ struct There : Here {
 SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p);
 
 // L29: def second(a: str, p: str | PathLike | None = None) -> str:
-SNK_SMALL snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
-                                std::monostate> p = std::variant<PathLike*, snakehead::str,
-                                std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str second(snakehead::str a,
+        std::variant<PathLike*, snakehead::str, std::monostate> p =
+        std::variant<PathLike*, snakehead::str, std::monostate>{std::in_place_index<2>});
 
 // L33: def main() -> None:
 void main();
@@ -107,7 +106,8 @@ void main();
 // protocol_or_str.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (protocol_or_str.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (protocol_or_str.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L42: main()

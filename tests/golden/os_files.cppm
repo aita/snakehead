@@ -20,6 +20,12 @@ export module os_files;
 import snakehead;
 import os;
 
+export namespace snk::os_files {
+
+inline constexpr const char* snk_file_ = "os_files.py";
+
+}  // namespace snk::os_files
+
 namespace snk::os_files {
 
 template <class... Ts>
@@ -131,10 +137,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // os_files.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_files.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_files.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """os: directories, files by path and by descriptor, stat, links, walk, the environment.""" import errno import os import stat ROOT = "build/os_files.tmp" class Named:
+// L1: """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+//         import errno import os import stat ROOT = "build/os_files.tmp" class Named:
 void snk_h_start();
 
 }  // namespace snk::os_files

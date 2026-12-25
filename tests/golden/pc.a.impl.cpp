@@ -20,31 +20,24 @@ namespace snk::pc::a {
 // pc/a.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "pc/a.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::pc::a::snk_h_at = 2;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    ::snk::pc::b::snk_h_init();
-    SNK_CHECK(2);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::pc::a::snk_h_at = 2;  SNK_ROOTS((snakehead::Int) load_1);
+    ::snk::pc::b::snk_h_init();  SNK_CHECK_GC(2);
+
     ::snk::pc::a::snk_h_at = 4;
+
     ::snk::pc::a::LIMIT = 7;
     ::snk::pc::a::snk_h_at = 5;
     // L5: print("a: end", b.load(), b.read())
-    snakehead::Int load_1 = ::snk::pc::b::load();
-    snakehead::shadow::root<0>(snk_roots_, load_1);
-    SNK_CHECK(5);
-    snakehead::Int read_1 = ::snk::pc::b::read();
-    SNK_CHECK(5);
-    snakehead::print("a: end", load_1, read_1);
-    snakehead::shadow::root<0>(snk_roots_, load_1);
-    SNK_CHECK(5);
-    snakehead::shadow::safe_point();
+    snakehead::Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK(5);
+    snakehead::Int read_1 = ::snk::pc::b::read();  SNK_CHECK(5);
+    snakehead::print("a: end", load_1, read_1);  SNK_KEEP(load_1); SNK_CHECK_GC(5);
     ::snk::pc::a::snk_h_at = 2147483647;
 }
 
-// The module's initialisation (pc/a.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (pc/a.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::eq_asked {
 
+inline constexpr const char* snk_file_ = "eq_asked.py";
+
 // L3: class V:
 struct V : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -49,10 +51,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // eq_asked.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_asked.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_asked.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L21: v = V(1) print(v == 1, 1 == v, v != 1, 2 != v, v == 1.5, 1.0 == v, v == True, True == v, v == "a", "a" == v, v != "a", v == None,)
+// L21: v = V(1) print(v == 1, 1 == v, v != 1, 2 != v, v == 1.5, 1.0 == v, v == True, True == v, v
+//         == "a", "a" == v, v != "a", v == None,)
 void snk_h_start();
 
 }  // namespace snk::eq_asked

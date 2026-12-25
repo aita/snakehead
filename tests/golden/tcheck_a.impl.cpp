@@ -21,47 +21,33 @@ namespace snk::tcheck_a {
 // L13: def describe(s: Shape) -> str:
 SNK_SMALL snakehead::str describe(::snk::tcheck_shapes::Shape* s)
 {
-    static constexpr snakehead::Function fn_{"describe", "tcheck_a.py", 13};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("describe", 13, snakehead::str);  SNK_ROOTS(s, (snakehead::str) label_1);
+
     // L14: return "a " + s.label()
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::str label_1 = s->label();
-    snakehead::shadow::root<1>(snk_roots_, label_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    snakehead::str label_1 = s->label();  SNK_KEEP(label_1); SNK_DROP(s); SNK_CHECK_GC(14);
     return "a " + label_1;
 }
 
 // L17: def named(x: B) -> str:
 SNK_SMALL snakehead::str named(::snk::tcheck_b::B* x)
 {
-    static constexpr snakehead::Function fn_{"named", "tcheck_a.py", 17};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("named", 17, snakehead::str);  SNK_ROOTS(x, (snakehead::str) text_1);
+
     // L18: return "named " + x.text()
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::str text_1 = x->text();
-    snakehead::shadow::root<1>(snk_roots_, text_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
+    snakehead::str text_1 = x->text();  SNK_KEEP(text_1); SNK_DROP(x); SNK_CHECK_GC(18);
     return "named " + text_1;
 }
 
 // tcheck_a.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "tcheck_a.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     snakehead::print("a top", false);
 }
 
-// The module's initialisation (tcheck_a.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tcheck_a.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

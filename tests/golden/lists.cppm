@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::lists {
 
+inline constexpr const char* snk_file_ = "lists.py";
+
 // L7: def main() -> None:
 void main();
 

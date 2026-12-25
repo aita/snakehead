@@ -17,13 +17,16 @@ import snakehead;
 
 export namespace snk::constant_raises {
 
+inline constexpr const char* snk_file_ = "constant_raises.py";
+
 // L6: def main() -> None:
 void main();
 
 // constant_raises.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (constant_raises.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (constant_raises.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L38: main()

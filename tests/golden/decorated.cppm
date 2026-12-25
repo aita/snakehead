@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::decorated {
 
+inline constexpr const char* snk_file_ = "decorated.py";
+
 struct K;
 
 // L21: @twice def local(x: int) -> int:
@@ -65,7 +67,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // decorated.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decorated.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorated.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L28: def main() -> None:

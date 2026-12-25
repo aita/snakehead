@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::str_grow {
 
+inline constexpr const char* snk_file_ = "str_grow.py";
+
 // L8: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -97,7 +99,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // str_grow.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (str_grow.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (str_grow.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L13: kept:

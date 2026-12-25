@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file print_argument_order.cppm print_argument_order.py
 0 33 main()
-21 6 class P:
+24 6 class P:
 file print_argument_order.impl.cpp print_argument_order.py
 0 33 main()
-21 7 def __init__(self, n: int) -> None:
-23 8 self.n = n
-27 10 def __str__(self) -> str:
+22 7 def __init__(self, n: int) -> None:
+24 8 self.n = n
+28 10 def __str__(self) -> str:
 32 11 print("str")
 33 12 return "P"
-f 28 34 10 __str__
-49 15 def g() -> int:
-54 16 print("g")
-55 17 return 1
-f 50 56 15 g
-59 20 def main() -> None:
-79 21 q = P(7)
-82 22 print()
-84 23 print("one")
-87 24 print(P(1))
-97 25 print(P(1), g())
-109 26 print(P(2), q.n)
-121 27 print(P(3), g(), sep="-")
-133 28 print(P(4), g(), end="!")
-144 29 print()
-f 60 146 20 main
+f 29 34 10 __str__
+37 15 def g() -> int:
+41 16 print("g")
+42 17 return 1
+f 38 43 15 g
+46 20 def main() -> None:
+61 21 q = P(7)
+62 22 print()
+63 23 print("one")
+65 24 print(P(1))
+69 25 print(P(1), g())
+76 26 print(P(2), q.n)
+83 27 print(P(3), g(), sep="-")
+91 28 print(P(4), g(), end="!")
+98 29 print()
+f 47 99 20 main

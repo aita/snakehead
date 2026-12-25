@@ -23,7 +23,7 @@ namespace snk::written_names {
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
 Words::Words(snakehead::KeyOrder<4> snk_h_keys, snakehead::str text, snakehead::str sep,
-             snakehead::Int i, snakehead::Int keys)
+        snakehead::Int i, snakehead::Int keys)
     : text(text),
       sep(sep),
       i(i),
@@ -41,7 +41,7 @@ snakehead::str Words::repr_() const
         switch (keys_.order[snk_h_i]) {
         case 0:
             snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'text': ",
-                                           snakehead::repr(text));
+                    snakehead::repr(text));
             break;
         case 1:
             snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'sep': ", snakehead::repr(sep));
@@ -61,24 +61,9 @@ snakehead::str Words::repr_() const
 bool Words::eq_(const Words* snk_h_other) const
 {
     return this == snk_h_other || keys_.same_keys(snk_h_other->keys_) &&
-           text == snk_h_other->text && sep == snk_h_other->sep && i == snk_h_other->i &&
-    keys == snk_h_other->keys;
+            text == snk_h_other->text && sep == snk_h_other->sep && i == snk_h_other->i &&
+            keys == snk_h_other->keys;
 }
-
-void Words::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->text);
-    snakehead::trace(t, this->sep);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->keys);
-}
-
-const snakehead::GcType Words::gc_type{sizeof(Words), &snakehead::trace_object<Words>, nullptr,
-                                       false, 0, &Words::descriptor};
-const snakehead::Descriptor Words::descriptor{"Words", nullptr, &Words::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Words"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Words>};
 
 // (the __init__ @dataclass generates)
 void Pair::init_(snakehead::Int snk_u_this_, snakehead::Int other)
@@ -91,7 +76,7 @@ void Pair::init_(snakehead::Int snk_u_this_, snakehead::Int other)
 bool Pair::eq_(const Pair* snk_h_other) const
 {
     return this == snk_h_other || snk_u_this_ == snk_h_other->snk_u_this_ &&
-           other == snk_h_other->other;
+            other == snk_h_other->other;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
@@ -154,19 +139,6 @@ bool Pair::ge_(const Pair* snk_h_other) const
     return true;
 }
 
-void Pair::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->snk_u_this_);
-    snakehead::trace(t, this->other);
-}
-
-const snakehead::GcType Pair::gc_type{sizeof(Pair), &snakehead::trace_object<Pair>, nullptr, false,
-                                      0, &Pair::descriptor};
-const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Pair"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Pair>};
-
 // (the __init__ @dataclass generates)
 void Base::init_(snakehead::Int other_)
 {
@@ -178,18 +150,6 @@ bool Base::eq_(const Base* snk_h_other) const
 {
     return this == snk_h_other || type == snk_h_other->type && other_ == snk_h_other->other_;
 }
-
-void Base::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->other_);
-}
-
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Base"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Base>};
 
 // (the __init__ @dataclass generates)
 void Derived::init_(snakehead::Int other_, snakehead::Int other)
@@ -203,23 +163,8 @@ bool Derived::eq_(const Base* snk_h_other_) const
 {
     const Derived* snk_h_other = static_cast<const Derived*>(snk_h_other_);
     return this == snk_h_other || type == snk_h_other->type &&
-           (other_ == snk_h_other->other_ && other == snk_h_other->other);
+            (other_ == snk_h_other->other_ && other == snk_h_other->other);
 }
-
-void Derived::trace_fields(snakehead::Tracer& t) const
-{
-    Base::trace_fields(t);
-    snakehead::trace(t, this->other);
-}
-
-const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
-                                         Base::gc_type.finalize, false, 0, &Derived::descriptor};
-const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Derived"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Derived>, 1,
-                                                snakehead::ancestors<Base>};
 
 // (tuple order: the first field that differs decides)
 bool Point::lt_(const Point& snk_h_other) const
@@ -245,47 +190,26 @@ bool Point::le_(const Point& snk_h_other) const
     return true;
 }
 
-void Point::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->other);
-}
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
-
 counter::counter(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool counter::snk_h_step(snakehead::Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"counter", "written_names.py", 41};
+    SNK_PART_OF("counter", 41);
+
     const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
+    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         resume = 0;
-        while (resume < n) {
-            snakehead::shadow::safe_point();
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        while (resume < n) {  SNK_GC(); SNK_LEAVE_POLL();
             // L44: yield resume * 10
-            snakehead::shadow::root<1>(snk_roots_, out = resume * 10);
+            out = resume * 10;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 44);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 1:;  SNK_LEAVE_CHECK(44);
             resume += 1;
         }
     }
@@ -317,6 +241,108 @@ bool counter::next(snakehead::Int& out)
     return yielded_;
 }
 
+// L48: def main() -> None:
+void main()
+{
+    SNK_DEF("main", 48, void);
+    SNK_ROOTS((snakehead::stack<Words>) words_obj, (snakehead::stack<Words>) words_obj_1,
+            (snakehead::stack<Pair>) pair_obj, (snakehead::stack<Pair>) pair_obj_1,
+            (snakehead::stack<Pair>) pair_obj_2, (snakehead::stack<Pair>) pair_obj_3,
+            (snakehead::stack<Pair>) pair_obj_4, (snakehead::stack<Pair>) pair_obj_5,
+            (snakehead::stack<Derived>) derived_obj, (snakehead::stack<Derived>) derived_obj_1,
+            (snakehead::stack<Derived>) derived_obj_2, (Words*) w, (Words*) v, (Base*) a, (Base*) b,
+            (snakehead::list<snakehead::Int>) snk_h_comp_58_15, (snakehead::Int) snk_h_elt_58_15,
+            (::snk::written_names::counter*) counter_1);
+
+    snakehead::stack<Words> words_obj;  SNK_KEEP(words_obj);
+    snakehead::stack<Words> words_obj_1;  SNK_KEEP(words_obj_1);
+    snakehead::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
+    snakehead::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
+    snakehead::stack<Pair> pair_obj_2;  SNK_KEEP(pair_obj_2);
+    snakehead::stack<Pair> pair_obj_3;  SNK_KEEP(pair_obj_3);
+    snakehead::stack<Pair> pair_obj_4;  SNK_KEEP(pair_obj_4);
+    snakehead::stack<Pair> pair_obj_5;  SNK_KEEP(pair_obj_5);
+    snakehead::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
+    snakehead::stack<Derived> derived_obj_1;  SNK_KEEP(derived_obj_1);
+    snakehead::stack<Derived> derived_obj_2;  SNK_KEEP(derived_obj_2);
+    Words* w = words_obj.make(snakehead::KeyOrder<4>{0, 1, 2, 3}, "t", "s", 3, 4);
+            SNK_KEEP(w); SNK_GC();
+    snakehead::print(w);  SNK_KEEP(w); SNK_CHECK_GC(50);
+    Words* v = words_obj_1.make(snakehead::KeyOrder<4>{3, 2, 1, 0}, "t", "s", 3, 4);
+            SNK_KEEP(v); SNK_GC();
+    snakehead::print(v, w->eq_(v));  SNK_KEEP(v); SNK_DROP(v, w); SNK_CHECK_GC(52);
+    snakehead::print(snakehead::init_rooted(pair_obj.make(), 1,
+            2)->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, 3)),
+            snakehead::init_rooted(pair_obj_2.make(), 1,
+            2)->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, 2)),
+            snakehead::init_rooted(pair_obj_4.make(), 1,
+            2)->lt_(snakehead::init_rooted(pair_obj_5.make(), 1, 3)));  SNK_GC();
+    Base* a = snakehead::init_rooted(derived_obj.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
+    Base* b = snakehead::init_rooted(derived_obj_1.make(), 1, 3);  SNK_KEEP(b); SNK_GC();
+    snakehead::print(a->eq_(b), a->eq_(snakehead::init_rooted(derived_obj_2.make(), 1, 2)));
+            SNK_KEEP(b); SNK_DROP(a, b); SNK_GC();
+    snakehead::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));  SNK_GC();
+    // L58: print(list(counter(3)))
+    snakehead::list<snakehead::Int> snk_h_comp_58_15;  SNK_KEEP(snk_h_comp_58_15);
+    snakehead::Int snk_h_elt_58_15;  SNK_KEEP(snk_h_elt_58_15);
+    ::snk::written_names::counter* counter_1 = snakehead::make<::snk::written_names::counter>(3);
+            SNK_KEEP(counter_1);
+    while (counter_1->snk_h_next(snk_h_elt_58_15)) {  SNK_KEEP(snk_h_elt_58_15); SNK_GC_POLL(58);
+        snk_h_comp_58_15.append(snk_h_elt_58_15);
+    }
+            SNK_KEEP(snk_h_elt_58_15); SNK_DROP(counter_1); SNK_CHECK(58);
+    snakehead::print(snk_h_comp_58_15);
+            SNK_KEEP(snk_h_comp_58_15); SNK_DROP(snk_h_comp_58_15); SNK_CHECK_GC(58);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Words::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->text);
+    snakehead::trace(t, this->sep);
+    snakehead::trace(t, this->i);
+    snakehead::trace(t, this->keys);
+}
+
+SNK_CLASS_TABLES(Words, "Words", "__main__");
+
+void Pair::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->snk_u_this_);
+    snakehead::trace(t, this->other);
+}
+
+SNK_CLASS_TABLES(Pair, "Pair", "__main__");
+
+void Base::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->other_);
+}
+
+SNK_CLASS_TABLES(Base, "Base", "__main__");
+
+void Derived::trace_fields(snakehead::Tracer& t) const
+{
+    Base::trace_fields(t);
+    snakehead::trace(t, this->other);
+}
+
+const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
+        Base::gc_type.finalize, false, 0, &Derived::descriptor};
+const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
+        "__main__", snakehead::type_id("__main__", "Derived"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Derived>, 1, snakehead::ancestors<Base>};
+
+void Point::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->other);
+}
+
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+
 void counter::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
@@ -324,100 +350,6 @@ void counter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->resume);
 }
 
-const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>,
-                                         nullptr, true, 0, &counter::descriptor};
-const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<counter>};
-
-// L48: def main() -> None:
-void main()
-{
-    static constexpr snakehead::Function fn_{"main", "written_names.py", 48};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Words>, snakehead::stack<Words>,
-              snakehead::stack<Pair>, snakehead::stack<Pair>, snakehead::stack<Pair>,
-              snakehead::stack<Pair>, snakehead::stack<Pair>, snakehead::stack<Pair>,
-              snakehead::stack<Derived>, snakehead::stack<Derived>, snakehead::stack<Derived>,
-              Words*, Words*, Base*, Base*, snakehead::list<snakehead::Int>, snakehead::Int,
-              ::snk::written_names::counter*);
-    snakehead::stack<Words> words_obj;
-    snakehead::shadow::root<0>(snk_roots_, words_obj);
-    snakehead::stack<Words> words_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, words_obj_1);
-    snakehead::stack<Pair> pair_obj;
-    snakehead::shadow::root<2>(snk_roots_, pair_obj);
-    snakehead::stack<Pair> pair_obj_1;
-    snakehead::shadow::root<3>(snk_roots_, pair_obj_1);
-    snakehead::stack<Pair> pair_obj_2;
-    snakehead::shadow::root<4>(snk_roots_, pair_obj_2);
-    snakehead::stack<Pair> pair_obj_3;
-    snakehead::shadow::root<5>(snk_roots_, pair_obj_3);
-    snakehead::stack<Pair> pair_obj_4;
-    snakehead::shadow::root<6>(snk_roots_, pair_obj_4);
-    snakehead::stack<Pair> pair_obj_5;
-    snakehead::shadow::root<7>(snk_roots_, pair_obj_5);
-    snakehead::stack<Derived> derived_obj;
-    snakehead::shadow::root<8>(snk_roots_, derived_obj);
-    snakehead::stack<Derived> derived_obj_1;
-    snakehead::shadow::root<9>(snk_roots_, derived_obj_1);
-    snakehead::stack<Derived> derived_obj_2;
-    snakehead::shadow::root<10>(snk_roots_, derived_obj_2);
-    Words* w = words_obj.make(snakehead::KeyOrder<4>{0, 1, 2, 3}, "t", "s", 3, 4);
-    snakehead::shadow::root<11>(snk_roots_, w);
-    snakehead::shadow::safe_point();
-    snakehead::print(w);
-    snakehead::shadow::root<11>(snk_roots_, w);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    Words* v = words_obj_1.make(snakehead::KeyOrder<4>{3, 2, 1, 0}, "t", "s", 3, 4);
-    snakehead::shadow::root<12>(snk_roots_, v);
-    snakehead::shadow::safe_point();
-    snakehead::print(v, w->eq_(v));
-    snakehead::shadow::root<12>(snk_roots_, v);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::init_rooted(pair_obj.make(), 1, 2)->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, 3)),
-                     snakehead::init_rooted(pair_obj_2.make(), 1, 2)->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, 2)),
-                     snakehead::init_rooted(pair_obj_4.make(), 1, 2)->lt_(snakehead::init_rooted(pair_obj_5.make(), 1, 3)));
-    snakehead::shadow::safe_point();
-    Base* a = snakehead::init_rooted(derived_obj.make(), 1, 2);
-    snakehead::shadow::root<13>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    Base* b = snakehead::init_rooted(derived_obj_1.make(), 1, 3);
-    snakehead::shadow::root<14>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::print(a->eq_(b), a->eq_(snakehead::init_rooted(derived_obj_2.make(), 1, 2)));
-    snakehead::shadow::root<14>(snk_roots_, b);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));
-    snakehead::shadow::safe_point();
-    // L58: print(list(counter(3)))
-    snakehead::list<snakehead::Int> snk_h_comp_58_15;
-    snakehead::shadow::root<15>(snk_roots_, snk_h_comp_58_15);
-    snakehead::Int snk_h_elt_58_15;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_elt_58_15);
-    ::snk::written_names::counter* counter_1 = snakehead::make<::snk::written_names::counter>(3);
-    snakehead::shadow::root<17>(snk_roots_, counter_1);
-    while (counter_1->snk_h_next(snk_h_elt_58_15)) {
-        snakehead::shadow::root<16>(snk_roots_, snk_h_elt_58_15);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(58);
-        snk_h_comp_58_15.append(snk_h_elt_58_15);
-    }
-    snakehead::shadow::root<16>(snk_roots_, snk_h_elt_58_15);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::print(snk_h_comp_58_15);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_comp_58_15);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-}
+SNK_GENERATOR_TABLES(counter, "counter");
 
 }  // namespace snk::written_names

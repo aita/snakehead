@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::finder {
 
+inline constexpr const char* snk_file_ = "finder.py";
+
 // L9: def load(name: str) -> None:
 void load(snakehead::str name);
 
@@ -25,7 +27,8 @@ void main();
 // finder.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (finder.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (finder.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L27: def main() -> None:

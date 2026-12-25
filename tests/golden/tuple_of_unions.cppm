@@ -19,6 +19,12 @@ export module tuple_of_unions;
 
 import snakehead;
 
+export namespace snk::tuple_of_unions {
+
+inline constexpr const char* snk_file_ = "tuple_of_unions.py";
+
+}  // namespace snk::tuple_of_unions
+
 namespace snk::tuple_of_unions {
 
 template <class... Ts>
@@ -100,13 +106,15 @@ struct Sub : Base {
 };
 
 // L28: def pair(k: int) -> tuple[str, int | None]:
-SNK_SMALL std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>> pair(snakehead::Int k);
+SNK_SMALL std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>> pair(
+        snakehead::Int k);
 
 // L34: def show(t: tuple[str, A | B | None]) -> str:
 SNK_SMALL snakehead::str show(std::pair<snakehead::str, std::variant<A, B*, std::monostate>> t);
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
-SNK_SMALL std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate> maybe(snakehead::Int k);
+SNK_SMALL std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate> maybe(
+        snakehead::Int k);
 
 // L43: def main() -> None:
 void main();

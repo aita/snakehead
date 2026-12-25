@@ -17,13 +17,16 @@ import snakehead;
 
 export namespace snk::identity {
 
+inline constexpr const char* snk_file_ = "identity.py";
+
 // L6: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
     snakehead::member<Node> parent{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L7: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(snakehead::str name);

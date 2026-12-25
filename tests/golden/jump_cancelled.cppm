@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::jump_cancelled {
 
+inline constexpr const char* snk_file_ = "jump_cancelled.py";
+
 void fail();
 
 // L9: class Stop(Exception):
@@ -37,7 +39,8 @@ struct Swallow : snakehead::Object {
     // L73: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> bool:
     SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -72,7 +75,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -86,7 +90,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 
 // L30: def gen_continue() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct gen_continue final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -113,7 +118,8 @@ struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::None
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -127,7 +133,8 @@ struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::None
 
 // L107: def gen_with() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct gen_with final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -155,7 +162,8 @@ struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -169,7 +177,8 @@ struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 
 // L120: def gen_with_continue() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen_with_continue final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct gen_with_continue final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -197,7 +206,8 @@ struct gen_with_continue final : snakehead::Generator<snakehead::Int, snakehead:
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

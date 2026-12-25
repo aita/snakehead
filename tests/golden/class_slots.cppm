@@ -18,6 +18,12 @@ export module class_slots;
 import snakehead;
 import abc;
 
+export namespace snk::class_slots {
+
+inline constexpr const char* snk_file_ = "class_slots.py";
+
+}  // namespace snk::class_slots
+
 namespace snk::class_slots {
 
 template <class... Ts>
@@ -174,14 +180,10 @@ template <class T> void Node<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Node<T>::gc_type{sizeof(Node<T>),
-                                                            &snakehead::trace_object<Node<T>>,
-                                                            nullptr, false, 0,
-                                                            &Node<T>::descriptor};
+        &snakehead::trace_object<Node<T>>, nullptr, false, 0, &Node<T>::descriptor};
 template <class T> const snakehead::Descriptor Node<T>::descriptor{"Node", nullptr,
-                                                                   &Node<T>::gc_type, "__main__",
-                                                                   snakehead::type_id("__main__", "Node"),
-                                                                   snakehead::Kind::Class, 0,
-                                                                   snakehead::object_offset_of<Node<T>>};
+        &Node<T>::gc_type, "__main__", snakehead::type_id("__main__", "Node"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Node<T>>};
 
 // L78: @dataclass
 // L79: class D:
@@ -225,7 +227,8 @@ void main();
 // class_slots.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (class_slots.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (class_slots.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: from abc import ABC

@@ -17,6 +17,12 @@ export module type_aliases;
 
 import snakehead;
 
+export namespace snk::type_aliases {
+
+inline constexpr const char* snk_file_ = "type_aliases.py";
+
+}  // namespace snk::type_aliases
+
 namespace snk::type_aliases {
 
 template <class... Ts>
@@ -84,13 +90,10 @@ template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-                                                           &snakehead::trace_object<Box<T>>,
-                                                           nullptr, false, 0, &Box<T>::descriptor};
+        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Box"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Box<T>>};
+        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Box<T>>};
 
 // L29: def add(a: Vec, b: Vec) -> Vec:
 SNK_SMALL std::pair<double, double> add(std::pair<double, double> a, std::pair<double, double> b);

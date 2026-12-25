@@ -18,17 +18,18 @@ namespace snk::counter_a {
 // counter_a.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "counter_a.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::counter_a::count = 0;
-    ::snk::counter_b::snk_h_init();
-    SNK_CHECK(4);
+
+    ::snk::counter_b::snk_h_init();  SNK_CHECK(4);
+
     ::snk::counter_a::count = 5;
     ::snk::counter_a::seen = snakehead::stored_global<snakehead::Int>(::snk::counter_b::first);
 }
 
-// The module's initialisation (counter_a.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (counter_a.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

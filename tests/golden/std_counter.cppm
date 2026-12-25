@@ -18,6 +18,12 @@ export module std_counter;
 import snakehead;
 import collections;
 
+export namespace snk::std_counter {
+
+inline constexpr const char* snk_file_ = "std_counter.py";
+
+}  // namespace snk::std_counter
+
 namespace snk::std_counter {
 
 template <class... Ts>
@@ -57,7 +63,8 @@ void main();
 // std_counter.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_counter.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_counter.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import collections from collections import Counter def show(c: Counter[str]) -> None:

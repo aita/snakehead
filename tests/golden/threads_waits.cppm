@@ -4,8 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
-// variable's lock, thread, event, condition or future, which main replaces during the wait and nobody else
+// What a thread waits on lives as long as it waits, also when the waiter had it as a temporary
+//         alone: a module
+// variable's lock, thread, event, condition or future, which main replaces during the wait and
+//         nobody else
 // holds.
 module;
 
@@ -19,6 +21,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_waits {
+
+inline constexpr const char* snk_file_ = "threads_waits.py";
 
 // L11: class Node:
 struct Node : snakehead::Object {
@@ -121,7 +125,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_waits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_waits.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_waits.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L136: def main() -> None:

@@ -22,21 +22,19 @@ namespace snk::compat {
 // compat.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "compat.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::fast::snk_h_init();
-    SNK_CHECK(4);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::fast::snk_h_init();  SNK_CHECK(4);
     ::snk::compat::HAVE_FAST = true;
     ::snk::pkg::snk_h_init();
-    ::snk::math::snk_h_init();
-    SNK_CHECK(21);
+    ::snk::math::snk_h_init();  SNK_CHECK(21);
+
     ::snk::compat::LEVEL = 2;
-    snakehead::print("level", ::snk::compat::LEVEL);
-    SNK_CHECK(27);
+    snakehead::print("level", ::snk::compat::LEVEL);  SNK_CHECK(27);
 }
 
-// The module's initialisation (compat.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (compat.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

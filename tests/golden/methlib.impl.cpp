@@ -24,9 +24,8 @@ SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_m(snakehead::Int x)
 // L15: log def m(self, x: int) -> int:
 snakehead::Int C::m(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"wrapper", "methlib.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("wrapper", 15, snakehead::Int);
+
     snakehead::print("lib", "m");
     return _decorated_methlib_1_C_m(x);
 }
@@ -34,34 +33,31 @@ snakehead::Int C::m(snakehead::Int x)
 // L19: @log def n(self, x: int) -> int:
 SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_n(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"n", "methlib.py", 19};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("n", 19, snakehead::Int);
+
     // L21: return self.m(x) * 2
-    snakehead::Int m_1 = m(x);
-    SNK_CHECK(21);
+    snakehead::Int m_1 = m(x);  SNK_CHECK(21);
     return m_1 * 2;
 }
 
 // L19: log def n(self, x: int) -> int:
 SNK_SMALL snakehead::Int C::n(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"wrapper", "methlib.py", 19};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("wrapper", 19, snakehead::Int);
+
     snakehead::print("lib", "n");
     // L9: return f(*args, **kwargs)
-    snakehead::Int _decorated_methlib_1_C_n_1 = _decorated_methlib_1_C_n(x);
-    SNK_CHECK(9);
+    snakehead::Int _decorated_methlib_1_C_n_1 = _decorated_methlib_1_C_n(x);  SNK_CHECK(9);
     return _decorated_methlib_1_C_n_1;
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
 
 void C::trace_fields(snakehead::Tracer&) const {}
 
 const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const snakehead::Descriptor C::descriptor{"methlib.C", nullptr, &C::gc_type, "methlib",
-                                          snakehead::type_id("methlib", "C"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<C>};
+        snakehead::type_id("methlib", "C"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<C>};
 
 }  // namespace snk::methlib

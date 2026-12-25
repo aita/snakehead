@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::dict_comp_order {
 
+inline constexpr const char* snk_file_ = "dict_comp_order.py";
+
 // L5: def f(s: str, x: int) -> int:
 SNK_SMALL snakehead::Int f(snakehead::str s, snakehead::Int x);
 

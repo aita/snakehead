@@ -17,12 +17,18 @@ import zlib;
 
 export namespace snk::threads_zlib {
 
-inline snakehead::list<snakehead::bytes> results = snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::list<snakehead::list<snakehead::str>> kept = snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "threads_zlib.py";
+
+inline snakehead::list<snakehead::bytes> results =
+        snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline snakehead::list<snakehead::list<snakehead::str>> kept =
+        snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
 inline ::snk::threading::Lock* lock{};
 inline ::snk::zlib::Compress_* shared{};
-inline snakehead::list<snakehead::bytes> pieces = snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::list<::snk::threading::Thread*> threads = snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline snakehead::list<snakehead::bytes> pieces =
+        snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline snakehead::list<::snk::threading::Thread*> threads =
+        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 inline snakehead::bytes last{};
@@ -57,7 +63,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_zlib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_zlib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_zlib.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import threading import zlib results:

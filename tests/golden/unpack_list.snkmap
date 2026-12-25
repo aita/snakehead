@@ -1,51 +1,48 @@
 snakehead-sourcemap 1
 file unpack_list.cppm unpack_list.py
 0 48 main()
-20 8 class Point:
+22 8 class Point:
 file unpack_list.impl.cpp unpack_list.py
 0 48 main()
 21 9 def __init__(self, text: str) -> None:
-29 10 self.x, self.y = text.split(",")
-f 22 47 9 __init__
-63 4 def pair(s: str) -> tuple[str, ...]:
-71 5 return tuple(s.split("="))
-f 64 77 4 pair
-80 13 def main() -> None:
-105 14 a, b = "x y".split()
-122 15 print(a, b)
-127 16 k, v = pair("key=value")
-144 17 print(k, v)
-149 18 p = Point("1,2")
-153 19 print(p.x + p.y)
-156 20 one, two, three = [n * n for n in range(1, 4)]
-180 21 print(one + two + three)
-184 22 a, b = b, a
-189 23 print(a, b)
-194 24 for left, right in [["a", "b"], ["c", "d"]]:
-219 25 print(left + right)
-226 26 print([x + y for x, y in [pair("1=2"), pair("3=4")]])
-269 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-312 28 x, (y, z) = "head", ["t1", "t2"]
-334 29 print(x, y, z)
-340 30 for text in ["1", "1,2", "1,2,3"]:
-351 31 try:
-354 32 i, j = text.split(",")
-370 33 print(i, j)
-l 352 374
-378 35 print(e)
-l 375 382
-383 31 try:
-384 36 try:
-388 37 i, j = tuple(text.split(","))
-408 38 print(i, j)
-l 385 412
-416 40 print(e)
-l 413 420
-423 36 try:
-426 41 try:
-430 42 print([m + n for m, n in [[1, 2], [3]]])
-l 427 463
-467 44 print(e)
-l 464 476
-477 41 try:
-f 81 478 13 main
+26 10 self.x, self.y = text.split(",")
+f 22 44 9 __init__
+47 4 def pair(s: str) -> tuple[str, ...]:
+53 5 return tuple(s.split("="))
+f 48 56 4 pair
+59 13 def main() -> None:
+98 14 a, b = "x y".split()
+114 15 print(a, b)
+115 16 k, v = pair("key=value")
+131 17 print(k, v)
+132 18 p = Point("1,2")
+133 19 print(p.x + p.y)
+134 20 one, two, three = [n * n for n in range(1, 4)]
+155 21 print(one + two + three)
+157 22 a, b = b, a
+161 23 print(a, b)
+162 24 for left, right in [["a", "b"], ["c", "d"]]:
+187 25 print(left + right)
+191 26 print([x + y for x, y in [pair("1=2"), pair("3=4")]])
+228 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
+263 28 x, (y, z) = "head", ["t1", "t2"]
+283 29 print(x, y, z)
+284 30 for text in ["1", "1,2", "1,2,3"]:
+290 31 try:
+291 32 i, j = text.split(",")
+309 33 print(i, j)
+l 291 310
+312 35 print(e)
+l 311 314
+315 36 try:
+317 37 i, j = tuple(text.split(","))
+338 38 print(i, j)
+l 316 339
+341 40 print(e)
+l 340 343
+346 41 try:
+348 42 print([m + n for m, n in [[1, 2], [3]]])
+l 347 379
+381 44 print(e)
+l 380 383
+f 60 384 13 main

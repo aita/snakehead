@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::threads_none {
 
+inline constexpr const char* snk_file_ = "threads_none.py";
+
 // L6: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -53,7 +55,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_none.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_none.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_none.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L43: def main() -> None:

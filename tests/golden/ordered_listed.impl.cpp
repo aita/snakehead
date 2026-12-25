@@ -98,19 +98,6 @@ bool D::ge_(const D* snk_h_other) const
     return true;
 }
 
-void D::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-}
-
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, nullptr, false, 0,
-                                   &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "D"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<D>};
-
 // L15: def __init__(self, n: int) -> None:
 SNK_SMALL void V::init_(snakehead::Int n)
 {
@@ -141,90 +128,63 @@ SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* other)
     return n >= other->n;
 }
 
-void V::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType V::gc_type{sizeof(V), &snakehead::trace_object<V>, nullptr, false, 0,
-                                   &V::descriptor};
-const snakehead::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "V"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<V>};
-
-void W::trace_fields(snakehead::Tracer& t) const
-{
-    V::trace_fields(t);
-}
-
-const snakehead::GcType W::gc_type{sizeof(W), &snakehead::trace_object<W>, V::gc_type.finalize,
-                                   false, 0, &W::descriptor};
-const snakehead::Descriptor W::descriptor{"W", &V::descriptor, &W::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "W"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<W>,
-                                          1, snakehead::ancestors<V>};
-
 // ordered_listed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "ordered_listed.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::Int) snk_h_print_arg0_47_0, (D*) snk_h_print_arg1_47_0,
+            (snakehead::Int) snk_u);
+
     // L47: print(
     //          of_list([3, 1, 2]),
     //          of_list([D(2, "x"), D(1, "z"), D(1, "a")]),
     //          of_list([V(5), V(1), V(3)]).n,
     //      )
-    SNK_ROOTS(depth_.context(), snakehead::Int, D*, snakehead::Int);
-    snakehead::Int snk_h_print_arg0_47_0 = ::snk::ordered_listed::of_list<snakehead::Int>(snakehead::list<snakehead::Int>{3,
-                                                                                                                          1,
-                                                                                                                          2});
-    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_47_0);
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
-    D* snk_h_print_arg1_47_0 = ::snk::ordered_listed::of_list<D*>(snakehead::list<D*>{snakehead::init_rooted(snakehead::make<D>(), 2, "x"),
-                                                                                      snakehead::init_rooted(snakehead::make<D>(), 1, "z"),
-                                                                                      snakehead::init_rooted(snakehead::make<D>(), 1, "a")});
-    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_47_0);
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
+
+    snakehead::Int snk_h_print_arg0_47_0 =
+            ::snk::ordered_listed::of_list<snakehead::Int>(
+            snakehead::list<snakehead::Int>{3, 1, 2});
+            SNK_KEEP(snk_h_print_arg0_47_0); SNK_CHECK_GC(47);
+
+    D* snk_h_print_arg1_47_0 = ::snk::ordered_listed::of_list<D*>(
+            snakehead::list<D*>{snakehead::init_rooted(snakehead::make<D>(), 2, "x"),
+            snakehead::init_rooted(snakehead::make<D>(), 1, "z"),
+            snakehead::init_rooted(snakehead::make<D>(), 1, "a")});
+            SNK_KEEP(snk_h_print_arg1_47_0); SNK_CHECK_GC(47);
+
     // L47: print(
     //          of_list([3, 1, 2]),
     //          of_list([D(2, "x"), D(1, "z"), D(1, "a")]),
     //          of_list([V(5), V(1), V(3)]).n,
     //      )
-    V* of_list_1 = ::snk::ordered_listed::of_list<V*>(snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 5),
-                                                                          snakehead::init(snakehead::make<V>(), 1),
-                                                                          snakehead::init(snakehead::make<V>(), 3)});
-    SNK_CHECK(50);
+    V* of_list_1 = ::snk::ordered_listed::of_list<V*>(
+            snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 5),
+            snakehead::init(snakehead::make<V>(), 1), snakehead::init(snakehead::make<V>(), 3)});
+            SNK_CHECK(50);
+
     snakehead::Int snk_h_print_arg2_47_0 =
             of_list_1->n;
+
     snakehead::str snk_h_print_text1_47_0 = snk_h_print_arg1_47_0->str_();
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(47);
+            SNK_DROP(snk_h_print_arg1_47_0); SNK_CHECK(47);
+
     snakehead::print(snk_h_print_arg0_47_0, snk_h_print_text1_47_0, snk_h_print_arg2_47_0);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_47_0);
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_print_arg0_47_0); SNK_CHECK_GC(47);
     // L52: print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
-    W* of_bound_1 = ::snk::ordered_listed::of_bound<W*>(snakehead::list<W*>{snakehead::init(snakehead::make<W>(), 5),
-                                                                            snakehead::init(snakehead::make<W>(), 1),
-                                                                            snakehead::init(snakehead::make<W>(), 3)});
-    SNK_CHECK(52);
-    snakehead::Int snk_u = of_bound_1->n;
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    V* of_bound_2 = ::snk::ordered_listed::of_bound<V*>(snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 9),
-                                                                            snakehead::init(snakehead::make<V>(), 2)});
-    SNK_CHECK(52);
+    W* of_bound_1 = ::snk::ordered_listed::of_bound<W*>(
+            snakehead::list<W*>{snakehead::init(snakehead::make<W>(), 5),
+            snakehead::init(snakehead::make<W>(), 1), snakehead::init(snakehead::make<W>(), 3)});
+            SNK_CHECK(52);
+    snakehead::Int snk_u = of_bound_1->n;  SNK_KEEP(snk_u);
+    V* of_bound_2 = ::snk::ordered_listed::of_bound<V*>(
+            snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 9),
+            snakehead::init(snakehead::make<V>(), 2)});  SNK_CHECK(52);
     snakehead::Int snk_u_1 = of_bound_2->n;
-    snakehead::print(snk_u, snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(52);
 }
 
-// The module's initialisation (ordered_listed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (ordered_listed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -238,12 +198,41 @@ void snk_h_init()
     }
 }
 
-// L47: print(of_list([3, 1, 2]), of_list([D(2, "x"), D(1, "z"), D(1, "a")]), of_list([V(5), V(1), V(3)]).n,) print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
+// L47: print(of_list([3, 1, 2]), of_list([D(2, "x"), D(1, "z"), D(1, "a")]), of_list([V(5), V(1),
+//         V(3)]).n,) print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::ordered_listed::snk_h_init();
-    SNK_CHECK(47);
+
+    ::snk::ordered_listed::snk_h_init();  SNK_CHECK(47);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void D::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->a);
+    snakehead::trace(t, this->b);
+}
+
+SNK_CLASS_TABLES(D, "D", "__main__");
+
+void V::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(V, "V", "__main__");
+
+void W::trace_fields(snakehead::Tracer& t) const
+{
+    V::trace_fields(t);
+}
+
+const snakehead::GcType W::gc_type{sizeof(W), &snakehead::trace_object<W>, V::gc_type.finalize,
+        false, 0, &W::descriptor};
+const snakehead::Descriptor W::descriptor{"W", &V::descriptor, &W::gc_type, "__main__",
+        snakehead::type_id("__main__", "W"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<W>, 1, snakehead::ancestors<V>};
 
 }  // namespace snk::ordered_listed

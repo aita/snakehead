@@ -21,6 +21,12 @@ export module dict_methods;
 
 import snakehead;
 
+export namespace snk::dict_methods {
+
+inline constexpr const char* snk_file_ = "dict_methods.py";
+
+}  // namespace snk::dict_methods
+
 namespace snk::dict_methods {
 
 template <class... Ts>
@@ -91,7 +97,8 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

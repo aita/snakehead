@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::pkg::slow {
 
+inline constexpr const char* snk_file_ = "pkg/slow.py";
+
 // L1: def fill(n: int) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n);
 

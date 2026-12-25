@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::int_text_order {
 
+inline constexpr const char* snk_file_ = "int_text_order.py";
+
 inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::Int big{};
 inline bool snk_h_set_big{};
@@ -40,7 +42,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_text_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_text_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_text_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L1: log:

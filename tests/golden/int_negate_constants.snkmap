@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file int_negate_constants.cppm int_negate_constants.py
 file int_negate_constants.impl.cpp int_negate_constants.py
-18 3 def f(a: int, b: int) -> int:
-20 4 x = 9 + b
-21 5 if x <= b % 5 + 10:
-22 6 x = -((-101 * -2305843009213693952) + (4611686018427387904 if a > b else 18446744073709551616))
-25 7 return x
-29 10 def g(n: int) -> list[int]:
-35 11 return [-(2**70 + n), -(n * (3 * 2**62)), -(-(2**63) - n), -((2**64 - 1) & n), -(2**40 * 2**40 // (n + 8)), --(2**64 + n)]
-f 30 47 10 g
-50 14 for a in (1, 3):
-67 15 print(f(a, 2), f(a, 100))
-77 16 for n in (0, 5, -7, 2**65):
-88 17 print(g(n))
-f 51 95 1 <module>
-98 14 for a in (1, 3):
+19 3 def f(a: int, b: int) -> int:
+21 4 x = 9 + b
+22 5 if x <= b % 5 + 10:
+23 6 x = -((-101 * -2305843009213693952) + (4611686018427387904 if a > b else 18446744073709551616))
+35 7 return x
+39 10 def g(n: int) -> list[int]:
+45 11 return [-(2**70 + n), -(n * (3 * 2**62)), -(-(2**63) - n), -((2**64 - 1) & n), -(2**40 * 2**40 // (n + 8)), --(2**64 + n)]
+f 40 71 10 g
+74 14 for a in (1, 3):
+90 15 print(f(a, 2), f(a, 100))
+97 16 for n in (0, 5, -7, 2**65):
+107 17 print(g(n))
+f 75 113 1 <module>
+117 14 for a in (1, 3):

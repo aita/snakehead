@@ -17,6 +17,12 @@ export module number_methods;
 
 import snakehead;
 
+export namespace snk::number_methods {
+
+inline constexpr const char* snk_file_ = "number_methods.py";
+
+}  // namespace snk::number_methods
+
 namespace snk::number_methods {
 
 template <class... Ts>
@@ -73,9 +79,9 @@ struct Span : snakehead::Object {
     SNK_SMALL double snk_u_ZuZufloat_Zu();
 
     // L25: def __round__(self, ndigits: int | None = None) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZuround_Zu(std::variant<snakehead::Int,
-                                                std::monostate> ndigits = std::variant<snakehead::Int,
-                                                std::monostate>{std::in_place_index<1>});
+    SNK_SMALL snakehead::str snk_u_ZuZuround_Zu(
+            std::variant<snakehead::Int, std::monostate> ndigits =
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
 
     // L28: def __divmod__(self, other: "Span") -> "tuple[int, Span]":
     SNK_SMALL std::pair<snakehead::Int, Span*> snk_u_ZuZudivmod_Zu(Span* other);
@@ -108,9 +114,9 @@ struct Money : snakehead::Object {
     SNK_SMALL void init_(snakehead::Int cents);
 
     // L49: def __round__(self, ndigits: int | None = None) -> "int | Money":
-    SNK_SMALL std::variant<Money*, snakehead::Int> snk_u_ZuZuround_Zu(std::variant<snakehead::Int,
-                                                                      std::monostate> ndigits = std::variant<snakehead::Int,
-                                                                      std::monostate>{std::in_place_index<1>});
+    SNK_SMALL std::variant<Money*, snakehead::Int> snk_u_ZuZuround_Zu(
+            std::variant<snakehead::Int, std::monostate> ndigits =
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
 
     // L54: def __neg__(self) -> "Money":
     SNK_SMALL Money* snk_u_ZuZuneg_Zu();
@@ -152,10 +158,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // number_methods.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (number_methods.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (number_methods.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L70: s = Span(-3) print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days) print(round(s), round(s, 2), round(s, ndigits=1), round(s, None)) q
+// L70: s = Span(-3) print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days) print(round(s),
+//         round(s, 2), round(s, ndigits=1), round(s, None)) q
 void snk_h_start();
 
 }  // namespace snk::number_methods

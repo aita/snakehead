@@ -21,6 +21,8 @@ import threading;
 
 export namespace snk::threads_races {
 
+inline constexpr const char* snk_file_ = "threads_races.py";
+
 // L10: class Key:
 // A user's __eq__ and __hash__, which the shared dict calls with no lock held.
 struct Key : snakehead::Object {
@@ -54,18 +56,18 @@ struct Cell : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
-               std::pair<snakehead::str, snakehead::Int> pair, snakehead::str text,
-               Cell* link = nullptr);
+            std::pair<snakehead::str, snakehead::Int> pair, snakehead::str text,
+            Cell* link = nullptr);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline snakehead::Int ROUNDS{};
 
-// L31: def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) -> None:
+// L31: def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) ->
+//         None:
 void push(snakehead::list<snakehead::Int> xs, snakehead::dict<Key*, snakehead::Int> table,
-          snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> names,
-          snakehead::Int who);
+        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> names, snakehead::Int who);
 
 // L38: def take(xs: list[int], got: list[int]) -> None:
 void take(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> got);
@@ -113,7 +115,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_races.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_races.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_races.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L112: def main() -> None:

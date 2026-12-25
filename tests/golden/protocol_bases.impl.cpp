@@ -34,16 +34,9 @@ SNK_SMALL void Text::init_(snakehead::str text)
 // L41: def read(self, n: int) -> str:
 snakehead::str Text::read(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"read", "protocol_bases.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::str out_ = text.slice(pos, pos + n);
-    snakehead::shadow::root<2>(snk_roots_, out_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_DEF("read", 41, snakehead::str);  SNK_ROOTS(this, n, (snakehead::str) out_);
+
+    snakehead::str out_ = text.slice(pos, pos + n);  SNK_KEEP(out_); SNK_DROP(n); SNK_GC();
     pos += snakehead::len(out_);
     return out_;
 }
@@ -64,161 +57,103 @@ SNK_SMALL snakehead::Int Text::tell()
 // L53: def close(self) -> None:
 SNK_SMALL void Text::close()
 {
-    static constexpr snakehead::Function fn_{"close", "protocol_bases.py", 53};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("close", name);
-    SNK_CHECK(54);
+    SNK_DEF("close", 53, void);
+
+    snakehead::print("close", name);  SNK_CHECK(54);
 }
 
 // L56: def flush(self) -> None:
 SNK_SMALL void Text::flush()
 {
-    static constexpr snakehead::Function fn_{"flush", "protocol_bases.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("flush", 56, void);
+
     snakehead::print("flush");
 }
-
-void Text::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->text);
-    snakehead::trace(t, this->pos);
-    snakehead::trace(t, this->size);
-}
-
-const snakehead::GcType Text::gc_type{sizeof(Text), &snakehead::trace_object<Text>, nullptr, false,
-                                      0, &Text::descriptor};
-const snakehead::Descriptor Text::descriptor{"Text", nullptr, &Text::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Text"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Text>};
 
 // L61: def read(self, n: int) -> str:
 SNK_SMALL snakehead::str Loud::read(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"read", "protocol_bases.py", 61};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::print("read", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
+    SNK_DEF("read", 61, snakehead::str);  SNK_ROOTS(n);
+
+    snakehead::print("read", n);  SNK_KEEP(n); SNK_CHECK_GC(62);
     // L63: return super().read(n)
-    snakehead::str read_1 = Text::read(n);
-    SNK_CHECK(63);
+    snakehead::str read_1 = Text::read(n);  SNK_CHECK(63);
     return read_1;
 }
-
-void Loud::trace_fields(snakehead::Tracer& t) const
-{
-    Text::trace_fields(t);
-}
-
-const snakehead::GcType Loud::gc_type{sizeof(Loud), &snakehead::trace_object<Loud>,
-                                      Text::gc_type.finalize, false, 0, &Loud::descriptor};
-const snakehead::Descriptor Loud::descriptor{"Loud", &Text::descriptor, &Loud::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Loud"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Loud>, 1,
-                                             snakehead::ancestors<Text>};
 
 // protocol_bases.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "protocol_bases.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Loud>, snakehead::str, snakehead::str,
-              snakehead::shadow::ErasedWide, File*, snakehead::str, snakehead::shadow::ErasedWide);
-    snakehead::stack<Loud> loud_obj;
-    snakehead::shadow::root<0>(snk_roots_, loud_obj);
-    ::snk::protocol_bases::t = snakehead::stored_global<Text*>(snakehead::init(snakehead::make<Text>(),
-                                                                               "abcdef"));
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::stack<Loud>) loud_obj, (snakehead::str) twice_1, (snakehead::str) twice_2,
+            (snakehead::shadow::ErasedWide) snk_held_1, (File*) f_item_1, (snakehead::str) twice_3,
+            (snakehead::shadow::ErasedWide) snk_held_2);
+
+    snakehead::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
+
+    ::snk::protocol_bases::t = snakehead::stored_global<Text*>(
+            snakehead::init(snakehead::make<Text>(), "abcdef"));
     // L93: print(twice(t), same(t).size, same(t).tell(), finish(t))
     snakehead::str twice_1 = ::snk::protocol_bases::twice<Text*>(::snk::protocol_bases::t);
-    snakehead::shadow::root<1>(snk_roots_, twice_1);
-    SNK_CHECK(93);
-    snakehead::shadow::safe_point();
-    Text* same_1 = ::snk::protocol_bases::same<Text*>(::snk::protocol_bases::t);
-    SNK_CHECK(93);
+            SNK_KEEP(twice_1); SNK_CHECK_GC(93);
+    Text* same_1 = ::snk::protocol_bases::same<Text*>(::snk::protocol_bases::t);  SNK_CHECK(93);
     snakehead::Int snk_u = same_1->size;
-    Text* same_2 = ::snk::protocol_bases::same<Text*>(::snk::protocol_bases::t);
-    SNK_CHECK(93);
+    Text* same_2 = ::snk::protocol_bases::same<Text*>(::snk::protocol_bases::t);  SNK_CHECK(93);
     snakehead::Int snk_u_1 = same_2->tell();
     snakehead::Int finish_1 = ::snk::protocol_bases::finish<Text*>(::snk::protocol_bases::t);
-    SNK_CHECK(93);
+            SNK_CHECK(93);
     snakehead::print(twice_1, snk_u, snk_u_1, finish_1);
-    snakehead::shadow::root<1>(snk_roots_, twice_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(93);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(twice_1); SNK_DROP(twice_1); SNK_CHECK_GC(93);
     // L94: print(twice(Loud("xyzw")))
-    snakehead::str twice_2 = ::snk::protocol_bases::twice<Loud*>(snakehead::init(loud_obj.make(),
-                                                                                 "xyzw"));
-    snakehead::shadow::root<2>(snk_roots_, twice_2);
-    SNK_CHECK(94);
-    snakehead::shadow::safe_point();
-    snakehead::print(twice_2);
-    snakehead::shadow::root<2>(snk_roots_, twice_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(94);
-    snakehead::shadow::safe_point();
-    ::snk::protocol_bases::files = snakehead::stored_global<snakehead::list<File*>>(snakehead::list<File*>{snakehead::make<File_of<Text*>>(snakehead::init(snakehead::make<Text>(), "12345")),
-                                                                                                           snakehead::make<File_of<Loud*>>(snakehead::init(snakehead::make<Loud>(), "6789"))});
+    snakehead::str twice_2 = ::snk::protocol_bases::twice<Loud*>(
+            snakehead::init(loud_obj.make(), "xyzw"));  SNK_KEEP(twice_2); SNK_CHECK_GC(94);
+    snakehead::print(twice_2);  SNK_KEEP(twice_2); SNK_DROP(twice_2); SNK_CHECK_GC(94);
+    ::snk::protocol_bases::files = snakehead::stored_global<snakehead::list<File*>>(
+            snakehead::list<File*>{snakehead::make<File_of<Text*>>(
+            snakehead::init(snakehead::make<Text>(), "12345")),
+            snakehead::make<File_of<Loud*>>(snakehead::init(snakehead::make<Loud>(), "6789"))});
     {
-        auto&& snk_held_1 = ::snk::protocol_bases::files;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        for (File* f_item_1 : snk_held_1) {
-            snakehead::shadow::root<4>(snk_roots_, f_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::protocol_bases::f = f_item_1;
-            SNK_SAFEPOINT(96);
+        auto&& snk_held_1 = ::snk::protocol_bases::files;  SNK_KEEP(snk_held_1);
+        for (File* f_item_1 : snk_held_1) {  SNK_KEEP(f_item_1); SNK_GC();
+            ::snk::protocol_bases::f = f_item_1;  SNK_POLL(96);
             ::snk::protocol_bases::snk_h_set_f = true;
             // L97: print(twice(f), head(f), finish(f))
             File* f_1 = ::snk::protocol_bases::f;
             snakehead::str twice_3 = ::snk::protocol_bases::twice<File*>(f_1);
-            snakehead::shadow::root<5>(snk_roots_, twice_3);
-            SNK_CHECK(97);
+                    SNK_KEEP(twice_3); SNK_CHECK(97);
             File* f_2 = ::snk::protocol_bases::f;
-            snakehead::str head_1 = ::snk::protocol_bases::head<File*>(f_2);
-            SNK_CHECK(97);
+            snakehead::str head_1 = ::snk::protocol_bases::head<File*>(f_2);  SNK_CHECK(97);
             File* f_3 = ::snk::protocol_bases::f;
-            snakehead::Int finish_2 = ::snk::protocol_bases::finish<File*>(f_3);
-            SNK_CHECK(97);
+            snakehead::Int finish_2 = ::snk::protocol_bases::finish<File*>(f_3);  SNK_CHECK(97);
             snakehead::print(twice_3, head_1, finish_2);
-            snakehead::shadow::root<5>(snk_roots_, twice_3);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            SNK_CHECK(97);
+                    SNK_KEEP(twice_3); SNK_DROP(twice_3); SNK_CHECK(97);
         }
     }
-    ::snk::protocol_bases::kept = snakehead::stored_global<ReadSeeker*>(snakehead::make<ReadSeeker_of<File*>>(::snk::protocol_bases::files.unchecked(1)));
-    ::snk::protocol_bases::kept->name = snakehead::stored<snakehead::str>(::snk::protocol_bases::kept,
-                                                                          "kept");
-    ::snk::protocol_bases::kept->seek(0);
-    SNK_CHECK(100);
-    ::snk::protocol_bases::closers = snakehead::stored_global<snakehead::list<Closable*>>(snakehead::list<Closable*>{snakehead::make<Closable_of<Text*>>(::snk::protocol_bases::t),
-                                                                                                                     snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files.unchecked(0)),
-                                                                                                                     snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files.unchecked(1))});
+    ::snk::protocol_bases::kept = snakehead::stored_global<ReadSeeker*>(
+            snakehead::make<ReadSeeker_of<File*>>(::snk::protocol_bases::files.unchecked(1)));
+    ::snk::protocol_bases::kept->name =
+            snakehead::stored<snakehead::str>(::snk::protocol_bases::kept, "kept");
+    ::snk::protocol_bases::kept->seek(0);  SNK_CHECK(100);
+    ::snk::protocol_bases::closers =
+            snakehead::stored_global<snakehead::list<Closable*>>(
+            snakehead::list<Closable*>{snakehead::make<Closable_of<Text*>>(
+            ::snk::protocol_bases::t),
+            snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files.unchecked(0)),
+            snakehead::make<Closable_of<File*>>(::snk::protocol_bases::files.unchecked(1))});
     {
-        auto&& snk_held_2 = ::snk::protocol_bases::closers;
-        snakehead::shadow::root<6>(snk_roots_, snk_held_2);
+        auto&& snk_held_2 = ::snk::protocol_bases::closers;  SNK_KEEP(snk_held_2);
         for (Closable* c_item_1 : snk_held_2) {
-            ::snk::protocol_bases::c = c_item_1;
-            SNK_SAFEPOINT(102);
+            ::snk::protocol_bases::c = c_item_1;  SNK_POLL(102);
             ::snk::protocol_bases::snk_h_set_c = true;
             // L103: c.close()
             Closable* c_1 = ::snk::protocol_bases::c;
-            c_1->close();
-            SNK_CHECK(103);
+            c_1->close();  SNK_CHECK(103);
         }
     }
 }
 
-// The module's initialisation (protocol_bases.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (protocol_bases.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -237,12 +172,36 @@ void snk_h_init()
     }
 }
 
-// L92: t = Text("abcdef") print(twice(t), same(t).size, same(t).tell(), finish(t)) print(twice(Loud("xyzw"))) files:
+// L92: t = Text("abcdef") print(twice(t), same(t).size, same(t).tell(), finish(t))
+//         print(twice(Loud("xyzw"))) files:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::protocol_bases::snk_h_init();
-    SNK_CHECK(92);
+
+    ::snk::protocol_bases::snk_h_init();  SNK_CHECK(92);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Text::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+    snakehead::trace(t, this->text);
+    snakehead::trace(t, this->pos);
+    snakehead::trace(t, this->size);
+}
+
+SNK_CLASS_TABLES(Text, "Text", "__main__");
+
+void Loud::trace_fields(snakehead::Tracer& t) const
+{
+    Text::trace_fields(t);
+}
+
+const snakehead::GcType Loud::gc_type{sizeof(Loud), &snakehead::trace_object<Loud>,
+        Text::gc_type.finalize, false, 0, &Loud::descriptor};
+const snakehead::Descriptor Loud::descriptor{"Loud", &Text::descriptor, &Loud::gc_type, "__main__",
+        snakehead::type_id("__main__", "Loud"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Loud>, 1, snakehead::ancestors<Text>};
 
 }  // namespace snk::protocol_bases

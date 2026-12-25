@@ -226,6 +226,9 @@ the optimised build, the one to ship and to time:
 | GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
+MSVC compiles generated C++ with its standard preprocessor, `/Zc:preprocessor` (`snakehead/roots.hpp` stops with an error without it):
+a host with a build of its own that includes a generated header needs the option too.
+
 - **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
   release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
   MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error

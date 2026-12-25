@@ -20,6 +20,12 @@ export module typed_dicts;
 
 import snakehead;
 
+export namespace snk::typed_dicts {
+
+inline constexpr const char* snk_file_ = "typed_dicts.py";
+
+}  // namespace snk::typed_dicts
+
 namespace snk::typed_dicts {
 
 template <class... Ts>

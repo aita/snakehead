@@ -19,6 +19,8 @@ import pathlib;
 
 export namespace snk::std_pathlib {
 
+inline constexpr const char* snk_file_ = "std_pathlib.py";
+
 inline ::snk::pathlib::Path* ROOT{};
 
 // L12: def attempt(what: str, f: Callable[[], str]) -> None:
@@ -208,10 +210,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_pathlib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_pathlib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_pathlib.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """pathlib, against CPython's: the parts of a path, on both systems' rules, and the files.""" import os import shutil import sys from collections.abc import Callable
+// L1: """pathlib, against CPython's: the parts of a path, on both systems' rules, and the files."""
+//         import os import shutil import sys from collections.abc import Callable
 void snk_h_start();
 
 }  // namespace snk::std_pathlib

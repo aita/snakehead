@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::or_and_values {
 
+inline constexpr const char* snk_file_ = "or_and_values.py";
+
 // L4: class C:
 struct C : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -51,7 +53,7 @@ SNK_SMALL snakehead::list<snakehead::Int> get(snakehead::list<snakehead::Int> xs
 
 // L27: def text(s: str | None, d: str = "dflt") -> str:
 SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s,
-                              snakehead::str d = "dflt");
+        snakehead::str d = "dflt");
 
 // L31: def num(n: int | None) -> int:
 SNK_SMALL snakehead::Int num(std::variant<snakehead::Int, std::monostate> n);
@@ -67,7 +69,7 @@ SNK_SMALL snakehead::str last(snakehead::str a, snakehead::str b, snakehead::str
 
 // L47: def both(xs: list[int], ys: list[int]) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> both(snakehead::list<snakehead::Int> xs,
-                                               snakehead::list<snakehead::Int> ys);
+        snakehead::list<snakehead::Int> ys);
 
 // L51: def boolean(a: int, b: int) -> bool:
 SNK_SMALL bool boolean(snakehead::Int a, snakehead::Int b);
@@ -90,7 +92,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // or_and_values.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (or_and_values.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (or_and_values.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L19: calls:

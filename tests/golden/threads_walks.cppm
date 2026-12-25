@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
+// A generator's loop over a shared list or dict, whose elements another thread replaces all the
+//         time: the
 // element the loop's test read is kept until the body has it. And a comparison that gives the list
 // it walks to another thread.
 module;
@@ -19,6 +20,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_walks {
+
+inline constexpr const char* snk_file_ = "threads_walks.py";
 
 struct Key;
 
@@ -98,7 +101,8 @@ struct of_list final : snakehead::Generator<Node*, snakehead::NoneType, snakehea
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Node*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Node*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -116,15 +120,18 @@ struct of_values final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     static constexpr bool holds_exc = false;
     Box* b = nullptr;
     Node* n = nullptr;
-    snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value> n_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>> n_it_1;
+    snakehead::dict<snakehead::Int,
+            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value> n_seq_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::Int,
+            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>> n_it_1;
 
     explicit of_values(Box* b);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Node*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Node*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -144,8 +151,10 @@ struct of_items final : snakehead::Generator<Node*, snakehead::NoneType, snakehe
     std::pair<snakehead::Int, Node*> snk_h_item40_8;
     snakehead::Int k;
     Node* n = nullptr;
-    snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item> snk_h_item40_8_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>> snk_h_item40_8_it_1;
+    snakehead::dict<snakehead::Int,
+            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item> snk_h_item40_8_seq_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::Int,
+            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>> snk_h_item40_8_it_1;
     std::pair<snakehead::Int, Node*> values_1;
 
     explicit of_items(Box* b);
@@ -153,7 +162,8 @@ struct of_items final : snakehead::Generator<Node*, snakehead::NoneType, snakehe
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Node*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Node*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -196,7 +206,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_walks.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_walks.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_walks.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L119: def main() -> None:

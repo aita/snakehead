@@ -21,16 +21,18 @@ import snakehead;
 
 export namespace snk::int_big {
 
+inline constexpr const char* snk_file_ = "int_big.py";
+
 void edges();
 
-inline const snakehead::Int BIG = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
-                                                                                                     4,
-                                                                                                     4,
-                                                                                                     {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
-inline const snakehead::Int NEG = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                     3,
-                                                                                                     -3,
-                                                                                                     {1073741819u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }());
+inline const snakehead::Int BIG = (
+        []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
+        &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
+        return snakehead::bigint::constant_int(k); }());
+inline const snakehead::Int NEG = (
+        []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
+        &snakehead::bigint::Big::gc_type, 3, -3, {1073741819u, 1073741823u, 1023u}};
+        return snakehead::bigint::constant_int(k); }());
 constexpr std::int64_t BACK = 7;
 constexpr std::int64_t TOP = std::int64_t{9223372036854775807};
 
@@ -38,17 +40,19 @@ constexpr std::int64_t TOP = std::int64_t{9223372036854775807};
 struct Limits : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    static inline const snakehead::Int HUGE_ = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                  4,
-                                                                                                                  4,
-                                                                                                                  {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }());
+    static inline const snakehead::Int HUGE_ =
+            (
+            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
+            &snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
+            return snakehead::bigint::constant_int(k); }());
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L56: def counted(a: int, b: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct counted final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -65,7 +69,8 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -93,7 +98,8 @@ struct wide final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -141,7 +147,8 @@ void edges();
 // int_big.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_big.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_big.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L101: def main() -> None:

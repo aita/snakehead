@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A program that imports threading for its locks alone and never makes a second one: built without what more than one would need.
+// A program that imports threading for its locks alone and never makes a second one: built without
+//         what more than one would need.
 module;
 
 #include <variant>
@@ -16,6 +17,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_alone {
+
+inline constexpr const char* snk_file_ = "threads_alone.py";
 
 // L13: class Item:
 struct Item : snakehead::Object {
@@ -31,8 +34,10 @@ struct Item : snakehead::Object {
 };
 
 inline ::snk::threading::Lock* LOCK{};
-inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> TABLE = snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline std::variant<snakehead::list<snakehead::Int>, std::monostate> LAST = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
+inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> TABLE =
+        snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
+inline std::variant<snakehead::list<snakehead::Int>, std::monostate> LAST =
+        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
 
 // L19: def fill(n: int) -> int:
 snakehead::Int fill(snakehead::Int n);
@@ -54,7 +59,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_alone.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_alone.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_alone.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import queue import threading from threading import Condition

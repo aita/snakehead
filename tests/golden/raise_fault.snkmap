@@ -1,56 +1,55 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-43 54 def sqrt(x: float, /) -> float:
-55 46 inf: Final = float("inf")
+44 54 def sqrt(x: float, /) -> float:
+56 46 inf: Final = float("inf")
 64 47 nan: Final = float("nan")
-71 46 inf: Final = float("inf")
+70 46 inf: Final = float("inf")
 file raise_fault.cppm raise_fault.py
 0 57 main()
-22 9 class Empty(Exception):
+24 9 class Empty(Exception):
 file raise_fault.impl.cpp raise_fault.py
 0 57 main()
-35 13 def checked_sqrt(x: float) -> float:
-40 14 if x < 0:
-42 15 raise ValueError(f"math domain error: {x}")
-46 16 return math.sqrt(x)
-f 36 49 13 checked_sqrt
-52 19 def kind(n: int) -> str:
-57 20 if n == 0:
-58 21 return "zero"
-60 22 if n > 0:
-61 23 return "positive"
-63 24 if n < 0:
-64 25 return "negative"
-67 26 raise RuntimeError("unreachable")
-f 53 69 19 kind
-72 29 def first(xs: list[int]) -> int:
-77 30 if not xs:
-79 31 raise Empty()
-81 32 if xs[0] < 0:
-83 33 raise IndexError("negative head")
-86 34 return xs[0]
-f 73 87 29 first
-90 37 def pick(d: dict[str, int], k: str) -> int:
-95 38 if k in d:
-97 39 return d[k]
-102 40 raise KeyError(k)
-f 91 103 37 pick
-106 43 def main() -> None:
-112 44 print(checked_sqrt(16.0))
-118 45 print(kind(3), kind(0), kind(-2))
-128 46 print(pick({"a": 1, "b": 2}, "b"))
-134 47 for xs in [[4, 5], []]:
-143 48 try:
-147 49 print(first(xs))
-l 144 151
-153 51 print("empty")
-l 152 154
-156 53 print("checked", len(xs))
-l 155 157
-158 48 try:
-f 107 161 43 main
-164 6 import math
-f 165 171 1 <module>
-188 43 def main() -> None:
-193 57 main()
+23 13 def checked_sqrt(x: float) -> float:
+27 14 if x < 0:
+29 15 raise ValueError(f"math domain error: {x}")
+33 16 return math.sqrt(x)
+f 24 35 13 checked_sqrt
+38 19 def kind(n: int) -> str:
+42 20 if n == 0:
+43 21 return "zero"
+45 22 if n > 0:
+46 23 return "positive"
+48 24 if n < 0:
+49 25 return "negative"
+52 26 raise RuntimeError("unreachable")
+f 39 54 19 kind
+57 29 def first(xs: list[int]) -> int:
+61 30 if not xs:
+63 31 raise Empty()
+65 32 if xs[0] < 0:
+67 33 raise IndexError("negative head")
+70 34 return xs[0]
+f 58 71 29 first
+74 37 def pick(d: dict[str, int], k: str) -> int:
+78 38 if k in d:
+80 39 return d[k]
+85 40 raise KeyError(k)
+f 75 86 37 pick
+89 43 def main() -> None:
+94 44 print(checked_sqrt(16.0))
+99 45 print(kind(3), kind(0), kind(-2))
+104 46 print(pick({"a": 1, "b": 2}, "b"))
+108 47 for xs in [[4, 5], []]:
+113 48 try:
+115 49 print(first(xs))
+l 114 117
+118 51 print("empty")
+l 118 119
+120 53 print("checked", len(xs))
+l 120 121
+f 90 124 43 main
+127 6 import math
+f 128 132 1 <module>
+150 43 def main() -> None:
+155 57 main()

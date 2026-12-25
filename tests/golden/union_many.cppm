@@ -18,6 +18,12 @@ export module union_many;
 
 import snakehead;
 
+export namespace snk::union_many {
+
+inline constexpr const char* snk_file_ = "union_many.py";
+
+}  // namespace snk::union_many
+
 namespace snk::union_many {
 
 template <class... Ts>
@@ -77,14 +83,17 @@ export namespace snk::union_many {
 struct N0 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -95,10 +104,13 @@ struct N0 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N0* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N0* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N0* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N0* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N0* a, N0* b) { return snakehead::py_eq(a, b); }
 
 // L13: @dataclass(frozen=True)
@@ -106,14 +118,17 @@ inline bool key_equal(N0* a, N0* b) { return snakehead::py_eq(a, b); }
 struct N1 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -124,10 +139,13 @@ struct N1 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N1* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N1* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N1* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N1* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N1* a, N1* b) { return snakehead::py_eq(a, b); }
 
 // L19: @dataclass(frozen=True)
@@ -135,14 +153,17 @@ inline bool key_equal(N1* a, N1* b) { return snakehead::py_eq(a, b); }
 struct N2 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -153,10 +174,13 @@ struct N2 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N2* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N2* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N2* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N2* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N2* a, N2* b) { return snakehead::py_eq(a, b); }
 
 // L25: @dataclass(frozen=True)
@@ -164,14 +188,17 @@ inline bool key_equal(N2* a, N2* b) { return snakehead::py_eq(a, b); }
 struct N3 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -182,10 +209,13 @@ struct N3 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N3* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N3* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N3* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N3* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N3* a, N3* b) { return snakehead::py_eq(a, b); }
 
 // L31: @dataclass(frozen=True)
@@ -193,14 +223,17 @@ inline bool key_equal(N3* a, N3* b) { return snakehead::py_eq(a, b); }
 struct N4 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -211,10 +244,13 @@ struct N4 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N4* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N4* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N4* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N4* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N4* a, N4* b) { return snakehead::py_eq(a, b); }
 
 // L37: @dataclass(frozen=True)
@@ -222,14 +258,17 @@ inline bool key_equal(N4* a, N4* b) { return snakehead::py_eq(a, b); }
 struct N5 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -240,10 +279,13 @@ struct N5 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N5* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N5* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N5* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N5* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N5* a, N5* b) { return snakehead::py_eq(a, b); }
 
 // L43: @dataclass(frozen=True)
@@ -251,14 +293,17 @@ inline bool key_equal(N5* a, N5* b) { return snakehead::py_eq(a, b); }
 struct N6 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -269,10 +314,13 @@ struct N6 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N6* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N6* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N6* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N6* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N6* a, N6* b) { return snakehead::py_eq(a, b); }
 
 // L49: @dataclass(frozen=True)
@@ -280,14 +328,17 @@ inline bool key_equal(N6* a, N6* b) { return snakehead::py_eq(a, b); }
 struct N7 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -298,10 +349,13 @@ struct N7 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N7* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N7* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N7* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N7* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N7* a, N7* b) { return snakehead::py_eq(a, b); }
 
 // L55: @dataclass(frozen=True)
@@ -309,14 +363,17 @@ inline bool key_equal(N7* a, N7* b) { return snakehead::py_eq(a, b); }
 struct N8 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -327,10 +384,13 @@ struct N8 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N8* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N8* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N8* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N8* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N8* a, N8* b) { return snakehead::py_eq(a, b); }
 
 // L61: @dataclass(frozen=True)
@@ -338,14 +398,17 @@ inline bool key_equal(N8* a, N8* b) { return snakehead::py_eq(a, b); }
 struct N9 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -356,10 +419,13 @@ struct N9 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N9* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(N9* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(N9* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N9* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N9* a, N9* b) { return snakehead::py_eq(a, b); }
 
 // L67: @dataclass(frozen=True)
@@ -367,14 +433,17 @@ inline bool key_equal(N9* a, N9* b) { return snakehead::py_eq(a, b); }
 struct N10 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -385,10 +454,13 @@ struct N10 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N10* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N10* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N10* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N10* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N10* a, N10* b) { return snakehead::py_eq(a, b); }
 
 // L73: @dataclass(frozen=True)
@@ -396,14 +468,17 @@ inline bool key_equal(N10* a, N10* b) { return snakehead::py_eq(a, b); }
 struct N11 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -414,10 +489,13 @@ struct N11 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N11* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N11* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N11* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N11* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N11* a, N11* b) { return snakehead::py_eq(a, b); }
 
 // L79: @dataclass(frozen=True)
@@ -425,14 +503,17 @@ inline bool key_equal(N11* a, N11* b) { return snakehead::py_eq(a, b); }
 struct N12 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -443,10 +524,13 @@ struct N12 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N12* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N12* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N12* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N12* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N12* a, N12* b) { return snakehead::py_eq(a, b); }
 
 // L85: @dataclass(frozen=True)
@@ -454,14 +538,17 @@ inline bool key_equal(N12* a, N12* b) { return snakehead::py_eq(a, b); }
 struct N13 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -472,10 +559,13 @@ struct N13 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N13* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N13* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N13* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N13* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N13* a, N13* b) { return snakehead::py_eq(a, b); }
 
 // L91: @dataclass(frozen=True)
@@ -483,14 +573,17 @@ inline bool key_equal(N13* a, N13* b) { return snakehead::py_eq(a, b); }
 struct N14 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -501,10 +594,13 @@ struct N14 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N14* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N14* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N14* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N14* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N14* a, N14* b) { return snakehead::py_eq(a, b); }
 
 // L97: @dataclass(frozen=True)
@@ -512,14 +608,17 @@ inline bool key_equal(N14* a, N14* b) { return snakehead::py_eq(a, b); }
 struct N15 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -530,10 +629,13 @@ struct N15 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N15* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N15* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N15* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N15* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N15* a, N15* b) { return snakehead::py_eq(a, b); }
 
 // L103: @dataclass(frozen=True)
@@ -541,14 +643,17 @@ inline bool key_equal(N15* a, N15* b) { return snakehead::py_eq(a, b); }
 struct N16 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -559,10 +664,13 @@ struct N16 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N16* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N16* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N16* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N16* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N16* a, N16* b) { return snakehead::py_eq(a, b); }
 
 // L109: @dataclass(frozen=True)
@@ -570,14 +678,17 @@ inline bool key_equal(N16* a, N16* b) { return snakehead::py_eq(a, b); }
 struct N17 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -588,10 +699,13 @@ struct N17 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N17* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N17* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N17* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N17* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N17* a, N17* b) { return snakehead::py_eq(a, b); }
 
 // L115: @dataclass(frozen=True)
@@ -599,14 +713,17 @@ inline bool key_equal(N17* a, N17* b) { return snakehead::py_eq(a, b); }
 struct N18 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -617,10 +734,13 @@ struct N18 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N18* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N18* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N18* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N18* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N18* a, N18* b) { return snakehead::py_eq(a, b); }
 
 // L121: @dataclass(frozen=True)
@@ -628,14 +748,17 @@ inline bool key_equal(N18* a, N18* b) { return snakehead::py_eq(a, b); }
 struct N19 : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
-    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left{};
+    std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+            N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-               N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left, std::variant<N0*, N1*,
-               N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-               N7*, N8*, N9*, std::monostate> right);
+    void init_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -646,17 +769,21 @@ struct N19 : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(N19* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->left,
-                                                                                                                                                                                                                    o->right); }
-inline std::int64_t tuple_hash(N19* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->left,
-                                                                                                                                                                                                                          o->right); }
+inline std::uint64_t hash_key(N19* o) {
+         if (o == nullptr) return snakehead::hash_key(std::monostate{});
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::hash_fields(o->left, o->right); }
+inline std::int64_t tuple_hash(N19* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
+        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return snakehead::detail::hash_of_fields(o->left, o->right); }
 inline bool key_equal(N19* a, N19* b) { return snakehead::py_eq(a, b); }
 
 // L130: def same(a: Node, b: Node) -> bool:
-SNK_SMALL bool same(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
-                    N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*> a, std::variant<N0*, N1*, N10*,
-                    N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
-                    N7*, N8*, N9*> b);
+SNK_SMALL bool same(
+        std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+        N4*, N5*, N6*, N7*, N8*, N9*> a,
+        std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
+        N4*, N5*, N6*, N7*, N8*, N9*> b);
 
 // L134: def main() -> None:
 void main();

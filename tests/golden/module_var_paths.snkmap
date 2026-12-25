@@ -1,32 +1,31 @@
 snakehead-sourcemap 1
 file module_var_paths.cppm module_var_paths.py
-21 7 class Skip(Exception):
+24 7 class Skip(Exception):
 file module_var_paths.impl.cpp module_var_paths.py
-33 11 def parse(s: str) -> int:
-38 12 if s == "x":
-40 13 raise Skip()
-42 14 return len(s)
-f 34 43 11 parse
-46 32 def report() -> str:
-53 33 return f"{MODE} {ITEM} {VALUE} {WHOLE}"
-f 47 67 32 report
-70 36 def main() -> None:
-77 37 print(report(), CFG)
-f 71 86 36 main
-89 17 if len(sys.argv) < 100:
-95 18 MODE: str = "short"
-98 20 OTHER: str = "long"
-102 21 for ITEM in [1, 2, 3]:
-113 23 try:
-117 24 VALUE: int = parse("x")
-l 114 121
-123 26 VALUE = -1
-l 122 124
-125 23 try:
-126 27 WHOLE: list[int] = []
-128 28 if len(sys.argv) >= 0:
-129 29 WHOLE.append(1)
-131 41 CFG: int = 3
-132 42 main()
-f 90 134 1 <module>
-137 17 if len(sys.argv) < 100:
+22 11 def parse(s: str) -> int:
+26 12 if s == "x":
+28 13 raise Skip()
+30 14 return len(s)
+f 23 31 11 parse
+34 32 def report() -> str:
+39 33 return f"{MODE} {ITEM} {VALUE} {WHOLE}"
+f 35 48 32 report
+51 36 def main() -> None:
+56 37 print(report(), CFG)
+f 52 60 36 main
+63 17 if len(sys.argv) < 100:
+68 18 MODE: str = "short"
+71 20 OTHER: str = "long"
+75 21 for ITEM in [1, 2, 3]:
+82 23 try:
+84 24 VALUE: int = parse("x")
+l 83 87
+88 26 VALUE = -1
+l 88 89
+90 27 WHOLE: list[int] = []
+93 28 if len(sys.argv) >= 0:
+94 29 WHOLE.append(1)
+96 41 CFG: int = 3
+97 42 main()
+f 64 98 1 <module>
+102 17 if len(sys.argv) < 100:

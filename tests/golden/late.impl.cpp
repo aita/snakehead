@@ -21,16 +21,14 @@ namespace snk::late {
 // L8: def longest() -> int:
 snakehead::Int longest()
 {
-    static constexpr snakehead::Function fn_{"longest", "late.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("longest", 8, snakehead::Int);
+
     // L9: return max(len(w) for w in WORDS) + sizes.SIZE
     snakehead::Int snk_h_max_of_comp_9_14 = 0;
     bool snk_h_seen_of_comp_9_14 = false;
     {
         auto&& snk_held_1 = ::snk::late::WORDS;
-        for (snakehead::str snk_h_v_w_9_14 : snk_held_1) {
-            SNK_SAFEPOINT(9);
+        for (snakehead::str snk_h_v_w_9_14 : snk_held_1) {  SNK_POLL(9);
             std::int64_t snk_h_item_of_comp_9_14 = snakehead::len(snk_h_v_w_9_14).value();
             if (!snk_h_seen_of_comp_9_14) {
                 snk_h_max_of_comp_9_14 = snakehead::small(snk_h_item_of_comp_9_14);
@@ -40,13 +38,10 @@ snakehead::Int longest()
             }
         }
     }
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_9_14);
+            SNK_ROOTS(snk_h_max_of_comp_9_14, (snakehead::shadow::ErasedWide) slot_1);
     if (!snk_h_seen_of_comp_9_14) {
-        snakehead::shadow::root<0>(snk_roots_,
-                                   snk_h_max_of_comp_9_14 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(9);
-        snakehead::shadow::safe_point();
+        snk_h_max_of_comp_9_14 = snakehead::list_max(snakehead::list<snakehead::Int>());
+                SNK_KEEP(snk_h_max_of_comp_9_14); SNK_CHECK_GC(9);
     }
     return snk_h_max_of_comp_9_14 + ::snk::sizes::SIZE;
 }
@@ -54,32 +49,28 @@ snakehead::Int longest()
 // L12: def count() -> int:
 SNK_SMALL snakehead::Int count()
 {
-    static constexpr snakehead::Function fn_{"count", "late.py", 12};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("count", 12, snakehead::Int);
+
     // L13: return len(WORDS) + longest()
     snakehead::Int tmp_1 = snakehead::len(::snk::late::WORDS);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::Int longest_1 = ::snk::late::longest();
-    snakehead::shadow::root<1>(snk_roots_, longest_1);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+            SNK_ROOTS(tmp_1, (snakehead::Int) longest_1);
+    snakehead::Int longest_1 = ::snk::late::longest();  SNK_KEEP(longest_1); SNK_CHECK_GC(13);
     return tmp_1 + longest_1;
 }
 
 // late.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "late.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::sizes::snk_h_init();
-    ::snk::late::WORDS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"one",
-                                                                                                                   "two"});
+
+    ::snk::late::WORDS = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            snakehead::list<snakehead::str>{"one", "two"});
 }
 
-// The module's initialisation (late.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (late.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

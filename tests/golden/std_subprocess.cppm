@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors.
+// subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and
+//         errors.
 module;
 
 #include <string>
@@ -17,6 +18,12 @@ module;
 export module std_subprocess;
 
 import snakehead;
+
+export namespace snk::std_subprocess {
+
+inline constexpr const char* snk_file_ = "std_subprocess.py";
+
+}  // namespace snk::std_subprocess
 
 namespace snk::std_subprocess {
 
@@ -77,10 +84,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_subprocess.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_subprocess.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_subprocess.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors.""" import os import subprocess import sys import tempfile from subprocess import PIPE
+// L1: """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals
+//         and errors.""" import os import subprocess import sys import tempfile from subprocess
+//         import PIPE
 void snk_h_start();
 
 }  // namespace snk::std_subprocess

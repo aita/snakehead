@@ -1,74 +1,74 @@
 snakehead-sourcemap 1
 file features_structural.cppm features_structural.py
-110 14 class Square:
-126 23 class Circle:
-142 36 class Point(NamedTuple):
-167 44 class Movie(TypedDict):
-187 49 class Options(TypedDict, total=False):
-204 32 def describe(s: Shape) -> str:
-210 33 return s.name + "=" + str(s.area())
-f 205 214 32 describe
+113 14 class Square:
+129 23 class Circle:
+145 36 class Point(NamedTuple):
+170 44 class Movie(TypedDict):
+190 49 class Options(TypedDict, total=False):
+207 32 def describe(s: Shape) -> str:
+212 33 return s.name + "=" + str(s.area())
+f 208 215 32 describe
 file features_structural.impl.cpp features_structural.py
-30 15 def __init__(self, side: float) -> None:
-32 16 self.name = "square"
-33 17 self.side = side
-37 19 def area(self) -> float:
-39 20 return self.side * self.side
-56 24 def __init__(self, r: float) -> None:
-58 25 self.name = "circle"
-59 26 self.r = r
-63 28 def area(self) -> float:
-65 29 return 3.0 * self.r * self.r
-g 82
-g 88
-106 40 def norm1(self) -> int:
-111 41 return abs(self.x) + abs(self.y)
-f 107 112 40 norm1
-212 57 def speed(m: Mode) -> int:
-217 58 if m == "fast":
-218 59 return 10
-219 60 elif m == "slow":
-220 61 return 1
-222 63 assert_never(m)
-f 213 226 57 speed
-229 70 def double(x: int | str) -> int | str:
-232 71 if isinstance(x, int):
-233 72 return x * 2
-236 73 return x + x
-241 80 def find(k: int, missing_ok: bool = False) -> str | None:
-248 81 if k > 0:
-250 82 return "v" + str(k)
-257 83 if missing_ok:
-258 84 return None
-260 85 return "none"
-f 242 261 80 find
-264 88 def main() -> None:
-287 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-304 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-308 91 print([describe(s) for s in shapes])
-325 93 p = Point(1, 2)
-328 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-336 95 print(p._replace(y=9))
-339 96 seen = {p: "a"}
-343 97 print(seen[Point(1, 2)])
-353 99 m: Movie = {"title": "T"}
-356 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-362 101 m["year"] = 2020
-366 102 print(m, len(m), m["year"])
-381 103 o: Options = {"name": "n"}
-384 104 o["verbose"] = True
-387 105 print(o, "verbose" in o)
-391 106 del o["verbose"]
-395 107 print(o)
-400 108 print(m == {"title": "T", "year": 2020})
-404 110 print(speed("fast"), speed("slow"))
-412 111 print(double(4), double("ab"))
-429 112 print(find(1), find(-1, True), find(-1))
-455 114 v: Literal[1, 2] = 2
-457 115 if v == 1:
-458 116 print("one")
-460 117 elif v == 2:
-461 118 print("two")
-f 265 464 88 main
-467 121 main()
-f 468 475 1 <module>
+31 15 def __init__(self, side: float) -> None:
+33 16 self.name = "square"
+34 17 self.side = side
+38 19 def area(self) -> float:
+40 20 return self.side * self.side
+44 24 def __init__(self, r: float) -> None:
+46 25 self.name = "circle"
+47 26 self.r = r
+51 28 def area(self) -> float:
+53 29 return 3.0 * self.r * self.r
+g 57
+g 63
+81 40 def norm1(self) -> int:
+85 41 return abs(self.x) + abs(self.y)
+f 82 86 40 norm1
+150 57 def speed(m: Mode) -> int:
+154 58 if m == "fast":
+155 59 return 10
+156 60 elif m == "slow":
+157 61 return 1
+159 63 assert_never(m)
+f 151 163 57 speed
+166 70 def double(x: int | str) -> int | str:
+169 71 if isinstance(x, int):
+170 72 return x * 2
+173 73 return x + x
+178 80 def find(k: int, missing_ok: bool = False) -> str | None:
+183 81 if k > 0:
+185 82 return "v" + str(k)
+188 83 if missing_ok:
+189 84 return None
+191 85 return "none"
+f 179 192 80 find
+195 88 def main() -> None:
+215 89 print(describe(Square(3.0)), describe(Circle(2.0)))
+221 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+226 91 print([describe(s) for s in shapes])
+237 93 p = Point(1, 2)
+239 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+242 95 print(p._replace(y=9))
+243 96 seen = {p: "a"}
+246 97 print(seen[Point(1, 2)])
+250 99 m: Movie = {"title": "T"}
+252 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+258 101 m["year"] = 2020
+260 102 print(m, len(m), m["year"])
+264 103 o: Options = {"name": "n"}
+265 104 o["verbose"] = True
+266 105 print(o, "verbose" in o)
+267 106 del o["verbose"]
+268 107 print(o)
+269 108 print(m == {"title": "T", "year": 2020})
+273 110 print(speed("fast"), speed("slow"))
+277 111 print(double(4), double("ab"))
+287 112 print(find(1), find(-1, True), find(-1))
+300 114 v: Literal[1, 2] = 2
+301 115 if v == 1:
+302 116 print("one")
+303 117 elif v == 2:
+304 118 print("two")
+f 196 306 88 main
+309 121 main()
+f 310 314 1 <module>

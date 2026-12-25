@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::hashable_listed {
 
+inline constexpr const char* snk_file_ = "hashable_listed.py";
+
 // L2: class Box[T]:
 template <class T>
 struct Box : snakehead::Object {
@@ -45,24 +47,20 @@ template <class T> void Box<T>::init_(T x)
 // L6: def __hash__(self) -> int:
 template <class T> snakehead::Int Box<T>::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "hashable_listed.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("__hash__", 6, snakehead::Int);
+
     // L7: return hash(self.x)
-    snakehead::Int tmp_1 = snakehead::hash_param(x);
-    SNK_CHECK(7);
+    snakehead::Int tmp_1 = snakehead::hash_param(x);  SNK_CHECK(7);
     return tmp_1;
 }
 
 // L9: def code(self) -> int:
 template <class T> snakehead::Int Box<T>::code()
 {
-    static constexpr snakehead::Function fn_{"code", "hashable_listed.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("code", 9, snakehead::Int);
+
     // L10: return hash(self.x)
-    snakehead::Int tmp_1 = snakehead::hash_param(x);
-    SNK_CHECK(10);
+    snakehead::Int tmp_1 = snakehead::hash_param(x);  SNK_CHECK(10);
     return tmp_1;
 }
 
@@ -72,14 +70,12 @@ template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-                                                           &snakehead::trace_object<Box<T>>,
-                                                           nullptr, false, 0, &Box<T>::descriptor};
+        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Box"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Box<T>>};
-template <class T> inline std::uint64_t hash_key(Box<T>* o) { return snakehead::hash_key(o->hash_()); }
+        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Box<T>>};
+template <class T> inline std::uint64_t hash_key(Box<T>* o) {
+         return snakehead::hash_key(o->hash_()); }
 template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return snakehead::py_eq(a, b); }
 
 // L13: class Two[A: (str, bytes)]:
@@ -111,14 +107,12 @@ template <class A> void Two<A>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class A> const snakehead::GcType Two<A>::gc_type{sizeof(Two<A>),
-                                                           &snakehead::trace_object<Two<A>>,
-                                                           nullptr, false, 0, &Two<A>::descriptor};
+        &snakehead::trace_object<Two<A>>, nullptr, false, 0, &Two<A>::descriptor};
 template <class A> const snakehead::Descriptor Two<A>::descriptor{"Two", nullptr, &Two<A>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Two"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Two<A>>};
-template <class A> inline std::uint64_t hash_key(Two<A>* o) { return snakehead::hash_key(o->hash_()); }
+        "__main__", snakehead::type_id("__main__", "Two"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Two<A>>};
+template <class A> inline std::uint64_t hash_key(Two<A>* o) {
+         return snakehead::hash_key(o->hash_()); }
 template <class A> inline bool key_equal(Two<A>* a, Two<A>* b) { return snakehead::py_eq(a, b); }
 // L17: def __hash__(self) -> int:
 template <> snakehead::Int Two<snakehead::str>::hash_();
@@ -132,10 +126,13 @@ template <> snakehead::Int Two<snakehead::bytes>::code();
 // hashable_listed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (hashable_listed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hashable_listed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L24: print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a")) print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a")) print(hash(Two(b"a")) == hash(b"a") ^ 1)
+// L24: print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) ==
+//         hash("a")) print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
+//         print(hash(Two(b"a")) == hash(b"a") ^ 1)
 void snk_h_start();
 
 }  // namespace snk::hashable_listed

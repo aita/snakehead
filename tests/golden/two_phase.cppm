@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::two_phase {
 
+inline constexpr const char* snk_file_ = "two_phase.py";
+
 // L8: class BadSize(Exception):
 struct BadSize : snakehead::Exception {
     static const snakehead::GcType gc_type;

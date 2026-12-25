@@ -1,107 +1,101 @@
 snakehead-sourcemap 1
 file exit_object_parameters.cppm exit_object_parameters.py
-22 20 class Base:
-39 34 f: Callable[[], object] = lambda: b
-46 31 class Below(Base):
-57 45 class First:
-74 61 f: Callable[[], bool] = lambda: b is None
-82 54 class Assigned:
-102 67 def use(m: Base) -> Iterator[int]:
+25 20 class Base:
+42 34 f: Callable[[], object] = lambda: b
+49 31 class Below(Base):
+60 45 class First:
+77 61 f: Callable[[], bool] = lambda: b is None
+85 54 class Assigned:
+105 67 def use(m: Base) -> Iterator[int]:
 file exit_object_parameters.impl.cpp exit_object_parameters.py
-21 21 def __enter__(self) -> None:
+22 21 def __enter__(self) -> None:
 26 22 print("enter")
-f 22 27 21 __enter__
+f 23 27 21 __enter__
 30 24 def __exit__(self, a: object, b: object, c: object) -> bool:
-43 25 show(a)
-46 26 show(b)
-48 27 print(c is None)
-51 28 return isinstance(b, KeyError)
-f 32 52 24 __exit__
-81 46 def __enter__(self) -> None:
-84 49 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
-94 50 show(a)
-98 51 print(b, a is ValueError, b is None)
-f 86 114 49 __exit__
-131 57 def __enter__(self) -> None:
-134 60 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
-145 61 f: Callable[[], bool] = lambda: b is None
-152 62 print(f(), a is None)
-155 63 b = None
-157 64 print(f(), c is None)
-f 136 162 60 __exit__
-175 32 def __exit__(self, a: object, b: object, c: object) -> bool:
-193 33 show(a)
-196 34 f: Callable[[], object] = lambda: b
-198 35 show(f())
-202 36 a = "changed"
-204 37 b = "b" + str(len(kept))
-207 38 junk = [str(i) for i in range(3000)]
-216 39 show(a)
-219 40 print(len(junk), isinstance(b, str), isinstance(c, str))
-227 41 print(super().__exit__(None, None, c))
-231 42 return True
-f 177 232 32 __exit__
-235 34 f: Callable[[], object] = lambda: b
-241 61 f: Callable[[], bool] = lambda: b is None
-256 69 yield 1
-266 70 raise ValueError("in gen")
-c 250 273 67 use
-290 68 with m:
-c 277 313 67 use
-363 9 def show(x: object) -> None:
-371 10 if x is None:
-372 11 print("none")
-375 12 elif isinstance(x, BaseException):
-378 13 print("exception", x)
-397 14 elif isinstance(x, str):
-400 15 print("str", x)
-412 17 print("other")
-f 364 421 9 show
-424 6 kept: list[object] = []
-447 73 for x in use(Below()):
-457 74 print(x)
-l 450 462
-l 463 467
-469 73 for x in use(Below()):
-470 75 try:
-473 76 for x in use(Base()):
-483 77 print(x)
-l 476 488
-l 489 493
-495 76 for x in use(Base()):
-l 471 496
-500 79 print("got", e)
-l 497 509
-510 75 try:
-511 80 with First():
-l 515 516
-519 82 try:
-522 83 with First():
-529 84 raise ValueError(3)
-l 526 531
-533 83 with First():
-l 520 534
-l 535 536
-537 82 try:
-538 87 try:
-541 88 with First(), Below():
-554 89 raise KeyError("k")
-l 551 556
-558 88 with First(), Below():
-l 545 559
-562 90 print("on")
-l 539 564
-566 92 print("end")
-l 565 568
-569 87 try:
-570 93 try:
-573 94 with Assigned():
-580 95 raise ValueError(4)
-l 577 582
-584 94 with Assigned():
-l 571 585
-589 97 print(e)
-l 586 598
-599 93 try:
-f 425 600 1 <module>
-603 6 kept: list[object] = []
+40 25 show(a)
+41 26 show(b)
+42 27 print(c is None)
+43 28 return isinstance(b, KeyError)
+f 32 44 24 __exit__
+47 46 def __enter__(self) -> None:
+50 49 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
+58 50 show(a)
+60 51 print(b, a is ValueError, b is None)
+f 52 69 49 __exit__
+72 57 def __enter__(self) -> None:
+75 60 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
+86 61 f: Callable[[], bool] = lambda: b is None
+87 62 print(f(), a is None)
+88 63 b = None
+89 64 print(f(), c is None)
+f 77 91 60 __exit__
+94 32 def __exit__(self, a: object, b: object, c: object) -> bool:
+108 33 show(a)
+109 34 f: Callable[[], object] = lambda: b
+110 35 show(f())
+111 36 a = "changed"
+112 37 b = "b" + str(len(kept))
+115 38 junk = [str(i) for i in range(3000)]
+121 39 show(a)
+122 40 print(len(junk), isinstance(b, str), isinstance(c, str))
+125 41 print(super().__exit__(None, None, c))
+127 42 return True
+f 96 128 32 __exit__
+131 34 f: Callable[[], object] = lambda: b
+137 61 f: Callable[[], bool] = lambda: b is None
+152 69 yield 1
+162 70 raise ValueError("in gen")
+c 146 170 67 use
+184 68 with m:
+c 174 205 67 use
+239 9 def show(x: object) -> None:
+244 10 if x is None:
+245 11 print("none")
+247 12 elif isinstance(x, BaseException):
+249 13 print("exception", x)
+257 14 elif isinstance(x, str):
+259 15 print("str", x)
+263 17 print("other")
+f 240 270 9 show
+273 6 kept: list[object] = []
+294 73 for x in use(Below()):
+303 74 print(x)
+l 298 307
+l 308 309
+310 75 try:
+311 76 for x in use(Base()):
+318 77 print(x)
+l 315 322
+l 323 324
+l 311 325
+327 79 print("got", e)
+l 326 329
+330 80 with First():
+l 332 333
+336 82 try:
+337 83 with First():
+341 84 raise ValueError(3)
+l 339 343
+345 83 with First():
+l 337 346
+l 347 347
+348 87 try:
+349 88 with First(), Below():
+356 89 raise KeyError("k")
+l 354 358
+360 88 with First(), Below():
+l 351 361
+364 90 print("on")
+l 349 365
+366 92 print("end")
+l 366 367
+368 93 try:
+369 94 with Assigned():
+373 95 raise ValueError(4)
+l 371 375
+377 94 with Assigned():
+l 369 378
+380 97 print(e)
+l 379 382
+f 274 383 1 <module>
+387 6 kept: list[object] = []

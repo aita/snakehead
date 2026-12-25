@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file fault_constrained_generic_line.cppm fault_constrained_generic_line.py
 0 17 main()
-18 5 def scaled[T: (int, float)](x: T, limit: int) -> T:
-23 6 if limit < 0:
-25 7 raise ValueError("negative")
-28 8 return x * limit
-f 19 29 5 scaled
-31 5 def scaled[T: (int, float)](x: T, limit: int) -> T:
-36 6 if limit < 0:
-38 7 raise ValueError("negative")
-42 8 return x * limit
-f 32 45 5 scaled
+21 5 def scaled[T: (int, float)](x: T, limit: int) -> T:
+25 6 if limit < 0:
+27 7 raise ValueError("negative")
+30 8 return x * limit
+f 22 31 5 scaled
+33 5 def scaled[T: (int, float)](x: T, limit: int) -> T:
+37 6 if limit < 0:
+39 7 raise ValueError("negative")
+43 8 return x * limit
+f 34 46 5 scaled
 file fault_constrained_generic_line.impl.cpp fault_constrained_generic_line.py
 0 17 main()
-17 11 def main() -> None:
+18 11 def main() -> None:
 23 12 print(scaled(2, 3), scaled(1.5, 2))
-30 13 print(scaled(2.5, -1))
-f 18 33 11 main
+28 13 print(scaled(2.5, -1))
+f 19 31 11 main

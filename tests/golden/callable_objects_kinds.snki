@@ -32,4 +32,4 @@ def Dbl_items(self: Dbl) -> Iterator[int]: generator; may raise RecursionError; 
 def Prop_items(self: Prop) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
-cpp-interface 77cf533e8e8dffd658ec597f0d16ef86
+cpp-interface 47802cbf77f76e795f8316b493a0883c

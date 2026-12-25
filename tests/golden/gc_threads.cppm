@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share.
+// gc.disable() holds the collections of every thread off, gc.collect() makes one of what they
+//         share.
 module;
 
 #include <variant>
@@ -16,6 +17,8 @@ import snakehead;
 import threading;
 
 export namespace snk::gc_threads {
+
+inline constexpr const char* snk_file_ = "gc_threads.py";
 
 // L11: class Node:
 struct Node : snakehead::Object {
@@ -50,7 +53,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // gc_threads.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (gc_threads.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (gc_threads.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L33: def main() -> None:

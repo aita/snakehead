@@ -20,11 +20,12 @@ import snakehead;
 
 export namespace snk::composed_names {
 
+inline constexpr const char* snk_file_ = "composed_names.py";
+
 // L8: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
 inline constexpr snakehead::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Suit"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Suit"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Suit, 2> enum_members_(Suit)
 {
@@ -71,14 +72,16 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
 }
 
 snakehead::str Suit_str_(Suit self);
-inline std::string to_text(Suit c) { return ::snk::composed_names::Suit_str_(c).text(); }  // its __str__
+inline std::string to_text(Suit c) { return ::snk::composed_names::Suit_str_(c).text(); } 
+        // its __str__
 
 inline std::string repr_text(Suit c)
 {
     return std::string("<Suit.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Suit c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Suit c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Suit a, Suit b) { return a == b; }
 struct Foo;
 snakehead::str Suit_str_(Suit self);
@@ -95,7 +98,8 @@ struct Foo : snakehead::Object {
 
 // L17: def gen(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Foo_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Foo_gen final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -107,7 +111,8 @@ struct Foo_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

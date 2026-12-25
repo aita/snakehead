@@ -15,13 +15,16 @@ import snakehead;
 
 export namespace snk::dyn_eq_object {
 
+inline constexpr const char* snk_file_ = "dyn_eq_object.py";
+
 // L5: class Named:
 struct Named : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Any name{};
     snakehead::Any dyn_attrs_{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L6: def __init__(self, name):
     SNK_SMALL void init_(snakehead::Any name);
@@ -58,7 +61,8 @@ struct Declines : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Any dyn_attrs_{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L30: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(snakehead::Any other);
@@ -84,7 +88,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // dyn_eq_object.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_eq_object.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_eq_object.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L0: class Named:
@@ -92,35 +97,66 @@ void snk_h_start();
 
 // the names of class Named for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Named_fields_[] = {
-    snakehead::dyn::any_field("name", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Named*>(o)->name; }),
+    snakehead::dyn::any_field("name",
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Named*>(o)->name; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Named_params0_[] = {{"name", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Named_params1_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Named_methods_[] = {
-    {"__init__", snk_dyn_Named_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Named*>(o)->init_(a[0]); return snakehead::Any(); }},
-    {"__eq__", snk_dyn_Named_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Named*>(o)->eq_(a[0])); }},
-    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Named*>(o)->hash_()); }},
+    {"__init__", snk_dyn_Named_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         static_cast<Named*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"__eq__", snk_dyn_Named_params1_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Named*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Named*>(o)->hash_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Named_init_[] = {{"name", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1, snk_dyn_Named_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, snk_dyn_Named_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Named>(), a[0]))); }, "Named.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Named>};
+inline const snakehead::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1,
+        snk_dyn_Named_methods_, 3, nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Named*>(o)->dyn_attrs_; },
+        snk_dyn_Named_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Named>(), a[0]))); }, "Named.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Named>};
 inline const bool snk_dyn_Named_registered_ = snakehead::dyn::register_class(&snk_dyn_Named_);
 
 // the names of class Louder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Param snk_dyn_Louder_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Louder_methods_[] = {
-    {"__eq__", snk_dyn_Louder_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Louder*>(o)->eq_(a[0])); }},
-    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Louder*>(o)->hash_()); }},
+    {"__eq__", snk_dyn_Louder_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Louder*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Louder*>(o)->hash_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Louder_init_[] = {{"name", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Louder_{&Louder::descriptor, nullptr, 0, snk_dyn_Louder_methods_, 2, nullptr, 0, nullptr, snk_dyn_Louder_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Louder>(), a[0]))); }, "Named.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Louder>};
+inline const snakehead::dyn::ClassTable snk_dyn_Louder_{&Louder::descriptor, nullptr, 0,
+        snk_dyn_Louder_methods_, 2, nullptr, 0, nullptr, snk_dyn_Louder_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Louder>(), a[0]))); }, "Named.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Louder>};
 inline const bool snk_dyn_Louder_registered_ = snakehead::dyn::register_class(&snk_dyn_Louder_);
 
 // the names of class Declines for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Param snk_dyn_Declines_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Declines_methods_[] = {
-    {"__eq__", snk_dyn_Declines_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Declines*>(o)->eq_(a[0])); }},
+    {"__eq__", snk_dyn_Declines_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Declines*>(o)->eq_(a[0])); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Declines_{&Declines::descriptor, nullptr, 0, snk_dyn_Declines_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Declines*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Declines>())); }, "Declines", 0, nullptr, 0, &snakehead::dyn::clone_object<Declines>};
+inline const snakehead::dyn::ClassTable snk_dyn_Declines_{&Declines::descriptor, nullptr, 0,
+        snk_dyn_Declines_methods_, 1, nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Declines*>(o)->dyn_attrs_;
+        }, nullptr, 0,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Declines>()));
+        }, "Declines", 0, nullptr, 0, &snakehead::dyn::clone_object<Declines>};
 inline const bool snk_dyn_Declines_registered_ = snakehead::dyn::register_class(&snk_dyn_Declines_);
 
 }  // namespace snk::dyn_eq_object

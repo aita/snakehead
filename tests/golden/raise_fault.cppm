@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::raise_fault {
 
+inline constexpr const char* snk_file_ = "raise_fault.py";
+
 // L9: class Empty(Exception):
 struct Empty : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -44,7 +46,8 @@ void main();
 // raise_fault.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L43: def main() -> None:

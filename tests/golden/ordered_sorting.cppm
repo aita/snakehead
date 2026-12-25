@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::ordered_sorting {
 
+inline constexpr const char* snk_file_ = "ordered_sorting.py";
+
 // L8: class V:
 struct V : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -141,13 +143,9 @@ struct Bag : snakehead::Object {
 // L72: def __init__(self) -> None:
 template <class T> void Bag<T>::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_sorting.py", 72};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    xs = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("__init__", 72, void);  SNK_ROOTS(this);
+
+    xs = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());  SNK_GC();
 }
 
 // L75: def add(self, x: T) -> None:
@@ -159,36 +157,24 @@ template <class T> void Bag<T>::add(T x)
 // L78: def take(self) -> list[T]:
 template <class T> snakehead::list<T> Bag<T>::take()
 {
-    static constexpr snakehead::Function fn_{"take", "ordered_sorting.py", 78};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("take", 78, snakehead::list<T>);
+
     // L79: self.xs.sort()
     snakehead::list<T> snk_u = xs;
-    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_6<T>{};
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<T>);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snk_u.sort_less(snk_u_1, false);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(79);
-    snakehead::shadow::safe_point();
+    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_6<T>{};  SNK_ROOTS(this, snk_u);
+    snk_u.sort_less(snk_u_1, false);  SNK_DROP(snk_u); SNK_CHECK_GC(79);
     return xs;
 }
 
 // L82: def top(self) -> T:
 template <class T> T Bag<T>::top()
 {
-    static constexpr snakehead::Function fn_{"top", "ordered_sorting.py", 82};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("top", 82, T);
+
     // L83: return max(self.xs)
     snakehead::list<T> snk_u = xs;
-    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_7<T>{};
-    SNK_ROOTS(depth_.context(), T);
-    T tmp_1 = snakehead::list_max_less(snk_u, snk_u_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(83);
-    snakehead::shadow::safe_point();
+    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_7<T>{};  SNK_ROOTS((T) tmp_1);
+    T tmp_1 = snakehead::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
     return tmp_1;
 }
 
@@ -198,17 +184,16 @@ template <class T> void Bag<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Bag<T>::gc_type{sizeof(Bag<T>),
-                                                           &snakehead::trace_object<Bag<T>>,
-                                                           nullptr, false, 0, &Bag<T>::descriptor};
+        &snakehead::trace_object<Bag<T>>, nullptr, false, 0, &Bag<T>::descriptor};
 template <class T> const snakehead::Descriptor Bag<T>::descriptor{"Bag", nullptr, &Bag<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Bag"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Bag<T>>};
+        "__main__", snakehead::type_id("__main__", "Bag"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Bag<T>>};
 
 template <class T> struct SubBag;
 
-// L88: in(self.xs) vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")] print(outer([3, 1, 2]), outer(vs).tag, outer(["b", "a"]), outer([D(1, "x"), D(0, "y"), D(1, "a")]),) lo
+// L88: in(self.xs) vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+//         print(outer([3, 1, 2]), outer(vs).tag, outer(["b", "a"]), outer([D(1, "x"), D(0, "y"),
+//         D(1, "a")]),) lo
 template <class T>
 struct lambda_closure_8 {
     bool operator()(T snk_h_left, T snk_h_right);
@@ -232,17 +217,12 @@ struct SubBag : Bag<T> {
 // L87: def low(self) -> T:
 template <class T> T SubBag<T>::low()
 {
-    static constexpr snakehead::Function fn_{"low", "ordered_sorting.py", 87};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("low", 87, T);
+
     // L88: return min(self.xs)
     snakehead::list<T> snk_u = this->xs;
-    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_8<T>{};
-    SNK_ROOTS(depth_.context(), T);
-    T tmp_1 = snakehead::list_min_less(snk_u, snk_u_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
+    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_8<T>{};  SNK_ROOTS((T) tmp_1);
+    T tmp_1 = snakehead::list_min_less(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
     return tmp_1;
 }
 
@@ -252,17 +232,12 @@ template <class T> void SubBag<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType SubBag<T>::gc_type{sizeof(SubBag<T>),
-                                                              &snakehead::trace_object<SubBag<T>>,
-                                                              Bag<T>::gc_type.finalize, false, 0,
-                                                              &SubBag<T>::descriptor};
+        &snakehead::trace_object<SubBag<T>>, Bag<T>::gc_type.finalize, false, 0,
+        &SubBag<T>::descriptor};
 template <class T> const snakehead::Descriptor SubBag<T>::descriptor{"SubBag", &Bag<T>::descriptor,
-                                                                     &SubBag<T>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "SubBag"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<SubBag<T>>,
-                                                                     1,
-                                                                     snakehead::ancestors<Bag<T>>};
+        &SubBag<T>::gc_type, "__main__", snakehead::type_id("__main__", "SubBag"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<SubBag<T>>, 1,
+        snakehead::ancestors<Bag<T>>};
 
 inline snakehead::list<V*> vs = snakehead::list<V*>::of_object(nullptr);
 inline V* lo{};
@@ -276,34 +251,30 @@ inline bool snk_h_set_empty{};
 // L79: elf.xs.sort() return self.xs def top(self) -> T:
 template <class T> bool lambda_closure_6<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 79};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 79, bool);
+
     // L79: elf.xs.sort()
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(79);
+    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);  SNK_CHECK(79);
     return order_1;
 }
 // L83: ax(self.xs) class SubBag[T: Ordered](Bag[T]):
 template <class T> bool lambda_closure_7<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 83};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 83, bool);
+
     // L83: ax(self.xs)
-    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(83);
+    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);  SNK_CHECK(83);
     return order_1;
 }
-// L88: in(self.xs) vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")] print(outer([3, 1, 2]), outer(vs).tag, outer(["b", "a"]), outer([D(1, "x"), D(0, "y"), D(1, "a")]),) lo
+// L88: in(self.xs) vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+//         print(outer([3, 1, 2]), outer(vs).tag, outer(["b", "a"]), outer([D(1, "x"), D(0, "y"),
+//         D(1, "a")]),) lo
 template <class T> bool lambda_closure_8<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 88};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 88, bool);
+
     // L88: in(self.xs)
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(88);
+    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);  SNK_CHECK(88);
     return order_1;
 }
 
@@ -317,12 +288,10 @@ struct lambda_closure_0 {
 
 template <class T> bool lambda_closure_0<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 44};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 44, bool);
+
     // L44: orted(xs)[len(xs) // 2]
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(44);
+    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);  SNK_CHECK(44);
     return order_1;
 }
 
@@ -331,17 +300,11 @@ template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) co
 // L43: def middle[T: Ordered](xs: list[T]) -> T:
 template <class T> T middle(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"middle", "ordered_sorting.py", 43};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("middle", 43, T);  SNK_ROOTS(xs, (snakehead::list<T>) tmp_1);
+
     // L44: return sorted(xs)[len(xs) // 2]
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<T>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::list<T> tmp_1 = snakehead::sorted_less(xs, lambda_closure_0<T>{}, false);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(44);
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(snakehead::floordiv64(snakehead::len(xs).value(), 2), item_1), 44);
     return item_1;
@@ -350,15 +313,10 @@ template <class T> T middle(snakehead::list<T> xs)
 // L47: def outer[T: Ordered](xs: list[T]) -> T:
 template <class T> T outer(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"outer", "ordered_sorting.py", 47};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("outer", 47, T);  SNK_ROOTS((T) middle_1);
+
     // L48: return middle(xs)
-    SNK_ROOTS(depth_.context(), T);
-    T middle_1 = ::snk::ordered_sorting::middle<T>(xs);
-    snakehead::shadow::root<0>(snk_roots_, middle_1);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
+    T middle_1 = ::snk::ordered_sorting::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(48);
     return middle_1;
 }
 
@@ -372,12 +330,10 @@ struct lambda_closure_1 {
 
 template <class T> bool lambda_closure_1<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 52};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 52, bool);
+
     // L52: in(xs), max(xs)
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(52);
+    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);  SNK_CHECK(52);
     return order_1;
 }
 
@@ -393,12 +349,10 @@ struct lambda_closure_2 {
 
 template <class T> bool lambda_closure_2<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 52};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 52, bool);
+
     // L52: ax(xs)
-    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(52);
+    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);  SNK_CHECK(52);
     return order_1;
 }
 
@@ -407,23 +361,13 @@ template <class T> void lambda_closure_2<T>::trace_fields(snakehead::Tracer&) co
 // L51: def ends[T: Ordered](xs: list[T]) -> tuple[T, T]:
 template <class T> std::pair<T, T> ends(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"ends", "ordered_sorting.py", 51};
-    SNK_FRAME(std::pair<T, T>);
-    SNK_ENTER();
+    SNK_DEF("ends", 51, std::pair<T, T>);  SNK_ROOTS(xs, (T) tmp_1, (T) tmp_2);
+
     // L52: return min(xs), max(xs)
-    SNK_ROOTS(depth_.context(), decltype(xs), T, T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     T tmp_1 = snakehead::list_min_less(xs, lambda_closure_1<T>{});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(52);
     T tmp_2 = snakehead::list_max_less(xs, lambda_closure_2<T>{});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_2, xs); SNK_DROP(xs); SNK_CHECK_GC(52);
     return {tmp_1, tmp_2};
 }
 
@@ -437,12 +381,10 @@ struct lambda_closure_3 {
 
 template <class T> bool lambda_closure_3<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 56};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 56, bool);
+
     // L56: ax(a, b)
-    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(56);
+    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);  SNK_CHECK(56);
     return order_1;
 }
 
@@ -451,17 +393,12 @@ template <class T> void lambda_closure_3<T>::trace_fields(snakehead::Tracer&) co
 // L55: def larger[T: Ordered](a: T, b: T) -> T:
 template <class T> T larger(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"larger", "ordered_sorting.py", 55};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("larger", 55, T);
+
     // L56: return max(a, b)
     snakehead::list<T> snk_u = snakehead::list<T>{a, b};
-    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_3<T>{};
-    SNK_ROOTS(depth_.context(), T);
-    T tmp_1 = snakehead::list_max_less(snk_u, snk_u_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
+    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_3<T>{};  SNK_ROOTS((T) tmp_1);
+    T tmp_1 = snakehead::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     return tmp_1;
 }
 
@@ -475,12 +412,10 @@ struct lambda_closure_4 {
 
 template <class T> bool lambda_closure_4<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 60};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 60, bool);
+
     // L60: in(xs, default=other)
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(60);
+    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);  SNK_CHECK(60);
     return order_1;
 }
 
@@ -489,15 +424,11 @@ template <class T> void lambda_closure_4<T>::trace_fields(snakehead::Tracer&) co
 // L59: def least[T: Ordered](xs: list[T], other: T) -> T:
 template <class T> T least(snakehead::list<T> xs, T other)
 {
-    static constexpr snakehead::Function fn_{"least", "ordered_sorting.py", 59};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("least", 59, T);  SNK_ROOTS((T) tmp_1);
+
     // L60: return min(xs, default=other)
-    SNK_ROOTS(depth_.context(), T);
     T tmp_1 = snakehead::list_min_less(xs, lambda_closure_4<T>{}, other);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     return tmp_1;
 }
 
@@ -511,12 +442,10 @@ struct lambda_closure_5 {
 
 template <class T> bool lambda_closure_5<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_sorting.py", 64};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 64, bool);
+
     // L64: s.sort(reverse=True)
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(64);
+    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);  SNK_CHECK(64);
     return order_1;
 }
 
@@ -525,23 +454,16 @@ template <class T> void lambda_closure_5<T>::trace_fields(snakehead::Tracer&) co
 // L63: def down[T: Ordered](xs: list[T]) -> None:
 template <class T> void down(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"down", "ordered_sorting.py", 63};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    xs.sort_less(lambda_closure_5<T>{}, true);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
+    SNK_DEF("down", 63, void);  SNK_ROOTS(xs);
+
+    xs.sort_less(lambda_closure_5<T>{}, true);  SNK_DROP(xs); SNK_CHECK_GC(64);
 }
 
 // L67: def only_ints[T: Ordered](xs: list[T]) -> list[T]:
 template <class T> snakehead::list<T> only_ints(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"only_ints", "ordered_sorting.py", 67};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("only_ints", 67, snakehead::list<T>);
+
     return snakehead::sorted(xs, true);
 }
 
@@ -560,10 +482,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // ordered_sorting.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (ordered_sorting.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (ordered_sorting.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L91: vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")] print(outer([3, 1, 2]), outer(vs).tag, outer(["b", "a"]), outer([D(1, "x"), D(0, "y"), D(1, "a")]),) lo
+// L91: vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")] print(outer([3,
+//         1, 2]), outer(vs).tag, outer(["b", "a"]), outer([D(1, "x"), D(0, "y"), D(1, "a")]),) lo
 void snk_h_start();
 
 }  // namespace snk::ordered_sorting

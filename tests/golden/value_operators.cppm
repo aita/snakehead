@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The operators of a frozen dataclass beyond + - * /: @ // % ** & | ^ << >>, in place and reflected.
+// The operators of a frozen dataclass beyond + - * /: @ // % ** & | ^ << >>, in place and
+//         reflected.
 module;
 
 #include <utility>
@@ -15,6 +16,8 @@ export module value_operators;
 import snakehead;
 
 export namespace snk::value_operators {
+
+inline constexpr const char* snk_file_ = "value_operators.py";
 
 // L7: @dataclass(frozen=True)
 // L8: class M:
@@ -83,7 +86,8 @@ void main();
 // value_operators.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (value_operators.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (value_operators.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L66: main()

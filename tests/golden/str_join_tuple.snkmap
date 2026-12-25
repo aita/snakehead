@@ -4,12 +4,12 @@ file str_join_tuple.cppm str_join_tuple.py
 file str_join_tuple.impl.cpp str_join_tuple.py
 0 18 main()
 19 4 def listed(first: str, *rest: str) -> str:
-30 5 return ",".join(rest) + "".join(("<", first, ">")) + "-".join((first,)) + "+".join((*rest, "z"))
-f 20 66 4 listed
-69 8 def joined(t: tuple[str, ...]) -> str:
-77 9 return "+".join(t) or "(none)"
-f 70 87 8 joined
-90 12 def main() -> None:
-97 13 print(listed("a", "b", "c"), listed("é"))
-115 14 print(joined(("1", "2")), joined(()))
-f 91 130 12 main
+29 5 return ",".join(rest) + "".join(("<", first, ">")) + "-".join((first,)) + "+".join((*rest, "z"))
+f 20 47 4 listed
+50 8 def joined(t: tuple[str, ...]) -> str:
+56 9 return "+".join(t) or "(none)"
+f 51 62 8 joined
+65 12 def main() -> None:
+72 13 print(listed("a", "b", "c"), listed("é"))
+79 14 print(joined(("1", "2")), joined(()))
+f 66 85 12 main

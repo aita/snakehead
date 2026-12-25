@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::number_space {
 
+inline constexpr const char* snk_file_ = "number_space.py";
+
 // L5: def as_int(s: str) -> str:
 snakehead::str as_int(snakehead::str s);
 
@@ -34,7 +36,8 @@ void main();
 // number_space.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (number_space.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (number_space.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L40: main()

@@ -4,11 +4,15 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-// (Effects.func_steps, meth_steps, virtual_steps): a function, a method, one through a base class, a
-// property, super(), __getitem__, __bool__, __contains__, a with statement, Thread.join(). None of these
+// A call that may stop the thread keeps the caller's references in its frame, whatever it is a call
+//         of
+// (Effects.func_steps, meth_steps, virtual_steps): a function, a method, one through a base class,
+//         a
+// property, super(), __getitem__, __bool__, __contains__, a with statement, Thread.join(). None of
+//         these
 // allocates, so only the stop is why. Each round a list is held by such a call alone while another
-// thread allocates, so that the shared heap's collector runs; then others take its memory if it was let go.
+// thread allocates, so that the shared heap's collector runs; then others take its memory if it was
+//         let go.
 module;
 
 #include <variant>
@@ -20,6 +24,8 @@ import snakehead;
 import threading;
 
 export namespace snk::threads_roots {
+
+inline constexpr const char* snk_file_ = "threads_roots.py";
 
 // L10: class Node:
 struct Node : snakehead::Object {
@@ -169,7 +175,8 @@ inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_roots.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_roots.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_roots.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L169: def main() -> None:

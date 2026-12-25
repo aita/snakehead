@@ -7,4 +7,4 @@ class Board: heap
   def put(row: int, col: int, value: int) -> None: may raise IndexError; may allocate; escapes value
   def get(row: int, col: int) -> int: may raise IndexError; may allocate
   def score() -> int: may raise RecursionError; may allocate
-cpp-interface 8d9299f29dcc1531cff5c0a7dbab7a35
+cpp-interface 7638228c06993f8d5df903dcd494137b

@@ -10,4 +10,4 @@ def walk(node: Node, depth: int) -> int: may raise RecursionError, KeyboardInter
 def countdown(n: int) -> int: may raise walker.Bad, RecursionError, KeyboardInterrupt; may allocate
 def leaf(n: int) -> int: may allocate
 def twice(n: int) -> int: may raise RecursionError; may allocate
-cpp-interface bff49698d0cc1e2606345372b24eeaa7
+cpp-interface edda86b9826a713140e066a2f02a9a07

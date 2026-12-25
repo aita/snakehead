@@ -2,4 +2,4 @@ snakehead-interface 1
 module sizes (sizes.py)
 imports 
 def $init() -> None: noalloc
-cpp-interface 24cf3c3412cfbcbf1e2e0b89c5419af6
+cpp-interface a8c1f10ff7f54c2a181a94be3d843ecf

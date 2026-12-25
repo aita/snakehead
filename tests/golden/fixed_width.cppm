@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::fixed_width {
 
+inline constexpr const char* snk_file_ = "fixed_width.py";
+
 constexpr std::int32_t LIMIT = static_cast<std::int32_t>(1000);
 
 // L15: @dataclass
@@ -34,7 +36,7 @@ struct Pixel : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
-               float alpha = static_cast<float>(1.0));
+            float alpha = static_cast<float>(1.0));
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;

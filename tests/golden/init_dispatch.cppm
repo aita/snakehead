@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::init_dispatch {
 
+inline constexpr const char* snk_file_ = "init_dispatch.py";
+
 struct Widget;
 snakehead::str label_of(Widget* w);
 snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);

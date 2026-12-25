@@ -18,6 +18,12 @@ export module maybe_none;
 
 import snakehead;
 
+export namespace snk::maybe_none {
+
+inline constexpr const char* snk_file_ = "maybe_none.py";
+
+}  // namespace snk::maybe_none
+
 namespace snk::maybe_none {
 
 template <class... Ts>
@@ -86,7 +92,9 @@ struct Holder : snakehead::Object {
 
 // L48: def names(k: int) -> Iterator[str | Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct names final : snakehead::Generator<std::variant<snakehead::str, std::monostate>, snakehead::NoneType, snakehead::NoneType> {
+struct names final
+        : snakehead::Generator<std::variant<snakehead::str, std::monostate>, snakehead::NoneType,
+        snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -103,7 +111,8 @@ struct names final : snakehead::Generator<std::variant<snakehead::str, std::mono
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(std::variant<snakehead::str, std::monostate>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::str, std::monostate>& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -139,29 +148,18 @@ template <class T> T same(T x)
 // L57: def twice[S: (str, bytes)](a: S, b: S) -> S:
 template <class S> S twice(S a, S b)
 {
-    static constexpr snakehead::Function fn_{"twice", "maybe_none.py", 57};
-    SNK_FRAME(S);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
+    SNK_DEF("twice", 57, S);  SNK_ROOTS(a, b);
+
     return a + b;
 }
 
 // L61: def shown[N: Node](n: N) -> str:
 template <class N> snakehead::str shown(N n)
 {
-    static constexpr snakehead::Function fn_{"shown", "maybe_none.py", 61};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("shown", 61, snakehead::str);  SNK_ROOTS(n, (snakehead::str) shout_1);
+
     // L62: return n.shout()
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::str shout_1 = n->shout();
-    snakehead::shadow::root<1>(snk_roots_, shout_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
+    snakehead::str shout_1 = n->shout();  SNK_KEEP(shout_1); SNK_DROP(n); SNK_CHECK_GC(62);
     return shout_1;
 }
 

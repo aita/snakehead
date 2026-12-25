@@ -11,4 +11,4 @@ def churn(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionErro
 def seen() -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, AttributeError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, AttributeError; may allocate
-cpp-interface 6a58883e3c8e3577e844a3b99d345fdd
+cpp-interface bd5c83641146679dc8c7659ddaced271

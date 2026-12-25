@@ -15,6 +15,8 @@ import threading;
 
 export namespace snk::threads_basic {
 
+inline constexpr const char* snk_file_ = "threads_basic.py";
+
 inline snakehead::list<snakehead::Int> items = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::Int total{};
 inline ::snk::threading::Lock* lock{};
@@ -36,7 +38,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_basic.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_basic.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_basic.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L17: def main() -> None:

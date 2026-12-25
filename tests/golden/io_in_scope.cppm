@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
+// An object whose finalizer is seen (a file, a temporary file or directory) is alive while its
+//         variable
 // is in scope, used again or not, however many collections run.
 module;
 
@@ -20,6 +21,8 @@ import io;
 import tempfile;
 
 export namespace snk::io_in_scope {
+
+inline constexpr const char* snk_file_ = "io_in_scope.py";
 
 // L25: class Holder:
 struct Holder : snakehead::Object {
@@ -84,14 +87,10 @@ template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-                                                                &snakehead::trace_object<Named_of<T>>,
-                                                                nullptr, false, 0,
-                                                                &Named_of<T>::descriptor};
+        &snakehead::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
 template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-                                                                       &Named_of<T>::gc_type,
-                                                                       nullptr, 0,
-                                                                       snakehead::Kind::Class, 0,
-                                                                       snakehead::object_offset_of<Named_of<T>>};
+        &Named_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
@@ -128,7 +127,8 @@ inline bool snk_h_set_name{};
 
 // L83: def workdir() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct workdir final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct workdir final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -142,7 +142,8 @@ struct workdir final : snakehead::Generator<snakehead::str, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -200,10 +201,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_in_scope.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_in_scope.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_in_scope.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable is in scope, used again or not, however many collections run.""" import io import os import tempfile from collections.abc import Callable
+// L1: """An object whose finalizer is seen (a file, a temporary file or directory) is alive while
+//         its variable is in scope, used again or not, however many collections run.""" import io
+//         import os import tempfile from collections.abc import Callable
 void snk_h_start();
 
 }  // namespace snk::io_in_scope

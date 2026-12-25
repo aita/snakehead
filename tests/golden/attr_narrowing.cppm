@@ -22,11 +22,12 @@ import snakehead;
 
 export namespace snk::attr_narrowing {
 
+inline constexpr const char* snk_file_ = "attr_narrowing.py";
+
 // L8: class Gear(Enum):
 enum class Gear { LOW, HIGH };
 inline constexpr snakehead::Descriptor Gear_type_{"Gear", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Gear"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Gear"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Gear, 2> enum_members_(Gear)
 {
@@ -79,7 +80,8 @@ inline std::string repr_text(Gear c)
     return std::string("<Gear.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Gear c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Gear c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Gear a, Gear b) { return a == b; }
 snakehead::Int walk_speed(snakehead::str m);
 snakehead::Int on_land(snakehead::str m);

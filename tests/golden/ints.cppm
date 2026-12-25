@@ -23,6 +23,8 @@ import snakehead;
 
 export namespace snk::ints {
 
+inline constexpr const char* snk_file_ = "ints.py";
+
 constexpr std::int64_t STEP = 3;
 constexpr std::int64_t LIMIT = STEP * 4 + 1;
 

@@ -14,4 +14,4 @@ def read(stop: Event) -> None: may raise ValueError, KeyboardInterrupt, Recursio
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, BaseException, OverflowError, AssertionError, IndexError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, BaseException, OverflowError, AssertionError, IndexError, KeyError; may allocate
-cpp-interface efa7ecd74637eabc25f0581c7eb37edd
+cpp-interface ecb5950ff1833941e165f5c611889cbd

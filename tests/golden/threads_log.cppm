@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each thread.
+// snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each
+//         thread.
 module;
 
 #include <utility>
@@ -18,6 +19,8 @@ import _snakehead_log;
 import threading;
 
 export namespace snk::threads_log {
+
+inline constexpr const char* snk_file_ = "threads_log.py";
 
 // L8: class Lines:
 struct Lines : snakehead::Object {
@@ -53,7 +56,8 @@ struct lambda_closure_0 {
 
 // L42: kept.append
 struct lambda_closure_1 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -64,7 +68,8 @@ void main();
 // threads_log.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_log.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_log.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L39: def main() -> None:

@@ -3,8 +3,8 @@ file counter_b.impl.cpp counter_b.py
 19 7 def current() -> int:
 21 8 return count
 25 2 from counter_a import count
-33 4 first: int = count
-f 26 34 1 <module>
+32 4 first: int = count
+f 26 33 1 <module>
 37 2 from counter_a import count
 file counter_a.impl.cpp counter_a.py
 19 2 count: int = 0
@@ -12,19 +12,19 @@ file counter_a.impl.cpp counter_a.py
 27 6 count = 5
 28 7 seen: int = counter_b.first
 f 20 29 1 <module>
-32 2 count: int = 0
+33 2 count: int = 0
 file copied.cppm copied.py
 0 13 main()
 file copied.impl.cpp copied.py
 0 13 main()
 23 8 def main() -> None:
-28 9 print(counter_a.count, counter_a.seen, counter_b.current())
-f 24 30 8 main
-33 4 import counter_a
-40 5 import counter_b
-f 34 42 1 <module>
-45 4 import counter_a
-59 8 def main() -> None:
-64 13 main()
+27 9 print(counter_a.count, counter_a.seen, counter_b.current())
+f 24 29 8 main
+32 4 import counter_a
+37 5 import counter_b
+f 33 38 1 <module>
+42 4 import counter_a
+56 8 def main() -> None:
+61 13 main()
 file counter_b.cycle_.cppm counter_b.py
 file counter_b.cycle_.cppm counter_a.py

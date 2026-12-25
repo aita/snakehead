@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::any_features {
 
+inline constexpr const char* snk_file_ = "any_features.py";
+
 // L11: @dataclass
 // L12: class Event:
 struct Event : snakehead::Object {
@@ -86,19 +88,15 @@ template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
-                                                              &snakehead::trace_object<Holder<T>>,
-                                                              nullptr, false, 0,
-                                                              &Holder<T>::descriptor};
+        &snakehead::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
 template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-                                                                     &Holder<T>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "Holder"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<Holder<T>>};
+        &Holder<T>::gc_type, "__main__", snakehead::type_id("__main__", "Holder"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Holder<T>>};
 
 // L51: def values() -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
+struct values final
+        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -109,7 +107,8 @@ struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Any& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
 
     // The next value into `out`, or false when the generator is finished.

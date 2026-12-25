@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::int_eager_jobs {
 
+inline constexpr const char* snk_file_ = "int_eager_jobs.py";
+
 // L7: def total(k: int, n: int) -> int:
 snakehead::Int total(snakehead::Int k, snakehead::Int n);
 

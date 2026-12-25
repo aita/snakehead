@@ -19,79 +19,57 @@ namespace snk::std_getopt {
 // L11: def run(args: list[str], shortopts: str) -> None:
 void run(snakehead::list<snakehead::str> args, snakehead::str shortopts)
 {
-    static constexpr snakehead::Function fn_{"run", "std_getopt.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(args), decltype(shortopts), snakehead::shadow::ErasedWide,
-              snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, args);
-    snakehead::shadow::root<1>(snk_roots_, shortopts);
+    SNK_DEF("run", 11, void);
+    SNK_ROOTS(args, shortopts, (snakehead::shadow::ErasedWide) snk_held_1,
+            (snakehead::list<std::pair<snakehead::str, snakehead::str>>) opts,
+            (snakehead::list<snakehead::str>) rest, (snakehead::shadow::ErasedWide) snk_held_2,
+            (snakehead::str) snk_h_print_arg2_22_12, (snakehead::str) snk_h_print_arg4_22_12);
+
     {
-        auto&& snk_held_1 = snakehead::list<bool>{false, true};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        for (bool gnu : snk_held_1) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(12);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    snakehead::list<std::pair<snakehead::str, snakehead::str>> opts = snakehead::unset<snakehead::list<std::pair<snakehead::str, snakehead::str>>>();
-                    snakehead::shadow::root<3>(snk_roots_, opts);
-                    snakehead::list<snakehead::str> rest = snakehead::unset<snakehead::list<snakehead::str>>();
-                    snakehead::shadow::root<4>(snk_roots_, rest);
-                    if (gnu) {
-                        // L15: opts, rest = getopt.gnu_getopt(args, shortopts, LONG)
-                        std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead::list<snakehead::str>> values_1 = ::snk::getopt::gnu_getopt(args,
-                                                                                                                                                                    shortopts,
-                                                                                                                                                                    std::variant<snakehead::list<snakehead::str>,
-                                                                                                                                                                    std::monostate>{std::in_place_index<0>, ::snk::std_getopt::LONG});
-                        SNK_CHECK(15);
-                        snakehead::shadow::root<3>(snk_roots_, opts = values_1.first);
-                        snakehead::shadow::root<4>(snk_roots_, rest = values_1.second);
-                    } else {
-                        // L17: opts, rest = getopt.getopt(args, shortopts, LONG)
-                        std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead::list<snakehead::str>> values_2 = ::snk::getopt::getopt(args,
-                                                                                                                                                                shortopts,
-                                                                                                                                                                std::variant<snakehead::list<snakehead::str>,
-                                                                                                                                                                std::monostate>{std::in_place_index<0>, ::snk::std_getopt::LONG});
-                        SNK_CHECK(17);
-                        snakehead::shadow::root<3>(snk_roots_, opts = values_2.first);
-                        snakehead::shadow::root<4>(snk_roots_, rest = values_2.second);
-                    }
-                    for (auto snk_held_2 : opts) {
-                        snakehead::shadow::root<5>(snk_roots_, snk_held_2);
-                        snakehead::shadow::safe_point();
-                        auto& [name, value] = snk_held_2;
-                        SNK_SAFEPOINT(18);
-                        snakehead::print_with(" ", "; ", name, snakehead::repr(value));
-                        SNK_CHECK(19);
-                    }
-                    snakehead::shadow::unroot<3>(snk_roots_);
-                    snakehead::print(rest);
-                    snakehead::shadow::root<4>(snk_roots_, rest);
-                    snakehead::shadow::unroot<4>(snk_roots_);
-                    SNK_CHECK(20);
-                },
-                snakehead::except<::snk::getopt::GetoptError>([&](::snk::getopt::GetoptError* e) {
-                    SNK_FRAME(void);
-                    // L22: print(e, "|", e.opt, "|", e.msg)
-                    snakehead::str snk_h_print_arg2_22_12 = e->opt;
-                    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg2_22_12);
-                    snakehead::str snk_h_print_arg4_22_12 = e->msg;
-                    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_22_12);
-                    snakehead::str snk_h_print_text0_22_12 = snakehead::exception_str(e);
-                    SNK_CHECK(22);
-                    snakehead::print(snk_h_print_text0_22_12, "|", snk_h_print_arg2_22_12, "|",
-                                     snk_h_print_arg4_22_12);
-                    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg2_22_12);
-                    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_22_12);
-                    snakehead::shadow::unroot<6>(snk_roots_);
-                    snakehead::shadow::unroot<7>(snk_roots_);
-                    SNK_CHECK(22);
-                }));
-            SNK_PASS
+        auto&& snk_held_1 = snakehead::list<bool>{false, true};  SNK_KEEP(snk_held_1);
+        for (bool gnu : snk_held_1) {  SNK_GC_POLL(12);
+            SNK_TRY {
+                snakehead::list<std::pair<snakehead::str, snakehead::str>> opts =
+                        snakehead::unset<snakehead::list<std::pair<snakehead::str,
+                        snakehead::str>>>();  SNK_KEEP(opts);
+                snakehead::list<snakehead::str> rest =
+                        snakehead::unset<snakehead::list<snakehead::str>>();  SNK_KEEP(rest);
+                if (gnu) {
+                    // L15: opts, rest = getopt.gnu_getopt(args, shortopts, LONG)
+                    std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
+                            snakehead::list<snakehead::str>> values_1 =
+                            ::snk::getopt::gnu_getopt(args, shortopts,
+                            std::variant<snakehead::list<snakehead::str>, std::monostate>{
+                            std::in_place_index<0>, ::snk::std_getopt::LONG});  SNK_CHECK(15);
+                    opts = values_1.first;  SNK_KEEP(opts);
+                    rest = values_1.second;  SNK_KEEP(rest);
+                } else {
+                    // L17: opts, rest = getopt.getopt(args, shortopts, LONG)
+                    std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
+                            snakehead::list<snakehead::str>> values_2 =
+                            ::snk::getopt::getopt(args, shortopts,
+                            std::variant<snakehead::list<snakehead::str>, std::monostate>{
+                            std::in_place_index<0>, ::snk::std_getopt::LONG});  SNK_CHECK(17);
+                    opts = values_2.first;  SNK_KEEP(opts);
+                    rest = values_2.second;  SNK_KEEP(rest);
+                }
+                for (auto snk_held_2 : opts) {  SNK_KEEP(snk_held_2); SNK_GC();
+                    auto& [name, value] = snk_held_2;  SNK_POLL(18);
+                    snakehead::print_with(" ", "; ", name, snakehead::repr(value));  SNK_CHECK(19);
+                }
+                        SNK_DROP(opts);
+                snakehead::print(rest);  SNK_KEEP(rest); SNK_DROP(rest); SNK_CHECK(20);
+            } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
+                // L22: print(e, "|", e.opt, "|", e.msg)
+                snakehead::str snk_h_print_arg2_22_12 = e->opt;  SNK_KEEP(snk_h_print_arg2_22_12);
+                snakehead::str snk_h_print_arg4_22_12 = e->msg;  SNK_KEEP(snk_h_print_arg4_22_12);
+                snakehead::str snk_h_print_text0_22_12 = snakehead::exception_str(e);
+                        SNK_CHECK(22);
+                snakehead::print(snk_h_print_text0_22_12, "|", snk_h_print_arg2_22_12, "|",
+                        snk_h_print_arg4_22_12);
+                        SNK_KEEP(snk_h_print_arg2_22_12, snk_h_print_arg4_22_12);
+                        SNK_DROP(snk_h_print_arg2_22_12, snk_h_print_arg4_22_12); SNK_CHECK(22);
+            } SNK_END_TRY
         }
     }
 }
@@ -99,15 +77,13 @@ void run(snakehead::list<snakehead::str> args, snakehead::str shortopts)
 // std_getopt.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_getopt.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::getopt::snk_h_init();
+
     ::snk::std_getopt::SHORT = snakehead::stored_global<snakehead::str>("ab:c::");
-    ::snk::std_getopt::LONG = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"alpha",
-                                                                                                                        "beta=",
-                                                                                                                        "gamma=?",
-                                                                                                                        "gap"});
+    ::snk::std_getopt::LONG = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            snakehead::list<snakehead::str>{"alpha", "beta=", "gamma=?", "gap"});
     ::snk::std_getopt::LINES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
         static constexpr snakehead::TextRow snk_rows_[] = {
             "",
@@ -134,72 +110,55 @@ void snk_h_top()
         };
         return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }());
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, std::pair<snakehead::list<std::pair<snakehead::str,
-              snakehead::str>>, snakehead::list<snakehead::str>>);
+            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) line_item_1,
+                    (snakehead::str) line_1, (snakehead::str) line_2, (snakehead::str) tmp_1,
+                    (
+                    std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
+                    snakehead::list<snakehead::str>>) values_1);
+
     {
-        auto&& snk_held_3 = ::snk::std_getopt::LINES;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
-        for (snakehead::str line_item_1 : snk_held_3) {
-            snakehead::shadow::root<1>(snk_roots_, line_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_getopt::line = line_item_1;
-            SNK_SAFEPOINT(25);
+        auto&& snk_held_3 = ::snk::std_getopt::LINES;  SNK_KEEP(snk_held_3);
+
+        for (snakehead::str line_item_1 : snk_held_3) {  SNK_KEEP(line_item_1); SNK_GC();
+            ::snk::std_getopt::line = line_item_1;  SNK_POLL(25);
+
+
             ::snk::std_getopt::snk_h_set_line = true;
             // L26: run(line.split(), SHORT)
-            snakehead::str line_1 = ::snk::std_getopt::line;
-            snakehead::shadow::root<2>(snk_roots_, line_1);
+            snakehead::str line_1 = ::snk::std_getopt::line;  SNK_KEEP(line_1);
             ::snk::std_getopt::run(line_1.split(), ::snk::std_getopt::SHORT);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(26);
+                    SNK_DROP(line_1); SNK_CHECK(26);
             // L27: run(line.split(), "+" + SHORT)
-            snakehead::str line_2 = ::snk::std_getopt::line;
-            snakehead::shadow::root<3>(snk_roots_, line_2);
+            snakehead::str line_2 = ::snk::std_getopt::line;  SNK_KEEP(line_2);
             ::snk::std_getopt::run(line_2.split(), "+" + ::snk::std_getopt::SHORT);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(27);
+                    SNK_DROP(line_2); SNK_CHECK(27);
         }
     }
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::getopt::getopt(snakehead::list<snakehead::str>{"-q"}, "",
-                                  std::variant<snakehead::list<snakehead::str>,
-                                  std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<::snk::getopt::GetoptError>([&](::snk::getopt::GetoptError* e) {
-            SNK_FRAME(void);
-            // L31: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            SNK_CHECK(31);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(31);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_TRY {
+        ::snk::getopt::getopt(snakehead::list<snakehead::str>{"-q"}, "",
+                std::variant<snakehead::list<snakehead::str>, std::monostate>{
+                std::in_place_index<1>});  SNK_CHECK_GC(29);
+    } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
+        // L31: print(e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+    } SNK_END_TRY
     // L32: opts, rest = getopt.getopt(["-v", "file"], "v")
-    std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead::list<snakehead::str>> values_1 = ::snk::getopt::getopt(snakehead::list<snakehead::str>{"-v", "file"},
-                                                                                                                                            "v",
-                                                                                                                                            std::variant<snakehead::list<snakehead::str>,
-                                                                                                                                            std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<5>(snk_roots_, values_1);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    ::snk::std_getopt::opts = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, snakehead::str>>>(values_1.first);
-    ::snk::std_getopt::rest = snakehead::stored_global<snakehead::list<snakehead::str>>(values_1.second);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::print(::snk::std_getopt::opts, ::snk::std_getopt::rest);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
+    std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
+            snakehead::list<snakehead::str>> values_1 =
+            ::snk::getopt::getopt(snakehead::list<snakehead::str>{"-v", "file"}, "v",
+            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(values_1); SNK_CHECK_GC(32);
+    ::snk::std_getopt::opts =
+            snakehead::stored_global<snakehead::list<std::pair<snakehead::str, snakehead::str>>>(
+            values_1.first);
+    ::snk::std_getopt::rest = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            values_1.second);  SNK_DROP(values_1);
+    snakehead::print(::snk::std_getopt::opts, ::snk::std_getopt::rest);  SNK_CHECK_GC(33);
 }
 
-// The module's initialisation (std_getopt.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_getopt.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -218,12 +177,16 @@ void snk_h_init()
     }
 }
 
-// L2: import getopt SHORT = "ab:c::" LONG = ["alpha", "beta=", "gamma=?", "gap"] LINES = ["", "-a", "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a", "--gamma x --gamma=x", "--al --be=3", "x -a y -b 1 z", "-- -a", "-a -- -b", "- -a", "--beta", "-b", "-z", "--zeta", "--ga", "--alpha=1", "--gamma", "--gap"] def run(args: list[str], shortopts: str) -> None:
+// L2: import getopt SHORT = "ab:c::" LONG = ["alpha", "beta=", "gamma=?", "gap"] LINES = ["", "-a",
+//         "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a", "--gamma x
+//         --gamma=x", "--al --be=3", "x -a y -b 1 z", "-- -a", "-a -- -b", "- -a", "--beta", "-b",
+//         "-z", "--zeta", "--ga", "--alpha=1", "--gamma", "--gap"] def run(args: list[str],
+//         shortopts: str) -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_getopt::snk_h_init();
-    SNK_CHECK(2);
+
+    ::snk::std_getopt::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_getopt

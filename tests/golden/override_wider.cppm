@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Overrides with another signature than the base's, as mypy takes them: a result of a subclass, or of
+// Overrides with another signature than the base's, as mypy takes them: a result of a subclass, or
+//         of
 // one member of the base's union, parameters of wider types, and more parameters with defaults.
 module;
 
@@ -17,6 +18,12 @@ export module override_wider;
 
 import snakehead;
 import abc;
+
+export namespace snk::override_wider {
+
+inline constexpr const char* snk_file_ = "override_wider.py";
+
+}  // namespace snk::override_wider
 
 namespace snk::override_wider {
 
@@ -107,10 +114,11 @@ struct Square : Shape {
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     virtual snakehead::str snk_h_own_5_label_Square(snakehead::str sep = "=",
-                                                    snakehead::str end = ".");
+            snakehead::str end = ".");
 
     // L46: def find(self, k: int) -> int:
-    SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> find(snakehead::Int k) override;
+    SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> find(
+            snakehead::Int k) override;
 
     // L46: def find(self, k: int) -> int:
     virtual snakehead::Int snk_h_own_4_find_Square(snakehead::Int k);
@@ -129,7 +137,7 @@ struct Square : Shape {
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     virtual snakehead::str snk_h_dflt_own_5_label_Square(snakehead::Int snk_h_mask,
-                                                         snakehead::str sep, snakehead::str end);
+            snakehead::str sep, snakehead::str end);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -153,16 +161,15 @@ struct Tile : Square {
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     SNK_SMALL snakehead::str snk_h_own_5_label_Square(snakehead::str sep = "~",
-                                                      snakehead::str end = "!") override;
+            snakehead::str end = "!") override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     SNK_SMALL snakehead::str snk_h_dflt_label(snakehead::Int snk_h_mask,
-                                              snakehead::str sep) override;
+            snakehead::str sep) override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     SNK_SMALL snakehead::str snk_h_dflt_own_5_label_Square(snakehead::Int snk_h_mask,
-                                                           snakehead::str sep,
-                                                           snakehead::str end) override;
+            snakehead::str sep, snakehead::str end) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -177,7 +184,7 @@ struct Mosaic : Tile {
 
     // L69: def grown(self, k: int, twice: bool = False, thrice: bool = False) -> "Mosaic":
     SNK_SMALL Mosaic* snk_h_own_5_grown_Mosaic(snakehead::Int k, bool twice = false,
-                                               bool thrice = false);
+            bool thrice = false);
 
     // L72: def __add__(self, k: int) -> "Mosaic":
     SNK_SMALL Square* snk_h_own_7_ZuZuadd_ZuZuSquare(snakehead::Int k) override;
@@ -208,7 +215,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // override_wider.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (override_wider.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (override_wider.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L5: from abc import ABC

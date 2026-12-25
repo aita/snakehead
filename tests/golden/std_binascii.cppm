@@ -14,7 +14,10 @@ import snakehead;
 
 export namespace snk::std_binascii {
 
-inline snakehead::list<snakehead::bytes> samples = snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "std_binascii.py";
+
+inline snakehead::list<snakehead::bytes> samples =
+        snakehead::list<snakehead::bytes>::of_object(nullptr);
 inline snakehead::bytes data{};
 inline bool snk_h_set_data{};
 inline snakehead::bytes coded{};
@@ -46,7 +49,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_binascii.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_binascii.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_binascii.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: import binascii def show(data: bytes) -> None:

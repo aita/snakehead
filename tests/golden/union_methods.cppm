@@ -17,6 +17,12 @@ export module union_methods;
 
 import snakehead;
 
+export namespace snk::union_methods {
+
+inline constexpr const char* snk_file_ = "union_methods.py";
+
+}  // namespace snk::union_methods
+
 namespace snk::union_methods {
 
 template <class... Ts>
@@ -143,12 +149,14 @@ SNK_SMALL bool text(std::variant<snakehead::bytes, snakehead::str> x);
 snakehead::str both(std::variant<snakehead::bytes, snakehead::str> x);
 
 // L81: def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
-bool emptied(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-             snakehead::list<snakehead::Int>, snakehead::set<snakehead::Int>> x);
+bool emptied(
+        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+        snakehead::list<snakehead::Int>, snakehead::set<snakehead::Int>> x);
 
 // L86: def last(x: dict[int, str] | list[str]) -> str:
-SNK_SMALL snakehead::str last(std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-                              snakehead::list<snakehead::str>> x);
+SNK_SMALL snakehead::str last(
+        std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
+        snakehead::list<snakehead::str>> x);
 
 // L90: def one(x: A | B | None) -> int:
 snakehead::Int one(std::variant<A*, B*, std::monostate> x);
@@ -162,10 +170,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // union_methods.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (union_methods.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (union_methods.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L97: print(f(A()), f(B())) make(True).show(noisy(1), noisy(2)) print(make(False).m(noisy(3))) make(True).n = noisy(9) kinds([A(), B(), C(9)]) print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3})) top:
+// L97: print(f(A()), f(B())) make(True).show(noisy(1), noisy(2)) print(make(False).m(noisy(3)))
+//         make(True).n = noisy(9) kinds([A(), B(), C(9)]) print(text("abc"), text(b"b"), both(" ab
+//         c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3})) top:
 void snk_h_start();
 
 }  // namespace snk::union_methods

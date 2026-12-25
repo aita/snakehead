@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A collection may run in a key function of sort, sorted, min and max: the elements set aside, the keys made so
+// A collection may run in a key function of sort, sorted, min and max: the elements set aside, the
+//         keys made so
 // far, the key function's captures and the best so far outlive it (tests/corpus_test.py --stress).
 module;
 
@@ -16,6 +17,8 @@ export module key_collects;
 import snakehead;
 
 export namespace snk::key_collects {
+
+inline constexpr const char* snk_file_ = "key_collects.py";
 
 // L9: class Item:
 struct Item : snakehead::Object {
@@ -58,17 +61,13 @@ snakehead::str raising(Item* x);
 
 // L45: def ordered[T](xs: list[T], key: Callable[[T], str]) -> list[T]:
 template <class T> snakehead::list<T> ordered(snakehead::list<T> xs,
-                                              snakehead::fn<snakehead::str(T)> key)
+        snakehead::fn<snakehead::str(T)> key)
 {
-    static constexpr snakehead::Function fn_{"ordered", "key_collects.py", 45};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("ordered", 45, snakehead::list<T>);  SNK_ROOTS((snakehead::list<T>) tmp_1);
+
     // L46: return sorted(xs, key=key)
-    SNK_ROOTS(depth_.context(), snakehead::list<T>);
     snakehead::list<T> tmp_1 = snakehead::sorted_by(xs, key, false);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     return tmp_1;
 }
 

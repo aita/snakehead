@@ -16,9 +16,12 @@ import snakehead;
 
 export namespace snk::std_heapq {
 
+inline constexpr const char* snk_file_ = "std_heapq.py";
+
 // L56: def sevens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct sevens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct sevens final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -34,7 +37,8 @@ struct sevens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.

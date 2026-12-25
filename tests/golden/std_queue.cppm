@@ -16,6 +16,8 @@ import queue;
 
 export namespace snk::std_queue {
 
+inline constexpr const char* snk_file_ = "std_queue.py";
+
 inline ::snk::queue::Queue<snakehead::Int>* work{};
 inline ::snk::queue::Queue<snakehead::Int>* results{};
 
@@ -44,7 +46,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_queue.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_queue.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_queue.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L2: import queue from queue import Empty

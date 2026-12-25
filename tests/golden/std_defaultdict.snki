@@ -9,4 +9,4 @@ def group(words: list[str]) -> defaultdict[int, list[str]]: may raise RuntimeErr
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, UnicodeEncodeError, IndexError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, UnicodeEncodeError, IndexError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface c5132c2ef707085a6d55ba2d4ebbcb9c
+cpp-interface af9db1a173bce2b130c675f2e6efc475
