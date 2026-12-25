@@ -365,7 +365,7 @@ for messages in a buffer of a fixed size (`snakehead/core/message.hpp`); the one
 **The GBA: not as a target to promise, but worth keeping as a board.** It needs only packages of
 the distribution, runs headless, and counts cycles, which QEMU does not: it shows what a change of the
 collector or the runtime costs on a small core. With a
-mark in steps ([mini-steps.md](mini-steps.md)) its longest frame was 6 to 8 ms instead of 19 to 280. For games compiled code is what fits: at a tenth of its speed (an estimate from the
+mark in steps ([mini-steps.md](mini-steps.md)) its longest frame was 6 to 8 ms instead of 19 to 185. For games compiled code is what fits: at a tenth of its speed (an estimate from the
 table, no game was run on the VM) the shooter would fill its frame.
 
 **The PlayStation: an experiment to leave as it is.** The machine suits the runtime better (2 MiB,

@@ -16,20 +16,20 @@ bitmaps and its mark stack.
 
 | arena | objects | live | longest frame before | by steps | mean before | by steps |
 |---|---|---|---|---|---|---|
-| 128 KiB | 50 | 2% | 6.5 ms | 3.0 ms | 0.99 ms | 1.06 ms |
-| 128 KiB | 200 | 8% | 17 ms | 2.9 ms | 1.05 ms | 1.21 ms |
-| 128 KiB | 800 | 33% | 100 ms | 3.3 ms | 1.46 ms | 1.34 ms |
-| 128 KiB | 1,500 | 60% | 151 ms | 4.1 ms | 1.49 ms | 2.26 ms |
-| 64 KiB | 500 | 40% | 32 ms | 3.7 ms | 1.17 ms | 1.68 ms |
-| 64 KiB | 800 | 65% | 85 ms | 5.0 ms | 1.88 ms | 3.16 ms |
-| 64 KiB | 900 | 73% | 88 ms | 6.1 ms | 2.32 ms | 3.89 ms |
-| 64 KiB | 1,000 | 80% | 91 ms | 25 ms | 3.37 ms | 5.56 ms |
-| 96 KiB | 1,500 | 82% | 129 ms | 18 ms | 2.33 ms | 4.09 ms |
+| 128 KiB | 50 | 2% | 6.7 ms | 3.0 ms | 0.99 ms | 1.06 ms |
+| 128 KiB | 200 | 8% | 18 ms | 2.9 ms | 1.05 ms | 1.21 ms |
+| 128 KiB | 800 | 33% | 57 ms | 3.3 ms | 1.21 ms | 1.34 ms |
+| 128 KiB | 1,500 | 60% | 95 ms | 4.1 ms | 1.26 ms | 2.26 ms |
+| 64 KiB | 500 | 40% | 35 ms | 3.7 ms | 1.20 ms | 1.68 ms |
+| 64 KiB | 800 | 65% | 50 ms | 5.0 ms | 1.45 ms | 3.16 ms |
+| 64 KiB | 900 | 73% | 53 ms | 6.1 ms | 1.72 ms | 3.89 ms |
+| 64 KiB | 1,000 | 80% | 55 ms | 25 ms | 2.36 ms | 5.56 ms |
+| 96 KiB | 1,500 | 82% | 80 ms | 18 ms | 1.72 ms | 4.09 ms |
 
 One step takes at most 1.4 ms: a part of the mark 1.1, of the sweep 1.4, the roots at the mark's start 0.2, and its end 0.7. None of them grew with the number of
 objects live. A frame has as many steps as it allocates enough for, two or three where there is room; where there is little, a safe point takes up to four at once.
 
-**What it costs.** 5.2 KB of code. The mean frame of this program, which allocates all the time, takes up to a sixth longer (less than before at 800 objects) in 128 KiB with a third live or less, and some two thirds longer past 60% live,
+**What it costs.** 5.2 KB of code. The mean frame of this program, which allocates all the time, takes up to a sixth longer in 128 KiB with a third live or less, and about twice as long past 60% live,
 where one mark follows the other. And room: the program goes on while the mark is under way, and what dies meanwhile stays until the next one.
 
 **Where there is no room left it is as before.** An allocation that finds nothing ends the mark at once, and collects whole if that is not enough. In this program that
@@ -66,7 +66,8 @@ it took 128 steps where 10 do (section 6). So a step is due after 256 bytes at m
 A host that has time to spare gives it: `collect_within(ns)` goes on until it is used up.
 
 **A long list** is traced in pieces, as the incremental collector does (`Type::trace_range`), with what it holds in between. That also keeps the mark stack, 512 entries,
-from overflowing, after which all marked blocks from the first that had no room are traced again: this was most of the 100 ms at 800 objects.
+from overflowing, after which all marked blocks from the first that had no room are traced again. A whole collection does the same since (half of the stack's free room at a time, lists in one
+another to a depth of six): before, 800 objects in one list took 100 ms where it takes 57, and 1,500 took 151 where it takes 95; one of 500, which had room, takes 7% longer.
 
 **A collection that is asked for** (`gc.collect()`), and one that compacts, give up the mark under way and make their own: what died since it began is freed too.
 
@@ -108,9 +109,9 @@ The same program on the GBA with a 128 KiB arena, timed by `time.perf_counter_ns
 | objects | longest frame before | by steps | mean before | by steps |
 |---|---|---|---|---|
 | 50 | 19 ms | 6.7 ms | 2.5 ms | 2.7 ms |
-| 200 | 44 ms | 6.1 ms | 2.6 ms | 2.9 ms |
-| 800 | 213 ms | 6.2 ms | 3.6 ms | 3.1 ms |
-| 1,500 | 280 ms | 7.6 ms | 3.2 ms | 4.4 ms |
+| 200 | 45 ms | 6.1 ms | 2.6 ms | 2.9 ms |
+| 800 | 127 ms | 6.2 ms | 3.1 ms | 3.1 ms |
+| 1,500 | 185 ms | 7.6 ms | 2.9 ms | 4.4 ms |
 
 It costs 6.9 KB of code (254,388 to 261,268 bytes), most of it the collector's. On the GBA that is in the fast RAM, which it did not fit; so what runs at the start or seldom is in the
 cartridge now, and dynamic code's table of answers has 128 heads on a board (512 bytes) instead of 1,024. A build without the steps has 5 KB more for its stack by that.

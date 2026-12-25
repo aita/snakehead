@@ -848,12 +848,42 @@ SNAKEHEAD_GC_INLINE void trace_object(Object *o, Tracer &t) noexcept
     }
 }
 
-/* the current arena's mark stack emptied (a trace may push onto any arena's) */
+/* The current arena's mark stack emptied (a trace may push onto any arena's). A long list goes on in pieces, with what each
+   holds traced before the next: whole, one of more elements than the stack has room for overflowed it, after which every
+   marked block is traced again. So do lists within lists, to a depth. */
 void pop_all(Tracer &t) noexcept
 {
-    while (A->stack_n > 0) {
-        Object *cell = A->stack[--A->stack_n];
-        trace_object(header_of(gidx(cell)), t);
+    constexpr std::uint32_t depth = 6;
+    struct Partway {
+        Object *o;
+        std::size_t next;      /* the element it goes on from */
+        std::uint32_t before;  /* the stack's height below what it holds */
+    } part[depth];
+    std::uint32_t parts = 0, below = 0;
+    for (;;) {
+        Object *o = nullptr;
+        std::size_t from = 0;
+        while (A->stack_n > below) {
+            o = header_of(gidx(A->stack[--A->stack_n]));
+            if (o->type != nullptr && o->type->trace_range != nullptr && parts < depth)
+                break;
+            trace_object(o, t);
+            o = nullptr;
+        }
+        if (o == nullptr) {
+            if (parts == 0)
+                return;
+            o = part[--parts].o;
+            from = part[parts].next;
+            below = part[parts].before;
+        }
+        /* (half of the room: what a list in it holds has room as well) */
+        const std::uint32_t before = A->stack_n;
+        const std::size_t next = o->type->trace_range(o, t, from, (mark_stack_cap - before) / 2 + 1);
+        if (next != trace_done) {
+            part[parts++] = Partway{o, next, below};
+            below = before;
+        }
     }
 }
 
@@ -895,7 +925,7 @@ void drain(Tracer &t) noexcept
 #endif
             for (std::uint32_t g = from; g < A->ngran; g = next_start(g + 1)) {
                 if (btest(A->alloc, g) && btest(A->mark, g)) {
-                    trace_object(header_of(g), t);
+                    A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(g));   /* (it is empty) */
                     pop_all(t);
                 }
             }
