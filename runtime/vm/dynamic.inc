@@ -5107,19 +5107,23 @@ bool dyn_step(DynIter* it, Word* out)
             return false;
         const Func* f = find_method(script_class(it->src), it->kind == DI_NEXT ? "__next__" : "__getitem__");
         Word args[2] = {it->src, wp(nullptr)};
-        if (it->kind == DI_GETITEM) {
-            const std::uint32_t t = f->ptypes.size() > 1 ? f->ptypes[1] : 0;
-            if (t == 0 || f->nparams != 2)
-                return throw_text<TypeError>(std::string(f->qualname) + "() has a parameter dynamic code cannot pass"), false;
-            args[1] = dyn_convert(box_int(it->index), f->image, t - 1, nullptr, Given::Read);
+        Word r;
+        if (it->kind == DI_GETITEM && (f->nparams != 2 || f->ptypes.size() < 2 || f->ptypes[1] == 0 || (f->params.size() > 1 && f->params[1].kind > 1))) {
+            args[1] = box_int(it->index);
+            r = dyn_call(f, args, 2, 1);   // (__getitem__(self, *i), one with defaults: bound as any call)
+        } else {
+            if (it->kind == DI_GETITEM)
+                args[1] = dyn_convert(box_int(it->index), f->image, f->ptypes[1] - 1, nullptr, Given::Read);
             if (raised())
                 return false;
+            r = call_function(f, args, it->kind == DI_NEXT ? 1 : 2);
+            if (!raised() && f->rtype != 0)
+                r = box_dynamic(r, f->image, f->rtype - 1);
         }
-        const Word r = call_function(f, args, it->kind == DI_NEXT ? 1 : 2);
         if (!raised()) {
             it->index += it->kind != DI_GETITEM ? 0 : it->back ? -1 : 1;
-            *out = f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
-            return !raised();
+            *out = r;
+            return true;
         }
         if (!snakehead::raised_is<StopIteration>() && !(it->kind == DI_GETITEM && snakehead::raised_is<IndexError>()))
             return false;
