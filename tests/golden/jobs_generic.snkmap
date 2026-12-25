@@ -27,8 +27,8 @@ f 29 35 28 label
 58 36 print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
 68 37 print(one(ex.submit(label, 4)))
 73 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
-87 39 print([x.get() for x in hs])
-l 48 95
-96 33 with IPE(2) as ex:
-l 96 97
-f 39 98 32 main
+86 39 print([x.get() for x in hs])
+l 48 94
+95 33 with IPE(2) as ex:
+l 95 96
+f 39 97 32 main

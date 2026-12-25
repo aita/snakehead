@@ -38,7 +38,7 @@ str Holder::kind()
     str part_type_name;  SNK_ROOTS(part_typed, part_type_name);
     if (part_typed.index() == 0) {
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name, part_typed); SNK_GC();
+                SNK_KEEP(part_type_name); SNK_GC();
     } else if (part_typed.index() == 1) {
         part_type_name = "int";  SNK_KEEP(part_type_name);
     } else {
@@ -57,7 +57,7 @@ str f(std::variant<A*, double, Int, list<Int>, str, std::monostate> x)
     str part_type_name;  SNK_ROOTS(part_typed, part_type_name);
     if (part_typed.index() == 0) {
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name, part_typed); SNK_GC();
+                SNK_KEEP(part_type_name); SNK_GC();
     } else if (part_typed.index() == 1) {
         part_type_name = "float";  SNK_KEEP(part_type_name);
     } else if (part_typed.index() == 2) {
@@ -96,7 +96,6 @@ void g(std::variant<Int, str> x, A* y, std::variant<dict<str, Int>, std::pair<In
         part_type_name_2 = "tuple";  SNK_KEEP(part_type_name_2);
     }
     py::print(part_type_name, snk_u, part_type_name_2);
-            SNK_KEEP(part_type_name, part_type_name_2, snk_u);
             SNK_DROP(part_type_name, part_type_name_2, snk_u); SNK_CHECK_GC(25);
     if (x.index() == 0) {
         py::print(py::type_attr_name(&py::int_type));  SNK_CHECK_GC(27);
@@ -134,8 +133,7 @@ void h(Optional<Int> a, Optional<str> b)
     }
             SNK_ROOTS(part_type_name, part_type_name_2);
     py::print(part_type_name, part_type_name_2);
-            SNK_KEEP(part_type_name, part_type_name_2); SNK_DROP(part_type_name, part_type_name_2);
-            SNK_CHECK_GC(42);
+            SNK_DROP(part_type_name, part_type_name_2); SNK_CHECK_GC(42);
 }
 
 // L60: def names(xs: list[int | str]) -> list[str]:
@@ -255,7 +253,7 @@ void snk_h_top()
     } SNK_EXCEPT(TypeError, e) {
         // L34: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(34);
     } SNK_END_TRY
     SNK_TRY {
         type_name_union::g(std::variant<Int, str>{std::in_place_index<1>, ""}, b_obj_1.make(),
@@ -264,7 +262,7 @@ void snk_h_top()
     } SNK_EXCEPT(TypeError, e) {
         // L38: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(38);
     } SNK_END_TRY
 
     type_name_union::h(Optional<Int>{py::some, 1}, Optional<str>{py::nothing});  SNK_CHECK(45);
@@ -289,8 +287,7 @@ void snk_h_top()
     } else {
         part_type_name = "str";  SNK_KEEP(part_type_name);
     }
-    py::print(kind_1, kind_2, part_type_name);
-            SNK_KEEP(kind_1, part_type_name); SNK_DROP(kind_1, part_type_name); SNK_CHECK_GC(71);
+    py::print(kind_1, kind_2, part_type_name);  SNK_DROP(kind_1, part_type_name); SNK_CHECK_GC(71);
     // L72: print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
     list<str> names_1 = type_name_union::names(
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
@@ -305,8 +302,7 @@ void snk_h_top()
     str first_2 = type_name_union::first(
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1}});
             SNK_CHECK(72);
-    py::print(names_1, first_1, first_2);
-            SNK_KEEP(first_1, names_1); SNK_DROP(first_1, names_1); SNK_CHECK_GC(72);
+    py::print(names_1, first_1, first_2);  SNK_DROP(first_1, names_1); SNK_CHECK_GC(72);
     // L73: print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
     list<str> comp;  SNK_KEEP(comp);
     {
@@ -319,7 +315,7 @@ void snk_h_top()
             comp.append(py::type_attr_name(py::type_of(x)));
         }
     }
-    py::print(str(", ").join(comp));  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(73);
+    py::print(str(", ").join(comp));  SNK_DROP(comp); SNK_CHECK_GC(73);
 }
 
 // The module's initialisation (type_name_union.py's top): it runs once, at the first import of the

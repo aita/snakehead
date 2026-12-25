@@ -82,8 +82,7 @@ Int snk_h_cached_square(Int how, Int x, str name)
     std::tuple<Int, Int, str> key = std::tuple<Int, Int, str>{how, x, name};
             SNK_ROOTS_IN(py::ctx(), x, name, key);
 
-    if (cachelib::snk_h_cache_square.contains(key)) {  SNK_KEEP(key);
-
+    if (cachelib::snk_h_cache_square.contains(key)) {
         cachelib::snk_h_hits_square += 1;
         cachelib::snk_h_hits_square = py::stored_global<Int>(cachelib::snk_h_hits_square);
 
@@ -91,7 +90,6 @@ Int snk_h_cached_square(Int how, Int x, str name)
         Int item_1{};
         SNK_REQUIRE(cachelib::snk_h_cache_square.item(key, item_1), 7);
         return item_1;
-    } else {  SNK_KEEP(key);
     }
 
     cachelib::snk_h_misses_square += 1;
@@ -169,17 +167,15 @@ Int snk_h_cached_Zuprivate(Int how, Int x)
     std::pair<Int, Int> key = std::pair<Int, Int>{how, x};
     Int result;  SNK_ROOTS_IN(py::ctx(), x, key, result);
 
-    if (cachelib::snk_h_cache_Zuprivate.contains(key)) {  SNK_KEEP(key);
-
+    if (cachelib::snk_h_cache_Zuprivate.contains(key)) {
         cachelib::snk_h_hits_Zuprivate += 1;
         cachelib::snk_h_hits_Zuprivate = py::stored_global<Int>(cachelib::snk_h_hits_Zuprivate);
 
-        result = cachelib::snk_h_cache_Zuprivate.pop(key);  SNK_KEEP(result, key); SNK_CHECK(13);
+        result = cachelib::snk_h_cache_Zuprivate.pop(key);  SNK_KEEP(result); SNK_CHECK(13);
 
         cachelib::snk_h_cache_Zuprivate.set(key, result);
 
         return result;
-    } else {  SNK_KEEP(key);
     }
 
     cachelib::snk_h_misses_Zuprivate += 1;
@@ -188,14 +184,12 @@ Int snk_h_cached_Zuprivate(Int how, Int x)
     result = cachelib::snk_u_Zudecorated_Zuprivate(x);
             SNK_KEEP(result); SNK_DROP(x); SNK_CHECK(13);
 
-    if (!cachelib::snk_h_cache_Zuprivate.contains(key)) {  SNK_KEEP(key);
-
+    if (!cachelib::snk_h_cache_Zuprivate.contains(key)) {
         if (py::len(cachelib::snk_h_cache_Zuprivate) >= 1) {
             cachelib::snk_h_cache_Zuprivate.drop_first();
         }
 
         cachelib::snk_h_cache_Zuprivate.set(key, result);
-    } else {  SNK_KEEP(key);
     }
 
     return result;
@@ -269,8 +263,7 @@ Int snk_h_cached_ShapeZd_area(Int how, const Shape& self, Int k)
     std::tuple<Int, Shape, Int> key = std::tuple<Int, Shape, Int>{how, self, k};
             SNK_ROOTS_IN(py::ctx(), self, k, key, (Int) item_1);
 
-    if (cachelib::snk_h_cache_ShapeZd_area.contains(key)) {  SNK_KEEP(key);
-
+    if (cachelib::snk_h_cache_ShapeZd_area.contains(key)) {
         cachelib::snk_h_hits_ShapeZd_area += 1;
         cachelib::snk_h_hits_ShapeZd_area =
                 py::stored_global<Int>(cachelib::snk_h_hits_ShapeZd_area);
@@ -279,7 +272,6 @@ Int snk_h_cached_ShapeZd_area(Int how, const Shape& self, Int k)
         Int item_1{};
         SNK_REQUIRE(cachelib::snk_h_cache_ShapeZd_area.item(key, item_1), 27);  SNK_KEEP(item_1);
         return item_1;
-    } else {  SNK_KEEP(key);
     }
 
     cachelib::snk_h_misses_ShapeZd_area += 1;

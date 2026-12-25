@@ -34,7 +34,7 @@ void snk_h_top()
     // L5: print("a: end", b.load(), b.read())
     Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK(5);
     Int read_1 = ::snk::pc::b::read();  SNK_CHECK(5);
-    py::print("a: end", load_1, read_1);  SNK_KEEP(load_1); SNK_CHECK_GC(5);
+    py::print("a: end", load_1, read_1);  SNK_CHECK_GC(5);
     a::snk_h_at = 2147483647;
 }
 

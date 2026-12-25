@@ -38,12 +38,12 @@ void JSONDecodeError::init_(str msg, str doc, Int pos)
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, msg, doc, pos, (Int) lineno, (Int) colno, (str) value_1);
 
-    Int lineno = doc.slice(0, pos).count("\n") + 1;  SNK_KEEP(lineno, pos);
-    Int colno = pos - doc.slice(0, pos).rfind("\n");  SNK_KEEP(colno, pos);
+    Int lineno = doc.slice(0, pos).count("\n") + 1;  SNK_KEEP(lineno);
+    Int colno = pos - doc.slice(0, pos).rfind("\n");  SNK_KEEP(colno);
     // L43: super().__init__(f"{msg}: line {lineno} column {colno} (char {pos})")
     str value_1 = py::format(msg, ": line ", lineno, " column ", colno, " (char ", pos, ")");
-            SNK_KEEP(value_1, msg, lineno, colno, pos); SNK_CHECK(43);
-    py::set_exception_args(this, py::box(value_1));  SNK_KEEP(value_1);
+            SNK_KEEP(value_1); SNK_CHECK(43);
+    py::set_exception_args(this, py::box(value_1));
     this->msg = py::stored<str>(this, msg);
     this->doc = py::stored<str>(this, doc);
     this->pos = py::stored<Int>(this, pos);
@@ -226,7 +226,7 @@ Any JSONDecoder::decode(str s)
     std::pair<Any, Int> raw_decode_1 = raw_decode(s, _space_1);
             SNK_KEEP(raw_decode_1); SNK_CHECK(374);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(py::box(raw_decode_1), 2));
-            SNK_KEEP(raw_decode_1); SNK_DROP(raw_decode_1); SNK_CHECK(374);
+            SNK_DROP(raw_decode_1); SNK_CHECK(374);
     obj = values_1.first;  SNK_KEEP(obj);
     end = values_1.second;  SNK_KEEP(end);
     // L375: end = _space(s, end)
@@ -321,7 +321,7 @@ std::pair<Any, Int> JSONDecoder::raw_decode(str s, Int idx)
     SNK_TRY {
         // L404: obj, end = self.scan_once(s, idx)
         Any scan_once_1 = scan_once(py::box(s), py::box(idx));
-                SNK_KEEP(scan_once_1, s, idx); SNK_CHECK(404);
+                SNK_KEEP(scan_once_1); SNK_CHECK(404);
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(scan_once_1, 2));
                 SNK_CHECK(404);
         obj = values_1.first;  SNK_KEEP(obj);
@@ -362,7 +362,7 @@ Int _space(str s, Int end)
             SNK_REQUIRE(s.item(end, item_1), 65);  SNK_KEEP(item_1);
             bool tmp_1 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "", {py::box(item_1), decoder::WHITESPACE_STR}));
-                    SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(65);
+                    SNK_DROP(item_1); SNK_CHECK(65);
             and_1 = tmp_1;
         }
         if (!and_1)
@@ -405,7 +405,7 @@ Any py_scanstring(Any s, Any end, Any strict)
     bool or_1 = tmp_2;
     if (!or_1) {
         Int tmp_3 = py::dyn::len(s);  SNK_KEEP(tmp_3); SNK_CHECK(81);
-        bool tmp_4 = py::dyn::gt(end, py::box(tmp_3));  SNK_KEEP(tmp_3); SNK_CHECK(81);
+        bool tmp_4 = py::dyn::gt(end, py::box(tmp_3));  SNK_CHECK(81);
         or_1 = tmp_4;
     }
     if (or_1) {
@@ -514,7 +514,7 @@ Any JSONObject(Any decoder, Any s, Any end)
                 str tmp_5 = py::dyn::to_str(s);  SNK_KEEP(tmp_5); SNK_CHECK(105);
                 Int tmp_6 = py::dyn::to_int(end);  SNK_KEEP(tmp_6); SNK_CHECK(105);
                 Int _space_1 = decoder::_space(tmp_5, tmp_6);  SNK_KEEP(_space_1); SNK_CHECK(105);
-                end = py::box(_space_1);  SNK_KEEP(end, _space_1); SNK_GC();
+                end = py::box(_space_1);  SNK_KEEP(end); SNK_GC();
                 // L106: nextchar = s[end:end + 1]
                 Any tmp_7 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(106);
                 nextchar = py::dyn::run(py::dyn::Op(44), "", {s, end, tmp_7, Any()});
@@ -593,7 +593,7 @@ Any JSONObject(Any decoder, Any s, Any end)
             str tmp_19 = py::dyn::to_str(s);  SNK_KEEP(tmp_19); SNK_CHECK(125);
             Int tmp_20 = py::dyn::to_int(end);  SNK_KEEP(tmp_20); SNK_CHECK(125);
             Int _space_2 = decoder::_space(tmp_19, tmp_20);  SNK_KEEP(_space_2); SNK_CHECK(125);
-            end = py::box(_space_2);  SNK_KEEP(end, _space_2);
+            end = py::box(_space_2);  SNK_KEEP(end);
             // L126: if s[end:end + 1] != ':':
             //           raise JSONDecodeError("Expecting ':' delimiter", s, end)
             Any tmp_21 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_21); SNK_CHECK(126);
@@ -715,7 +715,7 @@ Any JSONObject(Any decoder, Any s, Any end)
         str tmp_47 = py::dyn::to_str(s);  SNK_KEEP(tmp_47); SNK_CHECK(157);
         Int tmp_48 = py::dyn::to_int(end);  SNK_KEEP(tmp_48); SNK_CHECK(157);
         Int _space_5 = decoder::_space(tmp_47, tmp_48);  SNK_KEEP(_space_5); SNK_CHECK(157);
-        end = py::box(_space_5);  SNK_KEEP(end, _space_5);
+        end = py::box(_space_5);  SNK_KEEP(end);
         // L158: nextchar = s[end:end + 1]
         Any tmp_49 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_49); SNK_CHECK(158);
         nextchar = py::dyn::run(py::dyn::Op(44), "", {s, end, tmp_49, Any()});
@@ -807,7 +807,7 @@ Any JSONArray(Any decoder, Any s, Any end)
         Any tmp_4 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(179);
         Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(179);
         Int _space_1 = decoder::_space(tmp_3, tmp_5);  SNK_KEEP(_space_1); SNK_CHECK(179);
-        end = py::box(_space_1);  SNK_KEEP(end, _space_1); SNK_GC();
+        end = py::box(_space_1);  SNK_KEEP(end); SNK_GC();
         // L180: nextchar = s[end:end + 1]
         Any tmp_6 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(180);
         nextchar = py::dyn::run(py::dyn::Op(44), "", {s, end, tmp_6, Any()});
@@ -856,7 +856,7 @@ Any JSONArray(Any decoder, Any s, Any end)
             Any tmp_14 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_14); SNK_CHECK(192);
             Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_KEEP(tmp_15); SNK_CHECK(192);
             Int _space_2 = decoder::_space(tmp_13, tmp_15);  SNK_KEEP(_space_2); SNK_CHECK(192);
-            end = py::box(_space_2);  SNK_KEEP(end, _space_2);
+            end = py::box(_space_2);  SNK_KEEP(end);
             // L193: nextchar = s[end:end + 1]
             Any tmp_16 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_16); SNK_CHECK(193);
             nextchar = py::dyn::run(py::dyn::Op(44), "", {s, end, tmp_16, Any()});
@@ -957,7 +957,7 @@ Any _number(Any s, Any idx)
                     (str) tmp_26, (str) tmp_29, (Any) tmp_31, (Any) tmp_34);
     // L217: size = len(s)
     Int tmp_1 = py::dyn::len(s);  SNK_KEEP(tmp_1); SNK_CHECK(217);
-    size = py::box(tmp_1);  SNK_KEEP(size, tmp_1);
+    size = py::box(tmp_1);  SNK_KEEP(size);
     digits = py::box(str("0123456789"));  SNK_KEEP(digits);
     pos = idx;  SNK_KEEP(pos);
     // L220: if s[pos:pos + 1] == "-":

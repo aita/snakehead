@@ -86,6 +86,6 @@ g 35
 117 90 print(Tagged[int](3).tag.s)
 120 91 mark = Mark[str](3)
 121 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
-123 93 empty: Stack[str] = Stack()
-125 94 print(empty.pop())
-f 53 127 67 main
+122 93 empty: Stack[str] = Stack()
+124 94 print(empty.pop())
+f 53 126 67 main

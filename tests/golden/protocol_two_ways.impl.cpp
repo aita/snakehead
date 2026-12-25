@@ -72,8 +72,7 @@ void main()
             list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
             py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))},
             py::init(rope_obj.make(), ""));  SNK_KEEP(measure_3); SNK_CHECK_GC(51);
-    py::print(measure_1, measure_2, measure_3);
-            SNK_KEEP(measure_1, measure_2, measure_3); SNK_CHECK_GC(51);
+    py::print(measure_1, measure_2, measure_3);  SNK_CHECK_GC(51);
     // L52: print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
     str units_1 = protocol_two_ways::units<Bag*>(
             list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
@@ -83,8 +82,7 @@ void main()
             list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc")),
             py::make<Sized2_of<Bag*>>(b)}, py::init(rope_obj_1.make(), ""));
             SNK_KEEP(units_2); SNK_CHECK_GC(52);
-    py::print(units_1, units_2);
-            SNK_KEEP(units_1, units_2); SNK_DROP(units_1, units_2); SNK_CHECK_GC(52);
+    py::print(units_1, units_2);  SNK_DROP(units_1, units_2); SNK_CHECK_GC(52);
     // L53: print(first([Rope("abc")], b), first([b], Rope("abc")))
     std::pair<Int, str> first_1 = protocol_two_ways::first<Bag*>(
             list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))}, b);
@@ -92,15 +90,14 @@ void main()
     std::pair<Int, str> first_2 = protocol_two_ways::first<Rope*>(
             list<Sized2*>{py::make<Sized2_of<Bag*>>(b)}, py::init(rope_obj_2.make(), "abc"));
             SNK_KEEP(first_2); SNK_CHECK_GC(53);
-    py::print(first_1, first_2);
-            SNK_KEEP(first_1, first_2); SNK_DROP(first_1, first_2); SNK_CHECK_GC(53);
+    py::print(first_1, first_2);  SNK_DROP(first_1, first_2); SNK_CHECK_GC(53);
     // L54: print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
     Int larger_1 = protocol_two_ways::larger<Bag*, Rope*>(
             list<Bag*>{b, py::init(py::make<Bag>(), list<Int>())},
             py::init(rope_obj_3.make(), "x"));  SNK_KEEP(larger_1); SNK_CHECK_GC(54);
     Int larger_2 = protocol_two_ways::larger<Rope*, Bag*>(
             list<Rope*>{py::init(py::make<Rope>(), "abc")}, b);  SNK_DROP(b); SNK_CHECK(54);
-    py::print(larger_1, larger_2);  SNK_KEEP(larger_1); SNK_CHECK_GC(54);
+    py::print(larger_1, larger_2);  SNK_CHECK_GC(54);
 }
 
 // protocol_two_ways.py's top, which the initialisation runs.

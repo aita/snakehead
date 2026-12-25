@@ -17,10 +17,10 @@ g 42
 55 29 raise ValueError(C())
 l 54 56
 58 31 print(e, repr(e))
-l 57 63
-64 32 try:
-66 33 raise ValueError("m", E(3))
-l 65 68
-70 35 print(e, repr(e))
-l 69 75
-f 49 76 27 main
+l 57 61
+62 32 try:
+64 33 raise ValueError("m", E(3))
+l 63 66
+68 35 print(e, repr(e))
+l 67 72
+f 49 73 27 main

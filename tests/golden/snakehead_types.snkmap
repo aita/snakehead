@@ -13,32 +13,32 @@ file heapq.cppm ../../stdlib/heapq.py
 71 84 def heapify[T: Ordered](heap: list[T], /) -> None:
 75 86 n = len(heap)
 78 87 for i in reversed(range(n // 2)):
-85 88 _siftup(heap, i)
-94 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-99 290 newitem = heap[pos]
-102 291 while pos > startpos:
-103 292 parentpos = (pos - 1) >> 1
-105 293 parent = heap[parentpos]
-108 294 if newitem < parent:
-109 295 heap[pos] = parent
-110 296 pos = parentpos
-111 297 continue
-113 298 break
-115 299 heap[pos] = newitem
-119 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-123 303 endpos = len(heap)
-124 304 startpos = pos
-126 305 newitem = heap[pos]
-129 306 childpos = 2 * pos + 1
-130 307 while childpos < endpos:
-131 308 rightpos = childpos + 1
-134 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-140 310 childpos = rightpos
-144 311 heap[pos] = heap[childpos]
-147 312 pos = childpos
-148 313 childpos = 2 * pos + 1
-150 314 heap[pos] = newitem
-151 315 _siftdown(heap, startpos, pos)
+84 88 _siftup(heap, i)
+93 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+98 290 newitem = heap[pos]
+101 291 while pos > startpos:
+102 292 parentpos = (pos - 1) >> 1
+104 293 parent = heap[parentpos]
+107 294 if newitem < parent:
+108 295 heap[pos] = parent
+109 296 pos = parentpos
+110 297 continue
+112 298 break
+114 299 heap[pos] = newitem
+118 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+122 303 endpos = len(heap)
+123 304 startpos = pos
+125 305 newitem = heap[pos]
+128 306 childpos = 2 * pos + 1
+129 307 while childpos < endpos:
+130 308 rightpos = childpos + 1
+133 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+139 310 childpos = rightpos
+143 311 heap[pos] = heap[childpos]
+146 312 pos = childpos
+147 313 childpos = 2 * pos + 1
+149 314 heap[pos] = newitem
+150 315 _siftdown(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file snakehead_types.cppm snakehead_types.py
 28 12 class Quiet:

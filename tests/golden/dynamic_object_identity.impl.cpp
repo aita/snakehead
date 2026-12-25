@@ -136,7 +136,7 @@ void f()
     Any tmp_35 = py::dyn::getitem(d, a);  SNK_KEEP(tmp_35); SNK_CHECK(31);
     Any tmp_36 = py::dyn::getitem(d, b);  SNK_KEEP(tmp_36); SNK_CHECK(31);
     Int tmp_37 = py::dyn::len(d);  SNK_KEEP(tmp_37); SNK_CHECK(31);
-    py::print(tmp_35, tmp_36, tmp_37);  SNK_KEEP(tmp_35, tmp_36, tmp_37); SNK_CHECK_GC(31);
+    py::print(tmp_35, tmp_36, tmp_37);  SNK_CHECK_GC(31);
     Any s = py::dyn::run(py::dyn::Op(49), "set_of", {a});  SNK_KEEP(s); SNK_CHECK_GC(32);
     py::dyn::callmethod(site_discard_1, s, {b});  SNK_CHECK(33);
     // L34: print(len(s), len(s | {b}), len(s & {b}))
@@ -147,7 +147,7 @@ void f()
     Any tmp_42 = py::dyn::run(py::dyn::Op(49), "set_of", {b});  SNK_KEEP(tmp_42); SNK_CHECK_GC(34);
     Any tmp_43 = py::dyn::bit_and(s, tmp_42);  SNK_KEEP(tmp_43); SNK_CHECK(34);
     Int tmp_44 = py::dyn::len(tmp_43);  SNK_KEEP(tmp_44); SNK_CHECK(34);
-    py::print(tmp_38, tmp_41, tmp_44);  SNK_KEEP(tmp_38, tmp_41, tmp_44); SNK_CHECK_GC(34);
+    py::print(tmp_38, tmp_41, tmp_44);  SNK_CHECK_GC(34);
     // L35: print(
     //          ValueError("x") == ValueError("x"), iter([1]) == iter([1])
     //      )

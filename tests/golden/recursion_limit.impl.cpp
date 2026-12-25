@@ -67,12 +67,12 @@ void main()
                 SNK_KEEP(held);
         for (Int bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(23);
             SNK_TRY {
-                py::sys::setrecursionlimit(bad);  SNK_KEEP(bad); SNK_CHECK(25);
+                py::sys::setrecursionlimit(bad);  SNK_CHECK(25);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                 // L27: print(type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(27);
-                py::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(27);
+                py::print(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(27);
             } SNK_END_TRY
         }
     }
@@ -81,7 +81,7 @@ void main()
     // L30: print(sys.getrecursionlimit(), down(90))
     Int snk_u_1 = py::sys::getrecursionlimit();  SNK_KEEP(snk_u_1); SNK_GC();
     Int down_1 = recursion_limit::down(90);  SNK_CHECK(30);
-    py::print(snk_u_1, down_1);  SNK_KEEP(snk_u_1); SNK_CHECK_GC(30);
+    py::print(snk_u_1, down_1);  SNK_CHECK_GC(30);
     SNK_TRY {
         // L32: print(down(110))
         Int down_2 = recursion_limit::down(110);  SNK_CHECK(32);
@@ -89,13 +89,13 @@ void main()
     } SNK_EXCEPT(RecursionError, e) {
         // L34: print("RecursionError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-        py::print("RecursionError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(34);
+        py::print("RecursionError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(34);
     } SNK_END_TRY
     py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(35);
     // L36: print(sys.getrecursionlimit(), down(150))
     Int snk_u_2 = py::sys::getrecursionlimit();  SNK_KEEP(snk_u_2); SNK_GC();
     Int down_3 = recursion_limit::down(150);  SNK_CHECK(36);
-    py::print(snk_u_2, down_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(36);
+    py::print(snk_u_2, down_3);  SNK_CHECK_GC(36);
 }
 
 }  // namespace snk::recursion_limit

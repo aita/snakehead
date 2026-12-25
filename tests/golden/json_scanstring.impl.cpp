@@ -30,14 +30,13 @@ void at(str s, Any n)
 
     SNK_TRY {
         Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), n});
-                SNK_KEEP(r, s); SNK_CHECK_GC(10);
-        py::print(n, r);  SNK_KEEP(n, r); SNK_DROP(r); SNK_CHECK_GC(11);
+                SNK_KEEP(r); SNK_CHECK_GC(10);
+        py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L13: print(n, type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        py::print(n, snk_u, tmp_1);
-                SNK_KEEP(n, snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(13);
+        py::print(n, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(13);
     } SNK_END_TRY
 }
 
@@ -76,7 +75,7 @@ void main()
         json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);
         json_scanstring::at("", n);  SNK_CHECK(20);
     }
-            SNK_KEEP(_dyn_n_17_4); SNK_DROP(_dyn_n_17_4, generator_1); SNK_CHECK(17);
+            SNK_DROP(_dyn_n_17_4, generator_1); SNK_CHECK(17);
     for (std::int64_t _dyn_n_21_4 = -3; _dyn_n_21_4 < 9; ) {  SNK_GC_POLL(21);
         const std::int64_t _dyn_n_21_4_end_1 = py::range_block_end(_dyn_n_21_4, 9, 1);
         for (; _dyn_n_21_4 < _dyn_n_21_4_end_1; _dyn_n_21_4++) {  SNK_GC();
@@ -90,13 +89,12 @@ void main()
                 Int tmp_6 = py::dyn::to_int(n);  SNK_CHECK(23);
                 std::pair<Any, Int> raw_decode_1 = self_1->raw_decode(" 1 \"é\"", tmp_6);
                         SNK_KEEP(raw_decode_1); SNK_DROP(self_1); SNK_CHECK(23);
-                py::print(n, py::box(raw_decode_1));
-                        SNK_KEEP(n, raw_decode_1); SNK_DROP(raw_decode_1); SNK_CHECK(23);
+                py::print(n, py::box(raw_decode_1));  SNK_DROP(raw_decode_1); SNK_CHECK(23);
             } SNK_EXCEPT_OF(ValueError, (::snk::json::decoder::JSONDecodeError, ValueError), e) {
                 // L25: print(n, type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_7 = py::exception_str(e);  SNK_CHECK(25);
-                py::print(n, snk_u, tmp_7);  SNK_KEEP(n, snk_u); SNK_DROP(snk_u); SNK_CHECK(25);
+                py::print(n, snk_u, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(25);
             } SNK_END_TRY
         }
     }

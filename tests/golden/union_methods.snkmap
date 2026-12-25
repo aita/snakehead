@@ -53,43 +53,43 @@ f 206 269 53 f
 278 62 for x in xs:
 279 63 k = x.kind()
 286 64 print(k, x.n)
-290 65 if isinstance(x, (A, B)):
-291 66 print(x.m(3), x.tag)
-296 67 if not isinstance(x, A):
-297 68 x.n -= 5
-308 69 print(x.n)
-f 273 312 61 kinds
-315 72 def text(x: str | bytes) -> bool:
-319 73 return x.startswith("a") if isinstance(x, str) else x.startswith(b"a")
-f 316 321 72 text
-324 76 def both(x: str | bytes) -> str:
-332 77 y = x.strip().upper()
-344 78 return y if isinstance(y, str) else y.decode()
-f 325 352 76 both
-355 81 def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
-360 82 x.clear()
-368 83 return not isinstance(x, list) or not x
-f 356 369 81 emptied
-372 86 def last(x: dict[int, str] | list[str]) -> str:
-377 87 return x.pop(0)
-f 373 386 86 last
-389 90 def one(x: A | B | None) -> int:
-393 91 if x is None:
-394 92 return 0
-396 93 x.n = 3
-405 94 return x.n + x.m(1)
-f 390 407 90 one
-410 97 print(f(A()), f(B()))
-433 98 make(True).show(noisy(1), noisy(2))
-453 99 print(make(False).m(noisy(3)))
-469 100 make(True).n = noisy(9)
-484 101 kinds([A(), B(), C(9)])
-491 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
-513 103 top: A | B = make(True)
-515 104 top.n += 5
-526 105 print(top.n, top.kind())
-534 106 print(last({0: "d"}), last(["l", "m"]))
-542 107 print(one(None), one(A()), one(B()))
-553 120 print(Pair(A()).step(), Pair(B()).step())
-f 411 560 1 <module>
-564 97 print(f(A()), f(B()))
+289 65 if isinstance(x, (A, B)):
+290 66 print(x.m(3), x.tag)
+295 67 if not isinstance(x, A):
+296 68 x.n -= 5
+305 69 print(x.n)
+f 273 309 61 kinds
+312 72 def text(x: str | bytes) -> bool:
+316 73 return x.startswith("a") if isinstance(x, str) else x.startswith(b"a")
+f 313 318 72 text
+321 76 def both(x: str | bytes) -> str:
+329 77 y = x.strip().upper()
+341 78 return y if isinstance(y, str) else y.decode()
+f 322 349 76 both
+352 81 def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
+357 82 x.clear()
+365 83 return not isinstance(x, list) or not x
+f 353 366 81 emptied
+369 86 def last(x: dict[int, str] | list[str]) -> str:
+374 87 return x.pop(0)
+f 370 383 86 last
+386 90 def one(x: A | B | None) -> int:
+390 91 if x is None:
+391 92 return 0
+393 93 x.n = 3
+402 94 return x.n + x.m(1)
+f 387 404 90 one
+407 97 print(f(A()), f(B()))
+430 98 make(True).show(noisy(1), noisy(2))
+450 99 print(make(False).m(noisy(3)))
+464 100 make(True).n = noisy(9)
+479 101 kinds([A(), B(), C(9)])
+486 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
+508 103 top: A | B = make(True)
+510 104 top.n += 5
+521 105 print(top.n, top.kind())
+529 106 print(last({0: "d"}), last(["l", "m"]))
+537 107 print(one(None), one(A()), one(B()))
+548 120 print(Pair(A()).step(), Pair(B()).step())
+f 408 555 1 <module>
+559 97 print(f(A()), f(B()))

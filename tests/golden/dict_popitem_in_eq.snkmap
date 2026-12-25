@@ -32,17 +32,17 @@ f 65 111 29 fill
 127 41 fill(6, pops)
 128 42 found = D.get(K(wanted, wanted // 3, 0), "none")
 132 43 print(pops, wanted, found, len(D), LOG)
-135 44 fill(6, pops)
-136 45 D[K(wanted, wanted // 3, 0)] = "new"
-139 46 print([k.n for k in D], list(D.values()), LOG)
-153 48 e: dict[tuple[str, int], int] = {}
-154 49 for step in range(200):
-155 50 e[(str(step % 17), step % 5)] = step
-156 51 if step % 3 == 0:
-158 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-f 115 165 38 main
-168 4 D: dict["K", str] = {}
-173 5 LOG: list[str] = []
-175 55 main()
-f 169 176 1 <module>
-180 4 D: dict["K", str] = {}
+134 44 fill(6, pops)
+135 45 D[K(wanted, wanted // 3, 0)] = "new"
+138 46 print([k.n for k in D], list(D.values()), LOG)
+151 48 e: dict[tuple[str, int], int] = {}
+152 49 for step in range(200):
+153 50 e[(str(step % 17), step % 5)] = step
+154 51 if step % 3 == 0:
+156 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
+f 115 163 38 main
+166 4 D: dict["K", str] = {}
+171 5 LOG: list[str] = []
+173 55 main()
+f 167 174 1 <module>
+178 4 D: dict["K", str] = {}

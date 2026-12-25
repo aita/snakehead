@@ -117,15 +117,14 @@ void main()
             comp.append(py::box(o->n));  SNK_CHECK(58);
         }
     }
-    Any snk_u = py::box(comp);  SNK_KEEP(snk_u, comp); SNK_DROP(comp); SNK_GC();
+    Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_DROP(comp); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
         comp_2.append(py::box(o_2->n));  SNK_CHECK(58);
     }
             SNK_DROP(got);
-    Any snk_u_1 = py::box(comp_2);  SNK_KEEP(snk_u_1, comp_2); SNK_DROP(comp_2); SNK_GC();
-    py::print(total, snk_u, snk_u_1);
-            SNK_KEEP(snk_u, snk_u_1, total); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(58);
+    Any snk_u_1 = py::box(comp_2);  SNK_KEEP(snk_u_1); SNK_DROP(comp_2); SNK_GC();
+    py::print(total, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(58);
 }
 
 // dynamic_typed_place_keeps.py's top, which the initialisation runs.

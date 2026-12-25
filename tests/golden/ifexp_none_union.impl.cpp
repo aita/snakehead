@@ -55,7 +55,7 @@ void snk_h_top()
     // L18: print(f(True), f(False))
     str f_1 = ifexp_none_union::f(true);  SNK_KEEP(f_1); SNK_CHECK(18);
     str f_2 = ifexp_none_union::f(false);  SNK_CHECK(18);
-    py::print(f_1, f_2);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK_GC(18);
+    py::print(f_1, f_2);  SNK_DROP(f_1); SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (ifexp_none_union.py's top): it runs once, at the first import of the

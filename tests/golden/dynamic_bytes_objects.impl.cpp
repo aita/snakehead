@@ -88,12 +88,12 @@ void t(fn<Any()> f)
     SNK_TRY {
         // L42: print(f())
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(42);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(42);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(42);
     } SNK_EXCEPT(Exception, e) {
         // L44: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(44);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
@@ -102,7 +102,7 @@ SNK_SMALL Any iadd(Any x, R* y)
 {
     SNK_DEF("iadd", 47, Any);  SNK_ROOTS(x, y);
 
-    x = py::dyn::iadd(x, py::box(y));  SNK_KEEP(x, y); SNK_DROP(y); SNK_CHECK_GC(48);
+    x = py::dyn::iadd(x, py::box(y));  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(48);
     return x;
 }
 

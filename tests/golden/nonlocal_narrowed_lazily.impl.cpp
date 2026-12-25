@@ -144,7 +144,7 @@ void snk_h_top()
     Int outer_1 = nonlocal_narrowed_lazily::outer(Optional<Int>{py::nothing});
             SNK_KEEP(outer_1); SNK_CHECK_GC(17);
     Int outer_2 = nonlocal_narrowed_lazily::outer(Optional<Int>{py::some, 3});  SNK_CHECK(17);
-    py::print(outer_1, outer_2);  SNK_KEEP(outer_1); SNK_CHECK_GC(17);
+    py::print(outer_1, outer_2);  SNK_CHECK_GC(17);
 
     // L31: print(two(3))
     Int two_1 = nonlocal_narrowed_lazily::two(Optional<Int>{py::some, 3});  SNK_CHECK(31);

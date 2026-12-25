@@ -128,7 +128,7 @@ void snk_h_top()
             comp_3.set(tmp_1, v_15);
         }
     }
-    py::print(dict_eval_order::f, comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(19);
+    py::print(dict_eval_order::f, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (dict_eval_order.py's top): it runs once, at the first import of the

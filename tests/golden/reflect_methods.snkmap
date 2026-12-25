@@ -36,32 +36,32 @@ f 85 153 37 call0
 156 47 def main() -> None:
 160 48 s: Shape = Square(3)
 163 49 f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
-224 50 print(f(4))
-227 51 d = reflect.method(s, "describe", str, str, int)
-281 52 print(d("n=", 2))
-283 53 for name in ["area", "scaled", "size", "double", "missing", "__init__", "diagonal"]:
-287 54 call0(s, name)
-290 55 try:
-293 56 g = reflect.method(s, "diagonal", float)
-346 57 print(g())
-l 291 348
-350 59 print("TypeError:", e)
-l 349 352
-353 60 try:
-356 61 reflect.method(Shape(2), "diagonal", float)
-l 354 407
-409 63 print("AttributeError:", e)
-l 408 411
-414 64 r = reflect.method(s, "reset", None)
-463 65 r()
-464 66 print(s.size)
-467 67 h = reflect.as_method(getattr(s, "scaled"), int, int)
-514 68 print(h(5))
-515 69 try:
-518 70 reflect.as_method(getattr(s, "size"), int)
-l 516 566
-568 72 print("TypeError:", e)
-l 567 570
-571 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
-637 74 print(ms[0]())
-f 157 638 47 main
+223 50 print(f(4))
+226 51 d = reflect.method(s, "describe", str, str, int)
+280 52 print(d("n=", 2))
+282 53 for name in ["area", "scaled", "size", "double", "missing", "__init__", "diagonal"]:
+286 54 call0(s, name)
+289 55 try:
+292 56 g = reflect.method(s, "diagonal", float)
+345 57 print(g())
+l 290 347
+349 59 print("TypeError:", e)
+l 348 351
+352 60 try:
+355 61 reflect.method(Shape(2), "diagonal", float)
+l 353 406
+408 63 print("AttributeError:", e)
+l 407 410
+413 64 r = reflect.method(s, "reset", None)
+462 65 r()
+463 66 print(s.size)
+466 67 h = reflect.as_method(getattr(s, "scaled"), int, int)
+513 68 print(h(5))
+514 69 try:
+517 70 reflect.as_method(getattr(s, "size"), int)
+l 515 565
+567 72 print("TypeError:", e)
+l 566 569
+570 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
+636 74 print(ms[0]())
+f 157 637 47 main

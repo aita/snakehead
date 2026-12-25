@@ -83,8 +83,7 @@ void main()
     Optional<Int> tmp_1 = d->value.pop_or_none(py::init(py::make<K>(), 1));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     Int tmp_2 = d->value.pop(py::init(py::make<K>(), 1), 5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    py::print(dict_pop_none_calls::union_text_(tmp_1), tmp_2);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+    py::print(dict_pop_none_calls::union_text_(tmp_1), tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
     // L28: d = {K(1): 1, K(2): 2, K(3): 3}
     dict<K*, Int> tmp_3 = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
             {py::init(py::make<K>(), 2), 2}, {py::init(py::make<K>(), 3), 3}};  SNK_CHECK(28);
@@ -96,7 +95,7 @@ void main()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
     Int tmp_6 = py::len(d->value);  SNK_KEEP(tmp_6); SNK_CHECK(29);
     py::print(dict_pop_none_calls::union_text_(tmp_4), dict_pop_none_calls::union_text_(tmp_5),
-            tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(29);
+            tmp_6);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(29);
 
     fn<void()> grow = grow_closure_0{d};
 
@@ -105,8 +104,7 @@ void main()
     Optional<Int> tmp_7 = d->value.pop_or_none(py::init(py::make<K>(), 3));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
     Int tmp_8 = py::len(d->value);  SNK_KEEP(tmp_8); SNK_CHECK(36);
-    py::print(dict_pop_none_calls::union_text_(tmp_7), tmp_8);
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(36);
+    py::print(dict_pop_none_calls::union_text_(tmp_7), tmp_8);  SNK_DROP(tmp_7); SNK_CHECK_GC(36);
 
     fn<void()> empty = empty_closure_1{d};
 
@@ -115,8 +113,7 @@ void main()
     Optional<Int> tmp_9 = d->value.pop_or_none(py::init(py::make<K>(), 15));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
     Int tmp_10 = py::len(d->value);  SNK_KEEP(tmp_10); SNK_DROP(d); SNK_CHECK(42);
-    py::print(dict_pop_none_calls::union_text_(tmp_9), tmp_10);
-            SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK_GC(42);
+    py::print(dict_pop_none_calls::union_text_(tmp_9), tmp_10);  SNK_DROP(tmp_9); SNK_CHECK_GC(42);
 }
 
 // dict_pop_none_calls.py's top, which the initialisation runs.

@@ -236,7 +236,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             t += item_3;  SNK_KEEP(t);
             // L72: if p in d:
             //          t += 1
-            bool tmp_3 = d.contains(p);  SNK_KEEP(p); SNK_CHECK(72);
+            bool tmp_3 = d.contains(p);  SNK_CHECK(72);
             if (tmp_3) {
                 t += 1;  SNK_KEEP(t);
             }
@@ -254,7 +254,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             t += item_4;  SNK_KEEP(t);
             // L77: t += len(f"{p}")
             str _format_1 = p->format_("");  SNK_KEEP(_format_1); SNK_CHECK(77);
-            t += py::len(py::format(_format_1));  SNK_KEEP(t, _format_1); SNK_DROP(_format_1);
+            t += py::len(py::format(_format_1));  SNK_KEEP(t); SNK_DROP(_format_1);
         }
                 SNK_GC();
     } else if (k == 4) {
@@ -268,7 +268,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             SNK_REQUIRE(xs.item(i, item_5), 80);
             t += item_5;  SNK_KEEP(t);
             // L81: t += f(i)
-            Int result_1 = f(i);  SNK_KEEP(i); SNK_CHECK(81);
+            Int result_1 = f(i);  SNK_CHECK(81);
             t += result_1;  SNK_KEEP(t);
         }
                 SNK_GC();
@@ -283,7 +283,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             SNK_REQUIRE(xs.item(i, item_6), 84);
             t += item_6;  SNK_KEEP(t);
             // L85: t += next(g, 0)
-            Int tmp_4 = py::next_or(g, 0);  SNK_KEEP(g); SNK_CHECK(85);
+            Int tmp_4 = py::next_or(g, 0);  SNK_CHECK(85);
             t += tmp_4;  SNK_KEEP(t);
         }
                 SNK_GC();
@@ -327,7 +327,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             SNK_REQUIRE(xs.item(i, item_9), 96);
             t += item_9;  SNK_KEEP(t);
             // L97: t += len(sorted([3, 1], key=f))
-            list<Int> tmp_5 = py::sorted_by(list<Int>{3, 1}, f, false);  SNK_KEEP(f); SNK_CHECK(97);
+            list<Int> tmp_5 = py::sorted_by(list<Int>{3, 1}, f, false);  SNK_CHECK(97);
             t += py::len(tmp_5);  SNK_KEEP(t);
         }
                 SNK_GC();
@@ -413,7 +413,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                     SNK_KEEP(j_from_1, j_to_1);
             if (j_cut_1) {
                 py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                        SNK_KEEP(j_range_1, j_from_1, j_to_1);
+                        SNK_KEEP(j_range_1);
                 Int j_big_1;  SNK_KEEP(j_big_1);
                 for (; j_range_1.next(j_big_1); ) {
                             SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(116);
@@ -470,8 +470,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         Int i_from_15 = Int(0);  SNK_KEEP(i_from_15);
         Int i_to_15 = py::len(xs);  SNK_KEEP(i_to_15);
         Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
-        std::uint64_t i_left_1 = py::range_count(i_from_15, i_to_15, i_by_1);
-                SNK_KEEP(i_from_15, i_to_15, i_by_1); SNK_GC();
+        std::uint64_t i_left_1 = py::range_count(i_from_15, i_to_15, i_by_1);  SNK_GC();
         for (std::int64_t i_i_3 = py::range_last(i_from_15, i_to_15, i_by_1).value(); i_left_1 != 0;
                 ) {  SNK_GC_POLL(130);
             std::uint64_t i_i_3_block_1 = py::range_block_steps(i_left_1);
@@ -495,10 +494,10 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 i = i_i_4;  SNK_KEEP(i);
                 // L136: if ps == [p, p] or ps.count(p) > 5:
                 //           t += 1
-                bool value_2 = py::py_eq(ps, list<Popper*>{p, p});  SNK_KEEP(ps); SNK_CHECK(136);
+                bool value_2 = py::py_eq(ps, list<Popper*>{p, p});  SNK_CHECK(136);
                 bool or_1 = value_2;
                 if (!or_1) {
-                    Int tmp_6 = py::py_count(ps, p);  SNK_KEEP(ps, p); SNK_CHECK(136);
+                    Int tmp_6 = py::py_count(ps, p);  SNK_CHECK(136);
                     or_1 = tmp_6 > 5;
                 }
                 if (or_1) {
@@ -538,18 +537,17 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 str _str_1 = p->str_();  SNK_CHECK(146);
                 Int tmp_9 = py::len(_str_1);  SNK_KEEP(tmp_9);
                 str _str_2 = p->str_();  SNK_KEEP(_str_2); SNK_CHECK(146);
-                Int tmp_10 = py::len(py::format(_str_2));  SNK_KEEP(_str_2); SNK_DROP(_str_2);
+                Int tmp_10 = py::len(py::format(_str_2));  SNK_DROP(_str_2);
                 std::int64_t tmp_11 = tmp_9.value() + tmp_10.value();
                 str _format_2 = p->format_("");  SNK_KEEP(_format_2); SNK_CHECK(146);
-                Int tmp_12 = py::len(py::format(_format_2));
-                        SNK_KEEP(_format_2); SNK_DROP(_format_2);
+                Int tmp_12 = py::len(py::format(_format_2));  SNK_DROP(_format_2);
                 t += tmp_11 + tmp_12.value();  SNK_KEEP(t);
             }
         }
     } else if (k == 20) {
         while (n > 0) {  SNK_POLL(148);
             n -= 1;
-            t += xs.unchecked(n);  SNK_KEEP(t); SNK_GC_BIG(t); SNK_KEEP(t);
+            t += xs.unchecked(n);  SNK_KEEP(t); SNK_GC_BIG(t);
             if (n == 2) {  SNK_GC();
                 xs = list<Int>{7};  SNK_KEEP(xs);
                 n = py::len(xs).value();
@@ -622,7 +620,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             const std::int64_t i_i_11_end_1 = py::range_block_end(i_i_11, n, 1);
             for (; i_i_11 < i_i_11_end_1; i_i_11++) {
                 i = i_i_11;  SNK_KEEP(i);
-                t += xs.unchecked(i.value());  SNK_KEEP(t); SNK_GC_BIG(t); SNK_KEEP(t);
+                t += xs.unchecked(i.value());  SNK_KEEP(t); SNK_GC_BIG(t);
             }
         }
         for (std::int64_t i_i_12 = 0; i_i_12 < n; ) {  SNK_GC_POLL(174);
@@ -665,7 +663,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 SNK_REQUIRE(xs.item(i, item_28), 183);
                 t += item_28;  SNK_KEEP(t);
                 // L184: t += min([1, 2], key=f)
-                Int tmp_13 = py::list_min_by(list<Int>{1, 2}, f);  SNK_KEEP(f); SNK_CHECK(184);
+                Int tmp_13 = py::list_min_by(list<Int>{1, 2}, f);  SNK_CHECK(184);
                 t += tmp_13;  SNK_KEEP(t);
             }
         }
@@ -683,7 +681,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 Int elt;  SNK_KEEP(elt);
                 // L188: map(f, [1]))
                 Iterator<Int>* tmp_14 = py::map_iter(f, py::iter_list(list<Int>{1}));
-                        SNK_KEEP(f); SNK_CHECK(188);
+                        SNK_CHECK(188);
                 Iterator<Int>* generator_1 = tmp_14;  SNK_KEEP(generator_1);
                 while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(188);
                     sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, elt);  SNK_KEEP(sum_of_comp_2);
@@ -726,22 +724,22 @@ str strs(Int k, str s, Int n)
             // L200: out += s[i]
             str item_1{};
             SNK_REQUIRE(s.item(i, item_1), 200);
-            out_ = py::own::append(out_, out_room, item_1);  SNK_KEEP(out_, out_);
+            out_ = py::own::append(out_, out_room, item_1);  SNK_KEEP(out_);
             if (k == 0) {
                 s_room = 0;
                 s = s.slice(0, -1);  SNK_KEEP(s);
             } else if (k == 1) {
-                s = py::own::append(s, s_room, "é");  SNK_KEEP(s, s);
+                s = py::own::append(s, s_room, "é");  SNK_KEEP(s);
             } else if (k == 2 && py::small(i) + n < py::small(m)) {
                 // L206: out += s[i + n]
                 str item_2{};
                 SNK_REQUIRE(s.item(py::small(i) + n, item_2), 206);
-                out_ = py::own::append(out_, out_room, item_2);  SNK_KEEP(out_, out_);
+                out_ = py::own::append(out_, out_room, item_2);  SNK_KEEP(out_);
             } else if (k == 3) {
                 // L208: out += s[i - n]
                 str item_3{};
                 SNK_REQUIRE(s.item(py::small(i) - n, item_3), 208);
-                out_ = py::own::append(out_, out_room, item_3);  SNK_KEEP(out_, out_);
+                out_ = py::own::append(out_, out_room, item_3);  SNK_KEEP(out_);
             }
         }
     }
@@ -788,8 +786,7 @@ void main()
                 // L225: print(k, e, xs)
                 list<Int> print_arg2 = xs->value;  SNK_KEEP(print_arg2);
                 str print_text1 = py::exception_str(e);  SNK_CHECK(225);
-                py::print(k, print_text1, print_arg2);
-                        SNK_KEEP(print_arg2); SNK_DROP(print_arg2); SNK_CHECK(225);
+                py::print(k, print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK(225);
             } SNK_END_GUARD  SNK_DROP(cut, p); SNK_PASS();
         }
     }
@@ -808,7 +805,7 @@ void main()
                     } SNK_EXCEPT(IndexError, e) {
                         // L231: print(k, n, e)
                         str tmp_1 = py::exception_str(e);  SNK_CHECK(231);
-                        py::print(k, n, tmp_1);  SNK_KEEP(n); SNK_CHECK(231);
+                        py::print(k, n, tmp_1);  SNK_CHECK(231);
                     } SNK_END_TRY
                 }
             }

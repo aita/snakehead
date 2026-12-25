@@ -32,24 +32,24 @@ f 57 62 35 put
 198 33 ys = [1, 2]
 200 35 def put() -> int:
 203 40 print(sum((y for y in ys), put()))
-f 66 223 23 main
-226 45 def grow(d: dict[int, int]) -> int:
-230 46 d[9] = 9
-231 47 return 0
-f 227 232 45 grow
-235 5 N = 3
-244 43 main()
-246 50 d = {1: 1, 2: 2}
-247 51 try:
-249 52 print(sum((k for k in d.keys()), grow(d)))
-l 248 263
-265 54 print(e)
-l 264 267
-268 55 d = {1: 1, 2: 2}
-269 56 try:
-271 57 print(sum((k for k in d), grow(d)))
-l 270 285
-287 59 print(e)
-l 286 289
-f 236 290 1 <module>
-294 5 N = 3
+f 66 222 23 main
+225 45 def grow(d: dict[int, int]) -> int:
+229 46 d[9] = 9
+230 47 return 0
+f 226 231 45 grow
+234 5 N = 3
+243 43 main()
+245 50 d = {1: 1, 2: 2}
+246 51 try:
+248 52 print(sum((k for k in d.keys()), grow(d)))
+l 247 262
+264 54 print(e)
+l 263 266
+267 55 d = {1: 1, 2: 2}
+268 56 try:
+270 57 print(sum((k for k in d), grow(d)))
+l 269 284
+286 59 print(e)
+l 285 288
+f 235 289 1 <module>
+293 5 N = 3

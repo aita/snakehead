@@ -81,33 +81,33 @@ f 66 73 22 half
 186 86 print(f"{big**20}")
 188 87 case 27:
 190 88 print("%*d" % (big, 3))
-196 89 case 28:
-198 90 print("a".expandtabs(big))
-200 91 case 29:
-202 92 print(big / 3)
-205 93 case 30:
-207 94 print(300 in b)
-209 95 case 31:
-211 96 print(b.find(300))
-213 97 case 32:
-214 98 print(1.5 < big, big == 1.0)
-215 99 case 33:
-217 100 print("x".ljust(3, "ab"))
-219 101 case 34:
-221 102 print([1] * big)
-223 103 case 35:
-225 104 print("a".partition(""))
-227 105 case 36:
-229 106 print(b"a".split(b""))
-232 107 case 37:
-233 108 xs[::2] = [1]
-234 109 case 38:
-236 110 print({1: 2}.popitem())
-240 112 print(ord("ab"))
-l 96 243
-245 114 print(k, type(e).__name__, e)
-l 244 248
-251 115 print(xs, b)
-f 77 252 26 main
-255 118 main()
-f 256 260 1 <module>
+195 89 case 28:
+197 90 print("a".expandtabs(big))
+199 91 case 29:
+201 92 print(big / 3)
+204 93 case 30:
+206 94 print(300 in b)
+208 95 case 31:
+210 96 print(b.find(300))
+212 97 case 32:
+213 98 print(1.5 < big, big == 1.0)
+214 99 case 33:
+216 100 print("x".ljust(3, "ab"))
+218 101 case 34:
+220 102 print([1] * big)
+222 103 case 35:
+224 104 print("a".partition(""))
+226 105 case 36:
+228 106 print(b"a".split(b""))
+231 107 case 37:
+232 108 xs[::2] = [1]
+233 109 case 38:
+235 110 print({1: 2}.popitem())
+239 112 print(ord("ab"))
+l 96 242
+244 114 print(k, type(e).__name__, e)
+l 243 247
+250 115 print(xs, b)
+f 77 251 26 main
+254 118 main()
+f 255 259 1 <module>

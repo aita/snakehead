@@ -441,8 +441,7 @@ str runs(Int k, list<H*> hs, dict<H*, Int> d)
                 // L67: (h.n for h in hs if h))
                 bool _bool_4 = h_6->snk_u_ZuZubool_Zu();  SNK_CHECK(67);
                 if (_bool_4) {
-                    sum_of_comp += h_6->n;
-                            SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+                    sum_of_comp += h_6->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
                 }
             }
         } SNK_EXCEPT(StopIteration, part_stop_6) {
@@ -451,7 +450,7 @@ str runs(Int k, list<H*> hs, dict<H*, Int> d)
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_6), 67);
         } SNK_END_TRY
-        str tmp_3 = py::to_str(sum_of_comp);  SNK_KEEP(tmp_3, sum_of_comp); SNK_CHECK_GC(67);
+        str tmp_3 = py::to_str(sum_of_comp);  SNK_KEEP(tmp_3); SNK_CHECK_GC(67);
         return tmp_3;
     } else if (k == 6) {
         // L69: return str(sum(d[h] for h in hs))
@@ -469,7 +468,7 @@ str runs(Int k, list<H*> hs, dict<H*, Int> d)
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_7), 69);
         } SNK_END_TRY
-        str tmp_4 = py::to_str(sum_of_comp_2);  SNK_KEEP(tmp_4, sum_of_comp_2); SNK_CHECK_GC(69);
+        str tmp_4 = py::to_str(sum_of_comp_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(69);
         return tmp_4;
     } else if (k == 7) {
         // L71: return str(sum(1 for h in hs if h in hs[1:]))
@@ -479,7 +478,7 @@ str runs(Int k, list<H*> hs, dict<H*, Int> d)
                 // L71: (1 for h in hs if h in hs[1:]))
                 list<H*> tmp_5 = hs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                         SNK_CHECK(71);
-                bool tmp_6 = py::py_contains(tmp_5, h_8);  SNK_KEEP(h_8); SNK_CHECK(71);
+                bool tmp_6 = py::py_contains(tmp_5, h_8);  SNK_CHECK(71);
                 if (tmp_6) {
                     sum_of_comp_3 += 1;
                 }
@@ -496,7 +495,7 @@ str runs(Int k, list<H*> hs, dict<H*, Int> d)
         // L73: return str(len({h for h in hs}))
         set<H*> comp_6;  SNK_KEEP(comp_6);
         for (H* h_9 : hs) {  SNK_KEEP(h_9); SNK_GC_POLL(73);
-            comp_6.add(h_9);  SNK_KEEP(h_9); SNK_CHECK(73);
+            comp_6.add(h_9);  SNK_CHECK(73);
         }
         Int tmp_8 = py::len(comp_6);  SNK_DROP(comp_6); SNK_CHECK(73);
         return py::to_str(tmp_8);
@@ -524,10 +523,10 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<genexp_stop_consumer::gen>();
             SNK_KEEP(g);
     // L82: print(next(g), g.throw(StopIteration()))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(82);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
     Int tmp_2 = py::throw_into(g, py::exception_with<StopIteration>());
-            SNK_KEEP(tmp_2, g); SNK_DROP(g); SNK_CHECK_GC(82);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(82);
+            SNK_KEEP(tmp_2); SNK_DROP(g); SNK_CHECK_GC(82);
+    py::print(tmp_1, tmp_2);  SNK_CHECK_GC(82);
     {
         auto&& held = list<str>{"none", "hash", "eq", "bool", "check"};  SNK_KEEP(held);
         for (str how : held) {  SNK_KEEP(how); SNK_GC_POLL(83);
@@ -543,15 +542,15 @@ void main()
                                 SNK_KEEP(tmp_3); SNK_CHECK(87);
                         str runs_1 = genexp_stop_consumer::runs(py::small(k), hs, tmp_3);
                                 SNK_DROP(tmp_3); SNK_CHECK(87);
-                        py::print(how, k, runs_1);  SNK_KEEP(how); SNK_CHECK(87);
+                        py::print(how, k, runs_1);  SNK_CHECK(87);
                     } SNK_EXCEPT(StopIteration) {
-                        py::print(how, k, "stop");  SNK_KEEP(how); SNK_CHECK(89);
+                        py::print(how, k, "stop");  SNK_CHECK(89);
                     } SNK_EXCEPT(RuntimeError, e) {
                         // L91: print(how, k, "runtime", e)
                         str tmp_4 = py::exception_str(e);  SNK_CHECK(91);
-                        py::print(how, k, "runtime", tmp_4);  SNK_KEEP(how); SNK_CHECK(91);
+                        py::print(how, k, "runtime", tmp_4);  SNK_CHECK(91);
                     } SNK_EXCEPT(KeyError) {
-                        py::print(how, k, "key");  SNK_KEEP(how); SNK_CHECK(93);
+                        py::print(how, k, "key");  SNK_CHECK(93);
                     } SNK_END_GUARD  SNK_DROP(hs); SNK_PASS();
                 }
             }

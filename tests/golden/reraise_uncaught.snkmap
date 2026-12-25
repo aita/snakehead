@@ -15,8 +15,8 @@ f 35 45 9 check
 56 18 check(5)
 l 56 57
 59 20 print("seen", repr(e), repr(e.__cause__))
-64 21 rethrow()
-l 58 65
-f 49 66 15 main
-69 24 main()
-f 70 74 1 <module>
+63 21 rethrow()
+l 58 64
+f 49 65 15 main
+68 24 main()
+f 69 73 1 <module>

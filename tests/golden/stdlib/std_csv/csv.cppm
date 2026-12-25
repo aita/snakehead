@@ -356,9 +356,8 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
     if (this->extrasaction == "raise") {
         list<str> comp;  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
-            if (!this->fieldnames.contains(k)) {  SNK_KEEP(k);
-                comp.append(py::repr(k));  SNK_KEEP(k);
-            } else {  SNK_KEEP(k);
+            if (!this->fieldnames.contains(k)) {
+                comp.append(py::repr(k));
             }
         }
         list<str> wrong = comp;  SNK_KEEP(wrong); SNK_DROP(comp);
@@ -389,14 +388,13 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
-        if (rowdict.contains(name)) {  SNK_KEEP(name);
+        if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             str item_1{};
             SNK_REQUIRE(rowdict.item(name, item_1), 356);
             str value = item_1;  SNK_KEEP(value);
             text = value;  SNK_KEEP(text);
-            is_str = csv::_is_str(py::box(value));  SNK_KEEP(value); SNK_DROP(value);
-        } else {  SNK_KEEP(name);
+            is_str = csv::_is_str(py::box(value));  SNK_DROP(value);
         }
         bool wrap;
         if (how == csv::_core::QUOTE_ALL || how == csv::_core::QUOTE_NOTNULL) {
@@ -428,9 +426,8 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     if (this->extrasaction == "raise") {
         list<str> comp;  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
-            if (!this->fieldnames.contains(k)) {  SNK_KEEP(k);
-                comp.append(py::repr(k));  SNK_KEEP(k);
-            } else {  SNK_KEEP(k);
+            if (!this->fieldnames.contains(k)) {
+                comp.append(py::repr(k));
             }
         }
         list<str> wrong = comp;  SNK_KEEP(wrong); SNK_DROP(comp);
@@ -461,14 +458,13 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
-        if (rowdict.contains(name)) {  SNK_KEEP(name);
+        if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             Int item_1{};
             SNK_REQUIRE(rowdict.item(name, item_1), 356);
             Int value = item_1;  SNK_KEEP(value);
-            text = py::to_str(value);  SNK_KEEP(text, value); SNK_CHECK(357);
-            is_str = csv::_is_str(py::box(value));  SNK_KEEP(value);
-        } else {  SNK_KEEP(name);
+            text = py::to_str(value);  SNK_KEEP(text); SNK_CHECK(357);
+            is_str = csv::_is_str(py::box(value));
         }
         bool wrap;
         if (how == csv::_core::QUOTE_ALL || how == csv::_core::QUOTE_NOTNULL) {
@@ -500,9 +496,8 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     if (this->extrasaction == "raise") {
         list<str> comp;  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
-            if (!this->fieldnames.contains(k)) {  SNK_KEEP(k);
-                comp.append(py::repr(k));  SNK_KEEP(k);
-            } else {  SNK_KEEP(k);
+            if (!this->fieldnames.contains(k)) {
+                comp.append(py::repr(k));
             }
         }
         list<str> wrong = comp;  SNK_KEEP(wrong); SNK_DROP(comp);
@@ -533,14 +528,13 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
-        if (rowdict.contains(name)) {  SNK_KEEP(name);
+        if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             double item_1{};
             SNK_REQUIRE(rowdict.item(name, item_1), 356);
             double value = item_1;
             text = py::to_str(value);  SNK_KEEP(text);
             is_str = csv::_is_str(py::box(value));
-        } else {  SNK_KEEP(name);
         }
         bool wrap;
         if (how == csv::_core::QUOTE_ALL || how == csv::_core::QUOTE_NOTNULL) {
@@ -572,9 +566,8 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     if (this->extrasaction == "raise") {
         list<str> comp;  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
-            if (!this->fieldnames.contains(k)) {  SNK_KEEP(k);
-                comp.append(py::repr(k));  SNK_KEEP(k);
-            } else {  SNK_KEEP(k);
+            if (!this->fieldnames.contains(k)) {
+                comp.append(py::repr(k));
             }
         }
         list<str> wrong = comp;  SNK_KEEP(wrong); SNK_DROP(comp);
@@ -605,14 +598,13 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
-        if (rowdict.contains(name)) {  SNK_KEEP(name);
+        if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             bool item_1{};
             SNK_REQUIRE(rowdict.item(name, item_1), 356);
             bool value = item_1;
             text = py::to_str(value);  SNK_KEEP(text);
             is_str = csv::_is_str(py::box(value));
-        } else {  SNK_KEEP(name);
         }
         bool wrap;
         if (how == csv::_core::QUOTE_ALL || how == csv::_core::QUOTE_NOTNULL) {

@@ -53,46 +53,46 @@ f 168 180 58 olist
 183 64 def anys(x: Any) -> None:
 189 65 if isinstance(x, list):
 190 66 x += [1]
-196 67 elif isinstance(x, dict):
-197 68 more: dict[str, Any] = {"n": 2}
-198 69 x |= more
-204 70 elif isinstance(x, bytearray):
-205 71 x += b"n"
-f 184 217 64 anys
-220 74 def rebound(y: bytearray | None) -> bytearray | None:
-225 75 if y is not None:
-226 76 y += b"1"
-229 77 y = y + b"2"
-230 78 y += b"3"
-234 79 return y
-f 221 235 74 rebound
-238 82 def main() -> None:
-244 83 x = bytearray(b"m")
-245 84 opt(x)
-246 85 print(x)
-247 86 uni(x)
-249 87 uni(3)
-251 88 print(x)
-252 89 s = {1, 2}
-253 90 oset(s)
-254 91 print(sorted(s))
-255 92 d = {"a": 1}
-256 93 odict(d)
-257 94 print(d)
-258 95 h = H(x, s, d, x)
-261 96 field(h)
-262 97 xs = [1]
-263 98 olist(xs)
-265 99 ys: list[Any] = [xs[0]]
-268 100 anys(ys)
-269 101 ds: dict[str, Any] = {}
-270 102 anys(ds)
-271 103 bs = bytearray(b"m")
-272 104 anys(bs)
-273 105 print(xs, len(ys), len(ds), bs)
-275 106 b = bytearray(b"0")
-277 107 print(rebound(b), b)
-281 108 print(x, sorted(s), d)
-f 239 282 82 main
-285 111 main()
-f 286 290 1 <module>
+195 67 elif isinstance(x, dict):
+196 68 more: dict[str, Any] = {"n": 2}
+197 69 x |= more
+202 70 elif isinstance(x, bytearray):
+203 71 x += b"n"
+f 184 213 64 anys
+216 74 def rebound(y: bytearray | None) -> bytearray | None:
+221 75 if y is not None:
+222 76 y += b"1"
+225 77 y = y + b"2"
+226 78 y += b"3"
+230 79 return y
+f 217 231 74 rebound
+234 82 def main() -> None:
+240 83 x = bytearray(b"m")
+241 84 opt(x)
+242 85 print(x)
+243 86 uni(x)
+245 87 uni(3)
+247 88 print(x)
+248 89 s = {1, 2}
+249 90 oset(s)
+250 91 print(sorted(s))
+251 92 d = {"a": 1}
+252 93 odict(d)
+253 94 print(d)
+254 95 h = H(x, s, d, x)
+257 96 field(h)
+258 97 xs = [1]
+259 98 olist(xs)
+261 99 ys: list[Any] = [xs[0]]
+264 100 anys(ys)
+265 101 ds: dict[str, Any] = {}
+266 102 anys(ds)
+267 103 bs = bytearray(b"m")
+268 104 anys(bs)
+269 105 print(xs, len(ys), len(ds), bs)
+270 106 b = bytearray(b"0")
+272 107 print(rebound(b), b)
+276 108 print(x, sorted(s), d)
+f 235 277 82 main
+280 111 main()
+f 281 285 1 <module>

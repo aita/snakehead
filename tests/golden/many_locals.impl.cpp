@@ -437,7 +437,7 @@ void snk_h_top()
     // L309: print(many(3))
 
     list<str> many_1 = many_locals::many(3);  SNK_KEEP(many_1); SNK_CHECK_GC(309);
-    py::print(many_1);  SNK_KEEP(many_1); SNK_DROP(many_1); SNK_CHECK_GC(309);
+    py::print(many_1);  SNK_DROP(many_1); SNK_CHECK_GC(309);
 }
 
 // The module's initialisation (many_locals.py's top): it runs once, at the first import of the

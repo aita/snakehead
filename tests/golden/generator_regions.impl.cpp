@@ -1836,35 +1836,35 @@ void main()
                     (generator_regions::deep*) deep_1);
     SNK_TRY {
         while (nested_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(194);
-            py::print("nested", n);  SNK_KEEP(n); SNK_CHECK(195);
+            py::print("nested", n);  SNK_CHECK(195);
         }
                 SNK_KEEP(n); SNK_CHECK_GC(194);
     } SNK_FINALLY {
-        py::close_generator(nested_1);  SNK_KEEP(nested_1); SNK_GC();
+        py::close_generator(nested_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_1); SNK_PASS();
     generator_regions::nested* nested_2 = py::make<generator_regions::nested>(list<Int>{5, 6});
             SNK_KEEP(nested_2);
     SNK_TRY {
         while (nested_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(196);
-            py::print("nested", n);  SNK_KEEP(n); SNK_CHECK(197);
+            py::print("nested", n);  SNK_CHECK(197);
             if (n == 5) {
                 break;
             }
         }
                 SNK_KEEP(n); SNK_CHECK_GC(196);
     } SNK_FINALLY {
-        py::close_generator(nested_2);  SNK_KEEP(nested_2); SNK_GC();
+        py::close_generator(nested_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_2); SNK_PASS();
     SNK_TRY {
         generator_regions::nested* nested_3 =
                 py::make<generator_regions::nested>(list<Int>{7, -1, 8});  SNK_KEEP(nested_3);
         SNK_TRY {
             while (nested_3->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(201);
-                py::print("nested", n);  SNK_KEEP(n); SNK_CHECK(202);
+                py::print("nested", n);  SNK_CHECK(202);
             }
                     SNK_KEEP(n); SNK_CHECK_GC(201);
         } SNK_FINALLY {
-            py::close_generator(nested_3);  SNK_KEEP(nested_3); SNK_GC();
+            py::close_generator(nested_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(nested_3); SNK_PASS();
     } SNK_EXCEPT(Stop, e) {
         py::print("stopped", e->code);  SNK_CHECK_GC(204);
@@ -1876,33 +1876,33 @@ void main()
     SNK_TRY {
         while (nested_except_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(206);
 
-            py::print("nested_except", n);  SNK_KEEP(n); SNK_CHECK(207);
+            py::print("nested_except", n);  SNK_CHECK(207);
         }
                 SNK_KEEP(n); SNK_CHECK_GC(206);
     } SNK_FINALLY {
-        py::close_generator(nested_except_1);  SNK_KEEP(nested_except_1); SNK_GC();
+        py::close_generator(nested_except_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_except_1); SNK_PASS();
     generator_regions::nested_except* nested_except_2 =
             py::make<generator_regions::nested_except>(list<Int>{1, -9, 3});
             SNK_KEEP(nested_except_2);
     SNK_TRY {
         while (nested_except_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(208);
-            py::print("nested_except", n);  SNK_KEEP(n); SNK_CHECK(209);
+            py::print("nested_except", n);  SNK_CHECK(209);
         }
                 SNK_KEEP(n); SNK_CHECK_GC(208);
     } SNK_FINALLY {
-        py::close_generator(nested_except_2);  SNK_KEEP(nested_except_2); SNK_GC();
+        py::close_generator(nested_except_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_except_2); SNK_PASS();
     generator_regions::nested_except* nested_except_3 =
             py::make<generator_regions::nested_except>(list<Int>{1, 2});  SNK_KEEP(nested_except_3);
     SNK_TRY {
         while (nested_except_3->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(210);
-            py::print("nested_except", n);  SNK_KEEP(n); SNK_CHECK(211);
+            py::print("nested_except", n);  SNK_CHECK(211);
             break;
         }
                 SNK_KEEP(n); SNK_CHECK_GC(210);
     } SNK_FINALLY {
-        py::close_generator(nested_except_3);  SNK_KEEP(nested_except_3); SNK_GC();
+        py::close_generator(nested_except_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_except_3); SNK_PASS();
 
     generator_regions::scoped* scoped_1 =
@@ -1910,32 +1910,32 @@ void main()
     SNK_TRY {
         while (scoped_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(214);
 
-            py::print("scoped", n);  SNK_KEEP(n); SNK_CHECK(215);
+            py::print("scoped", n);  SNK_CHECK(215);
         }
                 SNK_KEEP(n); SNK_CHECK_GC(214);
     } SNK_FINALLY {
-        py::close_generator(scoped_1);  SNK_KEEP(scoped_1); SNK_GC();
+        py::close_generator(scoped_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_1); SNK_PASS();
     generator_regions::scoped* scoped_2 =
             py::make<generator_regions::scoped>(list<Int>{1, -3, 2}, true);  SNK_KEEP(scoped_2);
     SNK_TRY {
         while (scoped_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(216);
-            py::print("scoped", n);  SNK_KEEP(n); SNK_CHECK(217);
+            py::print("scoped", n);  SNK_CHECK(217);
         }
                 SNK_KEEP(n); SNK_CHECK_GC(216);
     } SNK_FINALLY {
-        py::close_generator(scoped_2);  SNK_KEEP(scoped_2); SNK_GC();
+        py::close_generator(scoped_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_2); SNK_PASS();
     SNK_TRY {
         generator_regions::scoped* scoped_3 =
                 py::make<generator_regions::scoped>(list<Int>{1, -4}, false);  SNK_KEEP(scoped_3);
         SNK_TRY {
             while (scoped_3->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(219);
-                py::print("scoped", n);  SNK_KEEP(n); SNK_CHECK(220);
+                py::print("scoped", n);  SNK_CHECK(220);
             }
                     SNK_KEEP(n); SNK_CHECK_GC(219);
         } SNK_FINALLY {
-            py::close_generator(scoped_3);  SNK_KEEP(scoped_3); SNK_GC();
+            py::close_generator(scoped_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(scoped_3); SNK_PASS();
     } SNK_EXCEPT(Stop, e) {
         py::print("scoped stopped", e->code);  SNK_CHECK_GC(222);
@@ -1944,25 +1944,25 @@ void main()
             py::make<generator_regions::scoped>(list<Int>{1, 2}, false);  SNK_KEEP(scoped_4);
     SNK_TRY {
         while (scoped_4->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(223);
-            py::print("scoped", n);  SNK_KEEP(n); SNK_CHECK(224);
+            py::print("scoped", n);  SNK_CHECK(224);
             if (n == 100) {
                 break;
             }
         }
                 SNK_KEEP(n); SNK_CHECK_GC(223);
     } SNK_FINALLY {
-        py::close_generator(scoped_4);  SNK_KEEP(scoped_4); SNK_GC();
+        py::close_generator(scoped_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_4); SNK_PASS();
     generator_regions::scoped* scoped_5 =
             py::make<generator_regions::scoped>(list<Int>{1, 2}, false);  SNK_KEEP(scoped_5);
     SNK_TRY {
         while (scoped_5->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(227);
-            py::print("scoped", n);  SNK_KEEP(n); SNK_CHECK(228);
+            py::print("scoped", n);  SNK_CHECK(228);
             break;
         }
                 SNK_KEEP(n); SNK_CHECK_GC(227);
     } SNK_FINALLY {
-        py::close_generator(scoped_5);  SNK_KEEP(scoped_5); SNK_GC();
+        py::close_generator(scoped_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_5); SNK_PASS();
     str s;  SNK_KEEP(s);
 
@@ -1971,47 +1971,47 @@ void main()
     SNK_TRY {
         while (in_clauses_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(231);
 
-            py::print("in_clauses", s);  SNK_KEEP(s); SNK_CHECK(232);
+            py::print("in_clauses", s);  SNK_CHECK(232);
         }
                 SNK_KEEP(s); SNK_CHECK_GC(231);
     } SNK_FINALLY {
-        py::close_generator(in_clauses_1);  SNK_KEEP(in_clauses_1); SNK_GC();
+        py::close_generator(in_clauses_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_1); SNK_PASS();
     generator_regions::in_clauses* in_clauses_2 = py::make<generator_regions::in_clauses>(-4);
             SNK_KEEP(in_clauses_2);
     SNK_TRY {
         while (in_clauses_2->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(233);
-            py::print("in_clauses", s);  SNK_KEEP(s); SNK_CHECK(234);
+            py::print("in_clauses", s);  SNK_CHECK(234);
         }
                 SNK_KEEP(s); SNK_CHECK_GC(233);
     } SNK_FINALLY {
-        py::close_generator(in_clauses_2);  SNK_KEEP(in_clauses_2); SNK_GC();
+        py::close_generator(in_clauses_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_2); SNK_PASS();
     generator_regions::in_clauses* in_clauses_3 = py::make<generator_regions::in_clauses>(-4);
             SNK_KEEP(in_clauses_3);
     SNK_TRY {
         while (in_clauses_3->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(235);
-            py::print("in_clauses", s);  SNK_KEEP(s); SNK_CHECK(236);
+            py::print("in_clauses", s);  SNK_CHECK(236);
             if (s == "end") {
                 break;
             }
         }
                 SNK_KEEP(s); SNK_CHECK_GC(235);
     } SNK_FINALLY {
-        py::close_generator(in_clauses_3);  SNK_KEEP(in_clauses_3); SNK_GC();
+        py::close_generator(in_clauses_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_3); SNK_PASS();
     generator_regions::in_clauses* in_clauses_4 = py::make<generator_regions::in_clauses>(4);
             SNK_KEEP(in_clauses_4);
     SNK_TRY {
         while (in_clauses_4->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(239);
-            py::print("in_clauses", s);  SNK_KEEP(s); SNK_CHECK(240);
+            py::print("in_clauses", s);  SNK_CHECK(240);
             if (s == "finally") {
                 break;
             }
         }
                 SNK_KEEP(s); SNK_CHECK_GC(239);
     } SNK_FINALLY {
-        py::close_generator(in_clauses_4);  SNK_KEEP(in_clauses_4); SNK_GC();
+        py::close_generator(in_clauses_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_4, s); SNK_PASS();
 
     SNK_TRY {
@@ -2020,11 +2020,11 @@ void main()
                 py::make<generator_regions::raising_finally>(-6);  SNK_KEEP(raising_finally_1);
         SNK_TRY {
             while (raising_finally_1->snk_h_next(r)) {  SNK_KEEP(r); SNK_GC_POLL(245);
-                py::print("raising_finally", r);  SNK_KEEP(r); SNK_CHECK(246);
+                py::print("raising_finally", r);  SNK_CHECK(246);
             }
                     SNK_KEEP(r); SNK_CHECK_GC(245);
         } SNK_FINALLY {
-            py::close_generator(raising_finally_1);  SNK_KEEP(raising_finally_1); SNK_GC();
+            py::close_generator(raising_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(raising_finally_1); SNK_PASS();
     } SNK_EXCEPT(Stop, e) {
         py::print("raising_finally stopped", e->code);  SNK_CHECK_GC(248);
@@ -2035,21 +2035,21 @@ void main()
     SNK_TRY {
         while (broad_1->snk_h_next(b)) {  SNK_KEEP(b); SNK_GC_POLL(250);
 
-            py::print("broad", b);  SNK_KEEP(b); SNK_CHECK(251);
+            py::print("broad", b);  SNK_CHECK(251);
         }
                 SNK_KEEP(b); SNK_CHECK_GC(250);
     } SNK_FINALLY {
-        py::close_generator(broad_1);  SNK_KEEP(broad_1); SNK_GC();
+        py::close_generator(broad_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(broad_1); SNK_PASS();
     generator_regions::broad* broad_2 = py::make<generator_regions::broad>();  SNK_KEEP(broad_2);
     SNK_TRY {
         while (broad_2->snk_h_next(b)) {  SNK_KEEP(b); SNK_GC_POLL(252);
-            py::print("broad", b);  SNK_KEEP(b); SNK_CHECK(253);
+            py::print("broad", b);  SNK_CHECK(253);
             break;
         }
                 SNK_KEEP(b); SNK_CHECK_GC(252);
     } SNK_FINALLY {
-        py::close_generator(broad_2);  SNK_KEEP(broad_2); SNK_GC();
+        py::close_generator(broad_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(broad_2); SNK_PASS();
     Int j;  SNK_KEEP(j);
 
@@ -2058,34 +2058,34 @@ void main()
     SNK_TRY {
         while (jumps_1->snk_h_next(j)) {  SNK_KEEP(j); SNK_GC_POLL(256);
 
-            py::print("jumps", j);  SNK_KEEP(j); SNK_CHECK(257);
+            py::print("jumps", j);  SNK_CHECK(257);
         }
                 SNK_KEEP(j); SNK_CHECK_GC(256);
     } SNK_FINALLY {
-        py::close_generator(jumps_1);  SNK_KEEP(jumps_1); SNK_GC();
+        py::close_generator(jumps_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(jumps_1); SNK_PASS();
     generator_regions::jumps* jumps_2 = py::make<generator_regions::jumps>(list<Int>{9, 4});
             SNK_KEEP(jumps_2);
     SNK_TRY {
         while (jumps_2->snk_h_next(j)) {  SNK_KEEP(j); SNK_GC_POLL(258);
-            py::print("jumps", j);  SNK_KEEP(j); SNK_CHECK(259);
+            py::print("jumps", j);  SNK_CHECK(259);
         }
                 SNK_KEEP(j); SNK_CHECK_GC(258);
     } SNK_FINALLY {
-        py::close_generator(jumps_2);  SNK_KEEP(jumps_2); SNK_GC();
+        py::close_generator(jumps_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(jumps_2); SNK_PASS();
     generator_regions::jumps* jumps_3 = py::make<generator_regions::jumps>(list<Int>{1, 2});
             SNK_KEEP(jumps_3);
     SNK_TRY {
         while (jumps_3->snk_h_next(j)) {  SNK_KEEP(j); SNK_GC_POLL(260);
-            py::print("jumps", j);  SNK_KEEP(j); SNK_CHECK(261);
+            py::print("jumps", j);  SNK_CHECK(261);
             if (j == 2) {
                 break;
             }
         }
                 SNK_KEEP(j); SNK_CHECK_GC(260);
     } SNK_FINALLY {
-        py::close_generator(jumps_3);  SNK_KEEP(jumps_3); SNK_GC();
+        py::close_generator(jumps_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(jumps_3); SNK_PASS();
     Int c;  SNK_KEEP(c);
 
@@ -2094,19 +2094,19 @@ void main()
             SNK_KEEP(clause_jumps_1);
     while (clause_jumps_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(265);
 
-        py::print("clause_jumps", c);  SNK_KEEP(c); SNK_CHECK(266);
+        py::print("clause_jumps", c);  SNK_CHECK(266);
     }
             SNK_KEEP(c); SNK_DROP(clause_jumps_1); SNK_CHECK_GC(265);
     generator_regions::clause_jumps* clause_jumps_2 =
             py::make<generator_regions::clause_jumps>(list<Int>{-3, 4});  SNK_KEEP(clause_jumps_2);
     while (clause_jumps_2->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(267);
-        py::print("clause_jumps", c);  SNK_KEEP(c); SNK_CHECK(268);
+        py::print("clause_jumps", c);  SNK_CHECK(268);
     }
             SNK_KEEP(c); SNK_DROP(clause_jumps_2); SNK_CHECK(267);
     generator_regions::clause_jumps* clause_jumps_3 =
             py::make<generator_regions::clause_jumps>(list<Int>{7, 8});  SNK_KEEP(clause_jumps_3);
     while (clause_jumps_3->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(269);
-        py::print("clause_jumps", c);  SNK_KEEP(c); SNK_CHECK(270);
+        py::print("clause_jumps", c);  SNK_CHECK(270);
     }
             SNK_KEEP(c); SNK_DROP(clause_jumps_3); SNK_CHECK(269);
     Int w;  SNK_KEEP(w);
@@ -2116,11 +2116,11 @@ void main()
     SNK_TRY {
         while (with_jumps_1->snk_h_next(w)) {  SNK_KEEP(w); SNK_GC_POLL(272);
 
-            py::print("with_jumps", w);  SNK_KEEP(w); SNK_CHECK(273);
+            py::print("with_jumps", w);  SNK_CHECK(273);
         }
                 SNK_KEEP(w); SNK_CHECK(272);
     } SNK_FINALLY {
-        py::close_generator(with_jumps_1);  SNK_KEEP(with_jumps_1); SNK_GC();
+        py::close_generator(with_jumps_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(with_jumps_1); SNK_PASS();
     Int o;  SNK_KEEP(o);
 
@@ -2128,42 +2128,42 @@ void main()
     SNK_TRY {
         while (outer_1->snk_h_next(o)) {  SNK_KEEP(o); SNK_GC_POLL(275);
 
-            py::print("outer", o);  SNK_KEEP(o); SNK_CHECK(276);
+            py::print("outer", o);  SNK_CHECK(276);
         }
                 SNK_KEEP(o); SNK_CHECK(275);
     } SNK_FINALLY {
-        py::close_generator(outer_1);  SNK_KEEP(outer_1); SNK_GC();
+        py::close_generator(outer_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(outer_1); SNK_PASS();
     generator_regions::outer* outer_2 = py::make<generator_regions::outer>();  SNK_KEEP(outer_2);
     SNK_TRY {
         while (outer_2->snk_h_next(o)) {  SNK_KEEP(o); SNK_GC_POLL(277);
-            py::print("outer", o);  SNK_KEEP(o); SNK_CHECK(278);
+            py::print("outer", o);  SNK_CHECK(278);
             if (o == 100) {
                 break;
             }
         }
                 SNK_KEEP(o); SNK_CHECK(277);
     } SNK_FINALLY {
-        py::close_generator(outer_2);  SNK_KEEP(outer_2); SNK_GC();
+        py::close_generator(outer_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(outer_2); SNK_PASS();
     Int t;  SNK_KEEP(t);
     generator_regions::drain* drain_1 = py::make<generator_regions::drain>();  SNK_KEEP(drain_1);
     while (drain_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(281);
-        py::print("drain", t);  SNK_KEEP(t); SNK_CHECK(282);
+        py::print("drain", t);  SNK_CHECK(282);
     }
             SNK_KEEP(t); SNK_DROP(drain_1); SNK_CHECK(281);
     Int d;  SNK_KEEP(d);
     generator_regions::deep* deep_1 = py::make<generator_regions::deep>();  SNK_KEEP(deep_1);
     SNK_TRY {
         while (deep_1->snk_h_next(d)) {  SNK_KEEP(d); SNK_GC_POLL(283);
-            py::print("deep", d);  SNK_KEEP(d); SNK_CHECK(284);
+            py::print("deep", d);  SNK_CHECK(284);
             if (d == 201) {
                 break;
             }
         }
                 SNK_KEEP(d); SNK_CHECK(283);
     } SNK_FINALLY {
-        py::close_generator(deep_1);  SNK_KEEP(deep_1); SNK_GC();
+        py::close_generator(deep_1);  SNK_GC();
     } SNK_END_TRY
 }
 

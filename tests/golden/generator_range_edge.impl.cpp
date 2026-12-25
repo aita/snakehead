@@ -202,7 +202,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(cut_1); SNK_CHECK_GC(25);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(25);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(25);
     // L26: print(list(cut(2**70)))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
@@ -215,7 +215,7 @@ void main()
         comp_2.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_DROP(cut_2); SNK_CHECK(26);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(26);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(26);
     SNK_TRY {
         Int x;  SNK_KEEP(x);
         generator_range_edge::inside* inside_1 =
@@ -225,7 +225,7 @@ void main()
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }()));  SNK_KEEP(inside_1);
         while (inside_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(28);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(29);
+            py::print(x);  SNK_CHECK(29);
         }
                 SNK_KEEP(x); SNK_DROP(inside_1); SNK_CHECK(28);
         generator_range_edge::inside* inside_2 =
@@ -235,7 +235,7 @@ void main()
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 64u}}; return py::bigint::constant_int(k);
                 }()));  SNK_KEEP(inside_2);
         while (inside_2->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(30);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(31);
+            py::print(x);  SNK_CHECK(31);
             if (x >
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
@@ -248,7 +248,7 @@ void main()
     } SNK_EXCEPT(OverflowError, e) {
         // L35: print("OverflowError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print("OverflowError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print("OverflowError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

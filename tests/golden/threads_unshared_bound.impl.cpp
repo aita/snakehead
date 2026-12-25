@@ -61,7 +61,7 @@ void main()
     Bound* b = py::init_rooted(py::make<Bound>());  SNK_KEEP(b); SNK_CHECK_GC(25);
     // L26: t = Thread(target=b.go)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(py::bind_method(b, &Bound::go), false);
-            SNK_KEEP(_call0_1, b); SNK_GC();
+            SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
     t->start();  SNK_CHECK(27);
@@ -79,11 +79,10 @@ void main()
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     const bool own_own_1 = own.unshared();
     for (Own* o : own.each_asked(own_own_1)) {  SNK_KEEP(o); SNK_POLL(30);
-        sum_of_comp += py::load(o->n);
-                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += py::load(o->n);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(own);
-    py::print(snk_u, sum_of_comp);  SNK_KEEP(sum_of_comp, snk_u); SNK_CHECK_GC(30);
+    py::print(snk_u, sum_of_comp);  SNK_CHECK_GC(30);
 }
 
 // threads_unshared_bound.py's top, which the initialisation runs.

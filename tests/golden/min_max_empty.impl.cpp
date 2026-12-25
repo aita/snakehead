@@ -68,50 +68,47 @@ void main()
         SNK_TRY {
             if (k == 0) {
                 // L11: print(min(i))
-                Int tmp_1 = py::list_min(i);  SNK_KEEP(i); SNK_CHECK(11);
+                Int tmp_1 = py::list_min(i);  SNK_CHECK(11);
                 py::print(tmp_1);  SNK_CHECK(11);
             } else if (k == 1) {
                 // L13: print(max(f))
-                double tmp_2 = py::list_max(f);  SNK_KEEP(f); SNK_CHECK(13);
+                double tmp_2 = py::list_max(f);  SNK_CHECK(13);
                 py::print(tmp_2);
             } else if (k == 2) {
                 // L15: print(min(s))
-                str tmp_3 = py::list_min(s);  SNK_KEEP(s); SNK_CHECK(15);
+                str tmp_3 = py::list_min(s);  SNK_CHECK(15);
                 py::print(tmp_3);  SNK_CHECK(15);
             } else if (k == 3) {
                 // L17: print(max(t))
-                std::pair<Int, str> tmp_4 = py::list_max(t);  SNK_KEEP(t); SNK_CHECK(17);
+                std::pair<Int, str> tmp_4 = py::list_max(t);  SNK_CHECK(17);
                 py::print(tmp_4);  SNK_CHECK(17);
             } else if (k == 4) {
                 // L19: print(min(i, key=lambda x: -x))
-                Int tmp_5 = py::list_min_by(i, lambda_closure_0{});  SNK_KEEP(i); SNK_CHECK(19);
+                Int tmp_5 = py::list_min_by(i, lambda_closure_0{});  SNK_CHECK(19);
                 py::print(tmp_5);  SNK_CHECK(19);
             } else if (k == 5) {
                 // L21: print(max(f, key=lambda x: str(x)))
-                double tmp_6 = py::list_max_by(f, lambda_closure_1{});  SNK_KEEP(f); SNK_CHECK(21);
+                double tmp_6 = py::list_max_by(f, lambda_closure_1{});  SNK_CHECK(21);
                 py::print(tmp_6);
             } else if (k == 6) {
                 // L23: print(min(s, key=len))
-                str tmp_7 = py::list_min_by(s, lambda_closure_2{});  SNK_KEEP(s); SNK_CHECK(23);
+                str tmp_7 = py::list_min_by(s, lambda_closure_2{});  SNK_CHECK(23);
                 py::print(tmp_7);  SNK_CHECK(23);
             } else if (k == 7) {
                 // L25: print(max(t, key=lambda x: (x[1], x[0])))
-                std::pair<Int, str> tmp_8 = py::list_max_by(t, lambda_closure_3{});
-                        SNK_KEEP(t); SNK_CHECK(25);
+                std::pair<Int, str> tmp_8 = py::list_max_by(t, lambda_closure_3{});  SNK_CHECK(25);
                 py::print(tmp_8);  SNK_CHECK(25);
             } else if (k == 8) {
                 // L27: print(min(t, key=lambda x: x[0]))
-                std::pair<Int, str> tmp_9 = py::list_min_by(t, lambda_closure_4{});
-                        SNK_KEEP(t); SNK_CHECK(27);
+                std::pair<Int, str> tmp_9 = py::list_min_by(t, lambda_closure_4{});  SNK_CHECK(27);
                 py::print(tmp_9);  SNK_CHECK(27);
             } else {
                 // L29: print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x,
                 //         default=4))
-                Int snk_u = py::list_min_or(i, 3);  SNK_KEEP(snk_u, i);
-                str snk_u_1 = py::list_max_or(s, "none");  SNK_KEEP(snk_u_1, s);
-                Int tmp_10 = py::list_min_by(i, lambda_closure_5{}, 4);  SNK_KEEP(i); SNK_CHECK(29);
-                py::print(snk_u, snk_u_1, tmp_10);
-                        SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(29);
+                Int snk_u = py::list_min_or(i, 3);  SNK_KEEP(snk_u);
+                str snk_u_1 = py::list_max_or(s, "none");  SNK_KEEP(snk_u_1);
+                Int tmp_10 = py::list_min_by(i, lambda_closure_5{}, 4);  SNK_CHECK(29);
+                py::print(snk_u, snk_u_1, tmp_10);  SNK_DROP(snk_u_1); SNK_CHECK(29);
             }
         } SNK_EXCEPT(ValueError, e) {
             // L31: print(k, e)

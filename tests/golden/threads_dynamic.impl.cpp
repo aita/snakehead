@@ -107,12 +107,12 @@ void write(Box* b, Int who)
     for (std::int64_t i = 0; i < 1500; i++) {  SNK_GC();
         Any v = py::mod64(i, 3) == 0 ? py::box(who) : py::mod64(i, 3) == 1
                 ? py::box(list<Any>{py::box(who), py::box(who)})
-                : py::box(who == 1 ? str("one") : str("two"));  SNK_KEEP(v, who);
+                : py::box(who == 1 ? str("one") : str("two"));  SNK_KEEP(v);
         py::store(b, b->value, py::stored<Any>(b, v));
         SNK_REQUIRE(py::load(b->items).put(py::mod64(i, 4), v), 31);
         py::load(b->table).set(py::format("k", py::mod64(i, 10)), v);  SNK_DROP(v);
         // L33: setattr(b, "name", f"n{who}")
-        str value_1 = py::format("n", who);  SNK_KEEP(who); SNK_CHECK(33);
+        str value_1 = py::format("n", who);  SNK_CHECK(33);
         py::store(b, b->name, py::stored<str>(b, value_1));
     }
 }
@@ -210,7 +210,7 @@ void main()
             SNK_DROP(t, ts);
     py::print(bad, py::len(py::load(b->table)), py::len(py::load(b->items)),
             py::load(b->name) == "n1" || py::load(b->name) == "n2");
-            SNK_KEEP(bad); SNK_DROP(b, bad); SNK_CHECK_GC(57);
+            SNK_DROP(b, bad); SNK_CHECK_GC(57);
 }
 
 // threads_dynamic.py's top, which the initialisation runs.

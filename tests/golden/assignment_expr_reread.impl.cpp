@@ -68,11 +68,11 @@ str g(Int x)
                     (str) value_4);
     if (x > 9) {
         // L9: return f"big {x}"
-        str value_1 = py::format("big ", x);  SNK_KEEP(value_1, x); SNK_CHECK_GC(9);
+        str value_1 = py::format("big ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
         return value_1;
     } else if (subject == 1) {
         // L11: return f"one {x}"
-        str value_2 = py::format("one ", x);  SNK_KEEP(value_2, x); SNK_CHECK_GC(11);
+        str value_2 = py::format("one ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(11);
         return value_2;
     } else {
         Int k = subject;  SNK_KEEP(k);
@@ -81,13 +81,12 @@ str g(Int x)
         if (k == 3) {
             matched = true;
             // L13: return f"three {k} {x}"
-            str value_3 = py::format("three ", k, " ", x);
-                    SNK_KEEP(value_3, k, x); SNK_CHECK_GC(13);
+            str value_3 = py::format("three ", k, " ", x);  SNK_KEEP(value_3); SNK_CHECK_GC(13);
             return value_3;
         }
         if (!matched) {
             // L15: return f"other {x}"
-            str value_4 = py::format("other ", x);  SNK_KEEP(value_4, x); SNK_CHECK_GC(15);
+            str value_4 = py::format("other ", x);  SNK_KEEP(value_4); SNK_CHECK_GC(15);
             return value_4;
         }
     }
@@ -118,14 +117,13 @@ str t(Int x)
     if (subject0 == 1) {
         z = subject1;  SNK_KEEP(z);
         // L21: return f"a {z} {x}"
-        str value_1 = py::format("a ", z, " ", x);  SNK_KEEP(value_1, z, x); SNK_CHECK_GC(21);
+        str value_1 = py::format("a ", z, " ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
         return value_1;
     } else {
         z = subject0;  SNK_KEEP(z);
         Int w = subject1;
         // L23: return f"b {z} {w} {x}"
-        str value_2 = py::format("b ", z, " ", w, " ", x);
-                SNK_KEEP(value_2, z, x); SNK_CHECK_GC(23);
+        str value_2 = py::format("b ", z, " ", w, " ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(23);
         return value_2;
     }
 }
@@ -150,7 +148,7 @@ void comps(list<Int> xs)
         n = v;  SNK_KEEP(held);
         comp.append(n + n);
     }
-    py::print(comp, n);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(28);
+    py::print(comp, n);  SNK_DROP(comp); SNK_CHECK_GC(28);
     // L29: print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Int v_2 : xs) {  SNK_KEEP(v_2); SNK_POLL(29);
@@ -163,7 +161,7 @@ void comps(list<Int> xs)
             comp_2.append(py::own::add<1>(held_read29_11 + x, x));
         }
     }
-    py::print(comp_2, x);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(29);
+    py::print(comp_2, x);  SNK_DROP(comp_2); SNK_CHECK_GC(29);
     // L30: print([v for v in xs if (xs := [9]) or v], xs)
     list<Int> comp_3;  SNK_KEEP(comp_3);
     {
@@ -176,7 +174,7 @@ void comps(list<Int> xs)
             }
         }
     }
-    py::print(comp_3, xs);  SNK_KEEP(comp_3, xs); SNK_DROP(comp_3); SNK_CHECK_GC(30);
+    py::print(comp_3, xs);  SNK_DROP(comp_3); SNK_CHECK_GC(30);
     // L31: print([[(x := x + a) for a in xs] + [x] for _ in range(2)], x)
     list<list<Int>> comp_4;  SNK_KEEP(comp_4);
     for (std::int64_t ZuZu31_10 = 0; ZuZu31_10 < 2; ) {  SNK_GC_POLL(31);
@@ -192,7 +190,7 @@ void comps(list<Int> xs)
             comp_4.append(comp_5 + list<Int>{x});  SNK_DROP(comp_5);
         }
     }
-    py::print(comp_4, x);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(31);
+    py::print(comp_4, x);  SNK_DROP(comp_4); SNK_CHECK_GC(31);
     // L32: print({(n := v): (x := n) + n for v in xs}, x + (x := 1) + n)
     dict<Int, Int> comp_6;  SNK_KEEP(comp_6);
     for (Int v_4 : xs) {  SNK_KEEP(v_4); SNK_GC_POLL(32);
@@ -203,8 +201,7 @@ void comps(list<Int> xs)
     }
     Int held_read32_48 = x;  SNK_KEEP(held_read32_48);
     x = 1;  SNK_KEEP(held);
-    py::print(comp_6, py::own::add<1>(held_read32_48 + x, n));
-            SNK_KEEP(comp_6); SNK_DROP(comp_6); SNK_CHECK_GC(32);
+    py::print(comp_6, py::own::add<1>(held_read32_48 + x, n));  SNK_DROP(comp_6); SNK_CHECK_GC(32);
 }
 
 // L49: def make(k: int) -> P:
@@ -212,7 +209,7 @@ SNK_SMALL P* make(Int k)
 {
     SNK_DEF("make", 49, P*);  SNK_ROOTS(k);
 
-    py::print("make", k);  SNK_KEEP(k); SNK_CHECK_GC(50);
+    py::print("make", k);  SNK_CHECK_GC(50);
     return py::init(py::make<P>(), k);
 }
 
@@ -275,11 +272,9 @@ void texts()
     // L79: "{:{}}|".format(x, (x := 6)),
     str value_3 = py::format(arg1_3);  SNK_KEEP(value_3); SNK_CHECK_GC(79);
     str tmp_1 = py::format_int(arg0_3, value_3);
-            SNK_KEEP(tmp_1, arg0_3, value_3); SNK_DROP(value_3); SNK_CHECK_GC(79);
-    str formatted_3 = py::format(tmp_1, "|");
-            SNK_KEEP(formatted_3, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+            SNK_KEEP(tmp_1); SNK_DROP(value_3); SNK_CHECK_GC(79);
+    str formatted_3 = py::format(tmp_1, "|");  SNK_KEEP(formatted_3); SNK_DROP(tmp_1); SNK_GC();
     py::print(formatted, formatted_2, formatted_3);
-            SNK_KEEP(formatted, formatted_2, formatted_3);
             SNK_DROP(formatted, formatted_2, formatted_3); SNK_CHECK_GC(76);
     std::int64_t w = 6;
     // L82: print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
@@ -294,9 +289,8 @@ void texts()
     str tmp_2 = py::percent_spec("", "d", "d", arg1_4, false, 0);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
     str tmp_3 = py::format_int(arg2, py::format(tmp_2));
-            SNK_KEEP(tmp_3, arg2, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(82);
-    str formatted_4 = py::format(tmp_3, "|");
-            SNK_KEEP(formatted_4, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(82);
+    str formatted_4 = py::format(tmp_3, "|");  SNK_KEEP(formatted_4); SNK_DROP(tmp_3); SNK_GC();
     // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     std::int64_t held_read82_45 = w;
     Int arg1_5 = held_read82_45;
@@ -309,15 +303,13 @@ void texts()
     // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     str tmp_4 = py::percent_spec("", "f", "f", 0, true, arg1_5);  SNK_KEEP(tmp_4); SNK_CHECK_GC(82);
     str tmp_5 = py::format_float(arg2_2, py::format(tmp_4));
-            SNK_KEEP(tmp_5, tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(82);
-    str formatted_5 = py::format(tmp_5, "|");
-            SNK_KEEP(formatted_5, tmp_5); SNK_DROP(tmp_5); SNK_GC();
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(82);
+    str formatted_5 = py::format(tmp_5, "|");  SNK_KEEP(formatted_5); SNK_DROP(tmp_5); SNK_GC();
     std::int64_t held_read82_74 = w;
     Int tmp_6 = py::int_text(held_read82_74);  SNK_KEEP(tmp_6); SNK_CHECK_GC(82);
     w = 1;
-    str value_4 = py::format(tmp_6, " ", w);  SNK_KEEP(value_4, tmp_6); SNK_CHECK_GC(82);
+    str value_4 = py::format(tmp_6, " ", w);  SNK_KEEP(value_4); SNK_CHECK_GC(82);
     py::print(formatted_4, formatted_5, value_4);
-            SNK_KEEP(formatted_4, formatted_5, value_4);
             SNK_DROP(formatted_4, formatted_5, value_4); SNK_CHECK_GC(82);
     str s = "abcdef";  SNK_KEEP(s);
     // L84: print(s[len(s := "ab") :], s)
@@ -325,7 +317,7 @@ void texts()
     s = "ab";  SNK_KEEP(s);
     py::print(held_read84_10.slice(py::len(s),
             py::int_constant<std::int64_t{9223372036854775807}>()), s);
-            SNK_KEEP(s); SNK_DROP(held_read84_10); SNK_CHECK_GC(84);
+            SNK_DROP(held_read84_10); SNK_CHECK_GC(84);
     // L85: print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
     str held_read85_10 = s;  SNK_KEEP(held_read85_10);
     x = 1;
@@ -341,7 +333,6 @@ void texts()
     str held_read85_56 = s;  SNK_KEEP(held_read85_56);
     s = "z";  SNK_KEEP(s);
     py::print(tmp_7 + tmp_8, item_1, held_read85_46.replace(held_read85_56, s + s) + s);
-            SNK_KEEP(item_1, held_read85_56);
             SNK_DROP(item_1, s, held_read85_46, held_read85_56, tmp_7, tmp_8); SNK_CHECK_GC(85);
     bytes b = py::bytes_literal<"abcd">();  SNK_KEEP(b); SNK_GC();
     // L87: print(b[len(b := b"xy") :], b)
@@ -349,7 +340,7 @@ void texts()
     b = py::bytes_literal<"xy">();  SNK_KEEP(b); SNK_GC();
     py::print(held_read87_10.slice(py::len(b),
             py::int_constant<std::int64_t{9223372036854775807}>()), b);
-            SNK_KEEP(b); SNK_DROP(b, held_read87_10); SNK_GC();
+            SNK_DROP(b, held_read87_10); SNK_GC();
     list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
     // L89: print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
     list<Int> held_read89_10 = xs;  SNK_KEEP(held_read89_10);
@@ -364,8 +355,7 @@ void texts()
             SNK_KEEP(tmp_9); SNK_DROP(held_read89_32); SNK_GC();
     xs = list<Int>();  SNK_KEEP(xs); SNK_GC();
     list<Int> snk_u_1 = tmp_9 + xs + xs;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_9, xs); SNK_GC();
-    py::print(snk_u, snk_u_1);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(89);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(89);
 }
 
 // L92: def stores() -> None:
@@ -465,7 +455,7 @@ void stores()
     std::int64_t held_read116_26 = i;
     i = 3;
     Int snk_u = d.setdefault(held_read116_26, i);  SNK_KEEP(snk_u); SNK_GC();
-    py::print(d, snk_u, d.get(i, i));  SNK_KEEP(d, snk_u); SNK_DROP(d); SNK_CHECK_GC(116);
+    py::print(d, snk_u, d.get(i, i));  SNK_DROP(d); SNK_CHECK_GC(116);
     Int n = 0;  SNK_KEEP(n);
     std::int64_t held_read118_19 = i;
     i = 5;
@@ -475,10 +465,10 @@ void stores()
         const std::int64_t v_i_1_end_1 = py::range_block_end(v_i_1, v_stop_1, 1);
         for (; v_i_1 < v_i_1_end_1; v_i_1++) {
             Int v = v_i_1;
-            n += v;  SNK_KEEP(n); SNK_GC_BIG(n); SNK_KEEP(n);
+            n += v;  SNK_KEEP(n); SNK_GC_BIG(n);
         }
     }
-    py::print(n, i);  SNK_KEEP(n); SNK_CHECK_GC(120);
+    py::print(n, i);  SNK_CHECK_GC(120);
 }
 
 // assignment_expr_reread.py's top, which the initialisation runs.
@@ -504,7 +494,7 @@ void snk_h_top()
 
     str t_1 = assignment_expr_reread::t(1);  SNK_KEEP(t_1); SNK_CHECK_GC(59);
     str t_2 = assignment_expr_reread::t(3);  SNK_CHECK(59);
-    py::print(comp, t_1, t_2);  SNK_KEEP(comp, t_1); SNK_DROP(comp, t_1); SNK_CHECK_GC(59);
+    py::print(comp, t_1, t_2);  SNK_DROP(comp, t_1); SNK_CHECK_GC(59);
     assignment_expr_reread::comps(list<Int>{1, 2, 3});  SNK_CHECK(60);
     Int value61_12 = assignment_expr_reread::num(2);  SNK_KEEP(value61_12); SNK_CHECK(61);
     // L61: make(1).v = num(2)

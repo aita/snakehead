@@ -78,16 +78,16 @@ void main()
     K* k = py::init(py::make<K>(), 1);  SNK_KEEP(k);
     list<K*> xs{k, nullptr};  SNK_KEEP(xs);
     // L26: print(None in xs, xs.count(None), xs.index(None))
-    bool tmp_1 = py::py_contains(xs, nullptr);  SNK_KEEP(xs); SNK_CHECK_GC(26);
-    Int tmp_2 = py::py_count(xs, nullptr);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(26);
-    Int tmp_3 = py::py_index(xs, nullptr);  SNK_KEEP(tmp_3, xs); SNK_DROP(xs); SNK_CHECK_GC(26);
-    py::print(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(26);
+    bool tmp_1 = py::py_contains(xs, nullptr);  SNK_CHECK_GC(26);
+    Int tmp_2 = py::py_count(xs, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    Int tmp_3 = py::py_index(xs, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(xs); SNK_CHECK_GC(26);
+    py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(26);
     list<K*> ys{nullptr};  SNK_KEEP(ys);
     list<K*> ks{k};  SNK_KEEP(ks);
     // L29: print(k in ys, ys == ks, ks == ys)
-    bool tmp_4 = py::py_contains(ys, k);  SNK_KEEP(ys, k); SNK_CHECK_GC(29);
-    bool value_1 = py::py_eq(ys, ks);  SNK_KEEP(ys, ks); SNK_CHECK_GC(29);
-    bool value_2 = py::py_eq(ks, ys);  SNK_KEEP(ks, ys); SNK_DROP(ks, ys); SNK_CHECK_GC(29);
+    bool tmp_4 = py::py_contains(ys, k);  SNK_CHECK_GC(29);
+    bool value_1 = py::py_eq(ys, ks);  SNK_CHECK_GC(29);
+    bool value_2 = py::py_eq(ks, ys);  SNK_DROP(ks, ys); SNK_CHECK_GC(29);
     py::print(tmp_4, value_1, value_2);  SNK_GC();
     // L30: print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
     bool eq_1 = py::init_rooted(h_obj.make(), k)->eq_(py::init_rooted(h_obj_1.make(), nullptr));
@@ -98,7 +98,7 @@ void main()
             nullptr)->eq_(py::init_rooted(h_obj_5.make(), nullptr));  SNK_CHECK_GC(30);
     py::print(eq_1, eq_2, eq_3);  SNK_GC();
     list<K*> zs{py::init(py::make<K>(), 2), nullptr};  SNK_KEEP(zs);
-    py::py_remove(zs, nullptr);  SNK_KEEP(zs); SNK_CHECK_GC(32);
+    py::py_remove(zs, nullptr);  SNK_CHECK_GC(32);
     // L33: print(len(zs), zs[0] is None)
     Int tmp_5 = py::len(zs);  SNK_CHECK(33);
     K* item_1 = nullptr;

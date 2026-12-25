@@ -62,14 +62,13 @@ void main()
     // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a
     //         > b else b, xs))
     Int reduce_1 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>, py::iter_list(xs),
-            tuple_of<Int>());  SNK_KEEP(reduce_1, xs); SNK_CHECK_GC(12);
+            tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(12);
     Int reduce_2 = ::snk::functools::reduce<Int>(::snk::operator_::mul<Int>, py::iter_list(xs),
-            tuple_of<Int>{1});  SNK_KEEP(reduce_2, xs); SNK_CHECK_GC(12);
+            tuple_of<Int>{1});  SNK_KEEP(reduce_2); SNK_CHECK_GC(12);
     fn<Int(Int, Int)> function = lambda_closure_0{};  SNK_KEEP(function);
     Int reduce_3 = ::snk::functools::reduce<Int>(function, py::iter_list(xs), tuple_of<Int>());
-            SNK_KEEP(reduce_3, xs); SNK_CHECK_GC(12);
-    py::print(reduce_1, reduce_2, reduce_3);
-            SNK_KEEP(reduce_1, reduce_2, reduce_3); SNK_CHECK_GC(12);
+            SNK_KEEP(reduce_3); SNK_CHECK_GC(12);
+    py::print(reduce_1, reduce_2, reduce_3);  SNK_CHECK_GC(12);
     // L13: print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0),
     //         reduce(operator.add, [7]))
     str reduce_4 = ::snk::functools::reduce<str>(::snk::operator_::add<str>,
@@ -79,28 +78,28 @@ void main()
             py::iter_list(list<double>{10.0, 0.5}), tuple_of<double>{1.0});  SNK_CHECK_GC(13);
     Int reduce_6 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>,
             py::iter_list(list<Int>{7}), tuple_of<Int>());  SNK_KEEP(reduce_6); SNK_CHECK_GC(13);
-    py::print(reduce_4, reduce_5, reduce_6);  SNK_KEEP(reduce_4, reduce_6); SNK_CHECK_GC(13);
+    py::print(reduce_4, reduce_5, reduce_6);  SNK_CHECK_GC(13);
     list<Int> empty;  SNK_KEEP(empty);
     // L15: print(reduce(operator.add, empty, 0))
     Int reduce_7 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>, py::iter_list(empty),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_7, empty); SNK_CHECK_GC(15);
-    py::print(reduce_7);  SNK_KEEP(reduce_7); SNK_CHECK_GC(15);
+            tuple_of<Int>{0});  SNK_KEEP(reduce_7); SNK_CHECK_GC(15);
+    py::print(reduce_7);  SNK_CHECK_GC(15);
     // L16: print([x for x in accumulate(xs, operator.mul)])
     list<Int> comp;  SNK_KEEP(comp);
     Int x;  SNK_KEEP(x);
     ::snk::itertools::accumulate<Int>* accumulate_1 =
             py::make<::snk::itertools::accumulate<Int>>(py::iter_list(xs),
             ::snk::operator_::mul<Int>, Optional<Int>{py::nothing});
-            SNK_KEEP(accumulate_1, xs); SNK_GC();
+            SNK_KEEP(accumulate_1); SNK_GC();
     SNK_TRY {
         while (accumulate_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(16);
             comp.append(x);
         }
                 SNK_KEEP(x); SNK_CHECK(16);
     } SNK_FINALLY {
-        py::close_generator(accumulate_1);  SNK_KEEP(accumulate_1); SNK_GC();
+        py::close_generator(accumulate_1);  SNK_GC();
     } SNK_END_TRY
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(16);
+    py::print(comp);  SNK_CHECK_GC(16);
     py::print(::snk::operator_::lt<Int>(1, 2), ::snk::operator_::le<str>("b", "a"),
             ::snk::operator_::eq<double>(2.0, 2.0),
             ::snk::operator_::ne<std::pair<Int, str>>(std::pair<Int, str>{1, "a"},
@@ -116,8 +115,7 @@ void main()
     Int floordiv_1 = ::snk::operator_::floordiv<Int>(-7, 2);  SNK_KEEP(floordiv_1); SNK_CHECK(20);
     Int mod_1 = ::snk::operator_::mod<Int>(-7, 3);  SNK_KEEP(mod_1); SNK_CHECK(20);
     double mod_2 = ::snk::operator_::mod<double>(7.5, -2.0);  SNK_CHECK(20);
-    py::print(truediv_1, truediv_2, floordiv_1, mod_1, mod_2);
-            SNK_KEEP(floordiv_1, mod_1); SNK_CHECK_GC(20);
+    py::print(truediv_1, truediv_2, floordiv_1, mod_1, mod_2);  SNK_CHECK_GC(20);
     py::print(::snk::operator_::neg<Int>(5), ::snk::operator_::neg<double>(-0.0),
             ::snk::operator_::and_<Int>(12, 10), ::snk::operator_::or_<Int>(12, 10),
             ::snk::operator_::xor_<Int>(12, 10));  SNK_CHECK_GC(21);
@@ -160,15 +158,13 @@ void main()
             }
         }
     }
-    py::print(bool(true & false), bool(true | false), bool(true ^ true), comp_2);
-            SNK_KEEP(comp_2); SNK_GC();
+    py::print(bool(true & false), bool(true | false), bool(true ^ true), comp_2);  SNK_GC();
     // L36: print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3),
     //         operator.index(42))
     Int snk_u = ::snk::operator_::invert(5);  SNK_KEEP(snk_u);
     Int lshift_1 = ::snk::operator_::lshift(1, 10);  SNK_KEEP(lshift_1); SNK_CHECK(36);
     Int rshift_1 = ::snk::operator_::rshift(-1024, 3);  SNK_KEEP(rshift_1); SNK_CHECK(36);
-    py::print(snk_u, lshift_1, rshift_1, ::snk::operator_::index(42));
-            SNK_KEEP(lshift_1, rshift_1, snk_u); SNK_CHECK_GC(36);
+    py::print(snk_u, lshift_1, rshift_1, ::snk::operator_::index(42));  SNK_CHECK_GC(36);
     py::print("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789",
             "0123456789abcdefABCDEF", "01234567");  SNK_GC();
     py::print(py::repr(" \t\n\r\013\014"), "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
@@ -200,14 +196,14 @@ void main()
     list<Int> stored{10, 20, 30};  SNK_KEEP(stored);
     ::snk::operator_::setitem<Int>(stored, 0, 5);  SNK_CHECK(46);
     ::snk::operator_::setitem<Int>(stored, -1, 7);  SNK_CHECK(47);
-    py::print(stored);  SNK_KEEP(stored); SNK_CHECK_GC(48);
+    py::print(stored);  SNK_CHECK_GC(48);
     ::snk::operator_::delitem<Int>(stored, 1);  SNK_CHECK(49);
-    py::print(stored);  SNK_KEEP(stored); SNK_CHECK_GC(50);
+    py::print(stored);  SNK_CHECK_GC(50);
     // L51: operator.setitem(stored, 0, stored[1])
     Int item_1{};
     SNK_REQUIRE(stored.item(1, item_1), 51);
     ::snk::operator_::setitem<Int>(stored, 0, item_1);  SNK_CHECK(51);
-    py::print(stored);  SNK_KEEP(stored); SNK_DROP(stored); SNK_CHECK_GC(52);
+    py::print(stored);  SNK_DROP(stored); SNK_CHECK_GC(52);
     // L53: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"),
     //         string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
     str capwords_1 = ::snk::string::capwords("hello  world  ", Optional<str>{py::nothing});
@@ -219,7 +215,6 @@ void main()
     str capwords_4 = ::snk::string::capwords("", Optional<str>{py::nothing});
             SNK_KEEP(capwords_4); SNK_CHECK(53);
     py::print(capwords_1, capwords_2, capwords_3, py::repr(capwords_4));
-            SNK_KEEP(capwords_1, capwords_2, capwords_3, capwords_4);
             SNK_DROP(capwords_1, capwords_2, capwords_3, capwords_4); SNK_CHECK_GC(53);
 }
 

@@ -157,13 +157,13 @@ void load(str name)
     } SNK_EXCEPT(TypeError, e) {
         // L35: print("TypeError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
         returning = true;
     } SNK_END_TRY
     if (returning)
         return;
     if (t == none) {
-        py::print(name, "not found");  SNK_KEEP(name); SNK_CHECK_GC(38);
+        py::print(name, "not found");  SNK_CHECK_GC(38);
     } else {
         Plugin* tcall_value;
         // L40: p = t(7)
@@ -186,9 +186,9 @@ void load(str name)
                 SNK_DROP(tcall_type);
         Plugin* p = tcall_value;  SNK_KEEP(p); SNK_DROP(tcall_value);
         // L41: print(name, t.__name__, p.run())
-        str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u, t); SNK_GC();
+        str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u); SNK_GC();
         str run_1 = p->run();  SNK_DROP(p); SNK_CHECK(41);
-        py::print(name, snk_u, run_1);  SNK_KEEP(name, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(41);
+        py::print(name, snk_u, run_1);  SNK_DROP(snk_u); SNK_CHECK_GC(41);
     }
 }
 

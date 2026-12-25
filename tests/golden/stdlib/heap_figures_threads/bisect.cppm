@@ -63,7 +63,7 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         // L65: raise ValueError("lo must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 65);
     }
-    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end, hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));
         // L69: if a[mid] < x:

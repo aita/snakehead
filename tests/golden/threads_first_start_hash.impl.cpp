@@ -94,7 +94,7 @@ Int work(list<W*> ws)
             // L39: if i == 1000 and len(set(ws)) != 1:
             //          bad += 1
             if (i == 1000) {
-                set<W*> tmp_1 = py::set_of(ws);  SNK_KEEP(ws); SNK_CHECK(39);
+                set<W*> tmp_1 = py::set_of(ws);  SNK_CHECK(39);
                 Int tmp_2 = py::len(tmp_1);  SNK_CHECK(39);
                 if (tmp_2 != 1) {
                     bad += 1;
@@ -124,7 +124,7 @@ void main()
     // L49: print(work([w]))
     Int work_1 = threads_first_start_hash::work(list<W*>{w});
             SNK_KEEP(work_1); SNK_DROP(w); SNK_CHECK_GC(49);
-    py::print(work_1);  SNK_KEEP(work_1); SNK_CHECK(49);
+    py::print(work_1);  SNK_CHECK(49);
     SNK_REQUIRE(py::load_global(threads_first_start_hash::STOP).put(0, true), 50);  SNK_GC();
     {
         auto held = py::load_global(threads_first_start_hash::STARTED);  SNK_KEEP(held);

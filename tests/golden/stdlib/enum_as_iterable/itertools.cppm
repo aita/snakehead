@@ -937,8 +937,8 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
     Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];  SNK_KEEP(start);
     Optional<Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
     Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];  SNK_KEEP(step);
-    if (stop != none && *stop < 0) {  SNK_KEEP(stop);
-        if (*stop == -1) {  SNK_KEEP(stop);
+    if (stop != none && *stop < 0) {
+        if (*stop == -1) {
             // L324: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(py::exception_with<ValueError>(
@@ -946,7 +946,6 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                     str(
                     "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                     324);
-        } else {  SNK_KEEP(stop);
         }
         // L325: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
@@ -954,10 +953,9 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                 325);
-    } else {  SNK_KEEP(stop);
     }
-    Int first = start == none ? Int(0) : *start;  SNK_KEEP(first, start);
-    Int by = step == none ? Int(1) : *step;  SNK_KEEP(by, step);
+    Int first = start == none ? Int(0) : *start;  SNK_KEEP(first);
+    Int by = step == none ? Int(1) : *step;  SNK_KEEP(by);
     if (first < 0) {
         // L329: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
@@ -1007,7 +1005,7 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(365);
+            SNK_DROP(generator_1, x); SNK_CHECK(365);
     return list<T>();
 }
 
@@ -1050,7 +1048,7 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
         while (generator_1->next(x)) {  SNK_KEEP(x);
             comp.append(x);
         }
-                SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(452);
+                SNK_DROP(generator_1, x); SNK_CHECK(452);
         pools.append(comp);  SNK_DROP(comp);
     }
     return py::make<itertools::_product<T>>(pools, repeat);

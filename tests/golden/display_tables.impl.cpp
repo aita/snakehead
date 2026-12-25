@@ -209,8 +209,7 @@ void main()
             comp.append(x / 2.0);
         }
     }
-    py::print(display_tables::RATIOS, comp, display_tables::FLAGS);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::print(display_tables::RATIOS, comp, display_tables::FLAGS);  SNK_DROP(comp); SNK_GC();
     py::print(display_tables::LIMITS);  SNK_GC();
     // L90: print([len(s) for s in NUL])
     list<Int> comp_2;  SNK_KEEP(comp_2);
@@ -220,7 +219,7 @@ void main()
             comp_2.append(py::len(s));
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(90);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(90);
     // L91: print(points())
     list<std::tuple<Int, str, std::pair<double, bool>>> points_1 = display_tables::points();
             SNK_CHECK(91);
@@ -233,8 +232,7 @@ void main()
     std::pair<Int, Int> item_1{};
     SNK_REQUIRE(grid_2.keys_view().list().item(0, item_1), 92);
             SNK_KEEP(item_1); SNK_DROP(grid_2); SNK_GC();
-    py::print(grid_1, item_1);
-            SNK_KEEP(grid_1, item_1); SNK_DROP(grid_1, item_1); SNK_CHECK_GC(92);
+    py::print(grid_1, item_1);  SNK_DROP(grid_1, item_1); SNK_CHECK_GC(92);
     // L93: print(fixed())
     std::tuple<list<std::int32_t>, list<std::uint8_t>, list<std::uint64_t>> fixed_1 =
             display_tables::fixed();  SNK_CHECK(93);
@@ -273,7 +271,7 @@ void main()
         row.set_unchecked(i, 0);
         seen.append(row);
     }
-    py::print(seen);  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(104);
+    py::print(seen);  SNK_DROP(seen); SNK_CHECK_GC(104);
     // L106: print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
     list<Int> xs = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -394,7 +392,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L131: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(131);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(131);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(131);
     } SNK_END_TRY
     SNK_TRY {
         // L133: print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
@@ -418,7 +416,7 @@ void main()
     } SNK_EXCEPT(IndexError, e) {
         // L135: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(135);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(135);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(135);
     } SNK_END_TRY
 }
 

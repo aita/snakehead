@@ -59,6 +59,6 @@ f 76 86 61 node_text
 130 79 print(first(is_or_s(2)), first(is_or_s(0)))
 146 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
 155 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-177 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-192 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-f 90 207 67 main
+173 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+186 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+f 90 201 67 main

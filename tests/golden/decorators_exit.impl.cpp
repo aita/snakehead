@@ -106,9 +106,9 @@ bool Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const py::Desc
     // L68: print("typed", b, a is None, c is None)
     bool print_arg2 = a == py::none;
     bool print_arg3 = c == py::none;  SNK_ROOTS(b, (str) print_text1);
-    str print_text1 = py::exception_str_or_none(b);  SNK_KEEP(print_text1, b); SNK_CHECK_GC(68);
+    str print_text1 = py::exception_str_or_none(b);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
     py::print("typed", print_text1, print_arg2, print_arg3);
-            SNK_KEEP(print_text1); SNK_DROP(print_text1); SNK_CHECK_GC(68);
+            SNK_DROP(print_text1); SNK_CHECK_GC(68);
     return b != py::none;
 }
 
@@ -151,15 +151,13 @@ bool Plain::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
     list<str> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
     decorators_exit::kept.append(b);
     py::print(py::len(junk), py::any_is_object<ValueError>(b), py::any_is_object<KeyError>(b));
-            SNK_KEEP(b); SNK_DROP(junk); SNK_GC();
-    if (py::any_is_object<ValueError>(b)) {  SNK_KEEP(b);
+            SNK_DROP(junk); SNK_GC();
+    if (py::any_is_object<ValueError>(b)) {
         // L35: print("args", b)
         ValueError* tmp_1 = py::unbox_object<ValueError>(b, nullptr);
-                SNK_KEEP(tmp_1, b); SNK_CHECK_GC(35);
-        str tmp_2 = py::exception_str(tmp_1);
-                SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
-        py::print("args", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
-    } else {  SNK_KEEP(b);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+        str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print("args", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(35);
     }
             SNK_DROP(b); SNK_GC();
     return false;
@@ -253,7 +251,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L88: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(88);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(88);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(88);
     } SNK_END_TRY
     {
         auto&& held_6 = typed_obj.make();  SNK_KEEP(held_6); SNK_GC();
@@ -274,7 +272,7 @@ void snk_h_top()
             comp.append(x.is_none());
         }
     }
-    py::print(snk_u_1, comp);  SNK_KEEP(comp, snk_u_1); SNK_DROP(comp); SNK_GC();
+    py::print(snk_u_1, comp);  SNK_DROP(comp); SNK_GC();
 }
 
 // The module's initialisation (decorators_exit.py's top): it runs once, at the first import of the

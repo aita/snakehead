@@ -34,9 +34,9 @@ SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
     // L10: def ident(self, x):
     //          return bases.Item(x.n + 1)
     Any own_5_ident_A_1 = snk_h_own_5_ident_A(py::box(x));
-            SNK_KEEP(own_5_ident_A_1, x); SNK_DROP(x); SNK_CHECK_GC(10);
+            SNK_KEEP(own_5_ident_A_1); SNK_DROP(x); SNK_CHECK_GC(10);
     ::snk::bases::Item* tmp_1 = py::dyn::to_object<::snk::bases::Item>(own_5_ident_A_1, false);
-            SNK_KEEP(tmp_1, own_5_ident_A_1); SNK_DROP(own_5_ident_A_1); SNK_CHECK_GC(10);
+            SNK_KEEP(tmp_1); SNK_DROP(own_5_ident_A_1); SNK_CHECK_GC(10);
     return tmp_1;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL Int A::count(Int n, Int step)
     //          return n * step + more
 
     Any own_5_count_A_1 = snk_h_own_5_count_A(py::box(n), py::box(step), py::box(Int(0)));
-            SNK_KEEP(own_5_count_A_1, n, step); SNK_DROP(n, step); SNK_CHECK_GC(13);
+            SNK_KEEP(own_5_count_A_1); SNK_DROP(n, step); SNK_CHECK_GC(13);
     Int tmp_1 = py::dyn::to_int(own_5_count_A_1);  SNK_CHECK(13);
     return tmp_1;
 }
@@ -89,7 +89,7 @@ SNK_SMALL str A::name(::snk::bases::Item* x)
     //          return "A" + str(x)
 
     Any own_4_name_A_1 = snk_h_own_4_name_A(py::box(x));
-            SNK_KEEP(own_4_name_A_1, x); SNK_DROP(x); SNK_CHECK_GC(16);
+            SNK_KEEP(own_4_name_A_1); SNK_DROP(x); SNK_CHECK_GC(16);
     str tmp_1 = py::dyn::to_str(own_4_name_A_1);  SNK_CHECK(16);
     return tmp_1;
 }
@@ -110,7 +110,7 @@ SNK_SMALL void A::note(str text)
 {
     SNK_LIB_DEF(void);  SNK_ROOTS(this, text);
 
-    snk_h_own_4_note_A(py::box(text));  SNK_KEEP(text); SNK_DROP(text); SNK_CHECK_GC(19);
+    snk_h_own_4_note_A(py::box(text));  SNK_DROP(text); SNK_CHECK_GC(19);
 }
 
 // L19: def note(self, text):
@@ -118,7 +118,7 @@ SNK_SMALL Any A::snk_h_own_4_note_A(Any text)
 {
     SNK_DEF("note", 19, Any);  SNK_ROOTS(text);
 
-    py::print("A", text);  SNK_KEEP(text); SNK_CHECK_GC(20);
+    py::print("A", text);  SNK_CHECK_GC(20);
     return text;
 }
 
@@ -138,7 +138,7 @@ Optional<Int> A::maybe(double x)
             py::box(&py::none_type)});
             SNK_KEEP(tmp_1); SNK_DROP(own_5_maybe_A_1); SNK_CHECK_GC(23);
     Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     return tmp_2;
 }
 
@@ -307,7 +307,7 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
         SNK_RAISE(py::exception_with<::snk::bases::Bad>(py::box(str("eq"))), 79);
     }
     // L80: return isinstance(o, V) and self.n == o.n
-    bool and_1 = py::any_is_object<V>(o);  SNK_KEEP(o); SNK_GC();
+    bool and_1 = py::any_is_object<V>(o);  SNK_GC();
     if (and_1) {
         Any snk_u = this->n;  SNK_KEEP(snk_u);
         Any tmp_2 = py::dyn::getattr(site_n_1, o);  SNK_CHECK(80);
@@ -376,7 +376,7 @@ SNK_SMALL Int V::operator+(Int n)
     //          return self.n * n
 
     Any own_7_ZuZuadd_ZuZuV_1 = snk_h_own_7_ZuZuadd_ZuZuV(py::box(n));
-            SNK_KEEP(own_7_ZuZuadd_ZuZuV_1, n); SNK_DROP(n); SNK_CHECK_GC(91);
+            SNK_KEEP(own_7_ZuZuadd_ZuZuV_1); SNK_DROP(n); SNK_CHECK_GC(91);
     Int tmp_1 = py::dyn::to_int(own_7_ZuZuadd_ZuZuV_1);  SNK_CHECK(91);
     return tmp_1;
 }
@@ -400,12 +400,12 @@ SNK_SMALL std::pair<Int, str> X::pair(Int n)
     // L96: def pair(self, n):
     //          return n, "x"
     Any own_4_pair_X_1 = snk_h_own_4_pair_X(py::box(n));
-            SNK_KEEP(own_4_pair_X_1, n); SNK_CHECK_GC(96);
+            SNK_KEEP(own_4_pair_X_1); SNK_CHECK_GC(96);
     std::pair<Int, str> tmp_1 = [](const Any& v) -> std::pair<Int, str> {
              return [](const Any& t) { return std::pair<Int, str>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_str(py::dyn::item(t, 1))};
             }(py::dyn::tuple_sized(v, 2, "tuple[int, str]")); }(own_4_pair_X_1);
-            SNK_KEEP(tmp_1, own_4_pair_X_1); SNK_DROP(n, own_4_pair_X_1); SNK_CHECK_GC(96);
+            SNK_KEEP(tmp_1); SNK_DROP(n, own_4_pair_X_1); SNK_CHECK_GC(96);
     return tmp_1;
 }
 
@@ -428,7 +428,7 @@ SNK_SMALL list<str> X::names()
     Any own_5_names_X_1 = snk_h_own_5_names_X();  SNK_KEEP(own_5_names_X_1); SNK_CHECK_GC(99);
     list<str> tmp_1 = py::dyn::given<py::dyn::Given::Keep>(own_5_names_X_1,
             [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-            SNK_KEEP(tmp_1, own_5_names_X_1); SNK_DROP(own_5_names_X_1); SNK_CHECK_GC(99);
+            SNK_KEEP(tmp_1); SNK_DROP(own_5_names_X_1); SNK_CHECK_GC(99);
     return tmp_1;
 }
 
@@ -453,7 +453,7 @@ SNK_SMALL Optional<Int> X::off()
             {own_3_off_X_1, py::box(str("int | None")), py::box(&py::int_type),
             py::box(&py::none_type)});  SNK_KEEP(tmp_1); SNK_DROP(own_3_off_X_1); SNK_CHECK_GC(102);
     Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
     return tmp_2;
 }
 
@@ -566,8 +566,7 @@ void snk_h_top()
     ::snk::bases::Base* tmp_12 = py::dyn::to_object<::snk::bases::Base>(dynoverride::a, false);
             SNK_KEEP(tmp_12); SNK_CHECK_GC(60);
     str named_2 = ::snk::bases::named(tmp_12);  SNK_KEEP(named_2); SNK_CHECK(60);
-    py::print(tmp_9, tmp_10, named_1, named_2);
-            SNK_KEEP(named_1, named_2, tmp_10, tmp_9); SNK_CHECK_GC(60);
+    py::print(tmp_9, tmp_10, named_1, named_2);  SNK_CHECK_GC(60);
     {
         auto&& held = list<Any>{dynoverride::a, dynoverride::b};  SNK_KEEP(held);
         for (Any _dyn_o_61_0_item_1 : held) {  SNK_KEEP(_dyn_o_61_0_item_1); SNK_GC();
@@ -582,7 +581,7 @@ void snk_h_top()
             Any tmp_14 = py::dyn::run(py::dyn::Op(36), "count/more",
                     {dynoverride::o, py::box(Int(3)), py::box(Int(1))});
                     SNK_DROP(_dyn_o_61_0_1); SNK_CHECK(62);
-            py::print(tmp_13, tmp_14);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK(62);
+            py::print(tmp_13, tmp_14);  SNK_DROP(tmp_13); SNK_CHECK(62);
         }
     }
     // L63: print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
@@ -592,7 +591,7 @@ void snk_h_top()
             SNK_KEEP(tmp_16); SNK_CHECK_GC(63);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "hasattr", {dynoverride::a, py::box(str("count"))});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(63);
-    py::print(tmp_16, tmp_17);  SNK_KEEP(tmp_16, tmp_17); SNK_CHECK_GC(63);
+    py::print(tmp_16, tmp_17);  SNK_CHECK_GC(63);
     // L64: f = b.count
     Any tmp_18 = py::dyn::getattr(site_count_5, dynoverride::b);  SNK_KEEP(tmp_18); SNK_CHECK(64);
     dynoverride::f = py::stored_global<Any>(tmp_18);  SNK_CHECK(64);
@@ -600,17 +599,17 @@ void snk_h_top()
     Any tmp_19 = py::dyn::run(py::dyn::Op(37), "/more",
             {dynoverride::f, py::box(Int(2)), py::box(Int(1))});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(65);
-    py::print(tmp_19);  SNK_KEEP(tmp_19); SNK_CHECK_GC(65);
+    py::print(tmp_19);  SNK_CHECK_GC(65);
     // L66: print(bases.Base().count(2))
     Int count_1 = base_obj.make()->count(2, 1);  SNK_KEEP(count_1); SNK_CHECK_GC(66);
-    py::print(count_1);  SNK_KEEP(count_1); SNK_CHECK_GC(66);
+    py::print(count_1);  SNK_CHECK_GC(66);
     // L67: print(C().ident(bases.Item(1)) is None, C().name(3))
     Any own_5_ident_C_1 = py::make<C>()->snk_h_own_5_ident_C(py::box(py::init(item_obj.make(), 1)));
             SNK_KEEP(own_5_ident_C_1); SNK_CHECK_GC(67);
     bool snk_u = own_5_ident_C_1.is_none();  SNK_GC();
     Any own_4_name_C_1 = c_obj.make()->snk_h_own_4_name_C(py::box(Int(3)));
             SNK_KEEP(own_4_name_C_1); SNK_CHECK_GC(67);
-    py::print(snk_u, own_4_name_C_1);  SNK_KEEP(own_4_name_C_1); SNK_CHECK_GC(67);
+    py::print(snk_u, own_4_name_C_1);  SNK_CHECK_GC(67);
 
     // L106: u = bases.U()
     Any tmp_20 = py::box(py::make<::snk::bases::U>());  SNK_KEEP(tmp_20); SNK_CHECK_GC(106);
@@ -625,8 +624,7 @@ void snk_h_top()
             SNK_DROP(named_1, named_2, own_4_name_C_1, own_5_ident_C_1, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_12, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(107);
-    py::print(tmp_21, tmp_22, tmp_23);
-            SNK_KEEP(tmp_21, tmp_22, tmp_23); SNK_DROP(tmp_21, tmp_22, tmp_23); SNK_CHECK_GC(107);
+    py::print(tmp_21, tmp_22, tmp_23);  SNK_DROP(tmp_21, tmp_22, tmp_23); SNK_CHECK_GC(107);
     // L108: bases.show(u)
     ::snk::bases::T* tmp_24 = py::dyn::to_object<::snk::bases::T>(dynoverride::u, false);
             SNK_KEEP(tmp_24); SNK_CHECK_GC(108);
@@ -661,15 +659,14 @@ void snk_h_top()
     bool own_6_ZuZult_ZuZuV_1 = self_1->snk_h_own_6_ZuZult_ZuZuV(tmp_30);
             SNK_DROP(self_1, tmp_30); SNK_CHECK(113);
     py::print(eq_1, tmp_27, snk_u_1, snk_u_2, tmp_29, own_6_ZuZult_ZuZuV_1);
-            SNK_KEEP(snk_u_1, snk_u_2, tmp_29); SNK_DROP(snk_u_1, snk_u_2, tmp_29);
-            SNK_CHECK_GC(113);
+            SNK_DROP(snk_u_1, snk_u_2, tmp_29); SNK_CHECK_GC(113);
     SNK_TRY {
         py::dyn::callmethod(site_off_3, list<Any>{dynoverride::u}.unchecked(0),
                 {py::box(Int(1)), py::box(Int(2))});  SNK_CHECK_GC(115);
     } SNK_EXCEPT(TypeError, e) {
         // L117: print(e)
         str tmp_31 = py::exception_str(e);  SNK_KEEP(tmp_31); SNK_CHECK_GC(117);
-        py::print(tmp_31);  SNK_KEEP(tmp_31); SNK_DROP(tmp_31); SNK_CHECK_GC(117);
+        py::print(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(117);
     } SNK_END_TRY
     SNK_TRY {
         // L119: [V(1)][0].off(1, 2, 3)
@@ -682,7 +679,7 @@ void snk_h_top()
     } SNK_EXCEPT(TypeError, e) {
         // L121: print(e)
         str tmp_33 = py::exception_str(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(121);
-        py::print(tmp_33);  SNK_KEEP(tmp_33); SNK_DROP(tmp_33); SNK_CHECK_GC(121);
+        py::print(tmp_33);  SNK_DROP(tmp_33); SNK_CHECK_GC(121);
     } SNK_END_TRY
     dynoverride::x = py::stored_global<Any>(py::box(py::make<X>()));  SNK_GC();
     // L123: print(x.pair(1), x.names(), x.off())
@@ -691,8 +688,7 @@ void snk_h_top()
     Any tmp_35 = py::dyn::callmethod(site_names_1, dynoverride::x, {});
             SNK_KEEP(tmp_35); SNK_CHECK(123);
     Any tmp_36 = py::dyn::callmethod(site_off_5, dynoverride::x, {});  SNK_CHECK(123);
-    py::print(tmp_34, tmp_35, tmp_36);
-            SNK_KEEP(tmp_34, tmp_35); SNK_DROP(tmp_34, tmp_35); SNK_CHECK_GC(123);
+    py::print(tmp_34, tmp_35, tmp_36);  SNK_DROP(tmp_34, tmp_35); SNK_CHECK_GC(123);
     // L124: bases.show(x)
     ::snk::bases::T* tmp_37 = py::dyn::to_object<::snk::bases::T>(dynoverride::x, false);
             SNK_KEEP(tmp_37); SNK_CHECK_GC(124);

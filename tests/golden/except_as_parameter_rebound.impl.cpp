@@ -30,15 +30,15 @@ Int parse(str e)
     Int n = -1;  SNK_ROOTS(e, n, (Int) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L9: n = int(e)
-        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(9);
+        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         n = tmp_1;  SNK_KEEP(n);
     } SNK_EXCEPT(ValueError, err) {
         // L11: print("bad", str(err))
         str tmp_2 = py::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print("bad", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print("bad", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
     e = "fallback";  SNK_KEEP(e);
-    py::print("then", e);  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(13);
+    py::print("then", e);  SNK_DROP(e); SNK_CHECK_GC(13);
     return n;
 }
 
@@ -53,7 +53,7 @@ str first(list<str> words)
     for (str x : words) {  SNK_KEEP(x); SNK_GC_POLL(19);
         SNK_TRY {
             // L21: return str(int(x))
-            Int tmp_1 = py::parse_int(x);  SNK_KEEP(x); SNK_CHECK(21);
+            Int tmp_1 = py::parse_int(x);  SNK_CHECK(21);
             str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(21);
             result = tmp_2;  SNK_KEEP(result);
             returning = true;
@@ -61,12 +61,12 @@ str first(list<str> words)
             returning = false;
             // L23: print("skip", x, str(err))
             str tmp_3 = py::exception_str(err);  SNK_CHECK(23);
-            py::print("skip", x, tmp_3);  SNK_KEEP(x); SNK_CHECK(23);
+            py::print("skip", x, tmp_3);  SNK_CHECK(23);
         } SNK_END_TRY
         if (returning)
             return result;
         w = "after " + x;  SNK_KEEP(w);
-        py::print("last", w);  SNK_KEEP(w); SNK_CHECK(25);
+        py::print("last", w);  SNK_CHECK(25);
     }
     return "none";
 }
@@ -79,7 +79,7 @@ SNK_SMALL void main()
     // L30: print(parse("3"), parse("x"))
     Int parse_1 = except_as_parameter_rebound::parse("3");  SNK_KEEP(parse_1); SNK_CHECK_GC(30);
     Int parse_2 = except_as_parameter_rebound::parse("x");  SNK_CHECK(30);
-    py::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(30);
+    py::print(parse_1, parse_2);  SNK_CHECK_GC(30);
     // L31: print(first(["a", "b", "7"]))
     str first_1 = except_as_parameter_rebound::first(list<str>{"a", "b", "7"});  SNK_CHECK(31);
     py::print(first_1);  SNK_CHECK_GC(31);

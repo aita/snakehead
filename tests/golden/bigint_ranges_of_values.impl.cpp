@@ -35,12 +35,12 @@ void show(Int what)
         if (what == 0) {
             // L7: print(bytes([1, big]))
             bytes tmp_1 = bytes::of_ints(list<Int>{1, big});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-            py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
+            py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
         } else if (what == 1) {
             // L9: print(bytearray([-big]))
             bytearray tmp_2 = bytearray::of_ints(list<Int>{-big});
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-            py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_GC();
+            py::print(tmp_2);  SNK_DROP(tmp_2); SNK_GC();
         } else {
             bytearray b = py::unset<bytearray>();  SNK_KEEP(b);
             if (what == 2) {
@@ -48,16 +48,15 @@ void show(Int what)
                 SNK_REQUIRE(b.put(0, big), 12);  SNK_GC();
             } else if (what == 3) {
                 // L14: print(int("12", big))
-                Int tmp_3 = py::parse_int_base("12", big);  SNK_KEEP(tmp_3, big); SNK_CHECK_GC(14);
-                py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
+                Int tmp_3 = py::parse_int_base("12", big);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
+                py::print(tmp_3);  SNK_CHECK_GC(14);
             } else if (what == 4) {
                 // L16: print(int("12", -big))
                 Int tmp_4 = py::parse_int_base("12", -big);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
-                py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+                py::print(tmp_4);  SNK_CHECK_GC(16);
             } else if (what == 5) {
                 // L18: print(big in b"ab")
-                bool tmp_5 = py::bytes_literal<"ab">().contains(big);
-                        SNK_KEEP(big); SNK_CHECK_GC(18);
+                bool tmp_5 = py::bytes_literal<"ab">().contains(big);  SNK_CHECK_GC(18);
                 py::print(tmp_5);  SNK_GC();
             } else {
                 b = bytearray();  SNK_KEEP(b); SNK_GC();
@@ -67,7 +66,7 @@ void show(Int what)
     } SNK_EXCEPT(ValueError, e) {
         // L23: print(what, e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
-        py::print(what, tmp_6);  SNK_KEEP(tmp_6, what); SNK_DROP(tmp_6); SNK_CHECK_GC(23);
+        py::print(what, tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(23);
     } SNK_END_TRY
 }
 

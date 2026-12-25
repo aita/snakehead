@@ -74,7 +74,7 @@ Int run(Int steps)
                     (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
     if (step_cut_1) {
         py::RangeLoop<true> step_range_1 = py::RangeLoop<true>(step_from_1, step_to_1, 1);
-                SNK_KEEP(step_range_1, step_from_1, step_to_1); SNK_GC();
+                SNK_KEEP(step_range_1); SNK_GC();
         Int step_big_1;  SNK_KEEP(step_big_1);
         for (; step_range_1.next(step_big_1); ) {
                     SNK_KEEP(step_big_1); SNK_KEEP_MOVED(step_range_1); SNK_GC_POLL(18);
@@ -166,7 +166,7 @@ SNK_SMALL void main()
 
     // L37: print(run(7))
     Int run_1 = unpacked_in_loops::run(7);  SNK_KEEP(run_1); SNK_CHECK_GC(37);
-    py::print(run_1);  SNK_KEEP(run_1); SNK_CHECK_GC(37);
+    py::print(run_1);  SNK_CHECK_GC(37);
     // L38: print(run(40))
     Int run_2 = unpacked_in_loops::run(40);  SNK_CHECK(38);
     py::print(run_2);  SNK_CHECK_GC(38);

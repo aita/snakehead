@@ -42,7 +42,7 @@ SNK_SMALL void Gate::init_(Int n)
     SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, n, (str) value_1);
 
     // L15: self.word = f"g{n}"
-    str value_1 = py::format("g", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(15);
+    str value_1 = py::format("g", n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     py::store(this, this->word, py::stored<str>(this, value_1));
     py::store(this, this->n, py::stored<Int>(this, n));
     py::store(this, this->inside, 0);
@@ -127,12 +127,12 @@ Int churn(Int k)
             SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(47);
             // L48: kept.append(f"{i}")
-            str value_1 = py::format(i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(48);
+            str value_1 = py::format(i_big_1);  SNK_CHECK(48);
             kept.append(value_1, py::Asked{kept_own_1});
             if (kept.size_asked(kept_own_1) > 20) {
                 kept.clear();
@@ -190,7 +190,7 @@ void replaces(Int rounds)
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
@@ -295,7 +295,7 @@ void reads(Int rounds, list<Int> out_)
                     (py::shadow::ErasedWide) held_13);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
@@ -533,7 +533,7 @@ void main()
     Int own_1 = threads_loops::own();  SNK_CHECK(112);
     py::print(out_, own_1, py::load(py::load(py::load_global(threads_loops::s)->cm)->n),
             py::load(py::load(py::load_global(threads_loops::s)->cm)->inside));
-            SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(112);
+            SNK_DROP(out_); SNK_CHECK_GC(112);
 }
 
 // threads_loops.py's top, which the initialisation runs.

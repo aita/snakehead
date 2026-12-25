@@ -41,7 +41,7 @@ void f(Any n)
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
             Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
             str tmp_3 = py::exception_str(e_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-            py::print(snk_u, tmp_2, tmp_3);  SNK_KEEP(snk_u, tmp_2, tmp_3); SNK_CHECK_GC(6);
+            py::print(snk_u, tmp_2, tmp_3);  SNK_CHECK_GC(6);
             SNK_TRY {
                 // L8: if n:
                 //         raise KeyError("inner")
@@ -57,8 +57,7 @@ void f(Any n)
                     str tmp_5 = py::exception_repr(e_3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
                     str tmp_6 = py::exception_repr_or_none(py::exception_context(e_3));
                             SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
-                    py::print(tmp_5, tmp_6);
-                            SNK_KEEP(tmp_5, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(11);
+                    py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(11);
                 } SNK_FINALLY {
                     // L10: except KeyError as e:
                     //          print(repr(e), repr(e.__context__))
@@ -71,11 +70,11 @@ void f(Any n)
                 Any tmp_8 = py::dyn::bound(e, "e");  SNK_KEEP(tmp_8); SNK_CHECK(13);
                 str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_8}));
                         SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(13);
-                py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(13);
+                py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(13);
             } SNK_EXCEPT(UnboundLocalError, x) {
                 // L15: print("unbound", x)
                 str tmp_10 = py::exception_str(x);  SNK_KEEP(tmp_10); SNK_CHECK_GC(15);
-                py::print("unbound", tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(15);
+                py::print("unbound", tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(15);
             } SNK_END_GUARD  SNK_DROP(snk_u, tmp_1, tmp_2, tmp_3); SNK_PASS();
         } SNK_FINALLY {
             // L5: except Exception as e:
@@ -100,7 +99,7 @@ void f(Any n)
     } SNK_EXCEPT(UnboundLocalError, x) {
         // L19: print("unbound", x)
         str tmp_13 = py::exception_str(x);  SNK_KEEP(tmp_13); SNK_CHECK_GC(19);
-        py::print("unbound", tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(19);
+        py::print("unbound", tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(19);
     } SNK_END_TRY
 }
 
@@ -172,7 +171,7 @@ void h()
                     // L41: print(repr(e.__cause__))
                     str tmp_1 = py::exception_repr_or_none(py::exception_cause(e_3));
                             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-                    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+                    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(41);
                 } SNK_FINALLY {
                     // L40: except KeyError as e:
                     //          print(repr(e.__cause__))
@@ -216,7 +215,7 @@ void k(Any n)
                         SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
                 Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(0)));
                         SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
-                py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(59);
+                py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
                 // L60: raise KeyError("m")
                 SNK_RAISE(py::exception_with<KeyError>(py::box(str("m"))), 60);
             } SNK_EXCEPT(KeyError, m) {
@@ -238,9 +237,7 @@ void k(Any n)
                             // L66: print(repr(e), repr(m))
                             str tmp_4 = py::exception_repr(e_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
                             str tmp_5 = py::exception_repr(m);  SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
-                            py::print(tmp_4, tmp_5);
-                                    SNK_KEEP(tmp_4, tmp_5); SNK_DROP(tmp_4, tmp_5);
-                                    SNK_CHECK_GC(66);
+                            py::print(tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(66);
                         } SNK_FINALLY {
                             // L65: except IndexError as e:
                             //          print(repr(e), repr(m))
@@ -252,7 +249,7 @@ void k(Any n)
                     // L68: print(repr(e))
                     str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
                             SNK_KEEP(tmp_7); SNK_CHECK_GC(68);
-                    py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(68);
+                    py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(68);
                 }
             } SNK_END_TRY
             SNK_TRY {
@@ -260,11 +257,11 @@ void k(Any n)
                 Any tmp_8 = py::dyn::bound(e, "e");  SNK_KEEP(tmp_8); SNK_CHECK(70);
                 str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_8}));
                         SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(70);
-                py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(70);
+                py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(70);
             } SNK_EXCEPT(NameError, x) {
                 // L72: print(x)
                 str tmp_10 = py::exception_str(x);  SNK_KEEP(tmp_10); SNK_CHECK_GC(72);
-                py::print(tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(72);
+                py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(72);
             } SNK_END_TRY
         } SNK_FINALLY {
             // L57: except ValueError as e:
@@ -309,7 +306,7 @@ void m()
                     e = py::box(e_3);  SNK_KEEP(e); SNK_GC();
                     // L84: print(repr(e))
                     str tmp_1 = py::exception_repr(e_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
-                    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(84);
+                    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(84);
                 } SNK_FINALLY {
                     // L83: except Exception as e:
                     //          print(repr(e))
@@ -324,7 +321,7 @@ void m()
             } SNK_EXCEPT(UnboundLocalError, x) {
                 // L88: print("unbound", x)
                 str tmp_4 = py::exception_str(x);  SNK_KEEP(tmp_4); SNK_CHECK_GC(88);
-                py::print("unbound", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(88);
+                py::print("unbound", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(88);
             } SNK_END_TRY
         } SNK_FINALLY {
             // L80: except Exception as e:
@@ -356,7 +353,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L51: print(repr(e))
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
     } SNK_END_TRY
 
     dynamic_except_as_nested::k(py::box(Int(0)));  SNK_CHECK_GC(75);

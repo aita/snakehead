@@ -271,8 +271,7 @@ double half(double x)
     py::print(decorators_paramspec_state::snk_u_Zudecorated_halfZd_first,
             decorators_paramspec_state::snk_u_Zudecorated_halfZd_results.slice(
             -decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit,
-            py::int_constant<std::int64_t{9223372036854775807}>()), left);
-            SNK_KEEP(left); SNK_CHECK_GC(65);
+            py::int_constant<std::int64_t{9223372036854775807}>()), left);  SNK_CHECK_GC(65);
     decorators_paramspec_state::snk_u_Zudecorated_halfZd_first =
             py::stored_global<str>(decorators_paramspec_state::snk_u_Zudecorated_halfZd_label);
     return r;
@@ -331,12 +330,11 @@ str name(str first, Int results)
 
     str r = decorators_paramspec_state::snk_u_Zudecorated_nameZd_2(first, results);
             SNK_KEEP(r); SNK_CHECK_GC(63);
-    Int left = note(r);  SNK_KEEP(left, r); SNK_DROP(note); SNK_GC();
+    Int left = note(r);  SNK_KEEP(left); SNK_DROP(note); SNK_GC();
     py::print(decorators_paramspec_state::snk_u_Zudecorated_nameZd_first,
             decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.slice(
             -decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit,
-            py::int_constant<std::int64_t{9223372036854775807}>()), left);
-            SNK_KEEP(left); SNK_CHECK_GC(65);
+            py::int_constant<std::int64_t{9223372036854775807}>()), left);  SNK_CHECK_GC(65);
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_first =
             py::stored_global<str>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_label);
     return r;
@@ -416,7 +414,7 @@ void main()
     // L149: print(shout("a"), shout(s="b"))
     str shout_1 = decorators_paramspec_state::shout("a");  SNK_KEEP(shout_1); SNK_CHECK(149);
     str shout_2 = decorators_paramspec_state::shout("b");  SNK_CHECK(149);
-    py::print(shout_1, shout_2);  SNK_KEEP(shout_1); SNK_DROP(shout_1); SNK_CHECK_GC(149);
+    py::print(shout_1, shout_2);  SNK_DROP(shout_1); SNK_CHECK_GC(149);
     // L150: print(compute(3), compute(4))
     Int compute_1 = decorators_paramspec_state::compute(3);  SNK_CHECK(150);
     Int compute_2 = decorators_paramspec_state::compute(4);  SNK_CHECK(150);
@@ -431,11 +429,11 @@ void main()
             comp.append(half_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_DROP(comp); SNK_GC();
     // L152: print(name("ab", 2), name(first="c", results=3))
     str name_1 = decorators_paramspec_state::name("ab", 2);  SNK_KEEP(name_1); SNK_CHECK(152);
     str name_2 = decorators_paramspec_state::name("c", 3);  SNK_CHECK(152);
-    py::print(name_1, name_2);  SNK_KEEP(name_1); SNK_DROP(name_1); SNK_CHECK_GC(152);
+    py::print(name_1, name_2);  SNK_DROP(name_1); SNK_CHECK_GC(152);
     decorators_paramspec_state::nothing(2);  SNK_CHECK(153);
     auto held_2 = std::pair<Shape*, Cube*>{py::init(py::make<Shape>(), 2),
             py::init(py::make<Cube>(), 3)};  SNK_KEEP(held_2);
@@ -448,7 +446,7 @@ void main()
     // L157: print(a.label, b.label)
     str label_1 = a->label();  SNK_KEEP(label_1); SNK_CHECK(157);
     str label_2 = b->label();  SNK_CHECK(157);
-    py::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(157);
+    py::print(label_1, label_2);  SNK_DROP(label_1); SNK_CHECK_GC(157);
     // L158: print(a.scale(2), b.scale(2), a.scale(2), a.side)
     Int scale_1 = a->scale(2);  SNK_CHECK(158);
     Int scale_2 = b->scale(2);  SNK_CHECK(158);

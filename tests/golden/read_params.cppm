@@ -245,7 +245,7 @@ template <class T> T snk_h_ov2_first(Iterator<T>* xs, T default_)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
         return x;
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK_GC(27);
+            SNK_DROP(generator_1, x); SNK_CHECK_GC(27);
     return default_;
 }
 
@@ -260,7 +260,7 @@ template <class S, class T> list<std::pair<S, T>> pairs(list<S> xs, list<T> ys)
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -279,7 +279,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov1_pairs(list<S> xs, tu
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -298,7 +298,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov2_pairs(list<S> xs, It
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::borrow(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -317,7 +317,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov3_pairs(tuple_of<S> xs
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -336,7 +336,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov4_pairs(tuple_of<S> xs
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -355,7 +355,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov5_pairs(tuple_of<S> xs
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::borrow(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -374,7 +374,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov6_pairs(Iterator<S>* x
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -393,7 +393,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov7_pairs(Iterator<S>* x
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
@@ -412,7 +412,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov8_pairs(Iterator<S>* x
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     // L33: zip(xs, ys))
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::borrow(ys));
-            SNK_KEEP(generator_1, xs, ys); SNK_DROP(xs, ys); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }

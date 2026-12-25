@@ -109,10 +109,10 @@ void kinds()
     // L35: sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown,
     //         log.Text(Out("text"), time=False)]
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_1{}(kept);
-            SNK_KEEP(result_1, kept); SNK_CHECK_GC(35);
+            SNK_KEEP(result_1); SNK_CHECK_GC(35);
     fn<void(::snk::_snakehead_log::Record*)> tmp_1 = lambda_closure_2{};  SNK_KEEP(tmp_1);
     fn<void(::snk::_snakehead_log::Record*)> tmp_2 = py::bind_method(c, &Counter::count);
-            SNK_KEEP(tmp_2, c); SNK_GC();
+            SNK_KEEP(tmp_2); SNK_GC();
     fn<void(::snk::_snakehead_log::Record*)> tmp_3 = log_sinks::shown;  SNK_KEEP(tmp_3);
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
@@ -129,7 +129,7 @@ void kinds()
                     SNK_KEEP(made_38_28_);
             if (made_38_28_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_38_28_, "log_sinks", 20, "one",
-                        "log_sinks.py", 38, "kinds");  SNK_KEEP(made_38_28_); SNK_CHECK(38);
+                        "log_sinks.py", 38, "kinds");  SNK_CHECK(38);
             }
                     SNK_DROP(made_38_28_);
         }
@@ -142,7 +142,7 @@ void kinds()
                     "a", "log_sinks.py", 39, "kinds", 1);  SNK_KEEP(made_39_38_);
             if (made_39_38_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_39_38_, logger_39_38_->_name, 20, "two",
-                        "log_sinks.py", 39, "kinds");  SNK_KEEP(made_39_38_); SNK_CHECK(39);
+                        "log_sinks.py", 39, "kinds");  SNK_CHECK(39);
             }
                     SNK_DROP(made_39_38_);
         }
@@ -154,12 +154,12 @@ void kinds()
     for (::snk::_snakehead_log::Record* r_2 : kept) {  SNK_KEEP(r_2); SNK_GC_POLL(40);
         comp.append(r_2->msg);
     }
-    py::print(comp, c->n);  SNK_KEEP(comp); SNK_DROP(c, comp); SNK_CHECK_GC(40);
+    py::print(comp, c->n);  SNK_DROP(c, comp); SNK_CHECK_GC(40);
     fn<void(::snk::_snakehead_log::Record*)> again =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
             py::init(py::make<Out>(), "again")), false, false);  SNK_KEEP(again); SNK_CHECK(42);
     for (::snk::_snakehead_log::Record* r : kept) {  SNK_KEEP(r); SNK_GC_POLL(43);
-        again(r);  SNK_KEEP(r); SNK_CHECK(44);
+        again(r);  SNK_CHECK(44);
     }
 }
 
@@ -206,7 +206,7 @@ void tees()
             std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::INFO,
             Text_1};  SNK_KEEP(tmp_1);
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_4{}(kept);
-            SNK_KEEP(result_1, kept); SNK_CHECK_GC(49);
+            SNK_KEEP(result_1); SNK_CHECK_GC(49);
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
             std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
             result_1};  SNK_KEEP(tmp_2);
@@ -234,7 +234,7 @@ void tees()
                 SNK_KEEP(made_51_18_); SNK_GC();
         if (made_51_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_51_18_, "log_sinks", 10, "d", "log_sinks.py", 51,
-                    "tees");  SNK_KEEP(made_51_18_); SNK_CHECK_GC(51);
+                    "tees");  SNK_CHECK_GC(51);
         }
                 SNK_DROP(made_51_18_);
     }
@@ -245,7 +245,7 @@ void tees()
                 SNK_KEEP(made_52_17_); SNK_GC();
         if (made_52_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_52_17_, "log_sinks", 20, "i", "log_sinks.py", 52,
-                    "tees");  SNK_KEEP(made_52_17_); SNK_CHECK_GC(52);
+                    "tees");  SNK_CHECK_GC(52);
         }
                 SNK_DROP(made_52_17_);
     }
@@ -256,7 +256,7 @@ void tees()
                 SNK_KEEP(made_53_20_); SNK_GC();
         if (made_53_20_ != none) {
             ::snk::_snakehead_log::_deliver(*made_53_20_, "log_sinks", 30, "w", "log_sinks.py", 53,
-                    "tees");  SNK_KEEP(made_53_20_); SNK_CHECK_GC(53);
+                    "tees");  SNK_CHECK_GC(53);
         }
                 SNK_DROP(made_53_20_);
     }
@@ -267,7 +267,7 @@ void tees()
                 SNK_KEEP(made_54_18_); SNK_GC();
         if (made_54_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_54_18_, "log_sinks", 40, "e", "log_sinks.py", 54,
-                    "tees");  SNK_KEEP(made_54_18_); SNK_CHECK_GC(54);
+                    "tees");  SNK_CHECK_GC(54);
         }
                 SNK_DROP(made_54_18_);
     }
@@ -277,7 +277,7 @@ void tees()
     for (::snk::_snakehead_log::Record* r : kept) {  SNK_KEEP(r); SNK_GC_POLL(55);
         comp.append(r->msg);
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(55);
+    py::print(comp);  SNK_CHECK_GC(55);
     // L56: log.configure(sink=log.tee())
     fn<void(::snk::_snakehead_log::Record*)> tee_3 =
             ::snk::_snakehead_log::tee(
@@ -293,7 +293,7 @@ void tees()
                 SNK_KEEP(made_57_27_); SNK_GC();
         if (made_57_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_57_27_, "log_sinks", 40, "to nothing",
-                    "log_sinks.py", 57, "tees");  SNK_KEEP(made_57_27_); SNK_CHECK_GC(57);
+                    "log_sinks.py", 57, "tees");  SNK_CHECK_GC(57);
         }
                 SNK_DROP(made_57_27_);
     }
@@ -347,7 +347,7 @@ void standard()
                 SNK_KEEP(made_64_30_); SNK_GC();
         if (made_64_30_ != none) {
             ::snk::_snakehead_log::_deliver(*made_64_30_, "log_sinks", 20, "to stdout",
-                    "log_sinks.py", 64, "standard");  SNK_KEEP(made_64_30_); SNK_CHECK_GC(64);
+                    "log_sinks.py", 64, "standard");  SNK_CHECK_GC(64);
         }
                 SNK_DROP(made_64_30_);
     }
@@ -359,7 +359,7 @@ void standard()
                 SNK_KEEP(made_66_33_); SNK_GC();
         if (made_66_33_ != none) {
             ::snk::_snakehead_log::_deliver(*made_66_33_, "log_sinks", 30, "again", "log_sinks.py",
-                    66, "standard");  SNK_KEEP(made_66_33_); SNK_CHECK_GC(66);
+                    66, "standard");  SNK_CHECK_GC(66);
         }
                 SNK_DROP(made_66_33_);
     }
@@ -393,7 +393,7 @@ void standard()
                 SNK_KEEP(made_68_20_); SNK_GC();
         if (made_68_20_ != none) {
             ::snk::_snakehead_log::_deliver(*made_68_20_, "log_sinks", 20, "once", "log_sinks.py",
-                    68, "standard");  SNK_KEEP(made_68_20_); SNK_CHECK_GC(68);
+                    68, "standard");  SNK_CHECK_GC(68);
         }
                 SNK_DROP(made_68_20_);
     }
@@ -404,7 +404,7 @@ void standard()
                 SNK_KEEP(made_69_22_); SNK_GC();
         if (made_69_22_ != none) {
             ::snk::_snakehead_log::_deliver(*made_69_22_, "log_sinks", 40, "twice", "log_sinks.py",
-                    69, "standard");  SNK_KEEP(made_69_22_); SNK_CHECK_GC(69);
+                    69, "standard");  SNK_CHECK_GC(69);
         }
                 SNK_DROP(made_69_22_);
     }
@@ -420,7 +420,7 @@ void standard()
             std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::INFO,
             Text_4};  SNK_KEEP(tmp_3);
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_6{}(kept);
-            SNK_KEEP(result_1, kept); SNK_CHECK_GC(71);
+            SNK_KEEP(result_1); SNK_CHECK_GC(71);
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_4 =
             std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
             result_1};  SNK_KEEP(tmp_4); SNK_DROP(result_1);
@@ -437,7 +437,7 @@ void standard()
                 "standard");  SNK_KEEP(made_72_35_); SNK_GC();
         if (made_72_35_ != none) {
             ::snk::_snakehead_log::_deliver(*made_72_35_, "log_sinks", 20, "the runtime's alone",
-                    "log_sinks.py", 72, "standard");  SNK_KEEP(made_72_35_); SNK_CHECK_GC(72);
+                    "log_sinks.py", 72, "standard");  SNK_CHECK_GC(72);
         }
                 SNK_DROP(made_72_35_);
     }
@@ -448,7 +448,7 @@ void standard()
                 SNK_KEEP(made_73_21_); SNK_GC();
         if (made_73_21_ != none) {
             ::snk::_snakehead_log::_deliver(*made_73_21_, "log_sinks", 40, "both", "log_sinks.py",
-                    73, "standard");  SNK_KEEP(made_73_21_); SNK_CHECK_GC(73);
+                    73, "standard");  SNK_CHECK_GC(73);
         }
                 SNK_DROP(made_73_21_);
     }
@@ -530,7 +530,7 @@ void blocks()
                         SNK_KEEP(made_86_21_); SNK_GC();
                 if (made_86_21_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_86_21_, "log_sinks", 20, "1",
-                            "log_sinks.py", 86, "blocks");  SNK_KEEP(made_86_21_); SNK_CHECK_GC(86);
+                            "log_sinks.py", 86, "blocks");  SNK_CHECK_GC(86);
                 }
                         SNK_DROP(made_86_21_);
             }
@@ -546,8 +546,7 @@ void blocks()
                                 "blocks", "s");  SNK_KEEP(made_88_37_); SNK_GC();
                         if (made_88_37_ != none) {
                             ::snk::_snakehead_log::_deliver(*made_88_37_, "log_sinks", 20, "2",
-                                    "log_sinks.py", 88, "blocks");
-                                    SNK_KEEP(made_88_37_); SNK_CHECK_GC(88);
+                                    "log_sinks.py", 88, "blocks");  SNK_CHECK_GC(88);
                         }
                                 SNK_DROP(made_88_37_);
                     }
@@ -558,8 +557,7 @@ void blocks()
                                 "blocks");  SNK_KEEP(made_89_35_); SNK_GC();
                         if (made_89_35_ != none) {
                             ::snk::_snakehead_log::_deliver(*made_89_35_, "log_sinks", 10,
-                                    "not wanted", "log_sinks.py", 89, "blocks");
-                                    SNK_KEEP(made_89_35_); SNK_CHECK_GC(89);
+                                    "not wanted", "log_sinks.py", 89, "blocks");  SNK_CHECK_GC(89);
                         }
                                 SNK_DROP(made_89_35_);
                     }
@@ -580,8 +578,7 @@ void blocks()
                                         "blocks");  SNK_KEEP(made_91_29_); SNK_GC();
                                 if (made_91_29_ != none) {
                                     ::snk::_snakehead_log::_deliver(*made_91_29_, "log_sinks", 20,
-                                            "3", "log_sinks.py", 91, "blocks");
-                                            SNK_KEEP(made_91_29_); SNK_CHECK_GC(91);
+                                            "3", "log_sinks.py", 91, "blocks");  SNK_CHECK_GC(91);
                                 }
                                         SNK_DROP(made_91_29_);
                             }
@@ -595,8 +592,7 @@ void blocks()
                                 "blocks");  SNK_KEEP(made_92_25_); SNK_GC();
                         if (made_92_25_ != none) {
                             ::snk::_snakehead_log::_deliver(*made_92_25_, "log_sinks", 20, "4",
-                                    "log_sinks.py", 92, "blocks");
-                                    SNK_KEEP(made_92_25_); SNK_CHECK_GC(92);
+                                    "log_sinks.py", 92, "blocks");  SNK_CHECK_GC(92);
                         }
                                 SNK_DROP(made_92_25_);
                     }
@@ -610,7 +606,7 @@ void blocks()
                         SNK_KEEP(made_93_21_); SNK_GC();
                 if (made_93_21_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_93_21_, "log_sinks", 20, "5",
-                            "log_sinks.py", 93, "blocks");  SNK_KEEP(made_93_21_); SNK_CHECK_GC(93);
+                            "log_sinks.py", 93, "blocks");  SNK_CHECK_GC(93);
                 }
                         SNK_DROP(made_93_21_);
             }
@@ -636,8 +632,7 @@ void blocks()
                             SNK_KEEP(made_97_25_); SNK_GC();
                     if (made_97_25_ != none) {
                         ::snk::_snakehead_log::_deliver(*made_97_25_, "log_sinks", 20, "6",
-                                "log_sinks.py", 97, "blocks");
-                                SNK_KEEP(made_97_25_); SNK_CHECK_GC(97);
+                                "log_sinks.py", 97, "blocks");  SNK_CHECK_GC(97);
                     }
                             SNK_DROP(made_97_25_);
                 }
@@ -654,7 +649,7 @@ void blocks()
                     SNK_KEEP(made_100_21_); SNK_GC();
             if (made_100_21_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_100_21_, "log_sinks", 20, "7", "log_sinks.py",
-                        100, "blocks");  SNK_KEEP(made_100_21_); SNK_CHECK_GC(100);
+                        100, "blocks");  SNK_CHECK_GC(100);
             }
                     SNK_DROP(made_100_21_);
         }
@@ -683,8 +678,7 @@ void logs_closure_8::operator()(::snk::_snakehead_log::Record* r)
                 "raising.<locals>.logs");  SNK_KEEP(made_109_32_); SNK_GC();
         if (made_109_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_109_32_, "log_sinks", 40, "from a sink",
-                    "log_sinks.py", 109, "raising.<locals>.logs");
-                    SNK_KEEP(made_109_32_); SNK_CHECK_GC(109);
+                    "log_sinks.py", 109, "raising.<locals>.logs");  SNK_CHECK_GC(109);
         }
                 SNK_DROP(made_109_32_);
     }
@@ -724,7 +718,7 @@ void raising()
                 SNK_KEEP(made_113_20_); SNK_GC();
         if (made_113_20_ != none) {
             ::snk::_snakehead_log::_deliver(*made_113_20_, "log_sinks", 20, "lost", "log_sinks.py",
-                    113, "raising");  SNK_KEEP(made_113_20_); SNK_CHECK_GC(113);
+                    113, "raising");  SNK_CHECK_GC(113);
         }
                 SNK_DROP(made_113_20_);
     }
@@ -735,7 +729,7 @@ void raising()
                 SNK_KEEP(made_114_24_); SNK_GC();
         if (made_114_24_ != none) {
             ::snk::_snakehead_log::_deliver(*made_114_24_, "log_sinks", 20, "lost too",
-                    "log_sinks.py", 114, "raising");  SNK_KEEP(made_114_24_); SNK_CHECK_GC(114);
+                    "log_sinks.py", 114, "raising");  SNK_CHECK_GC(114);
         }
                 SNK_DROP(made_114_24_);
     }
@@ -761,7 +755,7 @@ void raising()
                 SNK_KEEP(made_117_20_); SNK_GC();
         if (made_117_20_ != none) {
             ::snk::_snakehead_log::_deliver(*made_117_20_, "log_sinks", 20, "kept", "log_sinks.py",
-                    117, "raising");  SNK_KEEP(made_117_20_); SNK_CHECK_GC(117);
+                    117, "raising");  SNK_CHECK_GC(117);
         }
                 SNK_DROP(made_117_20_);
     }
@@ -775,7 +769,7 @@ void raising()
                 SNK_KEEP(made_119_17_); SNK_GC();
         if (made_119_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_119_17_, "log_sinks", 20, "a", "log_sinks.py",
-                    119, "raising");  SNK_KEEP(made_119_17_); SNK_CHECK_GC(119);
+                    119, "raising");  SNK_CHECK_GC(119);
         }
                 SNK_DROP(made_119_17_);
     }
@@ -786,7 +780,7 @@ void raising()
                 SNK_KEEP(made_120_17_); SNK_GC();
         if (made_120_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_120_17_, "log_sinks", 20, "b", "log_sinks.py",
-                    120, "raising");  SNK_KEEP(made_120_17_); SNK_CHECK_GC(120);
+                    120, "raising");  SNK_CHECK_GC(120);
         }
                 SNK_DROP(made_120_17_);
     }
@@ -811,8 +805,7 @@ void lambda_closure_10::operator()()
                 "main.<locals>.<lambda>");  SNK_KEEP(made_133_41_); SNK_GC();
         if (made_133_41_ != none) {
             ::snk::_snakehead_log::_deliver(*made_133_41_, "log_sinks", 20, "in a lambda",
-                    "log_sinks.py", 133, "main.<locals>.<lambda>");
-                    SNK_KEEP(made_133_41_); SNK_CHECK_GC(133);
+                    "log_sinks.py", 133, "main.<locals>.<lambda>");  SNK_CHECK_GC(133);
         }
                 SNK_DROP(made_133_41_);
     }

@@ -234,7 +234,7 @@ void main()
             SNK_KEEP(positive_1); SNK_CHECK(70);
     Int number_1 = py::init(parser_obj.make(), "12")->number();
             SNK_KEEP(number_1); SNK_CHECK_GC(70);
-    py::print(positive_1, number_1);  SNK_KEEP(number_1, positive_1); SNK_CHECK_GC(70);
+    py::print(positive_1, number_1);  SNK_CHECK_GC(70);
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, -1}};
                 SNK_KEEP(held);
@@ -255,7 +255,7 @@ void main()
     } SNK_EXCEPT(py::SyntaxError, e) {
         // L79: print("SyntaxError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
-        py::print("SyntaxError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(79);
+        py::print("SyntaxError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(79);
     } SNK_END_TRY
     // L80: print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
     list<Int> a = list<Int>{1};  SNK_KEEP(a);
@@ -265,8 +265,7 @@ void main()
     frozenset<Int> tmp_3 = py::frozenset_of(set<Int>{1});  SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
     list<str> old_1 = typing_names::old(a, b, c, d, &Parser::descriptor, tmp_3, "t");
             SNK_KEEP(old_1); SNK_DROP(b, c, d, tmp_3); SNK_CHECK(80);
-    py::print(old_1, typing_names::literal("lit"));
-            SNK_KEEP(old_1); SNK_DROP(old_1); SNK_CHECK_GC(80);
+    py::print(old_1, typing_names::literal("lit"));  SNK_DROP(old_1); SNK_CHECK_GC(80);
     py::print(
             typing_names::kind(std::variant<double, Int, str, std::monostate>{
             std::in_place_index<1>, 1}),
@@ -289,7 +288,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(numbers_1); SNK_CHECK(83);
-    py::print(n, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(83);
+    py::print(n, comp);  SNK_DROP(comp); SNK_CHECK_GC(83);
     Row* row = row_obj.make(py::KeyOrder<2>{0, 1}, 1, "x");  SNK_KEEP(row); SNK_GC();
     py::print(row->a);  SNK_DROP(row); SNK_CHECK_GC(85);
 }

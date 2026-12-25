@@ -44,7 +44,7 @@ SNK_SMALL void GetoptError::init_(str msg, str opt)
 {
     SNK_ROOTS_IN(py::ctx(), this, msg, opt);
 
-    py::set_exception_args(this, py::box(msg));  SNK_KEEP(msg);
+    py::set_exception_args(this, py::box(msg));
     this->msg = py::stored<str>(this, msg);
     this->opt = py::stored<str>(this, opt);
 }
@@ -79,7 +79,7 @@ std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str short
     list<str> names;
             SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, names, (Int) at, (str) item_1);
     if (longopts != none) {
-        names.extend(*longopts);  SNK_KEEP(longopts);
+        names.extend(*longopts);
     }
             SNK_DROP(longopts);
     Int at = 0;  SNK_KEEP(at);
@@ -144,7 +144,7 @@ std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str s
             SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, prog_args, names, (Int) at,
                     (str) arg);
     if (longopts != none) {
-        names.extend(*longopts);  SNK_KEEP(longopts);
+        names.extend(*longopts);
     }
             SNK_DROP(longopts);
     bool all_options_first = false;
@@ -176,7 +176,6 @@ std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str s
                     py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(99);
         } else if (all_options_first) {
             prog_args.extend(args.slice(at, py::int_constant<std::int64_t{9223372036854775807}>()));
-                    SNK_KEEP(at);
             break;
         } else {
             prog_args.append(arg);
@@ -205,7 +204,7 @@ Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<
     if (given) {
         // L119: opt, optarg = opt[:i], opt[i + 1:]
         std::pair<str, str> values_1 = std::pair<str, str>{opt.slice(0, i),
-                opt.slice(i.value() + 1, py::len(opt))};  SNK_KEEP(i);
+                opt.slice(i.value() + 1, py::len(opt))};
         opt = values_1.first;  SNK_KEEP(opt);
         optarg = values_1.second;  SNK_KEEP(optarg);
     }
@@ -247,9 +246,8 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
             SNK_ROOTS_IN(py::ctx(), opt, longopts, comp, (str) o, (list<str>) possibilities,
                     (str) unique_match);
     for (str o : longopts) {  SNK_KEEP(o);
-        if (o.startswith(opt)) {  SNK_KEEP(opt);
+        if (o.startswith(opt)) {
             comp.append(o);
-        } else {  SNK_KEEP(opt);
         }
     }
             SNK_DROP(longopts);
@@ -259,14 +257,12 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
                 py::format("option --", opt, " not recognized"), opt), 137);
     }
-    if (possibilities.contains(opt)) {  SNK_KEEP(opt);
+    if (possibilities.contains(opt)) {
         return {getopt::NONE_, opt};
-    } else {  SNK_KEEP(opt);
-        if (possibilities.contains(opt + "=")) {
-            return {getopt::ONE_, opt};
-        } else if (possibilities.contains(opt + "=?")) {
-            return {getopt::MAYBE_, opt};
-        }
+    } else if (possibilities.contains(opt + "=")) {
+        return {getopt::ONE_, opt};
+    } else if (possibilities.contains(opt + "=?")) {
+        return {getopt::MAYBE_, opt};
     }
     if (py::len(possibilities) > 1) {
         // L147: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {',
@@ -350,7 +346,7 @@ Int _short_has_arg(str opt, str shortopts)
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             if (opt == shortopts.unchecked(i_big_1.value()) && opt != ":") {

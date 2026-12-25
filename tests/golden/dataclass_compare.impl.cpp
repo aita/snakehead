@@ -353,12 +353,12 @@ void main()
     str item_1{};
     SNK_REQUIRE(seen.item(Cell{0, 0, 0}, item_1), 77);  SNK_KEEP(item_1); SNK_GC();
     py::print(snk_u, item_1, seen.contains(Cell{1, 2, 9}), seen);
-            SNK_KEEP(item_1, seen, snk_u); SNK_DROP(item_1, seen); SNK_CHECK_GC(77);
+            SNK_DROP(item_1, seen); SNK_CHECK_GC(77);
     dict<Move, Int> moves = dict<Move, Int>{{Move{Cell{0, 0, 0}, Cell{0, 1, 0}}, 1}};
             SNK_KEEP(moves);
     SNK_REQUIRE(moves.update(Move{Cell{0, 0, 5}, Cell{0, 1, 0}}, py::aug_add{}, 1), 79);  SNK_GC();
     py::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
-            SNK_KEEP(moves); SNK_DROP(moves); SNK_CHECK_GC(80);
+            SNK_DROP(moves); SNK_CHECK_GC(80);
     set<Tag*> tags = set<Tag*>{py::init_rooted(py::make<Tag>(), "a", "red", 0),
             py::init_rooted(py::make<Tag>(), "a", "blue", 0),
             py::init_rooted(py::make<Tag>(), "b", "", 0)};  SNK_KEEP(tags); SNK_GC();
@@ -372,18 +372,17 @@ void main()
                 py::init_rooted(py::make<Tag>(), "y", "", 0),
                 py::init_rooted(py::make<Tag>(), "x", "", 4)};  SNK_KEEP(held); SNK_GC();
         for (Tag* t : held) {  SNK_KEEP(t); SNK_GC_POLL(84);
-            by_tag.set(t, by_tag.get(t, 0) + 1);  SNK_KEEP(t);
+            by_tag.set(t, by_tag.get(t, 0) + 1);
         }
     }
-    py::print(by_tag);  SNK_KEEP(by_tag); SNK_DROP(by_tag); SNK_CHECK_GC(86);
+    py::print(by_tag);  SNK_DROP(by_tag); SNK_CHECK_GC(86);
 
     Version* v1 = py::init_rooted(py::make<Version>(), 1, 2, "beta");  SNK_KEEP(v1); SNK_GC();
     Version* v2 = py::init_rooted(version_obj.make(), 1, 10, "");  SNK_KEEP(v2); SNK_GC();
     py::print(v1->lt_(v2), v1->le_(v2), v1->gt_(v2), v1->ge_(v2),
             v1->eq_(py::init_rooted(version_obj_1.make(), 1, 2, "")),
             v1->le_(py::init_rooted(version_obj_2.make(), 1, 2, "")),
-            v1->lt_(py::init_rooted(version_obj_3.make(), 1, 2, "")));
-            SNK_KEEP(v2); SNK_DROP(v2); SNK_GC();
+            v1->lt_(py::init_rooted(version_obj_3.make(), 1, 2, "")));  SNK_DROP(v2); SNK_GC();
     Release* r1 = py::init_rooted(release_obj.make(), v1, 0.5);
             SNK_KEEP(r1); SNK_DROP(v1); SNK_GC();
     Release* r2 = py::init_rooted(release_obj_1.make(),
@@ -392,16 +391,16 @@ void main()
             r1->ge_(py::init_rooted(release_obj_2.make(),
             py::init_rooted(py::make<Version>(), 1, 2, ""), 0.5)),
             py::init_rooted(release_obj_3.make(), py::init_rooted(py::make<Version>(), 0, 9, ""),
-            9.0)->lt_(r1), r1->le_(r1));  SNK_KEEP(r1, r2); SNK_DROP(r1, r2); SNK_GC();
+            9.0)->lt_(r1), r1->le_(r1));  SNK_DROP(r1, r2); SNK_GC();
     Stamp s1{1, 0.5};  SNK_KEEP(s1);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(95);
     py::print(s1.lt_(Stamp{1, 0.75}), s1.ge_(Stamp{0, 9.0}), Stamp{1, nan}.lt_(s1),
-            Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));  SNK_KEEP(s1); SNK_DROP(s1); SNK_GC();
+            Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));  SNK_DROP(s1); SNK_GC();
 
     Handle* h1 = py::init_rooted(py::make<Handle>(), 1);  SNK_KEEP(h1); SNK_GC();
     Handle* h2 = py::init_rooted(py::make<Handle>(), 1);  SNK_KEEP(h2); SNK_GC();
     py::print(h1 == h2, true, h1 != h2, py::py_contains(list<Handle*>{h2}, h1),
-            py::py_contains(list<Handle*>{h2, h1}, h1));  SNK_KEEP(h1); SNK_DROP(h1, h2); SNK_GC();
+            py::py_contains(list<Handle*>{h2, h1}, h1));  SNK_DROP(h1, h2); SNK_GC();
 
     Group* g1 = py::init_rooted(py::make<Group>(), set<str>{"ann", "bob"},
             std::variant<Int, str>{std::in_place_index<0>, 1}, nullptr);  SNK_KEEP(g1); SNK_GC();

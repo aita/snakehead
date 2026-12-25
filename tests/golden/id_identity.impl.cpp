@@ -76,23 +76,23 @@ void main()
     Node* b = a;  SNK_KEEP(b);
     Node* c = py::init(node_obj_1.make(), 1);  SNK_KEEP(c); SNK_GC();
     py::print(py::id_of(a) == py::id_of(b), py::id_of(a) == py::id_of(c),
-            py::id_of(a) != py::id_of(c));  SNK_KEEP(a, b, c); SNK_GC();
+            py::id_of(a) != py::id_of(c));  SNK_GC();
     list<Int> xs{1};  SNK_KEEP(xs);
     list<Int> ys = xs;  SNK_KEEP(ys);
     list<Int> zs{1};  SNK_KEEP(zs);
     py::print(py::id_of(xs) == py::id_of(ys), py::id_of(xs) == py::id_of(zs), py::py_eq(xs, zs));
-            SNK_KEEP(xs, ys, zs); SNK_DROP(xs, ys, zs); SNK_GC();
+            SNK_DROP(xs, ys, zs); SNK_GC();
     dict<str, Int> d;  SNK_KEEP(d);
     set<Int> s = set<Int>{1, 2};  SNK_KEEP(s);
     bytearray ba = bytearray::of_view(py::bytes_literal<"x">());  SNK_KEEP(ba); SNK_GC();
     py::print(py::id_of(d) == py::id_of(d), py::id_of(s) == py::id_of(s),
-            py::id_of(ba) == py::id_of(ba));  SNK_KEEP(ba, d, s); SNK_DROP(ba, d, s); SNK_GC();
+            py::id_of(ba) == py::id_of(ba));  SNK_DROP(ba, d, s); SNK_GC();
     dict<Int, str> seen = dict<Int, str>{{py::id_of(a), "a"}, {py::id_of(c), "c"}};
-            SNK_KEEP(seen, a, c); SNK_DROP(a, c); SNK_GC();
+            SNK_KEEP(seen); SNK_DROP(a, c); SNK_GC();
     // L29: print(seen[id(b)], len(seen))
     str item_1{};
-    SNK_REQUIRE(seen.item(py::id_of(b), item_1), 29);  SNK_KEEP(b, item_1); SNK_DROP(b); SNK_GC();
-    py::print(item_1, py::len(seen));  SNK_KEEP(item_1); SNK_DROP(item_1, seen); SNK_CHECK_GC(29);
+    SNK_REQUIRE(seen.item(py::id_of(b), item_1), 29);  SNK_KEEP(item_1); SNK_DROP(b); SNK_GC();
+    py::print(item_1, py::len(seen));  SNK_DROP(item_1, seen); SNK_CHECK_GC(29);
     ValueError* err;
     SNK_TRY {
         // L31: raise ValueError("v")
@@ -100,14 +100,14 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         err = e;  SNK_KEEP(err);
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
-    py::print(py::id_of(err) == py::id_of(err));  SNK_KEEP(err); SNK_DROP(err); SNK_GC();
+    py::print(py::id_of(err) == py::id_of(err));  SNK_DROP(err); SNK_GC();
     list<Node*> below;  SNK_KEEP(below);
     id_identity::fill(below, 300);  SNK_CHECK(39);
     list<Node*> keep;  SNK_KEEP(keep);
     id_identity::fill(keep, 50);  SNK_CHECK(41);
     list<Int> comp;  SNK_KEEP(comp);
     for (Node* x : keep) {  SNK_KEEP(x); SNK_GC_POLL(42);
-        comp.append(py::id_of(x));  SNK_KEEP(x);
+        comp.append(py::id_of(x));
     }
     list<Int> ids = comp;  SNK_KEEP(ids); SNK_DROP(comp);
     below.clear();  SNK_GC();
@@ -139,7 +139,7 @@ void main()
             SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+                SNK_KEEP(k_range_1); SNK_GC();
         Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(49);
@@ -174,7 +174,7 @@ void main()
     }
             SNK_DROP(keep);
     // L52: print(same, total, len(set(ids)), len(below))
-    set<Int> tmp_3 = py::set_of(ids);  SNK_KEEP(tmp_3, ids); SNK_DROP(ids); SNK_CHECK_GC(52);
+    set<Int> tmp_3 = py::set_of(ids);  SNK_KEEP(tmp_3); SNK_DROP(ids); SNK_CHECK_GC(52);
     py::print(same, total, py::len(tmp_3), py::len(below));  SNK_DROP(below, tmp_3); SNK_GC();
 }
 

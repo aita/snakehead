@@ -87,7 +87,7 @@ void Shelf::init_(Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(43);
@@ -176,7 +176,7 @@ void main()
     py::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78);
     // L79: print(Derived(4).twice())
     Int twice_1 = py::init(derived_obj.make(), 4)->twice();  SNK_KEEP(twice_1); SNK_CHECK_GC(79);
-    py::print(twice_1);  SNK_KEEP(twice_1); SNK_CHECK_GC(79);
+    py::print(twice_1);  SNK_CHECK_GC(79);
     Cursor* c = py::init(cursor_obj.make());  SNK_KEEP(c); SNK_GC();
     c->move(3);
     // L82: print(c.move(4))

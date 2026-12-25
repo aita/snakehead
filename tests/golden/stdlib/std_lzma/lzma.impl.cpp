@@ -193,7 +193,7 @@ void LZMAFile::init_(
             mode == "xb") {
         compressor = py::init_rooted(py::make<::snk::_lzma::LZMACompressor>(),
                 format == none ? Int(::snk::_lzma::FORMAT_XZ) : *format, check, preset, filters);
-                SNK_KEEP(compressor, format); SNK_CHECK(135);
+                SNK_KEEP(compressor); SNK_CHECK(135);
     } else {
         // L137: raise ValueError(f"Invalid mode: {mode!r}")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -212,7 +212,7 @@ void LZMAFile::init_(
             LzmaDecoder_* _lzmadecoder_1 =
                     py::init_rooted(py::make<LzmaDecoder_>(),
                     format == none ? Int(::snk::_lzma::FORMAT_AUTO) : *format, filters);
-                    SNK_KEEP(format); SNK_CHECK(142);
+                    SNK_CHECK(142);
             decoder = _lzmadecoder_1;  SNK_KEEP(decoder);
         } SNK_EXCEPT_OF(Exception, (ValueError, ::snk::_lzma::LZMAError, TypeError)) {
             _abandon();  SNK_CHECK(144);
@@ -293,7 +293,7 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
     //         preset=preset, filters=filters)
     LZMAFile* lzmafile_1 = py::init_rooted(py::make<LZMAFile>(), filename, mode.replace("t", ""),
             format, check, preset, filters);  SNK_KEEP(lzmafile_1); SNK_CHECK(197);
-    file = py::box(lzmafile_1);  SNK_KEEP(file, lzmafile_1);
+    file = py::box(lzmafile_1);  SNK_KEEP(file);
     // L198: if text:
     //           return as_text(file, encoding, errors, newline)
     bool tmp_1 = py::dyn::truth(text);  SNK_CHECK(198);
@@ -301,7 +301,7 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
         // L199: return as_text(file, encoding, errors, newline)
         ::snk::compression::_streams::CompressedFile* tmp_2 =
                 py::dyn::to_object<::snk::compression::_streams::CompressedFile>(file, false);
-                SNK_KEEP(file); SNK_CHECK(199);
+                SNK_CHECK(199);
         ::snk::io::TextIOWrapper* as_text_1 =
                 ::snk::compression::_streams::as_text(tmp_2, encoding, errors, newline);
                 SNK_CHECK(199);

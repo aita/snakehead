@@ -45,7 +45,7 @@ void main()
             comp.set(f_1, f_2);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(11);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(11);
     dict<Int, Int> d;
     // L13: d[f("key", 1)] = f("value", 2)
     Int f_3 = dict_comp_order::f("value", 2);  SNK_CHECK(13);

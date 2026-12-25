@@ -48,23 +48,23 @@ f 230 240 56 show
 243 60 def main() -> None:
 261 61 p = Point(3, 0.5)
 262 62 print(p, p.x, p.y, p == Point(3, 0.5), Point(y=1.5, x=2), Empty())
-264 63 movie: Movie = {"title": "Alien", "year": 1979}
-265 64 part: Partial = {"size": 3}
-266 65 print(movie, movie["year"], part, part.get("name"), "name" in part)
-270 66 more: More = {"id": 1, "note": "n"}
-273 67 print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
-278 68 most: Most = {"last": True, "id": 4}
-280 69 print(most, most["last"])
-281 70 both: Both = {"title": "Aliens", "year": 1986, "rate": 8.5}
-283 71 both["size"] = 9
-284 72 print(both)
-286 73 print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
-294 74 print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4, times=3))
-299 75 try:
-301 76 print(ratio(1, 0.0))
-l 300 303
-305 78 print(e)
-l 304 307
-f 244 308 60 main
-311 81 main()
-f 312 316 1 <module>
+263 63 movie: Movie = {"title": "Alien", "year": 1979}
+264 64 part: Partial = {"size": 3}
+265 65 print(movie, movie["year"], part, part.get("name"), "name" in part)
+269 66 more: More = {"id": 1, "note": "n"}
+272 67 print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
+276 68 most: Most = {"last": True, "id": 4}
+278 69 print(most, most["last"])
+279 70 both: Both = {"title": "Aliens", "year": 1986, "rate": 8.5}
+281 71 both["size"] = 9
+282 72 print(both)
+284 73 print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
+292 74 print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4, times=3))
+297 75 try:
+299 76 print(ratio(1, 0.0))
+l 298 301
+303 78 print(e)
+l 302 305
+f 244 306 60 main
+309 81 main()
+f 310 314 1 <module>

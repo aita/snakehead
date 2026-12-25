@@ -113,7 +113,7 @@ void main()
     bool _bool_6 = part_operand_6->snk_u_ZuZubool_Zu();  SNK_CHECK(43);
     T* part_chosen_6 = _bool_6 ? part_operand_6 : other;  SNK_DROP(other, part_operand_6);
     str snk_u_1 = part_chosen_6->name;
-    py::print(snk_u, result_1, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(43);
+    py::print(snk_u, result_1, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(43);
 }
 
 // or_operand_read_once.py's top, which the initialisation runs.
@@ -140,7 +140,7 @@ void snk_h_top()
     T* part_chosen_2 = _bool_2 ? part_operand_2 : or_operand_read_once::current;
             SNK_DROP(part_operand_2);
     str snk_u_1 = part_chosen_2->name;
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(48);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(48);
 }
 
 // The module's initialisation (or_operand_read_once.py's top): it runs once, at the first import of

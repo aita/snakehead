@@ -97,7 +97,6 @@ void snk_h_top()
                     !py::py_eq(Optional<V>{py::some, V{1}}, v_3),
                     py::py_eq(v_4, Optional<V>{py::nothing}),
                     py::py_eq(Optional<V>{py::nothing}, v_5), py::py_eq(v_6, v_7));
-                    SNK_KEEP(v_1, v_2, v_3, v_4, v_5, v_6, v_7);
                     SNK_DROP(v_1, v_2, v_3, v_4, v_5, v_6, v_7);
             // L32: e = gete(k)
             Int k_2 = eq_with_none_fields::k;  SNK_KEEP(k_2);
@@ -110,7 +109,7 @@ void snk_h_top()
             E* e_3 = eq_with_none_fields::e;  SNK_KEEP(e_3);
             bool value_1 =
                     py::py_eq(e_3, py::init_rooted(py::make<E>(), 1, Optional<V>{py::nothing},
-                    nullptr));  SNK_KEEP(e_3); SNK_DROP(e_3); SNK_CHECK(33);
+                    nullptr));  SNK_DROP(e_3); SNK_CHECK(33);
             E* e_4 = py::init_rooted(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
             E* e_5 = eq_with_none_fields::e;
             bool ne_1 = !py::py_eq(e_4, e_5);  SNK_CHECK(33);

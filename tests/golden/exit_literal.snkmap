@@ -36,10 +36,10 @@ l 116 120
 122 40 with Loud():
 f 107 124 39 loud
 127 44 print(after(), narrowed(), loud("3"))
-138 45 try:
-139 46 loud("c")
-l 139 140
-142 48 print(e)
-l 141 144
-f 128 145 1 <module>
-149 44 print(after(), narrowed(), loud("3"))
+137 45 try:
+138 46 loud("c")
+l 138 139
+141 48 print(e)
+l 140 143
+f 128 144 1 <module>
+148 44 print(after(), narrowed(), loud("3"))

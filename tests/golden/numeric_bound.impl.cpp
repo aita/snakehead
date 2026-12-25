@@ -41,7 +41,7 @@ void snk_h_top()
             SNK_ROOTS(poly_1, poly_5, (Int) total_1, (Int) dot_1, (Int) snk_u, (Int) snk_u_2,
                     (Int) snk_u_3, (Int) snk_u_4, (Int) flip_1, (Int) add_1, (Int) snk_u_5);
     py::print(poly_1, poly_2, static_cast<std::int64_t>(poly_3), static_cast<std::int64_t>(poly_4),
-            poly_5);  SNK_KEEP(poly_1, poly_5); SNK_CHECK_GC(51);
+            poly_5);  SNK_CHECK_GC(51);
     // L52: print(
     //          total([1, 2], 0),
     //          total([1.5, 2.5], 0.0),
@@ -89,7 +89,7 @@ void snk_h_top()
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
             py::line_arg(flip_1),
             py::line_arg(flip_2), static_cast<std::int64_t>(
-            py::line_arg(flip_3)));  SNK_KEEP(snk_u, snk_u_2, snk_u_3, snk_u_4); SNK_CHECK_GC(67);
+            py::line_arg(flip_3)));  SNK_CHECK_GC(67);
     // L69: print(scaled(i8(100), 1.5), scaled(2, u8(100)))
     std::pair<std::int8_t, double> scaled_1 =
             numeric_bound::scaled<std::int8_t, double>(static_cast<std::int8_t>(100), 1.5);
@@ -115,7 +115,7 @@ void snk_h_top()
     std::int32_t largest_1 = numeric_bound::largest<std::int32_t>(static_cast<std::int32_t>(4),
             static_cast<std::int32_t>(7));  SNK_CHECK(76);
     py::print(add_1, add_2, static_cast<std::int64_t>(add_3), snk_u_5, static_cast<std::int64_t>(
-            py::line_arg(largest_1)));  SNK_KEEP(add_1, snk_u_5); SNK_CHECK_GC(76);
+            py::line_arg(largest_1)));  SNK_CHECK_GC(76);
 }
 
 // The module's initialisation (numeric_bound.py's top): it runs once, at the first import of the

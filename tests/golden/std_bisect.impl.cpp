@@ -59,8 +59,7 @@ void main()
                     Optional<Int>{py::nothing});  SNK_KEEP(bisect_right_1); SNK_CHECK(16);
             Int bisect_1 = ::snk::bisect::bisect<Int>(xs, x, 0, Optional<Int>{py::nothing});
                     SNK_CHECK(16);
-            py::print(x, bisect_left_1, bisect_right_1, bisect_1);
-                    SNK_KEEP(bisect_left_1, bisect_right_1, x); SNK_CHECK(16);
+            py::print(x, bisect_left_1, bisect_right_1, bisect_1);  SNK_CHECK(16);
         }
     }
     // L17: print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4),
@@ -73,14 +72,13 @@ void main()
             SNK_KEEP(bisect_left_3); SNK_CHECK(17);
     Int bisect_right_3 = ::snk::bisect::bisect_right<Int>(xs, 9, 7, Optional<Int>{py::nothing});
             SNK_CHECK(17);
-    py::print(bisect_left_2, bisect_right_2, bisect_left_3, bisect_right_3);
-            SNK_KEEP(bisect_left_2, bisect_left_3, bisect_right_2); SNK_CHECK_GC(17);
+    py::print(bisect_left_2, bisect_right_2, bisect_left_3, bisect_right_3);  SNK_CHECK_GC(17);
     // L18: print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
     Int bisect_left_4 = ::snk::bisect::bisect_left<Int>(xs, 2, 0, Optional<Int>{py::some, -1});
             SNK_KEEP(bisect_left_4); SNK_CHECK(18);
     Int bisect_right_4 = ::snk::bisect::bisect_right<Int>(xs, 2, 5, Optional<Int>{py::some, 2});
             SNK_DROP(xs); SNK_CHECK(18);
-    py::print(bisect_left_4, bisect_right_4);  SNK_KEEP(bisect_left_4); SNK_CHECK_GC(18);
+    py::print(bisect_left_4, bisect_right_4);  SNK_CHECK_GC(18);
     // L19: print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
     list<str> comp;  SNK_KEEP(comp);
     {
@@ -91,7 +89,7 @@ void main()
             comp.append(grade_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(19);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(19);
     list<Int> ys;  SNK_KEEP(ys);
     {
         auto&& held_3 = [] {
@@ -111,11 +109,11 @@ void main()
             ::snk::bisect::insort<Int>(ys, v, 0, Optional<Int>{py::nothing});  SNK_CHECK(22);
         }
     }
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(23);
+    py::print(ys);  SNK_CHECK_GC(23);
     ::snk::bisect::insort_left<Int>(ys, 4, 0, Optional<Int>{py::nothing});  SNK_CHECK(24);
     ::snk::bisect::insort_right<Int>(ys, 4, 0, Optional<Int>{py::some, py::len(ys)});
             SNK_CHECK(25);
-    py::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(26);
+    py::print(ys);  SNK_DROP(ys); SNK_CHECK_GC(26);
     list<str> words{"apple", "fig", "kiwi"};  SNK_KEEP(words);
     ::snk::bisect::insort<str>(words, "grape", 0, Optional<Int>{py::nothing});  SNK_CHECK(28);
     // L29: print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
@@ -123,15 +121,14 @@ void main()
             Optional<Int>{py::nothing});  SNK_KEEP(bisect_left_5); SNK_CHECK(29);
     Int bisect_right_5 = ::snk::bisect::bisect_right<str>(words, "zzz", 0,
             Optional<Int>{py::nothing});  SNK_CHECK(29);
-    py::print(words, bisect_left_5, bisect_right_5);
-            SNK_KEEP(bisect_left_5, words); SNK_DROP(words); SNK_CHECK_GC(29);
+    py::print(words, bisect_left_5, bisect_right_5);  SNK_DROP(words); SNK_CHECK_GC(29);
     list<double> fs{0.5, 1.5, 2.5};  SNK_KEEP(fs);
     // L31: print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
     Int bisect_left_6 = ::snk::bisect::bisect_left<double>(fs, 1.5, 0, Optional<Int>{py::nothing});
             SNK_KEEP(bisect_left_6); SNK_CHECK(31);
     Int bisect_right_6 = ::snk::bisect::bisect_right<double>(fs, -0.0, 0,
             Optional<Int>{py::nothing});  SNK_DROP(fs); SNK_CHECK(31);
-    py::print(bisect_left_6, bisect_right_6);  SNK_KEEP(bisect_left_6); SNK_CHECK_GC(31);
+    py::print(bisect_left_6, bisect_right_6);  SNK_CHECK_GC(31);
     list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"},
             std::pair<Int, str>{2, "d"}};  SNK_KEEP(pairs);
     // L33: print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))
@@ -141,7 +138,7 @@ void main()
     Int bisect_right_7 = ::snk::bisect::bisect_right<std::pair<Int, str>>(pairs,
             std::pair<Int, str>{2, "b"}, 0, Optional<Int>{py::nothing});
             SNK_DROP(pairs); SNK_CHECK(33);
-    py::print(bisect_left_7, bisect_right_7);  SNK_KEEP(bisect_left_7); SNK_CHECK_GC(33);
+    py::print(bisect_left_7, bisect_right_7);  SNK_CHECK_GC(33);
 }
 
 }  // namespace snk::std_bisect

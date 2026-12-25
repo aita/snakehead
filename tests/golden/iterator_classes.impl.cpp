@@ -458,9 +458,8 @@ void main()
     Int _next_1 = c->snk_u_ZuZunext_Zu();  SNK_KEEP(_next_1); SNK_CHECK(62);
     Iterator<Int>* _snk_iterate_1 = c->_snk_iterate();  SNK_KEEP(_snk_iterate_1); SNK_CHECK_GC(62);
     Optional<Int> tmp_1 = py::next_or(_snk_iterate_1, Optional<Int>{py::nothing});
-            SNK_KEEP(tmp_1, _snk_iterate_1); SNK_DROP(_snk_iterate_1); SNK_CHECK_GC(62);
-    py::print(_next_1, iterator_classes::union_text_(tmp_1));
-            SNK_KEEP(_next_1); SNK_DROP(tmp_1); SNK_CHECK_GC(62);
+            SNK_KEEP(tmp_1); SNK_DROP(_snk_iterate_1); SNK_CHECK_GC(62);
+    py::print(_next_1, iterator_classes::union_text_(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(62);
     Int x;  SNK_KEEP(x);
     // L63: for x in c:
     //          print(x)
@@ -470,14 +469,14 @@ void main()
     Iterator<Int>* generator_1 = _snk_iterate_2;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(63);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(64);
+            py::print(x);  SNK_CHECK(64);
             if (x == 4) {
                 break;
             }
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(63);
     // L67: print([x * 10 for x in c], next(c, -1))
     list<Int> comp;  SNK_KEEP(comp);
@@ -491,11 +490,11 @@ void main()
         }
                 SNK_KEEP(x_2);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(67);
     Iterator<Int>* _snk_iterate_4 = c->_snk_iterate();  SNK_CHECK(67);
     Int tmp_2 = py::next_or(_snk_iterate_4, -1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-    py::print(comp, tmp_2);  SNK_KEEP(comp, tmp_2); SNK_DROP(comp); SNK_CHECK_GC(67);
+    py::print(comp, tmp_2);  SNK_DROP(comp); SNK_CHECK_GC(67);
     SNK_TRY {
         c->snk_u_ZuZunext_Zu();  SNK_CHECK(69);
     } SNK_EXCEPT(StopIteration) {
@@ -508,11 +507,11 @@ void main()
     Iterator<Int>* generator_3 = _snk_iterate_5;  SNK_KEEP(generator_3);
     SNK_TRY {
         while (generator_3->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(72);
-            py::print("doubled", x);  SNK_KEEP(x); SNK_CHECK(73);
+            py::print("doubled", x);  SNK_CHECK(73);
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(72);
     // L74: print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -527,7 +526,7 @@ void main()
         }
                 SNK_KEEP(elt);
     } SNK_FINALLY {
-        py::close_generator(generator_4);  SNK_KEEP(generator_4); SNK_GC();
+        py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(74);
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
@@ -547,7 +546,7 @@ void main()
         }
                 SNK_KEEP(elt_2);
     } SNK_FINALLY {
-        py::close_generator(generator_5);  SNK_KEEP(generator_5); SNK_GC();
+        py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(74);
     if (!seen_of_comp) {
         max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(74);
@@ -564,7 +563,7 @@ void main()
         }
                 SNK_KEEP(elt_3);
     } SNK_FINALLY {
-        py::close_generator(generator_6);  SNK_KEEP(generator_6); SNK_GC();
+        py::close_generator(generator_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(74);
     comp_2.sort(false);  SNK_GC();
     list<Int> comp_3;  SNK_KEEP(comp_3);
@@ -579,11 +578,10 @@ void main()
         }
                 SNK_KEEP(elt_4);
     } SNK_FINALLY {
-        py::close_generator(generator_7);  SNK_KEEP(generator_7); SNK_GC();
+        py::close_generator(generator_7);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_7); SNK_CHECK(74);
     py::print(sum_of_comp, max_of_comp, comp_2, comp_3);
-            SNK_KEEP(comp_2, comp_3, max_of_comp, sum_of_comp); SNK_DROP(comp_2, comp_3);
-            SNK_CHECK_GC(74);
+            SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(74);
     Lines* lines = py::init_rooted(py::make<Lines>(), "a\nb\nc");
             SNK_KEEP(lines); SNK_CHECK_GC(75);
     // L76: print(next(lines))
@@ -596,11 +594,11 @@ void main()
     Iterator<str>* generator_8 = _iter_1;  SNK_KEEP(generator_8);
     SNK_TRY {
         while (generator_8->next(line)) {  SNK_KEEP(line); SNK_GC_POLL(77);
-            py::print("line", line);  SNK_KEEP(line); SNK_CHECK(78);
+            py::print("line", line);  SNK_CHECK(78);
         }
                 SNK_KEEP(line);
     } SNK_FINALLY {
-        py::close_generator(generator_8);  SNK_KEEP(generator_8); SNK_GC();
+        py::close_generator(generator_8);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_8, line); SNK_CHECK(77);
     Bag* bag = py::init(bag_obj.make(), 2);  SNK_KEEP(bag); SNK_GC();
     // L80: print([(a, b) for a in bag for b in bag])
@@ -624,14 +622,14 @@ void main()
                 }
                         SNK_KEEP(b);
             } SNK_FINALLY {
-                py::close_generator(generator_10);  SNK_KEEP(generator_10);
+                py::close_generator(generator_10);
             } SNK_END_GUARD  SNK_DROP(generator_10); SNK_CHECK(80);
         }
                 SNK_KEEP(a);
     } SNK_FINALLY {
-        py::close_generator(generator_9);  SNK_KEEP(generator_9); SNK_GC();
+        py::close_generator(generator_9);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(bag, generator_9); SNK_CHECK(80);
-    py::print(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(80);
+    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(80);
     Int count81_16 = 0;  SNK_KEEP(count81_16);
     Int counted81_16;  SNK_KEEP(counted81_16);
     // L81: for i, x in enumerate(Count(2)):
@@ -646,11 +644,11 @@ void main()
             Int i = values_1.first;
             x = values_1.second;  SNK_KEEP(x);
             count81_16 += 1;  SNK_KEEP(count81_16);
-            py::print(i, x);  SNK_KEEP(x); SNK_CHECK(82);
+            py::print(i, x);  SNK_CHECK(82);
         }
                 SNK_KEEP(counted81_16);
     } SNK_FINALLY {
-        py::close_generator(generator_11);  SNK_KEEP(generator_11); SNK_GC();
+        py::close_generator(generator_11);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_11); SNK_CHECK(81);
     // L83: print(list(itertools.islice(Count(100), 3)))
     list<Int> comp_5;  SNK_KEEP(comp_5);
@@ -667,21 +665,21 @@ void main()
         }
                 SNK_KEEP(elt_5);
     } SNK_FINALLY {
-        py::close_generator(generator_12);  SNK_KEEP(generator_12); SNK_GC();
+        py::close_generator(generator_12);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_12); SNK_CHECK(83);
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(83);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(83);
     SNK_TRY {
         iterator_classes::Broken_Zusnk_iterate* Broken_snk_iterate_1 =
                 py::make<iterator_classes::Broken_Zusnk_iterate>(
                 py::make<Broken>()->snk_u_ZuZuiter_Zu());  SNK_KEEP(Broken_snk_iterate_1);
         while (Broken_snk_iterate_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(85);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(86);
+            py::print(x);  SNK_CHECK(86);
         }
                 SNK_KEEP(x); SNK_DROP(Broken_snk_iterate_1); SNK_CHECK(85);
     } SNK_EXCEPT(ValueError, e) {
         // L88: print("caught", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(88);
-        py::print("caught", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(88);
+        py::print("caught", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(88);
     } SNK_END_TRY
     Count* shared = py::init(py::make<Doubled>(), 2);  SNK_KEEP(shared);
     // L90: print([x for x in shared])
@@ -697,9 +695,9 @@ void main()
         }
                 SNK_KEEP(x_3);
     } SNK_FINALLY {
-        py::close_generator(generator_13);  SNK_KEEP(generator_13); SNK_GC();
+        py::close_generator(generator_13);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_13); SNK_CHECK(90);
-    py::print(comp_6);  SNK_KEEP(comp_6); SNK_DROP(comp_6); SNK_CHECK_GC(90);
+    py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(90);
 }
 
 // iterator_classes.py's top, which the initialisation runs.

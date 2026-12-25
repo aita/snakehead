@@ -406,7 +406,6 @@ void show(Top* t)
     str early_1 = attr_narrowing::early(t);  SNK_CHECK(206);
     Int chained_1 = attr_narrowing::chained(t);  SNK_CHECK(206);
     py::print(speed_1, deep_speed_1, gear_name_1, not_swimming_1, early_1, chained_1);
-            SNK_KEEP(deep_speed_1, gear_name_1, not_swimming_1, speed_1);
             SNK_DROP(gear_name_1, not_swimming_1); SNK_CHECK_GC(206);
     if (t->mid->leaf != none) {
         // L208: print("leaf", t.mid.leaf.v + 1)
@@ -436,8 +435,7 @@ void more(Top* t)
             SNK_KEEP(survives_plain_code_1); SNK_CHECK_GC(214);
     Int one_constant_1 = attr_narrowing::one_constant(t);  SNK_CHECK(214);
     py::print(leaf_else_1, survives_plain_code_1, one_constant_1);
-            SNK_KEEP(leaf_else_1, survives_plain_code_1); SNK_DROP(survives_plain_code_1);
-            SNK_CHECK_GC(214);
+            SNK_DROP(survives_plain_code_1); SNK_CHECK_GC(214);
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
     str leaving_branch_runs_code_1 = attr_narrowing::leaving_branch_runs_code(t);
             SNK_KEEP(leaving_branch_runs_code_1); SNK_CHECK(215);
@@ -445,7 +443,6 @@ void more(Top* t)
             SNK_KEEP(elif_after_call_1); SNK_CHECK(215);
     Int assigned_path_1 = attr_narrowing::assigned_path(t);  SNK_DROP(t); SNK_CHECK(215);
     py::print(leaving_branch_runs_code_1, elif_after_call_1, assigned_path_1);
-            SNK_KEEP(elif_after_call_1, leaving_branch_runs_code_1);
             SNK_DROP(leaving_branch_runs_code_1); SNK_CHECK_GC(215);
 }
 
@@ -478,7 +475,7 @@ void main()
             py::init(py::make<Node>(), 1, py::init(py::make<Node>(), 2,
             py::init(py::make<Node>(), 3, nullptr))))->walk_to_end();
             SNK_KEEP(walk_to_end_1); SNK_CHECK_GC(222);
-    py::print(walk_to_end_1);  SNK_KEEP(walk_to_end_1); SNK_CHECK_GC(222);
+    py::print(walk_to_end_1);  SNK_CHECK_GC(222);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -173,7 +173,7 @@ SNK_SMALL Optional<str> find(Int k, bool missing_ok)
 
     if (k > 0) {
         // L82: return "v" + str(k)
-        str value_1 = py::format("v", k);  SNK_KEEP(value_1, k); SNK_CHECK_GC(82);
+        str value_1 = py::format("v", k);  SNK_KEEP(value_1); SNK_CHECK_GC(82);
         return Optional<str>{py::some, value_1};
     }
     if (missing_ok) {
@@ -204,8 +204,7 @@ void main()
             SNK_KEEP(describe_1); SNK_CHECK_GC(89);
     str describe_2 = features_structural::describe<Circle*>(py::init(circle_obj.make(), 2.0));
             SNK_KEEP(describe_2); SNK_CHECK_GC(89);
-    py::print(describe_1, describe_2);
-            SNK_KEEP(describe_1, describe_2); SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(89);
+    py::print(describe_1, describe_2);  SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(89);
     list<Shape*> shapes{py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)),
             py::make<Shape_of<Circle*>>(py::init(py::make<Circle>(), 1.0))};  SNK_KEEP(shapes);
     // L91: print([describe(s) for s in shapes])
@@ -216,35 +215,35 @@ void main()
         comp.append(describe_3);
     }
             SNK_DROP(shapes);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(91);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(91);
 
     Point p{1, 2};  SNK_KEEP(p);
     // L94: print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
     Int norm1_1 = p.norm1();  SNK_KEEP(norm1_1); SNK_CHECK(94);
     py::print(p, p.x, p.y, norm1_1, p.eq_(Point{1, 2}), Point{1, 0}.lt_(Point{1, 1}));
-            SNK_KEEP(norm1_1, p); SNK_CHECK_GC(94);
+            SNK_CHECK_GC(94);
     py::print(Point{p.x, 9});  SNK_CHECK_GC(95);
     dict<Point, str> seen = dict<Point, str>{{p, "a"}};  SNK_KEEP(seen); SNK_DROP(p);
     // L97: print(seen[Point(1, 2)])
     str item_1{};
     SNK_REQUIRE(seen.item(Point{1, 2}, item_1), 97);  SNK_KEEP(item_1); SNK_DROP(seen); SNK_GC();
-    py::print(item_1);  SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(97);
+    py::print(item_1);  SNK_DROP(item_1); SNK_CHECK_GC(97);
 
     Movie* m = movie_obj.make(py::KeyOrder<2>{0}, "T", Int{});  SNK_KEEP(m); SNK_GC();
     py::print(m, py::has_key(m, 1),
             features_structural::union_text_(py::has_key(m, 1) ? Optional<Int>{py::some, m->year}
             : Optional<Int>{py::nothing}), py::has_key(m, 1) ? m->year : Int(0));
-            SNK_KEEP(m); SNK_CHECK_GC(100);
-    py::key_add(m, 1)->year = 2020;  SNK_KEEP(m); SNK_GC();
+            SNK_CHECK_GC(100);
+    py::key_add(m, 1)->year = 2020;  SNK_GC();
     // L102: print(m, len(m), m["year"])
-    Int snk_u = py::key_count(m);  SNK_KEEP(snk_u, m); SNK_GC();
-    Movie* tmp_1 = py::key_check(m, 1, "year");  SNK_KEEP(tmp_1, m); SNK_CHECK_GC(102);
-    py::print(m, snk_u, tmp_1->year);  SNK_KEEP(m, snk_u); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
+    Int snk_u = py::key_count(m);  SNK_KEEP(snk_u); SNK_GC();
+    Movie* tmp_1 = py::key_check(m, 1, "year");  SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
+    py::print(m, snk_u, tmp_1->year);  SNK_DROP(tmp_1); SNK_CHECK_GC(102);
     Options* o = options_obj.make(py::KeyOrder<2>{1}, bool{}, "n");  SNK_KEEP(o); SNK_GC();
-    py::key_add(o, 0)->verbose = true;  SNK_KEEP(o); SNK_GC();
-    py::print(o, py::has_key(o, 0));  SNK_KEEP(o); SNK_CHECK_GC(105);
-    py::del_key(o, 0, "verbose");  SNK_KEEP(o); SNK_CHECK_GC(106);
-    py::print(o);  SNK_KEEP(o); SNK_DROP(o); SNK_CHECK_GC(107);
+    py::key_add(o, 0)->verbose = true;  SNK_GC();
+    py::print(o, py::has_key(o, 0));  SNK_CHECK_GC(105);
+    py::del_key(o, 0, "verbose");  SNK_CHECK_GC(106);
+    py::print(o);  SNK_DROP(o); SNK_CHECK_GC(107);
     py::print(m->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "T", 2020)));  SNK_DROP(m); SNK_GC();
 
     // L110: print(speed("fast"), speed("slow"))
@@ -258,7 +257,7 @@ void main()
     str tmp_3 = py::overload_member<1>(
             features_structural::double_(std::variant<Int, str>{std::in_place_index<1>, "ab"}),
             "double", "str", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
-    py::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(111);
+    py::print(tmp_2, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(111);
     // L112: print(find(1), find(-1, True), find(-1))
     Optional<str> find_1 = features_structural::find(1, false);  SNK_CHECK(112);
     str tmp_4 = py::overload_member<0>(find_1, "find", "str", "str|NoneType");
@@ -268,7 +267,7 @@ void main()
     str tmp_5 = py::overload_member<0>(find_3, "find", "str", "str|NoneType");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
     py::print(tmp_4, features_structural::union_text_(find_2), tmp_5);
-            SNK_KEEP(tmp_4, tmp_5); SNK_DROP(find_2, tmp_4, tmp_5); SNK_CHECK_GC(112);
+            SNK_DROP(find_2, tmp_4, tmp_5); SNK_CHECK_GC(112);
 
     Int v = 2;  SNK_KEEP(v);
     if (v == 1) {

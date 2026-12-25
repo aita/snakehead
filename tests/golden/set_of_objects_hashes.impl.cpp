@@ -85,7 +85,7 @@ void main()
     list<Known*> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     set<Known*> comp_2;  SNK_KEEP(comp_2);
     for (Known* k : items) {  SNK_KEEP(k); SNK_GC_POLL(33);
-        comp_2.add(k);  SNK_KEEP(k);
+        comp_2.add(k);
     }
     set<Known*> known = comp_2;  SNK_KEEP(known); SNK_DROP(comp_2);
     set<Fields> comp_3;  SNK_KEEP(comp_3);
@@ -115,7 +115,7 @@ void main()
     Int snk_u = py::len(known);  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len(fields);  SNK_KEEP(snk_u_1);
     Int tmp_1 = py::len(hashed);  SNK_KEEP(tmp_1); SNK_CHECK(37);
-    py::print(snk_u, snk_u_1, tmp_1, py::len(keys));  SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_GC();
+    py::print(snk_u, snk_u_1, tmp_1, py::len(keys));  SNK_GC();
     // L38: print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
     bool snk_u_2 = fields.contains(Fields{3});  SNK_DROP(fields); SNK_GC();
     bool tmp_2 = hashed.contains(py::init(hashed_obj.make(), 3));
@@ -124,10 +124,9 @@ void main()
     // L39: print(all(k in known for k in keys), time.perf_counter() - start < 20)
     bool comp_6 = true;
     for (Known* k_3 : keys) {  SNK_KEEP(k_3); SNK_GC_POLL(39);
-        if (!known.contains(k_3)) {  SNK_KEEP(k_3);
+        if (!known.contains(k_3)) {
             comp_6 = false;
             break;
-        } else {  SNK_KEEP(k_3);
         }
     }
             SNK_DROP(keys, known);

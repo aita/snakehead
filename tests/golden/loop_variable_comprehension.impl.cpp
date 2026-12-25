@@ -62,8 +62,7 @@ void snk_h_top()
             }
             list<str> print_arg2 = comp;  SNK_DROP(comp);
             str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
-            py::print(print_text0, print_arg1, print_arg2);
-                    SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(10);
+            py::print(print_text0, print_arg1, print_arg2);  SNK_DROP(print_arg1); SNK_CHECK(10);
         }
     }
     for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {  SNK_GC_POLL(11);
@@ -91,8 +90,7 @@ void snk_h_top()
                         Int j_2 = loop_variable_comprehension::j;
                         sum_of_comp += i_2 * j_2;  SNK_KEEP(sum_of_comp);
                     }
-                    py::print(comp_2, sum_of_comp);
-                            SNK_KEEP(comp_2, sum_of_comp); SNK_DROP(comp_2); SNK_CHECK(13);
+                    py::print(comp_2, sum_of_comp);  SNK_DROP(comp_2); SNK_CHECK(13);
                 }
             }
         }

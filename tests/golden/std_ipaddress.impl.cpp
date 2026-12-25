@@ -32,55 +32,53 @@ void flags(std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Ad
     //         a.is_link_local, a.is_unspecified)
     bool value_1;  SNK_ROOTS(a);
     if (a.index() == 0) {
-        bool is_private_1 = (*std::get_if<0>(&a))->is_private();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_private_1 = (*std::get_if<0>(&a))->is_private();  SNK_CHECK_GC(12);
         value_1 = is_private_1;
     } else {
-        bool is_private_2 = (*std::get_if<1>(&a))->is_private();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_private_2 = (*std::get_if<1>(&a))->is_private();  SNK_CHECK_GC(12);
         value_1 = is_private_2;
     }
     bool value_2;
     if (a.index() == 0) {
-        bool is_global_1 = (*std::get_if<0>(&a))->is_global();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_global_1 = (*std::get_if<0>(&a))->is_global();  SNK_CHECK_GC(12);
         value_2 = is_global_1;
     } else {
-        bool is_global_2 = (*std::get_if<1>(&a))->is_global();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_global_2 = (*std::get_if<1>(&a))->is_global();  SNK_CHECK_GC(12);
         value_2 = is_global_2;
     }
     bool value_3;
     if (a.index() == 0) {
-        value_3 = (*std::get_if<0>(&a))->is_multicast();  SNK_KEEP(a); SNK_GC();
+        value_3 = (*std::get_if<0>(&a))->is_multicast();  SNK_GC();
     } else {
-        bool is_multicast_1 = (*std::get_if<1>(&a))->is_multicast();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_multicast_1 = (*std::get_if<1>(&a))->is_multicast();  SNK_CHECK_GC(12);
         value_3 = is_multicast_1;
     }
     bool value_4;
     if (a.index() == 0) {
-        value_4 = (*std::get_if<0>(&a))->is_reserved();  SNK_KEEP(a); SNK_GC();
+        value_4 = (*std::get_if<0>(&a))->is_reserved();  SNK_GC();
     } else {
-        bool is_reserved_1 = (*std::get_if<1>(&a))->is_reserved();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_reserved_1 = (*std::get_if<1>(&a))->is_reserved();  SNK_CHECK_GC(12);
         value_4 = is_reserved_1;
     }
     bool value_5;
     if (a.index() == 0) {
-        value_5 = (*std::get_if<0>(&a))->is_loopback();  SNK_KEEP(a); SNK_GC();
+        value_5 = (*std::get_if<0>(&a))->is_loopback();  SNK_GC();
     } else {
-        bool is_loopback_1 = (*std::get_if<1>(&a))->is_loopback();  SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_loopback_1 = (*std::get_if<1>(&a))->is_loopback();  SNK_CHECK_GC(12);
         value_5 = is_loopback_1;
     }
     bool value_6;
     if (a.index() == 0) {
-        value_6 = (*std::get_if<0>(&a))->is_link_local();  SNK_KEEP(a); SNK_GC();
+        value_6 = (*std::get_if<0>(&a))->is_link_local();  SNK_GC();
     } else {
-        bool is_link_local_1 = (*std::get_if<1>(&a))->is_link_local();
-                SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_link_local_1 = (*std::get_if<1>(&a))->is_link_local();  SNK_CHECK_GC(12);
         value_6 = is_link_local_1;
     }
     bool value_7;
     if (a.index() == 0) {
-        value_7 = (*std::get_if<0>(&a))->is_unspecified();  SNK_KEEP(a); SNK_GC();
+        value_7 = (*std::get_if<0>(&a))->is_unspecified();  SNK_GC();
     } else {
-        bool is_unspecified_1 = (*std::get_if<1>(&a))->is_unspecified();
-                SNK_KEEP(a); SNK_CHECK_GC(12);
+        bool is_unspecified_1 = (*std::get_if<1>(&a))->is_unspecified();  SNK_CHECK_GC(12);
         value_7 = is_unspecified_1;
     }
             SNK_DROP(a);
@@ -219,7 +217,7 @@ void snk_h_top()
             //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_2 = std_ipaddress::four;  SNK_KEEP(four_2);
             str print_arg1 = str(repr_text(four_2));
-                    SNK_KEEP(print_arg1, four_2); SNK_DROP(four_2); SNK_CHECK(17);
+                    SNK_KEEP(print_arg1); SNK_DROP(four_2); SNK_CHECK(17);
             // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
             //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_3 = std_ipaddress::four;
@@ -248,8 +246,6 @@ void snk_h_top()
             str print_text6 = print_arg6->str_();  SNK_DROP(print_arg6); SNK_CHECK(17);
             py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
                     print_text6);
-                    SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
-                    SNK_KEEP(print_text0);
                     SNK_DROP(print_arg1, print_arg4, print_arg5, print_text0); SNK_CHECK(17);
             // L18: flags(four)
             ::snk::ipaddress::IPv4Address* four_8 = std_ipaddress::four;  SNK_KEEP(four_8);
@@ -309,7 +305,7 @@ void snk_h_top()
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_2 = std_ipaddress::six;  SNK_KEEP(six_2);
             str print_arg1_2 = str(repr_text(six_2));
-                    SNK_KEEP(print_arg1_2, six_2); SNK_DROP(six_2); SNK_CHECK(22);
+                    SNK_KEEP(print_arg1_2); SNK_DROP(six_2); SNK_CHECK(22);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_3 = std_ipaddress::six;
             Int print_arg2_2 = six_3->version();  SNK_KEEP(print_arg2_2);
@@ -328,7 +324,6 @@ void snk_h_top()
                     SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_2); SNK_CHECK(22);
             py::print(print_text0_2, print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2,
                     std_ipaddress::union_text_(print_arg5_2));
-                    SNK_KEEP(print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2, print_text0_2);
                     SNK_DROP(print_arg1_2, print_arg3_2, print_arg4_2, print_arg5_2, print_text0_2);
                     SNK_CHECK(22);
             // L23: flags(six)
@@ -350,7 +345,6 @@ void snk_h_top()
             ::snk::ipaddress::IPv6Address* six_11 = std_ipaddress::six;  SNK_KEEP(six_11);
             py::print(ipv4_mapped_1, sixtofour_1, std_ipaddress::union_text_(teredo_1),
                     six_11->is_site_local());
-                    SNK_KEEP(ipv4_mapped_1, sixtofour_1);
                     SNK_DROP(ipv4_mapped_1, six_11, sixtofour_1, teredo_1); SNK_CHECK(24);
             // L25: if six.scope_id is None:
             //          print(six.exploded, six.reverse_pointer)
@@ -362,8 +356,7 @@ void snk_h_top()
                         SNK_KEEP(exploded_1); SNK_DROP(six_13); SNK_CHECK(26);
                 ::snk::ipaddress::IPv6Address* six_14 = std_ipaddress::six;  SNK_KEEP(six_14);
                 str reverse_pointer_1 = six_14->reverse_pointer();  SNK_DROP(six_14); SNK_CHECK(26);
-                py::print(exploded_1, reverse_pointer_1);
-                        SNK_KEEP(exploded_1); SNK_DROP(exploded_1); SNK_CHECK(26);
+                py::print(exploded_1, reverse_pointer_1);  SNK_DROP(exploded_1); SNK_CHECK(26);
             }
                     SNK_DROP(six_12);
         }
@@ -415,7 +408,6 @@ void snk_h_top()
             SNK_KEEP(print_text3); SNK_DROP(print_arg3_3); SNK_CHECK(27);
     str print_text4 = print_arg4_3->str_();  SNK_DROP(print_arg4_3); SNK_CHECK(27);
     py::print(print_text0_3, print_text1, print_text2, print_text3, print_text4);
-            SNK_KEEP(print_text0_3, print_text1, print_text2, print_text3);
             SNK_DROP(print_text0_3, print_text1, print_text2, print_text3); SNK_CHECK_GC(27);
     // L28: seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
     ::snk::ipaddress::IPv4Address* ipv4address_5 =
@@ -443,7 +435,7 @@ void snk_h_top()
             std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
             SNK_KEEP(ipv4address_8); SNK_CHECK_GC(29);
     bool tmp_3 = std_ipaddress::seen.contains(ipv4address_8);
-            SNK_KEEP(ipv4address_8); SNK_DROP(ipv4address_8); SNK_CHECK_GC(29);
+            SNK_DROP(ipv4address_8); SNK_CHECK_GC(29);
     ::snk::ipaddress::IPv6Address* ipv6address_3 =
             py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});
@@ -458,7 +450,7 @@ void snk_h_top()
     str item_1{};
     SNK_REQUIRE(tmp_4.item(ipv6address_4, item_1), 29);
             SNK_KEEP(item_1); SNK_DROP(ipv6address_4, tmp_4); SNK_GC();
-    py::print(tmp_2, tmp_3, item_1);  SNK_KEEP(item_1, tmp_2); SNK_DROP(item_1); SNK_CHECK_GC(29);
+    py::print(tmp_2, tmp_3, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(29);
     std_ipaddress::bad = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {
             "",
@@ -511,7 +503,7 @@ void snk_h_top()
                                     SNK_DROP(ipv6address_5); SNK_CHECK(35);
                             value_1 = _str_2;  SNK_KEEP(value_1);
                         }
-                        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK(35);
+                        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(35);
                     } SNK_EXCEPT(::snk::ipaddress::AddressValueError, e) {
                         // L37: print(e)
                         str tmp_5 = py::exception_str(e);  SNK_CHECK(37);

@@ -1310,7 +1310,7 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_unlink_,
             py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(r, encode_path_1); SNK_DROP(encode_path_1); SNK_CHECK(372);
+            SNK_KEEP(r); SNK_DROP(encode_path_1); SNK_CHECK(372);
     if (r < 0) {
         // L374: raise path_error(r, p)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(374);

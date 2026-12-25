@@ -375,7 +375,7 @@ void main()
     // L136: print(acc == Account("ann", 1507, "other"))
     Account* account_1 = py::init_rooted(account_obj_3.make(), "ann", 1507, "other", 0.0, 0);
             SNK_KEEP(account_1); SNK_CHECK_GC(136);
-    py::print(acc->eq_(account_1));  SNK_KEEP(account_1); SNK_DROP(account_1); SNK_GC();
+    py::print(acc->eq_(account_1));  SNK_DROP(account_1); SNK_GC();
 
     Size* s = py::init_rooted(size_obj.make(), 3, 4, "px");  SNK_KEEP(s); SNK_GC();
     // L139: print(s.scaled(), Size.SCALE, s)
@@ -400,7 +400,7 @@ void main()
     Point p{1, 2, 9};  SNK_KEEP(p);
     Point q{p.x, 5, p.label};  SNK_KEEP(q);
     py::print(p, q, p.eq_(Point{1, 2, 0}), std::tuple<Int, Int, Int>{p.x, p.y, p.label},
-            std::tuple<Int, Int, Int>{q.x, q.y, q.label});  SNK_KEEP(p, q); SNK_CHECK_GC(147);
+            std::tuple<Int, Int, Int>{q.x, q.y, q.label});  SNK_CHECK_GC(147);
     Seg seg{p, q};  SNK_KEEP(seg); SNK_DROP(p, q);
     py::print(std::pair<std::tuple<Int, Int, Int>, std::tuple<Int, Int, Int>>{
             std::tuple<Int, Int, Int>{seg.a.x, seg.a.y, seg.a.label},

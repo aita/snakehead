@@ -61,10 +61,10 @@ SNK_SMALL bool K::eq_(Any other)
     // L17: return self.x == (other.x if isinstance(other, K) else other)
     Any snk_u = this->x;
     Any value_1;  SNK_ROOTS(other, snk_u, value_1, (K*) tmp_1);
-    if (py::any_is_object<K>(other)) {  SNK_KEEP(other);
-        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_KEEP(tmp_1, other); SNK_CHECK_GC(17);
+    if (py::any_is_object<K>(other)) {
+        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
         value_1 = tmp_1->x;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
-    } else {  SNK_KEEP(other);
+    } else {
         value_1 = other;  SNK_KEEP(value_1);
     }
             SNK_DROP(other); SNK_GC();
@@ -171,7 +171,7 @@ void main()
             bool tmp_14 = py::dyn::ne(k, v);  SNK_CHECK(48);
             py::print(tmp_1, tmp_3, tmp_5, tmp_7, tmp_9, tmp_11, snk_u, snk_u_1, tmp_12, tmp_13,
                     tmp_14, py::dyn::eq(py::box(std::tuple<Any>{v}), py::box(std::tuple<Any>{k})));
-                    SNK_KEEP(tmp_11, tmp_5, tmp_7, tmp_9); SNK_CHECK(48);
+                    SNK_CHECK(48);
             py::dyn::callmethod(site_add_1, s, {k});  SNK_CHECK(49);
             py::dyn::callmethod(site_discard_1, s, {k});  SNK_CHECK(50);
             // L51: print(s, {v: 1} == {k: 1}, {v: k} == {v: v}, [v, 3].index(k), [v, v].count(k), k
@@ -202,7 +202,7 @@ void main()
                     SNK_DROP(tmp_10, tmp_11, tmp_15, tmp_16, tmp_18, tmp_19, tmp_2, tmp_25);
                     SNK_DROP(tmp_26, tmp_4, tmp_6, tmp_8, tmp_9); SNK_CHECK(51);
             py::print(s, tmp_17, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_27);
-                    SNK_KEEP(s, tmp_21, tmp_22); SNK_DROP(tmp_21, tmp_22); SNK_CHECK(51);
+                    SNK_DROP(tmp_21, tmp_22); SNK_CHECK(51);
         }
     }
     n = py::box(py::make<Never>());  SNK_KEEP(n); SNK_GC();
@@ -243,8 +243,7 @@ void main()
             SNK_KEEP(tmp_41); SNK_CHECK_GC(54);
     Any tmp_42 = py::dyn::callmethod(site_count_2, py::box(list<Any>{n}), {n});
             SNK_KEEP(tmp_42); SNK_CHECK_GC(54);
-    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_41, tmp_42);
-            SNK_KEEP(tmp_41, tmp_42); SNK_CHECK_GC(54);
+    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_41, tmp_42);  SNK_CHECK_GC(54);
     // L55: print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
     Any snk_u_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
@@ -358,8 +357,7 @@ void main()
     Any tmp_50 = py::dyn::run(py::dyn::Op(49), "set_of", {snk_u_16, snk_u_17});
             SNK_KEEP(tmp_50); SNK_CHECK_GC(55);
     Int tmp_51 = py::dyn::len(tmp_50);  SNK_KEEP(tmp_51); SNK_CHECK(55);
-    py::print(tmp_43, tmp_44, tmp_45, snk_u_13, tmp_46, tmp_49, tmp_51);
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(55);
+    py::print(tmp_43, tmp_44, tmp_45, snk_u_13, tmp_46, tmp_49, tmp_51);  SNK_CHECK_GC(55);
     x = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
             SNK_KEEP(x); SNK_CHECK_GC(56);

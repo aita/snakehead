@@ -30,19 +30,19 @@ f 109 115 43 <lambda>
 202 29 print(list(zip(xs, map(stop, xs))))
 216 30 print(list(enumerate(map(stop, xs))))
 231 31 print(sum(map(stop, xs)), max(map(stop, xs)), sorted(map(stop, xs)))
-274 32 print([x for x in map(stop, xs)])
-288 33 for x in map(stop, xs):
-292 34 print(x)
-295 35 it = map(stop, xs)
-298 36 print(next(it), next(it), next(it, -1))
-302 37 a, *b = map(stop, xs)
-329 38 print(a, b)
-330 39 try:
-332 40 print([stop(x) for x in xs])
-l 331 339
-341 42 print("stop", repr(e))
-l 340 343
-345 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
-f 119 373 22 main
-376 46 main()
-f 377 381 1 <module>
+273 32 print([x for x in map(stop, xs)])
+287 33 for x in map(stop, xs):
+291 34 print(x)
+294 35 it = map(stop, xs)
+297 36 print(next(it), next(it), next(it, -1))
+301 37 a, *b = map(stop, xs)
+328 38 print(a, b)
+329 39 try:
+331 40 print([stop(x) for x in xs])
+l 330 338
+340 42 print("stop", repr(e))
+l 339 342
+344 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
+f 119 370 22 main
+373 46 main()
+f 374 378 1 <module>

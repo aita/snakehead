@@ -68,10 +68,10 @@ void main()
     str text;  SNK_KEEP(text);
     for (str sub : subs) {  SNK_KEEP(sub); SNK_GC_POLL(10);
         for (str shape : shapes) {  SNK_KEEP(shape); SNK_GC_POLL(11);
-            str a = shape.replace("{}", sub);  SNK_KEEP(a, sub);
+            str a = shape.replace("{}", sub);  SNK_KEEP(a);
             {
                 auto&& held = list<str>{a + "\\w", a, "\\w" + a, py::format("(?:", a, "(\\w))+"),
-                        py::format(a, a, ".")};  SNK_KEEP(held, a);
+                        py::format(a, a, ".")};  SNK_KEEP(held);
                 for (str whole : held) {  SNK_KEEP(whole); SNK_GC_POLL(13);
                     p = ::snk::re::compile<str>(
                             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
@@ -101,7 +101,7 @@ void main()
                             }
                                     SNK_KEEP(m_2);
                         } SNK_FINALLY {
-                            py::close_generator(generator_1);  SNK_KEEP(generator_1);
+                            py::close_generator(generator_1);
                         } SNK_END_GUARD  SNK_CHECK(17);
                         ::snk::re::Match<str>* match_1 =
                                 p->match(text, 1, std::int64_t{4611686018427387903});
@@ -115,8 +115,7 @@ void main()
                                 SNK_CHECK(18);
                         bool snk_u_2 =
                                 search_1 != none;
-                        py::print(whole, comp, snk_u, snk_u_1, snk_u_2);
-                                SNK_KEEP(comp, whole); SNK_CHECK(18);
+                        py::print(whole, comp, snk_u, snk_u_1, snk_u_2);  SNK_CHECK(18);
                     }
                 }
             }
@@ -143,9 +142,9 @@ void main()
         }
                 SNK_KEEP(m_3);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(20);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(20);
+    py::print(comp_2);  SNK_CHECK_GC(20);
 
     for (std::int64_t groups = 0; groups < 5; ) {  SNK_GC_POLL(22);
 
@@ -158,8 +157,7 @@ void main()
                     str value_1 = str("(\\w)?-") * groups;  SNK_KEEP(value_1); SNK_CHECK(24);
                     p = ::snk::re::compile<str>(
                             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
-                            py::format(value_1, "=", last)}, 0);
-                            SNK_KEEP(p, last, value_1); SNK_CHECK(24);
+                            py::format(value_1, "=", last)}, 0);  SNK_KEEP(p); SNK_CHECK(24);
                     {
                         auto&& held_3 = list<str>{"a-é-c-d-=z", "-b---=", "="};  SNK_KEEP(held_3);
                         for (str text_item_2 : held_3) {  SNK_KEEP(text_item_2); SNK_GC();
@@ -189,7 +187,7 @@ void main()
                                 if (i_cut_1) {
                                     py::RangeLoop<true> i_range_1 =
                                             py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                                            SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                                            SNK_KEEP(i_range_1);
                                     Int i_big_1;  SNK_KEEP(i_big_1);
                                     for (; i_range_1.next(i_big_1); ) {
                                                 SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
@@ -215,7 +213,7 @@ void main()
                                 }
                                 py::print(groups, span_3, groups_1,
                                         std_re_assertions::union_text_(snk_u_3), comp_3);
-                                        SNK_KEEP(groups_1, comp_3, span_3); SNK_CHECK(28);
+                                        SNK_CHECK(28);
                             }
                         }
                     }

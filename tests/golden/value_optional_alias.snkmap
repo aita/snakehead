@@ -17,4 +17,4 @@ f 64 76 22 describe
 86 28 n = Mem(Reg(3), 8)
 88 29 print(m, n, m.base is None, n.base is not None)
 90 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
-f 80 100 26 run
+f 80 99 26 run

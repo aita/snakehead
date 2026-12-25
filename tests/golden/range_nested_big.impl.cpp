@@ -81,12 +81,11 @@ list<Int> down(Int a, Int b, Int c)
                     (Int) k_to_2, (Int) k_by_2, (py::RangeLoop<false>) k_range_2, (Int) k_big_2,
                     (py::RangeLoop<false>) j_range_1, (Int) k_from_1, (Int) k_to_1, (Int) k_by_1,
                     (py::RangeLoop<false>) k_range_1, (Int) k_big_1);
-    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
+    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
     if (i_past_1) {
         py::RangeLoop<false> i_range_1 =
                 py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_KEEP(i_range_1, i_from_1, i_to_1, i_by_1); SNK_GC();
+                -1);  SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
@@ -109,12 +108,10 @@ list<Int> down(Int a, Int b, Int c)
                     Int k_to_2 = c + 3;  SNK_KEEP(k_to_2);
                     Int k_by_2 = Int(1);  SNK_KEEP(k_by_2);
                     const bool k_past_2 = py::range_past(k_from_2, k_to_2, k_by_2);
-                            SNK_KEEP(k_from_2, k_to_2, k_by_2);
                     {
                         py::RangeLoop<false> k_range_2 =
                                 py::RangeLoop<false>(py::range_last(k_from_2, k_to_2, k_by_2),
-                                k_from_2 - k_by_2, -1);
-                                SNK_KEEP(k_range_2, k_from_2, k_to_2, k_by_2);
+                                k_from_2 - k_by_2, -1);  SNK_KEEP(k_range_2);
                         Int k_big_2;  SNK_KEEP(k_big_2);
                         for (; k_range_2.next(k_big_2); ) {
                                     SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2); SNK_GC_POLL(19);
@@ -130,8 +127,7 @@ list<Int> down(Int a, Int b, Int c)
         }
                 SNK_GC();
     } else {
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-                SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
+        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
         for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
                     SNK_GC_POLL(15);
             std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
@@ -156,12 +152,10 @@ list<Int> down(Int a, Int b, Int c)
                         Int k_to_1 = c + 3;  SNK_KEEP(k_to_1);
                         Int k_by_1 = Int(1);  SNK_KEEP(k_by_1);
                         const bool k_past_1 = py::range_past(k_from_1, k_to_1, k_by_1);
-                                SNK_KEEP(k_from_1, k_to_1, k_by_1);
                         if (k_past_1) {
                             py::RangeLoop<false> k_range_1 =
                                     py::RangeLoop<false>(py::range_last(k_from_1, k_to_1, k_by_1),
-                                    k_from_1 - k_by_1, -1);
-                                    SNK_KEEP(k_range_1, k_from_1, k_to_1, k_by_1);
+                                    k_from_1 - k_by_1, -1);  SNK_KEEP(k_range_1);
                             Int k_big_1;  SNK_KEEP(k_big_1);
                             for (; k_range_1.next(k_big_1); ) {
                                         SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
@@ -173,7 +167,6 @@ list<Int> down(Int a, Int b, Int c)
                             }
                         } else {
                             std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);
-                                    SNK_KEEP(k_from_1, k_to_1, k_by_1);
                             for (std::int64_t k = py::range_last(k_from_1, k_to_1, k_by_1).value();
                                     k_left_1-- != 0; k = py::range_next(k, -1)) {  SNK_GC_POLL(19);
                                 if (Int(k) % 3 == 0) {
@@ -220,8 +213,7 @@ void main()
                 list<Int> snk_u_1 = down_1.slice(0, 4);  SNK_KEEP(snk_u_1); SNK_DROP(down_1);
                 list<Int> down_2 = range_nested_big::down(a, b, c);  SNK_CHECK(32);
                 Int snk_u_2 = py::len(down_2);
-                py::print(snk_u, snk_u_1, snk_u_2);
-                        SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(32);
+                py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK(32);
             }
         }
     }

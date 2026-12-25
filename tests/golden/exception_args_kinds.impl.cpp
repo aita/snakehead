@@ -91,7 +91,7 @@ void main()
                 // L41: print(k, str(e), repr(e))
                 str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(41);
                 str tmp_2 = py::exception_repr(e);  SNK_CHECK(41);
-                py::print(k, tmp_1, tmp_2);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK(41);
+                py::print(k, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(41);
             } SNK_END_TRY
         }
     }

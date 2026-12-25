@@ -330,7 +330,7 @@ void snk_h_top()
             SNK_ROOTS((Int) tmp_1, (py::shadow::ErasedWide) held, (Int) v_item_1);
     // L30: print(next(it))
     Int tmp_1 = py::next_or_stop(assignment_expr_suspend::it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    py::print(tmp_1);  SNK_CHECK_GC(30);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {

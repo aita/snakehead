@@ -34,13 +34,13 @@ void main()
     // L43: print(shout("hi"), shout(3))
     str shout_1 = generic_constrained_mono::shout<str>("hi");  SNK_KEEP(shout_1); SNK_CHECK(43);
     str shout_2 = generic_constrained_mono::shout<Int>(3);  SNK_CHECK(43);
-    py::print(shout_1, shout_2);  SNK_KEEP(shout_1); SNK_DROP(shout_1); SNK_CHECK_GC(43);
+    py::print(shout_1, shout_2);  SNK_DROP(shout_1); SNK_CHECK_GC(43);
     // L44: print(total([1, 2, 3]), total([0.5, 0.25]))
     Int total_1 = generic_constrained_mono::total<Int>(list<Int>{1, 2, 3});
             SNK_KEEP(total_1); SNK_CHECK(44);
     double total_2 = generic_constrained_mono::total<double>(list<double>{0.5, 0.25});
             SNK_CHECK(44);
-    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(44);
+    py::print(total_1, total_2);  SNK_CHECK_GC(44);
     // L45: print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
     double scaled_1 = generic_constrained_mono::scaled<Int, Int>(2, 3);  SNK_CHECK(45);
     double scaled_2 = generic_constrained_mono::scaled<double, Int>(2.5, 2);  SNK_CHECK(45);
@@ -51,7 +51,7 @@ void main()
     Int countdown_1 = generic_constrained_mono::countdown<Int>(3);
             SNK_KEEP(countdown_1); SNK_CHECK(46);
     Int countdown_2 = generic_constrained_mono::countdown<double>(2.5);  SNK_CHECK(46);
-    py::print(countdown_1, countdown_2);  SNK_KEEP(countdown_1); SNK_CHECK_GC(46);
+    py::print(countdown_1, countdown_2);  SNK_CHECK_GC(46);
     py::print(generic_constrained_mono::rem3<Int>(10),
             generic_constrained_mono::rem3<double>(-7.5));  SNK_CHECK_GC(47);
     fn<Int(Int)> g = generic_constrained_mono::double_<Int>;  SNK_KEEP(g);

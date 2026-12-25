@@ -57,9 +57,9 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
             path_room = 0;
             path = b;  SNK_KEEP(path);
         } else if (path.endswith("/")) {
-            path = py::own::append(path, path_room, b);  SNK_KEEP(path, b, path);
+            path = py::own::append(path, path_room, b);  SNK_KEEP(path);
         } else {
-            path = py::own::append(path, path_room, "/", b);  SNK_KEEP(path, b, path);
+            path = py::own::append(path, path_room, "/", b);  SNK_KEEP(path);
         }
                 SNK_DROP(b);
     }
@@ -76,7 +76,7 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
     str name = ::snk::snakehead_files::fspath(p);
             SNK_ROOTS_IN(py::ctx(), p, name, (Int) i, (str) head, (str) value_1);
     Int i = name.rfind("/") + 1;  SNK_KEEP(i);
-    str head = name.slice(0, i);  SNK_KEEP(head, i);
+    str head = name.slice(0, i);  SNK_KEEP(head);
     // L67: if head and head != "/" * len(head):
     //          head = head.rstrip("/")
     if (py::len(head) != 0) {
@@ -121,8 +121,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
             SNK_ROOTS_IN(py::ctx(), filename, strict, name, (list<str>) rest, (Int) count,
                     (str) value_1, (str) path, (dict<str, str>) resolved, (set<str>) pending,
                     (str) part, (str) newpath, (str) target, (list<str>) parts);
-    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;
-            SNK_KEEP(strict); SNK_DROP(strict);
+    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;  SNK_DROP(strict);
     list<str> rest = name.split("/");  SNK_KEEP(rest); SNK_CHECK(220);
     rest.reverse();
     Int count = py::len(rest);  SNK_KEEP(count);
@@ -156,7 +155,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
             continue;
         }
         str newpath = path == "/" ? path + part : py::format(path, "/", part);
-                SNK_KEEP(newpath, path, part); SNK_DROP(part);
+                SNK_KEEP(newpath); SNK_DROP(part);
         str target;  SNK_KEEP(target);
         SNK_TRY {
             // L241: mode = lstat(newpath).st_mode & 0o170000
@@ -176,16 +175,15 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
                 continuing = true;
                 return;
             }
-            if (resolved.contains(newpath)) {  SNK_KEEP(newpath);
+            if (resolved.contains(newpath)) {
                 // L248: path = resolved[newpath]
                 str item_1{};
                 SNK_REQUIRE(resolved.item(newpath, item_1), 248);
                 path = item_1;  SNK_KEEP(path);
                 continuing = true;
                 return;
-            } else {  SNK_KEEP(newpath);
             }
-            if (pending.contains(newpath)) {  SNK_KEEP(newpath);
+            if (pending.contains(newpath)) {
                 if (strictly) {
                     // L253: raise path_error(-ELOOP, newpath)
                     OSError* path_error_2 = ::snk::snakehead_files::path_error(
@@ -195,7 +193,6 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
                 path = newpath;  SNK_KEEP(path);
                 continuing = true;
                 return;
-            } else {  SNK_KEEP(newpath);
             }
             // L256: target = readlink(newpath)
             str readlink_1 = ::snk::snakehead_osbase::readlink(
@@ -225,12 +222,12 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
         if (target.startswith("/")) {
             path = "/";  SNK_KEEP(path);
         }
-        pending.add(newpath);  SNK_KEEP(newpath);
+        pending.add(newpath);
         rest.append(newpath);  SNK_DROP(newpath);
         rest.append("/");
         list<str> parts = target.split("/");  SNK_KEEP(parts); SNK_DROP(target); SNK_CHECK(267);
         parts.reverse();
-        rest.extend(parts);  SNK_KEEP(parts);
+        rest.extend(parts);
         count += py::len(parts);  SNK_KEEP(count); SNK_DROP(parts);
     }
     return path;

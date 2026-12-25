@@ -110,8 +110,7 @@ void snk_h_top()
             SNK_KEEP(dflt_go_1); SNK_CHECK(34);
     Int dflt_go_2 = a_obj_2.make()->snk_h_dflt_go(2, 1, 5);  SNK_KEEP(dflt_go_2); SNK_CHECK_GC(34);
     py::print(run_1, run_2, bound_1, bound_2, comp, dflt_go_1, dflt_go_2);
-            SNK_KEEP(bound_1, bound_2, run_1, run_2, comp, dflt_go_1, dflt_go_2); SNK_DROP(comp);
-            SNK_CHECK_GC(34);
+            SNK_DROP(comp); SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (protocol_defaults.py's top): it runs once, at the first import of

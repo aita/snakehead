@@ -33,24 +33,24 @@ void main()
                     (generator_generic_close_raises::fragile<str>*) fragile_2);
     SNK_TRY {
         while (fragile_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(22);
-            py::print(n);  SNK_KEEP(n); SNK_CHECK(23);
+            py::print(n);  SNK_CHECK(23);
             break;
         }
                 SNK_KEEP(n); SNK_CHECK_GC(22);
     } SNK_FINALLY {
-        py::close_generator(fragile_1);  SNK_KEEP(fragile_1); SNK_GC();
+        py::close_generator(fragile_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_1); SNK_PASS();
     str s;  SNK_KEEP(s);
     generator_generic_close_raises::fragile<str>* fragile_2 =
             py::make<generator_generic_close_raises::fragile<str>>("a");  SNK_KEEP(fragile_2);
     SNK_TRY {
         while (fragile_2->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(25);
-            py::print(s);  SNK_KEEP(s); SNK_CHECK(26);
+            py::print(s);  SNK_CHECK(26);
             break;
         }
                 SNK_KEEP(s); SNK_CHECK_GC(25);
     } SNK_FINALLY {
-        py::close_generator(fragile_2);  SNK_KEEP(fragile_2); SNK_GC();
+        py::close_generator(fragile_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_2, s); SNK_PASS();
     py::print("went on");  SNK_GC();
 }

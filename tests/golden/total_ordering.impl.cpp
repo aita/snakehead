@@ -940,7 +940,7 @@ void snk_h_top()
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(142);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(142);
     py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4);
-            SNK_KEEP(print_arg2); SNK_DROP(print_arg2); SNK_CHECK_GC(142);
+            SNK_DROP(print_arg2); SNK_CHECK_GC(142);
     // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
     ByLe* largest_1 = total_ordering::largest<ByLe*>(
             list<ByLe*>{py::init(py::make<ByLe>(), 4), py::init(py::make<ByLe>(), 7)});
@@ -951,7 +951,7 @@ void snk_h_top()
             py::iter_list(total_ordering::vs), tuple_of<Version*>());
             SNK_KEEP(reduce_1); SNK_DROP(function); SNK_CHECK_GC(149);
     str _str_1 = reduce_1->str_();  SNK_DROP(reduce_1); SNK_CHECK(149);
-    py::print(snk_u, _str_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(149);
+    py::print(snk_u, _str_1);  SNK_CHECK_GC(149);
     SNK_TRY {
         // L151: print(Raises() >= Raises())
         Raises* part_ordered_27 = raises_obj.make();  SNK_KEEP(part_ordered_27); SNK_GC();
@@ -963,7 +963,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L153: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(153);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(153);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(153);
     } SNK_END_TRY
 }
 

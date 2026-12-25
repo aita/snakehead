@@ -87,15 +87,15 @@ l 179 182
 186 89 x = int(bad("3")) if n else None
 l 185 194
 196 91 print(x, e)
-l 195 199
-f 153 200 78 raised
-203 94 reads(True, 7, None)
-208 95 raises()
-209 96 g = True
-210 97 g = no() or g
-211 98 print(g)
-212 99 nested(True, True, 4)
-213 100 nested(False, True, 7)
-214 101 raised(False, 9)
-f 204 215 1 <module>
-219 94 reads(True, 7, None)
+l 195 198
+f 153 199 78 raised
+202 94 reads(True, 7, None)
+207 95 raises()
+208 96 g = True
+209 97 g = no() or g
+210 98 print(g)
+211 99 nested(True, True, 4)
+212 100 nested(False, True, 7)
+213 101 raised(False, 9)
+f 203 214 1 <module>
+218 94 reads(True, 7, None)

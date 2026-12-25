@@ -1346,7 +1346,7 @@ void TimeoutExpired::init_(std::variant<list<str>, str> cmd, double timeout,
     } else {
         value_1 = py::box(timeout);  SNK_KEEP(value_1);
     }
-    py::set_exception_args(this, _argument_1, value_1);  SNK_KEEP(_argument_1, value_1);
+    py::set_exception_args(this, _argument_1, value_1);
     this->cmd = py::stored<std::variant<list<str>, str>>(this, cmd);
     this->timeout = timeout;
     this->output = py::stored<std::variant<bytes, str, std::monostate>>(this, output);
@@ -1462,75 +1462,64 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
 
     if (stdin_ == none) {
     } else if (stdin_.index() == 1) {
-        if (*std::get_if<1>(&stdin_) == PIPE) {  SNK_KEEP(stdin_);
+        if (*std::get_if<1>(&stdin_) == PIPE) {
             auto held = ::snk::os::pipe();  SNK_KEEP(held);
             auto& [unpacked320, unpacked320_2] = held;  SNK_CHECK(320);
             this->p2cread = py::stored<Int>(this, unpacked320);
             this->p2cwrite = py::stored<Int>(this, unpacked320_2);
             this->pipes.append(this->p2cread);
-        } else {  SNK_KEEP(stdin_);
-            if (*std::get_if<1>(&stdin_) == DEVNULL) {  SNK_KEEP(stdin_);
-                // L323: self.p2cread = self.null()
-                Int null_1 = null();  SNK_CHECK(323);
-                this->p2cread = py::stored<Int>(this, null_1);
-            } else {  SNK_KEEP(stdin_);
-                this->p2cread = py::stored<Int>(this, *std::get_if<1>(&stdin_));  SNK_KEEP(stdin_);
-            }
+        } else if (*std::get_if<1>(&stdin_) == DEVNULL) {
+            // L323: self.p2cread = self.null()
+            Int null_1 = null();  SNK_CHECK(323);
+            this->p2cread = py::stored<Int>(this, null_1);
+        } else {
+            this->p2cread = py::stored<Int>(this, *std::get_if<1>(&stdin_));
         }
     } else {
         // L327: self.p2cread = stdin.fileno()
-        Int fileno_1 = (*std::get_if<0>(&stdin_))->fileno();  SNK_KEEP(stdin_); SNK_CHECK(327);
+        Int fileno_1 = (*std::get_if<0>(&stdin_))->fileno();  SNK_CHECK(327);
         this->p2cread = py::stored<Int>(this, fileno_1);
     }
     if (stdout_ == none) {
     } else if (stdout_.index() == 1) {
-        if (*std::get_if<1>(&stdout_) == PIPE) {  SNK_KEEP(stdout_);
+        if (*std::get_if<1>(&stdout_) == PIPE) {
             auto held_2 = ::snk::os::pipe();  SNK_KEEP(held_2);
             auto& [unpacked332, unpacked332_2] = held_2;  SNK_CHECK(332);
             this->c2pread = py::stored<Int>(this, unpacked332);
             this->c2pwrite = py::stored<Int>(this, unpacked332_2);
             this->pipes.append(this->c2pwrite);
-        } else {  SNK_KEEP(stdout_);
-            if (*std::get_if<1>(&stdout_) == DEVNULL) {  SNK_KEEP(stdout_);
-                // L335: self.c2pwrite = self.null()
-                Int null_2 = null();  SNK_CHECK(335);
-                this->c2pwrite = py::stored<Int>(this, null_2);
-            } else {  SNK_KEEP(stdout_);
-                this->c2pwrite = py::stored<Int>(this, *std::get_if<1>(&stdout_));
-                        SNK_KEEP(stdout_);
-            }
+        } else if (*std::get_if<1>(&stdout_) == DEVNULL) {
+            // L335: self.c2pwrite = self.null()
+            Int null_2 = null();  SNK_CHECK(335);
+            this->c2pwrite = py::stored<Int>(this, null_2);
+        } else {
+            this->c2pwrite = py::stored<Int>(this, *std::get_if<1>(&stdout_));
         }
     } else {
         // L339: self.c2pwrite = stdout.fileno()
-        Int fileno_2 = (*std::get_if<0>(&stdout_))->fileno();  SNK_KEEP(stdout_); SNK_CHECK(339);
+        Int fileno_2 = (*std::get_if<0>(&stdout_))->fileno();  SNK_CHECK(339);
         this->c2pwrite = py::stored<Int>(this, fileno_2);
     }
     if (stderr_ == none) {
     } else if (stderr_.index() == 1) {
-        if (*std::get_if<1>(&stderr_) == PIPE) {  SNK_KEEP(stderr_);
+        if (*std::get_if<1>(&stderr_) == PIPE) {
             auto held_3 = ::snk::os::pipe();  SNK_KEEP(held_3);
             auto& [unpacked344, unpacked344_2] = held_3;  SNK_CHECK(344);
             this->errread = py::stored<Int>(this, unpacked344);
             this->errwrite = py::stored<Int>(this, unpacked344_2);
             this->pipes.append(this->errwrite);
-        } else {  SNK_KEEP(stderr_);
-            if (*std::get_if<1>(&stderr_) == STDOUT) {  SNK_KEEP(stderr_);
-                this->errwrite = py::stored<Int>(this,
-                        this->c2pwrite != -1 ? this->c2pwrite : Int(1));
-            } else {  SNK_KEEP(stderr_);
-                if (*std::get_if<1>(&stderr_) == DEVNULL) {  SNK_KEEP(stderr_);
-                    // L349: self.errwrite = self.null()
-                    Int null_3 = null();  SNK_CHECK(349);
-                    this->errwrite = py::stored<Int>(this, null_3);
-                } else {  SNK_KEEP(stderr_);
-                    this->errwrite = py::stored<Int>(this, *std::get_if<1>(&stderr_));
-                            SNK_KEEP(stderr_);
-                }
-            }
+        } else if (*std::get_if<1>(&stderr_) == STDOUT) {
+            this->errwrite = py::stored<Int>(this, this->c2pwrite != -1 ? this->c2pwrite : Int(1));
+        } else if (*std::get_if<1>(&stderr_) == DEVNULL) {
+            // L349: self.errwrite = self.null()
+            Int null_3 = null();  SNK_CHECK(349);
+            this->errwrite = py::stored<Int>(this, null_3);
+        } else {
+            this->errwrite = py::stored<Int>(this, *std::get_if<1>(&stderr_));
         }
     } else {
         // L353: self.errwrite = stderr.fileno()
-        Int fileno_3 = (*std::get_if<0>(&stderr_))->fileno();  SNK_KEEP(stderr_); SNK_CHECK(353);
+        Int fileno_3 = (*std::get_if<0>(&stderr_))->fileno();  SNK_CHECK(353);
         this->errwrite = py::stored<Int>(this, fileno_3);
     }
 }
@@ -1656,8 +1645,7 @@ void _snk_class_Popen_bytes::init_(
         }
         _execute(this->args, executable, close_fds, shell, cwd, env, restore_signals,
                 start_new_session, pass_fds, umask,
-                process_group == none ? Int(-1) : *process_group, pipes);
-                SNK_KEEP(process_group); SNK_CHECK(752);
+                process_group == none ? Int(-1) : *process_group, pipes);  SNK_CHECK(752);
     } SNK_EXCEPT(BaseException) {
         _failed(pipes);  SNK_CHECK(755);
         // L756: raise
@@ -1741,18 +1729,16 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
     //           self._exchange(b"" if input is None else input, timeout)
     //           out = b"".join(self._outs)
     //           err = b"".join(self._errs)
-    bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);
-            SNK_KEEP(input); SNK_CHECK(794);
+    bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);  SNK_CHECK(794);
     if (_simple_1) {
         if (this->stdin_ != none) {
-            if (input != none && py::len(*input) > 0) {  SNK_KEEP(input);
+            if (input != none && py::len(*input) > 0) {
                 SNK_TRY {
                     // L798: self.stdin.write(input)
                     SNK_REQUIRE(py::not_none_attr_ok(this->stdin_, "write"), 798);
-                    py::not_none(this->stdin_)->write(*input);  SNK_KEEP(input); SNK_CHECK(798);
+                    py::not_none(this->stdin_)->write(*input);  SNK_CHECK(798);
                 } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
-            } else {  SNK_KEEP(input);
             }
             _close_in();  SNK_CHECK(801);
         }
@@ -1778,8 +1764,7 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
         }
         wait(Optional<double>{py::nothing});  SNK_CHECK(808);
     } else {
-        _exchange(input == none ? py::bytes_literal<"">() : *input, timeout);
-                SNK_KEEP(input); SNK_CHECK(810);
+        _exchange(input == none ? py::bytes_literal<"">() : *input, timeout);  SNK_CHECK(810);
         out_ = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_outs)};
                 SNK_KEEP(out_);
         err = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_errs)};  SNK_KEEP(err);
@@ -1818,8 +1803,7 @@ void _snk_class_Popen_str::init_(
             SNK_KEEP(_command_1); SNK_CHECK(821);
     Popen<str>::init_(_command_1, py::truthy(encoding) ? *encoding : "utf-8",
             py::truthy(errors) ? *errors : "strict");
-            SNK_KEEP(_command_1, encoding, errors); SNK_DROP(_command_1, encoding, errors);
-            SNK_CHECK(821);
+            SNK_DROP(_command_1, encoding, errors); SNK_CHECK(821);
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
     this->stderr_ = nullptr;
@@ -1859,8 +1843,7 @@ void _snk_class_Popen_str::init_(
         }
         _execute(this->args, executable, close_fds, shell, cwd, env, restore_signals,
                 start_new_session, pass_fds, umask,
-                process_group == none ? Int(-1) : *process_group, pipes);
-                SNK_KEEP(process_group); SNK_CHECK(841);
+                process_group == none ? Int(-1) : *process_group, pipes);  SNK_CHECK(841);
     } SNK_EXCEPT(BaseException) {
         _failed(pipes);  SNK_CHECK(844);
         // L845: raise
@@ -1932,7 +1915,7 @@ str _snk_class_Popen_str::_text(list<bytes> parts)
             py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">().join(parts)),
             Optional<str>{py::some, this->encoding}, Optional<str>{py::some, this->errors},
             Optional<str>{py::nothing}, false, false);
-            SNK_KEEP(textiowrapper_1, parts); SNK_DROP(parts); SNK_CHECK(869);
+            SNK_KEEP(textiowrapper_1); SNK_DROP(parts); SNK_CHECK(869);
     SNK_WITH(textiowrapper_1, 869, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         // L870: return f.read()
@@ -1989,18 +1972,16 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input, Optio
     //           self._exchange(data, timeout)
     //           out = self._text(self._outs)
     //           err = self._text(self._errs)
-    bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);
-            SNK_KEEP(input); SNK_CHECK(893);
+    bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);  SNK_CHECK(893);
     if (_simple_1) {
         if (this->stdin_ != none) {
-            if (input != none && py::len(*input) > 0) {  SNK_KEEP(input);
+            if (input != none && py::len(*input) > 0) {
                 SNK_TRY {
                     // L897: self.stdin.write(input)
                     SNK_REQUIRE(py::not_none_attr_ok(this->stdin_, "write"), 897);
-                    py::not_none(this->stdin_)->write(*input);  SNK_KEEP(input); SNK_CHECK(897);
+                    py::not_none(this->stdin_)->write(*input);  SNK_CHECK(897);
                 } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
-            } else {  SNK_KEEP(input);
             }
             _close_in();  SNK_CHECK(900);
         }
@@ -2032,8 +2013,7 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input, Optio
         if (input == none) {
             value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
         } else {
-            bytes tmp_1 = py::encode_named(*input, this->encoding, this->errors);
-                    SNK_KEEP(input); SNK_CHECK(909);
+            bytes tmp_1 = py::encode_named(*input, this->encoding, this->errors);  SNK_CHECK(909);
             value_1 = tmp_1;  SNK_KEEP(value_1);
         }
         bytes data = value_1;  SNK_DROP(value_1);
@@ -2082,9 +2062,9 @@ Any _argument(std::variant<list<str>, str> cmd)
     }
     list<Any> comp;  SNK_KEEP(comp);
     {
-        auto&& held = *std::get_if<0>(&cmd);  SNK_KEEP(held, cmd);
+        auto&& held = *std::get_if<0>(&cmd);  SNK_KEEP(held);
         for (str word : held) {  SNK_KEEP(word);
-            comp.append(py::box(word));  SNK_KEEP(word);
+            comp.append(py::box(word));
         }
     }
     list<Any> words = comp;  SNK_KEEP(words); SNK_DROP(comp);
@@ -2161,7 +2141,7 @@ str list2cmdline(list<str> seq)
                     result.append("\\\"");
                 } else {
                     if (py::len(bs_buf) != 0) {
-                        result.extend(bs_buf);  SNK_KEEP(bs_buf);
+                        result.extend(bs_buf);
                         bs_buf = list<str>();  SNK_KEEP(bs_buf);
                     }
                     result.append(c);
@@ -2170,11 +2150,11 @@ str list2cmdline(list<str> seq)
         }
 
         if (py::len(bs_buf) != 0) {
-            result.extend(bs_buf);  SNK_KEEP(bs_buf);
+            result.extend(bs_buf);
         }
 
         if (needquote) {
-            result.extend(bs_buf);  SNK_KEEP(bs_buf);
+            result.extend(bs_buf);
             result.append("\"");
         }
                 SNK_DROP(bs_buf);
@@ -2204,7 +2184,7 @@ bytes _part(Int fd)
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, Int(65536),
-            Int(0)));  SNK_KEEP(r, fd); SNK_DROP(fd); SNK_CHECK(379);
+            Int(0)));  SNK_KEEP(r); SNK_DROP(fd); SNK_CHECK(379);
     if (r < 0) {
         // L381: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(381);
@@ -2237,10 +2217,10 @@ list<str> _exec_path(Optional<dict<str, str>> env)
 
     Optional<str> path = env == none
             ? ::snk::snakehead_osbase::environ_->get("PATH", Optional<str>{py::nothing})
-            : (*env).get_or_none("PATH");  SNK_KEEP(path, env); SNK_DROP(env);
+            : (*env).get_or_none("PATH");  SNK_KEEP(path); SNK_DROP(env);
     // L395: return (os.defpath if path is None else path).split(os.pathsep)
     list<str> tmp_1 = (path == none ? ::snk::os::path::defpath
-            : *path).split(::snk::os::path::pathsep);  SNK_KEEP(path); SNK_CHECK(395);
+            : *path).split(::snk::os::path::pathsep);  SNK_CHECK(395);
     return tmp_1;
 }
 
@@ -2357,7 +2337,7 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
                 py::init_rooted(py::make<_snk_class_Popen_str>(), args, bufsize, executable, stdin_,
                 stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
                 py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group, encoding,
-                errors);  SNK_KEEP(pass_fds); SNK_CHECK(992);
+                errors);  SNK_CHECK(992);
         return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<1>,
                 _snk_class_popen_str_1};
     }
@@ -2368,8 +2348,7 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
             py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
             stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
-            SNK_KEEP(pass_fds); SNK_CHECK(994);
+            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);  SNK_CHECK(994);
     return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<0>,
             _snk_class_popen_bytes_1};
 }
@@ -2426,7 +2405,7 @@ Int call(std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, I
             py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
             stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
             py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
-            SNK_KEEP(_snk_class_popen_bytes_1, pass_fds);
+            SNK_KEEP(_snk_class_popen_bytes_1);
             SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_CHECK(1180);
     SNK_WITH(_snk_class_popen_bytes_1, 1180, _snk_class_Popen_bytes* p) {
                 SNK_KEEP(p);

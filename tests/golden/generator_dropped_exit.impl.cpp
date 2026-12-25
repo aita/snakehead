@@ -237,11 +237,11 @@ void main()
             SNK_ROOTS((Int) tmp_1, (Int) tmp_2);
     // L37: print(next(s))
     Int tmp_1 = py::next_or_stop(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    py::print(tmp_1);  SNK_CHECK_GC(37);
     Iterator<Int>* c = py::make<generator_dropped_exit::catching>();
     // L39: print(next(c))
     Int tmp_2 = py::next_or_stop(c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+    py::print(tmp_2);  SNK_CHECK_GC(39);
     SNK_TRY {
         // L41: sys.exit(3)
         SNK_RAISE(py::system_exit(py::box(Int(3))), 41);

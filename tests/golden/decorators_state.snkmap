@@ -43,17 +43,17 @@ f 93 99 42 scaled
 113 48 @scaled
 116 49 @counted
 120 48 @scaled
-126 53 return inner(1) + inner(2)
-f 108 129 41 outer
-132 56 def main() -> None:
-137 57 print(seen, one(3), two(1), two(1), outer(3))
-f 133 143 56 main
-146 6 seen: list[str] = []
-155 30 @note("a")
-160 31 @note("b")
-170 30 @note("a")
-175 36 @counted
-f 147 178 1 <module>
-182 6 seen: list[str] = []
-201 56 def main() -> None:
-206 61 main()
+125 53 return inner(1) + inner(2)
+f 108 128 41 outer
+131 56 def main() -> None:
+136 57 print(seen, one(3), two(1), two(1), outer(3))
+f 132 141 56 main
+144 6 seen: list[str] = []
+153 30 @note("a")
+158 31 @note("b")
+168 30 @note("a")
+173 36 @counted
+f 145 176 1 <module>
+180 6 seen: list[str] = []
+199 56 def main() -> None:
+204 61 main()

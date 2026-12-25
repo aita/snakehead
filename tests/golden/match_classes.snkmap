@@ -53,31 +53,31 @@ f 95 133 45 area
 157 69 return f"bool {b}"
 160 70 case int(n) if n < 0:
 165 71 return f"negative {n}"
-172 70 case int(n) if n < 0:
-173 72 case int(n):
-176 73 return f"int {n + 1}"
-180 74 case float(v):
-182 75 return f"float {v * 2}"
-184 76 case str(t):
-187 77 return f"str {t.upper()}"
-189 78 case list(xs):
-192 79 return f"list of {len(xs)}"
-194 80 case dict(d):
-197 81 return f"dict of {len(d)}"
-199 82 case Circle(r=r):
-204 83 return f"circle {r}"
-206 84 case Shape(name=nm):
-211 85 return f"shape {nm}"
-213 87 return "something else"
-227 63 match x:
-f 137 228 62 describe
-231 90 def main() -> None:
-237 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-248 92 for s in shapes:
-250 93 print(s.name, area(s))
-257 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-274 95 for v in values:
-276 96 print(describe(v))
-280 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
-286 98 print(pair_text(p))
-f 232 290 90 main
+171 70 case int(n) if n < 0:
+172 72 case int(n):
+175 73 return f"int {n + 1}"
+178 74 case float(v):
+180 75 return f"float {v * 2}"
+181 76 case str(t):
+183 77 return f"str {t.upper()}"
+184 78 case list(xs):
+186 79 return f"list of {len(xs)}"
+187 80 case dict(d):
+190 81 return f"dict of {len(d)}"
+191 82 case Circle(r=r):
+196 83 return f"circle {r}"
+197 84 case Shape(name=nm):
+202 85 return f"shape {nm}"
+204 87 return "something else"
+212 63 match x:
+f 137 213 62 describe
+216 90 def main() -> None:
+222 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
+233 92 for s in shapes:
+235 93 print(s.name, area(s))
+242 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
+259 95 for v in values:
+261 96 print(describe(v))
+265 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
+271 98 print(pair_text(p))
+f 217 275 90 main

@@ -11,14 +11,14 @@ f 23 30 5 rd
 l 43 45
 46 11 except ValueError as s:
 50 12 print(repr(s), repr(rd()))
-l 47 56
-57 11 except ValueError as s:
-l 57 58
-l 46 59
-60 13 try:
-62 14 print(rd())
-l 61 64
-66 16 print(x)
-l 65 68
-f 34 69 1 <module>
-73 0 
+l 47 55
+56 11 except ValueError as s:
+l 56 57
+l 46 58
+59 13 try:
+61 14 print(rd())
+l 60 63
+65 16 print(x)
+l 64 67
+f 34 68 1 <module>
+72 0 

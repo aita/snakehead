@@ -46,13 +46,13 @@ Int wrapper_closure_0::operator()(str s)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
             SNK_TRY {
                 // L13: return f(s)
-                Int result_1 = f(s);  SNK_KEEP(s); SNK_CHECK(13);
+                Int result_1 = f(s);  SNK_CHECK(13);
                 result = result_1;  SNK_KEEP(result);
                 returning = true;
             } SNK_EXCEPT(ValueError, e) {
@@ -60,7 +60,7 @@ Int wrapper_closure_0::operator()(str s)
                 // L15: last = str(e)
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(15);
                 last = tmp_1;  SNK_KEEP(last);
-                py::print("retry", i_big_1, last);  SNK_KEEP(i_big_1, last); SNK_CHECK(16);
+                py::print("retry", i_big_1, last);  SNK_CHECK(16);
             } SNK_END_TRY
             if (returning)
                 return result;
@@ -72,7 +72,7 @@ Int wrapper_closure_0::operator()(str s)
             for (; i < i_end_1; i++) {  SNK_GC();
                 SNK_TRY {
                     // L13: return f(s)
-                    Int result_2 = f(s);  SNK_KEEP(s); SNK_CHECK(13);
+                    Int result_2 = f(s);  SNK_CHECK(13);
                     result = result_2;  SNK_KEEP(result);
                     returning = true;
                 } SNK_EXCEPT(ValueError, e) {
@@ -80,7 +80,7 @@ Int wrapper_closure_0::operator()(str s)
                     // L15: last = str(e)
                     str tmp_2 = py::exception_str(e);  SNK_CHECK(15);
                     last = tmp_2;  SNK_KEEP(last);
-                    py::print("retry", i, last);  SNK_KEEP(last); SNK_CHECK(16);
+                    py::print("retry", i, last);  SNK_CHECK(16);
                 } SNK_END_TRY
                 if (returning)
                     return result;
@@ -153,7 +153,7 @@ Int parse(str s)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
@@ -167,7 +167,7 @@ Int parse(str s)
                 // L15: last = str(e)
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(15);
                 last = tmp_1;  SNK_KEEP(last);
-                py::print("retry", i_big_1, last);  SNK_KEEP(i_big_1, last); SNK_CHECK(16);
+                py::print("retry", i_big_1, last);  SNK_CHECK(16);
             } SNK_END_TRY
             if (returning)
                 return result;
@@ -188,7 +188,7 @@ Int parse(str s)
                     // L15: last = str(e)
                     str tmp_2 = py::exception_str(e);  SNK_CHECK(15);
                     last = tmp_2;  SNK_KEEP(last);
-                    py::print("retry", i, last);  SNK_KEEP(last); SNK_CHECK(16);
+                    py::print("retry", i, last);  SNK_CHECK(16);
                 } SNK_END_TRY
                 if (returning)
                     return result;
@@ -328,7 +328,7 @@ bool check_closure_4::operator()(Int x)
     // L53: return x > 0 and f(x)
     bool and_1 = x > 0;  SNK_ROOTS(x);
     if (and_1) {
-        bool result_1 = f(x);  SNK_KEEP(x); SNK_CHECK_GC(53);
+        bool result_1 = f(x);  SNK_CHECK_GC(53);
         and_1 = result_1;
     }
     return and_1;
@@ -434,8 +434,7 @@ void snk_h_top()
     Int total_1 = decorators_wrappers::total(list<Int>{1, 2}, 0);  SNK_KEEP(total_1); SNK_CHECK(63);
     Int total_2 = decorators_wrappers::total(list<Int>{1}, 5);  SNK_KEEP(total_2); SNK_CHECK(63);
     list<Int> squares_1 = decorators_wrappers::squares(3);  SNK_CHECK(63);
-    py::print(parse_1, total_1, total_2, squares_1);
-            SNK_KEEP(parse_1, total_1, total_2); SNK_CHECK_GC(63);
+    py::print(parse_1, total_1, total_2, squares_1);  SNK_CHECK_GC(63);
     // L64: print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
     list<Int> comp;  SNK_KEEP(comp);
     {
@@ -458,20 +457,20 @@ void snk_h_top()
         comp_2.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(64);
-    py::print(comp, comp_2);  SNK_KEEP(comp_2, comp); SNK_DROP(comp_2, comp); SNK_CHECK_GC(64);
+    py::print(comp, comp_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(64);
     SNK_TRY {
         decorators_wrappers::parse("x");  SNK_CHECK(66);
     } SNK_EXCEPT(RuntimeError, e) {
         // L68: print("gave up", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
-        py::print("gave up", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(68);
+        py::print("gave up", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(68);
     } SNK_END_TRY
 
     // L76: print(clash([1], "n"), clash(names="m", args=[2], f=5))
     str clash_1 = decorators_wrappers::clash(list<Int>{1}, "n", 1, 2, 3);
             SNK_KEEP(clash_1); SNK_CHECK(76);
     str clash_2 = decorators_wrappers::clash(list<Int>{2}, "m", 1, 2, 5);  SNK_CHECK(76);
-    py::print(clash_1, clash_2);  SNK_KEEP(clash_1); SNK_DROP(clash_1); SNK_CHECK_GC(76);
+    py::print(clash_1, clash_2);  SNK_DROP(clash_1); SNK_CHECK_GC(76);
 }
 
 // The module's initialisation (decorators_wrappers.py's top): it runs once, at the first import of

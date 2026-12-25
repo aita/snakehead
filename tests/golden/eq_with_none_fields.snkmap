@@ -13,8 +13,8 @@ g 38
 70 29 for k in range(2):
 84 30 v = getv(k)
 88 31 print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
-103 32 e = gete(k)
-107 33 print(E(1) == e, e == E(1), E(1) != e, e == None)
-124 34 print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))
-f 71 141 1 <module>
-145 29 for k in range(2):
+102 32 e = gete(k)
+106 33 print(E(1) == e, e == E(1), E(1) != e, e == None)
+123 34 print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))
+f 71 140 1 <module>
+144 29 for k in range(2):

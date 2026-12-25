@@ -120,9 +120,8 @@ void Pools_::closed(ThreadPoolExecutor* executor)
     {
         auto held = py::load(this->lock);  SNK_KEEP(held);
         SNK_WITH(held, 189, bool) {
-            if (py::load(this->open).contains(executor)) {  SNK_KEEP(executor);
-                py::load(this->open).remove(executor);  SNK_KEEP(executor); SNK_CHECK(191);
-            } else {  SNK_KEEP(executor);
+            if (py::load(this->open).contains(executor)) {
+                py::load(this->open).remove(executor);  SNK_CHECK(191);
             }
         } SNK_END_WITH
     }
@@ -170,14 +169,13 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
         max_workers = Optional<Int>{py::some,
                 py::min_of<Int>(32, py::threading::usable_cores() + 4)};  SNK_KEEP(max_workers);
     }
-    if (*max_workers <= 0) {  SNK_KEEP(max_workers);
+    if (*max_workers <= 0) {
         // L84: raise ValueError("max_workers must be greater than 0")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("max_workers must be greater than 0"))), 84);
-    } else {  SNK_KEEP(max_workers);
     }
     py::store(this, this->_max_workers, py::stored<Int>(this, *max_workers));
-            SNK_KEEP(max_workers); SNK_DROP(max_workers);
+            SNK_DROP(max_workers);
     // L86: self._work: deque[_Work] = deque()
     ::snk::collections::deque<Work_*>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Work_*>>(), nullptr,
@@ -345,7 +343,7 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
                     }
                             SNK_KEEP(elt);
                 } SNK_FINALLY {
-                    py::close_generator(generator_1);  SNK_KEEP(generator_1);
+                    py::close_generator(generator_1);
                 } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(149);
                 dropped = comp;  SNK_KEEP(dropped); SNK_DROP(comp);
                 py::load(this->_work)->clear();
@@ -399,7 +397,7 @@ SNK_SMALL void _at_end(py::fn<void()> run)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), run);
 
-    py::threading::at_end(run);  SNK_KEEP(run); SNK_CHECK(40);
+    py::threading::at_end(run);  SNK_CHECK(40);
 }
 
 }  // namespace snk::concurrent::futures::thread

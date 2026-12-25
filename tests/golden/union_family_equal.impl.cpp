@@ -150,7 +150,7 @@ void main()
                     : part_operand.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand))
                     : static_cast<Address*>(*std::get_if<2>(&part_operand));
-                    SNK_KEEP(part_operand_result, part_operand);
+                    SNK_KEEP(part_operand_result);
             Address* part_left = part_operand_result;  SNK_KEEP(part_left);
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
@@ -161,12 +161,11 @@ void main()
                     : part_operand2.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand2))
                     : static_cast<Address*>(*std::get_if<2>(&part_operand2));
-                    SNK_KEEP(part_operand2_result, part_operand2);
+                    SNK_KEEP(part_operand2_result);
             Address* part_right = part_operand2_result;  SNK_KEEP(part_right);
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
             bool eq_1 = py::reflected(part_left, part_right,
-                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                    SNK_KEEP(part_left, part_right); SNK_CHECK(52);
+                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(52);
             bool part_right_result = eq_1;
             bool part_left_result = part_right_result;
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
@@ -177,7 +176,7 @@ void main()
                     : part_operand_2.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand_2))
                     : static_cast<Address*>(*std::get_if<2>(&part_operand_2));
-                    SNK_KEEP(part_operand_result_2, part_operand_2);
+                    SNK_KEEP(part_operand_result_2);
             Address* part_left_2 = part_operand_result_2;  SNK_KEEP(part_left_2);
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
@@ -188,12 +187,11 @@ void main()
                     : part_operand2_2.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand2_2))
                     : static_cast<Address*>(*std::get_if<2>(&part_operand2_2));
-                    SNK_KEEP(part_operand2_result_2, part_operand2_2);
+                    SNK_KEEP(part_operand2_result_2);
             Address* part_right_2 = part_operand2_result_2;  SNK_KEEP(part_right_2);
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
             bool ne_1 = py::reflected(part_left_2, part_right_2,
-                    [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-                    SNK_KEEP(part_left_2, part_right_2); SNK_CHECK(52);
+                    [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK(52);
             bool part_right_result_2 = ne_1;
             bool part_left_result_2 = part_right_result_2;
             // L52: make(a, 1) == make(b, 2))
@@ -204,7 +202,7 @@ void main()
                     : part_operand_3.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand_3))
                     : static_cast<Address*>(*std::get_if<2>(&part_operand_3));
-                    SNK_KEEP(part_operand_result_3, part_operand_3);
+                    SNK_KEEP(part_operand_result_3);
             Address* part_left_3 = part_operand_result_3;  SNK_KEEP(part_left_3);
             // L52: make(a, 1) == make(b, 2))
             // L52: make(a, 1) == make(b, 2))
@@ -215,12 +213,11 @@ void main()
                     : part_operand2_3.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand2_3))
                     : static_cast<Address*>(*std::get_if<2>(&part_operand2_3));
-                    SNK_KEEP(part_operand2_result_3, part_operand2_3);
+                    SNK_KEEP(part_operand2_result_3);
             Address* part_right_3 = part_operand2_result_3;  SNK_KEEP(part_right_3);
             // L52: make(a, 1) == make(b, 2))
             bool eq_2 = py::reflected(part_left_3, part_right_3,
                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                    SNK_KEEP(part_left_3, part_right_3);
                     SNK_DROP(part_left, part_left_2, part_left_3, part_operand2, part_operand2_2);
                     SNK_DROP(part_operand2_3, part_operand2_result, part_operand2_result_2);
                     SNK_DROP(part_operand2_result_3, part_operand, part_operand_2, part_operand_3);
@@ -229,7 +226,7 @@ void main()
             bool part_right_result_3 = eq_2;
             bool part_left_result_3 = part_right_result_3;
             py::print(a, b, part_left_result, part_left_result_2, part_left_result_3);
-                    SNK_KEEP(a, b); SNK_CHECK(52);
+                    SNK_CHECK(52);
         }
     }
     std::variant<Named*, V4*, V6*> x = union_family_equal::make(4, 3);
@@ -237,48 +234,44 @@ void main()
     // L54: print(x == V4(3), Named(3) == x, x == x, x == Address(3))
     Address* part_left_4 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_4, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_4); SNK_GC();
     // L54: x == V4(3), Named(3) == x, x == x, x == Address(3))
     Address* part_right_4 = py::init(v4_obj.make(), 3);  SNK_KEEP(part_right_4); SNK_GC();
     // L54: x == V4(3), Named(3) == x, x == x, x == Address(3))
     bool eq_3 = py::reflected(part_left_4, part_right_4,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(part_left_4, part_right_4); SNK_CHECK_GC(54);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(54);
     bool part_right_result_4 = eq_3;
     bool part_left_result_4 = part_right_result_4;
     Address* part_left_5 = py::init(named_obj.make(), 3);  SNK_KEEP(part_left_5); SNK_GC();
     // L54: Named(3) == x, x == x, x == Address(3))
     Address* part_right_5 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_right_5, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_right_5); SNK_GC();
     // L54: Named(3) == x, x == x, x == Address(3))
     bool eq_4 = py::reflected(part_left_5, part_right_5,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(part_left_5, part_right_5); SNK_CHECK_GC(54);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(54);
     bool part_right_result_5 = eq_4;
     bool part_left_result_5 = part_right_result_5;
     Address* part_left_6 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_6, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_6); SNK_GC();
     // L54: x == x, x == Address(3))
     Address* part_right_6 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_right_6, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_right_6); SNK_GC();
     // L54: x == x, x == Address(3))
     bool eq_5 = py::reflected(part_left_6, part_right_6,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(part_left_6, part_right_6); SNK_CHECK_GC(54);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(54);
     bool part_right_result_6 = eq_5;
     bool part_left_result_6 = part_right_result_6;
     Address* part_left_7 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_7, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_7); SNK_GC();
     // L54: x == Address(3))
     Address* part_right_7 = py::init(address_obj.make(), 3);  SNK_KEEP(part_right_7); SNK_GC();
     // L54: x == Address(3))
     bool eq_6 = py::reflected(part_left_7, part_right_7,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(part_left_7, part_right_7); SNK_CHECK_GC(54);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(54);
     bool part_right_result_7 = eq_6;
     bool part_left_result_7 = part_right_result_7;
     py::print(part_left_result_4, part_left_result_5, part_left_result_6, part_left_result_7);
@@ -300,7 +293,7 @@ void main()
                     ? static_cast<Address*>(*std::get_if<0>(&part_operand_4))
                     : part_operand_4.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand_4)) : nullptr;
-                    SNK_KEEP(part_operand_result_4, part_operand_4);
+                    SNK_KEEP(part_operand_result_4);
             Address* part_left_8 = part_operand_result_4;  SNK_KEEP(part_left_8);
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
@@ -310,7 +303,7 @@ void main()
                     ? static_cast<Address*>(*std::get_if<0>(&part_operand2_4))
                     : part_operand2_4.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand2_4)) : nullptr;
-                    SNK_KEEP(part_operand2_result_4, part_operand2_4);
+                    SNK_KEEP(part_operand2_result_4);
             Address* part_right_8 = part_operand2_result_4;  SNK_KEEP(part_right_8);
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
             Address* part_compared_0 = part_left_8;  SNK_KEEP(part_compared_0);
@@ -321,8 +314,7 @@ void main()
                 value_1 = part_compared_0 == none == (part_compared_1 == none);
             } else {
                 bool eq_7 = py::reflected(part_compared_0, part_compared_1,
-                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                        SNK_KEEP(part_compared_0, part_compared_1); SNK_CHECK(56);
+                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(56);
                 value_1 = eq_7;
             }
             bool part_compared_2 = value_1;
@@ -335,7 +327,7 @@ void main()
                     ? static_cast<Address*>(*std::get_if<0>(&part_operand_5))
                     : part_operand_5.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand_5)) : nullptr;
-                    SNK_KEEP(part_operand_result_5, part_operand_5);
+                    SNK_KEEP(part_operand_result_5);
             Address* part_left_9 = part_operand_result_5;  SNK_KEEP(part_left_9);
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
@@ -345,7 +337,7 @@ void main()
                     ? static_cast<Address*>(*std::get_if<0>(&part_operand2_5))
                     : part_operand2_5.index() == 1
                     ? static_cast<Address*>(*std::get_if<1>(&part_operand2_5)) : nullptr;
-                    SNK_KEEP(part_operand2_result_5, part_operand2_5);
+                    SNK_KEEP(part_operand2_result_5);
             Address* part_right_9 = part_operand2_result_5;  SNK_KEEP(part_right_9);
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
             Address* part_compared_0_2 = part_left_9;  SNK_KEEP(part_compared_0_2);
@@ -357,7 +349,7 @@ void main()
             } else {
                 bool ne_2 = py::reflected(part_compared_0_2, part_compared_1_2,
                         [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-                        SNK_KEEP(part_compared_0_2, part_compared_1_2); SNK_CHECK(56);
+                        SNK_CHECK(56);
                 value_2 = ne_2;
             }
                     SNK_DROP(part_compared_0, part_compared_0_2, part_compared_1);
@@ -395,7 +387,7 @@ void main()
     std::variant<Named*, V4*, V6*> make_6 = union_family_equal::make(4, 7);  SNK_CHECK(61);
     bool tmp_3 = seen.contains(make_6);  SNK_DROP(seen); SNK_CHECK_GC(61);
     py::print(tmp_1, item_1, union_family_equal::union_text_(tmp_2), tmp_3);
-            SNK_KEEP(item_1, tmp_1); SNK_DROP(item_1, tmp_2); SNK_CHECK_GC(61);
+            SNK_DROP(item_1, tmp_2); SNK_CHECK_GC(61);
     // L62: print(len({make(4, 1), make(5, 1), make(5, 9)}))
     std::variant<Named*, V4*, V6*> make_7 = union_family_equal::make(4, 1);
             SNK_KEEP(make_7); SNK_CHECK(62);
@@ -418,14 +410,14 @@ void main()
     std::variant<Named*, V4*, V6*> make_13 = union_family_equal::make(4, 2);  SNK_CHECK(64);
     list<std::variant<Named*, V4*, V6*>> ys{make_12, make_13};  SNK_DROP(make_12);
     // L65: print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
-    bool value_3 = py::py_eq(xs, ys);  SNK_KEEP(xs); SNK_CHECK_GC(65);
+    bool value_3 = py::py_eq(xs, ys);  SNK_CHECK_GC(65);
     std::variant<Named*, V4*, V6*> make_14 = union_family_equal::make(5, 1);  SNK_CHECK(65);
-    bool tmp_6 = py::py_contains(xs, make_14);  SNK_KEEP(xs); SNK_CHECK_GC(65);
+    bool tmp_6 = py::py_contains(xs, make_14);  SNK_CHECK_GC(65);
     std::variant<Named*, V4*, V6*> make_15 = union_family_equal::make(4, 2);  SNK_CHECK(65);
-    Int tmp_7 = py::py_index(xs, make_15);  SNK_KEEP(tmp_7, xs); SNK_CHECK_GC(65);
+    Int tmp_7 = py::py_index(xs, make_15);  SNK_KEEP(tmp_7); SNK_CHECK_GC(65);
     std::variant<Named*, V4*, V6*> make_16 = union_family_equal::make(4, 1);  SNK_CHECK(65);
-    Int tmp_8 = py::py_count(xs, make_16);  SNK_KEEP(tmp_8, xs); SNK_DROP(xs); SNK_CHECK_GC(65);
-    py::print(value_3, tmp_6, tmp_7, tmp_8);  SNK_KEEP(tmp_7, tmp_8); SNK_CHECK_GC(65);
+    Int tmp_8 = py::py_count(xs, make_16);  SNK_KEEP(tmp_8); SNK_DROP(xs); SNK_CHECK_GC(65);
+    py::print(value_3, tmp_6, tmp_7, tmp_8);  SNK_CHECK_GC(65);
 }
 
 // union_family_equal.py's top, which the initialisation runs.

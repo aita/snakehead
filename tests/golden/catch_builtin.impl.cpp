@@ -157,7 +157,7 @@ Int broad(str s)
     Int result = 0;  SNK_ROOTS(s, result, (Int) tmp_1);
     SNK_TRY {
         // L72: return int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(72);
+        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception) {
         result = -3;  SNK_KEEP(result);
@@ -316,33 +316,32 @@ void main()
     // L135: print(lookup(d, "a"), lookup(d, "b"))
     Int lookup_1 = catch_builtin::lookup(d, "a");  SNK_KEEP(lookup_1); SNK_CHECK_GC(135);
     Int lookup_2 = catch_builtin::lookup(d, "b");  SNK_CHECK(135);
-    py::print(lookup_1, lookup_2);  SNK_KEEP(lookup_1); SNK_CHECK_GC(135);
+    py::print(lookup_1, lookup_2);  SNK_CHECK_GC(135);
     // L136: print(nested(xs, 1), nested(xs, 9))
     Int nested_1 = catch_builtin::nested(xs, 1);  SNK_KEEP(nested_1); SNK_CHECK(136);
     Int nested_2 = catch_builtin::nested(xs, 9);  SNK_CHECK(136);
-    py::print(nested_1, nested_2);  SNK_KEEP(nested_1); SNK_CHECK_GC(136);
+    py::print(nested_1, nested_2);  SNK_CHECK_GC(136);
     // L137: print(divide(7, 2), divide(7, 0))
     Int divide_1 = catch_builtin::divide(7, 2);  SNK_KEEP(divide_1); SNK_CHECK(137);
     Int divide_2 = catch_builtin::divide(7, 0);  SNK_CHECK(137);
-    py::print(divide_1, divide_2);  SNK_KEEP(divide_1); SNK_CHECK_GC(137);
+    py::print(divide_1, divide_2);  SNK_CHECK_GC(137);
     // L138: print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
     Int either_1 = catch_builtin::either(d, xs, "a", 0);  SNK_KEEP(either_1); SNK_CHECK(138);
     Int either_2 = catch_builtin::either(d, xs, "b", 0);  SNK_KEEP(either_2); SNK_CHECK(138);
     Int either_3 = catch_builtin::either(d, xs, "a", 5);  SNK_CHECK(138);
-    py::print(either_1, either_2, either_3);  SNK_KEEP(either_1, either_2); SNK_CHECK_GC(138);
+    py::print(either_1, either_2, either_3);  SNK_CHECK_GC(138);
     // L139: print(anything(xs))
     str anything_1 = catch_builtin::anything(xs);  SNK_CHECK(139);
     py::print(anything_1);  SNK_CHECK_GC(139);
     // L140: print(broad("12"), broad("x"))
     Int broad_1 = catch_builtin::broad("12");  SNK_KEEP(broad_1); SNK_CHECK(140);
     Int broad_2 = catch_builtin::broad("x");  SNK_CHECK(140);
-    py::print(broad_1, broad_2);  SNK_KEEP(broad_1); SNK_CHECK_GC(140);
+    py::print(broad_1, broad_2);  SNK_CHECK_GC(140);
     // L141: print(checked(3), checked(0), checked(-1))
     str checked_1 = catch_builtin::checked(3);  SNK_KEEP(checked_1); SNK_CHECK(141);
     str checked_2 = catch_builtin::checked(0);  SNK_KEEP(checked_2); SNK_CHECK(141);
     str checked_3 = catch_builtin::checked(-1);  SNK_CHECK(141);
-    py::print(checked_1, checked_2, checked_3);
-            SNK_KEEP(checked_1, checked_2); SNK_DROP(checked_1, checked_2); SNK_CHECK_GC(141);
+    py::print(checked_1, checked_2, checked_3);  SNK_DROP(checked_1, checked_2); SNK_CHECK_GC(141);
     // L142: print(cleanup(xs))
     Int cleanup_1 = catch_builtin::cleanup(xs);  SNK_CHECK(142);
     py::print(cleanup_1);  SNK_CHECK_GC(142);
@@ -358,7 +357,7 @@ void main()
     // L146: print(asserts(1), asserts(-1))
     str asserts_1 = catch_builtin::asserts(1);  SNK_KEEP(asserts_1); SNK_CHECK(146);
     str asserts_2 = catch_builtin::asserts(-1);  SNK_CHECK(146);
-    py::print(asserts_1, asserts_2);  SNK_KEEP(asserts_1); SNK_DROP(asserts_1); SNK_CHECK_GC(146);
+    py::print(asserts_1, asserts_2);  SNK_DROP(asserts_1); SNK_CHECK_GC(146);
     SNK_TRY {
         // L148: raise KeyError("k")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 148);

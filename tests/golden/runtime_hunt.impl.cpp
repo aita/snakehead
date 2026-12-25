@@ -182,7 +182,7 @@ void dict_iteration()
         }
     }
             SNK_CHECK(38);
-    py::print(seen, d);  SNK_KEEP(d, seen); SNK_DROP(seen); SNK_CHECK_GC(43);
+    py::print(seen, d);  SNK_DROP(seen); SNK_CHECK_GC(43);
     dict<Int, Int> e = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(e);
     list<Int> got;  SNK_KEEP(got);
     SNK_TRY {
@@ -198,8 +198,7 @@ void dict_iteration()
     } SNK_EXCEPT(RuntimeError, err) {
         // L54: print("RuntimeError", err, got)
         str tmp_1 = py::exception_str(err);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print("RuntimeError", tmp_1, got);
-                SNK_KEEP(got, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        py::print("RuntimeError", tmp_1, got);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
     } SNK_END_GUARD  SNK_DROP(e, got); SNK_PASS();
     dict<Int, Int> f = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(f);
     SNK_TRY {
@@ -211,7 +210,7 @@ void dict_iteration()
     } SNK_EXCEPT(RuntimeError, err) {
         // L60: print("RuntimeError", err)
         str tmp_2 = py::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-        py::print("RuntimeError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(60);
+        py::print("RuntimeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(60);
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     dict<str, Int> g = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}};  SNK_KEEP(g);
     list<Int> vals;  SNK_KEEP(vals);
@@ -226,28 +225,28 @@ void dict_iteration()
         }
     }
             SNK_DROP(d); SNK_CHECK(63);
-    py::print(vals);  SNK_KEEP(vals); SNK_DROP(vals); SNK_CHECK_GC(68);
+    py::print(vals);  SNK_DROP(vals); SNK_CHECK_GC(68);
     dict<Int, Int> h = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(h);
     Iterator<Int>* it = py::iter_view(h.keys_view());  SNK_KEEP(it); SNK_GC();
     // L72: print(next(it), next(it))
-    Int tmp_3 = py::next_or_stop(it);  SNK_KEEP(tmp_3, it); SNK_CHECK_GC(72);
-    Int tmp_4 = py::next_or_stop(it);  SNK_KEEP(tmp_4, it); SNK_CHECK_GC(72);
-    py::print(tmp_3, tmp_4);  SNK_KEEP(tmp_3, tmp_4); SNK_CHECK_GC(72);
+    Int tmp_3 = py::next_or_stop(it);  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
+    Int tmp_4 = py::next_or_stop(it);  SNK_KEEP(tmp_4); SNK_CHECK_GC(72);
+    py::print(tmp_3, tmp_4);  SNK_CHECK_GC(72);
     h.erase(1);  SNK_CHECK_GC(73);
     h.set(3, 3);  SNK_DROP(h);
     SNK_TRY {
         // L76: print(next(it))
-        Int tmp_5 = py::next_or_stop(it);  SNK_KEEP(tmp_5, it); SNK_CHECK_GC(76);
-        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
+        Int tmp_5 = py::next_or_stop(it);  SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
+        py::print(tmp_5);  SNK_CHECK_GC(76);
     } SNK_EXCEPT(RuntimeError, err) {
         // L78: print("RuntimeError", err)
         str tmp_6 = py::exception_str(err);  SNK_KEEP(tmp_6); SNK_CHECK_GC(78);
-        py::print("RuntimeError", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(78);
+        py::print("RuntimeError", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(78);
     } SNK_END_TRY
     SNK_TRY {
         // L80: print(next(it))
-        Int tmp_7 = py::next_or_stop(it);  SNK_KEEP(tmp_7, it); SNK_CHECK_GC(80);
-        py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
+        Int tmp_7 = py::next_or_stop(it);  SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
+        py::print(tmp_7);  SNK_CHECK_GC(80);
     } SNK_EXCEPT(StopIteration) {
         py::print("StopIteration");  SNK_GC();
     } SNK_END_TRY
@@ -261,20 +260,20 @@ void bytearray_slices()
 
     bytearray b = bytearray::of_view(py::bytes_literal<"abcdef">());  SNK_KEEP(b); SNK_GC();
     b.set_slice(nullptr, nullptr, 2, py::bytes_literal<"">());  SNK_CHECK_GC(87);
-    py::print(b);  SNK_KEEP(b); SNK_DROP(b); SNK_GC();
+    py::print(b);  SNK_DROP(b); SNK_GC();
     bytearray c = bytearray::of_view(py::bytes_literal<"abcdefgh">());  SNK_KEEP(c); SNK_GC();
     c.set_slice(1, 7, 3, bytearray());  SNK_CHECK_GC(90);
-    py::print(c);  SNK_KEEP(c); SNK_DROP(c); SNK_GC();
+    py::print(c);  SNK_DROP(c); SNK_GC();
     bytearray d = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(d); SNK_GC();
     d.set_slice(nullptr, nullptr, -1, py::bytes_literal<"">());  SNK_CHECK_GC(93);
-    py::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_GC();
+    py::print(d);  SNK_DROP(d); SNK_GC();
     bytearray e = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(e); SNK_GC();
     SNK_TRY {
         e.set_slice(nullptr, nullptr, 2, py::bytes_literal<"x">());  SNK_CHECK_GC(97);
     } SNK_EXCEPT(ValueError, err) {
         // L99: print("ValueError", err)
         str tmp_1 = py::exception_str(err);  SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
-        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(99);
+        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(99);
     } SNK_END_TRY
 }
 
@@ -294,8 +293,8 @@ void dataclass_repr()
     b->kids.append(c);  SNK_DROP(c); SNK_CHECK(132);
     b->kids.append(b);  SNK_CHECK(133);
     // L134: print(repr(b))
-    str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(134);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(134);
+    str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(134);
     py::print(list<N*>{a, b});  SNK_DROP(a, b); SNK_CHECK_GC(135);
     N* d = py::init_rooted(py::make<N>(), 4, nullptr, list<N*>(), nullptr);  SNK_KEEP(d); SNK_GC();
     d->nxt = d;
@@ -307,7 +306,7 @@ void dataclass_repr()
     } SNK_EXCEPT(IndexError, err) {
         // L143: print("IndexError", err)
         str tmp_2 = py::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
-        py::print("IndexError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(143);
+        py::print("IndexError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(143);
     } SNK_END_TRY
     d->boom = py::init(py::make<Boom>(), 1);
     // L145: print(d)
@@ -330,17 +329,17 @@ void percent_c()
     // L152: print("%c|%3c|%-3c|" % (65, 66, 67))
     str tmp_1 = py::percent_chr(65);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
     str tmp_2 = py::percent_chr(66);  SNK_KEEP(tmp_2); SNK_CHECK_GC(152);
-    str tmp_3 = py::format_str(tmp_2, ">3");  SNK_KEEP(tmp_3, tmp_2); SNK_DROP(tmp_2); SNK_GC();
+    str tmp_3 = py::format_str(tmp_2, ">3");  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
     str tmp_4 = py::percent_chr(67);  SNK_KEEP(tmp_4); SNK_CHECK_GC(152);
     py::print(py::format(tmp_1, "|", tmp_3, "|", py::format_str(tmp_4, "<3"), "|"));
-            SNK_KEEP(tmp_1, tmp_3, tmp_4); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(152);
+            SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(152);
     {
         auto&& held = list<Int>{1114112, -1};  SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(153);
             SNK_TRY {
                 // L155: print("%c" % n)
-                str tmp_5 = py::percent_chr(n);  SNK_KEEP(tmp_5, n); SNK_CHECK(155);
-                py::print(py::format(tmp_5));  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK(155);
+                str tmp_5 = py::percent_chr(n);  SNK_KEEP(tmp_5); SNK_CHECK(155);
+                py::print(py::format(tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(155);
             } SNK_EXCEPT(OverflowError, e) {
                 // L157: print("OverflowError", e)
                 str tmp_6 = py::exception_str(e);  SNK_CHECK(157);
@@ -348,7 +347,7 @@ void percent_c()
             } SNK_END_TRY
             SNK_TRY {
                 // L159: print(chr(n))
-                str tmp_7 = py::chr(n);  SNK_KEEP(n); SNK_CHECK(159);
+                str tmp_7 = py::chr(n);  SNK_CHECK(159);
                 py::print(tmp_7);  SNK_CHECK(159);
             } SNK_EXCEPT(ValueError, e) {
                 // L161: print("ValueError", e)
@@ -367,8 +366,7 @@ void surrogates()
     str s = "a\355\240\200b\355\262\2007";
             SNK_ROOTS(s, (str) tmp_1, (str) tmp_2, (str) value_1, (py::shadow::ErasedWide) held,
                     (str) t);
-    py::print(py::len(s), py::repr(s), py::repr("\355\277\277\355\257\277"));
-            SNK_KEEP(s); SNK_CHECK_GC(166);
+    py::print(py::len(s), py::repr(s), py::repr("\355\277\277\355\257\277"));  SNK_CHECK_GC(166);
     // L167: for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
     //           try:
     //               print(t)
@@ -382,7 +380,7 @@ void surrogates()
                 SNK_KEEP(held); SNK_GC();
         for (str t : held) {  SNK_KEEP(t); SNK_GC_POLL(167);
             SNK_TRY {
-                py::print(t);  SNK_KEEP(t); SNK_CHECK(169);
+                py::print(t);  SNK_CHECK(169);
             } SNK_EXCEPT(UnicodeEncodeError, e) {
                 // L171: print("UnicodeEncodeError", e)
                 str tmp_3 = py::exception_str(e);  SNK_CHECK(171);

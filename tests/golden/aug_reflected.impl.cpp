@@ -234,7 +234,7 @@ void main()
     py::stack<Tail> tail_obj_3;  SNK_KEEP(tail_obj_3);
     str s = "ab";  SNK_KEEP(s);
     s = py::init(more_obj.make(), 3)->snk_u_ZuZurmul_Zu(s);  SNK_KEEP(s); SNK_CHECK_GC(64);
-    py::print(s);  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(65);
+    py::print(s);  SNK_DROP(s); SNK_CHECK_GC(65);
     Holder* h = py::init_rooted(py::make<Holder>());  SNK_KEEP(h); SNK_CHECK_GC(66);
     Holder* object67_4 = aug_reflected::noisy("h", h);  SNK_KEEP(object67_4); SNK_CHECK(67);
     Int aug_item67_4 = object67_4->n;  SNK_KEEP(aug_item67_4);
@@ -257,12 +257,12 @@ void main()
     aug_item70_4 = py::init(tail_obj.make(), list<Int>{7})->snk_u_ZuZuradd_Zu(aug_item70_4);
             SNK_KEEP(aug_item70_4); SNK_CHECK_GC(70);
     h->xs = py::stored<list<Int>>(h, aug_item70_4);  SNK_DROP(aug_item70_4);
-    py::print(h->n, h->xs, kept);  SNK_KEEP(kept); SNK_DROP(kept); SNK_CHECK_GC(71);
+    py::print(h->n, h->xs, kept);  SNK_DROP(kept); SNK_CHECK_GC(71);
     list<Int> ys{1};  SNK_KEEP(ys);
     list<Int> zs = ys;  SNK_KEEP(zs);
     ys = py::init(tail_obj_1.make(), list<Int>{2, 3})->snk_u_ZuZuradd_Zu(ys);
             SNK_KEEP(ys); SNK_CHECK_GC(74);
-    py::print(ys, zs);  SNK_KEEP(ys, zs); SNK_DROP(zs); SNK_CHECK_GC(75);
+    py::print(ys, zs);  SNK_DROP(zs); SNK_CHECK_GC(75);
     Plain* p = py::init(plain_obj.make(), 1);  SNK_KEEP(p); SNK_GC();
     p = adds_obj.make()->snk_u_ZuZuradd_Zu(p);  SNK_KEEP(p); SNK_CHECK_GC(77);
     Plain* aug_item78_4 = h->p;  SNK_KEEP(aug_item78_4);
@@ -279,7 +279,7 @@ void main()
     aug_item81_4 = py::init(tail_obj_2.make(), list<Int>{9})->snk_u_ZuZuradd_Zu(aug_item81_4);
             SNK_KEEP(aug_item81_4); SNK_CHECK_GC(81);
     grid.set("a", aug_item81_4);  SNK_DROP(aug_item81_4);
-    py::print(grid);  SNK_KEEP(grid); SNK_DROP(grid); SNK_CHECK_GC(82);
+    py::print(grid);  SNK_DROP(grid); SNK_CHECK_GC(82);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(83);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -298,7 +298,7 @@ void main()
     }
             SNK_KEEP(elt); SNK_DROP(Many_iter_1); SNK_CHECK(86);
     ys += comp;  SNK_KEEP(ys); SNK_DROP(comp); SNK_GC();
-    py::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(87);
+    py::print(ys);  SNK_DROP(ys); SNK_CHECK_GC(87);
 }
 
 // aug_reflected.py's top, which the initialisation runs.

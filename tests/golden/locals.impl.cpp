@@ -166,8 +166,7 @@ void main()
     Int snk_u = locals::first_value(nullptr);  SNK_KEEP(snk_u);
     Node* chain_2 = locals::chain(2);  SNK_CHECK(74);
     Int snk_u_1 = locals::first_value(chain_2);
-    py::print(total_1, total_2, snk_u, snk_u_1);
-            SNK_KEEP(snk_u, total_1, total_2); SNK_CHECK_GC(74);
+    py::print(total_1, total_2, snk_u, snk_u_1);  SNK_CHECK_GC(74);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

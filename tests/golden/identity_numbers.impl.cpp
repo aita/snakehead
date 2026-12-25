@@ -79,9 +79,8 @@ void main()
             }
             ps += comp_5;  SNK_KEEP(ps); SNK_DROP(comp_5);
             for (P* p : ps) {  SNK_KEEP(p); SNK_GC_POLL(16);
-                if (!d.contains(p)) {  SNK_KEEP(p);
+                if (!d.contains(p)) {
                     d.set(p, p->n);
-                } else {  SNK_KEEP(p);
                 }
             }
             // L19: print(len(d), all(d[p] == p.n for p in ps))
@@ -96,7 +95,7 @@ void main()
                     break;
                 }
             }
-            py::print(snk_u, comp_6);  SNK_KEEP(snk_u);
+            py::print(snk_u, comp_6);
         }
     }
             SNK_DROP(d);
@@ -104,7 +103,7 @@ void main()
     {
         auto&& held = ps.slice(0, 20);  SNK_KEEP(held); SNK_GC();
         for (P* p_6 : held) {  SNK_KEEP(p_6); SNK_GC_POLL(20);
-            comp_7.append(py::id_of(p_6));  SNK_KEEP(p_6);
+            comp_7.append(py::id_of(p_6));
         }
     }
     list<Int> few = comp_7;  SNK_KEEP(few); SNK_DROP(comp_7);
@@ -125,13 +124,13 @@ void main()
     {
         auto&& held_2 = ps.slice(0, 20);  SNK_KEEP(held_2); SNK_GC();
         for (P* p_7 : held_2) {  SNK_KEEP(p_7); SNK_GC_POLL(23);
-            comp_9.append(py::id_of(p_7));  SNK_KEEP(p_7);
+            comp_9.append(py::id_of(p_7));
         }
     }
-    bool snk_u_1 = py::py_eq(few, comp_9);  SNK_KEEP(few, comp_9); SNK_DROP(few, comp_9); SNK_GC();
+    bool snk_u_1 = py::py_eq(few, comp_9);  SNK_DROP(few, comp_9); SNK_GC();
     set<Int> comp_10;  SNK_KEEP(comp_10);
     for (P* p_8 : ps) {  SNK_KEEP(p_8); SNK_GC_POLL(24);
-        comp_10.add(py::id_of(p_8));  SNK_KEEP(p_8);
+        comp_10.add(py::id_of(p_8));
     }
     Int tmp_1 = py::len(comp_10);  SNK_DROP(comp_10);
     bool snk_u_2 = tmp_1 == py::len(ps);

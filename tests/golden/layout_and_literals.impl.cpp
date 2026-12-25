@@ -51,17 +51,14 @@ void snk_h_top()
     str value_1 = py::format(item_1);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
     Int item_2{};
     SNK_REQUIRE(layout_and_literals::d.item("a", item_2), 14);  SNK_KEEP(item_2);
-    str tmp_1 = py::format_int(item_2, py::format(">", 4));
-            SNK_KEEP(tmp_1, item_2); SNK_CHECK_GC(14);
-    py::print("#", value_1, py::format(tmp_1, "|"));
-            SNK_KEEP(tmp_1, value_1); SNK_DROP(tmp_1, value_1); SNK_CHECK_GC(14);
+    str tmp_1 = py::format_int(item_2, py::format(">", 4));  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    py::print("#", value_1, py::format(tmp_1, "|"));  SNK_DROP(tmp_1, value_1); SNK_CHECK_GC(14);
     py::print(255, 2, 15, 1000.50e10, 1e-03, .5, 5., 0);  SNK_GC();
     // L16: print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
     bytes snk_u = py::bytes_literal<"\351">();  SNK_KEEP(snk_u); SNK_GC();
     bytes snk_u_1 = py::bytes_literal<"\\d">();  SNK_KEEP(snk_u_1); SNK_GC();
     str tmp_2 = py::chr(1114111);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-    py::print(snk_u, snk_u_1, "􏿿" == tmp_2);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1, tmp_2); SNK_GC();
+    py::print(snk_u, snk_u_1, "􏿿" == tmp_2);  SNK_DROP(snk_u, snk_u_1, tmp_2); SNK_GC();
 }
 
 // The module's initialisation (layout_and_literals.py's top): it runs once, at the first import of

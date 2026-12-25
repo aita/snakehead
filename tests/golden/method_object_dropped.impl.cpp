@@ -55,7 +55,7 @@ str Node::leave()
     list<str> more = comp_2;  SNK_KEEP(more); SNK_DROP(comp_2);
     // L19: return f"{len(junk)} {more} {self.items}"
     str value_1 = py::format(py::len(junk), " ", more, " ", this->items);
-            SNK_KEEP(value_1, more); SNK_DROP(junk, more); SNK_CHECK_GC(19);
+            SNK_KEEP(value_1); SNK_DROP(junk, more); SNK_CHECK_GC(19);
     return value_1;
 }
 
@@ -105,8 +105,7 @@ void main()
     Node* node_4 = py::init_rooted(node_obj_2.make(), h, "d");
             SNK_KEEP(node_4); SNK_DROP(h); SNK_CHECK_GC(35);
     Int twice_2 = node_4->twice();  SNK_DROP(node_4); SNK_CHECK(35);
-    py::print(leave_2, twice_1, twice_2);
-            SNK_KEEP(leave_2, twice_1); SNK_DROP(leave_2); SNK_CHECK_GC(35);
+    py::print(leave_2, twice_1, twice_2);  SNK_DROP(leave_2); SNK_CHECK_GC(35);
 }
 
 // method_object_dropped.py's top, which the initialisation runs.

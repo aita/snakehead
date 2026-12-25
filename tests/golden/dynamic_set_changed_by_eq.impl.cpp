@@ -184,7 +184,7 @@ void main()
         }
     }
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp)});
-            SNK_KEEP(tmp_4, comp); SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
     big->value = py::stored<Any>(big, tmp_4);  SNK_CHECK(24);
     // L25: ACT.append(lambda: big.clear())
     Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_0{big}),
@@ -202,7 +202,7 @@ void main()
     // L27: print(big, len(big))
     Any snk_u_1 = big->value;  SNK_KEEP(snk_u_1);
     Int tmp_7 = py::dyn::len(big->value);  SNK_KEEP(tmp_7); SNK_CHECK(27);
-    py::print(snk_u_1, tmp_7);  SNK_KEEP(snk_u_1, tmp_7); SNK_CHECK_GC(27);
+    py::print(snk_u_1, tmp_7);  SNK_CHECK_GC(27);
     ops =
             py::box(list<Any>{py::box(str("add")), py::box(str("discard")), py::box(str("in")),
             py::box(str("|=")), py::box(str("&=")), py::box(str("-=")), py::box(str("^=")),
@@ -271,7 +271,7 @@ void main()
                     }
                 }
                 Any tmp_10 = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp_2)});
-                        SNK_KEEP(tmp_10, comp_2); SNK_CHECK(31);
+                        SNK_KEEP(tmp_10); SNK_CHECK(31);
                 s->value = py::stored<Any>(s, tmp_10);  SNK_CHECK(31);
                 // L32: t = {K(i, i % 3) for i in range(3, 9)}
                 list<Any> comp_3;  SNK_KEEP(comp_3);
@@ -286,7 +286,7 @@ void main()
                     }
                 }
                 t = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp_3)});
-                        SNK_KEEP(t, comp_3); SNK_CHECK(32);
+                        SNK_KEEP(t); SNK_CHECK(32);
                 // L33: acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1,
                 //         1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
                 Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_1{s}),
@@ -625,7 +625,7 @@ void main()
                         py::box(list<Any>())});
                         SNK_DROP(comp_2, comp_3, snk_u_2, tmp_10, tmp_12, tmp_13, tmp_14, tmp_15);
                         SNK_DROP(tmp_16); SNK_CHECK(66);
-                py::print(op, act, s->value, t, r);  SNK_KEEP(act, op, r, t); SNK_CHECK(67);
+                py::print(op, act, s->value, t, r);  SNK_CHECK(67);
             }
         }
     }

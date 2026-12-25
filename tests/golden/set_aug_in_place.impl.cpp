@@ -60,7 +60,7 @@ void local(list<Int> items)
     py::print(fs.sorted(), keep.sorted());  SNK_DROP(fs, keep); SNK_CHECK_GC(87);
     set<str> t = set<str>{"p", "q"};  SNK_KEEP(t);
     set<str> u = t;  SNK_KEEP(u);
-    t -= set<str>{"p"};  SNK_KEEP(t); SNK_DROP(t); SNK_GC();
+    t -= set<str>{"p"};  SNK_DROP(t); SNK_GC();
     py::print(u.sorted());  SNK_DROP(u); SNK_CHECK_GC(91);
 }
 
@@ -285,7 +285,7 @@ void snk_h_top()
     list<Int> snk_u = set_aug_in_place::ks.sorted();  SNK_KEEP(snk_u); SNK_GC();
     set<Int> item_6 = py::unfilled<set<Int>>();
     SNK_REQUIRE(set_aug_in_place::dd.item("k", item_6), 146);  SNK_KEEP(item_6);
-    py::print(snk_u, item_6.sorted());  SNK_KEEP(snk_u); SNK_DROP(item_6, snk_u); SNK_CHECK_GC(146);
+    py::print(snk_u, item_6.sorted());  SNK_DROP(item_6, snk_u); SNK_CHECK_GC(146);
 
     set_aug_in_place::base = py::stored_global<dict<str, Int>>(dict<str, Int>{{"a", 1}, {"b", 2}});
     set_aug_in_place::alias = py::stored_global<dict<str, Int>>(set_aug_in_place::base);

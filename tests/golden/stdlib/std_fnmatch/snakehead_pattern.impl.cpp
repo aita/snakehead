@@ -202,12 +202,12 @@ Piece* _set(str stuff)
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
         while (k >= 0) {
-            chunks.append(stuff.slice(i, k));  SNK_KEEP(i, k);
+            chunks.append(stuff.slice(i, k));
             i = k + 1;  SNK_KEEP(i);
             k = stuff.find("-", k + 3, n);  SNK_KEEP(k);
         }
         if (i < py::small(n)) {
-            chunks.append(stuff.slice(i, py::len(stuff)));  SNK_KEEP(i);
+            chunks.append(stuff.slice(i, py::len(stuff)));
         } else {
             // L69: chunks[-1] += "-"
             str item_1{};
@@ -228,7 +228,7 @@ Piece* _set(str stuff)
                         chunks.unchecked(k.value() - 1).slice(0, -1) +
                         chunks.unchecked(k.value()).slice(1,
                         py::int_constant<std::int64_t{9223372036854775807}>()));
-                chunks.erase(k);  SNK_KEEP(k); SNK_CHECK(74);
+                chunks.erase(k);  SNK_CHECK(74);
             }
                     SNK_DROP(item_2, item_3);
         }
@@ -243,7 +243,7 @@ Piece* _set(str stuff)
                     ? Int(py::len(chunk).value() - 1) : py::len(chunk)).value();
             if (start < end) {
                 chars = py::own::append(chars, chars_room, chunk.slice(start, end));
-                        SNK_KEEP(chars, chars);
+                        SNK_KEEP(chars);
             }
             if (k > 0) {
                 // L82: ranges.append((chunks[k - 1][-1], chunk[0]))
@@ -315,9 +315,8 @@ list<str> _chunks(str pat, Int i, Int j)
     SNK_ROOTS_IN(py::ctx(), pat, i, j, (list<str>) chunks, (Int) k, (str) chunk, (str) item_1,
             (str) item_2, (str) item_3);
 
-    if (!pat.slice(i, j).contains("-")) {  SNK_KEEP(i, j);
+    if (!pat.slice(i, j).contains("-")) {
         return list<str>{pat.slice(i, j)};
-    } else {  SNK_KEEP(i, j);
     }
     list<str> chunks;  SNK_KEEP(chunks);
     // L215: k = i + 2 if pat[i] == "!" else i + 1
@@ -325,15 +324,15 @@ list<str> _chunks(str pat, Int i, Int j)
     SNK_REQUIRE(pat.code(i, code_1), 215);
     Int k = code_1 == U'!' ? Int(i.value() + 2) : Int(i.value() + 1);  SNK_KEEP(k);
     while (true) {
-        k = pat.find("-", k, j);  SNK_KEEP(k, j, k);
+        k = pat.find("-", k, j);  SNK_KEEP(k);
         if (k < 0) {
             break;
         }
-        chunks.append(pat.slice(i, k));  SNK_KEEP(i, k);
+        chunks.append(pat.slice(i, k));
         i = py::small(k.value() + 1);  SNK_KEEP(i);
         k = py::small(k.value() + 3);  SNK_KEEP(k);
     }
-    str chunk = pat.slice(i, j);  SNK_KEEP(chunk, i, j); SNK_DROP(i, j, pat);
+    str chunk = pat.slice(i, j);  SNK_KEEP(chunk); SNK_DROP(i, j, pat);
     if (py::len(chunk) != 0) {
         chunks.append(chunk);
     } else {
@@ -357,7 +356,7 @@ list<str> _chunks(str pat, Int i, Int j)
                     chunks.unchecked(k.value() - 1).slice(0, -1) +
                     chunks.unchecked(k.value()).slice(1,
                     py::int_constant<std::int64_t{9223372036854775807}>()));
-            chunks.erase(k);  SNK_KEEP(k); SNK_CHECK(232);
+            chunks.erase(k);  SNK_CHECK(232);
         }
                 SNK_DROP(item_2, item_3);
     }
@@ -404,16 +403,16 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                 list<str> chunks = snakehead_pattern::_chunks(pat, i, j);
                         SNK_KEEP(chunks); SNK_CHECK(259);
                 str stuff;  SNK_KEEP(stuff);
-                if (py::len(chunks) == 1 && !pat.slice(i, j).contains("-")) {  SNK_KEEP(i, j);
+                if (py::len(chunks) == 1 && !pat.slice(i, j).contains("-")) {
                     stuff = chunks.unchecked(0).replace("\\", "\\\\");  SNK_KEEP(stuff);
-                } else {  SNK_KEEP(i, j);
+                } else {
                     // L265: stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in
                     //         chunks])
                     list<str> comp;  SNK_KEEP(comp);
                     for (str s : chunks) {  SNK_KEEP(s);
                         comp.append(s.replace("\\", "\\\\").replace("-", "\\-"));
                     }
-                    stuff = str("-").join(comp);  SNK_KEEP(stuff, comp); SNK_DROP(comp);
+                    stuff = str("-").join(comp);  SNK_KEEP(stuff); SNK_DROP(comp);
                 }
                 i = j + 1;  SNK_KEEP(i);
                 if (py::len(stuff) == 0) {
@@ -429,7 +428,7 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                             comp_2.append(py::text_has("&~|", s_2) ? "\\" + s_2 : s_2);
                         }
                     }
-                    stuff = str("").join(comp_2);  SNK_KEEP(stuff, comp_2); SNK_DROP(comp_2);
+                    stuff = str("").join(comp_2);  SNK_KEEP(stuff); SNK_DROP(comp_2);
                     // L276: if stuff[0] == "!":
                     //           stuff = "^" + stuff[1:]
                     //       elif stuff[0] == "^" or stuff[0] == "[":
@@ -442,12 +441,12 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                         stuff = "\\" + stuff;  SNK_KEEP(stuff);
                     }
                             SNK_DROP(code_1);
-                    res.append(py::format("[", stuff, "]"));  SNK_KEEP(stuff);
+                    res.append(py::format("[", stuff, "]"));
                 }
                         SNK_DROP(chunks);
             }
         } else {
-            res.append(snakehead_pattern::SPECIAL.contains(c) ? "\\" + c : c);  SNK_KEEP(c);
+            res.append(snakehead_pattern::SPECIAL.contains(c) ? "\\" + c : c);
         }
                 SNK_DROP(c, item_1);
     }
@@ -464,7 +463,7 @@ str join_translated_parts(list<str> parts, list<Int> star_indices)
         return py::format("(?s:", str("").join(parts), ")\\z");
     }
     Int j = star_indices.unchecked(0);  SNK_KEEP(j);
-    list<str> buffer = parts.slice(0, j);  SNK_KEEP(buffer, j);
+    list<str> buffer = parts.slice(0, j);  SNK_KEEP(buffer);
     Int i = j + 1;  SNK_KEEP(i);
     {
         auto&& held = star_indices.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
@@ -472,14 +471,13 @@ str join_translated_parts(list<str> parts, list<Int> star_indices)
         for (Int j_item_1 : held) {  SNK_KEEP(j_item_1);
             j = j_item_1;  SNK_KEEP(j);
             buffer.append("(?>.*?");
-            buffer.extend(parts.slice(i, j));  SNK_KEEP(i, j);
+            buffer.extend(parts.slice(i, j));
             buffer.append(")");
             i = j + 1;  SNK_KEEP(i);
         }
     }
     buffer.append(".*");
     buffer.extend(parts.slice(i, py::int_constant<std::int64_t{9223372036854775807}>()));
-            SNK_KEEP(i);
     return py::format("(?s:", str("").join(buffer), ")\\z");
 }
 

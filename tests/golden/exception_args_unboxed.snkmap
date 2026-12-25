@@ -22,7 +22,7 @@ l 63 64
 67 37 raise KindError(Kind.PARSE, (3, 4))
 l 66 70
 72 39 print(k.kind, k, repr(k), len(k.args))
-l 71 79
-f 55 80 31 main
-83 42 main()
-f 84 88 1 <module>
+l 71 78
+f 55 79 31 main
+82 42 main()
+f 83 87 1 <module>

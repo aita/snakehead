@@ -29,8 +29,8 @@ f 52 56 22 __hash__
 115 37 print(len(known), len(fields), len(hashed), len(keys))
 120 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
 125 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 66 135 29 main
-138 4 import time
-142 42 main()
-f 139 143 1 <module>
-147 4 import time
+f 66 134 29 main
+137 4 import time
+141 42 main()
+f 138 142 1 <module>
+146 4 import time

@@ -301,7 +301,7 @@ void snk_h_top()
                 Int result_1 = fn_1(Int(1));  SNK_KEEP(result_1); SNK_DROP(fn_1); SNK_CHECK(94);
                 py::fn<Int(Int)> fn_2 = global_narrowed_loops::fn;  SNK_KEEP(fn_2);
                 Int result_2 = fn_2(Int(2));  SNK_DROP(fn_2); SNK_CHECK(94);
-                py::print(result_1, result_2);  SNK_KEEP(result_1); SNK_CHECK(94);
+                py::print(result_1, result_2);  SNK_CHECK(94);
             } SNK_EXCEPT(AttributeError, er) {
                 // L96: print(er)
                 str tmp_1 = py::exception_str(er);  SNK_CHECK(96);

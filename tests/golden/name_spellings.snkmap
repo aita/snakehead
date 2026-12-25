@@ -70,12 +70,12 @@ f 215 230 67 escapes
 233 100 def classes() -> None:
 241 101 s = _Shape(4, 3)
 243 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-260 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 234 276 100 classes
-279 106 def main() -> None:
-283 107 pairs()
-284 108 nested()
-285 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-287 110 escapes()
-288 111 classes()
-f 280 289 106 main
+259 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 234 274 100 classes
+277 106 def main() -> None:
+281 107 pairs()
+282 108 nested()
+283 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+285 110 escapes()
+286 111 classes()
+f 278 287 106 main

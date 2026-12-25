@@ -109,7 +109,7 @@ Node* chain(Int n)
             SNK_ROOTS(top, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
@@ -220,7 +220,7 @@ void work(Int k)
                             comp.append(elt, py::Asked{comp_own_1});
                         }
                                 SNK_DROP(listed_1);
-                        part_display.extend(comp);  SNK_KEEP(comp); SNK_DROP(comp);
+                        part_display.extend(comp);  SNK_DROP(comp);
                         py::store_global(threads_first_start::EITHER,
                                 py::stored_global<std::variant<Node*, Int, list<Node*>>>(
                                 std::variant<Node*, Int, list<Node*>>{std::in_place_index<2>,
@@ -290,7 +290,7 @@ void run(Int threads)
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+                SNK_KEEP(k_range_1); SNK_GC();
         Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(89);
@@ -352,8 +352,7 @@ void main()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
     py::print(length_1, result_1, tmp_1, py::len(py::load_global(threads_first_start::TABLE)),
             py::load_own_global(threads_first_start::TEXT_),
-            py::load_global(threads_first_start::BIG) % 1000);
-            SNK_KEEP(length_1, result_1, tmp_1); SNK_CHECK_GC(100);
+            py::load_global(threads_first_start::BIG) % 1000);  SNK_CHECK_GC(100);
     threads_first_start::run(4);  SNK_CHECK(101);
     // L102: print(garbage())
     Int garbage_1 = threads_first_start::garbage();  SNK_CHECK(102);
@@ -375,8 +374,7 @@ void main()
         auto held_2 = py::load_global(threads_first_start::TABLE).values();
                 SNK_KEEP(held_2); SNK_GC();
         for (set<Int> s : held_2) {  SNK_KEEP(s); SNK_POLL(107);
-            sum_of_comp += py::len(s);
-                    SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+            sum_of_comp += py::len(s);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
             SNK_CHECK(107);
@@ -387,15 +385,13 @@ void main()
                     (
                     []() noexcept { static constexpr py::bigint::Constant<7> k{
                     &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return py::bigint::constant_int(k); }()));
-            SNK_KEEP(result_2, sum_of_comp); SNK_CHECK_GC(106);
+                    return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(106);
     // L110: print(len(held), sum(held), len(listed(EITHER)))
     Int snk_u = py::len(held);  SNK_KEEP(snk_u);
-    Int snk_u_1 = py::list_sum(held);  SNK_KEEP(snk_u_1, held); SNK_GC();
+    Int snk_u_1 = py::list_sum(held);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Node*> listed_1 = threads_first_start::listed(
             py::load_global(threads_first_start::EITHER));  SNK_KEEP(listed_1); SNK_CHECK(110);
-    py::print(snk_u, snk_u_1, py::len(listed_1));
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(listed_1); SNK_CHECK_GC(110);
+    py::print(snk_u, snk_u_1, py::len(listed_1));  SNK_DROP(listed_1); SNK_CHECK_GC(110);
     // L112: TOP = chain(500)
     Node* chain_1 = threads_first_start::chain(500);  SNK_CHECK(112);
     py::store_global(threads_first_start::TOP, py::stored_global<Node*>(chain_1));  SNK_CHECK(112);

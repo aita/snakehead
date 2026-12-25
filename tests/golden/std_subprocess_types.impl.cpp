@@ -68,7 +68,7 @@ void Tool::init_(str name)
     ::snk::subprocess::_snk_class_Popen_str* tmp_1 =
             py::overload_member<1>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_str",
             "_snk_class_Popen_bytes|_snk_class_Popen_str");
-            SNK_KEEP(tmp_1, _snk_new_Popen_1); SNK_DROP(_snk_new_Popen_1); SNK_CHECK_GC(12);
+            SNK_KEEP(tmp_1); SNK_DROP(_snk_new_Popen_1); SNK_CHECK_GC(12);
     this->child = tmp_1;
     this->raw = nullptr;
 }
@@ -225,7 +225,7 @@ void main()
     str ask_1 = tool->ask("one");  SNK_KEEP(ask_1); SNK_CHECK(54);
     str ask_2 = tool->ask("two");  SNK_KEEP(ask_2); SNK_CHECK(54);
     Int end_1 = tool->end();  SNK_KEEP(end_1); SNK_CHECK(54);
-    py::print(ask_1, ask_2, end_1);  SNK_KEEP(ask_1, ask_2, end_1); SNK_CHECK_GC(54);
+    py::print(ask_1, ask_2, end_1);  SNK_CHECK_GC(54);
     // L55: print(sizes([subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
     list<::snk::subprocess::CompletedProcess<bytes>*> comp;  SNK_KEEP(comp);
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(55);
@@ -262,7 +262,7 @@ void main()
         }
     }
     list<Int> sizes_1 = std_subprocess_types::sizes(comp);  SNK_KEEP(sizes_1); SNK_CHECK(55);
-    py::print(sizes_1);  SNK_KEEP(sizes_1); SNK_CHECK_GC(55);
+    py::print(sizes_1);  SNK_CHECK_GC(55);
     // L56: p = Popen[bytes](["echo", "written out"], stdout=PIPE)
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 =
@@ -285,15 +285,14 @@ void main()
             Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_1); SNK_CHECK(56);
     ::snk::subprocess::_snk_class_Popen_bytes* p =
             py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
-            "_snk_class_Popen_bytes|_snk_class_Popen_str");
-            SNK_KEEP(p, _snk_new_Popen_1); SNK_CHECK_GC(56);
+            "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(p); SNK_CHECK_GC(56);
     // L57: print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
     std::pair<bytes, bytes> communicate_1 =
             p->communicate(Optional<bytes>{py::nothing}, Optional<double>{py::nothing});
             SNK_KEEP(communicate_1); SNK_CHECK(57);
-    bytes snk_u = std::get<0>(communicate_1);  SNK_KEEP(snk_u, communicate_1); SNK_GC();
+    bytes snk_u = std::get<0>(communicate_1);  SNK_KEEP(snk_u); SNK_GC();
     py::print(snk_u, std_subprocess_types::union_text_(p->returncode), p->returncode.index() == 0);
-            SNK_KEEP(snk_u); SNK_CHECK_GC(57);
+            SNK_CHECK_GC(57);
     Int before = std_subprocess_types::open_files();  SNK_KEEP(before); SNK_CHECK(58);
     std::int64_t failed = 0;
     std::int64_t late = 0;

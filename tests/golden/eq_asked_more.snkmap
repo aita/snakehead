@@ -37,110 +37,110 @@ f 70 78 21 __eq__
 85 22 print("Sub.eq", end=" ")
 86 23 if isinstance(other, str):
 88 24 return other == "sub"
-94 25 return super().__eq__(other)
-f 82 96 21 __eq__
-99 33 def __init__(self, s: str) -> None:
-101 34 self.s = s
-105 36 def __eq__(self, other: object) -> bool:
-109 37 print("Text.eq", end=" ")
-110 43 return self.s == other.s
-f 106 111 36 __eq__
-114 36 def __eq__(self, other: object) -> bool:
-120 37 print("Text.eq", end=" ")
-121 38 if isinstance(other, Num):
-123 39 return str(other.n) == self.s
-130 40 if isinstance(other, str):
-132 41 return self.s == other
-138 42 if isinstance(other, Text):
-140 43 return self.s == other.s
-147 44 return NotImplemented
-f 115 148 36 __eq__
-151 48 def __eq__(self, other: object) -> bool:
-153 49 return isinstance(other, Never)
-157 53 def __eq__(self, other: object) -> bool:
-161 56 return NotImplemented
-f 158 162 53 __eq__
-165 53 def __eq__(self, other: object) -> bool:
-169 54 if isinstance(other, int):
-171 55 raise ValueError("no ints")
-172 54 if isinstance(other, int):
-174 55 raise ValueError("no ints")
-176 56 return NotImplemented
-f 166 177 53 __eq__
-180 112 def __init__(self) -> None:
-182 113 self.asked = 0
-186 115 def __eq__(self, other: object) -> bool:
-188 116 self.asked = self.asked + 1
-189 119 return True
-193 115 def __eq__(self, other: object) -> bool:
-197 116 self.asked = self.asked + 1
-198 117 if not isinstance(other, Counts):
-199 118 return NotImplemented
-201 119 return True
-f 194 202 115 __eq__
+93 25 return super().__eq__(other)
+f 82 95 21 __eq__
+98 33 def __init__(self, s: str) -> None:
+100 34 self.s = s
+104 36 def __eq__(self, other: object) -> bool:
+108 37 print("Text.eq", end=" ")
+109 43 return self.s == other.s
+f 105 110 36 __eq__
+113 36 def __eq__(self, other: object) -> bool:
+119 37 print("Text.eq", end=" ")
+120 38 if isinstance(other, Num):
+122 39 return str(other.n) == self.s
+127 40 if isinstance(other, str):
+129 41 return self.s == other
+134 42 if isinstance(other, Text):
+136 43 return self.s == other.s
+141 44 return NotImplemented
+f 114 142 36 __eq__
+145 48 def __eq__(self, other: object) -> bool:
+147 49 return isinstance(other, Never)
+151 53 def __eq__(self, other: object) -> bool:
+155 56 return NotImplemented
+f 152 156 53 __eq__
+159 53 def __eq__(self, other: object) -> bool:
+163 54 if isinstance(other, int):
+165 55 raise ValueError("no ints")
+166 54 if isinstance(other, int):
+168 55 raise ValueError("no ints")
+170 56 return NotImplemented
+f 160 171 53 __eq__
+174 112 def __init__(self) -> None:
+176 113 self.asked = 0
+180 115 def __eq__(self, other: object) -> bool:
+182 116 self.asked = self.asked + 1
+183 119 return True
+187 115 def __eq__(self, other: object) -> bool:
+191 116 self.asked = self.asked + 1
+192 117 if not isinstance(other, Counts):
+193 118 return NotImplemented
+195 119 return True
+f 188 196 115 __eq__
+199 127 def __eq__(self, other: object) -> bool:
+201 128 return True
 205 127 def __eq__(self, other: object) -> bool:
 207 128 return True
-211 127 def __eq__(self, other: object) -> bool:
-213 128 return True
-217 59 def convert(x: object) -> Num | None:
-221 60 if isinstance(x, Num):
-223 61 return x
-228 62 if isinstance(x, bool):
-230 63 return Num(1 if x else 0)
-235 64 if isinstance(x, int):
-237 65 return Num(x)
-242 66 return None
-f 218 243 59 convert
-246 69 def either(x: Num | int, y: Num | int) -> bool:
-251 70 return x == y
-f 247 310 69 either
-313 73 def maybe(x: Num | str | None, y: int | None) -> bool:
-318 74 return x != y
-f 314 366 73 maybe
-369 131 def same(a: Always | Plain, b: Always | Plain) -> bool:
-374 132 return a == b
-f 370 431 131 same
-434 77 n, s, t = Num(3), Sub(3), Text("3")
-499 78 print(n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-585 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-628 79 print(
-640 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-662 79 print(
-665 82 nums: list[Num] = [n, s, Below(5)]
-668 83 print([x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-789 85 n == t,
-815 86 t == n,
-841 87 t == "3",
-853 88 "3" == t,
-865 89 t != 5,
-876 84 print(
-877 91 n == Never(),
-889 92 Never() == n,
-894 93 Never() == 3,
-897 84 print(
-901 95 print(either(n, 3), either(3, n), either(3, 3), either(n, Num(3)), either(4, n))
-923 97 maybe(n, 3),
-926 98 maybe(None, None),
-929 99 maybe("a", None),
-932 100 maybe("a", 3),
-935 101 maybe(None, 3),
-938 102 maybe(n, None),
-941 96 print(
-942 97 maybe(n, 3),
-943 98 maybe(None, None),
-944 99 maybe("a", None),
-945 100 maybe("a", 3),
-946 101 maybe(None, 3),
-947 102 maybe(n, None),
-948 104 try:
-950 105 print(Raises() == 1)
-l 949 962
-964 107 print(e)
-l 963 966
-968 108 print(Raises() == "x")
-973 135 c = Counts()
-975 136 print(c == Plain(), Plain() != c, c.asked)
-1001 137 p = Plain()
-1003 138 print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
-f 435 1020 1 <module>
-1024 77 n, s, t = Num(3), Sub(3), Text("3")
+211 59 def convert(x: object) -> Num | None:
+215 60 if isinstance(x, Num):
+217 61 return x
+221 62 if isinstance(x, bool):
+223 63 return Num(1 if x else 0)
+227 64 if isinstance(x, int):
+229 65 return Num(x)
+233 66 return None
+f 212 234 59 convert
+237 69 def either(x: Num | int, y: Num | int) -> bool:
+242 70 return x == y
+f 238 295 69 either
+298 73 def maybe(x: Num | str | None, y: int | None) -> bool:
+303 74 return x != y
+f 299 347 73 maybe
+350 131 def same(a: Always | Plain, b: Always | Plain) -> bool:
+355 132 return a == b
+f 351 408 131 same
+411 77 n, s, t = Num(3), Sub(3), Text("3")
+473 78 print(n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
+551 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
+587 79 print(
+599 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
+621 79 print(
+624 82 nums: list[Num] = [n, s, Below(5)]
+627 83 print([x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
+748 85 n == t,
+773 86 t == n,
+798 87 t == "3",
+810 88 "3" == t,
+822 89 t != 5,
+833 84 print(
+834 91 n == Never(),
+846 92 Never() == n,
+851 93 Never() == 3,
+854 84 print(
+858 95 print(either(n, 3), either(3, n), either(3, 3), either(n, Num(3)), either(4, n))
+880 97 maybe(n, 3),
+883 98 maybe(None, None),
+886 99 maybe("a", None),
+889 100 maybe("a", 3),
+892 101 maybe(None, 3),
+895 102 maybe(n, None),
+898 96 print(
+899 97 maybe(n, 3),
+900 98 maybe(None, None),
+901 99 maybe("a", None),
+902 100 maybe("a", 3),
+903 101 maybe(None, 3),
+904 102 maybe(n, None),
+905 104 try:
+907 105 print(Raises() == 1)
+l 906 919
+921 107 print(e)
+l 920 923
+925 108 print(Raises() == "x")
+930 135 c = Counts()
+932 136 print(c == Plain(), Plain() != c, c.asked)
+958 137 p = Plain()
+960 138 print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
+f 412 977 1 <module>
+981 77 n, s, t = Num(3), Sub(3), Text("3")

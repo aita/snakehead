@@ -113,7 +113,7 @@ template <class T> T middle(list<T> xs)
 
     // L36: return sorted(xs)[len(xs) // 2]
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(36);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(py::floordiv64(py::len(xs).value(), 2), item_1), 36);
     return item_1;

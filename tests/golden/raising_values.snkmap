@@ -8,13 +8,13 @@ file raising_values.cppm raising_values.py
 82 48 for x in xs:
 83 49 if test(x):
 84 50 return x
-89 51 raise Stop("none matched")
-f 79 91 47 first_of
-94 72 def capped(x: int) -> int:
-102 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-109 80 def flaky() -> None:
-117 93 print(first_of([1, 5, 9], lambda x: x > 4))
-124 94 print(first_of(["a", "b"], lambda s: s == "z"))
+88 51 raise Stop("none matched")
+f 79 90 47 first_of
+93 72 def capped(x: int) -> int:
+101 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+108 80 def flaky() -> None:
+116 93 print(first_of([1, 5, 9], lambda x: x > 4))
+123 94 print(first_of(["a", "b"], lambda s: s == "z"))
 file raising_values.impl.cpp raising_values.py
 0 98 main()
 25 9 def __init__(self, why: str) -> None:
@@ -83,14 +83,14 @@ l 167 168
 183 78 attempts = 0
 185 80 def flaky() -> None:
 187 85 print(run(flaky), run(flaky), attempts)
-191 86 g = Gate(5)
-192 87 check = g.pass_
-194 88 print(check(4), apply(g.pass_, 5))
-198 89 try:
-199 90 check(6)
-l 199 200
-201 92 print("gate:", e.why)
-l 201 202
-204 93 print(first_of([1, 5, 9], lambda x: x > 4))
-209 94 print(first_of(["a", "b"], lambda s: s == "z"))
-f 151 213 64 main
+190 86 g = Gate(5)
+191 87 check = g.pass_
+193 88 print(check(4), apply(g.pass_, 5))
+197 89 try:
+198 90 check(6)
+l 198 199
+200 92 print("gate:", e.why)
+l 200 201
+203 93 print(first_of([1, 5, 9], lambda x: x > 4))
+208 94 print(first_of(["a", "b"], lambda s: s == "z"))
+f 151 212 64 main

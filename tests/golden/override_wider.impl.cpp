@@ -147,8 +147,7 @@ SNK_SMALL void Square::snk_h_own_4_note_Square(Shape* x, bool loud)
     // L50: print("square notes", x.label(), loud)
     str dflt_label_1 = x->snk_h_dflt_label(1, "-");
             SNK_KEEP(dflt_label_1); SNK_DROP(x); SNK_CHECK_GC(50);
-    py::print("square notes", dflt_label_1, loud);
-            SNK_KEEP(dflt_label_1); SNK_DROP(dflt_label_1); SNK_CHECK_GC(50);
+    py::print("square notes", dflt_label_1, loud);  SNK_DROP(dflt_label_1); SNK_CHECK_GC(50);
 }
 
 // L52: def side(self) -> int:
@@ -418,7 +417,6 @@ void through_shape(Shape* s)
     std::variant<Int, str, std::monostate> find_2 = s->find(0);  SNK_KEEP(find_2); SNK_CHECK(78);
     py::print(dflt_label_1, dflt_label_2, dflt_label_3, label_1,
             override_wider::union_text_(find_1), override_wider::union_text_(find_2));
-            SNK_KEEP(label_1, dflt_label_1, dflt_label_2, dflt_label_3);
             SNK_DROP(find_1, find_2, label_1, dflt_label_1, dflt_label_2, dflt_label_3);
             SNK_CHECK_GC(78);
     Shape* p = s->parent();  SNK_KEEP(p); SNK_CHECK(79);
@@ -431,7 +429,7 @@ void through_shape(Shape* s)
         value_1 = dflt_label_4;  SNK_KEEP(value_1);
     }
             SNK_DROP(p);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(80);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(80);
     s->note(py::init(square_obj.make(), 9));  SNK_DROP(s); SNK_CHECK_GC(81);
 }
 
@@ -467,7 +465,6 @@ void through_square(Square* s)
     py::print(snk_u, snk_u_1, snk_u_2,
             py::line_arg(dflt_own_5_label_Square_1),
             py::line_arg(dflt_own_5_label_Square_2));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2);
             SNK_DROP(dflt_own_5_label_Square_1, dflt_own_5_label_Square_2); SNK_CHECK_GC(90);
     // L92: print(s.find(3) + 1, s.parent.side())
     Int own_4_find_Square_1 = s->snk_h_own_4_find_Square(3);
@@ -532,8 +529,7 @@ void snk_h_top()
             SNK_KEEP(own_5_grown_Square_1); SNK_CHECK_GC(105);
     Int snk_u_4 =
             own_5_grown_Square_1->n;  SNK_DROP(own_5_grown_Square_1);
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(105);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_CHECK_GC(105);
     // L107: m += 2
     Mosaic* own_7_ZuZuadd_ZuZuMosaic_2 = override_wider::m->snk_h_own_7_ZuZuadd_ZuZuMosaic(2);
             SNK_CHECK(107);

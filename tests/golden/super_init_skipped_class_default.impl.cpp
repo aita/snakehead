@@ -221,50 +221,46 @@ void main()
     Pair* d = py::init(maybe_obj.make(), false);  SNK_KEEP(d); SNK_CHECK_GC(79);
     // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
     bool snk_u = py::field_is_readable(c, &Pair::fields_set_, 1, 1);
-    bool tmp_1 = py::reflect::hasattr(c, list<str>{"y"}.unchecked(0));  SNK_KEEP(c); SNK_CHECK(80);
+    bool tmp_1 = py::reflect::hasattr(c, list<str>{"y"}.unchecked(0));  SNK_CHECK(80);
     SNK_REQUIRE(py::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 80);  SNK_GC();
     str snk_u_1 = py::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");  SNK_KEEP(snk_u_1);
     list<str> names_1 = super_init_skipped_class_default::names(c);
             SNK_KEEP(names_1); SNK_CHECK(80);
     str what_1 = super_init_skipped_class_default::what(c);  SNK_CHECK(80);
     py::print(snk_u, tmp_1, snk_u_1, names_1, what_1);
-            SNK_KEEP(names_1, snk_u_1); SNK_DROP(names_1, snk_u_1); SNK_CHECK_GC(80);
+            SNK_DROP(names_1, snk_u_1); SNK_CHECK_GC(80);
     py::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     py::set_field(d, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L83: print(repr(c), c == d, names(c), what(c))
-    str tmp_2 = str(repr_text(c));  SNK_KEEP(tmp_2, c); SNK_CHECK_GC(83);
+    str tmp_2 = str(repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(83);
     bool eq_1 = c->eq_(d);  SNK_KEEP(d); SNK_CHECK(83);
     list<str> names_2 = super_init_skipped_class_default::names(c);
             SNK_KEEP(names_2); SNK_CHECK(83);
     str what_2 = super_init_skipped_class_default::what(c);  SNK_CHECK(83);
-    py::print(tmp_2, eq_1, names_2, what_2);
-            SNK_KEEP(names_2, tmp_2); SNK_DROP(names_2, tmp_2); SNK_CHECK_GC(83);
+    py::print(tmp_2, eq_1, names_2, what_2);  SNK_DROP(names_2, tmp_2); SNK_CHECK_GC(83);
     // L84: c.y += "e"
     SNK_REQUIRE(py::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 84);
     py::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_, 1) =
             py::stored<str>(c, py::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y",
-            &Pair::fields_order_, 1) + "e");  SNK_KEEP(c); SNK_GC();
+            &Pair::fields_order_, 1) + "e");  SNK_GC();
     // L85: print(c.y, names(c), what(c), c == d)
     SNK_REQUIRE(py::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 85);
     str snk_u_2 = py::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");  SNK_KEEP(snk_u_2);
     list<str> names_3 = super_init_skipped_class_default::names(c);
             SNK_KEEP(names_3); SNK_CHECK(85);
     str what_3 = super_init_skipped_class_default::what(c);  SNK_KEEP(what_3); SNK_CHECK(85);
-    bool eq_2 = c->eq_(d);  SNK_KEEP(d); SNK_DROP(c, d); SNK_CHECK(85);
+    bool eq_2 = c->eq_(d);  SNK_DROP(c, d); SNK_CHECK(85);
     py::print(snk_u_2, names_3, what_3, eq_2);
-            SNK_KEEP(names_3, snk_u_2, what_3); SNK_DROP(names_3, snk_u_2, what_3);
-            SNK_CHECK_GC(85);
+            SNK_DROP(names_3, snk_u_2, what_3); SNK_CHECK_GC(85);
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
     Maybe* maybe_1 = py::init(maybe_obj_1.make(), true);  SNK_KEEP(maybe_1); SNK_CHECK_GC(86);
-    str tmp_3 = str(repr_text(maybe_1));
-            SNK_KEEP(tmp_3, maybe_1); SNK_DROP(maybe_1); SNK_CHECK_GC(86);
+    str tmp_3 = str(repr_text(maybe_1));  SNK_KEEP(tmp_3); SNK_DROP(maybe_1); SNK_CHECK_GC(86);
     Maybe* maybe_2 = py::init(maybe_obj_2.make(), true);  SNK_KEEP(maybe_2); SNK_CHECK_GC(86);
     str what_4 = super_init_skipped_class_default::what(maybe_2);
             SNK_KEEP(what_4); SNK_DROP(maybe_2); SNK_CHECK(86);
     Maybe* maybe_3 = py::init(py::make<Maybe>(), true);  SNK_CHECK(86);
     list<str> names_4 = super_init_skipped_class_default::names(maybe_3);  SNK_CHECK(86);
-    py::print(tmp_3, what_4, names_4);
-            SNK_KEEP(tmp_3, what_4); SNK_DROP(tmp_3, what_4); SNK_CHECK_GC(86);
+    py::print(tmp_3, what_4, names_4);  SNK_DROP(tmp_3, what_4); SNK_CHECK_GC(86);
     Point* a = py::init(py::make<Some>(), true, 7);  SNK_KEEP(a); SNK_CHECK(87);
     Point* b = py::init(py::make<Some>(), true, 3);  SNK_KEEP(b); SNK_CHECK(88);
     Point* e = py::init(py::make<Some>(), false, 0);  SNK_KEEP(e); SNK_CHECK(89);
@@ -285,11 +281,9 @@ void main()
     SNK_REQUIRE(py::field_readable_ok(e, &Point::fields_set_, 2, 1, "y"), 90);
     py::print(pnames_1, pnames_2, pnames_3, snk_u_3, snk_u_4, snk_u_5,
             py::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y"));
-            SNK_KEEP(pnames_1, pnames_2, pnames_3, snk_u_3, snk_u_4, snk_u_5);
             SNK_DROP(pnames_1, pnames_2, pnames_3); SNK_CHECK_GC(90);
     py::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
-    py::reflect::setattr(e, list<str>{"w"}.unchecked(0), py::box(Int(1)));
-            SNK_KEEP(e); SNK_CHECK_GC(92);
+    py::reflect::setattr(e, list<str>{"w"}.unchecked(0), py::box(Int(1)));  SNK_CHECK_GC(92);
     // L93: print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
     list<str> pnames_4 = super_init_skipped_class_default::pnames(b);
             SNK_KEEP(pnames_4); SNK_DROP(b); SNK_CHECK(93);
@@ -298,14 +292,14 @@ void main()
     SNK_REQUIRE(py::field_readable_ok(e, &Point::fields_set_, 1, 1, "w"), 93);
     py::print(pnames_4, pnames_5, py::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w"),
             py::field_is_readable(e, &Point::fields_set_, 2, 1));
-            SNK_KEEP(pnames_4, pnames_5); SNK_DROP(e, pnames_4, pnames_5); SNK_CHECK_GC(93);
+            SNK_DROP(e, pnames_4, pnames_5); SNK_CHECK_GC(93);
     Point* late = py::init(py::make<Late>());  SNK_KEEP(late); SNK_CHECK(94);
     // L95: print(pnames(late), late.w)
     list<str> pnames_6 = super_init_skipped_class_default::pnames(late);
             SNK_KEEP(pnames_6); SNK_CHECK(95);
     SNK_REQUIRE(py::field_readable_ok(late, &Point::fields_set_, 1, 1, "w"), 95);
     py::print(pnames_6, py::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w"));
-            SNK_KEEP(pnames_6); SNK_DROP(late, pnames_6); SNK_CHECK_GC(95);
+            SNK_DROP(late, pnames_6); SNK_CHECK_GC(95);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -60,7 +60,7 @@ void reads(bool r, Int n, Optional<Int> x)
     r = !(assign_reads_itself::no() || r);
     py::print(r);  SNK_GC();
     n = r ? (assign_reads_itself::no() ? n : n + 1) : n;  SNK_KEEP(n);
-    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(27);
+    py::print(n);  SNK_CHECK_GC(27);
     r = 0 < n && n < 5 || r;
     py::print(r);  SNK_GC();
     r = 9 < n && n < 5 || r;
@@ -68,8 +68,8 @@ void reads(bool r, Int n, Optional<Int> x)
     r = 1 < n && n < (r ? Int(99) : Int(0));
     py::print(r);  SNK_GC();
     x = Optional<Int>{py::some, x != none && assign_reads_itself::no() ? *x : n};
-            SNK_KEEP(x, x); SNK_DROP(n); SNK_GC();
-    py::print(*x);  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(35);
+            SNK_KEEP(x); SNK_DROP(n); SNK_GC();
+    py::print(*x);  SNK_DROP(x); SNK_CHECK_GC(35);
     std::pair<bool, bool> t = std::pair<bool, bool>{assign_reads_itself::no() || r, r};
     py::print(t);  SNK_GC();
 }
@@ -91,7 +91,7 @@ void raises()
     } SNK_EXCEPT(ValueError, e) {
         // L45: print(r, e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-        py::print(r, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+        py::print(r, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
     } SNK_END_TRY
     bool s = false;
     SNK_TRY {
@@ -105,7 +105,7 @@ void raises()
     } SNK_EXCEPT(ValueError, e) {
         // L50: print(s, e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-        py::print(s, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
+        py::print(s, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     } SNK_END_TRY
     std::int64_t i = 3;
     SNK_TRY {
@@ -120,7 +120,7 @@ void raises()
     } SNK_EXCEPT(ValueError, e) {
         // L55: print(s, e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
-        py::print(s, tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(55);
+        py::print(s, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(55);
     } SNK_END_TRY
 }
 
@@ -137,15 +137,15 @@ void nested(bool r, bool s, Int n)
     py::print(r);  SNK_GC();
     Int m = n;  SNK_KEEP(m);
     m = Int(assign_reads_itself::no() || m > 3);  SNK_KEEP(m);
-    py::print(m);  SNK_KEEP(m); SNK_CHECK_GC(67);
+    py::print(m);  SNK_CHECK_GC(67);
     n = Int(0 < n && n < 5 && 5 < n + 3);  SNK_KEEP(n);
-    py::print(n);  SNK_KEEP(n); SNK_DROP(n); SNK_CHECK_GC(69);
+    py::print(n);  SNK_DROP(n); SNK_CHECK_GC(69);
     double f = 2.5;
     f = py::to_float(Int(assign_reads_itself::no() || f > 3.0));
     py::print(f);  SNK_GC();
     str t = "a";  SNK_KEEP(t);
     t = py::to_str(assign_reads_itself::no() || t == "a");  SNK_KEEP(t); SNK_GC();
-    py::print(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(75);
+    py::print(t);  SNK_DROP(t); SNK_CHECK_GC(75);
 }
 
 // L78: def raised(r: bool, n: int) -> None:
@@ -165,7 +165,7 @@ void raised(bool r, Int n)
     } SNK_EXCEPT(ValueError, e) {
         // L82: print(n, e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
-        py::print(n, tmp_1);  SNK_KEEP(n, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(82);
+        py::print(n, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
         // L84: r = (r or bad("2")) and no()
@@ -178,7 +178,7 @@ void raised(bool r, Int n)
     } SNK_EXCEPT(ValueError, e) {
         // L86: print(r, e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        py::print(r, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
+        py::print(r, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
     Optional<Int> x = Optional<Int>{py::some, 5};  SNK_KEEP(x);
     SNK_TRY {
@@ -194,8 +194,7 @@ void raised(bool r, Int n)
     } SNK_EXCEPT(ValueError, e) {
         // L91: print(x, e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
-        py::print(assign_reads_itself::union_text_(x), tmp_3);
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(91);
+        py::print(assign_reads_itself::union_text_(x), tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(91);
     } SNK_END_TRY
 }
 

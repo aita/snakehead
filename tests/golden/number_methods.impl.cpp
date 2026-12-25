@@ -204,8 +204,7 @@ void snk_h_top()
     Int print_arg4 = _abs_1->days;
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(71);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(71);
-    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4);
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(71);
+    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(71);
     // L72: print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
     str _round_1 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::nothing});
             SNK_KEEP(_round_1); SNK_CHECK(72);
@@ -216,8 +215,7 @@ void snk_h_top()
     str _round_4 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::nothing});
             SNK_CHECK(72);
     py::print(_round_1, _round_2, _round_3, _round_4);
-            SNK_KEEP(_round_1, _round_2, _round_3); SNK_DROP(_round_1, _round_2, _round_3);
-            SNK_CHECK_GC(72);
+            SNK_DROP(_round_1, _round_2, _round_3); SNK_CHECK_GC(72);
     // L73: q, r = divmod(Span(17), Span(5))
     std::pair<Int, Span*> values_1 =
             py::init(span_obj_1.make(), 17,
@@ -233,14 +231,13 @@ void snk_h_top()
             "s")->snk_u_ZuZudivmod_Zu(py::init(span_obj_2.make(), 4, "s"));
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(74);
     str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(74);
-    py::print(print_arg0_2, print_text1_2, print_arg2_2);
-            SNK_KEEP(print_arg0_2, print_arg2_2); SNK_DROP(print_arg2_2); SNK_CHECK_GC(74);
+    py::print(print_arg0_2, print_text1_2, print_arg2_2);  SNK_DROP(print_arg2_2); SNK_CHECK_GC(74);
     // L75: print(int(Index(7)), float(Index(7)))
     Int snk_u = py::init(index_obj.make(), 7)->snk_u_ZuZuindex_Zu();  SNK_KEEP(snk_u); SNK_GC();
     double value_1{};
     SNK_REQUIRE(py::to_float(py::init(index_obj_1.make(), 7)->snk_u_ZuZuindex_Zu(), value_1), 75);
             SNK_GC();
-    py::print(snk_u, value_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(75);
+    py::print(snk_u, value_1);  SNK_CHECK_GC(75);
     number_methods::m = py::stored_global<Money*>(py::init(py::make<Money>(), 1257));
     // L77: print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
     std::variant<Money*, Int> _round_5 =
@@ -257,8 +254,7 @@ void snk_h_top()
     Int snk_u_2 = _abs_2->cents;  SNK_KEEP(snk_u_2);
     Int total_1 = number_methods::total(number_methods::m);  SNK_KEEP(total_1); SNK_CHECK(77);
     Int total_2 = number_methods::total(py::init(py::make<Debt>(), -5));  SNK_CHECK(77);
-    py::print(tmp_1, snk_u_1, snk_u_2, total_1, total_2);
-            SNK_KEEP(snk_u_1, snk_u_2, tmp_1, total_1); SNK_CHECK_GC(77);
+    py::print(tmp_1, snk_u_1, snk_u_2, total_1, total_2);  SNK_CHECK_GC(77);
 }
 
 // The module's initialisation (number_methods.py's top): it runs once, at the first import of the

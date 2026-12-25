@@ -258,28 +258,28 @@ void main()
                     (Generator<str, Optional<str>, py::NoneType>*) m, (str) tmp_7, (str) tmp_8,
                     (str) tmp_9, (str) tmp_10, (generator_send_type::plain*) plain_1);
     // L37: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(37);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    py::print(tmp_1);  SNK_CHECK_GC(37);
     // L38: print(g.send(3), g.send(4))
-    Int tmp_2 = py::send(g, 3);  SNK_KEEP(tmp_2, g); SNK_CHECK_GC(38);
-    Int tmp_3 = py::send(g, 4);  SNK_KEEP(tmp_3, g); SNK_CHECK_GC(38);
-    py::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(38);
+    Int tmp_2 = py::send(g, 3);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+    Int tmp_3 = py::send(g, 4);  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
+    py::print(tmp_2, tmp_3);  SNK_CHECK_GC(38);
     SNK_TRY {
-        py::next_or_stop(g);  SNK_KEEP(g); SNK_CHECK_GC(40);
+        py::next_or_stop(g);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(TypeError) {
         py::print("TypeError from next()");  SNK_GC();
     } SNK_END_TRY
 
     Generator<Int, Int, py::NoneType>* a = py::make<generator_send_type::adder>();  SNK_KEEP(a);
     // L45: print(next(a))
-    Int tmp_4 = py::next_or_stop(a);  SNK_KEEP(tmp_4, a); SNK_CHECK_GC(45);
-    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
+    Int tmp_4 = py::next_or_stop(a);  SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
+    py::print(tmp_4);  SNK_CHECK_GC(45);
     // L46: print(a.send(5), a.send(6))
-    Int tmp_5 = py::send(a, 5);  SNK_KEEP(tmp_5, a); SNK_CHECK_GC(46);
-    Int tmp_6 = py::send(a, 6);  SNK_KEEP(tmp_6, a); SNK_CHECK_GC(46);
-    py::print(tmp_5, tmp_6);  SNK_KEEP(tmp_5, tmp_6); SNK_CHECK_GC(46);
+    Int tmp_5 = py::send(a, 5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
+    Int tmp_6 = py::send(a, 6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+    py::print(tmp_5, tmp_6);  SNK_CHECK_GC(46);
     SNK_TRY {
-        py::next_or_stop(a);  SNK_KEEP(a); SNK_CHECK_GC(48);
+        py::next_or_stop(a);  SNK_CHECK_GC(48);
     } SNK_EXCEPT(TypeError) {
         py::print("TypeError from next() in t += yield t");  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
@@ -289,7 +289,7 @@ void main()
         generator_send_type::running_total* running_total_1 =
                 py::make<generator_send_type::running_total>();  SNK_KEEP(running_total_1);
         while (running_total_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(53);
-            py::print("loop", v);  SNK_KEEP(v); SNK_CHECK(54);
+            py::print("loop", v);  SNK_CHECK(54);
         }
                 SNK_KEEP(v); SNK_DROP(running_total_1); SNK_CHECK(53);
     } SNK_EXCEPT(TypeError) {
@@ -299,25 +299,25 @@ void main()
     Generator<str, Optional<str>, py::NoneType>* m = py::make<generator_send_type::maybe>();
             SNK_KEEP(m);
     // L59: print(next(m))
-    str tmp_7 = py::next_or_stop(m);  SNK_KEEP(tmp_7, m); SNK_CHECK_GC(59);
-    py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(59);
+    str tmp_7 = py::next_or_stop(m);  SNK_KEEP(tmp_7); SNK_CHECK_GC(59);
+    py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(59);
     // L60: print(m.send("a"))
     str tmp_8 = py::send(m, Optional<str>{py::some, "a"});
-            SNK_KEEP(tmp_8, m); SNK_DROP(a); SNK_CHECK_GC(60);
-    py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(60);
+            SNK_KEEP(tmp_8); SNK_DROP(a); SNK_CHECK_GC(60);
+    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(60);
     // L61: print(next(m))
-    str tmp_9 = py::next_or_stop(m);  SNK_KEEP(tmp_9, m); SNK_CHECK_GC(61);
-    py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(61);
+    str tmp_9 = py::next_or_stop(m);  SNK_KEEP(tmp_9); SNK_CHECK_GC(61);
+    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(61);
     // L62: print(m.send(None))
     str tmp_10 = py::send(m, Optional<str>{py::nothing});
-            SNK_KEEP(tmp_10, m); SNK_DROP(m); SNK_CHECK_GC(62);
-    py::print(tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(62);
+            SNK_KEEP(tmp_10); SNK_DROP(m); SNK_CHECK_GC(62);
+    py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(62);
 
     generator_send_type::plain* plain_1 = py::make<generator_send_type::plain>();
             SNK_KEEP(plain_1);
     while (plain_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(64);
 
-        py::print("value", v);  SNK_KEEP(v); SNK_CHECK(65);
+        py::print("value", v);  SNK_CHECK(65);
     }
             SNK_KEEP(v); SNK_CHECK(64);
 }

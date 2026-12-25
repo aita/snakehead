@@ -40,10 +40,10 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L10: print(str(e))
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(10);
         // L11: print(repr(e))
         str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     dict<std::tuple<Int, str, bool>, Int> d3 =
             dict<std::tuple<Int, str, bool>, Int>{{std::tuple<Int, str, bool>{1, "a", true}, 1}};
@@ -56,10 +56,10 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L16: print(str(e))
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(16);
         // L17: print(repr(e))
         str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
-        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(17);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

@@ -25,7 +25,7 @@ SNK_SMALL str show(double x, str spec)
 
     // L4: return f"{x:{spec}}"
     str tmp_1 = py::format_float(x, py::format(spec));
-            SNK_KEEP(tmp_1, spec); SNK_DROP(spec); SNK_CHECK_GC(4);
+            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(4);
     return py::format(tmp_1);
 }
 
@@ -65,8 +65,7 @@ void main()
                     SNK_KEEP(show_2); SNK_CHECK(12);
             double tmp_1 = py::parse_float("inf");  SNK_CHECK(12);
             str show_3 = format_fraction_separators::show(tmp_1, spec);  SNK_CHECK(12);
-            py::print(spec, show_1, show_2, show_3);
-                    SNK_KEEP(show_1, show_2, spec); SNK_DROP(show_1, show_2); SNK_CHECK(12);
+            py::print(spec, show_1, show_2, show_3);  SNK_DROP(show_1, show_2); SNK_CHECK(12);
         }
     }
 }

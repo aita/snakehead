@@ -91,7 +91,7 @@ void work(Any o, Any k, Any bad)
             3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }())), k);
             SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
     Node* node_1 = py::init_rooted(py::make<Node>(), k);  SNK_KEEP(node_1); SNK_CHECK_GC(22);
-    Any tmp_9 = py::box(node_1);  SNK_KEEP(tmp_9, node_1); SNK_GC();
+    Any tmp_9 = py::box(node_1);  SNK_KEEP(tmp_9); SNK_GC();
     list<Any> values{k, tmp_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};  SNK_KEEP(values);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         py::dyn::setattr(site_v_1, o, values.unchecked(py::mod64(i, 8)));  SNK_CHECK(24);
@@ -100,7 +100,7 @@ void work(Any o, Any k, Any bad)
                 SNK_KEEP(t); SNK_CHECK(26);
         if (t != "int" && t != "float" && t != "str" && t != "tuple" && t != "list" &&
                 t != "NoneType" && t != "Node") {
-            py::dyn::callmethod(site_append_1, bad, {py::box(t)});  SNK_KEEP(t); SNK_CHECK(28);
+            py::dyn::callmethod(site_append_1, bad, {py::box(t)});  SNK_CHECK(28);
         }
         // L29: if t == "tuple" and v[0] != v[1]:
         //          bad.append(v)
@@ -139,7 +139,7 @@ void work(Any o, Any k, Any bad)
         str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {k}));
                 SNK_KEEP(tmp_18); SNK_CHECK(35);
         str value_1 = tmp_18 * 3;  SNK_KEEP(value_1); SNK_CHECK(35);
-        Any snk_u_2 = py::box(value_1);  SNK_KEEP(snk_u_2, value_1);
+        Any snk_u_2 = py::box(value_1);  SNK_KEEP(snk_u_2);
         py::dyn::run(py::dyn::Op(49), "setattr", {o, snk_u_1, snk_u_2});  SNK_CHECK(35);
         // L36: if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
         //          bad.append("name")
@@ -170,7 +170,7 @@ void work(Any o, Any k, Any bad)
         str tmp_23 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {k}));
                 SNK_KEEP(tmp_23); SNK_CHECK(41);
         str value_2 = tmp_23 * 20;  SNK_KEEP(value_2); SNK_CHECK(41);
-        py::dyn::setattr(site_s_1, o, py::box(value_2));  SNK_KEEP(value_2); SNK_CHECK(41);
+        py::dyn::setattr(site_s_1, o, py::box(value_2));  SNK_CHECK(41);
         py::dyn::setattr(site_xs_1, o, py::dyn::hand(py::box(list<Any>{k, k}), 1));  SNK_CHECK(42);
         py::dyn::handed_over(Any());
         // L43: if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs))
@@ -260,13 +260,12 @@ void main()
             Node* item_1 = nullptr;
             SNK_REQUIRE(list<Node*>{o}.item(0, item_1), 55);  SNK_KEEP(item_1);
             fn<void()> _call3_1 = ::snk::threading::_call3<Any, Any, Any>(function, py::box(item_1),
-                    py::box(Int(k)), py::box(bad));
-                    SNK_KEEP(_call3_1, item_1, bad); SNK_DROP(function, item_1);
+                    py::box(Int(k)), py::box(bad));  SNK_KEEP(_call3_1); SNK_DROP(function, item_1);
             ::snk::threading::Thread* thread_1 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
                     Optional<str>{py::nothing}, "work");
                     SNK_KEEP(thread_1); SNK_DROP(_call3_1); SNK_CHECK(55);
-            comp.append(py::box(thread_1));  SNK_KEEP(thread_1); SNK_DROP(thread_1); SNK_CHECK(55);
+            comp.append(py::box(thread_1));  SNK_DROP(thread_1); SNK_CHECK(55);
         }
     }
     list<Any> ts = comp;  SNK_KEEP(ts);
@@ -285,7 +284,7 @@ void main()
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {py::load(o->next)}));
             SNK_KEEP(tmp_1); SNK_DROP(bad, comp, t, ts); SNK_CHECK_GC(60);
     py::print(snk_u, snk_u_1, tmp_1, py::len(py::load(o->s)));
-            SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_DROP(o, snk_u, tmp_1); SNK_CHECK_GC(60);
+            SNK_DROP(o, snk_u, tmp_1); SNK_CHECK_GC(60);
 }
 
 // threads_dynamic_fields.py's top, which the initialisation runs.

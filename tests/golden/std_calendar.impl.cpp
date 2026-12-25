@@ -36,7 +36,7 @@ void main()
 
     // L12: print(calendar.month(2024, 2), end="")
     str month_1 = ::snk::calendar::month(2024, 2, 0, 0);  SNK_KEEP(month_1); SNK_CHECK_GC(12);
-    py::print_with(" ", "", month_1);  SNK_KEEP(month_1); SNK_DROP(month_1); SNK_CHECK_GC(12);
+    py::print_with(" ", "", month_1);  SNK_DROP(month_1); SNK_CHECK_GC(12);
     // L13: print(calendar.isleap(1900), calendar.isleap(2000), calendar.leapdays(1900, 2025),
     //         calendar.monthrange(2024, 2)[1])
     bool snk_u = ::snk::calendar::isleap(1900);
@@ -44,7 +44,7 @@ void main()
     Int snk_u_2 = ::snk::calendar::leapdays(1900, 2025);  SNK_KEEP(snk_u_2);
     std::pair<Int, Int> monthrange_1 = ::snk::calendar::monthrange(2024, 2);  SNK_CHECK(13);
     Int snk_u_3 = std::get<1>(monthrange_1);  SNK_KEEP(snk_u_3); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2, snk_u_3); SNK_CHECK_GC(13);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_CHECK_GC(13);
     // L14: print([int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t m = 1; m < 13; ) {  SNK_GC_POLL(14);
@@ -55,7 +55,7 @@ void main()
             comp.append(weekday_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(14);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(14);
     ::snk::calendar::TextCalendar* sunday =
             py::init(py::make<::snk::calendar::TextCalendar>(), ::snk::calendar::SUNDAY);
             SNK_KEEP(sunday);
@@ -77,7 +77,7 @@ void main()
     Int timegm_2 = ::snk::calendar::timegm(
             py::box(std::tuple<Int, Int, Int, Int, Int, Int>{1969, 12, 31, 23, 59, 59}));
             SNK_KEEP(timegm_2); SNK_CHECK_GC(19);
-    py::print(timegm_1, timegm_2);  SNK_KEEP(timegm_1, timegm_2); SNK_CHECK_GC(19);
+    py::print(timegm_1, timegm_2);  SNK_CHECK_GC(19);
     // L20: print(len(calendar.monthcalendar(2024, 2)), [d for d in
     //         calendar.Calendar(3).iterweekdays()])
     list<Any> monthcalendar_1 = ::snk::calendar::monthcalendar(2024, 2);  SNK_CHECK(20);
@@ -93,9 +93,9 @@ void main()
         }
                 SNK_KEEP(d); SNK_CHECK(20);
     } SNK_FINALLY {
-        py::close_generator(Calendar_iterweekdays_1);  SNK_KEEP(Calendar_iterweekdays_1); SNK_GC();
+        py::close_generator(Calendar_iterweekdays_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
-    py::print(snk_u_4, comp_2);  SNK_KEEP(comp_2, snk_u_4); SNK_DROP(comp_2); SNK_CHECK_GC(20);
+    py::print(snk_u_4, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(20);
     SNK_TRY {
         ::snk::calendar::monthrange(2024, 13);  SNK_CHECK(22);
     } SNK_EXCEPT(ValueError, e) {
@@ -123,7 +123,7 @@ void main()
             }
             value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
         }
-        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(24);
+        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(24);
     } SNK_END_TRY
     SNK_TRY {
         ::snk::calendar::setfirstweekday(9);  SNK_CHECK(26);
@@ -131,7 +131,7 @@ void main()
         // L28: print(e, e.weekday)
         Int print_arg1 = e->weekday;  SNK_KEEP(print_arg1);
         str print_text0 = e->str_();  SNK_CHECK(28);
-        py::print(print_text0, print_arg1);  SNK_KEEP(print_arg1); SNK_CHECK_GC(28);
+        py::print(print_text0, print_arg1);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     // L29: print(Marked(6).formatweekheader(2))
     str formatweekheader_1 = py::init(py::make<Marked>(), 6)->formatweekheader(2);  SNK_CHECK(29);

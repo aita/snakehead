@@ -7,14 +7,14 @@ f 23 30 6 <lambda>
 33 4 def main() -> None:
 37 5 d: dict[str, int] = {"b": 1, "a": 2, "c": 0}
 44 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
-53 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
-62 8 ks = list(d)
-63 9 d["z"] = 9
-64 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
-65 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
-67 12 print(sorted(e), max(e), list(e))
-71 13 empty: dict[int, int] = {}
-72 14 print(list(empty), sorted(empty))
-f 34 74 4 main
-77 17 main()
-f 78 82 1 <module>
+52 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
+60 8 ks = list(d)
+61 9 d["z"] = 9
+62 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
+63 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
+65 12 print(sorted(e), max(e), list(e))
+68 13 empty: dict[int, int] = {}
+69 14 print(list(empty), sorted(empty))
+f 34 71 4 main
+74 17 main()
+f 75 79 1 <module>

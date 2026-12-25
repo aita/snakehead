@@ -23,7 +23,7 @@ Int wrapper_closure_0::operator()(Int x)
 
     // L11: return f(f(x))
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(11);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2, result_1); SNK_CHECK_GC(11);
+    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(11);
     return result_2;
 }
 

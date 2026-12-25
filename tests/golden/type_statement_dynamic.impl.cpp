@@ -38,7 +38,7 @@ void snk_h_top()
     // L14: print(g(1), f(2, []))
 
     Int g_1 = type_statement_dynamic::g(1);  SNK_KEEP(g_1); SNK_CHECK_GC(14);
-    py::print(g_1, type_statement_dynamic::f(2, list<str>()));  SNK_KEEP(g_1); SNK_CHECK_GC(14);
+    py::print(g_1, type_statement_dynamic::f(2, list<str>()));  SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (type_statement_dynamic.py's top): it runs once, at the first import

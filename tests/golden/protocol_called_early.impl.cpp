@@ -127,8 +127,7 @@ void snk_h_top()
             SNK_KEEP(twice_1); SNK_CHECK_GC(56);
     str go_2 = before_obj.make()->go();  SNK_KEEP(go_2); SNK_CHECK_GC(56);
     str early_1 = protocol_called_early::early();  SNK_CHECK(56);
-    py::print(go_1, held_1, twice_1, go_2, early_1);
-            SNK_KEEP(go_1, go_2, held_1, twice_1); SNK_DROP(go_2); SNK_CHECK_GC(56);
+    py::print(go_1, held_1, twice_1, go_2, early_1);  SNK_DROP(go_2); SNK_CHECK_GC(56);
 }
 
 // The module's initialisation (protocol_called_early.py's top): it runs once, at the first import

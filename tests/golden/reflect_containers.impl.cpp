@@ -56,14 +56,13 @@ void read_all(Bag* b, str name)
     SNK_TRY {
         // L35: print(name, reflect.get_list(b, name, int))
         list<Int> tmp_1 = py::reflect::get_list<list<Int>>(b, name, "list[int]");
-                SNK_KEEP(tmp_1, b, name); SNK_CHECK_GC(35);
-        py::print(name, tmp_1);  SNK_KEEP(name, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+        py::print(name, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         // L37: print(name, type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-        py::print(name, snk_u, tmp_2);
-                SNK_KEEP(name, snk_u, tmp_2); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(37);
+        py::print(name, snk_u, tmp_2);  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(37);
     } SNK_END_TRY
 }
 
@@ -163,21 +162,21 @@ void snk_h_top()
         // L68: print(reflect.get_dict(b, "names", str, int))
         dict<str, Int> tmp_8 = py::reflect::get_dict<dict<str, Int>>(reflect_containers::b, "names",
                 "dict[str, int]");  SNK_KEEP(tmp_8); SNK_CHECK_GC(68);
-        py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(68);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(68);
     } SNK_EXCEPT(TypeError, e) {
         // L70: print(e)
         str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(70);
-        py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(70);
+        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(70);
     } SNK_END_TRY
     SNK_TRY {
         // L72: print(reflect.get_dict(b, "names", int, float))
         dict<Int, double> tmp_10 = py::reflect::get_dict<dict<Int, double>>(reflect_containers::b,
                 "names", "dict[int, float]");  SNK_KEEP(tmp_10); SNK_CHECK_GC(72);
-        py::print(tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(72);
+        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(72);
     } SNK_EXCEPT(TypeError, e) {
         // L74: print(e)
         str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(74);
-        py::print(tmp_11);  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_CHECK_GC(74);
+        py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(74);
     } SNK_END_TRY
     SNK_TRY {
         // L76: print(len(reflect.get_list(b, "points", Bag)))
@@ -187,7 +186,7 @@ void snk_h_top()
     } SNK_EXCEPT(TypeError, e) {
         // L78: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(78);
-        py::print(tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(78);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(78);
     } SNK_END_TRY
 }
 

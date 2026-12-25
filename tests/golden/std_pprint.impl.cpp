@@ -43,13 +43,13 @@ void main()
             dict<str, Any>{
             {"nested", py::box(list<Any>{py::box(Int(1)), py::box(2.5), Any(), py::box(true)})},
             {"empty", py::box(list<Any>())}, {"long", py::box(str("x") * 90)}})}};
-            SNK_KEEP(data, numbers); SNK_GC();
+            SNK_KEEP(data); SNK_GC();
     ::snk::pprint::pprint(py::box(data), Any(), 1, 80, Optional<Int>{py::nothing}, false, true,
-            false);  SNK_KEEP(data); SNK_CHECK_GC(15);
+            false);  SNK_CHECK_GC(15);
     ::snk::pprint::pp(py::box(data), Any(), 1, 40, Optional<Int>{py::nothing}, true, false, false);
-            SNK_KEEP(data); SNK_CHECK_GC(16);
+            SNK_CHECK_GC(16);
     ::snk::pprint::pprint(py::box(data), Any(), 4, 30, Optional<Int>{py::some, 1}, false, true,
-            false);  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(17);
+            false);  SNK_DROP(data); SNK_CHECK_GC(17);
     // L18: print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True),
     //         isreadable(numbers))
     str pformat_1 = ::snk::pprint::pformat(
@@ -57,10 +57,9 @@ void main()
             Optional<Int>{py::nothing}, false, true, false);  SNK_KEEP(pformat_1); SNK_CHECK_GC(18);
     str pformat_2 = ::snk::pprint::pformat(py::box(Int(1234567)), 1, 80, Optional<Int>{py::nothing},
             false, true, true);  SNK_KEEP(pformat_2); SNK_CHECK_GC(18);
-    bool isreadable_1 = ::snk::pprint::isreadable(py::box(numbers));
-            SNK_KEEP(numbers); SNK_CHECK_GC(18);
+    bool isreadable_1 = ::snk::pprint::isreadable(py::box(numbers));  SNK_CHECK_GC(18);
     py::print(pformat_1, pformat_2, isreadable_1);
-            SNK_KEEP(pformat_1, pformat_2); SNK_DROP(pformat_1, pformat_2); SNK_CHECK_GC(18);
+            SNK_DROP(pformat_1, pformat_2); SNK_CHECK_GC(18);
     ::snk::pprint::PrettyPrinter* printer =
             py::init_rooted(py::make<::snk::pprint::PrettyPrinter>(), py::box(Int(1)),
             py::box(Int(20)), Optional<Int>{py::nothing}, Any(), false, true, false);
@@ -70,16 +69,16 @@ void main()
             py::box(str("four"))}));  SNK_CHECK_GC(20);
     // L21: print(printer.pformat(numbers) == pformat(numbers, width=20))
     str pformat_3 = printer->pformat(py::box(numbers));
-            SNK_KEEP(pformat_3, numbers); SNK_DROP(printer); SNK_CHECK_GC(21);
+            SNK_KEEP(pformat_3); SNK_DROP(printer); SNK_CHECK_GC(21);
     str pformat_4 = ::snk::pprint::pformat(py::box(numbers), 1, 20, Optional<Int>{py::nothing},
-            false, true, false);  SNK_KEEP(pformat_4, numbers); SNK_DROP(numbers); SNK_CHECK_GC(21);
+            false, true, false);  SNK_KEEP(pformat_4); SNK_DROP(numbers); SNK_CHECK_GC(21);
     py::print(pformat_3 == pformat_4);  SNK_DROP(pformat_3, pformat_4); SNK_GC();
     {
         auto&& held = list<str>{"", "short", "two\nlines\nhere"};  SNK_KEEP(held);
         for (str word : held) {  SNK_KEEP(word); SNK_GC_POLL(22);
             // L23: print(pformat(word, width=10))
             str pformat_5 = ::snk::pprint::pformat(py::box(word), 1, 10, Optional<Int>{py::nothing},
-                    false, true, false);  SNK_KEEP(word); SNK_CHECK(23);
+                    false, true, false);  SNK_CHECK(23);
             py::print(pformat_5);  SNK_CHECK(23);
         }
     }

@@ -123,8 +123,7 @@ void tries(Any f, Any a, Any v)
         // L34: print(type(e).__name__, e, a)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        py::print(snk_u, tmp_1, a);
-                SNK_KEEP(a, snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(34);
+        py::print(snk_u, tmp_1, a);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(34);
     } SNK_END_TRY
 }
 
@@ -160,7 +159,7 @@ SNK_SMALL void s4(Any a, Any v)
 {
     SNK_DEF("s4", 49, void);  SNK_ROOTS(a);
 
-    a = py::dyn::iadd(a, v);  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(50);
+    a = py::dyn::iadd(a, v);  SNK_DROP(a); SNK_CHECK_GC(50);
 }
 
 // dynamic_slices_raise.py's top, which the initialisation runs.

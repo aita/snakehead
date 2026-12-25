@@ -76,7 +76,7 @@ void snk_h_top()
             comp.append(bound_value12);
         }
     }
-    py::print(comp, assignment_expr_top::total);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(12);
+    py::print(comp, assignment_expr_top::total);  SNK_DROP(comp); SNK_CHECK_GC(12);
 
     // L20: print(use(), total)
     Int use_1 = assignment_expr_top::use();  SNK_CHECK(20);

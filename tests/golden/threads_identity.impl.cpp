@@ -37,7 +37,7 @@ SNK_SMALL void make(Int n)
     SNK_DEF("make", 15, void);
 
     Key* k = py::init(py::make<Key>(), n);  SNK_ROOTS(k, (Int) before);
-    Int before = py::id_of(k);  SNK_KEEP(before, k); SNK_GC();
+    Int before = py::id_of(k);  SNK_KEEP(before); SNK_GC();
     py::load_global(threads_identity::KEYS).append(k);
     py::load_global(threads_identity::IDS).append(before);
 }
@@ -74,11 +74,11 @@ void main()
     {
         auto held = py::load_global(threads_identity::KEYS);  SNK_KEEP(held);
         for (Key* k : held) {  SNK_KEEP(k); SNK_GC_POLL(27);
-            comp_2.append(py::id_of(k));  SNK_KEEP(k);
+            comp_2.append(py::id_of(k));
         }
     }
     bool snk_u = py::py_eq(comp_2, py::load_global(threads_identity::IDS));
-            SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_GC();
+            SNK_DROP(comp_2); SNK_GC();
     set<Int> tmp_1 = py::set_of(py::load_global(threads_identity::IDS));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     Int snk_u_1 = py::len(tmp_1);  SNK_DROP(tmp_1);

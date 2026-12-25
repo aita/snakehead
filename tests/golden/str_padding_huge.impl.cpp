@@ -31,84 +31,83 @@ str run(Int k, Int w)
                     (str) value_5, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15);
     if (k == 0) {
         // L5: return s.ljust(w)
-        str tmp_1 = s.ljust(w);  SNK_KEEP(tmp_1, w); SNK_CHECK_GC(5);
+        str tmp_1 = s.ljust(w);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
         return tmp_1;
     }
     if (k == 1) {
         // L6: return s.rjust(w, "é")
-        str tmp_2 = s.rjust(w, "é");  SNK_KEEP(tmp_2, w); SNK_CHECK_GC(6);
+        str tmp_2 = s.rjust(w, "é");  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
         return tmp_2;
     }
     if (k == 2) {
         // L7: return s.center(w)
-        str tmp_3 = s.center(w);  SNK_KEEP(tmp_3, w); SNK_CHECK_GC(7);
+        str tmp_3 = s.center(w);  SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
         return tmp_3;
     }
     if (k == 3) {
         // L8: return s.zfill(w)
-        str tmp_4 = s.zfill(w);  SNK_KEEP(tmp_4, w); SNK_CHECK_GC(8);
+        str tmp_4 = s.zfill(w);  SNK_KEEP(tmp_4); SNK_CHECK_GC(8);
         return tmp_4;
     }
     if (k == 8) {
         // L9: return f"{s:{w}}"
-        str value_1 = py::format(w);  SNK_KEEP(value_1, w); SNK_CHECK_GC(9);
+        str value_1 = py::format(w);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
         str tmp_5 = py::format_str(s, value_1);
-                SNK_KEEP(tmp_5, s, value_1); SNK_DROP(value_1); SNK_CHECK_GC(9);
+                SNK_KEEP(tmp_5); SNK_DROP(value_1); SNK_CHECK_GC(9);
         return py::format(tmp_5);
     }
     if (k == 9) {
         // L10: return f"{5:{w}}"
-        str value_2 = py::format(w);  SNK_KEEP(value_2, w); SNK_CHECK_GC(10);
+        str value_2 = py::format(w);  SNK_KEEP(value_2); SNK_CHECK_GC(10);
         str tmp_6 = py::format_int(5, value_2);
-                SNK_KEEP(tmp_6, value_2); SNK_DROP(value_2); SNK_CHECK_GC(10);
+                SNK_KEEP(tmp_6); SNK_DROP(value_2); SNK_CHECK_GC(10);
         return py::format(tmp_6);
     }
     if (k == 10) {
         // L11: return f"{1.5:0{w}}"
-        str value_3 = py::format("0", w);  SNK_KEEP(value_3, w); SNK_CHECK_GC(11);
+        str value_3 = py::format("0", w);  SNK_KEEP(value_3); SNK_CHECK_GC(11);
         str tmp_7 = py::format_float(1.5, value_3);
-                SNK_KEEP(tmp_7, value_3); SNK_DROP(value_3); SNK_CHECK_GC(11);
+                SNK_KEEP(tmp_7); SNK_DROP(value_3); SNK_CHECK_GC(11);
         return py::format(tmp_7);
     }
     if (k == 11) {
         // L12: return f"{1.5:.{w}f}"
-        str value_4 = py::format(".", w, "f");  SNK_KEEP(value_4, w); SNK_CHECK_GC(12);
+        str value_4 = py::format(".", w, "f");  SNK_KEEP(value_4); SNK_CHECK_GC(12);
         str tmp_8 = py::format_float(1.5, value_4);
-                SNK_KEEP(tmp_8, value_4); SNK_DROP(value_4); SNK_CHECK_GC(12);
+                SNK_KEEP(tmp_8); SNK_DROP(value_4); SNK_CHECK_GC(12);
         return py::format(tmp_8);
     }
     if (k == 12) {
         // L13: return "%*d" % (w, 5)
-        str tmp_9 = py::percent_spec("", "d", "d", w, false, 0);
-                SNK_KEEP(tmp_9, w); SNK_CHECK_GC(13);
+        str tmp_9 = py::percent_spec("", "d", "d", w, false, 0);  SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
         str tmp_10 = py::format_int(5, py::format(tmp_9));
-                SNK_KEEP(tmp_10, tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(13);
+                SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK_GC(13);
         return py::format(tmp_10);
     }
     if (k == 13) {
         // L14: return s.expandtabs(w)
-        str tmp_11 = s.expandtabs(w);  SNK_KEEP(tmp_11, w); SNK_CHECK_GC(14);
+        str tmp_11 = s.expandtabs(w);  SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
         return tmp_11;
     }
     if (k == 15) {
         // L15: return f"{s:.{w}}"
-        str value_5 = py::format(".", w);  SNK_KEEP(value_5, w); SNK_CHECK_GC(15);
+        str value_5 = py::format(".", w);  SNK_KEEP(value_5); SNK_CHECK_GC(15);
         str tmp_12 = py::format_str(s, value_5);
-                SNK_KEEP(tmp_12, s, value_5); SNK_DROP(value_5); SNK_CHECK_GC(15);
+                SNK_KEEP(tmp_12); SNK_DROP(value_5); SNK_CHECK_GC(15);
         return py::format(tmp_12);
     }
             SNK_DROP(s);
     if (k == 16) {
         // L16: return ("a\tb").expandtabs(w)
-        str tmp_13 = str("a\tb").expandtabs(w);  SNK_KEEP(tmp_13, w); SNK_CHECK_GC(16);
+        str tmp_13 = str("a\tb").expandtabs(w);  SNK_KEEP(tmp_13); SNK_CHECK_GC(16);
         return tmp_13;
     }
     if (k == 17) {
         // L17: return "%.*f" % (w, 1.5)
         str tmp_14 = py::percent_spec("", "f", "f", 0, true, w);
-                SNK_KEEP(tmp_14, w); SNK_CHECK_GC(17);
+                SNK_KEEP(tmp_14); SNK_CHECK_GC(17);
         str tmp_15 = py::format_float(1.5, py::format(tmp_14));
-                SNK_KEEP(tmp_15, tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(17);
+                SNK_KEEP(tmp_15); SNK_DROP(tmp_14); SNK_CHECK_GC(17);
         return py::format(tmp_15);
     }
     return "?";
@@ -167,12 +166,12 @@ void main()
                     }
                     SNK_TRY {
                         str r = str_padding_huge::run(k, w);  SNK_KEEP(r); SNK_CHECK(29);
-                        py::print(k, w, py::len(r), r.slice(0, 20));  SNK_KEEP(k, w); SNK_CHECK(30);
+                        py::print(k, w, py::len(r), r.slice(0, 20));  SNK_CHECK(30);
                     } SNK_EXCEPT_OF(Exception, (OverflowError, MemoryError, ValueError), e) {
                         // L32: print(k, w, type(e).__name__, str(e))
                         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                         str tmp_1 = py::exception_str(e);  SNK_CHECK(32);
-                        py::print(k, w, snk_u, tmp_1);  SNK_KEEP(k, snk_u, w); SNK_CHECK(32);
+                        py::print(k, w, snk_u, tmp_1);  SNK_CHECK(32);
                     } SNK_END_TRY
                 }
             }

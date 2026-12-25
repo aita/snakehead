@@ -26,7 +26,7 @@ SNK_SMALL void show(str label, bytes b)
 {
     SNK_DEF("show", 4, void);  SNK_ROOTS(label, b);
 
-    py::print(label, b, py::len(b));  SNK_KEEP(b, label); SNK_DROP(b, label); SNK_CHECK_GC(5);
+    py::print(label, b, py::len(b));  SNK_DROP(b, label); SNK_CHECK_GC(5);
 }
 
 // L8: def total(b: bytes) -> int:
@@ -65,12 +65,11 @@ void main()
     bytes tmp_1 = a.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     bytes tmp_2 = a.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
     py::print(item_1, snk_u, snk_u_1, tmp_1, tmp_2);
-            SNK_KEEP(item_1, snk_u, snk_u_1, tmp_1, tmp_2); SNK_DROP(snk_u_1, tmp_1, tmp_2);
-            SNK_CHECK_GC(18);
+            SNK_DROP(snk_u_1, tmp_1, tmp_2); SNK_CHECK_GC(18);
     py::print(py::bytes_literal<"\000\177\377\011\012\015\\'\"">());  SNK_GC();
     py::print(py::bytes_literal<"it's">(), py::bytes_literal<"say \"hi\"">(),
             py::bytes_literal<"both ' and \"">());  SNK_GC();
-    py::print(str(repr_text(a)), str(repr_text(a)));  SNK_KEEP(a); SNK_GC();
+    py::print(str(repr_text(a)), str(repr_text(a)));  SNK_GC();
     py::print(a == py::bytes_literal<"hello">(), a != py::bytes_literal<"hellp">(),
             a < py::bytes_literal<"help">(),
             py::bytes_literal<"ab">() <= py::bytes_literal<"abc">(),
@@ -81,7 +80,6 @@ void main()
     bytes snk_u_3 = 3 * py::bytes_literal<"ab">();  SNK_KEEP(snk_u_3); SNK_GC();
     bytes value_2 = a * 0;  SNK_KEEP(value_2); SNK_CHECK_GC(23);
     py::print(snk_u_2, value_1, snk_u_3, value_2);
-            SNK_KEEP(snk_u_2, snk_u_3, value_1, value_2);
             SNK_DROP(snk_u_2, snk_u_3, value_1, value_2); SNK_GC();
     // L24: print(104 in a, b"ell" in a, b"" in a, b"xyz" not in a)
     bool tmp_3 = a.contains(104);  SNK_CHECK_GC(24);
@@ -96,23 +94,21 @@ void main()
     bytes tmp_6 = bytes::of_ints(list<Int>{1, 2});  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
     py::print(tmp_4, tmp_5, tmp_6, bytes(),
             bytes::of_view(bytearray::of_view(py::bytes_literal<"xy">())));
-            SNK_KEEP(tmp_4, tmp_5, tmp_6); SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_GC();
+            SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_GC();
     // L27: print(bytes("héllo", "utf-8"), bytes("abc", encoding="ascii"), "é".encode("latin-1"))
     bytes tmp_7 = py::encode_utf8("héllo");  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
     bytes tmp_8 = py::encode_ascii("abc");  SNK_KEEP(tmp_8); SNK_CHECK_GC(27);
     bytes tmp_9 = py::encode_latin1("é");  SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
-    py::print(tmp_7, tmp_8, tmp_9);
-            SNK_KEEP(tmp_7, tmp_8, tmp_9); SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_GC();
+    py::print(tmp_7, tmp_8, tmp_9);  SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_GC();
     // L28: print("snake 🐍".encode(), "abc".encode("ascii"))
     bytes tmp_10 = py::encode_utf8("snake 🐍");  SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
     bytes tmp_11 = py::encode_ascii("abc");  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
-    py::print(tmp_10, tmp_11);  SNK_KEEP(tmp_10, tmp_11); SNK_DROP(tmp_10, tmp_11); SNK_GC();
+    py::print(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_GC();
     // L29: print(hash(b"") == 0, hash(b"abc") == hash(bytes([97, 98, 99])))
     bool snk_u_4 = py::hash_bytes(py::bytes_literal<"">()) == 0;  SNK_GC();
     Int tmp_12 = py::hash_bytes(py::bytes_literal<"abc">());  SNK_KEEP(tmp_12); SNK_GC();
     bytes tmp_13 = bytes::of_ints(list<Int>{97, 98, 99});  SNK_KEEP(tmp_13); SNK_CHECK_GC(29);
-    py::print(snk_u_4, tmp_12 == py::hash_bytes(tmp_13));
-            SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_GC();
+    py::print(snk_u_4, tmp_12 == py::hash_bytes(tmp_13));  SNK_DROP(tmp_13); SNK_GC();
     if (py::len(a) != 0) {
         py::print("non-empty");  SNK_GC();
     }
@@ -129,7 +125,7 @@ void main()
     Int item_2{};
     SNK_REQUIRE(keys.item(py::bytes_literal<"two">(), item_2), 37);  SNK_KEEP(item_2); SNK_GC();
     py::print(item_2, keys.contains(py::bytes_literal<"one">()), py::len(keys), keys);
-            SNK_KEEP(item_2, keys); SNK_DROP(keys); SNK_CHECK_GC(37);
+            SNK_DROP(keys); SNK_CHECK_GC(37);
     list<bytes> blobs{py::bytes_literal<"x">(), py::bytes_literal<"yy">(),
             py::bytes_literal<"zzz">()};  SNK_KEEP(blobs); SNK_GC();
     // L39: print(blobs, [len(b) for b in blobs])
@@ -137,14 +133,13 @@ void main()
     for (bytes b : blobs) {  SNK_KEEP(b); SNK_GC_POLL(39);
         comp.append(py::len(b));
     }
-    py::print(blobs, comp);  SNK_KEEP(blobs, comp); SNK_DROP(blobs, comp); SNK_CHECK_GC(39);
+    py::print(blobs, comp);  SNK_DROP(blobs, comp); SNK_CHECK_GC(39);
     // L40: print(list(b"abc"), f"{a!r}", f"[{a.decode()}]")
     list<Int> snk_u_5 = py::bytes_literal<"abc">().to_list();  SNK_KEEP(snk_u_5); SNK_GC();
-    str snk_u_6 = py::format(a);  SNK_KEEP(snk_u_6, a); SNK_GC();
+    str snk_u_6 = py::format(a);  SNK_KEEP(snk_u_6); SNK_GC();
     str tmp_14 = a.decode_utf8();  SNK_KEEP(tmp_14); SNK_DROP(a); SNK_CHECK_GC(40);
     py::print(snk_u_5, snk_u_6, py::format("[", tmp_14, "]"));
-            SNK_KEEP(snk_u_5, snk_u_6, tmp_14); SNK_DROP(snk_u_5, snk_u_6, tmp_14);
-            SNK_CHECK_GC(40);
+            SNK_DROP(snk_u_5, snk_u_6, tmp_14); SNK_CHECK_GC(40);
 
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     // L43: print(ba, len(ba), ba[1], ba[1:], ba == b"abc", b"abc" == ba)
@@ -153,66 +148,64 @@ void main()
     SNK_REQUIRE(ba.item(1, item_3), 43);  SNK_KEEP(item_3);
     py::print(ba, snk_u_7, item_3, ba.slice(1,
             py::int_constant<std::int64_t{9223372036854775807}>()),
-            ba == py::bytes_literal<"abc">(), py::bytes_literal<"abc">() == ba);
-            SNK_KEEP(ba, item_3, snk_u_7); SNK_CHECK_GC(43);
+            ba == py::bytes_literal<"abc">(), py::bytes_literal<"abc">() == ba);  SNK_CHECK_GC(43);
     ba.append(100);  SNK_CHECK(44);
     ba.extend(py::bytes_literal<"ef">());  SNK_GC();
     ba.extend(list<Int>{103, 104});  SNK_CHECK(46);
     SNK_REQUIRE(ba.put(0, 65), 47);
     SNK_REQUIRE(ba.put(1, ba.unchecked(1) + 1), 48);  SNK_GC();
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     // L50: print(ba.pop(), ba.pop(0), ba)
     Int snk_u_8 = ba.pop();  SNK_KEEP(snk_u_8); SNK_GC();
     Int tmp_15 = ba.pop(0);  SNK_KEEP(tmp_15); SNK_CHECK_GC(50);
-    py::print(snk_u_8, tmp_15, ba);  SNK_KEEP(ba, snk_u_8, tmp_15); SNK_CHECK_GC(50);
+    py::print(snk_u_8, tmp_15, ba);  SNK_CHECK_GC(50);
     ba.insert(0, 122);  SNK_CHECK_GC(51);
     ba.insert(100, 121);  SNK_CHECK_GC(52);
     ba.insert(-1, 120);  SNK_CHECK_GC(53);
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     ba.remove(122);  SNK_CHECK_GC(55);
     ba.reverse();  SNK_GC();
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     bytearray c = ba.copy();  SNK_KEEP(c); SNK_GC();
     c.clear();  SNK_GC();
-    py::print(c, ba);  SNK_KEEP(ba, c); SNK_DROP(c); SNK_GC();
+    py::print(c, ba);  SNK_DROP(c); SNK_GC();
     ba += py::bytes_literal<"!!">();  SNK_KEEP(ba); SNK_GC();
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     ba *= 2;  SNK_KEEP(ba); SNK_CHECK_GC(63);
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     ba.erase(0);  SNK_CHECK_GC(65);
     ba.erase_slice(1, 3);  SNK_CHECK_GC(66);
     ba.erase_slice(nullptr, nullptr, 2);  SNK_CHECK_GC(67);
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     ba.set_slice(0, 2, py::bytes_literal<"XYZ">());  SNK_CHECK_GC(69);
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    py::print(ba);  SNK_GC();
     // L71: ba[::2] = bytes(len(ba[::2]))
     bytearray tmp_16 = ba.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_16); SNK_CHECK_GC(71);
     bytes tmp_17 = bytes::of_count(py::len(tmp_16));
             SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK_GC(71);
-    ba.set_slice(nullptr, nullptr, 2, tmp_17);
-            SNK_KEEP(tmp_17); SNK_DROP(tmp_17); SNK_CHECK_GC(71);
-    py::print(ba);  SNK_KEEP(ba); SNK_GC();
+    ba.set_slice(nullptr, nullptr, 2, tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(71);
+    py::print(ba);  SNK_GC();
     ba.set_slice(nullptr, nullptr, py::bytes_literal<"">());  SNK_CHECK_GC(73);
     // L74: print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
     bytearray tmp_18 = bytearray::of_count(3);  SNK_KEEP(tmp_18); SNK_CHECK_GC(74);
     bytearray tmp_19 = bytearray::of_ints(list<Int>{1, 2});  SNK_KEEP(tmp_19); SNK_CHECK_GC(74);
     bytes tmp_20 = py::encode_utf8("ü");  SNK_KEEP(tmp_20); SNK_CHECK_GC(74);
     py::print(ba, tmp_18, tmp_19, bytearray::of_view(tmp_20));
-            SNK_KEEP(ba, tmp_18, tmp_19, tmp_20); SNK_DROP(tmp_18, tmp_19, tmp_20); SNK_GC();
+            SNK_DROP(tmp_18, tmp_19, tmp_20); SNK_GC();
     py::print(ba + py::bytes_literal<"x">(),
             bytes::of_view(py::bytes_literal<"q">()) +
             bytearray::of_view(py::bytes_literal<"r">()));  SNK_DROP(ba); SNK_GC();
     {
         auto&& held = bytearray::of_view(py::bytes_literal<"AB">());  SNK_KEEP(held); SNK_GC();
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(76);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(77);
+            py::print(x);  SNK_CHECK(77);
         }
     }
     bytes s = py::bytes_literal<"x">();  SNK_KEEP(s); SNK_GC();
     s += py::bytes_literal<"y">();  SNK_KEEP(s); SNK_GC();
     bytes r_1 = s * 3;  SNK_KEEP(r_1); SNK_CHECK_GC(80);
     s = r_1;  SNK_KEEP(s); SNK_DROP(r_1);
-    py::print(s);  SNK_KEEP(s); SNK_DROP(s); SNK_GC();
+    py::print(s);  SNK_DROP(s); SNK_GC();
 }
 
 }  // namespace snk::bytes_basics

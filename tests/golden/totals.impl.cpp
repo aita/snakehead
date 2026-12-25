@@ -32,7 +32,7 @@ Int Tally::add_all(list<Int> xs)
     SNK_DEF("add_all", 10, Int);  SNK_ROOTS(this, xs, (Int) x);
 
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(11);
-        py::host_call(counter::add, py::host_int(x));  SNK_KEEP(x); SNK_CHECK(12);
+        py::host_call(counter::add, py::host_int(x));  SNK_CHECK(12);
         this->added += x;
     }
             SNK_DROP(xs);

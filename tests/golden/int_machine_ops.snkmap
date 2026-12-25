@@ -86,43 +86,43 @@ f 210 276 72 negative_count
 294 96 p = 12345
 295 97 p //= abs(n) + 1
 296 98 out += str(p) + " "
-298 99 r = 12345
-299 100 r //= n
-302 101 out += str(r) + " "
-304 102 q = 3
-305 103 q <<= n % 60
-306 104 out += str(q) + " "
-308 105 m = 12345
-309 106 m %= n
-313 107 out += str(m) + " "
-316 108 for b in range(-1, 1):
-317 109 g = 100
-318 110 g >>= 0
-319 111 try:
-320 112 g //= b
-324 113 out += str(g) + " "
-l 320 326
-327 115 out += "z "
-l 327 328
-329 116 try:
-330 117 g >>= b
-334 118 out += str(g) + " "
-l 330 336
-337 120 out += "v "
-l 337 338
-340 121 return out
-f 280 341 83 updates
-344 124 def main() -> None:
-349 125 print(floors())
-352 126 print(by_constant())
-355 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
-359 128 print(shifts())
-362 129 print(powers())
-365 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
-376 131 print(zero(3))
-379 132 print(negative_count(3))
-382 133 print(updates(10**30))
-389 134 print(updates(-17))
-f 345 391 124 main
-394 137 main()
-f 395 399 1 <module>
+297 99 r = 12345
+298 100 r //= n
+301 101 out += str(r) + " "
+302 102 q = 3
+303 103 q <<= n % 60
+304 104 out += str(q) + " "
+305 105 m = 12345
+306 106 m %= n
+310 107 out += str(m) + " "
+312 108 for b in range(-1, 1):
+313 109 g = 100
+314 110 g >>= 0
+315 111 try:
+316 112 g //= b
+320 113 out += str(g) + " "
+l 316 322
+323 115 out += "z "
+l 323 324
+325 116 try:
+326 117 g >>= b
+330 118 out += str(g) + " "
+l 326 332
+333 120 out += "v "
+l 333 334
+336 121 return out
+f 280 337 83 updates
+340 124 def main() -> None:
+345 125 print(floors())
+348 126 print(by_constant())
+351 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+355 128 print(shifts())
+358 129 print(powers())
+361 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+372 131 print(zero(3))
+375 132 print(negative_count(3))
+378 133 print(updates(10**30))
+385 134 print(updates(-17))
+f 341 387 124 main
+390 137 main()
+f 391 395 1 <module>

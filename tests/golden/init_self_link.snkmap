@@ -36,5 +36,5 @@ f 52 62 27 values
 95 42 named = Named("n")
 97 43 named.add(7)
 99 44 print(named.owner is named, named.name, values(named), values(named.owner))
-f 66 114 1 <module>
-118 36 ring = Link(0)
+f 66 113 1 <module>
+117 36 ring = Link(0)

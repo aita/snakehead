@@ -35,17 +35,17 @@ l 123 126
 161 42 print(keys2)
 162 43 t.tags = ["a", "b"]
 165 44 print(t.tags, repr(t))
-171 45 v = Temp(20.0)
-172 46 v.label = "z"
-174 47 v.tags = ["a", "b"]
-177 48 print(t == v)
-179 49 u = Temp(1.0)
-180 50 try:
-182 51 print(u == t)
-l 181 184
-186 53 print("eq:", e)
-l 185 188
-189 54 u.label = "z"
-191 55 u.tags = ["a", "b"]
-194 56 print(u == t, repr(u))
-f 86 197 23 main
+170 45 v = Temp(20.0)
+171 46 v.label = "z"
+173 47 v.tags = ["a", "b"]
+176 48 print(t == v)
+178 49 u = Temp(1.0)
+179 50 try:
+181 51 print(u == t)
+l 180 183
+185 53 print("eq:", e)
+l 184 187
+188 54 u.label = "z"
+190 55 u.tags = ["a", "b"]
+193 56 print(u == t, repr(u))
+f 86 196 23 main

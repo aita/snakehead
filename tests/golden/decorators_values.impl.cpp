@@ -25,7 +25,7 @@ Int wrapper_closure_0::operator()(Int x)
 
     // L12: return f(f(x))
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(12);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2, result_1); SNK_CHECK_GC(12);
+    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(12);
     return result_2;
 }
 
@@ -56,12 +56,12 @@ Int wrapper_closure_1::operator()(Int x)
             SNK_ROOTS(x, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(22);
             // L23: x = f(x)
-            Int result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(23);
+            Int result_1 = f(x);  SNK_CHECK(23);
             x = result_1;  SNK_KEEP(x);
         }
                 SNK_GC();
@@ -70,7 +70,7 @@ Int wrapper_closure_1::operator()(Int x)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L23: x = f(x)
-                Int result_2 = f(x);  SNK_KEEP(x); SNK_CHECK(23);
+                Int result_2 = f(x);  SNK_CHECK(23);
                 x = result_2;  SNK_KEEP(x);
             }
         }
@@ -92,7 +92,7 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(Int n)
 {
     SNK_DEF("repeat", 17, fn<fn<Int(Int)>(fn<Int(Int)>)>);  SNK_ROOTS(n);
 
-    py::print("repeat", n);  SNK_KEEP(n); SNK_CHECK_GC(18);
+    py::print("repeat", n);  SNK_CHECK_GC(18);
 
     fn<fn<Int(Int)>(fn<Int(Int)>)> deco = deco_closure_2{n};
 
@@ -103,11 +103,10 @@ Int wrapper_closure_3::operator()(Int n)
 {
     SNK_DEF_RECURSIVE("wrapper", 34, Int);  SNK_ROOTS(n, (Int) result_1);
 
-    if (!cache.contains(n)) {  SNK_KEEP(n);
+    if (!cache.contains(n)) {
         // L36: cache[n] = f(n)
-        Int result_1 = f(n);  SNK_KEEP(result_1, n); SNK_CHECK_GC(36);
+        Int result_1 = f(n);  SNK_KEEP(result_1); SNK_CHECK_GC(36);
         cache.set(n, result_1);
-    } else {  SNK_KEEP(n);
     }
             SNK_GC();
     // L37: return cache[n]
@@ -183,7 +182,7 @@ SNK_SMALL void main()
     Int result_1 = decorators_values::inc(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(67);
     Int result_2 = decorators_values::fib(Int(40));  SNK_KEEP(result_2); SNK_CHECK(67);
     str result_3 = decorators_values::s(Int(4));  SNK_CHECK(67);
-    py::print(result_1, result_2, result_3);  SNK_KEEP(result_1, result_2); SNK_CHECK_GC(67);
+    py::print(result_1, result_2, result_3);  SNK_CHECK_GC(67);
 }
 
 // decorators_values.py's top, which the initialisation runs.

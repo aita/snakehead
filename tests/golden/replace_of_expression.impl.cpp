@@ -140,7 +140,7 @@ void snk_h_top()
     str print_text2 = print_arg2->str_();  SNK_CHECK(25);
     str print_text3 = replace_of_expression::h->str_();  SNK_CHECK(25);
     py::print(print_arg0, print_arg1, print_text2, print_text3);
-            SNK_KEEP(print_arg0, print_arg1); SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(25);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(25);
 
 
     // L38: print(replace(ch(h).a, x=later(h)), h)
@@ -153,8 +153,7 @@ void snk_h_top()
     A* part_replaced_result_4 = py::init_rooted(a_obj_2.make(), later_1, part_replaced_4->y);
             SNK_KEEP(part_replaced_result_4); SNK_DROP(part_replaced_4); SNK_GC();
     str _str_1 = replace_of_expression::h->str_();  SNK_CHECK(38);
-    py::print(part_replaced_result_4, _str_1);
-            SNK_KEEP(part_replaced_result_4); SNK_DROP(part_replaced_result_4); SNK_CHECK_GC(38);
+    py::print(part_replaced_result_4, _str_1);  SNK_DROP(part_replaced_result_4); SNK_CHECK_GC(38);
     replace_of_expression::hh = py::stored_global<H*>(
             py::init_rooted(py::make<H>(), py::init_rooted(py::make<A>(), 1, "a"),
             py::init_rooted(py::make<H>(), py::init_rooted(py::make<A>(), 2, "b"), nullptr)));

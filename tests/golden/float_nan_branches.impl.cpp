@@ -118,7 +118,7 @@ void main()
             // L54: print(x, kind(x), steps(x))
             str snk_u = float_nan_branches::kind(x);  SNK_KEEP(snk_u);
             Int steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
-            py::print(x, snk_u, steps_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(54);
+            py::print(x, snk_u, steps_1);  SNK_DROP(snk_u); SNK_CHECK(54);
             Box* b = py::init(box_obj.make(), x);  SNK_KEEP(b);
             if (b->x != b->x) {
                 py::print("a nan field");
@@ -130,7 +130,7 @@ void main()
                 // L61: print(type(e).__name__, e)
                 str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1);
                 str tmp_3 = py::exception_str(e);  SNK_CHECK(61);
-                py::print(snk_u_1, tmp_3);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(61);
+                py::print(snk_u_1, tmp_3);  SNK_DROP(snk_u_1); SNK_CHECK(61);
             } SNK_END_TRY
             {
                 auto&& held_2 = list<double>{0.0, nan};  SNK_KEEP(held_2);

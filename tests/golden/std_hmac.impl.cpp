@@ -62,14 +62,13 @@ void main()
             for (bytes key : keys) {  SNK_KEEP(key); SNK_GC_POLL(10);
                 ::snk::hmac::HMAC* h = ::snk::hmac::new_(key,
                         Optional<bytes>{py::some, py::bytes_literal<"what is said">()},
-                        py::box(name));  SNK_KEEP(h, name); SNK_CHECK(11);
+                        py::box(name));  SNK_KEEP(h); SNK_CHECK(11);
                 // L12: print(h.name, h.digest_size, h.block_size, h.hexdigest())
                 str snk_u = h->name();  SNK_KEEP(snk_u);
                 Int snk_u_1 = h->digest_size;  SNK_KEEP(snk_u_1);
                 Int snk_u_2 = h->block_size;  SNK_KEEP(snk_u_2);
                 str hexdigest_1 = h->hexdigest();  SNK_CHECK(12);
-                py::print(snk_u, snk_u_1, snk_u_2, hexdigest_1);
-                        SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u); SNK_CHECK(12);
+                py::print(snk_u, snk_u_1, snk_u_2, hexdigest_1);  SNK_DROP(snk_u); SNK_CHECK(12);
                 ::snk::hmac::HMAC* other = h->copy();  SNK_KEEP(other); SNK_CHECK(13);
                 h->update(py::bytes_literal<", and more">());  SNK_CHECK(14);
                 // L15: print(h.hexdigest() == hmac.digest(key, b"what is said, and more",
@@ -80,12 +79,12 @@ void main()
                         SNK_KEEP(hexdigest_2); SNK_DROP(h); SNK_CHECK(15);
                 bytes digest_1 = ::snk::hmac::digest(key,
                         py::bytes_literal<"what is said, and more">(), py::box(name));
-                        SNK_KEEP(digest_1, name); SNK_CHECK(15);
+                        SNK_KEEP(digest_1); SNK_CHECK(15);
                 bool snk_u_3 = hexdigest_2 == digest_1.hex();  SNK_DROP(digest_1, hexdigest_2);
                 bytes digest_2 = other->digest();  SNK_KEEP(digest_2); SNK_CHECK(15);
                 ::snk::hmac::HMAC* new_1 = ::snk::hmac::new_(key,
                         Optional<bytes>{py::some, py::bytes_literal<"what is said">()},
-                        py::box(name));  SNK_KEEP(new_1, name); SNK_CHECK(15);
+                        py::box(name));  SNK_KEEP(new_1); SNK_CHECK(15);
                 bytes digest_3 = new_1->digest();
                         SNK_KEEP(digest_3); SNK_DROP(new_1); SNK_CHECK(15);
                 py::print(snk_u_3, digest_2 == digest_3, other->name());
@@ -137,7 +136,7 @@ void main()
     bytes digest_4 = new_3->digest();  SNK_KEEP(digest_4); SNK_CHECK(17);
     bytes digest_5 = ::snk::hmac::digest(py::bytes_literal<"key">(), py::bytes_literal<"m">(),
             py::box(str("sha256")));  SNK_KEEP(digest_5); SNK_CHECK_GC(17);
-    py::print(hexdigest_3, digest_4 == digest_5);  SNK_KEEP(hexdigest_3); SNK_CHECK_GC(17);
+    py::print(hexdigest_3, digest_4 == digest_5);  SNK_CHECK_GC(17);
     // L18: print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None,
     //         "md5").hexdigest())
     bytes key_3 = py::bytes_literal<"key">();  SNK_KEEP(key_3); SNK_GC();
@@ -166,7 +165,7 @@ void main()
     ::snk::hmac::HMAC* hmac_1 = py::init_rooted(hmac_obj.make(), py::bytes_literal<"key">(),
             Optional<bytes>{py::nothing}, py::box(str("md5")));  SNK_KEEP(hmac_1); SNK_CHECK_GC(18);
     str hexdigest_4 = hmac_1->hexdigest();  SNK_DROP(hmac_1); SNK_CHECK(18);
-    py::print(snk_u_4, hexdigest_4);  SNK_KEEP(snk_u_4); SNK_DROP(snk_u_4); SNK_CHECK_GC(18);
+    py::print(snk_u_4, hexdigest_4);  SNK_DROP(snk_u_4); SNK_CHECK_GC(18);
     // L19: print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"),
     //         hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
     bool compare_digest_1 = ::snk::hmac::compare_digest(py::box(py::bytes_literal<"abc">()),
@@ -216,7 +215,7 @@ void main()
                 // L33: print(type(e).__name__, e)
                 str snk_u_5 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_5);
                 str tmp_4 = py::exception_str(e);  SNK_CHECK(33);
-                py::print(snk_u_5, tmp_4);  SNK_KEEP(snk_u_5); SNK_DROP(snk_u_5); SNK_CHECK(33);
+                py::print(snk_u_5, tmp_4);  SNK_DROP(snk_u_5); SNK_CHECK(33);
             } SNK_END_TRY
         }
     }

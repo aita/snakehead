@@ -62,12 +62,12 @@ void raised(Optional<Int> v)
                 // L25: raise ValueError("none")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("none"))), 25);
             }
-            py::print("in", *v + 1);  SNK_KEEP(v); SNK_CHECK_GC(26);
+            py::print("in", *v + 1);  SNK_CHECK_GC(26);
         } SNK_END_WITH
     }
             SNK_PASS();
     if (v.index() == 0) {
-        py::print("int", *v);  SNK_KEEP(v); SNK_CHECK_GC(28);
+        py::print("int", *v);  SNK_CHECK_GC(28);
     } else {
         py::print("none", with_swallow_narrowing::union_text_(v));  SNK_CHECK_GC(30);
     }
@@ -100,7 +100,7 @@ str asserted(Optional<Int> v)
     if (v == none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        str tmp_1 = py::to_str(*v);  SNK_KEEP(tmp_1, v); SNK_CHECK_GC(36);
+        str tmp_1 = py::to_str(*v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -152,8 +152,7 @@ void snk_h_top()
     str field_2 = with_swallow_narrowing::field(
             py::init(py::make<Node>(), Optional<Int>{py::some, 5}));  SNK_CHECK(48);
     py::print(asserted_1, asserted_2, field_1, field_2);
-            SNK_KEEP(asserted_1, asserted_2, field_1); SNK_DROP(asserted_1, asserted_2, field_1);
-            SNK_CHECK_GC(48);
+            SNK_DROP(asserted_1, asserted_2, field_1); SNK_CHECK_GC(48);
 }
 
 // The module's initialisation (with_swallow_narrowing.py's top): it runs once, at the first import

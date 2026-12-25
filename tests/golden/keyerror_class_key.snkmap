@@ -34,9 +34,9 @@ f 59 105 19 classes
 114 42 print(k[m])
 l 113 117
 119 44 print(e, repr(e), len(e.args))
-l 118 125
-f 109 126 40 fixed
-129 47 def main() -> None:
-133 48 classes()
-134 49 fixed(u64(12), {})
-f 130 135 47 main
+l 118 124
+f 109 125 40 fixed
+128 47 def main() -> None:
+132 48 classes()
+133 49 fixed(u64(12), {})
+f 129 134 47 main

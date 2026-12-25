@@ -87,7 +87,7 @@ void main()
     Int arg1_of_comp = h->swap();  SNK_CHECK(25);
     Int sum_of_comp = arg1_of_comp;  SNK_KEEP(sum_of_comp);
     for (Int x : taken25_26) {  SNK_KEEP(x); SNK_POLL(25);
-        sum_of_comp += x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(taken25_26);
     Int taken_items25_10 = sum_of_comp;
@@ -108,7 +108,7 @@ void main()
             SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
-                SNK_KEEP(x_range_1, x_from_1, x_to_1); SNK_GC();
+                SNK_KEEP(x_range_1); SNK_GC();
         Int x_big_1;  SNK_KEEP(x_big_1);
         for (; x_range_1.next(x_big_1); ) {
                     SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(26);
@@ -179,7 +179,7 @@ void main()
     // L32: sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
     fn<Int(Int)> snk_u = lambda_closure_1{};  SNK_KEEP(snk_u);
     Iterator<Int>* taken32_17 = py::map_iter(snk_u, py::iter_list(h->xs));
-            SNK_KEEP(taken32_17, snk_u); SNK_DROP(snk_u); SNK_GC();
+            SNK_KEEP(taken32_17); SNK_DROP(snk_u); SNK_GC();
     // L32: sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
     // L32: h.swap() == 1))
     Int swap_3 = h->swap();  SNK_DROP(h); SNK_CHECK(32);
@@ -214,8 +214,7 @@ void main()
     for (Int y : taken40_26) {  SNK_KEEP(y); SNK_POLL(40);
 
 
-        sum_of_comp_2 += y;
-                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
+        sum_of_comp_2 += y;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
             SNK_DROP(taken40_26);
     Int taken_items40_10 = sum_of_comp_2;
@@ -263,7 +262,7 @@ void snk_h_top()
     } SNK_EXCEPT(RuntimeError, e) {
         // L54: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
     } SNK_END_TRY
     taken_source_first::d = py::stored_global<dict<Int, Int>>(dict<Int, Int>{{1, 1}, {2, 2}});
     SNK_TRY {
@@ -285,7 +284,7 @@ void snk_h_top()
     } SNK_EXCEPT(RuntimeError, e) {
         // L59: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(59);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
     } SNK_END_TRY
 }
 

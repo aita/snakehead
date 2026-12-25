@@ -82,8 +82,7 @@ void snk_h_top()
     Int loc_1 = protocol_name_hidden::loc(5);  SNK_KEEP(loc_1); SNK_CHECK(38);
     str name_1 = protocol_name_hidden::name<Sq*>(py::init(sq_obj.make(), 1));
             SNK_KEEP(name_1); SNK_CHECK_GC(38);
-    py::print(tot_1, snk_u, loc_1, name_1);
-            SNK_KEEP(loc_1, name_1, snk_u, tot_1); SNK_DROP(name_1); SNK_CHECK_GC(38);
+    py::print(tot_1, snk_u, loc_1, name_1);  SNK_DROP(name_1); SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (protocol_name_hidden.py's top): it runs once, at the first import of

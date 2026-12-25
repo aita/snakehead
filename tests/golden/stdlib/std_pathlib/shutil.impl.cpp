@@ -1443,7 +1443,7 @@ str copyfile(std::variant<::snk::snakehead_files::PathLike*, str> src,
                     Int fileno_2 = fdst->fileno();  SNK_KEEP(fileno_2); SNK_CHECK(97);
                     Int sys_copy_1 = py::ffi::int_result(
                             py::host_call(ffi_fn_snakehead_system_sys_copy_, fileno_1, fileno_2));
-                            SNK_KEEP(fileno_1, fileno_2); SNK_CHECK(97);
+                            SNK_CHECK(97);
                     n = sys_copy_1;  SNK_KEEP(n);
                     if (n == ::snk::snakehead_files::EINTR_) {
                         py::check_signals();  SNK_CHECK(99);
@@ -1506,7 +1506,7 @@ void copystat(std::variant<::snk::snakehead_files::PathLike*, str> src,
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, src), true);
-            SNK_KEEP(st, src); SNK_CHECK(136);
+            SNK_KEEP(st); SNK_CHECK(136);
     ::snk::os::utime(dst, Optional<std::pair<double, double>>{py::nothing},
             Optional<std::pair<Int, Int>>{py::some,
             std::pair<Int, Int>{st->st_atime_ns, st->st_mtime_ns}});  SNK_CHECK(137);
@@ -1574,7 +1574,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_rmtree_,
             py::ffi::of_bytes(encode_path_1), ignore_errors || onexc != none ? Int(1) : Int(0)));
-            SNK_KEEP(n, encode_path_1); SNK_CHECK(314);
+            SNK_KEEP(n); SNK_CHECK(314);
     if (n < 0) {
         // L316: raise os_error(n)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(316);
@@ -1626,8 +1626,8 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
                 py::int_constant<std::int64_t{9223372036854775807}>()));
                 SNK_KEEP(failed); SNK_CHECK(324);
         // L325: e = path_error(int(note[1:space].decode("ascii")), failed)
-        str tmp_2 = note.slice(1, space).decode_ascii();  SNK_KEEP(tmp_2, space); SNK_CHECK(325);
-        Int tmp_3 = py::parse_int(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK(325);
+        str tmp_2 = note.slice(1, space).decode_ascii();  SNK_KEEP(tmp_2); SNK_CHECK(325);
+        Int tmp_3 = py::parse_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(325);
         OSError* e = ::snk::snakehead_files::path_error(tmp_3, failed);
                 SNK_KEEP(e); SNK_CHECK(325);
         if (what == "i") {
@@ -1638,7 +1638,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
             if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
                 // L331: raise path_error(int(note[1:space].decode("ascii")),
                 //         os.path.dirname(failed))
-                str tmp_4 = note.slice(1, space).decode_ascii();  SNK_KEEP(space); SNK_CHECK(331);
+                str tmp_4 = note.slice(1, space).decode_ascii();  SNK_CHECK(331);
                 Int tmp_5 = py::parse_int(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(331);
                 str dirname_1 = ::snk::os::path::dirname(
                         std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -1652,7 +1652,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
         }
         if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
             // L335: e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-            str tmp_6 = note.slice(1, space).decode_ascii();  SNK_KEEP(space); SNK_CHECK(335);
+            str tmp_6 = note.slice(1, space).decode_ascii();  SNK_CHECK(335);
             Int tmp_7 = py::parse_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(335);
             str basename_1 = ::snk::os::path::basename(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -1676,7 +1676,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
         }
         onexc(what == "u" ? py::fn<void(str)>(shutil::_unlink) : what == "r"
                 ? py::fn<void(str)>(shutil::_rmdir) : py::fn<void(str)>(shutil::_list), failed, e);
-                SNK_KEEP(e, failed); SNK_DROP(e, failed, tmp_2, what);
+                SNK_DROP(e, failed, tmp_2, what);
     }
 }
 

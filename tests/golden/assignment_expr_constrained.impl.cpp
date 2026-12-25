@@ -57,19 +57,19 @@ void main()
     // L39: print(grown(3), grown(1.5))
     Int grown_1 = assignment_expr_constrained::grown<Int>(3);  SNK_KEEP(grown_1); SNK_CHECK_GC(39);
     double grown_2 = assignment_expr_constrained::grown<double>(1.5);  SNK_CHECK(39);
-    py::print(grown_1, grown_2);  SNK_KEEP(grown_1); SNK_CHECK_GC(39);
+    py::print(grown_1, grown_2);  SNK_CHECK_GC(39);
     // L40: print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
     Int joined_1 = assignment_expr_constrained::joined<Int>(list<Int>{1, 2, 3}, 1);
             SNK_KEEP(joined_1); SNK_CHECK(40);
     str joined_2 = assignment_expr_constrained::joined<str>(list<str>{"a", "b"}, "-");
             SNK_CHECK(40);
-    py::print(joined_1, joined_2);  SNK_KEEP(joined_1); SNK_CHECK_GC(40);
+    py::print(joined_1, joined_2);  SNK_CHECK_GC(40);
     // L41: print(pair(1, 2), pair(0.5, "u"))
     std::tuple<Int, Int, Int> pair_1 = assignment_expr_constrained::pair<Int, Int>(1, 2);
             SNK_KEEP(pair_1); SNK_CHECK(41);
     std::tuple<double, str, double> pair_2 =
             assignment_expr_constrained::pair<double, str>(0.5, "u");  SNK_CHECK(41);
-    py::print(pair_1, pair_2);  SNK_KEEP(pair_1); SNK_DROP(pair_1); SNK_CHECK_GC(41);
+    py::print(pair_1, pair_2);  SNK_DROP(pair_1); SNK_CHECK_GC(41);
     // L42: print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
     Int positive_1 = assignment_expr_constrained::positive<Int>(list<Int>{1, 2, 3});
             SNK_KEEP(positive_1); SNK_CHECK(42);
@@ -77,13 +77,13 @@ void main()
             SNK_CHECK(42);
     double positive_3 = assignment_expr_constrained::positive<double>(list<double>{0.5, 2.5});
             SNK_CHECK(42);
-    py::print(positive_1, positive_2, positive_3);  SNK_KEEP(positive_1); SNK_CHECK_GC(42);
+    py::print(positive_1, positive_2, positive_3);  SNK_CHECK_GC(42);
     // L43: print(Box(1).bump(2), Box(0.5).bump(0.25))
     Box<Int>* box_1 = py::init_rooted(box_obj.make(), 1);  SNK_KEEP(box_1); SNK_CHECK_GC(43);
     Int bump_1 = box_1->bump(2);  SNK_KEEP(bump_1); SNK_DROP(box_1); SNK_CHECK(43);
     Box<double>* box_2 = py::init_rooted(box_obj_1.make(), 0.5);  SNK_KEEP(box_2); SNK_CHECK_GC(43);
     double bump_2 = box_2->bump(0.25);  SNK_DROP(box_2); SNK_CHECK(43);
-    py::print(bump_1, bump_2);  SNK_KEEP(bump_1); SNK_CHECK_GC(43);
+    py::print(bump_1, bump_2);  SNK_CHECK_GC(43);
 }
 
 }  // namespace snk::assignment_expr_constrained

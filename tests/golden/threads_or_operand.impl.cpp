@@ -66,7 +66,7 @@ void main()
             // L22: s = h.s or "zz"
             Optional<str> part_operand = py::load(h->s);  SNK_KEEP(part_operand);
             str part_chosen = py::truthy(part_operand) ? *part_operand : "zz";
-                    SNK_KEEP(part_operand); SNK_DROP(part_operand);
+                    SNK_DROP(part_operand);
             str s = part_chosen;
             if (py::len(s) == 0) {
                 bad += 1;

@@ -112,7 +112,7 @@ void main()
             if (ZuZu10_19_cut_1) {
                 py::RangeLoop<true> ZuZu10_19_range_1 =
                         py::RangeLoop<true>(ZuZu10_19_from_1, ZuZu10_19_to_1, 1);
-                        SNK_KEEP(ZuZu10_19_range_1, ZuZu10_19_from_1, ZuZu10_19_to_1);
+                        SNK_KEEP(ZuZu10_19_range_1);
                 Int ZuZu10_19_big_1;  SNK_KEEP(ZuZu10_19_big_1);
                 for (; ZuZu10_19_range_1.next(ZuZu10_19_big_1); ) {
                             SNK_KEEP(ZuZu10_19_big_1); SNK_KEEP_MOVED(ZuZu10_19_range_1);
@@ -137,8 +137,7 @@ void main()
                     }
                 }
             }
-            bytes tmp_1 = bytes::of_ints(comp_2);
-                    SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK(10);
+            bytes tmp_1 = bytes::of_ints(comp_2);  SNK_DROP(comp_2); SNK_CHECK(10);
             comp.append(tmp_1);
         }
     }
@@ -149,8 +148,7 @@ void main()
         name = name_item_1;  SNK_KEEP(name); SNK_POLL(11);
         ::snk::hashlib::Hash_* whole = ::snk::hashlib::new_(name, py::bytes_literal<"">(), true);
                 SNK_KEEP(whole); SNK_CHECK(12);
-        py::print(name, whole->name, whole->digest_size, whole->block_size);
-                SNK_KEEP(name); SNK_CHECK(13);
+        py::print(name, whole->name, whole->digest_size, whole->block_size);  SNK_CHECK(13);
         for (bytes text : texts) {  SNK_KEEP(text); SNK_GC_POLL(14);
             // L15: print(hashlib.new(name, text).hexdigest())
             ::snk::hashlib::Hash_* new_1 = ::snk::hashlib::new_(name, text, true);
@@ -174,8 +172,7 @@ void main()
             bytes digest_2 = whole->digest(Optional<Int>{py::nothing});
                     SNK_KEEP(digest_2); SNK_CHECK(19);
             py::print(snk_u, snk_u_1, digest_1 == digest_2);
-                    SNK_KEEP(snk_u, snk_u_1); SNK_DROP(digest_1, digest_2, snk_u, snk_u_1);
-                    SNK_CHECK(19);
+                    SNK_DROP(digest_1, digest_2, snk_u, snk_u_1); SNK_CHECK(19);
         }
                 SNK_DROP(whole);
     }
@@ -222,7 +219,6 @@ void main()
             str snk_u_6 = hexdigest_5.slice(-20,
                     py::int_constant<std::int64_t{9223372036854775807}>());  SNK_DROP(hexdigest_5);
             py::print(snk_u_2, snk_u_3, snk_u_4, digest_5, hexdigest_4, snk_u_5, snk_u_6);
-                    SNK_KEEP(digest_5, hexdigest_4, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
                     SNK_DROP(digest_5, hexdigest_4, snk_u_2); SNK_CHECK(22);
         }
     }
@@ -247,7 +243,6 @@ void main()
             SNK_KEEP(hexdigest_9); SNK_DROP(sha384_1); SNK_CHECK(23);
     str snk_u_8 = hexdigest_9.slice(0, 9);  SNK_KEEP(snk_u_8); SNK_DROP(hexdigest_9); SNK_GC();
     py::print(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8);
-            SNK_KEEP(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8);
             SNK_DROP(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8); SNK_CHECK_GC(23);
     // L24: print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9],
     //         hashlib.sha3_256(b"a").hexdigest()[:9])
@@ -267,8 +262,7 @@ void main()
             SNK_KEEP(hexdigest_12); SNK_DROP(sha3_256_1); SNK_CHECK(24);
     str snk_u_11 = hexdigest_12.slice(0, 9);  SNK_KEEP(snk_u_11); SNK_DROP(hexdigest_12); SNK_GC();
     py::print(snk_u_9, snk_u_10, snk_u_11);
-            SNK_KEEP(snk_u_10, snk_u_11, snk_u_9); SNK_DROP(snk_u_10, snk_u_11, snk_u_9);
-            SNK_CHECK_GC(24);
+            SNK_DROP(snk_u_10, snk_u_11, snk_u_9); SNK_CHECK_GC(24);
     // L25: print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
     ::snk::hashlib::Hash_* sha3_384_1 = ::snk::hashlib::sha3_384(py::bytes_literal<"a">(), true);
             SNK_KEEP(sha3_384_1); SNK_CHECK_GC(25);
@@ -280,8 +274,7 @@ void main()
     str hexdigest_14 = sha3_512_1->hexdigest(Optional<Int>{py::nothing});
             SNK_KEEP(hexdigest_14); SNK_DROP(sha3_512_1); SNK_CHECK(25);
     str snk_u_13 = hexdigest_14.slice(0, 9);  SNK_KEEP(snk_u_13); SNK_DROP(hexdigest_14); SNK_GC();
-    py::print(snk_u_12, snk_u_13);
-            SNK_KEEP(snk_u_12, snk_u_13); SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(25);
+    py::print(snk_u_12, snk_u_13);  SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(25);
     // L26: print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for
     //         n in names]))
     list<str> snk_u_14 = ::snk::hashlib::algorithms_guaranteed.sorted();
@@ -290,7 +283,7 @@ void main()
     // L26: all([n in hashlib.algorithms_available for n in names]))
     list<bool> comp_4;  SNK_KEEP(comp_4);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(26);
-        comp_4.append(::snk::hashlib::algorithms_available.contains(n));  SNK_KEEP(n);
+        comp_4.append(::snk::hashlib::algorithms_available.contains(n));
     }
     for (bool elt : comp_4) {  SNK_GC_POLL(26);
         if (!elt) {
@@ -299,7 +292,7 @@ void main()
         }
     }
             SNK_DROP(comp_4);
-    py::print(snk_u_14, comp_3);  SNK_KEEP(snk_u_14); SNK_DROP(snk_u_14); SNK_CHECK_GC(26);
+    py::print(snk_u_14, comp_3);  SNK_DROP(snk_u_14); SNK_CHECK_GC(26);
     bytes big = py::bytes_literal<"0123456789abcdef">() * 70000;  SNK_KEEP(big); SNK_GC();
     // L28: print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
     ::snk::hashlib::Hash_* sha256_3 = ::snk::hashlib::sha256(big, true);
@@ -313,7 +306,7 @@ void main()
     str hexdigest_16 = blake2b_1->hexdigest(Optional<Int>{py::nothing});
             SNK_KEEP(hexdigest_16); SNK_DROP(blake2b_1); SNK_CHECK(28);
     py::print(hexdigest_15, hexdigest_16.slice(0, 16));
-            SNK_KEEP(hexdigest_15); SNK_DROP(hexdigest_15, hexdigest_16); SNK_CHECK_GC(28);
+            SNK_DROP(hexdigest_15, hexdigest_16); SNK_CHECK_GC(28);
 
     ::snk::hashlib::Hash_* b = ::snk::hashlib::blake2b(py::bytes_literal<"text">(), 20,
             py::bytes_literal<"a key">(), py::bytes_literal<"salt">(),
@@ -329,8 +322,7 @@ void main()
             SNK_KEEP(hexdigest_17); SNK_CHECK(32);
     ::snk::hashlib::Hash_* copy_1 = b->copy();  SNK_KEEP(copy_1); SNK_DROP(b); SNK_CHECK(32);
     py::print(snk_u_15, snk_u_16, hexdigest_17, copy_1->digest_size);
-            SNK_KEEP(hexdigest_17, snk_u_15, snk_u_16); SNK_DROP(copy_1, hexdigest_17, snk_u_15);
-            SNK_CHECK_GC(32);
+            SNK_DROP(copy_1, hexdigest_17, snk_u_15); SNK_CHECK_GC(32);
     ::snk::hashlib::Hash_* s = ::snk::hashlib::blake2s(py::bytes_literal<"text">(), 7,
             py::bytes_literal<"k">() * 32, py::bytes_literal<"8 octets">(),
             py::bytes_literal<"p">(), 0, 255, 1, std::int64_t{281474976710655}, 255, 32, false,
@@ -339,8 +331,7 @@ void main()
     str snk_u_17 = s->name;  SNK_KEEP(snk_u_17);
     Int snk_u_18 = s->digest_size;  SNK_KEEP(snk_u_18);
     str hexdigest_18 = s->hexdigest(Optional<Int>{py::nothing});  SNK_DROP(s); SNK_CHECK(35);
-    py::print(snk_u_17, snk_u_18, hexdigest_18);
-            SNK_KEEP(snk_u_17, snk_u_18); SNK_DROP(snk_u_17); SNK_CHECK_GC(35);
+    py::print(snk_u_17, snk_u_18, hexdigest_18);  SNK_DROP(snk_u_17); SNK_CHECK_GC(35);
     {
         auto&& held_3 = list<Int>{1, 32, 64};  SNK_KEEP(held_3);
         for (Int size : held_3) {  SNK_KEEP(size); SNK_GC_POLL(36);
@@ -380,8 +371,7 @@ void main()
                     str snk_u_20 = pbkdf2_hmac_2.hex().slice(-16,
                             py::int_constant<std::int64_t{9223372036854775807}>());
                             SNK_DROP(pbkdf2_hmac_2);
-                    py::print(snk_u_19, snk_u_20);
-                            SNK_KEEP(snk_u_19); SNK_DROP(snk_u_19); SNK_CHECK(41);
+                    py::print(snk_u_19, snk_u_20);  SNK_DROP(snk_u_19); SNK_CHECK(41);
                 }
             }
         }
@@ -492,8 +482,7 @@ void errors()
                     str tmp_1 = py::exception_str(e);  SNK_CHECK(92);
                     value_1 = tmp_1;  SNK_KEEP(value_1);
                 }
-                py::print(turn, snk_u, value_1);
-                        SNK_KEEP(snk_u, value_1); SNK_DROP(snk_u, value_1); SNK_CHECK(92);
+                py::print(turn, snk_u, value_1);  SNK_DROP(snk_u, value_1); SNK_CHECK(92);
             } SNK_END_TRY
         }
     }

@@ -40,7 +40,7 @@ void show()
     } SNK_EXCEPT(NameError, n) {
         // L26: print("gone", n)
         str tmp_1 = py::exception_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print("gone", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        py::print("gone", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 
@@ -68,13 +68,13 @@ void snk_h_top()
             Any e_1 = dynamic_except_as_global::e;  SNK_KEEP(e_1);
             str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e_1}));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-            py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+            py::print(tmp_1);  SNK_CHECK_GC(15);
             dynamic_except_as_global::set_e(py::box(str("w")));  SNK_GC();
             // L17: print(repr(e))
             Any e_2 = dynamic_except_as_global::e;  SNK_KEEP(e_2);
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e_2}));
                     SNK_KEEP(tmp_2); SNK_DROP(e_1, e_2, tmp_1); SNK_CHECK_GC(17);
-            py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+            py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
             // L18: set_e([e])
             Any e_3 = dynamic_except_as_global::e;  SNK_KEEP(e_3);
             dynamic_except_as_global::set_e(py::box(list<Any>{e_3}));  SNK_DROP(e_3); SNK_GC();

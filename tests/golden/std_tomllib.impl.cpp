@@ -35,8 +35,8 @@ void run(str doc)
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
                 SNK_KEEP(loads_1); SNK_CHECK_GC(24);
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(loads_1)}));
-                SNK_KEEP(tmp_1, loads_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+                SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     } SNK_EXCEPT(::snk::tomllib::_parser::TOMLDecodeError, e) {
         // L26: print("error", e, e.pos, e.lineno, e.colno)
         Int print_arg2 = e->pos;  SNK_KEEP(print_arg2);
@@ -44,12 +44,11 @@ void run(str doc)
         Int print_arg4 = e->colno;  SNK_KEEP(print_arg4);
         str print_text1 = py::exception_own_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(26);
         py::print("error", print_text1, print_arg2, print_arg3, print_arg4);
-                SNK_KEEP(print_arg2, print_arg3, print_arg4, print_text1); SNK_DROP(print_text1);
-                SNK_CHECK_GC(26);
+                SNK_DROP(print_text1); SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print("ValueError", e)
         str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 
@@ -209,7 +208,7 @@ void snk_h_top()
             }
             // L39: print(repr(doc))
             str doc_2 = std_tomllib::doc;  SNK_KEEP(doc_2);
-            py::print(py::repr(doc_2));  SNK_KEEP(doc_2); SNK_DROP(doc_2); SNK_CHECK(39);
+            py::print(py::repr(doc_2));  SNK_DROP(doc_2); SNK_CHECK(39);
             // L40: run(doc)
             str doc_3 = std_tomllib::doc;
             std_tomllib::run(doc_3);  SNK_CHECK(40);

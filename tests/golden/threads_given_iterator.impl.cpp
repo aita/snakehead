@@ -102,7 +102,7 @@ void pairs(Iterator<std::pair<Int, Int>>* it)
         auto& [a, b] = held;
         sum_of_comp += a * b;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(item36_29); SNK_DROP(generator_1, item36_29); SNK_CHECK_GC(36);
+            SNK_DROP(generator_1, item36_29); SNK_CHECK_GC(36);
     py::load_global(threads_given_iterator::OUT_).append(sum_of_comp);
 }
 

@@ -38,28 +38,28 @@ f 92 100 17 repeat
 102 34 def wrapper(n: int) -> int:
 106 35 if n not in cache:
 108 36 cache[n] = f(n)
-114 37 return cache[n]
-f 103 117 34 wrapper
-120 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
-124 32 cache: dict[int, int] = {}
-126 34 def wrapper(n: int) -> int:
-128 39 return wrapper
-f 121 129 31 memo
-136 42 @twice
-138 45 return x + 1
-142 48 @memo
-147 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 143 156 48 fib
-163 61 @log
-168 63 return str(x) * 2
-f 164 171 61 s
-178 66 def main() -> None:
-183 67 print(inc(1), fib(40), s(4))
-f 179 187 66 main
-190 43 @repeat(3)
-207 42 @twice
-212 48 @memo
-217 61 @log
-222 70 main()
-f 191 223 1 <module>
-227 43 @repeat(3)
+113 37 return cache[n]
+f 103 116 34 wrapper
+119 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
+123 32 cache: dict[int, int] = {}
+125 34 def wrapper(n: int) -> int:
+127 39 return wrapper
+f 120 128 31 memo
+135 42 @twice
+137 45 return x + 1
+141 48 @memo
+146 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 142 155 48 fib
+162 61 @log
+167 63 return str(x) * 2
+f 163 170 61 s
+177 66 def main() -> None:
+182 67 print(inc(1), fib(40), s(4))
+f 178 186 66 main
+189 43 @repeat(3)
+206 42 @twice
+211 48 @memo
+216 61 @log
+221 70 main()
+f 190 222 1 <module>
+226 43 @repeat(3)

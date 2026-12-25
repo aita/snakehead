@@ -22,11 +22,11 @@ c 35 62 6 g
 113 25 a += g()
 l 96 119
 121 27 print(type(e).__name__, e)
-l 120 125
-f 90 126 16 go
-129 30 t = T()
-138 31 for k in (0, 1, 3):
-144 32 go(t.xs, k)
-148 33 print(t.xs)
-f 130 151 1 <module>
-155 30 t = T()
+l 120 124
+f 90 125 16 go
+128 30 t = T()
+137 31 for k in (0, 1, 3):
+143 32 go(t.xs, k)
+147 33 print(t.xs)
+f 129 150 1 <module>
+154 30 t = T()

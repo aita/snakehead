@@ -254,8 +254,7 @@ void classes()
     str print_arg3 = py::type_attr_name(py::type_of(s));  SNK_KEEP(print_arg3); SNK_GC();
     str print_text0 = s->str_();  SNK_DROP(s); SNK_CHECK(102);
     py::print(print_text0, print_arg1, print_arg2, print_arg3);
-            SNK_KEEP(print_arg1, print_arg2, print_arg3); SNK_DROP(print_arg2, print_arg3);
-            SNK_CHECK_GC(102);
+            SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(102);
     // L103: print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
     Color_ snk_u = Color_::GREEN;  SNK_KEEP(snk_u);
     int member_1 = enum_index_(Color_{}, 1);  SNK_GC();
@@ -268,11 +267,10 @@ void classes()
     {
         auto&& held = enum_members_(Color_{});  SNK_KEEP(held); SNK_GC();
         for (Color_ c : held) {  SNK_KEEP(c); SNK_GC_POLL(103);
-            comp_2.append(str(enum_name_(c)));  SNK_KEEP(c);
+            comp_2.append(str(enum_name_(c)));
         }
     }
-    py::print(snk_u, snk_u_1, comp_2);
-            SNK_KEEP(comp_2, snk_u); SNK_DROP(comp_2, snk_u); SNK_CHECK_GC(103);
+    py::print(snk_u, snk_u_1, comp_2);  SNK_DROP(comp_2, snk_u); SNK_CHECK_GC(103);
 }
 
 // L106: def main() -> None:

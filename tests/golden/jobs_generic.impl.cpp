@@ -49,35 +49,34 @@ void main()
         // L34: h = Holder(ex.submit(sq, 3))
         py::Future<Int>* tmp_1 = py::submit_job(ex,
                 +[](Int a0) -> Int { return jobs_generic::sq(a0); }, 3);
-                SNK_KEEP(tmp_1, ex); SNK_CHECK_GC(34);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
         Holder<Int>* h = py::init(py::make<Holder<Int>>(), tmp_1);  SNK_KEEP(h);
         // L35: print(h.get())
         Int get_1 = h->get();  SNK_KEEP(get_1); SNK_CHECK(35);
-        py::print(get_1);  SNK_KEEP(get_1); SNK_CHECK_GC(35);
+        py::print(get_1);  SNK_CHECK_GC(35);
         // L36: print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
         py::Future<Int>* tmp_2 = py::submit_job(ex,
                 +[](Int a0) -> Int { return jobs_generic::sq(a0); }, 1);
-                SNK_KEEP(tmp_2, ex); SNK_CHECK_GC(36);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
         py::Future<Int>* tmp_3 = py::submit_job(ex,
                 +[](Int a0) -> Int { return jobs_generic::sq(a0); }, 2);
-                SNK_KEEP(tmp_3, ex); SNK_CHECK_GC(36);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
         list<Int> gather_1 = jobs_generic::gather<Int>(list<py::Future<Int>*>{tmp_2, tmp_3});
                 SNK_KEEP(gather_1); SNK_CHECK(36);
-        py::print(gather_1);  SNK_KEEP(gather_1); SNK_CHECK_GC(36);
+        py::print(gather_1);  SNK_CHECK_GC(36);
         // L37: print(one(ex.submit(label, 4)))
         py::Future<str>* tmp_4 = py::submit_job(ex,
                 +[](Int a0) -> str { return jobs_generic::label(a0); }, 4);
-                SNK_KEEP(tmp_4, ex); SNK_CHECK_GC(37);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
         str one_1 = jobs_generic::one<str>(tmp_4);  SNK_KEEP(one_1); SNK_CHECK(37);
-        py::print(one_1);  SNK_KEEP(one_1); SNK_CHECK_GC(37);
+        py::print(one_1);  SNK_CHECK_GC(37);
         list<Holder<str>*> comp;  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(38);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L38: [Holder(ex.submit(label, i)) for i in range(3)]
                 py::Future<str>* tmp_5 = py::submit_job(ex,
-                        +[](Int a0) -> str { return jobs_generic::label(a0); }, i);
-                        SNK_KEEP(ex); SNK_CHECK(38);
+                        +[](Int a0) -> str { return jobs_generic::label(a0); }, i);  SNK_CHECK(38);
                 comp.append(py::init(py::make<Holder<str>>(), tmp_5));
             }
         }
@@ -91,7 +90,7 @@ void main()
             comp_2.append(get_2);
         }
                 SNK_DROP(hs);
-        py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(39);
+        py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(39);
     } SNK_FINALLY {
         executor->shutdown(true);
     } SNK_END_TRY

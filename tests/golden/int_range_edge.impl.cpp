@@ -212,16 +212,16 @@ void main()
     Int walk_1 = int_range_edge::walk(edge - 5, edge + 5);  SNK_KEEP(walk_1); SNK_CHECK_GC(48);
     Int walk_2 = int_range_edge::walk(0, 10);  SNK_KEEP(walk_2); SNK_CHECK(48);
     Int walk_3 = int_range_edge::walk(edge + 1, edge + 4);  SNK_CHECK(48);
-    py::print(walk_1, walk_2, walk_3);  SNK_KEEP(walk_1, walk_2); SNK_CHECK_GC(48);
+    py::print(walk_1, walk_2, walk_3);  SNK_CHECK_GC(48);
     // L49: print(down(-edge + 3, -edge - 4), down(5, 0))
     list<Int> down_1 = int_range_edge::down((-edge).value() + 3,
             Int::from_i128(py::i128((-edge).value()) - 4));  SNK_KEEP(down_1); SNK_CHECK_GC(49);
     list<Int> down_2 = int_range_edge::down(5, 0);  SNK_CHECK(49);
-    py::print(down_1, down_2);  SNK_KEEP(down_1); SNK_DROP(down_1); SNK_CHECK_GC(49);
+    py::print(down_1, down_2);  SNK_DROP(down_1); SNK_CHECK_GC(49);
     // L50: print(nested(3, edge + 2), nested(2, 10))
     Int nested_1 = int_range_edge::nested(3, edge + 2);  SNK_KEEP(nested_1); SNK_CHECK(50);
     Int nested_2 = int_range_edge::nested(2, 10);  SNK_CHECK(50);
-    py::print(nested_1, nested_2);  SNK_KEEP(nested_1); SNK_CHECK_GC(50);
+    py::print(nested_1, nested_2);  SNK_CHECK_GC(50);
     // L51: print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -238,11 +238,11 @@ void main()
         comp_2.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_DROP(gen_2); SNK_CHECK(51);
-    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(51);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(51);
     // L52: print(early(edge - 1, edge + 10), early(0, 5))
     Int early_1 = int_range_edge::early(edge - 1, edge + 10);  SNK_KEEP(early_1); SNK_CHECK(52);
     Int early_2 = int_range_edge::early(0, 5);  SNK_CHECK(52);
-    py::print(early_1, early_2);  SNK_KEEP(early_1); SNK_CHECK_GC(52);
+    py::print(early_1, early_2);  SNK_CHECK_GC(52);
     // L53: print(walk(-(2**70), -(2**70) + 4))
     Int walk_4 = int_range_edge::walk(
             (

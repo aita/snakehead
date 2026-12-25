@@ -95,7 +95,7 @@ void snk_h_top()
     Int snk_u = tag_1->id;  SNK_KEEP(snk_u); SNK_DROP(tag_1);
     Tag* tag_2 = py::init(tag_obj_1.make());  SNK_KEEP(tag_2); SNK_CHECK_GC(64);
     Int snk_u_1 = tag_2->id;  SNK_DROP(tag_2);
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(64);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(64);
 
     py::print(snk_h_type_Own::snk_h_value_Own);  SNK_GC();
 }

@@ -32,7 +32,7 @@ void main()
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(9);
         comp.append(x * 2);
     }
-    py::print("a\001b", snk_u, comp);  SNK_KEEP(comp, snk_u); SNK_DROP(comp); SNK_CHECK_GC(9);
+    py::print("a\001b", snk_u, comp);  SNK_DROP(comp); SNK_CHECK_GC(9);
     str s = "q\001\002r";  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
     // L12: print("a\x011\x02b", [x * 2 for x in xs],
@@ -42,8 +42,7 @@ void main()
         comp_2.append(x_2 * 2);
     }
     py::print("a\0011\002b", comp_2,
-            py::line_arg(xs.unchecked(1)));
-            SNK_KEEP(comp_2); SNK_DROP(comp_2, xs); SNK_CHECK_GC(13);
+            py::line_arg(xs.unchecked(1)));  SNK_DROP(comp_2, xs); SNK_CHECK_GC(13);
     // L14: print(len("a\x011\x02b"), ord("\x01"), ord("\x02"))
     Int snk_u_1 = py::len("a\0011\002b");
     Int tmp_1 = py::ord("\001");  SNK_CHECK(14);

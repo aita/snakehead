@@ -90,7 +90,7 @@ void main()
     }
     str a = unpacked14_4.unchecked(0);  SNK_KEEP(a);
     str b = unpacked14_4.unchecked(1);  SNK_KEEP(b);
-    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(15);
+    py::print(a, b);  SNK_CHECK_GC(15);
     tuple_of<str> unpacked16_4 = unpack_list::pair("key=value");
             SNK_KEEP(unpacked16_4); SNK_CHECK(16);
     if (py::len(unpacked16_4) < 2) {
@@ -107,7 +107,7 @@ void main()
     }
     str k = unpacked16_4[0];  SNK_KEEP(k);
     str v = unpacked16_4[1];  SNK_KEEP(v);
-    py::print(k, v);  SNK_KEEP(k, v); SNK_CHECK_GC(17);
+    py::print(k, v);  SNK_CHECK_GC(17);
     Point* p = py::init_rooted(point_obj.make(), "1,2");  SNK_KEEP(p); SNK_CHECK_GC(18);
     py::print(p->x + p->y);  SNK_CHECK_GC(19);
     list<Int> comp;  SNK_KEEP(comp);
@@ -135,7 +135,7 @@ void main()
     std::pair<str, str> values_1 = std::pair<str, str>{b, a};  SNK_KEEP(values_1);
     a = values_1.first;  SNK_KEEP(a);
     b = values_1.second;  SNK_KEEP(b);
-    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(23);
+    py::print(a, b);  SNK_CHECK_GC(23);
     {
         auto&& held = list<list<str>>{list<str>{"a", "b"}, list<str>{"c", "d"}};  SNK_KEEP(held);
         for (list<str> item24_8 : held) {  SNK_KEEP(item24_8); SNK_GC_POLL(24);
@@ -183,7 +183,7 @@ void main()
             comp_2.append(x_2 + y_2);  SNK_DROP(x_2, y_2);
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(26);
+    py::print(comp_2);  SNK_CHECK_GC(26);
     // L27: print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
     dict<str, str> comp_3;  SNK_KEEP(comp_3);
     // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
@@ -214,7 +214,7 @@ void main()
         str value = unpacked27_27.unchecked(1);  SNK_DROP(unpacked27_27);
         comp_3.set(name, value);
     }
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_CHECK_GC(27);
+    py::print(comp_3);  SNK_CHECK_GC(27);
     auto held_4 = std::pair<str, list<str>>{"head", list<str>{"t1", "t2"}};  SNK_KEEP(held_4);
     auto& [unpacked28, unpacked28_2] = held_4;
     str x = unpacked28;  SNK_KEEP(x);
@@ -233,7 +233,7 @@ void main()
     }
     str y = unpacked28_8.unchecked(0);  SNK_KEEP(y);
     str z = unpacked28_8.unchecked(1);  SNK_KEEP(z);
-    py::print(x, y, z);  SNK_KEEP(x, y, z); SNK_CHECK_GC(29);
+    py::print(x, y, z);  SNK_CHECK_GC(29);
     {
         auto&& held_5 = list<str>{"1", "1,2", "1,2,3"};  SNK_KEEP(held_5);
         for (str text : held_5) {  SNK_KEEP(text); SNK_GC_POLL(30);
@@ -255,7 +255,7 @@ void main()
                 }
                 i = unpacked32_12.unchecked(0);  SNK_KEEP(i);
                 j = unpacked32_12.unchecked(1);  SNK_KEEP(j); SNK_DROP(unpacked32_12);
-                py::print(i, j);  SNK_KEEP(i, j); SNK_CHECK(33);
+                py::print(i, j);  SNK_CHECK(33);
             } SNK_EXCEPT(ValueError, e) {
                 // L35: print(e)
                 str tmp_2 = py::exception_str(e);  SNK_CHECK(35);
@@ -264,7 +264,7 @@ void main()
             SNK_TRY {
                 // L37: i, j = tuple(text.split(","))
                 list<str> tmp_3 = text.split(",");  SNK_KEEP(tmp_3); SNK_CHECK(37);
-                tuple_of<str> unpacked37_12 = py::to_tuple(tmp_3);  SNK_KEEP(unpacked37_12, tmp_3);
+                tuple_of<str> unpacked37_12 = py::to_tuple(tmp_3);  SNK_KEEP(unpacked37_12);
                 if (py::len(unpacked37_12) < 2) {
                     // L37: i, j = tuple(text.split(","))
                     SNK_RAISE(py::exception_with<ValueError>(
@@ -280,7 +280,7 @@ void main()
                         SNK_DROP(tmp_3);
                 i = unpacked37_12[0];  SNK_KEEP(i);
                 j = unpacked37_12[1];  SNK_KEEP(j); SNK_DROP(unpacked37_12);
-                py::print(i, j);  SNK_KEEP(i, j); SNK_CHECK(38);
+                py::print(i, j);  SNK_CHECK(38);
             } SNK_EXCEPT(ValueError, e) {
                 // L40: print(e)
                 str tmp_4 = py::exception_str(e);  SNK_CHECK(40);
@@ -312,11 +312,11 @@ void main()
                 comp_5.append(m + n_2);
             }
         }
-        py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(42);
+        py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(42);
     } SNK_EXCEPT(ValueError, e) {
         // L44: print(e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
-        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(44);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

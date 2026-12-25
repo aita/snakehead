@@ -20,15 +20,15 @@ f 26 100 5 numbers
 113 23 for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 40]:
 134 24 s = unit * n
 137 25 print(hash(s), hash(s.encode("utf-8")))
-f 104 146 20 texts
-149 28 def groups() -> None:
-159 29 print(hash((1, 2)), hash((-1, 0)), hash((1.5, "a", True)), hash((1, (2, 3))), hash(("", "é", 0)))
-169 30 print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])), hash(frozenset([-1, 2**61])))
-180 31 seen = {(i, str(i)): i for i in range(50)}
-186 32 print(sum(hash(k) % 1000 for k in seen))
-f 150 192 28 groups
-195 35 numbers()
-200 36 texts()
-201 37 groups()
-f 196 202 1 <module>
-206 35 numbers()
+f 104 144 20 texts
+147 28 def groups() -> None:
+157 29 print(hash((1, 2)), hash((-1, 0)), hash((1.5, "a", True)), hash((1, (2, 3))), hash(("", "é", 0)))
+166 30 print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])), hash(frozenset([-1, 2**61])))
+177 31 seen = {(i, str(i)): i for i in range(50)}
+183 32 print(sum(hash(k) % 1000 for k in seen))
+f 148 189 28 groups
+192 35 numbers()
+197 36 texts()
+198 37 groups()
+f 193 199 1 <module>
+203 35 numbers()

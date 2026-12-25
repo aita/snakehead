@@ -76,7 +76,7 @@ void show(Base* o)
                     (py::shadow::ErasedWide) held_2);
     // L36: for k, v in vars(o).items():
     //          names.append(k)
-    dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1, o); SNK_CHECK_GC(36);
+    dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     {
         auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -84,8 +84,7 @@ void show(Base* o)
             names.append(k);
         }
     }
-    py::print(py::type_attr_name(py::type_of(o)), names);
-            SNK_KEEP(names); SNK_DROP(names, o); SNK_CHECK_GC(38);
+    py::print(py::type_attr_name(py::type_of(o)), names);  SNK_DROP(names, o); SNK_CHECK_GC(38);
 }
 
 // L41: def main() -> None:

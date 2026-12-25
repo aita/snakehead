@@ -49,9 +49,9 @@ SNK_SMALL str Adder::shown(Int n)
     // L34: return show + "!" if isinstance(show, str) else show(n)
     str value_1;  SNK_ROOTS(this, n, show, value_1, (str) result_1);
     if (show.index() == 1) {
-        value_1 = *std::get_if<1>(&show) + "!";  SNK_KEEP(value_1, show); SNK_GC();
+        value_1 = *std::get_if<1>(&show) + "!";  SNK_KEEP(value_1); SNK_GC();
     } else {
-        str result_1 = (*std::get_if<0>(&show))(n);  SNK_KEEP(result_1, show, n); SNK_CHECK_GC(34);
+        str result_1 = (*std::get_if<0>(&show))(n);  SNK_KEEP(result_1); SNK_CHECK_GC(34);
         value_1 = result_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -66,8 +66,7 @@ template <> str Holder<str>::put(std::variant<fn<str(Holder<str>*)>, str> r)
         return *std::get_if<1>(&r);
     }
     // L44: return r(self)
-    str result_1 = (*std::get_if<0>(&r))(this);
-            SNK_KEEP(result_1, r); SNK_DROP(r); SNK_CHECK_GC(44);
+    str result_1 = (*std::get_if<0>(&r))(this);  SNK_KEEP(result_1); SNK_DROP(r); SNK_CHECK_GC(44);
     return result_1;
 }
 
@@ -92,7 +91,7 @@ SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, Int n)
     }
     // L9: return repl(n)
     str result_1 = (*std::get_if<0>(&repl))(n);
-            SNK_KEEP(result_1, repl, n); SNK_DROP(n, repl); SNK_CHECK_GC(9);
+            SNK_KEEP(result_1); SNK_DROP(n, repl); SNK_CHECK_GC(9);
     return result_1;
 }
 
@@ -110,7 +109,7 @@ SNK_SMALL str opt(std::variant<fn<str(Int)>, str, std::monostate> f)
     }
     // L17: return f(9)
     str result_1 = (*std::get_if<0>(&f))(Int(9));
-            SNK_KEEP(result_1, f); SNK_DROP(f); SNK_CHECK_GC(17);
+            SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(17);
     return result_1;
 }
 
@@ -210,23 +209,21 @@ void main()
     Adder* adder_1 = py::init_rooted(py::make<Adder>(), 4);  SNK_KEEP(adder_1); SNK_CHECK_GC(53);
     str sub_4 = callable_unions::sub(
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>,
-            py::bind_method(adder_1, &Adder::text)}, 3);
-            SNK_KEEP(sub_4, adder_1); SNK_CHECK_GC(53);
+            py::bind_method(adder_1, &Adder::text)}, 3);  SNK_KEEP(sub_4); SNK_CHECK_GC(53);
     str sub_5 = callable_unions::sub(
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>, lambda_closure_1{}}, 8);
             SNK_KEEP(sub_5); SNK_CHECK(53);
-    py::print(sub_1, sub_2, sub_3, sub_4, sub_5);
-            SNK_KEEP(sub_1, sub_2, sub_3, sub_4, sub_5); SNK_CHECK_GC(53);
+    py::print(sub_1, sub_2, sub_3, sub_4, sub_5);  SNK_CHECK_GC(53);
     std::variant<fn<str(Int)>, str> f =
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa};
             SNK_KEEP(f);
     // L55: print(sub(f, 17))
     str sub_6 = callable_unions::sub(f, 17);  SNK_KEEP(sub_6); SNK_CHECK(55);
-    py::print(sub_6);  SNK_KEEP(sub_6); SNK_CHECK_GC(55);
+    py::print(sub_6);  SNK_CHECK_GC(55);
     f = std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "now"};  SNK_KEEP(f);
     // L57: print(sub(f, 17))
     str sub_7 = callable_unions::sub(f, 17);  SNK_KEEP(sub_7); SNK_CHECK(57);
-    py::print(sub_7);  SNK_KEEP(sub_7); SNK_CHECK_GC(57);
+    py::print(sub_7);  SNK_CHECK_GC(57);
     // L58: print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
     str opt_1 = callable_unions::opt(
             std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<2>});
@@ -243,21 +240,20 @@ void main()
     str opt_5 = callable_unions::opt(
             std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<0>,
             lambda_closure_3{}});  SNK_KEEP(opt_5); SNK_CHECK(58);
-    py::print(opt_1, opt_2, opt_3, opt_4, opt_5);
-            SNK_KEEP(opt_1, opt_2, opt_3, opt_4, opt_5); SNK_CHECK_GC(58);
+    py::print(opt_1, opt_2, opt_3, opt_4, opt_5);  SNK_CHECK_GC(58);
     Adder* a = py::init_rooted(py::make<Adder>(), 1);  SNK_KEEP(a); SNK_CHECK_GC(59);
     // L60: print(a.shown(10))
     str shown_1 = a->shown(10);  SNK_KEEP(shown_1); SNK_CHECK(60);
-    py::print(shown_1);  SNK_KEEP(shown_1); SNK_CHECK_GC(60);
+    py::print(shown_1);  SNK_CHECK_GC(60);
     a->show = py::stored<std::variant<fn<str(Int)>, str>>(a,
             std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "text"});
     // L62: print(a.shown(10))
     str shown_2 = a->shown(10);  SNK_KEEP(shown_2); SNK_CHECK(62);
-    py::print(shown_2);  SNK_KEEP(shown_2); SNK_CHECK_GC(62);
+    py::print(shown_2);  SNK_CHECK_GC(62);
     a->show = py::stored<std::variant<fn<str(Int)>, str>>(a,
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>,
             py::bind_method(a, &Adder::text)});
-            SNK_KEEP(a); SNK_DROP(adder_1, f, opt_1, opt_2, opt_3, opt_4, opt_5, shown_1);
+            SNK_DROP(adder_1, f, opt_1, opt_2, opt_3, opt_4, opt_5, shown_1);
             SNK_DROP(shown_2, sub_1, sub_2, sub_3, sub_4, sub_5, sub_6, sub_7); SNK_GC();
     // L64: print(a.shown(10))
     str shown_3 = a->shown(10);  SNK_CHECK(64);
@@ -277,7 +273,7 @@ void main()
         comp.append(sub_8);
     }
             SNK_DROP(xs);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(66);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(66);
     // L67: print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"),
     //         Holder("a").put(twice))
     str put_1 = py::init(py::make<Holder<str>>(),
@@ -289,8 +285,7 @@ void main()
     str put_3 = py::init(py::make<Holder<str>>(),
             "a")->put(std::variant<fn<str(Holder<str>*)>, str>{std::in_place_index<0>,
             callable_unions::twice});  SNK_CHECK(67);
-    py::print(put_1, put_2, put_3);
-            SNK_KEEP(put_1, put_2); SNK_DROP(put_1, put_2); SNK_CHECK_GC(67);
+    py::print(put_1, put_2, put_3);  SNK_DROP(put_1, put_2); SNK_CHECK_GC(67);
     // L68: print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
     bytes put_4 = py::init(py::make<Holder<bytes>>(),
             py::bytes_literal<"a">())->put(
@@ -300,7 +295,7 @@ void main()
             py::bytes_literal<"a">())->put(
             std::variant<fn<bytes(Holder<bytes>*)>, bytes>{std::in_place_index<0>,
             lambda_closure_6{}});  SNK_KEEP(put_5); SNK_DROP(a); SNK_CHECK_GC(68);
-    py::print(put_4, put_5);  SNK_KEEP(put_4, put_5); SNK_DROP(put_4, put_5); SNK_GC();
+    py::print(put_4, put_5);  SNK_DROP(put_4, put_5); SNK_GC();
 }
 
 // callable_unions.py's top, which the initialisation runs.

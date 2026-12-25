@@ -136,8 +136,7 @@ void main()
     str pick_a_2 = narrow_unions::pick_a(
             std::variant<A*, B*>{std::in_place_index<0>, c_obj.make()});
             SNK_KEEP(pick_a_2); SNK_CHECK_GC(55);
-    py::print(pick_a_1, pick_a_2);
-            SNK_KEEP(pick_a_1, pick_a_2); SNK_DROP(pick_a_1, pick_a_2); SNK_CHECK_GC(55);
+    py::print(pick_a_1, pick_a_2);  SNK_DROP(pick_a_1, pick_a_2); SNK_CHECK_GC(55);
     SNK_TRY {
         narrow_unions::pick_a(std::variant<A*, B*>{std::in_place_index<1>, b_obj.make()});
                 SNK_CHECK_GC(57);
@@ -150,7 +149,7 @@ void main()
     str pick_a3_1 = narrow_unions::pick_a3(
             std::variant<A*, Int, std::monostate>{std::in_place_index<0>, a_obj_1.make()});
             SNK_KEEP(pick_a3_1); SNK_CHECK_GC(60);
-    py::print(pick_a3_1);  SNK_KEEP(pick_a3_1); SNK_DROP(pick_a3_1); SNK_CHECK_GC(60);
+    py::print(pick_a3_1);  SNK_DROP(pick_a3_1); SNK_CHECK_GC(60);
     list<std::variant<A*, Int, std::monostate>> vs{
             std::variant<A*, Int, std::monostate>{std::in_place_index<1>, 3},
             std::variant<A*, Int, std::monostate>{std::in_place_index<2>}};  SNK_KEEP(vs);
@@ -166,12 +165,11 @@ void main()
             SNK_DROP(vs);
     // L67: print(up(C()))
     str up_1 = narrow_unions::up(c_obj_1.make());  SNK_KEEP(up_1); SNK_CHECK_GC(67);
-    py::print(up_1);  SNK_KEEP(up_1); SNK_DROP(up_1); SNK_CHECK_GC(67);
+    py::print(up_1);  SNK_DROP(up_1); SNK_CHECK_GC(67);
     // L68: print(to_base(A()), to_base(C()))
     str to_base_1 = narrow_unions::to_base(a_obj_2.make());  SNK_KEEP(to_base_1); SNK_CHECK_GC(68);
     str to_base_2 = narrow_unions::to_base(c_obj_2.make());  SNK_KEEP(to_base_2); SNK_CHECK_GC(68);
-    py::print(to_base_1, to_base_2);
-            SNK_KEEP(to_base_1, to_base_2); SNK_DROP(to_base_1, to_base_2); SNK_CHECK_GC(68);
+    py::print(to_base_1, to_base_2);  SNK_DROP(to_base_1, to_base_2); SNK_CHECK_GC(68);
     SNK_TRY {
         narrow_unions::to_base(nullptr);  SNK_CHECK(70);
     } SNK_EXCEPT(TypeError, e) {
@@ -186,8 +184,7 @@ void main()
     str down_2 = narrow_unions::down(
             std::variant<Base*, Int>{std::in_place_index<0>, c_obj_3.make()});
             SNK_KEEP(down_2); SNK_CHECK_GC(73);
-    py::print(down_1, down_2);
-            SNK_KEEP(down_1, down_2); SNK_DROP(down_1, down_2); SNK_CHECK_GC(73);
+    py::print(down_1, down_2);  SNK_DROP(down_1, down_2); SNK_CHECK_GC(73);
     list<std::variant<Base*, Int>> ws{
             std::variant<Base*, Int>{std::in_place_index<0>, py::make<B>()},
             std::variant<Base*, Int>{std::in_place_index<1>, 5}};  SNK_KEEP(ws);
@@ -205,7 +202,7 @@ void main()
     str widen_1 = narrow_unions::widen(
             std::variant<A*, Int>{std::in_place_index<0>, a_obj_4.make()});
             SNK_KEEP(widen_1); SNK_CHECK_GC(80);
-    py::print(widen_1);  SNK_KEEP(widen_1); SNK_DROP(widen_1); SNK_CHECK_GC(80);
+    py::print(widen_1);  SNK_DROP(widen_1); SNK_CHECK_GC(80);
     SNK_TRY {
         narrow_unions::widen(std::variant<A*, Int>{std::in_place_index<1>, 7});  SNK_CHECK(82);
     } SNK_EXCEPT(TypeError, e) {

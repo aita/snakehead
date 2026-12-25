@@ -66,12 +66,12 @@ void show(Any f, Any v)
     SNK_TRY {
         // L37: print(f(v))
         Any tmp_1 = py::dyn::call(f, {v});  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(37);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(37);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, OverflowError), e) {
         // L39: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-        py::print(snk_u, tmp_2);  SNK_KEEP(snk_u, tmp_2); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(39);
+        py::print(snk_u, tmp_2);  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 

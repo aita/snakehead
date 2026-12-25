@@ -165,7 +165,7 @@ void main()
     // L52: print(doubled([1, 2, 3]))
     list<Int> doubled_1 = generic_constrained_closure::doubled<Int>(list<Int>{1, 2, 3});
             SNK_KEEP(doubled_1); SNK_CHECK_GC(52);
-    py::print(doubled_1);  SNK_KEEP(doubled_1); SNK_DROP(doubled_1); SNK_CHECK_GC(52);
+    py::print(doubled_1);  SNK_DROP(doubled_1); SNK_CHECK_GC(52);
     // L53: print(doubled([0.5, 1.5]))
     list<double> doubled_2 = generic_constrained_closure::doubled<double>(list<double>{0.5, 1.5});
             SNK_CHECK(53);
@@ -173,12 +173,12 @@ void main()
     // L54: print(scaled(2), scaled(1.5))
     Int scaled_1 = generic_constrained_closure::scaled<Int>(2);  SNK_KEEP(scaled_1); SNK_CHECK(54);
     double scaled_2 = generic_constrained_closure::scaled<double>(1.5);  SNK_CHECK(54);
-    py::print(scaled_1, scaled_2);  SNK_KEEP(scaled_1); SNK_CHECK_GC(54);
+    py::print(scaled_1, scaled_2);  SNK_CHECK_GC(54);
     Calc* c = calc_obj.make();  SNK_KEEP(c); SNK_GC();
     // L56: print(c.scaled(2), c.scaled(1.5))
     Int scaled_3 = c->scaled<Int>(2);  SNK_KEEP(scaled_3); SNK_CHECK(56);
     double scaled_4 = c->scaled<double>(1.5);  SNK_CHECK(56);
-    py::print(scaled_3, scaled_4);  SNK_KEEP(scaled_3); SNK_CHECK_GC(56);
+    py::print(scaled_3, scaled_4);  SNK_CHECK_GC(56);
     // L57: print(c.tripled([1, 2]))
     list<Int> tripled_1 = c->tripled<Int>(list<Int>{1, 2});  SNK_CHECK(57);
     py::print(tripled_1);  SNK_CHECK_GC(57);
@@ -191,7 +191,7 @@ void main()
     Int scaled_5 = b->scaled();  SNK_KEEP(scaled_5); SNK_CHECK(60);
     Int nested_1 = b->nested();  SNK_KEEP(nested_1); SNK_CHECK(60);
     Int from_self_1 = b->from_self();  SNK_DROP(b); SNK_CHECK(60);
-    py::print(scaled_5, nested_1, from_self_1);  SNK_KEEP(nested_1, scaled_5); SNK_CHECK_GC(60);
+    py::print(scaled_5, nested_1, from_self_1);  SNK_CHECK_GC(60);
     Box<double>* d = py::init(py::make<Box<double>>(), 1.5);  SNK_KEEP(d);
     // L62: print(d.scaled(), d.nested(), d.from_self())
     double scaled_6 = d->scaled();  SNK_CHECK(62);

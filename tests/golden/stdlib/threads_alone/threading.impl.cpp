@@ -218,9 +218,9 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
     if (lock == none) {
         py::store(this, this->_rlock, py::init_rooted(py::make<RLock>()));
     } else if (lock.index() == 0) {
-        py::store(this, this->_lock, *std::get_if<0>(&lock));  SNK_KEEP(lock);
+        py::store(this, this->_lock, *std::get_if<0>(&lock));
     } else {
-        py::store(this, this->_rlock, *std::get_if<1>(&lock));  SNK_KEEP(lock);
+        py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
             SNK_DROP(lock);
     py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
@@ -383,12 +383,10 @@ bool Condition::wait(Optional<double> timeout)
             // L295: _lock_restore(self._lock)
             Lock* value_1 = py::load(this->_lock);  SNK_KEEP(value_1);
             SNK_REQUIRE(py::not_none_ok(value_1, "field '_lock' of 'Condition'", "Lock"), 295);
-                    SNK_KEEP(value_1);
             py::threading::lock_restore(py::not_none(value_1));  SNK_DROP(value_1);
         }
-        if (!gotit && py::load(this->_waiters).contains(waiter)) {  SNK_KEEP(waiter);
-            py::load(this->_waiters).remove(waiter);  SNK_KEEP(waiter); SNK_CHECK(297);
-        } else {  SNK_KEEP(waiter);
+        if (!gotit && py::load(this->_waiters).contains(waiter)) {
+            py::load(this->_waiters).remove(waiter);  SNK_CHECK(297);
         }
     } SNK_END_TRY
     return gotit;
@@ -410,13 +408,12 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
     while (!result) {
         if (waittime != none) {
             if (endtime < 0) {
-                endtime = py::time::perf_counter() + *waittime;  SNK_KEEP(waittime);
+                endtime = py::time::perf_counter() + *waittime;
             } else {
                 waittime = Optional<double>{py::some, endtime - py::time::perf_counter()};
                         SNK_KEEP(waittime);
-                if (*waittime <= 0) {  SNK_KEEP(waittime);
+                if (*waittime <= 0) {
                     break;
-                } else {  SNK_KEEP(waittime);
                 }
             }
         }

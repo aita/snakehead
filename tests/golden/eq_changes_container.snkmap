@@ -39,43 +39,43 @@ f 103 110 39 __repr__
 118 45 ys = [Item(i) for i in range(5)]
 128 46 if k == 0:
 130 47 return str(Item(4) in xs)
-134 48 if k == 1:
-136 49 return str(xs.index(Item(4)))
-141 50 if k == 2:
-143 51 return str(xs.count(Item(4)))
-148 52 if k == 3:
-149 53 xs.remove(Item(4))
-150 54 return "removed"
-152 55 if k == 4:
-154 56 return str(xs == ys)
-157 57 if k == 5:
-159 58 return str(ys != xs)
-162 59 if k == 6:
-163 60 e = {i: Item(i) for i in range(5)}
-172 61 return str(W.d == e)
-175 62 if k == 7:
-177 63 return str([xs, xs] == [ys, ys])
-181 64 if k == 8:
-183 65 return str((1, xs) == (1, ys))
-188 66 if k == 9:
-190 67 return str(W.d == W.d) + str(xs == xs)
-195 68 return "?"
-f 114 196 43 attempt
-199 71 def main() -> None:
-204 72 for how in range(5):
-207 73 for k in range(10):
-210 74 W.xs = [Item(i) for i in range(5)]
-219 75 W.d = {i: Item(i) for i in range(5)}
-230 76 W.how = how
-231 77 W.calls = 0
-233 78 try:
-235 79 r = attempt(k)
-l 234 237
-239 81 r = f"error {e}"
-l 238 241
-243 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 200 253 71 main
-256 11 W = World()
-265 85 main()
-f 257 266 1 <module>
-270 11 W = World()
+133 48 if k == 1:
+135 49 return str(xs.index(Item(4)))
+140 50 if k == 2:
+142 51 return str(xs.count(Item(4)))
+147 52 if k == 3:
+148 53 xs.remove(Item(4))
+149 54 return "removed"
+151 55 if k == 4:
+153 56 return str(xs == ys)
+156 57 if k == 5:
+158 58 return str(ys != xs)
+161 59 if k == 6:
+162 60 e = {i: Item(i) for i in range(5)}
+171 61 return str(W.d == e)
+174 62 if k == 7:
+176 63 return str([xs, xs] == [ys, ys])
+180 64 if k == 8:
+182 65 return str((1, xs) == (1, ys))
+187 66 if k == 9:
+189 67 return str(W.d == W.d) + str(xs == xs)
+194 68 return "?"
+f 114 195 43 attempt
+198 71 def main() -> None:
+203 72 for how in range(5):
+206 73 for k in range(10):
+209 74 W.xs = [Item(i) for i in range(5)]
+218 75 W.d = {i: Item(i) for i in range(5)}
+229 76 W.how = how
+230 77 W.calls = 0
+232 78 try:
+234 79 r = attempt(k)
+l 233 236
+238 81 r = f"error {e}"
+l 237 240
+242 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 199 252 71 main
+255 11 W = World()
+264 85 main()
+f 256 265 1 <module>
+269 11 W = World()

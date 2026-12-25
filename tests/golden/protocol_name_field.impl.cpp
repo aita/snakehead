@@ -93,7 +93,7 @@ void snk_h_top()
             list<snk_h_type_Size*>{py::make<Size_of<Sq*>>(py::init(py::make<Sq>(), 5)),
             py::make<Size_of<Sq*>>(py::init(py::make<Sq>(), 2))});  SNK_CHECK(40);
     py::print(area_1, Shape_protocol_1, one_1, big_1, protocol_name_field::h->Size);
-            SNK_KEEP(Shape_protocol_1, area_1, one_1); SNK_CHECK_GC(40);
+            SNK_CHECK_GC(40);
 }
 
 // The module's initialisation (protocol_name_field.py's top): it runs once, at the first import of

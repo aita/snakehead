@@ -209,7 +209,7 @@ str User::names()
     while (Bag_pair_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(34);
         comp.append(s);
     }
-            SNK_KEEP(s); SNK_DROP(Bag_pair_1, s); SNK_CHECK_GC(34);
+            SNK_DROP(Bag_pair_1, s); SNK_CHECK_GC(34);
     return str("").join(comp);
 }
 
@@ -229,14 +229,13 @@ void main()
     Int total_1 = user->total();  SNK_KEEP(total_1); SNK_CHECK(54);
     list<Int> squares_1 = user->squares();  SNK_KEEP(squares_1); SNK_CHECK(54);
     str names_1 = user->names();  SNK_DROP(user); SNK_CHECK(54);
-    py::print(total_1, squares_1, names_1);
-            SNK_KEEP(squares_1, total_1); SNK_DROP(squares_1); SNK_CHECK_GC(54);
+    py::print(total_1, squares_1, names_1);  SNK_DROP(squares_1); SNK_CHECK_GC(54);
     // L55: print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
     list<str> tags_1 = py::init(tagged_obj.make(), py::init(py::make<Bag>(), 3), "x")->tags();
             SNK_KEEP(tags_1); SNK_CHECK_GC(55);
     Int highest_1 = py::init(tagged_obj_1.make(), py::init(py::make<Bag>(), 4), 1.5)->highest();
             SNK_KEEP(highest_1); SNK_CHECK_GC(55);
-    py::print(tags_1, highest_1);  SNK_KEEP(highest_1, tags_1); SNK_DROP(tags_1); SNK_CHECK_GC(55);
+    py::print(tags_1, highest_1);  SNK_DROP(tags_1); SNK_CHECK_GC(55);
 }
 
 // generator_method_later.py's top, which the initialisation runs.

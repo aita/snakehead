@@ -131,5 +131,5 @@ l 523 527
 529 131 print("IndexError", e)
 l 528 531
 535 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
-543 134 print(after(400), after(10))
-f 391 546 104 main
+542 134 print(after(400), after(10))
+f 391 545 104 main

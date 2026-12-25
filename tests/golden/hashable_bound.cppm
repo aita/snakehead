@@ -266,9 +266,9 @@ template <class T> list<T> unique(list<T> xs)
         // L62: if x not in seen:
         //          seen.add(x)
         //          out.append(x)
-        bool tmp_1 = !seen.contains(x);  SNK_KEEP(x); SNK_CHECK(62);
+        bool tmp_1 = !seen.contains(x);  SNK_CHECK(62);
         if (tmp_1) {
-            seen.add(x);  SNK_KEEP(x); SNK_CHECK(63);
+            seen.add(x);  SNK_CHECK(63);
             out_.append(x);  SNK_CHECK(64);
         }
     }
@@ -339,7 +339,7 @@ template <class T> T top(list<T> xs)
     list<T> tmp_1 = ranks_1.keys_view().list();
             SNK_KEEP(tmp_1); SNK_DROP(ranks_1); SNK_CHECK_GC(73);
     T tmp_2 = py::list_max_less(tmp_1, lambda_closure_1<T>{});
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
     return tmp_2;
 }
 
@@ -354,7 +354,7 @@ template <class T> list<Int> buckets(list<T> xs, Int n)
     list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(78);
         // L79: out[hash(x) % n] += 1
-        Int tmp_1 = py::hash_param(x);  SNK_KEEP(x); SNK_CHECK(79);
+        Int tmp_1 = py::hash_param(x);  SNK_CHECK(79);
         Int mod_1{};
         SNK_REQUIRE(py::mod(tmp_1, n, mod_1), 79);
         Int target_1 = mod_1;

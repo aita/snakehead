@@ -45,8 +45,7 @@ void main()
         str tmp_4 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
         bytes tmp_5 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
         py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-                SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_3, tmp_4, tmp_5);
-                SNK_CHECK_GC(10);
+                SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(10);
     } SNK_END_TRY
     SNK_TRY {
         py::bytes_literal<"ab\303">().decode_utf8();  SNK_CHECK_GC(12);
@@ -60,8 +59,7 @@ void main()
         Int snk_u = py::len(tmp_10);  SNK_KEEP(snk_u); SNK_DROP(tmp_10);
         str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
         py::print(tmp_6, tmp_7, tmp_8, tmp_9, snk_u, tmp_11);
-                SNK_KEEP(snk_u, tmp_11, tmp_6, tmp_7, tmp_8, tmp_9); SNK_DROP(tmp_11, tmp_8, tmp_9);
-                SNK_CHECK_GC(14);
+                SNK_DROP(tmp_11, tmp_8, tmp_9); SNK_CHECK_GC(14);
     } SNK_END_TRY
     SNK_TRY {
         py::bytes_literal<"ok\200\201">().decode_ascii();  SNK_CHECK_GC(16);
@@ -71,9 +69,7 @@ void main()
         Int tmp_13 = py::unicode_error_start(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(18);
         Int tmp_14 = py::unicode_error_end(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(18);
         str tmp_15 = py::unicode_error_reason(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(18);
-        py::print(tmp_12, tmp_13, tmp_14, tmp_15);
-                SNK_KEEP(tmp_12, tmp_13, tmp_14, tmp_15); SNK_DROP(tmp_12, tmp_15);
-                SNK_CHECK_GC(18);
+        py::print(tmp_12, tmp_13, tmp_14, tmp_15);  SNK_DROP(tmp_12, tmp_15); SNK_CHECK_GC(18);
     } SNK_END_TRY
     SNK_TRY {
         py::encode_ascii("é");  SNK_CHECK_GC(20);
@@ -85,15 +81,14 @@ void main()
         str tmp_19 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_19); SNK_CHECK_GC(22);
         str tmp_20 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_20); SNK_CHECK_GC(22);
         py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
-                SNK_KEEP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20); SNK_DROP(tmp_18, tmp_19, tmp_20);
-                SNK_CHECK_GC(22);
+                SNK_DROP(tmp_18, tmp_19, tmp_20); SNK_CHECK_GC(22);
     } SNK_END_TRY
     SNK_TRY {
         py::encode_latin1("a€€b");  SNK_CHECK_GC(24);
     } SNK_EXCEPT(UnicodeError, e) {
         // L26: print(e)
         str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(26);
-        py::print(tmp_21);  SNK_KEEP(tmp_21); SNK_DROP(tmp_21); SNK_CHECK_GC(26);
+        py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(26);
         if (py::is<UnicodeEncodeError>(e)) {
             // L28: print(e.start, e.end, e.object, e.object[e.start:e.end])
             Int tmp_22 = py::unicode_error_start(static_cast<UnicodeEncodeError*>(e));
@@ -109,8 +104,7 @@ void main()
             Int tmp_27 = py::unicode_error_end(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_27); SNK_CHECK_GC(28);
             py::print(tmp_22, tmp_23, tmp_24, tmp_25.slice(tmp_26, tmp_27));
-                    SNK_KEEP(tmp_22, tmp_23, tmp_24, tmp_26, tmp_27); SNK_DROP(tmp_24, tmp_25);
-                    SNK_CHECK_GC(28);
+                    SNK_DROP(tmp_24, tmp_25); SNK_CHECK_GC(28);
         }
     } SNK_END_TRY
     SNK_TRY {
@@ -118,7 +112,7 @@ void main()
         str tmp_28 = py::chr(55296);  SNK_KEEP(tmp_28); SNK_CHECK_GC(30);
         str tmp_29 = py::chr(56320);  SNK_KEEP(tmp_29); SNK_CHECK_GC(30);
         py::print(py::format("ab", tmp_28, tmp_29, "c"));
-                SNK_KEEP(tmp_28, tmp_29); SNK_DROP(tmp_28, tmp_29); SNK_CHECK_GC(30);
+                SNK_DROP(tmp_28, tmp_29); SNK_CHECK_GC(30);
     } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L32: print(e.encoding, e.start, e.end, e.reason, len(e.object))
         str tmp_30 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_30); SNK_CHECK_GC(32);
@@ -127,8 +121,7 @@ void main()
         str tmp_33 = py::unicode_error_reason(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(32);
         str tmp_34 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_34); SNK_CHECK_GC(32);
         py::print(tmp_30, tmp_31, tmp_32, tmp_33, py::len(tmp_34));
-                SNK_KEEP(tmp_30, tmp_31, tmp_32, tmp_33); SNK_DROP(tmp_30, tmp_33, tmp_34);
-                SNK_CHECK_GC(32);
+                SNK_DROP(tmp_30, tmp_33, tmp_34); SNK_CHECK_GC(32);
     } SNK_END_TRY
     SNK_TRY {
         // L34: raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
@@ -142,8 +135,7 @@ void main()
         str tmp_38 = py::unicode_error_reason(e);  SNK_KEEP(tmp_38); SNK_CHECK_GC(36);
         str tmp_39 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_39); SNK_CHECK_GC(36);
         py::print(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
-                SNK_KEEP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39); SNK_DROP(tmp_35, tmp_38, tmp_39);
-                SNK_CHECK_GC(36);
+                SNK_DROP(tmp_35, tmp_38, tmp_39); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 

@@ -53,16 +53,16 @@ f 110 123 46 none_last
 126 58 def among(b: bool | float | str) -> str:
 130 60 case True:
 131 61 return "yes"
-133 62 case False:
-134 63 return "no"
-136 64 case str():
-137 65 return b
-139 67 return str(b + 1)
-f 127 143 58 among
-146 85 def main() -> None:
-154 86 for b in (True, False):
-159 87 print(matched(b), tested(b), not_first(b), none_first(b), none_last(b), among(b), Switch(b).text())
-176 88 print(none_first(None), none_last(None), among(2.5), among("s"))
-f 147 187 85 main
-190 91 main()
-f 191 195 1 <module>
+132 62 case False:
+133 63 return "no"
+134 64 case str():
+135 65 return b
+137 67 return str(b + 1)
+f 127 139 58 among
+142 85 def main() -> None:
+150 86 for b in (True, False):
+155 87 print(matched(b), tested(b), not_first(b), none_first(b), none_last(b), among(b), Switch(b).text())
+171 88 print(none_first(None), none_last(None), among(2.5), among("s"))
+f 143 181 85 main
+184 91 main()
+f 185 189 1 <module>

@@ -34,10 +34,10 @@ str shown(list<Any> xs)
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
         // L10: (x if isinstance(x, str) else "None" if x is None else "tuple" for x in xs)
         str value_1;  SNK_KEEP(value_1);
-        if (py::any_is_str(x)) {  SNK_KEEP(x);
-            str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(x); SNK_CHECK(10);
+        if (py::any_is_str(x)) {
+            str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(10);
             value_1 = tmp_1;  SNK_KEEP(value_1);
-        } else {  SNK_KEEP(x);
+        } else {
             value_1 = x.is_none() ? str("None") : str("tuple");  SNK_KEEP(value_1);
         }
         comp.append(value_1);  SNK_DROP(value_1);
@@ -64,8 +64,7 @@ SNK_SMALL void param(str s, str P)
     list<Optional<str>> split_1 = ::snk::re::split<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, P}, s, 0, 0);
             SNK_KEEP(split_1); SNK_DROP(P, s); SNK_CHECK(19);
-    py::print(shown_1, py::len(split_1));
-            SNK_KEEP(shown_1); SNK_DROP(shown_1, split_1); SNK_CHECK_GC(19);
+    py::print(shown_1, py::len(split_1));  SNK_DROP(shown_1, split_1); SNK_CHECK_GC(19);
 }
 
 // L22: def default(s: str, P: str = "") -> None:
@@ -102,8 +101,7 @@ SNK_SMALL void pattern(str s, ::snk::re::Pattern<str>* p, bool again)
     str shown_1 = std_re_names::shown(findall_1);
             SNK_KEEP(shown_1); SNK_DROP(findall_1); SNK_CHECK(31);
     list<Optional<str>> split_1 = p->split(s, 0);  SNK_KEEP(split_1); SNK_DROP(p, s); SNK_CHECK(31);
-    py::print(shown_1, py::len(split_1));
-            SNK_KEEP(shown_1); SNK_DROP(shown_1, split_1); SNK_CHECK_GC(31);
+    py::print(shown_1, py::len(split_1));  SNK_DROP(shown_1, split_1); SNK_CHECK_GC(31);
 }
 
 // L34: def comp(s: str) -> None:
@@ -121,7 +119,7 @@ void comp(str s)
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, P}, s, 0);
             SNK_KEEP(findall_1); SNK_CHECK_GC(36);
     str shown_1 = std_re_names::shown(findall_1);  SNK_KEEP(shown_1); SNK_CHECK(36);
-    py::print(shown_1);  SNK_KEEP(shown_1); SNK_CHECK_GC(36);
+    py::print(shown_1);  SNK_CHECK_GC(36);
     // L37: print([len(re.findall(P, s)) for P in ["a", "(a)(b)"]])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
@@ -134,7 +132,7 @@ void comp(str s)
             comp_2.append(py::len(findall_2));
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(37);
+    py::print(comp_2);  SNK_CHECK_GC(37);
     // L38: print([len(re.findall(Q, s)) for Q in ["a", "(a)(b)"]])
     list<Int> comp_3;  SNK_KEEP(comp_3);
     {
@@ -147,7 +145,7 @@ void comp(str s)
             comp_3.append(py::len(findall_3));
         }
     }
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_CHECK_GC(38);
+    py::print(comp_3);  SNK_CHECK_GC(38);
     // L39: print({P: len(re.split(P, s)) for P in ["a", "(a)(b)"]}, shown(re.findall(P, s)))
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
     {
@@ -164,7 +162,7 @@ void comp(str s)
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, P}, s, 0);
             SNK_CHECK(39);
     str shown_2 = std_re_names::shown(findall_4);  SNK_CHECK(39);
-    py::print(comp_4, shown_2);  SNK_KEEP(comp_4); SNK_CHECK_GC(39);
+    py::print(comp_4, shown_2);  SNK_CHECK_GC(39);
 }
 
 void f_closure_0::operator()(str P)
@@ -280,7 +278,7 @@ void snk_h_top()
             std::in_place_index<1>, std_re_names::Q}, 0);  SNK_KEEP(compile_2); SNK_CHECK(74);
     list<str> _findall_texts_1 = compile_2->_findall_texts("aba", 0,
             std::int64_t{4611686018427387903});  SNK_KEEP(_findall_texts_1); SNK_CHECK(74);
-    py::print(_findall_texts_1);  SNK_KEEP(_findall_texts_1); SNK_CHECK_GC(74);
+    py::print(_findall_texts_1);  SNK_CHECK_GC(74);
     // L75: print(re.findall(r"(?#[)(a)(b)", "ab"), re.findall(r"(?#(()a", "ab"),
     //         re.split(r"(?#()a", "bab"))
     ::snk::re::Pattern<str>* compile_3 =
@@ -299,8 +297,7 @@ void snk_h_top()
             std::in_place_index<1>, "(?#()a"}, 0);  SNK_KEEP(compile_5); SNK_CHECK_GC(75);
     list<str> _split_texts_1 = compile_5->_split_texts("bab", 0);
             SNK_KEEP(_split_texts_1); SNK_CHECK(75);
-    py::print(_findall_groups_1, _findall_texts_2, _split_texts_1);
-            SNK_KEEP(_findall_groups_1, _findall_texts_2, _split_texts_1); SNK_CHECK_GC(75);
+    py::print(_findall_groups_1, _findall_texts_2, _split_texts_1);  SNK_CHECK_GC(75);
     // L77: p = re.compile(r"()\1")
     ::snk::re::Pattern<str>* compile_6 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -334,8 +331,7 @@ void snk_h_top()
     ::snk::re::Match<str>* search_4 =
             ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(a)\\1"}, "ab", 0);  SNK_KEEP(search_4); SNK_CHECK_GC(81);
-    py::print(search_2, search_3, search_4);
-            SNK_KEEP(search_2, search_3, search_4); SNK_CHECK_GC(81);
+    py::print(search_2, search_3, search_4);  SNK_CHECK_GC(81);
     ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
             "a|(b)"}, enum_value_(::snk::re::DEBUG));
             SNK_DROP(_findall_groups_1, _findall_texts_1, _findall_texts_2, _split_texts_1);

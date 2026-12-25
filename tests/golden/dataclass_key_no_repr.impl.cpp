@@ -64,7 +64,7 @@ void main()
         Int item_1{};
         SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 2), 1), item_1),
                 25);  SNK_KEEP(item_1); SNK_GC();
-        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(25);
+        py::print(item_1);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError");  SNK_GC();
     } SNK_END_TRY
@@ -72,7 +72,7 @@ void main()
     Int item_2{};
     SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), item_2), 28);
             SNK_KEEP(item_2); SNK_DROP(d); SNK_GC();
-    py::print(item_2);  SNK_KEEP(item_2); SNK_CHECK_GC(28);
+    py::print(item_2);  SNK_CHECK_GC(28);
 }
 
 // dataclass_key_no_repr.py's top, which the initialisation runs.

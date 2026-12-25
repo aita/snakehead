@@ -66,7 +66,7 @@ SNK_SMALL str show(std::variant<Int, str> v)
     if (v.index() == 0) {
         // L62: return "int " + str(v + 1)
         str value_1 = py::format("int ", *std::get_if<0>(&v) + 1);
-                SNK_KEEP(value_1, v); SNK_CHECK_GC(62);
+                SNK_KEEP(value_1); SNK_CHECK_GC(62);
         return value_1;
     }
     return "str " + (*std::get_if<1>(&v)).upper();
@@ -95,7 +95,7 @@ SNK_SMALL str kind(std::variant<Int, str, std::monostate> v)
     if (v.index() == 0) {
         // L76: return "int " + str(v * 2)
         str value_1 = py::format("int ", *std::get_if<0>(&v) * 2);
-                SNK_KEEP(value_1, v); SNK_CHECK_GC(76);
+                SNK_KEEP(value_1); SNK_CHECK_GC(76);
         return value_1;
     }
     return "str " + *std::get_if<1>(&v);
@@ -137,7 +137,7 @@ void main()
             SNK_KEEP(first_2); SNK_CHECK(85);
     py::print(first_1, first_2, features_generics_unions::pair<Int, str>(1, "x"),
             features_generics_unions::pair<double, bool>(2.5, true));
-            SNK_KEEP(first_1, first_2); SNK_DROP(first_2); SNK_CHECK_GC(85);
+            SNK_DROP(first_2); SNK_CHECK_GC(85);
     Box<Int>* b1 = py::init(box_obj.make(), 10);  SNK_KEEP(b1); SNK_GC();
     Box<str>* b2 = py::init(box_obj_1.make(), "text");  SNK_KEEP(b2); SNK_GC();
     py::print(b1->get() + 1, b2->get().upper());  SNK_DROP(b1, b2); SNK_CHECK_GC(88);
@@ -149,7 +149,7 @@ void main()
     Square* square_1 = py::init(square_obj.make(), 3.0);  SNK_KEEP(square_1); SNK_CHECK_GC(91);
     str describe_1 = features_generics_unions::describe<Square*>(square_1);
             SNK_DROP(square_1); SNK_CHECK(91);
-    py::print(double_1, double_2, describe_1);  SNK_KEEP(double_1); SNK_CHECK_GC(91);
+    py::print(double_1, double_2, describe_1);  SNK_CHECK_GC(91);
 
     list<std::pair<double, double>> p{std::pair<double, double>{1.0, 2.0},
             std::pair<double, double>{3.0, 4.0}};
@@ -162,7 +162,7 @@ void main()
             SNK_KEEP(show_1); SNK_CHECK(95);
     str show_2 = features_generics_unions::show(
             std::variant<Int, str>{std::in_place_index<1>, "hi"});  SNK_CHECK(95);
-    py::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(95);
+    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(95);
     // L96: print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
     double maybe_area_1 = features_generics_unions::maybe_area(nullptr);  SNK_CHECK(96);
     Square* square_2 = py::init(square_obj_1.make(), 2.0);  SNK_KEEP(square_2); SNK_CHECK_GC(96);
@@ -180,8 +180,7 @@ void main()
             SNK_KEEP(kind_2); SNK_CHECK(97);
     str kind_3 = features_generics_unions::kind(
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "z"});  SNK_CHECK(97);
-    py::print(kind_1, kind_2, kind_3);
-            SNK_KEEP(kind_1, kind_2); SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(97);
+    py::print(kind_1, kind_2, kind_3);  SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(97);
 
     dict<std::variant<Int, str>, str> d =
             dict<std::variant<Int, str>, str>{
@@ -196,12 +195,12 @@ void main()
     list<std::variant<Int, str>> vals{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "a"},
             std::variant<Int, str>{std::in_place_index<0>, 2}};  SNK_KEEP(vals);
-    py::print(vals);  SNK_KEEP(vals); SNK_CHECK_GC(102);
+    py::print(vals);  SNK_CHECK_GC(102);
     for (std::variant<Int, str> v : vals) {  SNK_KEEP(v); SNK_POLL(103);
         if (v.index() == 0) {  SNK_GC();
-            py::print("n", *std::get_if<0>(&v) + 10);  SNK_KEEP(v); SNK_CHECK(105);
+            py::print("n", *std::get_if<0>(&v) + 10);  SNK_CHECK(105);
         } else {  SNK_GC();
-            py::print("s", (*std::get_if<1>(&v)).upper());  SNK_KEEP(v); SNK_CHECK(107);
+            py::print("s", (*std::get_if<1>(&v)).upper());  SNK_CHECK(107);
         }
     }
             SNK_DROP(vals);
@@ -209,7 +208,7 @@ void main()
     fn<Int(list<Int>)> f = features_generics_unions::first<Int>;  SNK_KEEP(f);
     // L110: print(f([7, 8]))
     Int result_1 = f(list<Int>{7, 8});  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(110);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(110);
+    py::print(result_1);  SNK_CHECK_GC(110);
     std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_KEEP(u);
     py::print(u.index() == 0 || u.index() == 1, u.index() == 0, u.index() == 1);
             SNK_DROP(u); SNK_GC();

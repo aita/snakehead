@@ -59,8 +59,7 @@ void main()
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         str tmp_2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        py::print("seen", tmp_1, tmp_2);
-                SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
+        py::print("seen", tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
         reraise_uncaught::rethrow();  SNK_CHECK(21);
     } SNK_END_TRY
 }

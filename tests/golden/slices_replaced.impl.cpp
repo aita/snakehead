@@ -27,7 +27,7 @@ SNK_SMALL list<Int> check(list<Int> xs, Int lo, Int hi, list<Int> vs)
 
     list<Int> ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
-    ys.set_slice(lo, hi, vs);  SNK_KEEP(hi, lo, vs); SNK_DROP(hi, lo, vs); SNK_CHECK_GC(8);
+    ys.set_slice(lo, hi, vs);  SNK_DROP(hi, lo, vs); SNK_CHECK_GC(8);
     return ys;
 }
 
@@ -65,7 +65,7 @@ void snk_h_top()
             if (ZuZu15_9_cut_1) {
                 py::RangeLoop<true> ZuZu15_9_range_1 =
                         py::RangeLoop<true>(ZuZu15_9_from_1, ZuZu15_9_to_1, 1);
-                        SNK_KEEP(ZuZu15_9_range_1, ZuZu15_9_from_1, ZuZu15_9_to_1);
+                        SNK_KEEP(ZuZu15_9_range_1);
                 Int ZuZu15_9_big_1;  SNK_KEEP(ZuZu15_9_big_1);
                 for (; ZuZu15_9_range_1.next(ZuZu15_9_big_1); ) {
                             SNK_KEEP(ZuZu15_9_big_1); SNK_KEEP_MOVED(ZuZu15_9_range_1);
@@ -104,7 +104,7 @@ void snk_h_top()
             if (ZuZu16_9_cut_1) {
                 py::RangeLoop<true> ZuZu16_9_range_1 =
                         py::RangeLoop<true>(ZuZu16_9_from_1, ZuZu16_9_to_1, 1);
-                        SNK_KEEP(ZuZu16_9_range_1, ZuZu16_9_from_1, ZuZu16_9_to_1);
+                        SNK_KEEP(ZuZu16_9_range_1);
                 Int ZuZu16_9_big_1;  SNK_KEEP(ZuZu16_9_big_1);
                 for (; ZuZu16_9_range_1.next(ZuZu16_9_big_1); ) {
                             SNK_KEEP(ZuZu16_9_big_1); SNK_KEEP_MOVED(ZuZu16_9_range_1);

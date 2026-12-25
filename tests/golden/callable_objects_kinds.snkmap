@@ -83,10 +83,10 @@ f 266 344 43 g
 408 60 fs: Callable[[int], str] | None = d
 410 61 if fs is not None:
 412 62 print(f(1), fs(2))
-418 63 h = Dbl().__call__
-421 64 print(h(3))
-f 348 423 47 main
-426 3 from abc import ABC, abstractmethod
-430 65 main()
-f 427 431 1 <module>
-435 3 from abc import ABC, abstractmethod
+417 63 h = Dbl().__call__
+420 64 print(h(3))
+f 348 422 47 main
+425 3 from abc import ABC, abstractmethod
+429 65 main()
+f 426 430 1 <module>
+434 3 from abc import ABC, abstractmethod

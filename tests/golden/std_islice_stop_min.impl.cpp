@@ -39,20 +39,20 @@ void main()
         //          print(x)
         Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(py::iter_list(xs),
                 tuple_of<Optional<Int>>{Optional<Int>{py::some, 0}, Optional<Int>{py::some, stop}});
-                SNK_KEEP(islice_1, xs); SNK_CHECK_GC(11);
+                SNK_KEEP(islice_1); SNK_CHECK_GC(11);
         Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(11);
-                py::print(x);  SNK_KEEP(x); SNK_CHECK(12);
+                py::print(x);  SNK_CHECK(12);
             }
                     SNK_KEEP(x);
         } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+            py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(11);
     } SNK_EXCEPT(ValueError, e) {
         // L14: print("ValueError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
+        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(14);
     } SNK_END_TRY
 }
 

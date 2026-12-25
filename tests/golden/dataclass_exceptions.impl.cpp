@@ -80,7 +80,7 @@ void snk_h_top()
     str tmp_1 =
             py::exception_str(py::init_rooted(py::exception_new(py::make<Ex>(), py::box(Int(4))),
             4));  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+    py::print(snk_u, snk_u_1, snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     py::print(py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(1))),
             1)->eq_(py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(1))), 1)),
             py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(1))),
@@ -95,7 +95,7 @@ void snk_h_top()
     // L27: print(repr(More(3)))
     str _repr_1 = py::init_rooted(py::exception_new(py::make<More>(), py::box(Int(3))), 3,
             "m")->repr_();  SNK_KEEP(_repr_1); SNK_CHECK_GC(27);
-    py::print(_repr_1);  SNK_KEEP(_repr_1); SNK_DROP(_repr_1); SNK_CHECK_GC(27);
+    py::print(_repr_1);  SNK_DROP(_repr_1); SNK_CHECK_GC(27);
     SNK_TRY {
         // L29: raise Below(7)
         SNK_RAISE(py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(7))), 7), 29);
@@ -106,7 +106,7 @@ void snk_h_top()
         py::print(snk_u_3, tmp_2,
                 e->eq_(py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(7))), 7)),
                 e->eq_(py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(8))), 8)));
-                SNK_KEEP(snk_u_3, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(31);
+                SNK_DROP(tmp_2); SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 

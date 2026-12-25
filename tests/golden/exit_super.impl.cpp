@@ -62,7 +62,7 @@ bool C::exit_(const py::Descriptor*, BaseException* b, py::Traceback*)
     py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
     // L32: print("C", b)
     str tmp_1 = py::exception_str_or_none(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    py::print("C", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    py::print("C", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(32);
     return py::is<KeyError>(b);
 }
 
@@ -92,15 +92,13 @@ bool D::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceba
             SNK_ROOTS(b, (py::stack<A>) a_obj, (ValueError*) tmp_1, (str) tmp_2,
                     (py::shadow::ErasedWide) held);
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    if (py::any_is_object<ValueError>(b)) {  SNK_KEEP(b);
+    if (py::any_is_object<ValueError>(b)) {
         // L51: print("D", b)
         ValueError* tmp_1 = py::unbox_object<ValueError>(b, nullptr);
-                SNK_KEEP(tmp_1, b); SNK_CHECK_GC(51);
-        str tmp_2 = py::exception_str(tmp_1);
-                SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(51);
-        py::print("D", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(51);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+        str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+        py::print("D", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(51);
         A::exit_(a_given, b_given, c_given);  SNK_CHECK(52);
-    } else {  SNK_KEEP(b);
     }
             SNK_DROP(b); SNK_GC();
     bool r = A::exit_(a_given, py::exception_with<KeyError>(py::box(Int(1))), c_given);
@@ -138,7 +136,7 @@ SNK_SMALL bool Typed::exit_(BaseException* b)
     py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
     // L75: print("Typed", b)
     str tmp_1 = py::exception_str_or_none(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-    py::print("Typed", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+    py::print("Typed", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     return false;
 }
 
@@ -190,7 +188,7 @@ void f(A* m, Exception* e)
     } SNK_EXCEPT(Exception, x) {
         // L103: print("out", x)
         str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
-        py::print("out", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(103);
+        py::print("out", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(103);
     } SNK_END_TRY
 }
 
@@ -207,7 +205,7 @@ void g(C* m)
     } SNK_EXCEPT(ValueError, x) {
         // L111: print("out", x)
         str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(111);
-        py::print("out", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(111);
+        py::print("out", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(111);
     } SNK_END_TRY
 }
 

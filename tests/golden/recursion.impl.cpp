@@ -125,7 +125,7 @@ SNK_SMALL void main()
     Int fib_1 = recursion::fib(20);  SNK_KEEP(fib_1); SNK_CHECK_GC(53);
     bool is_even_1 = recursion::is_even(10);  SNK_CHECK(53);
     bool is_odd_1 = recursion::is_odd(7);  SNK_CHECK(53);
-    py::print(fib_1, is_even_1, is_odd_1, recursion::square(9));  SNK_KEEP(fib_1); SNK_CHECK_GC(53);
+    py::print(fib_1, is_even_1, is_odd_1, recursion::square(9));  SNK_CHECK_GC(53);
     // L54: print(build(6).size())
     Tree* build_1 = recursion::build(6);  SNK_KEEP(build_1); SNK_CHECK(54);
     Int size_1 = build_1->size();  SNK_DROP(build_1); SNK_CHECK(54);

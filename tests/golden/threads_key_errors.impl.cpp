@@ -86,7 +86,7 @@ str attempt(Int k, Key* key)
             Int item_1{};
             SNK_REQUIRE(py::load_global(threads_key_errors::D).item(key, item_1), 39);
                     SNK_KEEP(item_1); SNK_GC();
-            str tmp_1 = py::to_str(item_1);  SNK_KEEP(tmp_1, item_1); SNK_CHECK_GC(39);
+            str tmp_1 = py::to_str(item_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
             result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
             return;
         }
@@ -95,31 +95,30 @@ str attempt(Int k, Key* key)
         } else if (k == 2) {
             // L43: return str(D.get(key))
             Optional<Int> tmp_2 = py::load_global(threads_key_errors::D).get_or_none(key);
-                    SNK_KEEP(tmp_2, key); SNK_CHECK_GC(43);
+                    SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
             str tmp_3 = str(threads_key_errors::union_text_(tmp_2));
                     SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(43);
             result = tmp_3;  SNK_KEEP(result);
             return;
         } else if (k == 3) {
             // L45: return str(key in D)
-            bool tmp_4 = py::load_global(threads_key_errors::D).contains(key);
-                    SNK_KEEP(key); SNK_CHECK_GC(45);
+            bool tmp_4 = py::load_global(threads_key_errors::D).contains(key);  SNK_CHECK_GC(45);
             result = py::to_str(tmp_4);  SNK_KEEP(result); SNK_GC();
             return;
         } else if (k == 4) {
             // L47: return str(D.pop(key, -1))
             Int tmp_5 = py::load_global(threads_key_errors::D).pop(key, -1);
-                    SNK_KEEP(tmp_5, key); SNK_CHECK_GC(47);
-            str tmp_6 = py::to_str(tmp_5);  SNK_KEEP(tmp_6, tmp_5); SNK_CHECK_GC(47);
+                    SNK_KEEP(tmp_5); SNK_CHECK_GC(47);
+            str tmp_6 = py::to_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
             result = tmp_6;  SNK_KEEP(result);
             return;
         } else if (k == 5) {
-            py::load_global(threads_key_errors::D).erase(key);  SNK_KEEP(key); SNK_CHECK_GC(49);
+            py::load_global(threads_key_errors::D).erase(key);  SNK_CHECK_GC(49);
         } else if (k == 6) {
             // L51: return str(D.setdefault(key, 5))
             Int tmp_7 = py::load_global(threads_key_errors::D).setdefault(key, 5);
-                    SNK_KEEP(tmp_7, key); SNK_CHECK_GC(51);
-            str tmp_8 = py::to_str(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK_GC(51);
+                    SNK_KEEP(tmp_7); SNK_CHECK_GC(51);
+            str tmp_8 = py::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
             result = tmp_8;  SNK_KEEP(result);
             return;
         } else if (k == 7) {
@@ -135,7 +134,7 @@ str attempt(Int k, Key* key)
         } else if (k == 9) {
             // L57: return str(D.pop(key, None))
             Optional<Int> tmp_10 = py::load_global(threads_key_errors::D).pop_or_none(key);
-                    SNK_KEEP(tmp_10, key); SNK_CHECK_GC(57);
+                    SNK_KEEP(tmp_10); SNK_CHECK_GC(57);
             str tmp_11 = str(threads_key_errors::union_text_(tmp_10));
                     SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(57);
             result = tmp_11;  SNK_KEEP(result);
@@ -147,7 +146,7 @@ str attempt(Int k, Key* key)
         str tmp_12 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_12); SNK_GC();
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(60);
         result = py::format(tmp_12, " ", tmp_13);
-                SNK_KEEP(result, tmp_12, tmp_13); SNK_DROP(tmp_12, tmp_13); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_12, tmp_13); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -174,7 +173,7 @@ void fail(::snk::threading::Event* start, list<str> out_)
                             str attempt_1 = threads_key_errors::attempt(py::small(k),
                                     py::init(py::make<Key>(), 1000, bad));  SNK_CHECK(69);
                             str value_1 = py::format(tmp_1, " ", bad, " ", attempt_1);
-                                    SNK_KEEP(bad); SNK_CHECK(69);
+                                    SNK_CHECK(69);
                             str r = value_1;
                             seen.add_or(r, 0, 1);
                         }
@@ -323,7 +322,7 @@ void main()
     list<str> item_5 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item_asked(outs_own_1, 0, item_5), 102);  SNK_KEEP(item_5);
     for (str line : item_5) {  SNK_KEEP(line); SNK_GC_POLL(102);
-        py::print(line);  SNK_KEEP(line); SNK_CHECK(103);
+        py::print(line);  SNK_CHECK(103);
     }
             SNK_DROP(item_5);
     // L104: print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
@@ -338,7 +337,7 @@ void main()
     SNK_REQUIRE(outs.item(3, item_9), 104);  SNK_KEEP(item_9); SNK_DROP(outs);
     Int tmp_1 = py::len(py::load_global(threads_key_errors::D));  SNK_KEEP(tmp_1); SNK_CHECK(104);
     py::print(snk_u, item_8, item_9, tmp_1, py::len(py::load_global(threads_key_errors::T)));
-            SNK_KEEP(item_8, item_9, tmp_1); SNK_DROP(item_8, item_9); SNK_CHECK_GC(104);
+            SNK_DROP(item_8, item_9); SNK_CHECK_GC(104);
 }
 
 // threads_key_errors.py's top, which the initialisation runs.

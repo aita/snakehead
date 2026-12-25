@@ -140,18 +140,17 @@ void main()
     // L61: print(a != b, a == b, b != p, p != b, b != Base(1))
     bool ne_1 =
             py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
-            });  SNK_KEEP(a, b); SNK_CHECK_GC(61);
+            });  SNK_CHECK_GC(61);
     bool ne_2 =
             py::reflected(b, p, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
-            });  SNK_KEEP(b, p); SNK_CHECK_GC(61);
+            });  SNK_CHECK_GC(61);
     bool ne_3 =
             py::reflected(p, b, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
-            });  SNK_KEEP(p, b); SNK_CHECK_GC(61);
+            });  SNK_CHECK_GC(61);
     bool ne_4 = py::reflected(b, py::init(base_obj_1.make(), 1),
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-            SNK_KEEP(b); SNK_CHECK_GC(61);
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(61);
     py::print(ne_1, py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }),
-            ne_2, ne_3, ne_4);  SNK_KEEP(a, b); SNK_GC();
+            ne_2, ne_3, ne_4);  SNK_GC();
     // L62: print(differ(a, b), differ(b, b), differ(p, a))
     bool differ_1 = ne_default_virtual::differ(a, b);  SNK_CHECK(62);
     bool differ_2 = ne_default_virtual::differ(b, b);  SNK_CHECK(62);
@@ -163,10 +162,10 @@ void main()
         // L65: print(x != AnyBase(1), x != AnyBase(3))
         bool ne_5 = py::reflected(x, py::init(anybase_obj.make(), 1),
                 [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-                SNK_KEEP(x); SNK_CHECK(65);
+                SNK_CHECK(65);
         bool ne_6 = py::reflected(x, py::init(anybase_obj_1.make(), 3),
                 [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-                SNK_KEEP(x); SNK_CHECK(65);
+                SNK_CHECK(65);
         py::print(ne_5, ne_6);
     }
 }

@@ -83,7 +83,7 @@ SNK_SMALL void Shared_::seed(Optional<Int> a)
 {
     SNK_ROOTS_IN(py::ctx(), this, a);
 
-    py::random::seed(a == none ? py::random::entropy() : *a);  SNK_KEEP(a);
+    py::random::seed(a == none ? py::random::entropy() : *a);
     this->_gauss_next = Optional<double>{py::nothing};
 }
 
@@ -128,7 +128,7 @@ void Random::seed(Optional<Int> a)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a, (Int) n);
 
-    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_KEEP(n, a); SNK_DROP(a);
+    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_KEEP(n); SNK_DROP(a);
     list<std::uint32_t> key;
     while (true) {
         key.append(static_cast<std::uint32_t>(static_cast<std::int64_t>(n.low_bits())));
@@ -324,7 +324,7 @@ Int Random::getrandbits(Int k)
     if (k > random::INT_BITS_ && random::FIXED_) {
         // L174: raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
         str value_1 = py::format("getrandbits(", k, "): an int holds ", random::INT_BITS_,
-                " random bits");  SNK_KEEP(value_1, k); SNK_CHECK(174);
+                " random bits");  SNK_KEEP(value_1); SNK_CHECK(174);
         SNK_RAISE(py::exception_with<OverflowError>(py::box(value_1)), 174);
     }
     if (k < 0) {
@@ -388,7 +388,7 @@ bytes Random::randbytes(Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             out_.append(py::small(static_cast<std::int64_t>(value.low_bits() & 255ULL)));
@@ -401,7 +401,7 @@ bytes Random::randbytes(Int n)
         }
     }
     // L203: return bytes(out)
-    bytes tmp_1 = bytes::of_ints(out_);  SNK_KEEP(out_); SNK_CHECK(203);
+    bytes tmp_1 = bytes::of_ints(out_);  SNK_CHECK(203);
     return tmp_1;
 }
 
@@ -431,7 +431,7 @@ bytes Random::_bytes_of_words(Int n)
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                    SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 out_.append(
@@ -451,7 +451,7 @@ bytes Random::_bytes_of_words(Int n)
     }
             SNK_DROP(n);
     // L216: return bytes(out)
-    bytes tmp_1 = bytes::of_ints(out_);  SNK_KEEP(out_); SNK_CHECK(216);
+    bytes tmp_1 = bytes::of_ints(out_);  SNK_CHECK(216);
     return tmp_1;
 }
 
@@ -493,7 +493,7 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 32);
-                    SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                    SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 // L232: w = u64(self._next())
@@ -572,11 +572,11 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
         // L259: raise ValueError("empty range for randrange()")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty range for randrange()"))), 259);
     }
-    Int width = *stop - start;  SNK_KEEP(width, stop);
+    Int width = *stop - start;  SNK_KEEP(width);
     if (width > 0 != *stop > start || step > 1 && width > 0 &&
             py::own::sub<1>(width + step, Int(1)) < 0 || step < 0 && width < 0 &&
-            py::own::add<1>(width + step, Int(1)) > 0) {  SNK_KEEP(stop);
-        if (step > 0 && *stop > start) {  SNK_KEEP(stop);
+            py::own::add<1>(width + step, Int(1)) > 0) {
+        if (step > 0 && *stop > start) {
             // L264: return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step),
             //         u64(step))
             std::uint64_t fixed_floordiv_1{};
@@ -587,14 +587,13 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(start.low_bits()))),
                     static_cast<std::uint64_t>(1)),
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits())),
-                    fixed_floordiv_1), 264);  SNK_KEEP(stop);
+                    fixed_floordiv_1), 264);
             Int _step_below_1 = _step_below(start, fixed_floordiv_1,
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits())));
                     SNK_CHECK(264);
             return _step_below_1;
-        } else {  SNK_KEEP(stop);
         }
-        if (step < 0 && *stop < start) {  SNK_KEEP(stop);
+        if (step < 0 && *stop < start) {
             // L266: return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) -
             //         u64(step)), u64(step))
             std::uint64_t fixed_floordiv_2{};
@@ -606,14 +605,12 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
                     static_cast<std::uint64_t>(1)),
                     py::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits()))),
-                    fixed_floordiv_2), 266);  SNK_KEEP(stop);
+                    fixed_floordiv_2), 266);
             Int _step_below_2 = _step_below(start, fixed_floordiv_2,
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits())));
                     SNK_CHECK(266);
             return _step_below_2;
-        } else {  SNK_KEEP(stop);
         }
-    } else {  SNK_KEEP(stop);
     }
     if (step == 1) {
         if (width > 0) {
@@ -622,9 +619,9 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
             return start + _randbelow_2;
         }
         // L270: raise ValueError(f"empty range in randrange({start}, {stop})")
-        Int tmp_1 = py::int_text(start);  SNK_KEEP(tmp_1, start); SNK_CHECK(270);
+        Int tmp_1 = py::int_text(start);  SNK_KEEP(tmp_1); SNK_CHECK(270);
         str value_1 = py::format("empty range in randrange(", tmp_1, ", ", *stop, ")");
-                SNK_KEEP(value_1, tmp_1, stop); SNK_CHECK(270);
+                SNK_KEEP(value_1); SNK_CHECK(270);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 270);
     }
     Int n;  SNK_KEEP(n);
@@ -638,9 +635,9 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
     }
     if (n <= 0) {
         // L278: raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-        Int tmp_2 = py::int_text(start);  SNK_KEEP(tmp_2, start); SNK_CHECK(278);
+        Int tmp_2 = py::int_text(start);  SNK_KEEP(tmp_2); SNK_CHECK(278);
         str value_2 = py::format("empty range in randrange(", tmp_2, ", ", *stop, ", ", step, ")");
-                SNK_KEEP(value_2, tmp_2, stop, step); SNK_CHECK(278);
+                SNK_KEEP(value_2); SNK_CHECK(278);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 278);
     }
             SNK_DROP(stop);
@@ -658,7 +655,7 @@ Int Random::randint(Int a, Int b)
     if (b < a) {
         // L284: raise ValueError(f"empty range in randint({a}, {b})")
         str value_1 = py::format("empty range in randint(", a, ", ", b, ")");
-                SNK_KEEP(value_1, a, b); SNK_CHECK(284);
+                SNK_KEEP(value_1); SNK_CHECK(284);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 284);
     }
     Int n = py::own::add<1>(b - a, Int(1));  SNK_KEEP(n);
@@ -717,7 +714,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
         Int ceil_1 = ::snk::math::ceil(std::variant<double, Int>{std::in_place_index<0>, log_1});
                 SNK_KEEP(ceil_1); SNK_CHECK(303);
         Int ipow_1{};
-        SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 303);  SNK_KEEP(ceil_1, ipow_1);
+        SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 303);  SNK_KEEP(ipow_1);
         setsize = py::own::add<3>(setsize, ipow_1);  SNK_KEEP(setsize);
     }
     std::int64_t i;
@@ -735,7 +732,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
                 SNK_KEEP(elt_from_1, elt_to_1);
         if (elt_cut_1) {
             py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
-                    SNK_KEEP(elt_range_1, elt_from_1, elt_to_1);
+                    SNK_KEEP(elt_range_1);
             Int elt_big_1;  SNK_KEEP(elt_big_1);
             for (; elt_range_1.next(elt_big_1); ) {
                         SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1);
@@ -760,7 +757,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                    SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 j = _randbelow(py::small(n.value() - i_big_1.value()));
@@ -798,25 +795,23 @@ list<Int> Random::_sample_indices(Int n, Int k)
                 SNK_KEEP(i_from_2, i_to_2);
         if (i_cut_2) {
             py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-                    SNK_KEEP(i_range_2, i_from_2, i_to_2);
+                    SNK_KEEP(i_range_2);
             Int i_big_2;  SNK_KEEP(i_big_2);
             for (; i_range_2.next(i_big_2); ) {  SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2);
                 j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(313);
-                while (selected.contains(j)) {  SNK_KEEP(j);
+                while (selected.contains(j)) {
                     j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(315);
                 }
-                        SNK_KEEP(j);
-                selected.add(j);  SNK_KEEP(j);
+                selected.add(j);
                 result.append(j);
             }
         } else {
             for (std::int64_t i = i_a_2; i < i_b_2; i++) {
                 j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(313);
-                while (selected.contains(j)) {  SNK_KEEP(j);
+                while (selected.contains(j)) {
                     j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(315);
                 }
-                        SNK_KEEP(j);
-                selected.add(j);  SNK_KEEP(j);
+                selected.add(j);
                 result.append(j);
             }
         }
@@ -854,7 +849,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
                     SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                        SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2);
+                        SNK_KEEP(i_range_1_2);
                 Int i_big_1_2;  SNK_KEEP(i_big_1_2);
                 for (; i_range_1_2.next(i_big_1_2); ) {
                             SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
@@ -880,7 +875,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
         cum = list<double>();  SNK_KEEP(cum);
         total = 0.0;
         {
-            auto&& held = *weights;  SNK_KEEP(held, weights);
+            auto&& held = *weights;  SNK_KEEP(held);
             for (double w : held) {
                 total += w;
                 cum.append(total);
@@ -891,7 +886,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Cannot specify both weights and cumulative weights"))), 332);
     } else {
-        cum = *cum_weights;  SNK_KEEP(cum, cum_weights);
+        cum = *cum_weights;  SNK_KEEP(cum);
     }
             SNK_DROP(cum_weights);
     if (py::len(cum) != n) {
@@ -935,7 +930,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L345: x = self.random() * total

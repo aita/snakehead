@@ -50,8 +50,7 @@ void run(Counter* c, list<str> ops)
         Counter* rmeth_obj = c;  SNK_KEEP(rmeth_obj);
         str rmeth_name = op;  SNK_KEEP(rmeth_name);
         if (rmeth_name == "bump") {
-            rmeth_value = py::bind_method(rmeth_obj, &Counter::bump);
-                    SNK_KEEP(rmeth_value, rmeth_obj);
+            rmeth_value = py::bind_method(rmeth_obj, &Counter::bump);  SNK_KEEP(rmeth_value);
         } else if (rmeth_name == "n") {
             // L18: reflect.method(c, op, int, int)
             SNK_RAISE(py::exception_with<TypeError>(
@@ -70,7 +69,7 @@ void run(Counter* c, list<str> ops)
         }
                 SNK_DROP(rmeth_name, rmeth_obj);
         fn<Int(Int)> f = rmeth_value;  SNK_KEEP(f); SNK_DROP(rmeth_value);
-        py::print(op, f(Int(2)));  SNK_KEEP(op); SNK_DROP(f); SNK_CHECK(19);
+        py::print(op, f(Int(2)));  SNK_DROP(f); SNK_CHECK(19);
     }
 }
 
@@ -88,7 +87,7 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L28: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(28);
     } SNK_END_TRY
     fn<str()> rmeth_value;  SNK_KEEP(rmeth_value);
     // L29: handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
@@ -105,8 +104,7 @@ void main()
                 py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a method"))), 29);
     } else if (rmeth_name == "name") {
-        rmeth_value = py::bind_method(rmeth_obj, &Counter::name);
-                SNK_KEEP(rmeth_value, rmeth_obj); SNK_GC();
+        rmeth_value = py::bind_method(rmeth_obj, &Counter::name);  SNK_KEEP(rmeth_value); SNK_GC();
     } else {
         // L29: reflect.method(c, "name", str)}
         SNK_RAISE(py::exception_with<AttributeError>(

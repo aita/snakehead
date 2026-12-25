@@ -101,7 +101,7 @@ void Tried::init_(Int n)
             Bad* bad_1 = py::init(py::make<Bad>(), n);  SNK_CHECK(55);
             SNK_RAISE(bad_1, 55);
         }
-        Base::init_(n);  SNK_KEEP(n); SNK_CHECK_GC(56);
+        Base::init_(n);  SNK_CHECK_GC(56);
         this->ok = true;
     } SNK_EXCEPT(Bad, e) {
         py::set_field(this, &Base::n, &Base::fields_set_, 0) = py::stored<Int>(this, e->code);
@@ -174,7 +174,7 @@ SNK_SMALL void Checked::init_(Int n)
     py::set_field(this, &Checked::n, &Checked::fields_set_, 0) = py::stored<Int>(this, n);
             SNK_ROOTS(this, n, (str) value_1);
     // L112: self.names = ["n" + str(n)]
-    str value_1 = py::format("n", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(112);
+    str value_1 = py::format("n", n);  SNK_KEEP(value_1); SNK_CHECK_GC(112);
     py::set_field(this, &Checked::names, &Checked::fields_set_, 1) =
             py::stored<list<str>>(this, list<str>{value_1});
     py::set_field(this, &Checked::tail, &Checked::fields_set_, 2) =
@@ -220,10 +220,10 @@ SNK_SMALL void Lazy::init_(Int n)
     SNK_DEF("__init__", 128, void);  SNK_ROOTS(this, n, (str) tmp_1);
 
     // L129: self.mine = [str(n)] * 3
-    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(129);
+    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(129);
     this->mine = py::stored<list<str>>(this, list<str>{tmp_1} * 3);  SNK_DROP(tmp_1); SNK_GC();
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
-        Checked::init_(n);  SNK_KEEP(n); SNK_CHECK_GC(131);
+        Checked::init_(n);  SNK_CHECK_GC(131);
     }
 }
 
@@ -238,7 +238,7 @@ SNK_SMALL str show(Base* b)
     SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 135);
             SNK_ROOTS(b, tmp_1, (str) value_1);
     str value_1 = py::format(tmp_1, " / ", py::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_KEEP(value_1, tmp_1); SNK_DROP(b, tmp_1); SNK_CHECK_GC(135);
+            SNK_KEEP(value_1); SNK_DROP(b, tmp_1); SNK_CHECK_GC(135);
     return value_1;
 }
 
@@ -272,7 +272,7 @@ void churn(Int count)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(142);
@@ -321,7 +321,7 @@ void churn(Int count)
     for (Checked* p_item_1 : kept) {  SNK_KEEP(p_item_1);
         p = p_item_1;  SNK_KEEP(p); SNK_POLL(153);
         if (py::is<Lazy>(p)) {
-            t += py::len(static_cast<Lazy*>(p)->mine);  SNK_KEEP(t); SNK_GC_BIG(t); SNK_KEEP(t);
+            t += py::len(static_cast<Lazy*>(p)->mine);  SNK_KEEP(t); SNK_GC_BIG(t);
         } else {
             // L157: t += len(p.names) + len(p.tail)
             SNK_REQUIRE(py::field_set_ok(p, &Checked::fields_set_, 1, "names"), 157);
@@ -330,12 +330,11 @@ void churn(Int count)
             SNK_REQUIRE(py::field_set_ok(p, &Checked::fields_set_, 2, "tail"), 157);
             t += tmp_1.value() +
                     py::len(py::get_field(p, &Checked::tail, &Checked::fields_set_, 2,
-                    "tail")).value();  SNK_KEEP(t); SNK_GC_BIG(t); SNK_KEEP(t);
+                    "tail")).value();  SNK_KEEP(t); SNK_GC_BIG(t);
         }
     }
             SNK_DROP(p);
-    py::print(made, bad, py::len(kept), t);
-            SNK_KEEP(bad, made, t); SNK_DROP(kept); SNK_CHECK_GC(158);
+    py::print(made, bad, py::len(kept), t);  SNK_DROP(kept); SNK_CHECK_GC(158);
 }
 
 // L161: def main() -> None:
@@ -385,7 +384,7 @@ void main()
     Half* value_1 = py::init(half_obj_1.make(), false);  SNK_KEEP(value_1);
     SNK_REQUIRE(py::field_set_ok(value_1, &Base::fields_set_, 1, "label"), 165);  SNK_GC();
     py::print(show_1, py::get_field(value_1, &Base::label, &Base::fields_set_, 1, "label"));
-            SNK_KEEP(show_1); SNK_DROP(show_1, value_1); SNK_CHECK_GC(165);
+            SNK_DROP(show_1, value_1); SNK_CHECK_GC(165);
     // L166: print(show(Matched("one")), Matched("two").n)
     Matched* matched_1 = py::init_rooted(matched_obj.make(), "one");
             SNK_KEEP(matched_1); SNK_CHECK_GC(166);
@@ -395,7 +394,7 @@ void main()
             SNK_KEEP(matched_2); SNK_CHECK(166);
     SNK_REQUIRE(py::field_set_ok(matched_2, &Base::fields_set_, 0, "n"), 166);  SNK_GC();
     py::print(show_2, py::get_field(matched_2, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_KEEP(show_2); SNK_DROP(matched_2, show_2); SNK_CHECK_GC(166);
+            SNK_DROP(matched_2, show_2); SNK_CHECK_GC(166);
     // L167: print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
     Tried* tried_1 = py::init_rooted(tried_obj.make(), 4);  SNK_KEEP(tried_1); SNK_CHECK_GC(167);
     str show_3 = super_init_branches::show(tried_1);
@@ -408,8 +407,7 @@ void main()
             SNK_KEEP(snk_u_1); SNK_DROP(tried_3);
     Tried* tried_4 = py::init_rooted(tried_obj_3.make(), -3);  SNK_KEEP(tried_4); SNK_CHECK_GC(167);
     bool snk_u_2 = tried_4->ok;  SNK_DROP(tried_4);
-    py::print(show_3, snk_u, snk_u_1, snk_u_2);
-            SNK_KEEP(show_3, snk_u_1); SNK_DROP(show_3); SNK_CHECK_GC(167);
+    py::print(show_3, snk_u, snk_u_1, snk_u_2);  SNK_DROP(show_3); SNK_CHECK_GC(167);
     // L168: print(show(Within(3)), Within(3).extra)
     Within* within_1 = py::init_rooted(within_obj.make(), 3);
             SNK_KEEP(within_1); SNK_CHECK_GC(168);
@@ -417,8 +415,7 @@ void main()
             SNK_KEEP(show_4); SNK_DROP(within_1); SNK_CHECK(168);
     Within* within_2 = py::init_rooted(within_obj_1.make(), 3);
             SNK_KEEP(within_2); SNK_CHECK_GC(168);
-    py::print(show_4, within_2->extra);
-            SNK_KEEP(show_4); SNK_DROP(show_4, within_2); SNK_CHECK_GC(168);
+    py::print(show_4, within_2->extra);  SNK_DROP(show_4, within_2); SNK_CHECK_GC(168);
     // L169: print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
     Holder<str>* holder_1 = py::init_rooted(holder_obj.make(), "a", true);
             SNK_KEEP(holder_1); SNK_CHECK(169);
@@ -433,7 +430,7 @@ void main()
     SNK_REQUIRE(py::field_set_ok(holder_3, &Base::fields_set_, 1, "label"), 169);  SNK_GC();
     str snk_u_5 = py::get_field(holder_3, &Base::label, &Base::fields_set_, 1, "label");
             SNK_DROP(holder_3);
-    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_KEEP(snk_u_3, snk_u_4); SNK_CHECK_GC(169);
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_CHECK_GC(169);
     // L170: print(C(True).a, C(False).a, D().d, B().a)
     C* c_1 = py::init(c_obj.make(), true);  SNK_KEEP(c_1); SNK_CHECK(170);
     SNK_REQUIRE(py::field_set_ok(c_1, &A::fields_set_, 0, "a"), 170);  SNK_GC();
@@ -448,7 +445,7 @@ void main()
     B* value_2 = py::init(b_obj.make());  SNK_KEEP(value_2);
     SNK_REQUIRE(py::field_set_ok(value_2, &A::fields_set_, 0, "a"), 170);  SNK_GC();
     py::print(snk_u_6, snk_u_7, snk_u_8, py::get_field(value_2, &A::a, &A::fields_set_, 0, "a"));
-            SNK_KEEP(snk_u_6, snk_u_7, snk_u_8); SNK_DROP(value_2); SNK_CHECK_GC(170);
+            SNK_DROP(value_2); SNK_CHECK_GC(170);
     super_init_branches::churn(30000);  SNK_CHECK(171);
     // L172: print(Half(True).label)
     Half* value_3 = py::init(half_obj_2.make(), true);  SNK_KEEP(value_3);

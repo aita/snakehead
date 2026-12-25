@@ -9,29 +9,29 @@ f 26 35 4 f
 43 20 out = ""
 45 21 for i in range(3):
 46 22 out += "\0"
-48 23 out += f"a\0{s}"
-49 24 out += "x\0y" + s
-52 25 return out
-f 39 53 19 g
-56 16 f("x")
-65 28 print(len(g("k")), repr(g("k")))
-69 29 print("p\0q", 1, sep="\0", end="\0\n")
-71 30 try:
-73 31 raise ValueError("a\0b")
-l 72 74
-76 33 print(len(str(e)))
-l 75 78
-79 34 try:
-81 35 raise ValueError(f"a\0b{len('x')}")
-l 80 82
-84 37 print(len(str(e)))
-l 83 86
-87 38 d = {"a\0b": 1, "a": 2}
-99 39 print(
-100 41 d["a\0b"],
-103 42 "a\0b".split("\0"),
-105 39 print(
-106 41 d["a\0b"],
-107 42 "a\0b".split("\0"),
-f 57 114 1 <module>
-118 16 f("x")
+47 23 out += f"a\0{s}"
+48 24 out += "x\0y" + s
+51 25 return out
+f 39 52 19 g
+55 16 f("x")
+64 28 print(len(g("k")), repr(g("k")))
+68 29 print("p\0q", 1, sep="\0", end="\0\n")
+70 30 try:
+72 31 raise ValueError("a\0b")
+l 71 73
+75 33 print(len(str(e)))
+l 74 77
+78 34 try:
+80 35 raise ValueError(f"a\0b{len('x')}")
+l 79 81
+83 37 print(len(str(e)))
+l 82 85
+86 38 d = {"a\0b": 1, "a": 2}
+98 39 print(
+99 41 d["a\0b"],
+102 42 "a\0b".split("\0"),
+104 39 print(
+105 41 d["a\0b"],
+106 42 "a\0b".split("\0"),
+f 56 112 1 <module>
+116 16 f("x")

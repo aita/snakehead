@@ -92,12 +92,12 @@ void show(P* p)
     // L33: print(p, [p], f"{p!r}", str(p))
     list<P*> print_arg1{p};  SNK_ROOTS(p, print_arg1, (str) tmp_1, (str) print_arg2);
     // L33: print(p, [p], f"{p!r}", str(p))
-    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1, p); SNK_CHECK_GC(33);
-    str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+    str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2); SNK_DROP(tmp_1); SNK_GC();
     str print_arg3 = p->str_();  SNK_CHECK(33);
     str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(33);
     py::print(print_text0, print_arg1, print_arg2, print_arg3);
-            SNK_KEEP(print_arg1, print_arg2); SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(33);
+            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(33);
 }
 
 // dataclass_written_repr.py's top, which the initialisation runs.
@@ -116,8 +116,7 @@ void snk_h_top()
     str print_arg1 = str(repr_text(dataclass_written_repr::r));
             SNK_KEEP(print_arg1); SNK_CHECK_GC(42);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(42);
-    py::print(print_text0, print_arg1);
-            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(42);
+    py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (dataclass_written_repr.py's top): it runs once, at the first import

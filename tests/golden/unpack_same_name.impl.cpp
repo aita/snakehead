@@ -34,9 +34,9 @@ SNK_SMALL std::tuple<Int, str, double> three(Int n)
 {
     SNK_DEF("three", 10, std::tuple<Int, str, double>);  SNK_ROOTS(n, (str) tmp_1);
 
-    py::print("three", n);  SNK_KEEP(n); SNK_CHECK_GC(11);
+    py::print("three", n);  SNK_CHECK_GC(11);
     // L12: return n, str(n), n / 2
-    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(12);
+    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     double truediv_1{};
     SNK_REQUIRE(py::truediv(n, 2, truediv_1), 12);
     return {n, tmp_1, truediv_1};
@@ -62,9 +62,9 @@ void locals_()
     // L28: a, b, a = b, a, a + 10
     std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, a, a + 10};
             SNK_KEEP(values_1);
-    Int unpacked28 = std::get<0>(values_1);  SNK_KEEP(values_1); SNK_GC();
-    b = std::get<1>(values_1);  SNK_KEEP(held, values_1); SNK_GC();
-    a = std::get<2>(values_1);  SNK_KEEP(held, values_1); SNK_DROP(values_1); SNK_GC();
+    Int unpacked28 = std::get<0>(values_1);  SNK_GC();
+    b = std::get<1>(values_1);  SNK_KEEP(held); SNK_GC();
+    a = std::get<2>(values_1);  SNK_KEEP(held); SNK_DROP(values_1); SNK_GC();
     py::print(a, b);  SNK_CHECK_GC(29);
     auto held_2 = unpack_same_name::three(4);  SNK_KEEP(held_2);
     auto& [unpacked30, name, _] = held_2;  SNK_CHECK(30);
@@ -96,13 +96,13 @@ void loops()
         for (std::tuple<Int, Int, Int> item38_8 : held) {  SNK_KEEP(item38_8); SNK_GC_POLL(38);
             // L38: for a, _, _ in [ints(), (4, 5, 6)]:
             std::tuple<Int, Int, Int> values_1 = item38_8;  SNK_KEEP(values_1);
-            Int a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
-            Int unpacked38 = std::get<1>(values_1);  SNK_KEEP(values_1);
-            _ = std::get<2>(values_1);  SNK_KEEP(_, values_1); SNK_DROP(values_1);
+            Int a = std::get<0>(values_1);  SNK_KEEP(a);
+            Int unpacked38 = std::get<1>(values_1);
+            _ = std::get<2>(values_1);  SNK_KEEP(_); SNK_DROP(values_1);
             total += a + _;  SNK_KEEP(total);
         }
     }
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(40);
+    py::print(total);  SNK_CHECK_GC(40);
     std::int64_t count41_24 = 0;
     {
         auto&& held_2 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
@@ -115,11 +115,11 @@ void loops()
             Int i = unpacked41;  SNK_KEEP(i);
             // L41: for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
             std::tuple<Int, Int, Int> values_2 = unpacked41_2;  SNK_KEEP(values_2);
-            Int n = std::get<0>(values_2);  SNK_KEEP(n, values_2);
-            Int unpacked41_3 = std::get<1>(values_2);  SNK_KEEP(values_2);
-            _ = std::get<2>(values_2);  SNK_KEEP(_, values_2); SNK_DROP(values_2);
+            Int n = std::get<0>(values_2);  SNK_KEEP(n);
+            Int unpacked41_3 = std::get<1>(values_2);
+            _ = std::get<2>(values_2);  SNK_KEEP(_); SNK_DROP(values_2);
             count41_24 += 1;
-            py::print(i, n, _);  SNK_KEEP(_, i, n); SNK_CHECK(42);
+            py::print(i, n, _);  SNK_CHECK(42);
         }
     }
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
@@ -132,7 +132,7 @@ void loops()
             comp.append(m);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(43);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(43);
     // L44: print({k: k for _, _, k in [ints(), (4, 5, 6)]})
     dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
     {
@@ -143,7 +143,7 @@ void loops()
             comp_2.set(k, k);
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(44);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(44);
     // L45: print(sum(m for _, m, _ in [ints()]))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
@@ -154,7 +154,7 @@ void loops()
             sum_of_comp += m_2;  SNK_KEEP(sum_of_comp);
         }
     }
-    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(45);
+    py::print(sum_of_comp);  SNK_CHECK_GC(45);
     {
         auto&& held_10 = dict<str, str>{{"a", "b"}, {"c", "d"}}.items();
                 SNK_KEEP(held_10); SNK_GC();
@@ -180,7 +180,7 @@ SNK_SMALL void nested()
     k = unpacked51_3;
             SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k, (py::shadow::ErasedWide) held_2);
             SNK_KEEP(held, k);
-    py::print(k, m);  SNK_KEEP(k); SNK_CHECK_GC(52);
+    py::print(k, m);  SNK_CHECK_GC(52);
     auto held_2 = std::pair<Noisy*, Noisy*>{py::init(py::make<Noisy>(), "one"),
             py::init(py::make<Noisy>(), "two")};  SNK_KEEP(held_2);
     auto& [unpacked53, o] = held_2;
@@ -194,11 +194,10 @@ void snk_h_top()
 
     // L19: _, x, _ = ints()
     std::tuple<Int, Int, Int> values_1 = unpack_same_name::ints();  SNK_ROOTS(values_1);
-    Int unpacked19 = std::get<0>(values_1);  SNK_KEEP(values_1); SNK_GC();
-    unpack_same_name::x = py::stored_global<Int>(std::get<1>(values_1));
-            SNK_KEEP(values_1); SNK_GC();
+    Int unpacked19 = std::get<0>(values_1);  SNK_GC();
+    unpack_same_name::x = py::stored_global<Int>(std::get<1>(values_1));  SNK_GC();
     unpack_same_name::_ = py::stored_global<Int>(std::get<2>(values_1));
-            SNK_KEEP(values_1); SNK_DROP(values_1); SNK_GC();
+            SNK_DROP(values_1); SNK_GC();
     py::print(unpack_same_name::x, unpack_same_name::_);  SNK_CHECK_GC(20);
     // L21: first, first = "a", "b"
     std::pair<str, str> values_2 = std::pair<str, str>{"a", "b"};

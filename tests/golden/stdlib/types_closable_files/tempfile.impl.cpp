@@ -1338,9 +1338,8 @@ list<str> _candidate_tempdir_list()
         for (str envname : held) {  SNK_KEEP(envname);
             Optional<str> dirname = ::snk::os::getenv(envname, Optional<str>{py::nothing});
                     SNK_KEEP(dirname);
-            if (py::truthy(dirname)) {  SNK_KEEP(dirname);
-                dirlist.append(*dirname);  SNK_KEEP(dirname);
-            } else {  SNK_KEEP(dirname);
+            if (py::truthy(dirname)) {
+                dirlist.append(*dirname);
             }
                     SNK_DROP(dirname);
         }
@@ -1485,7 +1484,7 @@ SNK_SMALL str _place(std::variant<::snk::snakehead_files::PathLike*, str, std::m
     } else {
         value_1 = ::snk::snakehead_files::fspath(
                 py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(dir));
-                SNK_KEEP(value_1, dir);
+                SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -1513,8 +1512,8 @@ str mkdtemp(Optional<str> suffix, Optional<str> prefix,
     SNK_ROOTS_IN(py::ctx(), suffix, prefix, dir, (str) pre, (str) suf, (str) directory,
             (str) _random_name_1, (str) file);
 
-    str pre = prefix == none ? "tmp" : *prefix;  SNK_KEEP(pre, prefix); SNK_DROP(prefix);
-    str suf = suffix == none ? "" : *suffix;  SNK_KEEP(suf, suffix); SNK_DROP(suffix);
+    str pre = prefix == none ? "tmp" : *prefix;  SNK_KEEP(pre); SNK_DROP(prefix);
+    str suf = suffix == none ? "" : *suffix;  SNK_KEEP(suf); SNK_DROP(suffix);
     str directory = tempfile::_place(dir);  SNK_KEEP(directory); SNK_CHECK(180);
     for (std::int64_t seq = 0; seq < TMP_MAX_; seq++) {
         bool continuing = false;
@@ -1525,8 +1524,7 @@ str mkdtemp(Optional<str> suffix, Optional<str> prefix,
                 directory},
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                py::format(pre, _random_name_1, suf)}});
-                SNK_KEEP(file, pre, _random_name_1, suf); SNK_DROP(_random_name_1);
+                py::format(pre, _random_name_1, suf)}});  SNK_KEEP(file); SNK_DROP(_random_name_1);
         SNK_TRY {
             ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, file}, 448);  SNK_CHECK(184);

@@ -33,19 +33,19 @@ l 130 134
 139 17 return
 143 18 p = t(3)
 161 19 print(name, t.__name__, t.__module__, p.run())
-166 20 try:
-169 21 shout = reflect.method(p, "shout", str, str)
-205 22 print(shout("hi"))
-l 167 207
-209 24 print("AttributeError:", e)
-l 208 211
-f 27 212 9 load
-215 27 def main() -> None:
-219 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
-223 29 load(name)
-226 30 print(get_type_hints(Settings))
-f 216 227 27 main
-230 5 from addons import Plugin, Settings
-f 231 235 1 <module>
-253 27 def main() -> None:
-258 34 main()
+165 20 try:
+168 21 shout = reflect.method(p, "shout", str, str)
+204 22 print(shout("hi"))
+l 166 206
+208 24 print("AttributeError:", e)
+l 207 210
+f 27 211 9 load
+214 27 def main() -> None:
+218 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+222 29 load(name)
+225 30 print(get_type_hints(Settings))
+f 215 226 27 main
+229 5 from addons import Plugin, Settings
+f 230 234 1 <module>
+252 27 def main() -> None:
+257 34 main()

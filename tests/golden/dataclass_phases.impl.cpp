@@ -121,7 +121,7 @@ SNK_SMALL void Panel::init_(str name, double value)
     SNK_DEF("__init__", 41, void);  SNK_ROOTS(this, name);
 
     this->label = py::stored<str>(this, name.upper());  SNK_GC();
-    Gauge::init_(name, value, "A");  SNK_KEEP(name); SNK_DROP(name); SNK_GC();
+    Gauge::init_(name, value, "A");  SNK_DROP(name); SNK_GC();
 }
 
 // (the __repr__ @dataclass generates)
@@ -195,9 +195,9 @@ void main()
         py::print("error:", e->what);  SNK_CHECK_GC(79);
     } SNK_END_TRY
     Box b{2, 1, 3};  SNK_KEEP(b);
-    py::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));  SNK_KEEP(b); SNK_DROP(b); SNK_CHECK_GC(81);
+    py::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));  SNK_DROP(b); SNK_CHECK_GC(81);
     Spot s{.x = 1, .y = 2};  SNK_KEEP(s);
-    py::print(s, s.z, s.eq_(Spot{.x = 1, .y = 2}));  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(83);
+    py::print(s, s.z, s.eq_(Spot{.x = 1, .y = 2}));  SNK_DROP(s); SNK_CHECK_GC(83);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

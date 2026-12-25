@@ -58,8 +58,7 @@ Int snk_h_type_A::go()
     Int snk_u = this->print;  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len("abc");  SNK_KEEP(snk_u_1);
     str value_1 = py::format(this->std_);  SNK_KEEP(value_1); SNK_CHECK_GC(39);
-    py::print(snk_u, snk_u_1, value_1);
-            SNK_KEEP(snk_u, snk_u_1, value_1); SNK_DROP(value_1); SNK_CHECK_GC(39);
+    py::print(snk_u, snk_u_1, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(39);
     snk_h_type_B* c = this->b;  SNK_KEEP(c);
     if (!(c != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(41);
@@ -209,7 +208,7 @@ void snk_h_top()
     fn<snk_h_type_B*()> cb_1 = names_of_classes::a->cb();  SNK_KEEP(cb_1); SNK_CHECK(63);
     snk_h_type_B* result_1 = cb_1();  SNK_KEEP(result_1); SNK_DROP(cb_1); SNK_CHECK_GC(63);
     Int snk_u_2 = result_1->v;  SNK_DROP(result_1);
-    py::print(go_1, snk_u, snk_u_1, snk_u_2);  SNK_KEEP(go_1, snk_u, snk_u_1); SNK_CHECK_GC(63);
+    py::print(go_1, snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(63);
     names_of_classes::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 3, "x"));  SNK_GC();
     py::print(names_of_classes::d->A, names_of_classes::d->helper);  SNK_CHECK_GC(65);
     py::print(snk_h_type_Color::Color, enum_value_(snk_h_type_Color::RED));  SNK_CHECK_GC(66);
@@ -217,14 +216,14 @@ void snk_h_top()
     // L85: print(f(1), g())
     Int f_1 = names_of_classes::f(1);  SNK_KEEP(f_1); SNK_CHECK(85);
     Int g_1 = names_of_classes::g();  SNK_CHECK(85);
-    py::print(f_1, g_1);  SNK_KEEP(f_1); SNK_CHECK_GC(85);
+    py::print(f_1, g_1);  SNK_CHECK_GC(85);
 
     py::print(py::init(fib_obj.make(), 1)->Fib(), py::init(fib_obj_1.make(), 2)->int_());
             SNK_CHECK_GC(99);
 
     // L110: print(S().again())
     Int again_1 = py::init(s_obj.make())->again();  SNK_KEEP(again_1); SNK_CHECK_GC(110);
-    py::print(again_1);  SNK_KEEP(again_1); SNK_CHECK_GC(110);
+    py::print(again_1);  SNK_CHECK_GC(110);
 }
 
 // The module's initialisation (names_of_classes.py's top): it runs once, at the first import of the

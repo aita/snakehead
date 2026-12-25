@@ -135,8 +135,7 @@ void main()
         comp_2.append(pick_1);
     }
     Int pick_2 = special_methods_truth::pick(nullptr);  SNK_CHECK(36);
-    py::print(comp, comp_2, pick_2);
-            SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(36);
+    py::print(comp, comp_2, pick_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(36);
     // L37: print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
     A* loud_1 = special_methods_truth::loud(xs.unchecked(0));  SNK_CHECK(37);
     Int _len_2 = loud_1->snk_u_ZuZulen_Zu();
@@ -145,7 +144,7 @@ void main()
     A* loud_2 = special_methods_truth::loud(xs.unchecked(2));  SNK_CHECK(37);
     Int _len_3 = loud_2->snk_u_ZuZulen_Zu();
     Int tmp_3 = py::len_result(_len_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
-    py::print(snk_u, tmp_3 != 0);  SNK_KEEP(snk_u); SNK_CHECK_GC(37);
+    py::print(snk_u, tmp_3 != 0);  SNK_CHECK_GC(37);
     A* x = xs.unchecked(0);  SNK_KEEP(x); SNK_DROP(xs);
     // L39: if x and len(x) > 0:
     //          print("and")
@@ -179,8 +178,7 @@ void main()
             py::init_rooted(deque_obj_1.make(), py::iter_list(list<Int>{1}),
             Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(43);
     str opt_3 = special_methods_truth::opt(deque_2);  SNK_DROP(deque_2); SNK_CHECK(43);
-    py::print(opt_1, opt_2, opt_3);
-            SNK_KEEP(opt_1, opt_2); SNK_DROP(opt_1, opt_2); SNK_CHECK_GC(43);
+    py::print(opt_1, opt_2, opt_3);  SNK_DROP(opt_1, opt_2); SNK_CHECK_GC(43);
     ::snk::collections::deque<Int>* d =
             py::init_rooted(deque_obj_2.make(), nullptr, Optional<Int>{py::some, 2});
             SNK_KEEP(d); SNK_CHECK_GC(44);
@@ -235,7 +233,7 @@ void main()
     ::snk::collections::Counter<Int>* c =
             py::init_rooted(counter_obj.make(), py::iter_list(comp_3),
             Optional<dict<Int, Int>>{py::nothing});
-            SNK_KEEP(c, comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(56);
+            SNK_KEEP(c); SNK_DROP(comp_3); SNK_CHECK_GC(56);
     // L57: print(c.most_common(1)[0][0], c)
     list<std::pair<Int, Int>> most_common_1 = c->most_common(Optional<Int>{py::some, 1});
             SNK_CHECK(57);

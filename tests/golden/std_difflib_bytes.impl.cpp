@@ -85,7 +85,7 @@ void snk_h_top()
         }
                 SNK_CHECK(7);
     } SNK_FINALLY {
-        py::close_generator(diff_bytes_1);  SNK_KEEP(diff_bytes_1); SNK_GC();
+        py::close_generator(diff_bytes_1);  SNK_GC();
     } SNK_END_TRY
     // L9: for line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
     //         print(line)
@@ -131,7 +131,7 @@ void snk_h_top()
         }
                 SNK_CHECK(9);
     } SNK_FINALLY {
-        py::close_generator(diff_bytes_2);  SNK_KEEP(diff_bytes_2); SNK_GC();
+        py::close_generator(diff_bytes_2);  SNK_GC();
     } SNK_END_TRY
 }
 

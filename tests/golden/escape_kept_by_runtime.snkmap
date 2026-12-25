@@ -48,32 +48,32 @@ f 88 96 35 __str__
 178 58 if how == 15: return str(xs.count(K(n)))
 185 59 if how == 16: return str([R(n)])
 191 60 if how == 17: return str(hash(K(n)))
-198 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
-207 62 if how == 19: return str(s & {K(n)} == s)
-211 63 if how == 21:
-212 64 r = R(n)
-214 65 print("a", r, sep=str(T(n)))
-219 66 return repr(r)
-222 67 if how == 22: return str((R(n), 1))
-228 68 return ""
-f 100 229 40 use
-232 71 def burn(n: int) -> int:
-237 72 k = R(n * 1000)
-239 73 return k.n if n == 0 else burn(n - 1) + k.n
-f 233 247 71 burn
-250 76 def main() -> None:
-258 77 for how in range(23):
-262 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
-272 79 KEPT.clear()
-274 80 print(how, use(how, how, s, d, fs, xs))
-277 81 burn(20)
-279 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-302 83 REPR.clear()
-303 84 STR.clear()
-f 251 306 76 main
-309 4 KEPT: list["K"] = []
-314 5 REPR: list["R"] = []
-315 6 STR: list["T"] = []
-317 87 main()
-f 310 318 1 <module>
-322 4 KEPT: list["K"] = []
+197 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
+206 62 if how == 19: return str(s & {K(n)} == s)
+210 63 if how == 21:
+211 64 r = R(n)
+213 65 print("a", r, sep=str(T(n)))
+217 66 return repr(r)
+220 67 if how == 22: return str((R(n), 1))
+226 68 return ""
+f 100 227 40 use
+230 71 def burn(n: int) -> int:
+235 72 k = R(n * 1000)
+237 73 return k.n if n == 0 else burn(n - 1) + k.n
+f 231 245 71 burn
+248 76 def main() -> None:
+256 77 for how in range(23):
+260 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
+270 79 KEPT.clear()
+272 80 print(how, use(how, how, s, d, fs, xs))
+275 81 burn(20)
+277 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
+299 83 REPR.clear()
+300 84 STR.clear()
+f 249 303 76 main
+306 4 KEPT: list["K"] = []
+311 5 REPR: list["R"] = []
+312 6 STR: list["T"] = []
+314 87 main()
+f 307 315 1 <module>
+319 4 KEPT: list["K"] = []

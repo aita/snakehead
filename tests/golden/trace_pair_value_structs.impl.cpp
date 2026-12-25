@@ -92,7 +92,7 @@ void main()
         m = m_item_1;  SNK_KEEP(m); SNK_POLL(37);
         Optional<std::pair<Reg, Reg>> p = m->pair;  SNK_KEEP(p);
         if (p != none) {
-            total += std::get<0>(*p).index + std::get<1>(*p).index;  SNK_KEEP(total, p);
+            total += std::get<0>(*p).index + std::get<1>(*p).index;  SNK_KEEP(total);
         }
                 SNK_DROP(p);
         total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested);
@@ -101,16 +101,16 @@ void main()
                 std::get<2>(m->wide));  SNK_KEEP(total);
         Optional<std::tuple<Reg, Reg, Reg>> t = m->triple;  SNK_KEEP(t);
         if (t != none) {
-            total += std::get<2>(*t).kind;  SNK_KEEP(total, t);
+            total += std::get<2>(*t).kind;  SNK_KEEP(total);
         }
                 SNK_DROP(t);
     }
             SNK_DROP(m);
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(46);
+    py::print(total);  SNK_CHECK_GC(46);
     Optional<std::pair<Reg, Reg>> first = moves.unchecked(0)->pair;
             SNK_KEEP(first); SNK_DROP(moves);
     if (first != none) {
-        py::print(std::get<0>(*first), std::get<1>(*first));  SNK_KEEP(first); SNK_CHECK_GC(49);
+        py::print(std::get<0>(*first), std::get<1>(*first));  SNK_CHECK_GC(49);
     }
 }
 

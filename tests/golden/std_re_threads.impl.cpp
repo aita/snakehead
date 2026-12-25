@@ -35,8 +35,7 @@ void work(Int n, list<str> out_)
         const std::int64_t i_end_1 = py::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L11: m = NUM.search(f"xx {i}-ab{n} yy")
-            str value_1 = py::format("xx ", i, "-ab", n, " yy");
-                    SNK_KEEP(value_1, n); SNK_CHECK(11);
+            str value_1 = py::format("xx ", i, "-ab", n, " yy");  SNK_KEEP(value_1); SNK_CHECK(11);
             ::snk::re::Match<str>* m = py::load_global(std_re_threads::NUM)->search(value_1, 0,
                     std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(11);
             if (m != none && py::small(py::mod64(i, 100)) == n) {
@@ -45,13 +44,12 @@ void work(Int n, list<str> out_)
                         SNK_KEEP(group_1); SNK_CHECK(13);
                 SNK_REQUIRE(py::not_none_or(group_1,
                         "unsupported operand type(s) for +: 'NoneType' and 'str'"), 13);
-                        SNK_KEEP(group_1);
                 str tmp_1 = py::not_none(group_1);  SNK_KEEP(tmp_1);
                 Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
                         SNK_KEEP(group_2); SNK_CHECK(13);
                 SNK_REQUIRE(py::not_none_or(group_2,
                         "can only concatenate str (not \"NoneType\") to str"), 13);
-                        SNK_KEEP(group_2); SNK_DROP(group_1);
+                        SNK_DROP(group_1);
                 str tmp_2 = py::not_none(group_2);  SNK_KEEP(tmp_2); SNK_DROP(group_2);
                 out_.append(tmp_1 + tmp_2);  SNK_DROP(tmp_1, tmp_2);
             }
@@ -126,7 +124,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
             SNK_DROP(t, ts);
-    py::print(outs);  SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(28);
+    py::print(outs);  SNK_DROP(outs); SNK_CHECK_GC(28);
 }
 
 // std_re_threads.py's top, which the initialisation runs.

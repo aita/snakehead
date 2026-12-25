@@ -151,8 +151,7 @@ void main()
     C* node_1 = or_and_values::node(nullptr);  SNK_CHECK(68);
     Int snk_u = node_1->n;  SNK_KEEP(snk_u);
     C* node_2 = or_and_values::node(k);  SNK_KEEP(node_2); SNK_CHECK(68);
-    py::print(snk_u, py::same_object(node_2, k));
-            SNK_KEEP(snk_u); SNK_DROP(node_2); SNK_CHECK_GC(68);
+    py::print(snk_u, py::same_object(node_2, k));  SNK_DROP(node_2); SNK_CHECK_GC(68);
     py::print(or_and_values::first("", "", "c"), or_and_values::first("", "b", "c"),
             or_and_values::first("a", "b", "c"), py::repr(or_and_values::first("", "", "")));
             SNK_CHECK_GC(69);
@@ -168,14 +167,13 @@ void main()
     C* c_1 = py::init_rooted(py::make<C>(), 5, nullptr);  SNK_KEEP(c_1); SNK_CHECK_GC(73);
     C* c_2 = py::init_rooted(c_obj.make(), 1, c_1);  SNK_KEEP(c_2); SNK_DROP(c_1); SNK_CHECK_GC(73);
     Int name_len_3 = or_and_values::name_len(c_2);  SNK_DROP(c_2); SNK_CHECK(73);
-    py::print(name_len_1, name_len_2, name_len_3);
-            SNK_KEEP(name_len_1, name_len_2); SNK_CHECK_GC(73);
+    py::print(name_len_1, name_len_2, name_len_3);  SNK_CHECK_GC(73);
     // L74: print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
     Int sized_1 = or_and_values::sized(py::init(sized_obj.make(), 0),
             py::init(sized_obj_1.make(), 2));  SNK_KEEP(sized_1); SNK_CHECK_GC(74);
     Int sized_2 = or_and_values::sized(py::init(sized_obj_2.make(), 3),
             py::init(sized_obj_3.make(), 2));  SNK_KEEP(sized_2); SNK_CHECK_GC(74);
-    py::print(sized_1, sized_2);  SNK_KEEP(sized_1, sized_2); SNK_CHECK_GC(74);
+    py::print(sized_1, sized_2);  SNK_CHECK_GC(74);
     // L75: print(get([]) or [8], get([4]) or get([5]), calls)
     list<Int> part_operand = or_and_values::get(list<Int>());  SNK_KEEP(part_operand); SNK_GC();
     list<Int> part_chosen = py::len(part_operand) != 0 ? part_operand : list<Int>{8};
@@ -192,19 +190,19 @@ void main()
             SNK_DROP(part_operand_2);
     list<Int> part_chosen_2 = value_1;  SNK_DROP(value_1);
     py::print(part_chosen, part_chosen_2, or_and_values::calls);
-            SNK_KEEP(part_chosen); SNK_DROP(part_chosen); SNK_CHECK_GC(75);
+            SNK_DROP(part_chosen); SNK_CHECK_GC(75);
     // L76: xs = get([]) or []
     list<Int> part_operand_3 = or_and_values::get(list<Int>());  SNK_KEEP(part_operand_3); SNK_GC();
     list<Int> part_chosen_3 = py::len(part_operand_3) != 0 ? part_operand_3 : list<Int>();
             SNK_KEEP(part_chosen_3); SNK_DROP(part_operand_3); SNK_GC();
     list<Int> xs = part_chosen_3;  SNK_KEEP(xs); SNK_DROP(part_chosen_3);
     xs.append(1);
-    py::print(xs, or_and_values::calls);  SNK_KEEP(xs); SNK_CHECK_GC(78);
+    py::print(xs, or_and_values::calls);  SNK_CHECK_GC(78);
     dict<str, Int> d;  SNK_KEEP(d);
     dict<str, Int> e = py::len(d) != 0 ? d : dict<str, Int>{{"a", 1}};  SNK_KEEP(e);
     e.set("b", 2);
     py::print(e, d, 0.0 != 0.0 ? 0.0 : 1.5, 2 != 0 ? Int(3) : Int(2), 0 != 0 ? Int(3) : Int(0));
-            SNK_KEEP(d, e); SNK_DROP(e); SNK_CHECK_GC(82);
+            SNK_DROP(e); SNK_CHECK_GC(82);
     // L83: k.tags = k.tags or ["t"]
     list<str> part_operand_4 = k->tags;
     list<str> part_chosen_4 = py::len(part_operand_4) != 0 ? part_operand_4 : list<str>{"t"};
@@ -232,8 +230,7 @@ void main()
             comp_2.set(n, py::len(n) != 0 ? n : "none");
         }
     }
-    py::print(snk_u_1, comp, comp_2);
-            SNK_KEEP(comp, comp_2, snk_u_1); SNK_DROP(comp, comp_2, snk_u_1); SNK_CHECK_GC(85);
+    py::print(snk_u_1, comp, comp_2);  SNK_DROP(comp, comp_2, snk_u_1); SNK_CHECK_GC(85);
     std::pair<Int, Int> t = py::len(k->tags) != 0 || py::len(d) != 0 ? std::pair<Int, Int>{1, 2}
             : std::pair<Int, Int>{3, 4};
     py::print(t);  SNK_CHECK_GC(87);
@@ -242,7 +239,7 @@ void main()
     }
             SNK_DROP(d, k);
     while (py::len(xs) != 0 && xs.pop() != 0) {  SNK_GC_POLL(90);
-        py::print("popped", xs);  SNK_KEEP(xs); SNK_CHECK(91);
+        py::print("popped", xs);  SNK_CHECK(91);
     }
             SNK_DROP(xs); SNK_GC();
 }

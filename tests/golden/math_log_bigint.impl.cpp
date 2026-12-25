@@ -256,7 +256,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L29: print(e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(29);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(29);
     } SNK_END_TRY
 }
 

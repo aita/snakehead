@@ -126,15 +126,15 @@ void run()
     W* w = py::init(w_obj.make());  SNK_KEEP(w); SNK_GC();
     py::print(w->gc_type_, w->trace_fields_, w->snk_u_init_, w->descriptor_);  SNK_CHECK_GC(56);
     py::print(str(repr_text(w)), w->str_(), w->snk_u_repr_(), w->snk_u_str_());
-            SNK_KEEP(w); SNK_DROP(w); SNK_CHECK_GC(57);
+            SNK_DROP(w); SNK_CHECK_GC(57);
     // L58: print(NoInit().init_(), K().make()())
     str snk_u = noinit_obj.make()->snk_u_init_();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int()> make_1 = py::init(py::make<K>())->make();  SNK_KEEP(make_1); SNK_CHECK(58);
     Int snk_u_1 = make_1();  SNK_KEEP(snk_u_1); SNK_DROP(make_1); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u); SNK_CHECK_GC(58);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(58);
     P* p = py::init_rooted(p_obj.make(), 1, 2, "a");  SNK_KEEP(p); SNK_GC();
     py::print(p, p->eq_(py::init_rooted(p_obj_1.make(), 1, 2, "a")), p->snk_u_eq_ + p->snk_u_hash_,
-            p->snk_u_lt_, p->snk_u_format_());  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(60);
+            p->snk_u_lt_, p->snk_u_format_());  SNK_DROP(p); SNK_CHECK_GC(60);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

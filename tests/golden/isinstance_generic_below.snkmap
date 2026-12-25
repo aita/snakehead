@@ -34,31 +34,31 @@ file isinstance_generic_below.impl.cpp isinstance_generic_below.py
 28 50 def kind(b: Base[int] | None) -> str:
 32 51 if isinstance(b, Sub):
 34 52 return f"sub {b.look()}"
-39 53 if isinstance(b, (Fixed, Lst)):
-42 54 return f"fixed {b.look()}"
-47 55 return "none"
-f 29 48 50 kind
-51 58 def main() -> None:
-62 59 a: Base[int] = Sub(1, "x")
-63 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
-66 61 b: Base[int] = Fixed("x")
-67 62 print(isinstance(b, Sub), isinstance(b, Fixed))
-69 63 c: Base[list[int]] = Lst(3)
-70 64 print(isinstance(c, Lst))
-71 65 d: Base[Callable[[str], int]] = Fn(num, "a")
-73 66 print(isinstance(d, Fn))
-74 67 e: Plain = G(3)
-75 68 print(isinstance(e, G))
-76 69 if isinstance(a, Sub):
-77 70 print("sub")
-81 72 case Fixed():
-82 73 print("fixed")
-84 74 case Sub():
-85 75 print("match")
-87 77 print("none")
-92 78 f: Base[int] | None = b
-94 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
-101 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
-f 52 111 58 main
-114 83 main()
-f 115 119 1 <module>
+38 53 if isinstance(b, (Fixed, Lst)):
+41 54 return f"fixed {b.look()}"
+45 55 return "none"
+f 29 46 50 kind
+49 58 def main() -> None:
+60 59 a: Base[int] = Sub(1, "x")
+61 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
+63 61 b: Base[int] = Fixed("x")
+64 62 print(isinstance(b, Sub), isinstance(b, Fixed))
+66 63 c: Base[list[int]] = Lst(3)
+67 64 print(isinstance(c, Lst))
+68 65 d: Base[Callable[[str], int]] = Fn(num, "a")
+70 66 print(isinstance(d, Fn))
+71 67 e: Plain = G(3)
+72 68 print(isinstance(e, G))
+73 69 if isinstance(a, Sub):
+74 70 print("sub")
+77 72 case Fixed():
+78 73 print("fixed")
+80 74 case Sub():
+81 75 print("match")
+83 77 print("none")
+88 78 f: Base[int] | None = b
+90 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
+97 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
+f 50 107 58 main
+110 83 main()
+f 111 115 1 <module>

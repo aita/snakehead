@@ -1127,57 +1127,57 @@ void main()
         total += s;  SNK_KEEP(total);
     }
             SNK_KEEP(s); SNK_DROP(squares_1); SNK_CHECK_GC(156);
-    py::print("squares", total);  SNK_KEEP(total); SNK_CHECK_GC(158);
+    py::print("squares", total);  SNK_CHECK_GC(158);
     Int c;  SNK_KEEP(c);
     generators::collatz* collatz_1 = py::make<generators::collatz>(6);  SNK_KEEP(collatz_1);
     while (collatz_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(159);
-        py::print("collatz", c);  SNK_KEEP(c); SNK_CHECK(160);
+        py::print("collatz", c);  SNK_CHECK(160);
     }
             SNK_KEEP(c); SNK_DROP(collatz_1); SNK_CHECK(159);
     Int f;  SNK_KEEP(f);
     generators::framed* framed_1 = py::make<generators::framed>(5);  SNK_KEEP(framed_1);
     while (framed_1->snk_h_next(f)) {  SNK_KEEP(f); SNK_GC_POLL(161);
-        py::print("framed", f);  SNK_KEEP(f); SNK_CHECK(162);
+        py::print("framed", f);  SNK_CHECK(162);
     }
             SNK_KEEP(f); SNK_DROP(framed_1); SNK_CHECK(161);
     list<str> ws{"a", "", "end", "b"};  SNK_KEEP(ws);
     str w;  SNK_KEEP(w);
     generators::loud* loud_1 = py::make<generators::loud>(ws);  SNK_KEEP(loud_1);
     while (loud_1->snk_h_next(w)) {  SNK_KEEP(w); SNK_GC_POLL(164);
-        py::print("loud", w);  SNK_KEEP(w); SNK_CHECK(165);
+        py::print("loud", w);  SNK_CHECK(165);
     }
-            SNK_KEEP(w); SNK_DROP(loud_1, w); SNK_CHECK(164);
-    py::print(ws);  SNK_KEEP(ws); SNK_DROP(ws); SNK_CHECK_GC(166);
+            SNK_DROP(loud_1, w); SNK_CHECK(164);
+    py::print(ws);  SNK_DROP(ws); SNK_CHECK_GC(166);
     Int v;  SNK_KEEP(v);
     generators::values* values_1 = py::make<generators::values>(
             dict<str, Int>{{"one", 1}, {"three", 3}});  SNK_KEEP(values_1);
     while (values_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(167);
-        py::print("value", v);  SNK_KEEP(v); SNK_CHECK(168);
+        py::print("value", v);  SNK_CHECK(168);
     }
             SNK_KEEP(v); SNK_DROP(values_1); SNK_CHECK(167);
     generators::shifted* shifted_1 = py::make<generators::shifted>(4);  SNK_KEEP(shifted_1);
     while (shifted_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(169);
-        py::print("shifted", s);  SNK_KEEP(s); SNK_CHECK(170);
+        py::print("shifted", s);  SNK_CHECK(170);
     }
             SNK_KEEP(s); SNK_DROP(shifted_1); SNK_CHECK(169);
     Int p;  SNK_KEEP(p);
     generators::positives* positives_1 = py::make<generators::positives>(list<Int>{3, -1, 4});
             SNK_KEEP(positives_1);
     while (positives_1->snk_h_next(p)) {  SNK_KEEP(p); SNK_GC_POLL(171);
-        py::print("positive", p);  SNK_KEEP(p); SNK_CHECK(172);
+        py::print("positive", p);  SNK_CHECK(172);
     }
             SNK_KEEP(p); SNK_DROP(positives_1); SNK_CHECK(171);
     Int u;  SNK_KEEP(u);
     generators::until_zero* until_zero_1 = py::make<generators::until_zero>(list<Int>{5, 7, 0, 9});
             SNK_KEEP(until_zero_1);
     while (until_zero_1->snk_h_next(u)) {  SNK_KEEP(u); SNK_GC_POLL(173);
-        py::print("until", u);  SNK_KEEP(u); SNK_CHECK(174);
+        py::print("until", u);  SNK_CHECK(174);
     }
             SNK_KEEP(u); SNK_DROP(until_zero_1); SNK_CHECK(173);
     generators::until_zero* until_zero_2 = py::make<generators::until_zero>(list<Int>{1, 80, 2});
             SNK_KEEP(until_zero_2);
     while (until_zero_2->snk_h_next(u)) {  SNK_KEEP(u); SNK_GC_POLL(175);
-        py::print("until", u);  SNK_KEEP(u); SNK_CHECK(176);
+        py::print("until", u);  SNK_CHECK(176);
     }
             SNK_KEEP(u); SNK_DROP(until_zero_2); SNK_CHECK(175);
     Int g;  SNK_KEEP(g);
@@ -1185,56 +1185,56 @@ void main()
             SNK_KEEP(guarded_1);
     SNK_TRY {
         while (guarded_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(177);
-            py::print("guarded", g);  SNK_KEEP(g); SNK_CHECK(178);
+            py::print("guarded", g);  SNK_CHECK(178);
         }
                 SNK_KEEP(g); SNK_CHECK(177);
     } SNK_FINALLY {
-        py::close_generator(guarded_1);  SNK_KEEP(guarded_1); SNK_GC();
+        py::close_generator(guarded_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_1); SNK_PASS();
     generators::guarded* guarded_2 = py::make<generators::guarded>(list<Int>{1, -2, 3});
             SNK_KEEP(guarded_2);
     SNK_TRY {
         while (guarded_2->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(179);
-            py::print("guarded", g);  SNK_KEEP(g); SNK_CHECK(180);
+            py::print("guarded", g);  SNK_CHECK(180);
         }
                 SNK_KEEP(g); SNK_CHECK(179);
     } SNK_FINALLY {
-        py::close_generator(guarded_2);  SNK_KEEP(guarded_2); SNK_GC();
+        py::close_generator(guarded_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_2); SNK_PASS();
     generators::guarded* guarded_3 = py::make<generators::guarded>(list<Int>{4, 5});
             SNK_KEEP(guarded_3);
     SNK_TRY {
         while (guarded_3->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(181);
-            py::print("guarded", g);  SNK_KEEP(g); SNK_CHECK(182);
+            py::print("guarded", g);  SNK_CHECK(182);
             break;
         }
                 SNK_KEEP(g); SNK_CHECK(181);
     } SNK_FINALLY {
-        py::close_generator(guarded_3);  SNK_KEEP(guarded_3); SNK_GC();
+        py::close_generator(guarded_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_3); SNK_PASS();
     Int k;  SNK_KEEP(k);
     generators::caught* caught_1 = py::make<generators::caught>(list<Int>{7, -7, 8});
             SNK_KEEP(caught_1);
     while (caught_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(184);
-        py::print("caught", k);  SNK_KEEP(k); SNK_CHECK(185);
+        py::print("caught", k);  SNK_CHECK(185);
     }
             SNK_KEEP(k); SNK_DROP(caught_1); SNK_CHECK(184);
     generators::scoped* scoped_1 = py::make<generators::scoped>(2);  SNK_KEEP(scoped_1);
     while (scoped_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(186);
-        py::print("scoped", k);  SNK_KEEP(k); SNK_CHECK(187);
+        py::print("scoped", k);  SNK_CHECK(187);
     }
             SNK_KEEP(k); SNK_DROP(scoped_1); SNK_CHECK(186);
     generators::indexed* indexed_1 = py::make<generators::indexed>(list<Int>{5, 6});
             SNK_KEEP(indexed_1);
     while (indexed_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(188);
-        py::print("indexed", k);  SNK_KEEP(k); SNK_CHECK(189);
+        py::print("indexed", k);  SNK_CHECK(189);
     }
             SNK_KEEP(k); SNK_DROP(indexed_1); SNK_CHECK(188);
     SNK_TRY {
         generators::leaky* leaky_1 = py::make<generators::leaky>(list<Int>{1, -5, 2});
                 SNK_KEEP(leaky_1);
         while (leaky_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(191);
-            py::print("leaky", k);  SNK_KEEP(k); SNK_CHECK(192);
+            py::print("leaky", k);  SNK_CHECK(192);
         }
                 SNK_KEEP(k); SNK_CHECK(191);
     } SNK_EXCEPT(Stop, e) {

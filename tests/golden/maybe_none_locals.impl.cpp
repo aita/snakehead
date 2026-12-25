@@ -82,18 +82,17 @@ void main()
     Optional<str> g = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(g); SNK_CHECK(29);
     // L30: s: str = g
-    SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 30);  SNK_KEEP(g); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 30);  SNK_GC();
     str s = py::not_none(g);  SNK_KEEP(s);
-    py::print(s);  SNK_KEEP(s); SNK_CHECK_GC(31);
+    py::print(s);  SNK_CHECK_GC(31);
     str r = "";  SNK_KEEP(r);
     // L33: r = g
-    SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 33);  SNK_KEEP(g); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 33);  SNK_GC();
     r = py::not_none(g);  SNK_KEEP(r);
-    py::print(r);  SNK_KEEP(r); SNK_CHECK_GC(34);
+    py::print(r);  SNK_CHECK_GC(34);
     Optional<list<Int>> q = maybe_none_locals::lst(2);  SNK_KEEP(q); SNK_CHECK(35);
     // L36: a, b = q
-    SNK_REQUIRE(py::not_none_or(q, "cannot unpack non-iterable NoneType object"), 36);
-            SNK_KEEP(q); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(q, "cannot unpack non-iterable NoneType object"), 36);  SNK_GC();
     list<Int> unpacked36_4 = py::not_none(q);  SNK_KEEP(unpacked36_4);
     if (py::len(unpacked36_4) < 2) {
         // L36: a, b = q
@@ -115,13 +114,13 @@ void main()
     Int item_2{};
     SNK_REQUIRE(unpacked36_4.item(1, item_2), 36);  SNK_KEEP(item_2);
     Int b = item_2;  SNK_KEEP(b);
-    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(37);
+    py::print(a, b);  SNK_CHECK_GC(37);
     {
         auto&& held = list<Optional<list<Int>>>{q};  SNK_KEEP(held);
         for (Optional<list<Int>> item38_8 : held) {  SNK_KEEP(item38_8); SNK_GC_POLL(38);
             // L38: for c, d in [q]:
             SNK_REQUIRE(py::not_none_or(item38_8, "cannot unpack non-iterable NoneType object"),
-                    38);  SNK_KEEP(item38_8);
+                    38);
             list<Int> unpacked38_8 = py::not_none(item38_8);  SNK_KEEP(unpacked38_8);
             if (py::len(unpacked38_8) < 2) {
                 // L38: for c, d in [q]:
@@ -148,51 +147,47 @@ void main()
     }
             SNK_DROP(g, r, unpacked36_4);
     // L40: xs: list[int] = q
-    SNK_REQUIRE(py::not_none_or(q, "expected list[int], got NoneType"), 40);  SNK_KEEP(q); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(q, "expected list[int], got NoneType"), 40);  SNK_GC();
     list<Int> xs = py::not_none(q);
     py::print(xs);  SNK_CHECK_GC(41);
     Optional<dict<str, Int>> e = maybe_none_locals::dct();  SNK_KEEP(e); SNK_CHECK(42);
     // L43: f: dict[str, int] = e
-    SNK_REQUIRE(py::not_none_or(e, "expected dict[str, int], got NoneType"), 43);
-            SNK_KEEP(e); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(e, "expected dict[str, int], got NoneType"), 43);  SNK_GC();
     dict<str, Int> f = py::not_none(e);  SNK_DROP(e);
     py::print(f);  SNK_CHECK_GC(44);
     Optional<std::pair<Int, str>> h = maybe_none_locals::tup();  SNK_KEEP(h); SNK_CHECK(45);
     // L46: i: tuple[int, str] = h
-    SNK_REQUIRE(py::not_none_or(h, "expected tuple[int, str], got NoneType"), 46);
-            SNK_KEEP(h); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(h, "expected tuple[int, str], got NoneType"), 46);  SNK_GC();
     std::pair<Int, str> i = py::not_none(h);  SNK_KEEP(i);
     // L47: j, k = h
-    SNK_REQUIRE(py::not_none_or(h, "cannot unpack non-iterable NoneType object"), 47);
-            SNK_KEEP(h); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(h, "cannot unpack non-iterable NoneType object"), 47);  SNK_GC();
     auto held_2 = py::not_none(h);  SNK_KEEP(held_2); SNK_DROP(h);
     auto& [j, k] = held_2;
-    py::print(i, j, k);  SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(48);
+    py::print(i, j, k);  SNK_DROP(i); SNK_CHECK_GC(48);
     Optional<Int> n = maybe_none_locals::num();  SNK_KEEP(n); SNK_CHECK(49);
     // L50: o: int = n
-    SNK_REQUIRE(py::not_none_or(n, "expected int, got NoneType"), 50);  SNK_KEEP(n); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(n, "expected int, got NoneType"), 50);  SNK_GC();
     Int o = py::not_none(n);  SNK_KEEP(o);
     Int p = 0;  SNK_KEEP(p);
     // L52: p = n
-    SNK_REQUIRE(py::not_none_or(n, "expected int, got NoneType"), 52);  SNK_KEEP(n); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(n, "expected int, got NoneType"), 52);  SNK_GC();
     p = py::not_none(n);  SNK_KEEP(p); SNK_DROP(n);
-    py::print(o, p + 1);  SNK_KEEP(o); SNK_CHECK_GC(53);
+    py::print(o, p + 1);  SNK_CHECK_GC(53);
     Optional<double> u = maybe_none_locals::flo();  SNK_KEEP(u); SNK_CHECK(54);
     // L55: v: float = u
-    SNK_REQUIRE(py::not_none_or(u, "expected float, got NoneType"), 55);  SNK_KEEP(u); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(u, "expected float, got NoneType"), 55);  SNK_GC();
     double v = py::not_none(u);
     double w = 0.0;
     // L57: w = u
-    SNK_REQUIRE(py::not_none_or(u, "expected float, got NoneType"), 57);  SNK_KEEP(u); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(u, "expected float, got NoneType"), 57);  SNK_GC();
     w = py::not_none(u);  SNK_DROP(u);
     py::print(v, w);  SNK_GC();
     // L59: s = m.group(1)
     Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_1); SNK_DROP(m); SNK_CHECK(59);
-    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 59);
-            SNK_KEEP(group_1); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 59);  SNK_GC();
     s = py::not_none(group_1);  SNK_KEEP(s); SNK_DROP(group_1);
-    py::print(s);  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(60);
+    py::print(s);  SNK_DROP(s); SNK_CHECK_GC(60);
 }
 
 // maybe_none_locals.py's top, which the initialisation runs.

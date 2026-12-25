@@ -30,12 +30,12 @@ f 68 76 17 __hash__
 111 44 print(len({F(a), F(b)}), LOG)
 115 45 LOG.clear()
 117 46 print({F(a), F(b)} == {F(b)}, LOG)
-123 47 LOG.clear()
-125 48 print(F(a) in s, F(b) in {F(a)}, LOG)
-130 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
-140 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-f 80 148 33 main
-151 6 LOG: list[str] = []
-157 53 main()
-f 152 158 1 <module>
-162 6 LOG: list[str] = []
+122 47 LOG.clear()
+124 48 print(F(a) in s, F(b) in {F(a)}, LOG)
+129 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+139 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 80 147 33 main
+150 6 LOG: list[str] = []
+156 53 main()
+f 151 157 1 <module>
+161 6 LOG: list[str] = []

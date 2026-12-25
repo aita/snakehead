@@ -11,28 +11,28 @@ file keys.impl.cpp keys.py
 37 16 d[1e300 * 10] = "inf"
 38 17 d[2.5] = "x"
 40 18 print(d, len(d), 0.5 in d, -0.0 in d, d.get(3.0, "none"), d[0.0])
-56 19 del d[0.5]
-58 20 print(d, d.pop(2.5), d)
-60 21 grid: dict[tuple[int, int], str] = {(0, 0): "origin", (1, 2): "a"}
-63 22 grid[(2, 1)] = "b"
-64 23 grid[1, 2] = "c"
-66 24 print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
-71 25 for key, name in grid.items():
-75 26 print(key, name)
-78 27 seen: set[tuple[int, str]] = set()
-79 28 seen.add((1, "a"))
-80 29 seen.add((1, "a"))
-81 30 seen.add((0, "b"))
-82 31 print(len(seen), sorted(seen), (0, "b") in seen)
-84 32 fs = {1.5, -0.0, 0.0, 2.25, 1.5}
-86 33 print(sorted(fs), len(fs))
-87 34 counts = {(x % 2, x % 3): x for x in range(10)}
-92 35 print(counts)
-93 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
-96 37 sides[(Side.RIGHT, 0.5)] = 2
-99 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
-116 39 tri = {(1, 2.5, "x"): True}
-120 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
-123 41 sq = {x / 2: x * x for x in range(5)}
-129 42 print(sq, sq.setdefault(9.5, 0), sq)
-f 30 131 11 main
+55 19 del d[0.5]
+57 20 print(d, d.pop(2.5), d)
+59 21 grid: dict[tuple[int, int], str] = {(0, 0): "origin", (1, 2): "a"}
+62 22 grid[(2, 1)] = "b"
+63 23 grid[1, 2] = "c"
+65 24 print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
+70 25 for key, name in grid.items():
+74 26 print(key, name)
+77 27 seen: set[tuple[int, str]] = set()
+78 28 seen.add((1, "a"))
+79 29 seen.add((1, "a"))
+80 30 seen.add((0, "b"))
+81 31 print(len(seen), sorted(seen), (0, "b") in seen)
+83 32 fs = {1.5, -0.0, 0.0, 2.25, 1.5}
+85 33 print(sorted(fs), len(fs))
+86 34 counts = {(x % 2, x % 3): x for x in range(10)}
+91 35 print(counts)
+92 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
+95 37 sides[(Side.RIGHT, 0.5)] = 2
+98 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
+114 39 tri = {(1, 2.5, "x"): True}
+118 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
+121 41 sq = {x / 2: x * x for x in range(5)}
+127 42 print(sq, sq.setdefault(9.5, 0), sq)
+f 30 129 11 main

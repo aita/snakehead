@@ -178,7 +178,7 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     if (how == 15) {
         // L58: return str(xs.count(K(n)))
         str tmp_3 = py::to_str(py::py_count(xs, py::init(py::make<K>(), n)));
-                SNK_KEEP(tmp_3, xs); SNK_CHECK_GC(58);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
         return tmp_3;
     }
             SNK_DROP(xs);
@@ -191,8 +191,7 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     if (how == 17) {
         // L60: return str(hash(K(n)))
         Int _hash_1 = py::init(py::make<K>(), n)->hash_();  SNK_KEEP(_hash_1); SNK_GC();
-        str tmp_5 = py::to_str(py::hash_result(_hash_1));
-                SNK_KEEP(tmp_5, _hash_1); SNK_CHECK_GC(60);
+        str tmp_5 = py::to_str(py::hash_result(_hash_1));  SNK_KEEP(tmp_5); SNK_CHECK_GC(60);
         return tmp_5;
     }
     if (how == 18) {
@@ -201,7 +200,7 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
                 {py::init(py::make<K>(), n + 1), 2}};  SNK_KEEP(snk_u);
         Int tmp_6 = snk_u.pop(py::init(py::make<K>(), n));
                 SNK_KEEP(tmp_6); SNK_DROP(snk_u); SNK_CHECK_GC(61);
-        str tmp_7 = py::to_str(tmp_6);  SNK_KEEP(tmp_7, tmp_6); SNK_CHECK_GC(61);
+        str tmp_7 = py::to_str(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(61);
         return tmp_7;
     }
     if (how == 19) {
@@ -213,10 +212,9 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
         // L65: print("a", r, sep=str(T(n)))
         str print_sep = py::init(py::make<T>(), n)->str_();  SNK_KEEP(print_sep); SNK_CHECK_GC(65);
         str print_text1 = r->str_();  SNK_CHECK(65);
-        py::print_with(print_sep, "\n", "a", print_text1);
-                SNK_KEEP(print_sep); SNK_DROP(print_sep); SNK_CHECK_GC(65);
+        py::print_with(print_sep, "\n", "a", print_text1);  SNK_DROP(print_sep); SNK_CHECK_GC(65);
         // L66: return repr(r)
-        str tmp_8 = str(repr_text(r));  SNK_KEEP(tmp_8, r); SNK_DROP(r); SNK_CHECK_GC(66);
+        str tmp_8 = str(repr_text(r));  SNK_KEEP(tmp_8); SNK_DROP(r); SNK_CHECK_GC(66);
         return tmp_8;
     }
     if (how == 22) {
@@ -297,8 +295,7 @@ void main()
                     comp_3.append(t->n);
                 }
             }
-            py::print(comp, comp_2, comp_3);
-                    SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK(82);
+            py::print(comp, comp_2, comp_3);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK(82);
             escape_kept_by_runtime::REPR.clear();
             escape_kept_by_runtime::STR.clear();
         }

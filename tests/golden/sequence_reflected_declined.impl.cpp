@@ -107,50 +107,50 @@ void snk_h_top()
 
     // L11: print("a" + M())
     str _radd_1 = m_obj.make()->snk_u_ZuZuradd_Zu("a");  SNK_KEEP(_radd_1); SNK_CHECK_GC(11);
-    py::print(_radd_1);  SNK_KEEP(_radd_1); SNK_DROP(_radd_1); SNK_CHECK_GC(11);
+    py::print(_radd_1);  SNK_DROP(_radd_1); SNK_CHECK_GC(11);
     SNK_TRY {
         // L13: print("s" + M())
         str _radd_2 = m_obj_1.make()->snk_u_ZuZuradd_Zu("s");  SNK_KEEP(_radd_2); SNK_CHECK_GC(13);
-        py::print(_radd_2);  SNK_KEEP(_radd_2); SNK_DROP(_radd_2); SNK_CHECK_GC(13);
+        py::print(_radd_2);  SNK_DROP(_radd_2); SNK_CHECK_GC(13);
     } SNK_EXCEPT(TypeError, e) {
         // L15: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     } SNK_END_TRY
 
     // L25: print([1, 2] + Tail())
     Int _radd_3 = tail_obj.make()->snk_u_ZuZuradd_Zu(list<Int>{1, 2});
             SNK_KEEP(_radd_3); SNK_CHECK_GC(25);
-    py::print(_radd_3);  SNK_KEEP(_radd_3); SNK_CHECK_GC(25);
+    py::print(_radd_3);  SNK_CHECK_GC(25);
     SNK_TRY {
         // L27: print([1] + Tail())
         Int _radd_4 = tail_obj_1.make()->snk_u_ZuZuradd_Zu(list<Int>{1});
                 SNK_KEEP(_radd_4); SNK_CHECK_GC(27);
-        py::print(_radd_4);  SNK_KEEP(_radd_4); SNK_CHECK_GC(27);
+        py::print(_radd_4);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(TypeError, e) {
         // L29: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(29);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(29);
     } SNK_END_TRY
 
     SNK_TRY {
         // L45: print(1 + Num())
         Int _radd_5 = num_obj.make()->snk_u_ZuZuradd_Zu(1);  SNK_KEEP(_radd_5); SNK_CHECK_GC(45);
-        py::print(_radd_5);  SNK_KEEP(_radd_5); SNK_CHECK_GC(45);
+        py::print(_radd_5);  SNK_CHECK_GC(45);
     } SNK_EXCEPT(TypeError, e) {
         // L47: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(47);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
         // L49: print("x" * Num())
         Int _rmul_1 = num_obj_1.make()->snk_u_ZuZurmul_Zu("x");
                 SNK_KEEP(_rmul_1); SNK_CHECK_GC(49);
-        py::print(_rmul_1);  SNK_KEEP(_rmul_1); SNK_CHECK_GC(49);
+        py::print(_rmul_1);  SNK_CHECK_GC(49);
     } SNK_EXCEPT(TypeError, e) {
         // L51: print(e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(51);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(51);
     } SNK_END_TRY
 }
 

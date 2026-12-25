@@ -30,8 +30,8 @@ SNK_SMALL void Odd::init_(Int n)
     SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, n, (str) value_1);
 
     // L10: super().__init__(f"odd {n}")
-    str value_1 = py::format("odd ", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(10);
-    py::set_exception_args(this, py::box(value_1));  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    str value_1 = py::format("odd ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    py::set_exception_args(this, py::box(value_1));  SNK_DROP(value_1); SNK_GC();
     this->n = py::stored<Int>(this, n);
 }
 
@@ -57,7 +57,7 @@ SNK_SMALL std::pair<str, Int> pair(Int i, str name)
     SNK_DEF("pair", 19, std::pair<str, Int>);  SNK_ROOTS(i, (str) value_1);
 
     // L20: return (name + str(i), i * 2)
-    str value_1 = py::format(name, i);  SNK_KEEP(value_1, i); SNK_CHECK_GC(20);
+    str value_1 = py::format(name, i);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
     return {value_1, i * 2};
 }
 
@@ -78,12 +78,12 @@ list<list<str>> grid(Int n)
                     (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(24);
             // L24: [[str(i), str(i * i)] for i in range(n)]
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(24);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(24);
             str tmp_2 = py::to_str(i_big_1 * i_big_1);  SNK_CHECK(24);
             comp.append(list<str>{tmp_1, tmp_2});  SNK_DROP(tmp_1);
         }
@@ -145,7 +145,7 @@ void main()
             // L42: total += len(ex.submit(label, i).result())
             py::Future<str>* tmp_1 = py::submit_job(ex,
                     +[](Int a0) -> str { return jobs_many::label(a0); }, i);
-                    SNK_KEEP(tmp_1, ex); SNK_CHECK(42);
+                    SNK_KEEP(tmp_1); SNK_CHECK(42);
             str tmp_2 = tmp_1->result();  SNK_DROP(tmp_1); SNK_CHECK(42);
             total += py::len(tmp_2).value();
         }
@@ -158,7 +158,7 @@ void main()
         for (; i < i_end_2; i++) {  SNK_GC();
             py::drop_job(py::submit_job(ex,
                     +[](Int a0) -> py::NoneType { jobs_many::tick(a0); return {}; }, i));
-                    SNK_KEEP(ex); SNK_CHECK(46);
+                    SNK_CHECK(46);
         }
     }
     py::print("ticks submitted");  SNK_GC();
@@ -171,7 +171,7 @@ void main()
         py::Future<std::pair<str, Int>>* tmp_3 =
                 py::submit_job(ex, +[](Int a0,
                 str a1) -> std::pair<str, Int> { return jobs_many::pair(a0, a1); }, i_2, "p");
-                SNK_KEEP(ex); SNK_CHECK(49);
+                SNK_CHECK(49);
         comp.append(tmp_3);
     }
 
@@ -187,12 +187,11 @@ void main()
     py::Future<std::pair<str, Int>>* item_1 = nullptr;
     SNK_REQUIRE(waiting.item(499, item_1), 50);  SNK_KEEP(item_1);
     std::pair<str, Int> tmp_5 = item_1->result();  SNK_KEEP(tmp_5); SNK_CHECK(50);
-    str snk_u = std::get<0>(tmp_5);  SNK_KEEP(snk_u, tmp_5); SNK_GC();
+    str snk_u = std::get<0>(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
     py::Future<std::pair<str, Int>>* item_2 = nullptr;
     SNK_REQUIRE(waiting.item(499, item_2), 50);  SNK_KEEP(item_2);
     bool snk_u_1 = item_2->done();
-    py::print("pairs", sum_of_comp, snk_u, snk_u_1);
-            SNK_KEEP(sum_of_comp, snk_u); SNK_CHECK_GC(50);
+    py::print("pairs", sum_of_comp, snk_u, snk_u_1);  SNK_CHECK_GC(50);
 
     list<py::Future<list<list<str>>>*> comp_2;  SNK_KEEP(comp_2);
 
@@ -201,7 +200,7 @@ void main()
         // L52: [ex.submit(grid, n) for n in range(1, 60)]
         py::Future<list<list<str>>>* tmp_6 =
                 py::submit_job(ex, +[](Int a0) -> list<list<str>> { return jobs_many::grid(a0); },
-                n);  SNK_KEEP(ex); SNK_CHECK(52);
+                n);  SNK_CHECK(52);
         comp_2.append(tmp_6);
     }
 
@@ -216,8 +215,7 @@ void main()
     // L54: print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     for (list<list<str>> g : kept) {  SNK_KEEP(g); SNK_POLL(54);
-        sum_of_comp_2 += py::len(g);
-                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
+        sum_of_comp_2 += py::len(g);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
     list<list<str>> item_3 = py::unfilled<list<list<str>>>();
     SNK_REQUIRE(kept.item(-1, item_3), 54);  SNK_KEEP(item_3);
@@ -228,14 +226,13 @@ void main()
     list<list<str>> tmp_8 = item_5->result();  SNK_KEEP(tmp_8); SNK_CHECK(54);
     list<list<str>> item_6 = py::unfilled<list<list<str>>>();
     SNK_REQUIRE(kept.item(0, item_6), 54);  SNK_KEEP(item_6);
-    py::print("grids", sum_of_comp_2, item_4, py::py_eq(tmp_8, item_6));
-            SNK_KEEP(item_4, item_6, sum_of_comp_2, tmp_8); SNK_CHECK_GC(54);
+    py::print("grids", sum_of_comp_2, item_4, py::py_eq(tmp_8, item_6));  SNK_CHECK_GC(54);
 
     std::int64_t odd = 0;
     Int seen = 0;  SNK_KEEP(seen);
     for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
         py::Future<Int>* j = py::submit_job(ex, +[](Int a0) -> Int { return jobs_many::even(a0); },
-                i);  SNK_KEEP(j, ex); SNK_CHECK(59);
+                i);  SNK_KEEP(j); SNK_CHECK(59);
         SNK_TRY {
             // L61: seen += j.result()
             Int tmp_9 = j->result();  SNK_CHECK(61);
@@ -257,7 +254,7 @@ void main()
     }
             SNK_DROP(ex, grids, item_1, item_2, item_3, item_4, item_5, item_6);
             SNK_DROP(kept, comp, comp_2, comp_3, snk_u, tmp_5, tmp_8, waiting);
-    py::print("odds", odd, seen);  SNK_KEEP(seen); SNK_CHECK_GC(69);
+    py::print("odds", odd, seen);  SNK_CHECK_GC(69);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

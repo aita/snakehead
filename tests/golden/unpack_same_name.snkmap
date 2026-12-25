@@ -40,11 +40,11 @@ f 79 166 36 loops
 187 54 print(o.name)
 f 170 188 50 nested
 191 19 _, x, _ = ints()
-202 20 print(x, _)
-204 21 first, first = "a", "b"
-207 22 print(first)
-209 57 locals_()
-210 58 loops()
-211 59 nested()
-f 192 212 1 <module>
-216 19 _, x, _ = ints()
+201 20 print(x, _)
+203 21 first, first = "a", "b"
+206 22 print(first)
+208 57 locals_()
+209 58 loops()
+210 59 nested()
+f 192 211 1 <module>
+215 19 _, x, _ = ints()

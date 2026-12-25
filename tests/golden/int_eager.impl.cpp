@@ -1190,16 +1190,16 @@ list<Int> rotations(Int n)
                     (std::tuple<Int, Int, Int>) values_5, (std::tuple<Int, Int, Int>) values_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(249);
             // L250: a, b, c = b, c, a
             std::tuple<Int, Int, Int> values_5 = std::tuple<Int, Int, Int>{b, c, a};
                     SNK_KEEP(values_5);
-            a = std::get<0>(values_5);  SNK_KEEP(a, values_5);
-            b = std::get<1>(values_5);  SNK_KEEP(b, values_5);
-            c = std::get<2>(values_5);  SNK_KEEP(c, values_5); SNK_DROP(values_5);
+            a = std::get<0>(values_5);  SNK_KEEP(a);
+            b = std::get<1>(values_5);  SNK_KEEP(b);
+            c = std::get<2>(values_5);  SNK_KEEP(c); SNK_DROP(values_5);
             // L251: a, b = b, a
             std::pair<Int, Int> values_6 = std::pair<Int, Int>{b, a};
             a = values_6.first;  SNK_KEEP(a);
@@ -1221,9 +1221,9 @@ list<Int> rotations(Int n)
                 // L250: a, b, c = b, c, a
                 std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, c, a};
                         SNK_KEEP(values_1);
-                a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
-                b = std::get<1>(values_1);  SNK_KEEP(b, values_1);
-                c = std::get<2>(values_1);  SNK_KEEP(c, values_1); SNK_DROP(values_1);
+                a = std::get<0>(values_1);  SNK_KEEP(a);
+                b = std::get<1>(values_1);  SNK_KEEP(b);
+                c = std::get<2>(values_1);  SNK_KEEP(c); SNK_DROP(values_1);
                 // L251: a, b = b, a
                 std::pair<Int, Int> values_2 = std::pair<Int, Int>{b, a};
                 a = values_2.first;  SNK_KEEP(a);
@@ -1384,7 +1384,7 @@ void main()
 
     // L303: print(accumulate(1000))
     Int accumulate_1 = int_eager::accumulate(1000);  SNK_KEEP(accumulate_1); SNK_CHECK_GC(303);
-    py::print(accumulate_1);  SNK_KEEP(accumulate_1); SNK_CHECK_GC(303);
+    py::print(accumulate_1);  SNK_CHECK_GC(303);
     // L304: print(accumulate_aug(1000))
     Int accumulate_aug_1 = int_eager::accumulate_aug(1000);  SNK_CHECK(304);
     py::print(accumulate_aug_1);  SNK_CHECK_GC(304);
@@ -1427,7 +1427,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(gen_1); SNK_CHECK(316);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(316);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(316);
     // L317: print(shrinking(5))
     list<Int> shrinking_1 = int_eager::shrinking(5);  SNK_CHECK(317);
     py::print(shrinking_1);  SNK_CHECK_GC(317);
@@ -1437,7 +1437,7 @@ void main()
     // L319: print(fib(300), fib(1))
     Int fib_1 = int_eager::fib(300);  SNK_KEEP(fib_1); SNK_CHECK(319);
     Int fib_2 = int_eager::fib(1);  SNK_CHECK(319);
-    py::print(fib_1, fib_2);  SNK_KEEP(fib_1); SNK_CHECK_GC(319);
+    py::print(fib_1, fib_2);  SNK_CHECK_GC(319);
     py::print(int_eager::moved_then_read(2, true), int_eager::moved_then_read(2, false));
             SNK_CHECK_GC(320);
     // L321: print(moved_in_loop(5))
@@ -1447,8 +1447,7 @@ void main()
     Int moved_then_break_1 = int_eager::moved_then_break(5);
             SNK_KEEP(moved_then_break_1); SNK_CHECK(322);
     Int moved_then_break_2 = int_eager::moved_then_break(1);  SNK_CHECK(322);
-    py::print(moved_then_break_1, moved_then_break_2);
-            SNK_KEEP(moved_then_break_1); SNK_CHECK_GC(322);
+    py::print(moved_then_break_1, moved_then_break_2);  SNK_CHECK_GC(322);
     // L323: print(declared_in_loop(50))
     Int declared_in_loop_1 = int_eager::declared_in_loop(50);  SNK_CHECK(323);
     py::print(declared_in_loop_1);  SNK_CHECK_GC(323);
@@ -1464,7 +1463,7 @@ void main()
     Int big = int_eager::BIG * 9;  SNK_KEEP(big);
     Int small = big - big;  SNK_KEEP(small);
     big = big * big;  SNK_KEEP(big);
-    py::print(big, small, py::own::add<3>(-big, big * 2));  SNK_KEEP(big, small); SNK_CHECK_GC(330);
+    py::print(big, small, py::own::add<3>(-big, big * 2));  SNK_CHECK_GC(330);
     // L331: print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3),
     //         held_elsewhere(6))
     Int fib_pairs_1 = int_eager::fib_pairs(400);  SNK_KEEP(fib_pairs_1); SNK_CHECK(331);
@@ -1473,15 +1472,13 @@ void main()
     list<Int> raising_1 = int_eager::raising(3);  SNK_KEEP(raising_1); SNK_CHECK(331);
     list<Int> held_elsewhere_1 = int_eager::held_elsewhere(6);  SNK_CHECK(331);
     py::print(fib_pairs_1 % 1000003, fib_pairs_2, rotations_1, raising_1, held_elsewhere_1);
-            SNK_KEEP(fib_pairs_2, raising_1, rotations_1); SNK_DROP(raising_1, rotations_1);
-            SNK_CHECK_GC(331);
+            SNK_DROP(raising_1, rotations_1); SNK_CHECK_GC(331);
     // L332: print(packed(20000), packed(10), masked_or(40), masked_or(0))
     Int packed_1 = int_eager::packed(20000);  SNK_KEEP(packed_1); SNK_CHECK(332);
     Int packed_2 = int_eager::packed(10);  SNK_KEEP(packed_2); SNK_CHECK(332);
     Int masked_or_1 = int_eager::masked_or(40);  SNK_KEEP(masked_or_1); SNK_CHECK(332);
     Int masked_or_2 = int_eager::masked_or(0);  SNK_CHECK(332);
-    py::print(packed_1, packed_2, masked_or_1, masked_or_2);
-            SNK_KEEP(masked_or_1, packed_1, packed_2); SNK_CHECK_GC(332);
+    py::print(packed_1, packed_2, masked_or_1, masked_or_2);  SNK_CHECK_GC(332);
 }
 
 // int_eager.py's top, which the initialisation runs.

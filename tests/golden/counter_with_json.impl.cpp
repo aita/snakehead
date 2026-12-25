@@ -52,7 +52,7 @@ void snk_h_top()
             SNK_KEEP(_getitem_1); SNK_CHECK(7);
     str dumps_1 = ::snk::json::dumps(py::box(dict<str, Any>{{"a", py::box(_getitem_1)}}), false,
             true, true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
-            SNK_KEEP(dumps_1, _getitem_1); SNK_CHECK_GC(7);
+            SNK_KEEP(dumps_1); SNK_CHECK_GC(7);
     ::snk::collections::Counter<str>* _add_1 =
             counter_with_json::a->operator+(counter_with_json::b);  SNK_KEEP(_add_1); SNK_CHECK(7);
     list<std::pair<str, Int>> snk_u = py::sorted(_add_1->_dict().items_view().list(), false);
@@ -61,8 +61,7 @@ void snk_h_top()
             counter_with_json::a->operator-(counter_with_json::b);  SNK_KEEP(_sub_1); SNK_CHECK(7);
     list<std::pair<str, Int>> snk_u_1 = py::sorted(_sub_1->_dict().items_view().list(), false);
             SNK_KEEP(snk_u_1); SNK_DROP(_sub_1); SNK_GC();
-    py::print(dumps_1, snk_u, snk_u_1);
-            SNK_KEEP(dumps_1, snk_u, snk_u_1); SNK_DROP(dumps_1, snk_u, snk_u_1); SNK_CHECK_GC(7);
+    py::print(dumps_1, snk_u, snk_u_1);  SNK_DROP(dumps_1, snk_u, snk_u_1); SNK_CHECK_GC(7);
 }
 
 // The module's initialisation (counter_with_json.py's top): it runs once, at the first import of

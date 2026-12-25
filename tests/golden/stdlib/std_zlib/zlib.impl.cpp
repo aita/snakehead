@@ -63,7 +63,7 @@ SNK_SMALL bytes Compress_::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, data);
 
-    Any reply = py::zlib::deflate(this->_stream, data, Z_NO_FLUSH);  SNK_KEEP(data); SNK_CHECK(181);
+    Any reply = py::zlib::deflate(this->_stream, data, Z_NO_FLUSH);  SNK_CHECK(181);
     zlib::_check(reply);  SNK_CHECK(182);
     // L183: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(183);
@@ -90,7 +90,7 @@ SNK_SMALL bytes Compress_::flush(Int mode)
         return py::bytes_literal<"">();
     }
     Any reply = py::zlib::deflate(this->_stream, py::bytes_literal<"">(), mode);
-            SNK_KEEP(mode); SNK_DROP(mode); SNK_CHECK(198);
+            SNK_DROP(mode); SNK_CHECK(198);
     zlib::_check(reply);  SNK_CHECK(199);
     // L200: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(200);
@@ -146,7 +146,7 @@ void Decompress_::_save(bytes data, Any reply)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data, reply, (Int) left, (bytes) rest);
 
-    Int left = py::zlib::left(reply);  SNK_KEEP(left, reply); SNK_CHECK(225);
+    Int left = py::zlib::left(reply);  SNK_KEEP(left); SNK_CHECK(225);
     if (left < 0) {
         return;
     }
@@ -158,7 +158,7 @@ void Decompress_::_save(bytes data, Any reply)
     //           if left:
     //               self.unused_data += rest
     //           left = 0
-    bool tmp_1 = py::zlib::ended(reply);  SNK_KEEP(reply); SNK_DROP(reply); SNK_CHECK(229);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_DROP(reply); SNK_CHECK(229);
     if (tmp_1) {
         if (left != 0) {
             this->unused_data = py::stored<bytes>(this, this->unused_data + rest);
@@ -197,17 +197,17 @@ bytes Decompress_::decompress(bytes data, Int max_length)
                 256);
     }
     Any reply = py::zlib::inflate(this->_stream, data, this->_zdict, max_length, false);
-            SNK_KEEP(reply, data, max_length); SNK_DROP(max_length); SNK_CHECK(257);
+            SNK_KEEP(reply); SNK_DROP(max_length); SNK_CHECK(257);
     _save(data, reply);  SNK_CHECK(258);
     // L259: if _ended(reply):
     //           self.eof = True
-    bool tmp_1 = py::zlib::ended(reply);  SNK_KEEP(reply); SNK_CHECK(259);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_CHECK(259);
     if (tmp_1) {
         this->eof = true;
     }
     zlib::_check(reply);  SNK_CHECK(261);
     // L262: return _data(reply)
-    bytes tmp_2 = py::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(262);
+    bytes tmp_2 = py::zlib::data(reply);  SNK_CHECK(262);
     return tmp_2;
 }
 
@@ -232,17 +232,17 @@ bytes Decompress_::flush(Int length)
             SNK_DROP(length);
     bytes data = this->unconsumed_tail;  SNK_KEEP(data);
     Any reply = py::zlib::inflate(this->_stream, data, py::bytes_literal<"">(), 0, true);
-            SNK_KEEP(reply, data); SNK_CHECK(273);
+            SNK_KEEP(reply); SNK_CHECK(273);
     _save(data, reply);  SNK_CHECK(274);
     // L275: if _ended(reply):
     //           self.eof = True
-    bool tmp_1 = py::zlib::ended(reply);  SNK_KEEP(reply); SNK_CHECK(275);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_CHECK(275);
     if (tmp_1) {
         this->eof = true;
     }
     zlib::_check(reply);  SNK_CHECK(277);
     // L278: return _data(reply)
-    bytes tmp_2 = py::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(278);
+    bytes tmp_2 = py::zlib::data(reply);  SNK_CHECK(278);
     return tmp_2;
 }
 
@@ -505,7 +505,7 @@ SNK_SMALL bytes compress(bytes data, Int level, Int wbits)
     // L362: reply = _compress(data, _c_int(level), _c_int(wbits))
     Int _c_int_1 = zlib::_c_int(level);  SNK_CHECK(362);
     Int _c_int_2 = zlib::_c_int(wbits);  SNK_CHECK(362);  SNK_ROOTS_IN(py::ctx(), data);
-    Any reply = py::zlib::compress(data, _c_int_1, _c_int_2);  SNK_KEEP(data);
+    Any reply = py::zlib::compress(data, _c_int_1, _c_int_2);
     zlib::_check(reply);  SNK_CHECK(363);
     // L364: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(364);
@@ -535,8 +535,7 @@ bytes decompress(bytes data, Int wbits, Int bufsize)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bufsize must be non-negative"))),
                 379);
     }
-    Any reply = py::zlib::decompress(data, wbits, bufsize);
-            SNK_KEEP(data, wbits, bufsize); SNK_DROP(bufsize, wbits);
+    Any reply = py::zlib::decompress(data, wbits, bufsize);  SNK_DROP(bufsize, wbits);
     zlib::_check(reply);  SNK_CHECK(381);
     // L382: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(382);
@@ -602,7 +601,7 @@ SNK_SMALL Decompress_* decompressobj(Int wbits, bytes zdict)
     zlib::_check_zdict(zdict);  SNK_CHECK(426);
     // L427: reply = _open_inflate(_c_int(wbits), zdict)
     Int _c_int_1 = zlib::_c_int(wbits);  SNK_CHECK(427);  SNK_ROOTS_IN(py::ctx(), zdict);
-    Any reply = py::zlib::open_inflate(_c_int_1, zdict);  SNK_KEEP(zdict);
+    Any reply = py::zlib::open_inflate(_c_int_1, zdict);
     zlib::_check(reply);  SNK_CHECK(428);
     // L429: return _Decompress(_made(reply), zdict)
     Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(429);

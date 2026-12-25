@@ -72,7 +72,7 @@ void f()
         }
     }
     list<std::pair<Int, Int>> ys = comp;  SNK_DROP(comp);
-    py::print(ys, p);  SNK_KEEP(p); SNK_CHECK_GC(6);
+    py::print(ys, p);  SNK_CHECK_GC(6);
     str q = "q";  SNK_KEEP(q);
     // L8: print([str(q) + "!" for q in enumerate(["a"])], q)
     list<str> comp_2;  SNK_KEEP(comp_2);
@@ -83,11 +83,11 @@ void f()
             std::pair<Int, str> q_2 = std::pair<Int, str>{count8_33, counted8_33};  SNK_KEEP(q_2);
             count8_33 += 1;
             // L8: [str(q) + "!" for q in enumerate(["a"])], q)
-            str tmp_1 = str(py::repr_text(q_2));  SNK_KEEP(tmp_1, q_2); SNK_DROP(q_2); SNK_CHECK(8);
+            str tmp_1 = str(py::repr_text(q_2));  SNK_KEEP(tmp_1); SNK_DROP(q_2); SNK_CHECK(8);
             comp_2.append(tmp_1 + "!");  SNK_DROP(tmp_1);
         }
     }
-    py::print(comp_2, q);  SNK_KEEP(q, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(8);
+    py::print(comp_2, q);  SNK_DROP(comp_2); SNK_CHECK_GC(8);
     // L9: print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t:
     //         t[1]))
     list<std::pair<Int, str>> comp_3;  SNK_KEEP(comp_3);
@@ -121,8 +121,7 @@ void f()
         }
     }
     comp_5.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(9);
-    py::print(comp_3, comp_4, comp_5);
-            SNK_KEEP(comp_3, comp_4, comp_5); SNK_DROP(comp_3, comp_4, comp_5); SNK_CHECK_GC(9);
+    py::print(comp_3, comp_4, comp_5);  SNK_DROP(comp_3, comp_4, comp_5); SNK_CHECK_GC(9);
     // L10: print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
     dict<std::pair<Int, Int>, std::pair<Int, str>> comp_6;  SNK_KEEP(comp_6);
     std::int64_t count10_25 = 0;
@@ -143,7 +142,7 @@ void f()
                     SNK_DROP(p_3);
         }
     }
-    py::print(comp_6, p, q);  SNK_KEEP(p, q, comp_6); SNK_DROP(q, comp_6); SNK_CHECK_GC(10);
+    py::print(comp_6, p, q);  SNK_DROP(q, comp_6); SNK_CHECK_GC(10);
     // L11: print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
     list<list<std::pair<Int, Int>>> comp_7;  SNK_KEEP(comp_7);
     // L11: [[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
@@ -164,7 +163,7 @@ void f()
         if (counted11_23_cut_1) {
             py::RangeLoop<true> counted11_23_range_1 =
                     py::RangeLoop<true>(counted11_23_from_1, counted11_23_to_1, 1);
-                    SNK_KEEP(counted11_23_range_1, counted11_23_from_1, counted11_23_to_1);
+                    SNK_KEEP(counted11_23_range_1);
             Int counted11_23_big_1;  SNK_KEEP(counted11_23_big_1);
             for (; counted11_23_range_1.next(counted11_23_big_1); ) {
                         SNK_KEEP(counted11_23_big_1); SNK_KEEP_MOVED(counted11_23_range_1);
@@ -188,7 +187,7 @@ void f()
         comp_7.append(comp_8);  SNK_DROP(comp_8);
     }
             SNK_DROP(enumerate_lens_1);
-    py::print(comp_7, p);  SNK_KEEP(p, comp_7); SNK_DROP(comp_7); SNK_CHECK_GC(11);
+    py::print(comp_7, p);  SNK_DROP(comp_7); SNK_CHECK_GC(11);
     // L12: print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in
     //         enumerate("abc")), p)
     list<std::pair<Int, Int>> comp_9;  SNK_KEEP(comp_9);
@@ -202,7 +201,7 @@ void f()
         }
     }
     std::pair<Int, Int> tmp_2 = py::list_max_by(comp_9, lambda_closure_1{});
-            SNK_KEEP(tmp_2, comp_9); SNK_DROP(comp_9); SNK_CHECK_GC(12);
+            SNK_KEEP(tmp_2); SNK_DROP(comp_9); SNK_CHECK_GC(12);
     bool comp_10 = false;
     std::int64_t count12_79 = 0;
     {
@@ -210,15 +209,14 @@ void f()
         for (str counted12_79 : held_9) {  SNK_KEEP(counted12_79); SNK_GC_POLL(12);
             std::pair<Int, str> p_5 = std::pair<Int, str>{count12_79, counted12_79};  SNK_KEEP(p_5);
             count12_79 += 1;
-            if (std::get<0>(p_5) > 1) {  SNK_KEEP(p_5);
+            if (std::get<0>(p_5) > 1) {
                 comp_10 = true;
                 break;
-            } else {  SNK_KEEP(p_5);
             }
                     SNK_DROP(p_5);
         }
     }
-    py::print(tmp_2, comp_10, p);  SNK_KEEP(p, tmp_2); SNK_DROP(p, tmp_2); SNK_CHECK_GC(12);
+    py::print(tmp_2, comp_10, p);  SNK_DROP(p, tmp_2); SNK_CHECK_GC(12);
 }
 
 // L15: def enumerate_lens() -> list[int]:
@@ -248,8 +246,7 @@ void snk_h_top()
             comp.append(one);
         }
     }
-    py::print(comp, comprehension_enumerate::one);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(21);
+    py::print(comp, comprehension_enumerate::one);  SNK_DROP(comp); SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (comprehension_enumerate.py's top): it runs once, at the first import

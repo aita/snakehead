@@ -60,7 +60,7 @@ SNK_SMALL Any M::_make(Any iterable)
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L15: NamedTuple):
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
@@ -112,7 +112,7 @@ SNK_SMALL Any Q::_make(Any iterable)
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L26: NamedTuple):
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
@@ -143,12 +143,12 @@ void t(fn<Any()> f)
     SNK_TRY {
         // L38: print(f())
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(38);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(38);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(38);
     } SNK_EXCEPT(Exception, e) {
         // L40: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(40);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(40);
     } SNK_END_TRY
 }
 
@@ -185,7 +185,7 @@ Any lambda_closure_3::operator()()
     Any tmp_1 = py::dyn::callmethod(site_total_1, m, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {m}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_GC();
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {m});  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
     bool tmp_5 = py::dyn::eq(m, py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK_GC(48);

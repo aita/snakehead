@@ -510,8 +510,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
     list<V*> tmp_2 = py::sorted_less(sorting_objects::xs, lambda_closure_1{}, true);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
-    py::print(tmp_1, tmp_2, sorting_objects::xs);
-            SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(63);
+    py::print(tmp_1, tmp_2, sorting_objects::xs);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(63);
     sorting_objects::xs.sort_less(lambda_closure_2{}, false);  SNK_CHECK_GC(64);
     // L65: print(xs, min(xs), max(xs))
     list<V*> print_arg0 = sorting_objects::xs;  SNK_KEEP(print_arg0);
@@ -521,8 +520,7 @@ void snk_h_top()
             SNK_KEEP(print_arg2); SNK_CHECK_GC(65);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(65);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(65);
-    py::print(print_arg0, print_text1, print_text2);
-            SNK_KEEP(print_arg0); SNK_DROP(print_arg0); SNK_CHECK_GC(65);
+    py::print(print_arg0, print_text1, print_text2);  SNK_DROP(print_arg0); SNK_CHECK_GC(65);
     sorting_objects::xs.sort_less(lambda_closure_5{}, true);  SNK_CHECK_GC(66);
     py::print(sorting_objects::xs);  SNK_CHECK_GC(67);
     // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
@@ -583,8 +581,8 @@ void snk_h_top()
             }
                     SNK_DROP(fresh_2);
             comp_2.sort(false);
-            bool snk_u_5 = py::py_eq(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2);
-            py::print(n_2, snk_u_4, snk_u_5);  SNK_KEEP(n_2, snk_u_4); SNK_CHECK(72);
+            bool snk_u_5 = py::py_eq(comp, comp_2);  SNK_DROP(comp, comp_2);
+            py::print(n_2, snk_u_4, snk_u_5);  SNK_CHECK(72);
         }
     }
     sorting_objects::loud = py::stored_global<list<Loud*>>(
@@ -600,7 +598,7 @@ void snk_h_top()
     str print_text1_3 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(74);
     str print_text2_2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(74);
     py::print(print_arg0_3, print_text1_3, print_text2_2);
-            SNK_KEEP(print_arg0_3); SNK_DROP(print_arg0_3); SNK_CHECK_GC(74);
+            SNK_DROP(print_arg0_3); SNK_CHECK_GC(74);
     // L75: print(V(1) > V(0), V(1) < V(0))
     bool _lt_1 = py::init(v_obj_1.make(), 0, "")->snk_u_ZuZult_Zu(py::init(v_obj.make(), 1, ""));
             SNK_GC();
@@ -625,20 +623,19 @@ void snk_h_top()
     Picky* tmp_6 = py::list_min_less(sorting_objects::ps, lambda_closure_14{});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(77);
     Int snk_u_7 = tmp_6->n;  SNK_DROP(tmp_6);
-    py::print(comp_3, snk_u_6, snk_u_7);
-            SNK_KEEP(comp_3, snk_u_6); SNK_DROP(comp_3); SNK_CHECK_GC(77);
+    py::print(comp_3, snk_u_6, snk_u_7);  SNK_DROP(comp_3); SNK_CHECK_GC(77);
     SNK_TRY {
         // L79: print(len(sorted(ps + [Picky(13)])))
         list<Picky*> snk_u_8 = sorting_objects::ps + list<Picky*>{py::init(py::make<Picky>(), 13)};
                 SNK_KEEP(snk_u_8); SNK_GC();
         fn<bool(Picky*, Picky*)> snk_u_9 = lambda_closure_15{};
         list<Picky*> tmp_7 = py::sorted_less(snk_u_8, snk_u_9, false);
-                SNK_KEEP(tmp_7, snk_u_8); SNK_DROP(snk_u_8); SNK_CHECK_GC(79);
+                SNK_KEEP(tmp_7); SNK_DROP(snk_u_8); SNK_CHECK_GC(79);
         py::print(py::len(tmp_7));  SNK_DROP(tmp_7); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L81: print("ValueError", e)
         str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(81);
-        py::print("ValueError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(81);
+        py::print("ValueError", tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(81);
     } SNK_END_TRY
     SNK_TRY {
         // L83: print(max([Picky(13), Picky(1)]).n)
@@ -650,7 +647,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L85: print("ValueError", e)
         str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(85);
-        py::print("ValueError", tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(85);
+        py::print("ValueError", tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(85);
     } SNK_END_TRY
     SNK_TRY {
         // L87: print(min(fresh(0)))
@@ -662,21 +659,19 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L89: print(e)
         str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(89);
-        py::print(tmp_12);  SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(89);
+        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(89);
     } SNK_END_TRY
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
     list<V*> fresh_4 = sorting_objects::fresh(0);  SNK_KEEP(fresh_4); SNK_CHECK(90);
     fn<bool(V*, V*)> snk_u_12 = lambda_closure_18{};  SNK_KEEP(snk_u_12);
     V* print_arg0_4 = py::list_max_less(fresh_4, snk_u_12, py::init(py::make<V>(), -1, ""));
-            SNK_KEEP(print_arg0_4, fresh_4, snk_u_12); SNK_DROP(fresh_4, snk_u_12);
-            SNK_CHECK_GC(90);
+            SNK_KEEP(print_arg0_4); SNK_DROP(fresh_4, snk_u_12); SNK_CHECK_GC(90);
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
     list<V*> fresh_5 = sorting_objects::fresh(5);  SNK_KEEP(fresh_5); SNK_CHECK(90);
     fn<bool(V*, V*)> snk_u_13 = lambda_closure_19{};  SNK_KEEP(snk_u_13);
     V* print_arg1_4 = py::list_min_less(fresh_5, snk_u_13, py::init(py::make<V>(), -1, ""));
-            SNK_KEEP(print_arg1_4, fresh_5, snk_u_13); SNK_DROP(fresh_5, snk_u_13);
-            SNK_CHECK_GC(90);
+            SNK_KEEP(print_arg1_4); SNK_DROP(fresh_5, snk_u_13); SNK_CHECK_GC(90);
     str print_text0_2 = print_arg0_4->str_();  SNK_DROP(print_arg0_4); SNK_CHECK(90);
     str print_text1_4 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(90);
     py::print(print_text0_2, print_text1_4);  SNK_CHECK_GC(90);
@@ -693,11 +688,11 @@ void snk_h_top()
     fn<bool(Card*, Card*)> snk_u_14 = lambda_closure_22{};  SNK_KEEP(snk_u_14);
     Card* print_arg2_3 = py::list_min_less(sorting_objects::cards, snk_u_14,
             py::init_rooted(py::make<Card>(), 0, ""));
-            SNK_KEEP(print_arg2_3, snk_u_14); SNK_DROP(snk_u_14); SNK_CHECK_GC(92);
+            SNK_KEEP(print_arg2_3); SNK_DROP(snk_u_14); SNK_CHECK_GC(92);
     str print_text1_5 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(92);
     str print_text2_3 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(92);
     py::print(print_arg0_5, print_text1_5, print_text2_3);
-            SNK_KEEP(print_arg0_5); SNK_DROP(print_arg0_5); SNK_CHECK_GC(92);
+            SNK_DROP(print_arg0_5); SNK_CHECK_GC(92);
     // L93: print(
     //          sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
     //          max(Point(1, 2.0), Point(3, 0.0)),

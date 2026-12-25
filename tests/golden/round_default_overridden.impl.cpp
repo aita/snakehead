@@ -113,8 +113,7 @@ void snk_h_top()
     }
     Int dflt_ZuZuround_Zu_2 = b_obj.make()->snk_h_dflt_ZuZuround_Zu(1, 7);
             SNK_KEEP(dflt_ZuZuround_Zu_2); SNK_CHECK_GC(14);
-    py::print(comp, comp_2, dflt_ZuZuround_Zu_2);
-            SNK_KEEP(comp_2, comp, dflt_ZuZuround_Zu_2); SNK_DROP(comp_2, comp); SNK_CHECK_GC(14);
+    py::print(comp, comp_2, dflt_ZuZuround_Zu_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(14);
 
     round_default_overridden::ys = py::stored_global<list<B*>>(
             list<B*>{py::make<B>(), py::make<C>(), py::make<D>()});
@@ -137,8 +136,7 @@ void snk_h_top()
             comp_4.append(_round_2);
         }
     }
-    py::print(comp_3, comp_4);
-            SNK_KEEP(comp_4, comp_3); SNK_DROP(comp_4, comp_3); SNK_CHECK_GC(27);
+    py::print(comp_3, comp_4);  SNK_DROP(comp_4, comp_3); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (round_default_overridden.py's top): it runs once, at the first

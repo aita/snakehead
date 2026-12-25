@@ -55,8 +55,7 @@ void f()
             Any print_arg1 = result_1;  SNK_KEEP(print_arg1); SNK_DROP(result_1);
             str print_text0 = py::exception_str(s_2);  SNK_KEEP(print_text0); SNK_CHECK_GC(11);
             py::print(print_text0, print_arg1);
-                    SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
-                    SNK_CHECK_GC(11);
+                    SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(11);
         } SNK_FINALLY {
             // L10: except ValueError as s:
             //          print(s, rd())
@@ -67,11 +66,11 @@ void f()
     SNK_TRY {
         // L13: print(rd())
         Any result_2 = rd();  SNK_KEEP(result_2); SNK_CHECK_GC(13);
-        py::print(result_2);  SNK_KEEP(result_2); SNK_DROP(result_2); SNK_CHECK_GC(13);
+        py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(13);
     } SNK_EXCEPT(NameError, e) {
         // L15: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(15);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
@@ -119,7 +118,7 @@ void k()
     } SNK_EXCEPT(NameError, x) {
         // L33: print(x)
         str tmp_4 = py::exception_str(x);  SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
-        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(33);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 

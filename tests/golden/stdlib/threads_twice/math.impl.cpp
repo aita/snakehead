@@ -149,7 +149,7 @@ double fsum(Iterator<double>* seq)
                 SNK_KEEP(j_from_1, j_to_1);
         if (j_cut_1) {
             py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                    SNK_KEEP(j_range_1, j_from_1, j_to_1);
+                    SNK_KEEP(j_range_1);
             Int j_big_1;  SNK_KEEP(j_big_1);
             for (; j_range_1.next(j_big_1); ) {  SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1);
                 y = partials.unchecked(j_big_1.value());

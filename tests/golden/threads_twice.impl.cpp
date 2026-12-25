@@ -140,11 +140,11 @@ Int joined(list<str> words, Int rounds)
                     (str) text, (list<str>) tmp_1, (str) part, (list<str>) tmp_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(68);
-            str text = str(",").join(words);  SNK_KEEP(text, words);
+            str text = str(",").join(words);  SNK_KEEP(text);
             // L70: for part in text.split(","):
             //          if part not in ("", "word", "another word", "x"):
             //              bad += 1
@@ -161,7 +161,7 @@ Int joined(list<str> words, Int rounds)
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(68);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
-                str text = str(",").join(words);  SNK_KEEP(text, words);
+                str text = str(",").join(words);  SNK_KEEP(text);
                 // L70: for part in text.split(","):
                 //          if part not in ("", "word", "another word", "x"):
                 //              bad += 1
@@ -207,7 +207,7 @@ Int extremes(list<Int> nums, Int rounds)
             SNK_ROOTS(nums, bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(78);
@@ -215,8 +215,7 @@ Int extremes(list<Int> nums, Int rounds)
                 // L80: if not 1 <= min(nums, key=key_of) <= 100:
                 //          bad += 1
                 bool chain_1 = false;
-                Int tmp_1 = py::list_min_by(nums, threads_twice::key_of);
-                        SNK_KEEP(nums); SNK_CHECK(80);
+                Int tmp_1 = py::list_min_by(nums, threads_twice::key_of);  SNK_CHECK(80);
                 Int tmp_2 = tmp_1;
                 chain_1 = 1 <= tmp_2;
                 if (chain_1) {
@@ -228,8 +227,7 @@ Int extremes(list<Int> nums, Int rounds)
                 // L82: if not 1 <= max(nums, key=key_of) <= 100:
                 //          bad += 1
                 bool chain_2 = false;
-                Int tmp_3 = py::list_max_by(nums, threads_twice::key_of);
-                        SNK_KEEP(nums); SNK_CHECK(82);
+                Int tmp_3 = py::list_max_by(nums, threads_twice::key_of);  SNK_CHECK(82);
                 Int tmp_4 = tmp_3;
                 chain_2 = 1 <= tmp_4;
                 if (chain_2) {
@@ -241,7 +239,7 @@ Int extremes(list<Int> nums, Int rounds)
                 // L84: if not 1 <= min(nums) <= 100:
                 //          bad += 1
                 bool chain_3 = false;
-                Int tmp_5 = py::list_min(nums);  SNK_KEEP(nums); SNK_CHECK(84);
+                Int tmp_5 = py::list_min(nums);  SNK_CHECK(84);
                 Int tmp_6 = tmp_5;
                 chain_3 = 1 <= tmp_6;
                 if (chain_3) {
@@ -255,8 +253,7 @@ Int extremes(list<Int> nums, Int rounds)
             // L88: if not 1 <= min(nums, key=key_of, default=1) <= 100:
             //          bad += 1
             bool chain_4 = false;
-            Int tmp_7 = py::list_min_by(nums, threads_twice::key_of, 1);
-                    SNK_KEEP(nums); SNK_CHECK(88);
+            Int tmp_7 = py::list_min_by(nums, threads_twice::key_of, 1);  SNK_CHECK(88);
             Int tmp_8 = tmp_7;
             chain_4 = 1 <= tmp_8;
             if (chain_4) {
@@ -267,7 +264,7 @@ Int extremes(list<Int> nums, Int rounds)
             }
             // L90: if not 1 <= max(nums, default=1) <= 100:
             //          bad += 1
-            Int tmp_9 = py::list_max_or(nums, 1);  SNK_KEEP(nums);
+            Int tmp_9 = py::list_max_or(nums, 1);
             if (!(1 <= tmp_9 && tmp_9 <= 100)) {
                 bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
             }
@@ -281,8 +278,7 @@ Int extremes(list<Int> nums, Int rounds)
                     // L80: if not 1 <= min(nums, key=key_of) <= 100:
                     //          bad += 1
                     bool chain_5 = false;
-                    Int tmp_10 = py::list_min_by(nums, threads_twice::key_of);
-                            SNK_KEEP(nums); SNK_CHECK(80);
+                    Int tmp_10 = py::list_min_by(nums, threads_twice::key_of);  SNK_CHECK(80);
                     Int tmp_11 = tmp_10;
                     chain_5 = 1 <= tmp_11;
                     if (chain_5) {
@@ -294,8 +290,7 @@ Int extremes(list<Int> nums, Int rounds)
                     // L82: if not 1 <= max(nums, key=key_of) <= 100:
                     //          bad += 1
                     bool chain_6 = false;
-                    Int tmp_12 = py::list_max_by(nums, threads_twice::key_of);
-                            SNK_KEEP(nums); SNK_CHECK(82);
+                    Int tmp_12 = py::list_max_by(nums, threads_twice::key_of);  SNK_CHECK(82);
                     Int tmp_13 = tmp_12;
                     chain_6 = 1 <= tmp_13;
                     if (chain_6) {
@@ -307,7 +302,7 @@ Int extremes(list<Int> nums, Int rounds)
                     // L84: if not 1 <= min(nums) <= 100:
                     //          bad += 1
                     bool chain_7 = false;
-                    Int tmp_14 = py::list_min(nums);  SNK_KEEP(nums); SNK_CHECK(84);
+                    Int tmp_14 = py::list_min(nums);  SNK_CHECK(84);
                     Int tmp_15 = tmp_14;
                     chain_7 = 1 <= tmp_15;
                     if (chain_7) {
@@ -321,8 +316,7 @@ Int extremes(list<Int> nums, Int rounds)
                 // L88: if not 1 <= min(nums, key=key_of, default=1) <= 100:
                 //          bad += 1
                 bool chain_8 = false;
-                Int tmp_16 = py::list_min_by(nums, threads_twice::key_of, 1);
-                        SNK_KEEP(nums); SNK_CHECK(88);
+                Int tmp_16 = py::list_min_by(nums, threads_twice::key_of, 1);  SNK_CHECK(88);
                 Int tmp_17 = tmp_16;
                 chain_8 = 1 <= tmp_17;
                 if (chain_8) {
@@ -333,7 +327,7 @@ Int extremes(list<Int> nums, Int rounds)
                 }
                 // L90: if not 1 <= max(nums, default=1) <= 100:
                 //          bad += 1
-                Int tmp_18 = py::list_max_or(nums, 1);  SNK_KEEP(nums);
+                Int tmp_18 = py::list_max_or(nums, 1);
                 if (!(1 <= tmp_18 && tmp_18 <= 100)) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
@@ -380,7 +374,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                     (py::shadow::ErasedWide) held_4, (Int) item_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(97);
@@ -388,8 +382,8 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
             // L98: for n in sorted(set(nums) | set(frozenset(nums))):
             //          if not 1 <= n <= 100:
             //              bad += 1
-            set<Int> tmp_1 = py::set_of(nums);  SNK_KEEP(tmp_1, nums); SNK_CHECK(98);
-            frozenset<Int> tmp_2 = py::frozenset_of(nums);  SNK_KEEP(nums); SNK_CHECK(98);
+            set<Int> tmp_1 = py::set_of(nums);  SNK_KEEP(tmp_1); SNK_CHECK(98);
+            frozenset<Int> tmp_2 = py::frozenset_of(nums);  SNK_CHECK(98);
             set<Int> tmp_3 = py::set_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(98);
             {
                 auto held = (tmp_1 | tmp_3).sorted();  SNK_KEEP(held);
@@ -404,7 +398,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
             // L101: for n in reversed(nums):
             //           if not 1 <= n <= 100:
             //               bad += 1
-            Iterator<Int>* generator_3 = py::reversed_list(nums);  SNK_KEEP(generator_3, nums);
+            Iterator<Int>* generator_3 = py::reversed_list(nums);  SNK_KEEP(generator_3);
             while (generator_3->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(101);
                 if (!(1 <= n && n <= 100)) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
@@ -416,8 +410,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
             //           if not (1 <= a <= 100 and 1 <= b <= 100):
             //               bad += 1
             Iterator<std::pair<Int, Int>>* generator_4 =
-                    py::zip_iter(py::iter_list(nums), py::iter_list(nums));
-                    SNK_KEEP(generator_4, nums);
+                    py::zip_iter(py::iter_list(nums), py::iter_list(nums));  SNK_KEEP(generator_4);
             while (generator_4->next(item104_12)) {  SNK_KEEP(item104_12); SNK_GC_POLL(104);
                 auto held_2 = item104_12;  SNK_KEEP(held_2);
                 auto& [a, b] = held_2;
@@ -425,11 +418,10 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
             }
-                    SNK_KEEP(item104_12); SNK_DROP(generator_4, item104_12); SNK_CHECK(104);
+                    SNK_DROP(generator_4, item104_12); SNK_CHECK(104);
             // L107: s = sum(floats, 0.0) + math.fsum(floats)
-            double tmp_4 = py::list_fsum(floats, 0.0);  SNK_KEEP(floats);
-            double fsum_1 = ::snk::math::fsum(py::iter_list(floats));
-                    SNK_KEEP(floats); SNK_CHECK(107);
+            double tmp_4 = py::list_fsum(floats, 0.0);
+            double fsum_1 = ::snk::math::fsum(py::iter_list(floats));  SNK_CHECK(107);
             double s = tmp_4 + fsum_1;
             // L108: if s < 0 or s != int(s):
             //           bad += 1
@@ -443,7 +435,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
             }
             // L110: if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
             //           bad += 1
-            if (py::len(py::sorted(nums, false)) != 0) {  SNK_KEEP(nums);
+            if (py::len(py::sorted(nums, false)) != 0) {
                 bool chain_1 = false;
                 Int item_1{};
                 SNK_REQUIRE(py::sorted(nums + list<Int>{1}, false).item(0, item_1), 110);
@@ -456,7 +448,6 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 if (!chain_1) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
-            } else {  SNK_KEEP(nums);
             }
         }
                 SNK_GC();
@@ -468,8 +459,8 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 // L98: for n in sorted(set(nums) | set(frozenset(nums))):
                 //          if not 1 <= n <= 100:
                 //              bad += 1
-                set<Int> tmp_7 = py::set_of(nums);  SNK_KEEP(tmp_7, nums); SNK_CHECK(98);
-                frozenset<Int> tmp_8 = py::frozenset_of(nums);  SNK_KEEP(nums); SNK_CHECK(98);
+                set<Int> tmp_7 = py::set_of(nums);  SNK_KEEP(tmp_7); SNK_CHECK(98);
+                frozenset<Int> tmp_8 = py::frozenset_of(nums);  SNK_CHECK(98);
                 set<Int> tmp_9 = py::set_of(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(98);
                 {
                     auto held_3 = (tmp_7 | tmp_9).sorted();  SNK_KEEP(held_3);
@@ -484,7 +475,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 // L101: for n in reversed(nums):
                 //           if not 1 <= n <= 100:
                 //               bad += 1
-                Iterator<Int>* generator_1 = py::reversed_list(nums);  SNK_KEEP(generator_1, nums);
+                Iterator<Int>* generator_1 = py::reversed_list(nums);  SNK_KEEP(generator_1);
                 while (generator_1->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(101);
                     if (!(1 <= n && n <= 100)) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
@@ -497,7 +488,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 //               bad += 1
                 Iterator<std::pair<Int, Int>>* generator_2 =
                         py::zip_iter(py::iter_list(nums), py::iter_list(nums));
-                        SNK_KEEP(generator_2, nums);
+                        SNK_KEEP(generator_2);
                 while (generator_2->next(item104_12)) {  SNK_KEEP(item104_12); SNK_GC_POLL(104);
                     auto held_4 = item104_12;  SNK_KEEP(held_4);
                     auto& [a, b] = held_4;
@@ -505,11 +496,10 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
                 }
-                        SNK_KEEP(item104_12); SNK_DROP(generator_2, item104_12); SNK_CHECK(104);
+                        SNK_DROP(generator_2, item104_12); SNK_CHECK(104);
                 // L107: s = sum(floats, 0.0) + math.fsum(floats)
-                double tmp_10 = py::list_fsum(floats, 0.0);  SNK_KEEP(floats);
-                double fsum_2 = ::snk::math::fsum(py::iter_list(floats));
-                        SNK_KEEP(floats); SNK_CHECK(107);
+                double tmp_10 = py::list_fsum(floats, 0.0);
+                double fsum_2 = ::snk::math::fsum(py::iter_list(floats));  SNK_CHECK(107);
                 double s = tmp_10 + fsum_2;
                 // L108: if s < 0 or s != int(s):
                 //           bad += 1
@@ -523,7 +513,7 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 }
                 // L110: if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
                 //           bad += 1
-                if (py::len(py::sorted(nums, false)) != 0) {  SNK_KEEP(nums);
+                if (py::len(py::sorted(nums, false)) != 0) {
                     bool chain_2 = false;
                     Int item_2{};
                     SNK_REQUIRE(py::sorted(nums + list<Int>{1}, false).item(0, item_2), 110);
@@ -536,7 +526,6 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                     if (!chain_2) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
-                } else {  SNK_KEEP(nums);
                 }
             }
         }
@@ -561,7 +550,7 @@ void grow(Box* box, Int n)
                     (bytearray) old_2, (bytearray) old_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(116);
@@ -601,7 +590,7 @@ void grow_global(Int n)
                     (bytearray) old_2, (bytearray) old_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(122);
@@ -642,18 +631,18 @@ void take_out(list<Key*> xs, Int n)
             SNK_ROOTS(xs, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(127);
-            py::py_remove(xs, py::init(py::make<Key>(), 1));  SNK_KEEP(xs); SNK_CHECK(128);
+            py::py_remove(xs, py::init(py::make<Key>(), 1));  SNK_CHECK(128);
         }
                 SNK_GC();
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(127);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
-                py::py_remove(xs, py::init(py::make<Key>(), 1));  SNK_KEEP(xs); SNK_CHECK(128);
+                py::py_remove(xs, py::init(py::make<Key>(), 1));  SNK_CHECK(128);
             }
         }
     }
@@ -676,14 +665,13 @@ void lambda_closure_0::operator()()
                     // L145: each.xs[-1] for held in HELD for each in held.values())))]
                     Int item_1{};
                     SNK_REQUIRE(py::load(each->xs).item(-1, item_1), 145);
-                    sum_of_comp += item_1;
-                            SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+                    sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
                 }
             }
                     SNK_CHECK(145);
         }
     }
-    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(145);
+    py::print(sum_of_comp);  SNK_CHECK_GC(145);
 }
 
 // L131: def main() -> None:
@@ -722,8 +710,7 @@ void main()
             150);  SNK_KEEP(extremes_1); SNK_CHECK(135);
     Int collected_1 = threads_twice::collected(py::load(py::load_global(threads_twice::BOX)->nums),
             py::load(py::load_global(threads_twice::BOX)->floats), 100);  SNK_CHECK(135);
-    py::print(joined_1, extremes_1, collected_1);
-            SNK_KEEP(extremes_1, joined_1); SNK_CHECK_GC(135);
+    py::print(joined_1, extremes_1, collected_1);  SNK_CHECK_GC(135);
     py::store(py::load_global(threads_twice::BOX)->stop, true);
     changer->join(Optional<double>{py::nothing});  SNK_DROP(changer); SNK_CHECK(137);
 
@@ -776,7 +763,7 @@ void main()
             comp.append(tmp_3, py::Asked{comp_own_1});
         }
     }
-    py::print(tmp_2, comp);  SNK_KEEP(comp, tmp_2); SNK_DROP(comp); SNK_CHECK_GC(150);
+    py::print(tmp_2, comp);  SNK_DROP(comp); SNK_CHECK_GC(150);
 
     bytearray alias = py::load(py::load_global(threads_twice::BOX)->raw);  SNK_KEEP(alias);
     bytearray top = py::load_global(threads_twice::RAW);  SNK_KEEP(top);

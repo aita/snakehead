@@ -49,8 +49,7 @@ void work(Int i, ::snk::_zstd::ZstdDict* dictionary, ::snk::_zstd::ZstdCompresso
             bool and_1 = good;
             if (and_1) {
                 bytes decompress_1 = ::snk::_zstd::decompress(packed, py::box(dictionary),
-                        Optional<dict<Int, Int>>{py::nothing});
-                        SNK_KEEP(dictionary); SNK_CHECK(16);
+                        Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(16);
                 bytes item_2{};
                 SNK_REQUIRE(py::load_global(threads_zstd::DATA).item(i, item_2), 16);
                 and_1 = decompress_1 == item_2;
@@ -136,12 +135,12 @@ void main()
     {
         auto held = py::load_global(threads_zstd::DATA);  SNK_KEEP(held);
         for (bytes data : held) {  SNK_KEEP(data); SNK_GC_POLL(33);
-            comp_3.append(whole.count(data), py::Asked{comp_own_1});  SNK_KEEP(data);
+            comp_3.append(whole.count(data), py::Asked{comp_own_1});
         }
     }
             SNK_DROP(whole);
     py::print(py::load_global(threads_zstd::found), snk_u, comp_3);
-            SNK_KEEP(comp_3, snk_u); SNK_DROP(comp_3); SNK_CHECK_GC(33);
+            SNK_DROP(comp_3); SNK_CHECK_GC(33);
 }
 
 // threads_zstd.py's top, which the initialisation runs.

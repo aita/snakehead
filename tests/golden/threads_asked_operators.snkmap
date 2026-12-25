@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_asked_operators.cppm threads_asked_operators.py
 33 23 class W:
 file threads_asked_operators.impl.cpp threads_asked_operators.py
@@ -108,161 +108,161 @@ f 69 75 41 __repr__
 119 18 xs.append(1)
 120 19 if len(xs) > 300:
 121 20 del xs[8:]
-f 79 129 14 grow
-132 49 def contains(xs: list[int], ws: list[W], w: W) -> int:
-136 50 bad = 0
-143 51 for i in range(N):
-159 52 if i == 1000 and w in ws:
-162 53 bad += 1
-165 54 xs[0] = i
-168 55 if xs[0] != i:
-171 56 bad += 1
-181 52 if i == 1000 and w in ws:
-184 53 bad += 1
-187 54 xs[0] = i
-190 55 if xs[0] != i:
-193 56 bad += 1
-198 57 return bad
-f 133 199 49 contains
-202 60 def index(xs: list[int], ws: list[W], w: W) -> int:
-206 61 bad = 0
-213 62 for i in range(N):
-229 63 if i == 1000 and ws.count(w) == 9:
-232 64 bad += 1
-235 65 xs[0] = i
-238 66 if xs[0] != i:
-241 67 bad += 1
-251 63 if i == 1000 and ws.count(w) == 9:
-254 64 bad += 1
-257 65 xs[0] = i
-260 66 if xs[0] != i:
-263 67 bad += 1
-268 68 return bad
-f 203 269 60 index
-272 71 def made_a_set(xs: list[int], ws: list[W]) -> int:
-276 72 bad = 0
-283 73 for i in range(N):
-299 74 if i == 1000 and len(set(ws)) == 9:
-303 75 bad += 1
-306 76 xs[0] = i
-309 77 if xs[0] != i:
-312 78 bad += 1
-322 74 if i == 1000 and len(set(ws)) == 9:
-326 75 bad += 1
-329 76 xs[0] = i
-332 77 if xs[0] != i:
-335 78 bad += 1
-340 79 return bad
-f 273 341 71 made_a_set
-344 82 def set_in_place(xs: list[int], s: set[W], t: set[W]) -> int:
-348 83 bad = 0
-355 84 for i in range(N):
-369 85 if i == 1000:
-370 86 s |= t
-372 87 xs[0] = i
-375 88 if xs[0] != i:
-378 89 bad += 1
-386 85 if i == 1000:
-387 86 s |= t
-389 87 xs[0] = i
-392 88 if xs[0] != i:
-395 89 bad += 1
-400 90 return bad
-f 345 401 82 set_in_place
-404 93 def as_text(xs: list[int], ws: list[W]) -> int:
-408 94 bad = 0
-415 95 for i in range(N):
-431 96 if i == 1000 and repr(ws) == "":
-434 97 bad += 1
-437 98 xs[0] = i
-440 99 if xs[0] != i:
-443 100 bad += 1
-453 96 if i == 1000 and repr(ws) == "":
-456 97 bad += 1
-459 98 xs[0] = i
-462 99 if xs[0] != i:
-465 100 bad += 1
-470 101 return bad
-f 405 471 93 as_text
-474 104 def dict_in_place() -> int:
-480 105 xs = [0] * 8
-481 106 d = SHARED
-482 107 bad = 0
-489 108 for i in range(N):
-502 109 if i == 1000:
-503 110 d |= {"k": xs}
-505 111 xs[0] = i
-508 112 if xs[0] != i:
-511 113 bad += 1
-519 109 if i == 1000:
-520 110 d |= {"k": xs}
-522 111 xs[0] = i
-525 112 if xs[0] != i:
-528 113 bad += 1
-533 114 return bad
-f 475 534 104 dict_in_place
-537 117 def dict_in_a_list() -> int:
-544 118 xs = [0] * 8
-545 119 ds = NESTED
-546 120 bad = 0
-547 121 for i in range(N):
-567 122 if i == 1000:
-569 123 ds[0] |= {"k": xs}
-575 124 xs[0] = i
-578 125 if xs[0] != i:
-581 126 bad += 1
-589 122 if i == 1000:
-591 123 ds[0] |= {"k": xs}
-597 124 xs[0] = i
-600 125 if xs[0] != i:
-603 126 bad += 1
-608 127 return bad
-f 538 609 117 dict_in_a_list
-612 130 def list_in_place() -> int:
-618 131 xs = [0] * 8
-619 132 ls = GIVEN
-620 133 bad = 0
-627 134 for i in range(N):
-640 135 if i == 1000:
-641 136 ls += [xs]
-643 137 xs[0] = i
-646 138 if xs[0] != i:
-649 139 bad += 1
-657 135 if i == 1000:
-658 136 ls += [xs]
-660 137 xs[0] = i
-663 138 if xs[0] != i:
-666 139 bad += 1
-671 140 return bad
-f 613 672 130 list_in_place
-675 143 def main() -> None:
-683 144 t = Thread(target=grow)
-688 145 t.start()
-689 146 for _ in range(3):
-692 147 for how in ("eq", "hash", "repr"):
-695 148 xs = [0] * 8
-696 149 w = W(1, xs, how)
-697 150 ws = [W(2, xs, how), W(3, xs, how)]
-699 151 if how == "eq":
-701 152 print(contains(xs, ws, w), end=" ")
-704 153 xs = [0] * 8
-706 154 print(index(xs, [W(2, xs, how)], W(1, xs, how)), end=" ")
-710 155 elif how == "hash":
-712 156 print(made_a_set(xs, ws), end=" ")
-715 157 xs = [0] * 8
-716 158 quiet = W(5, xs, "")
-718 159 print(set_in_place(xs, {quiet}, {W(6, xs, "eq")}), end=" ")
-726 161 print(as_text(xs, ws), end=" ")
-733 162 print(dict_in_place(), dict_in_a_list(), list_in_place())
-742 163 STOP[0] = True
-743 164 t.join()
-f 676 744 143 main
-747 2 """A loop that stores into a list by index, with an operation in it that gives the list to another thread: by the
-753 8 STOP: list[bool] = [False]
-755 9 SHARED: dict[str, list[int]] = {}
-757 10 NESTED: list[dict[str, list[int]]] = [{}]
-760 11 GIVEN: list[list[int]] = []
-763 46 N = 6000
-765 167 main()
-f 748 766 1 <module>
-770 2 """A loop that stores into a list by index, with an operation in it that gives the list to another thread: by the
+f 79 128 14 grow
+131 49 def contains(xs: list[int], ws: list[W], w: W) -> int:
+135 50 bad = 0
+142 51 for i in range(N):
+158 52 if i == 1000 and w in ws:
+161 53 bad += 1
+164 54 xs[0] = i
+167 55 if xs[0] != i:
+170 56 bad += 1
+180 52 if i == 1000 and w in ws:
+183 53 bad += 1
+186 54 xs[0] = i
+189 55 if xs[0] != i:
+192 56 bad += 1
+197 57 return bad
+f 132 198 49 contains
+201 60 def index(xs: list[int], ws: list[W], w: W) -> int:
+205 61 bad = 0
+212 62 for i in range(N):
+228 63 if i == 1000 and ws.count(w) == 9:
+231 64 bad += 1
+234 65 xs[0] = i
+237 66 if xs[0] != i:
+240 67 bad += 1
+250 63 if i == 1000 and ws.count(w) == 9:
+253 64 bad += 1
+256 65 xs[0] = i
+259 66 if xs[0] != i:
+262 67 bad += 1
+267 68 return bad
+f 202 268 60 index
+271 71 def made_a_set(xs: list[int], ws: list[W]) -> int:
+275 72 bad = 0
+282 73 for i in range(N):
+298 74 if i == 1000 and len(set(ws)) == 9:
+302 75 bad += 1
+305 76 xs[0] = i
+308 77 if xs[0] != i:
+311 78 bad += 1
+321 74 if i == 1000 and len(set(ws)) == 9:
+325 75 bad += 1
+328 76 xs[0] = i
+331 77 if xs[0] != i:
+334 78 bad += 1
+339 79 return bad
+f 272 340 71 made_a_set
+343 82 def set_in_place(xs: list[int], s: set[W], t: set[W]) -> int:
+347 83 bad = 0
+354 84 for i in range(N):
+368 85 if i == 1000:
+369 86 s |= t
+371 87 xs[0] = i
+374 88 if xs[0] != i:
+377 89 bad += 1
+385 85 if i == 1000:
+386 86 s |= t
+388 87 xs[0] = i
+391 88 if xs[0] != i:
+394 89 bad += 1
+399 90 return bad
+f 344 400 82 set_in_place
+403 93 def as_text(xs: list[int], ws: list[W]) -> int:
+407 94 bad = 0
+414 95 for i in range(N):
+430 96 if i == 1000 and repr(ws) == "":
+433 97 bad += 1
+436 98 xs[0] = i
+439 99 if xs[0] != i:
+442 100 bad += 1
+452 96 if i == 1000 and repr(ws) == "":
+455 97 bad += 1
+458 98 xs[0] = i
+461 99 if xs[0] != i:
+464 100 bad += 1
+469 101 return bad
+f 404 470 93 as_text
+473 104 def dict_in_place() -> int:
+479 105 xs = [0] * 8
+480 106 d = SHARED
+481 107 bad = 0
+488 108 for i in range(N):
+501 109 if i == 1000:
+502 110 d |= {"k": xs}
+504 111 xs[0] = i
+507 112 if xs[0] != i:
+510 113 bad += 1
+518 109 if i == 1000:
+519 110 d |= {"k": xs}
+521 111 xs[0] = i
+524 112 if xs[0] != i:
+527 113 bad += 1
+532 114 return bad
+f 474 533 104 dict_in_place
+536 117 def dict_in_a_list() -> int:
+543 118 xs = [0] * 8
+544 119 ds = NESTED
+545 120 bad = 0
+546 121 for i in range(N):
+566 122 if i == 1000:
+568 123 ds[0] |= {"k": xs}
+574 124 xs[0] = i
+577 125 if xs[0] != i:
+580 126 bad += 1
+588 122 if i == 1000:
+590 123 ds[0] |= {"k": xs}
+596 124 xs[0] = i
+599 125 if xs[0] != i:
+602 126 bad += 1
+607 127 return bad
+f 537 608 117 dict_in_a_list
+611 130 def list_in_place() -> int:
+617 131 xs = [0] * 8
+618 132 ls = GIVEN
+619 133 bad = 0
+626 134 for i in range(N):
+639 135 if i == 1000:
+640 136 ls += [xs]
+642 137 xs[0] = i
+645 138 if xs[0] != i:
+648 139 bad += 1
+656 135 if i == 1000:
+657 136 ls += [xs]
+659 137 xs[0] = i
+662 138 if xs[0] != i:
+665 139 bad += 1
+670 140 return bad
+f 612 671 130 list_in_place
+674 143 def main() -> None:
+682 144 t = Thread(target=grow)
+687 145 t.start()
+688 146 for _ in range(3):
+691 147 for how in ("eq", "hash", "repr"):
+694 148 xs = [0] * 8
+695 149 w = W(1, xs, how)
+696 150 ws = [W(2, xs, how), W(3, xs, how)]
+698 151 if how == "eq":
+700 152 print(contains(xs, ws, w), end=" ")
+703 153 xs = [0] * 8
+705 154 print(index(xs, [W(2, xs, how)], W(1, xs, how)), end=" ")
+709 155 elif how == "hash":
+711 156 print(made_a_set(xs, ws), end=" ")
+714 157 xs = [0] * 8
+715 158 quiet = W(5, xs, "")
+717 159 print(set_in_place(xs, {quiet}, {W(6, xs, "eq")}), end=" ")
+725 161 print(as_text(xs, ws), end=" ")
+732 162 print(dict_in_place(), dict_in_a_list(), list_in_place())
+740 163 STOP[0] = True
+741 164 t.join()
+f 675 742 143 main
+745 2 """A loop that stores into a list by index, with an operation in it that gives the list to another thread: by the
+751 8 STOP: list[bool] = [False]
+753 9 SHARED: dict[str, list[int]] = {}
+755 10 NESTED: list[dict[str, list[int]]] = [{}]
+758 11 GIVEN: list[list[int]] = []
+761 46 N = 6000
+763 167 main()
+f 746 764 1 <module>
+768 2 """A loop that stores into a list by index, with an operation in it that gives the list to another thread: by the

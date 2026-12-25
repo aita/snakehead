@@ -112,12 +112,11 @@ void show(list<Money*> parts)
         SNK_REQUIRE(parts.item(0, item_1), 46);
         Money* _sub_1 = t->operator-(item_1);  SNK_DROP(t); SNK_CHECK(46);
         Int snk_u_2 = _sub_1->amount;
-        py::print(snk_u, snk_u_1, snk_u_2);
-                SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK_GC(46);
+        py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(Mismatch, e) {
         // L48: print("mismatch:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print("mismatch:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        py::print("mismatch:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
     } SNK_FINALLY {
         py::print("done");  SNK_GC();
     } SNK_END_TRY
@@ -145,7 +144,7 @@ void snk_h_top()
     } SNK_EXCEPT(Mismatch, e) {
         // L61: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
     } SNK_END_TRY
 }
 

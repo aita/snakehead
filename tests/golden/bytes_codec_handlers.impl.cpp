@@ -31,15 +31,13 @@ void decoded(bytes b, str enc, str errors)
 
     SNK_TRY {
         // L9: print("decode", enc, errors, repr(b.decode(enc, errors)))
-        str tmp_1 = b.decode_named(enc, errors);  SNK_KEEP(tmp_1, enc, errors); SNK_CHECK_GC(9);
-        py::print("decode", enc, errors, py::repr(tmp_1));
-                SNK_KEEP(enc, errors, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        str tmp_1 = b.decode_named(enc, errors);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        py::print("decode", enc, errors, py::repr(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     } SNK_EXCEPT(UnicodeDecodeError, e) {
         // L11: print("decode", enc, errors, e.start, e.end)
         Int tmp_2 = py::unicode_error_start(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
         Int tmp_3 = py::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-        py::print("decode", enc, errors, tmp_2, tmp_3);
-                SNK_KEEP(enc, errors, tmp_2, tmp_3); SNK_CHECK_GC(11);
+        py::print("decode", enc, errors, tmp_2, tmp_3);  SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 
@@ -51,16 +49,13 @@ void encoded(str s, str enc, str errors)
 
     SNK_TRY {
         // L16: print("encode", enc, errors, repr(s.encode(enc, errors)))
-        bytes tmp_1 = py::encode_named(s, enc, errors);
-                SNK_KEEP(tmp_1, s, enc, errors); SNK_CHECK_GC(16);
-        py::print("encode", enc, errors, str(repr_text(tmp_1)));
-                SNK_KEEP(enc, errors, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+        bytes tmp_1 = py::encode_named(s, enc, errors);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+        py::print("encode", enc, errors, str(repr_text(tmp_1)));  SNK_DROP(tmp_1); SNK_CHECK_GC(16);
     } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L18: print("encode", enc, errors, e.start, e.end)
         Int tmp_2 = py::unicode_error_start(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         Int tmp_3 = py::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-        py::print("encode", enc, errors, tmp_2, tmp_3);
-                SNK_KEEP(enc, errors, tmp_2, tmp_3); SNK_CHECK_GC(18);
+        py::print("encode", enc, errors, tmp_2, tmp_3);  SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 
@@ -107,12 +102,12 @@ void main()
     //         "surrogatepass", "strict"]:
     //                  encoded(s, enc, errors)
     str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::format("a", tmp_1, "b");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_2 = py::format("a", tmp_1, "b");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
     str tmp_3 = py::chr(56448);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     str tmp_4 = py::chr(56575);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
     str tmp_5 = py::chr(56385);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
     str tmp_6 = py::format(tmp_3, "x", tmp_4, tmp_5);
-            SNK_KEEP(tmp_6, tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_GC();
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_GC();
     str tmp_7 = py::chr(56553);  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
     {
         auto&& held_3 = list<str>{"café", tmp_2, "caf€", tmp_6,
@@ -138,39 +133,38 @@ void main()
     str bogus = str("bog") + str("us");  SNK_KEEP(bogus); SNK_GC();
     // L33: print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
     str tmp_8 = py::bytes_literal<"\377">().decode_named("latin-1", bogus);
-            SNK_KEEP(tmp_8, bogus); SNK_DROP(bogus); SNK_CHECK_GC(33);
-    py::print("latin-1 decode", py::repr(tmp_8));
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(33);
+            SNK_KEEP(tmp_8); SNK_DROP(bogus); SNK_CHECK_GC(33);
+    py::print("latin-1 decode", py::repr(tmp_8));  SNK_DROP(tmp_8); SNK_CHECK_GC(33);
     // L35: print(repr("caf\xe9".encode("ascii", "ignore")))
     bytes tmp_9 = py::encode_named("café", "ascii", "ignore");  SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
-    py::print(str(repr_text(tmp_9)));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_GC();
+    py::print(str(repr_text(tmp_9)));  SNK_DROP(tmp_9); SNK_GC();
     // L36: print(repr("caf\xe9".encode("ascii", "replace")))
     bytes tmp_10 = py::encode_named("café", "ascii", "replace");
             SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
-    py::print(str(repr_text(tmp_10)));  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_GC();
+    py::print(str(repr_text(tmp_10)));  SNK_DROP(tmp_10); SNK_GC();
     // L37: print(repr("caf€".encode("latin-1", "backslashreplace")))
     bytes tmp_11 = py::encode_named("caf€", "latin-1", "backslashreplace");
             SNK_KEEP(tmp_11); SNK_CHECK_GC(37);
-    py::print(str(repr_text(tmp_11)));  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_GC();
+    py::print(str(repr_text(tmp_11)));  SNK_DROP(tmp_11); SNK_GC();
     // L38: print(repr(b"a\xffb".decode("utf-8", "ignore")))
     str tmp_12 = py::bytes_literal<"a\377b">().decode_named("utf-8", "ignore");
             SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
-    py::print(py::repr(tmp_12));  SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(38);
+    py::print(py::repr(tmp_12));  SNK_DROP(tmp_12); SNK_CHECK_GC(38);
     // L39: print(repr(b"a\xffb".decode("utf-8", "replace")))
     str tmp_13 = py::bytes_literal<"a\377b">().decode_named("utf-8", "replace");
             SNK_KEEP(tmp_13); SNK_CHECK_GC(39);
-    py::print(py::repr(tmp_13));  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(39);
+    py::print(py::repr(tmp_13));  SNK_DROP(tmp_13); SNK_CHECK_GC(39);
     // L40: print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
     str tmp_14 = py::bytes_literal<"a\377b">().decode_named("utf-8", "backslashreplace");
             SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
-    py::print(py::repr(tmp_14));  SNK_KEEP(tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(40);
+    py::print(py::repr(tmp_14));  SNK_DROP(tmp_14); SNK_CHECK_GC(40);
     // L41: print(repr(b"a\xffb".decode("ascii", "replace")))
     str tmp_15 = py::bytes_literal<"a\377b">().decode_named("ascii", "replace");
             SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
-    py::print(py::repr(tmp_15));  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(41);
+    py::print(py::repr(tmp_15));  SNK_DROP(tmp_15); SNK_CHECK_GC(41);
     // L42: print(repr(b"abc".decode("ascii", "strict")))
     str tmp_16 = py::bytes_literal<"abc">().decode_ascii();  SNK_KEEP(tmp_16); SNK_CHECK_GC(42);
-    py::print(py::repr(tmp_16));  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(42);
+    py::print(py::repr(tmp_16));  SNK_DROP(tmp_16); SNK_CHECK_GC(42);
     {
         auto&& held_6 = list<str>{str("ign") + str("ore"), str("repl") + str("ace"),
                 str("backslash") + str("replace")};  SNK_KEEP(held_6); SNK_GC();

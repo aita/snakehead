@@ -46,6 +46,6 @@ f 67 73 26 shown
 152 52 print(len(d), shown(log))
 155 53 pairs: dict[tuple[int, str], int] = {(i, str(i)): i for i in range(30)}
 161 54 print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
-167 55 none: dict[Key, int] = {}
-169 56 print("empty", k in none, shown(log))
-f 77 172 32 main
+166 55 none: dict[Key, int] = {}
+168 56 print("empty", k in none, shown(log))
+f 77 171 32 main

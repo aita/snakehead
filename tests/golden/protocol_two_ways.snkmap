@@ -31,9 +31,9 @@ file protocol_two_ways.impl.cpp protocol_two_ways.py
 49 49 def main() -> None:
 61 50 b = Bag([1, 2])
 64 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
-78 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
-89 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
-98 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
-f 50 104 49 main
-107 57 main()
-f 108 112 1 <module>
+77 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
+87 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
+95 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
+f 50 101 49 main
+104 57 main()
+f 105 109 1 <module>

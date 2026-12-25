@@ -36,7 +36,7 @@ SNK_SMALL Any Q::_make(Any iterable)
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L8: NamedTuple):
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
@@ -58,9 +58,9 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
             (str) snk_u, (str) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k, _dyn_k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     SNK_TRY {
         // L20: print(f(*a, **k))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
@@ -69,12 +69,12 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(20);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(20);
     } SNK_EXCEPT(Exception, e) {
         // L22: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-        py::print(snk_u, tmp_4);  SNK_KEEP(snk_u, tmp_4); SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(22);
+        py::print(snk_u, tmp_4);  SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(22);
     } SNK_END_TRY
 }
 
@@ -287,16 +287,16 @@ void main()
     std::pair<Any, Any> items41_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked41_4}));
             SNK_KEEP(items41_4); SNK_CHECK_GC(41);
-    Any x = std::get<0>(items41_4);  SNK_KEEP(x, items41_4); SNK_GC();
-    Any rest = std::get<1>(items41_4);  SNK_KEEP(rest, items41_4); SNK_GC();
-    py::print(x, rest);  SNK_KEEP(rest, x); SNK_CHECK_GC(42);
+    Any x = std::get<0>(items41_4);  SNK_KEEP(x); SNK_GC();
+    Any rest = std::get<1>(items41_4);  SNK_KEEP(rest); SNK_GC();
+    py::print(x, rest);  SNK_CHECK_GC(42);
     Any unpacked43_4 = q->value;  SNK_KEEP(unpacked43_4);
     std::pair<Any, Any> items43_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "0*1", {unpacked43_4}));
             SNK_KEEP(items43_4); SNK_CHECK_GC(43);
-    rest = std::get<0>(items43_4);  SNK_KEEP(rest, items43_4); SNK_GC();
-    x = std::get<1>(items43_4);  SNK_KEEP(x, items43_4); SNK_GC();
-    py::print(x, rest);  SNK_KEEP(rest, x); SNK_CHECK_GC(44);
+    rest = std::get<0>(items43_4);  SNK_KEEP(rest); SNK_GC();
+    x = std::get<1>(items43_4);  SNK_KEEP(x); SNK_GC();
+    py::print(x, rest);  SNK_CHECK_GC(44);
     // L45: t(lambda: mk._fields)
     Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_5{mk}),
             []() -> const py::dyn::FuncInfo* {

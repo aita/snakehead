@@ -46,9 +46,9 @@ f 52 59 74 inner
 62 82 def main() -> None:
 73 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
 81 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
-89 85 b = Box(3)
-90 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
-98 87 print(show(1, "z"))
-f 63 100 82 main
-103 90 main()
-f 104 108 1 <module>
+87 85 b = Box(3)
+88 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
+96 87 print(show(1, "z"))
+f 63 98 82 main
+101 90 main()
+f 102 106 1 <module>

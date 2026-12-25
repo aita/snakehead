@@ -210,7 +210,10 @@ let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "cont
 let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
     [ "div"; "truediv"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "own::mod"; "own::floordiv"; "floordiv64"; "mod64"; "lshift64";
-      "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
+      "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod"; "ipow"; "delegate" ]
+(* The runtime's other functions that write a local given by name, wherever it stands among the arguments *)
+let writes_args = Hashtbl.create 16
+let () = List.iter (fun f -> Hashtbl.replace writes_args ("snakehead::" ^ f) ()) [ "range_bounds"; "replace" ]
 let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set"; "put" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
@@ -889,11 +892,46 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | _ -> () in
       let rec bindings (xs : C.stmt list) = List.iter (fun x -> binding x; bindings (sub_stmts x)) xs in
       bindings body;
+      (* A value whose method changes it in place, held in its slot by value: a range() loop's
+         snakehead::RangeLoop, whose next() moves its counter (a big integer past the edge) *)
+      let in_place v =
+        match Hashtbl.find_opt slots v with
+        | Some (_, t) -> String.length t >= 20 && String.sub t 0 20 = "snakehead::RangeLoop"
+        | None -> false in
+      (* The locals that one call writes: those it is given by name as out parameters (a generator's next into `out`, a
+         division's result), and a RangeLoop its next() moves. The check mode has the C++ compiler refuse a call that
+         would write another (ex). *)
+      let written (e : C.expr) : string list =
+        let named (a : C.expr) = match a with C.Id v | C.Un ("&", C.Id v) -> [ v ] | _ -> [] in
+        let addressed (a : C.expr) = match a with C.Un ("&", C.Id v) -> [ v ] | _ -> [] in
+        let last xs = match List.rev xs with a :: _ -> named a | [] -> [] in
+        match e with
+        (* an element read into the last argument *)
+        | C.Call (C.Dot (_, ("item" | "item_asked" | "item_proven")), xs) -> last xs
+        | C.Call (C.Id f, xs) when reads_item f -> last xs
+        | C.Call (C.Dot (_, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), _)
+        | C.Call (C.Id "snakehead::text_has", _) -> []
+        (* (a member of a union read, by the union's address: a value class's fields are not assigned) *)
+        | C.Call (C.Id f, _) when starts "std::get_if<" f -> []
+        | C.Call (C.Dot (C.Id v, _), xs) when in_place v -> v :: List.concat_map named xs
+        (* a generator's next, a host's method *)
+        | C.Call (C.Arrow _, xs) -> List.concat_map named xs
+        | C.Call (C.Id f, xs) when Hashtbl.mem result_last (bare f) -> last xs
+        | C.Call (C.Id f, xs) when Hashtbl.mem writes_args (bare f) -> List.concat_map named xs
+        | C.Call (_, xs) -> List.concat_map addressed xs
+        | _ -> [] in
       let rec ex (e : C.expr) : C.expr =
         match e with
         | C.Bin (op, (C.Id name as l), r) when assigns op && slotted name -> root (index name) (C.Bin (op, l, ex r))
         | C.Id _ | C.Line _ | C.Rows _ -> e
-        | C.Call (g, xs) -> C.Call (ex g, List.map ex xs)
+        | C.Call (g, xs) ->
+          (* (the check mode: the C++ compiler refuses a call that writes an argument not among them) *)
+          (* (a character's code, put into its last argument, is a small int: no root) *)
+          let own = match g with C.Id f -> starts "::snk::" f || is_root_fn f | C.Lined _ | C.Dot (_, "code") -> true | _ -> false in
+          let out = if Lazy.force checked && not own then written e else [] in
+          C.Call (ex g, List.map (fun (a : C.expr) -> match a with
+              | C.Id v when Lazy.force checked && not own && v <> "this" && slotted v && not (List.mem v out) -> C.Call (C.Id "std::as_const", [ a ])
+              | _ -> ex a) xs)
         | C.Bin (op, a, b) -> C.Bin (op, ex a, ex b)
         | C.Un (op, a) -> C.Un (op, ex a)
         | C.Dot (a, f) -> C.Dot (ex a, f)
@@ -904,42 +942,16 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.Post (op, a) -> C.Post (op, ex a)
         | C.Lined (id, a) -> C.Lined (id, ex a) in
       let store name = C.s (C.ExprS (root (index name) (C.Id name))) in
-      (* the locals an expression passes to a call by name, which the callee may write (an
-         out parameter: a generator's next into `out`): stored again after it. Also a value
-         whose method changes it in place, held in its slot by value: a range() loop's
-         snakehead::RangeLoop, whose next() moves its counter (a big integer past the edge) *)
-      let in_place v =
-        match Hashtbl.find_opt slots v with
-        | Some (_, t) -> String.length t >= 20 && String.sub t 0 20 = "snakehead::RangeLoop"
-        | None -> false in
+      (* the locals an expression passes to a call that writes them: stored again after it *)
       let outs (e : C.expr) =
         let acc = ref [] in
         let add v = if v <> "this" && slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
-          (* an element read into the last argument *)
-          | C.Call (((C.Dot (_, ("item" | "item_asked" | "item_proven")) | C.Id _) as g), xs) when (match g with C.Id f -> reads_item f | _ -> true) ->
-            (match g with C.Dot (s, _) -> go s | _ -> ());
-            List.iter go xs;
-            (match List.rev xs with C.Id v :: _ -> add v | _ -> ())
-          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
-          | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
-            add v;
-            List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
-          (* a function of the program takes its parameters by value, and an object's
-             construction does not write its arguments *)
-          | C.Call (C.Id f, xs) when starts "::snk::" f || is_dyn_operation f || f = "snakehead::init" || f = "snakehead::init_rooted" -> List.iter go xs
-          | C.Call (C.Lined (k, g), xs) when k < 0 -> go g; List.iter go xs
-          (* the runtime's operations write no argument but the last, where that takes the result;
-             not so replace(v, now) and range_bounds, as any other call below *)
-          | C.Call ((C.Id f | C.Dot (_, f)) as g, xs)
-            when reach_of g = Quiet && not (List.mem f [ "snakehead::range_bounds"; "snakehead::replace"; "snakehead::drop" ]) ->
-            (match g with C.Dot (a, _) -> go a | _ -> ());
-            List.iter go xs;
-            (match List.rev xs with (C.Id v | C.Un ("&", C.Id v)) :: _ when Hashtbl.mem result_last (bare f) -> add v | _ -> ())
           | C.Call (g, xs) ->
-            go g;
-            List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
+            List.iter add (written e);
+            (match g with C.Id _ -> () | _ -> go g);
+            List.iter go xs
           | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c
@@ -1072,6 +1084,14 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
               | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
             let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
+            (* (no store of a local whose slot is emptied right after it) *)
+            let x = if gone = [] then x else List.filter_map (fun (s : C.stmt) -> match s.st with
+                | C.ExprS (C.Call (C.Id f, [ C.Id _; v ])) when starts root_fn f -> (
+                  match v with
+                  | C.Id n when List.mem n gone && slotted n -> None
+                  | C.Bin (_, C.Id n, _) when List.mem n gone && slotted n -> Some { s with C.st = C.ExprS v }
+                  | _ -> Some s)
+                | _ -> Some s) x in
             x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
@@ -1094,9 +1114,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.ExprS e -> { x with st = C.ExprS (ex e) } :: restore [ e ]
         | C.Return e -> [ { x with st = C.Return (Option.map ex e) } ]
         | C.If (c, a, d) -> let r = restore [ c ] in
-          let a = blk a in
-          let d = blk d in
-          [ { x with st = C.If (ex c, r @ a, r @ d) } ]
+          let a' = blk a in
+          let d' = blk d in
+          (* (where the branch leaves, what the condition wrote is stored after the if and not in an else of its own) *)
+          if r <> [] && d = [] && leaves a then { x with st = C.If (ex c, r @ a', []) } :: r
+          else [ { x with st = C.If (ex c, r @ a', r @ d') } ]
         | C.Check (c, s) -> { x with st = C.Check (ex c, one s) } :: restore [ c ]
         | C.Test (C.TRequire (ok, l)) -> { x with st = C.Test (C.TRequire (ex ok, l)) } :: restore [ ok ]
         | C.While (c, a) -> let r = restore [ c ] in { x with st = C.While (ex c, r @ loop a) } :: r

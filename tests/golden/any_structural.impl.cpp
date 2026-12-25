@@ -96,84 +96,71 @@ str classify(Any v)
             (Version*) tmp_13, (str) value_4, (Span*) tmp_14, (str) tmp_15, (Span*) tmp_16,
             (str) tmp_17);
 
-    if (py::any_is_object<Square>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Square>(v)) {
         // L52: return f"Square({v.sides})"
-        Square* tmp_1 = py::unbox_object<Square>(v, nullptr);  SNK_KEEP(tmp_1, v); SNK_CHECK_GC(52);
+        Square* tmp_1 = py::unbox_object<Square>(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         str value_1 = py::format("Square(", tmp_1->sides, ")");
                 SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
         return value_1;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Polygon>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Polygon>(v)) {
         // L54: return f"Polygon({v.name}, {v.sides})"
-        Polygon* tmp_2 = py::unbox_object<Polygon>(v, nullptr);
-                SNK_KEEP(tmp_2, v); SNK_CHECK_GC(54);
+        Polygon* tmp_2 = py::unbox_object<Polygon>(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
         str tmp_3 = tmp_2->name;  SNK_KEEP(tmp_3);
-        Polygon* tmp_4 = py::unbox_object<Polygon>(v, nullptr);
-                SNK_KEEP(tmp_4, v); SNK_CHECK_GC(54);
+        Polygon* tmp_4 = py::unbox_object<Polygon>(v, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
         str value_2 = py::format("Polygon(", tmp_3, ", ", tmp_4->sides, ")");
-                SNK_KEEP(value_2, tmp_3); SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(54);
+                SNK_KEEP(value_2); SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(54);
         return value_2;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Shape>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Shape>(v)) {
         // L56: return f"Shape({v.name})"
-        Shape* tmp_5 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_5, v); SNK_CHECK_GC(56);
+        Shape* tmp_5 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
         return py::format("Shape(", tmp_5->name, ")");
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Release>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Release>(v)) {
         // L58: return f"Release({v.title}, {v.major}.{v.minor})"
-        Release* tmp_6 = py::unbox_object<Release>(v, nullptr);
-                SNK_KEEP(tmp_6, v); SNK_CHECK_GC(58);
+        Release* tmp_6 = py::unbox_object<Release>(v, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(58);
         str tmp_7 = tmp_6->title;  SNK_KEEP(tmp_7);
-        Release* tmp_8 = py::unbox_object<Release>(v, nullptr);
-                SNK_KEEP(tmp_8, v); SNK_CHECK_GC(58);
+        Release* tmp_8 = py::unbox_object<Release>(v, nullptr);  SNK_KEEP(tmp_8); SNK_CHECK_GC(58);
         Int tmp_9 = py::int_text(tmp_8->major);  SNK_KEEP(tmp_9); SNK_CHECK_GC(58);
         Release* tmp_10 = py::unbox_object<Release>(v, nullptr);
-                SNK_KEEP(tmp_10, v); SNK_CHECK_GC(58);
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(58);
         str value_3 = py::format("Release(", tmp_7, ", ", tmp_9, ".", tmp_10->minor, ")");
-                SNK_KEEP(value_3, tmp_7, tmp_9); SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8);
-                SNK_CHECK_GC(58);
+                SNK_KEEP(value_3); SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(58);
         return value_3;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Version>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Version>(v)) {
         // L60: return f"Version({v.major}.{v.minor})"
         Version* tmp_11 = py::unbox_object<Version>(v, nullptr);
-                SNK_KEEP(tmp_11, v); SNK_CHECK_GC(60);
+                SNK_KEEP(tmp_11); SNK_CHECK_GC(60);
         Int tmp_12 = py::int_text(tmp_11->major);  SNK_KEEP(tmp_12); SNK_CHECK_GC(60);
         Version* tmp_13 = py::unbox_object<Version>(v, nullptr);
-                SNK_KEEP(tmp_13, v); SNK_CHECK_GC(60);
+                SNK_KEEP(tmp_13); SNK_CHECK_GC(60);
         str value_4 = py::format("Version(", tmp_12, ".", tmp_13->minor, ")");
-                SNK_KEEP(value_4, tmp_12); SNK_DROP(tmp_11, tmp_13); SNK_CHECK_GC(60);
+                SNK_KEEP(value_4); SNK_DROP(tmp_11, tmp_13); SNK_CHECK_GC(60);
         return value_4;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Span>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Span>(v)) {
         // L62: return f"Span({v.label}, {len(v.parts)})"
-        Span* tmp_14 = py::unbox_object<Span>(v, nullptr);  SNK_KEEP(tmp_14, v); SNK_CHECK_GC(62);
+        Span* tmp_14 = py::unbox_object<Span>(v, nullptr);  SNK_KEEP(tmp_14); SNK_CHECK_GC(62);
         str tmp_15 = tmp_14->label;  SNK_KEEP(tmp_15);
-        Span* tmp_16 = py::unbox_object<Span>(v, nullptr);  SNK_KEEP(tmp_16, v); SNK_CHECK_GC(62);
+        Span* tmp_16 = py::unbox_object<Span>(v, nullptr);  SNK_KEEP(tmp_16); SNK_CHECK_GC(62);
         return py::format("Span(", tmp_15, ", ", py::len(tmp_16->parts), ")");
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Oops>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Oops>(v)) {
         return "Oops";
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_str(v)) {  SNK_KEEP(v);
+    if (py::any_is_str(v)) {
         // L66: return "str " + v
-        str tmp_17 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_17, v); SNK_CHECK_GC(66);
+        str tmp_17 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_17); SNK_CHECK_GC(66);
         return "str " + tmp_17;
-    } else {  SNK_KEEP(v);
     }
             SNK_DROP(v); SNK_GC();
     return "other";
@@ -184,14 +171,13 @@ SNK_SMALL str shape_name(Any v)
 {
     SNK_DEF("shape_name", 70, str);  SNK_ROOTS(v, (Shape*) tmp_1, (str) tmp_2, (Shape*) tmp_3);
 
-    if (py::any_is_object<Shape>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Shape>(v)) {
         // L72: return type(v).__name__ + " " + v.name
-        Shape* tmp_1 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_1, v); SNK_CHECK_GC(72);
+        Shape* tmp_1 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
         str tmp_2 = py::type_attr_name(py::type_of(tmp_1));
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
-        Shape* tmp_3 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_3, v); SNK_CHECK_GC(72);
+        Shape* tmp_3 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
         return py::format(tmp_2, " ", tmp_3->name);
-    } else {  SNK_KEEP(v);
     }
             SNK_DROP(v); SNK_GC();
     return "-";
@@ -242,7 +228,7 @@ void main()
             py::box(py::init_rooted(py::make<Release>(), 2, 0, list<str>{"x"}, "big")),
             py::box(py::init_rooted(py::make<Span>(), "s", list<Int>{1, 2, 3})),
             py::box(py::make<Oops>()), py::box(str("text")), py::box(Int(4))};
-            SNK_KEEP(things, polygon_1); SNK_DROP(polygon_1, tmp_1); SNK_GC();
+            SNK_KEEP(things); SNK_DROP(polygon_1, tmp_1); SNK_GC();
     for (Any t : things) {  SNK_KEEP(t); SNK_GC_POLL(93);
         // L94: print(classify(t))
         str classify_1 = any_structural::classify(t);  SNK_CHECK(94);
@@ -255,18 +241,16 @@ void main()
             SNK_KEEP(shape_name_2); SNK_CHECK(95);
     str shape_name_3 = any_structural::shape_name(things.unchecked(3));  SNK_CHECK(95);
     py::print(shape_name_1, shape_name_2, shape_name_3);
-            SNK_KEEP(shape_name_1, shape_name_2); SNK_DROP(shape_name_1, shape_name_2);
-            SNK_CHECK_GC(95);
+            SNK_DROP(shape_name_1, shape_name_2); SNK_CHECK_GC(95);
 
     Any keep = Any();  SNK_KEEP(keep); SNK_GC();
     Any first = things.unchecked(0);  SNK_KEEP(first); SNK_DROP(things);
-    if (py::any_is_object<Polygon>(first)) {  SNK_KEEP(first);
+    if (py::any_is_object<Polygon>(first)) {
         // L100: print("a polygon of", first.sides)
         Polygon* tmp_2 = py::unbox_object<Polygon>(first, nullptr);
-                SNK_KEEP(tmp_2, first); SNK_CHECK_GC(100);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
         py::print("a polygon of", tmp_2->sides);  SNK_DROP(tmp_2); SNK_CHECK_GC(100);
         keep = first;  SNK_KEEP(keep);
-    } else {  SNK_KEEP(first);
     }
             SNK_DROP(first); SNK_GC();
     // L102: print(classify(keep))
@@ -275,29 +259,24 @@ void main()
 
     Any v = py::box(py::init_rooted(release_obj.make(), 3, 1, list<str>(), ""));
             SNK_KEEP(v); SNK_GC();
-    if (py::any_is_object<Version>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Version>(v)) {
         // L106: print(v.major, v.tags, v == Release(3, 1))
-        Version* tmp_3 = py::unbox_object<Version>(v, nullptr);
-                SNK_KEEP(tmp_3, v); SNK_CHECK_GC(106);
+        Version* tmp_3 = py::unbox_object<Version>(v, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(106);
         Int snk_u = tmp_3->major;  SNK_KEEP(snk_u); SNK_DROP(tmp_3);
-        Version* tmp_4 = py::unbox_object<Version>(v, nullptr);
-                SNK_KEEP(tmp_4, v); SNK_CHECK_GC(106);
+        Version* tmp_4 = py::unbox_object<Version>(v, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(106);
         list<str> snk_u_1 = tmp_4->tags;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_4);
-        Version* tmp_5 = py::unbox_object<Version>(v, nullptr);
-                SNK_KEEP(tmp_5, v); SNK_CHECK_GC(106);
+        Version* tmp_5 = py::unbox_object<Version>(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(106);
         py::print(snk_u, snk_u_1,
                 tmp_5->eq_(py::init_rooted(release_obj_1.make(), 3, 1, list<str>(), "")));
-                SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1, tmp_5); SNK_CHECK_GC(106);
-    } else {  SNK_KEEP(v);
+                SNK_DROP(snk_u_1, tmp_5); SNK_CHECK_GC(106);
     }
             SNK_DROP(v); SNK_GC();
 
     Any m = any_structural::mode_of("w");  SNK_KEEP(m); SNK_CHECK(108);
-    if (py::any_is_str(m)) {  SNK_KEEP(m);
+    if (py::any_is_str(m)) {
         // L110: print("mode", m)
-        str tmp_6 = py::unbox_str(m, nullptr);  SNK_KEEP(tmp_6, m); SNK_CHECK_GC(110);
-        py::print("mode", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(110);
-    } else {  SNK_KEEP(m);
+        str tmp_6 = py::unbox_str(m, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(110);
+        py::print("mode", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(110);
     }
             SNK_DROP(m); SNK_GC();
 

@@ -75,7 +75,7 @@ void main()
     {
         auto&& held_2 = list<K*>{a, b, c, a, py::init(py::make<K>(), 1, 5)};  SNK_KEEP(held_2);
         for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(30);
-            s.add(k);  SNK_KEEP(k); SNK_CHECK(31);
+            s.add(k);  SNK_CHECK(31);
             // L32: print(len(s))
             Int tmp_1 = py::len(s);  SNK_CHECK(32);
             py::print(tmp_1);
@@ -96,7 +96,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L40: print("VE", e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
-        py::print("VE", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(40);
+        py::print("VE", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(40);
     } SNK_END_TRY
     // L41: print(len(s))
     Int tmp_7 = py::len(s);  SNK_CHECK(41);
@@ -106,7 +106,7 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L45: print("KE", e)
         str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(45);
-        py::print("KE", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(45);
+        py::print("KE", tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(45);
     } SNK_END_TRY
     // L46: print(len(s))
     Int tmp_9 = py::len(s);  SNK_CHECK(46);
@@ -123,7 +123,7 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L54: print("KE", e)
         str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(54);
-        py::print("KE", tmp_11);  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_CHECK_GC(54);
+        py::print("KE", tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(54);
     } SNK_END_TRY
     set<K*> t = set<K*>{a, py::init(py::make<K>(), 8, 6)};  SNK_KEEP(t); SNK_CHECK(55);
     // L56: u = s | t
@@ -137,7 +137,7 @@ void main()
     Int tmp_14 = py::len(value_3);  SNK_KEEP(tmp_14); SNK_DROP(value_3); SNK_CHECK(57);
     set<K*> value_4 = s ^ t;  SNK_KEEP(value_4); SNK_DROP(s, t); SNK_CHECK_GC(57);
     Int tmp_15 = py::len(value_4);  SNK_DROP(value_4); SNK_CHECK(57);
-    py::print(tmp_12, tmp_13, tmp_14, tmp_15);  SNK_KEEP(tmp_12, tmp_13, tmp_14); SNK_GC();
+    py::print(tmp_12, tmp_13, tmp_14, tmp_15);  SNK_GC();
 }
 
 // set_dunder_calls.py's top, which the initialisation runs.

@@ -193,8 +193,7 @@ void main()
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}, {"b", 2}}},
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 2}, {"a", 1}}});  SNK_CHECK(62);
     py::print(dicts_5, py::py_eq(d, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}}),
-            !py::py_eq(d, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 1}}}));
-            SNK_KEEP(d); SNK_GC();
+            !py::py_eq(d, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 1}}}));  SNK_GC();
     // L63: print(
     //          several([1], [1]),
     //          several({"a": 1}, {"a": 1}),
@@ -261,7 +260,7 @@ void main()
     py::print(py::py_eq(xs, ys), py::py_contains(xs,
             std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}}),
             py::py_contains(xs, std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
-            py::init_rooted(py::make<A>(), 2)}));  SNK_KEEP(xs, ys); SNK_DROP(ys); SNK_GC();
+            py::init_rooted(py::make<A>(), 2)}));  SNK_DROP(ys); SNK_GC();
     // L77: print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
     bool tuples_1 = union_containers_equal::tuples(
             std::variant<Int, std::pair<Int, str>>{std::in_place_index<1>,
@@ -304,8 +303,7 @@ void main()
             std::pair<Optional<dict<str, bool>>, Int>{
             Optional<dict<str, bool>>{py::some, dict<str, bool>{{"k", true}}}, 1}};  SNK_KEEP(nn);
     py::print(union_containers_equal::union_text_(d), xs, zs,
-            union_containers_equal::union_text_(nn));
-            SNK_KEEP(xs, zs); SNK_DROP(d, nn, xs, zs); SNK_CHECK_GC(84);
+            union_containers_equal::union_text_(nn));  SNK_DROP(d, nn, xs, zs); SNK_CHECK_GC(84);
     // L85: print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
     bool partial_1 = union_containers_equal::partial(
             std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_2.make(), 1)},

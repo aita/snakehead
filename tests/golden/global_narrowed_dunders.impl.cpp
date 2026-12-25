@@ -528,7 +528,7 @@ Int loop(Int w)
             }
                     SNK_KEEP(x);
         } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+            py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(269);
         if (returning)
             return result;
@@ -646,7 +646,7 @@ SNK_SMALL Int text_same(Int w)
                 SNK_KEEP(_format_1); SNK_CHECK(329);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 329);
         str value_1 = py::format(_format_1, py::not_none(global_narrowed_dunders::cur)->k);
-                SNK_KEEP(value_1, _format_1); SNK_DROP(_format_1); SNK_CHECK_GC(329);
+                SNK_KEEP(value_1); SNK_DROP(_format_1); SNK_CHECK_GC(329);
         str s = value_1;
         return py::len(s);
     }
@@ -1051,7 +1051,7 @@ Int comprehension(Int w)
             }
                     SNK_KEEP(x);
         } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+            py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(527);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 527);
         return sum_of_comp + py::not_none(global_narrowed_dunders::cur)->k;
@@ -1087,7 +1087,7 @@ SNK_SMALL Int kept_text(Int w)
         str s = str("a") + str("b");  SNK_KEEP(s); SNK_GC();
         // L548: return len(s + str(cur.k))
         str value_1 = py::format(s, global_narrowed_dunders::cur->k);
-                SNK_KEEP(value_1, s); SNK_DROP(s); SNK_CHECK_GC(548);
+                SNK_KEEP(value_1); SNK_DROP(s); SNK_CHECK_GC(548);
         return py::len(value_1);
     }
     return 0;

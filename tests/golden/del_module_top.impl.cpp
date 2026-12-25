@@ -38,7 +38,7 @@ SNK_SMALL void main()
     xs.erase(0);  SNK_CHECK_GC(32);
     d.erase(3);  SNK_CHECK_GC(32);
     xs.erase(0);  SNK_CHECK_GC(32);
-    py::print(xs, d);  SNK_KEEP(d, xs); SNK_DROP(d, xs); SNK_CHECK_GC(33);
+    py::print(xs, d);  SNK_DROP(d, xs); SNK_CHECK_GC(33);
 }
 
 // del_module_top.py's top, which the initialisation runs.
@@ -71,7 +71,7 @@ void snk_h_top()
     } SNK_EXCEPT(KeyError, e) {
         // L24: print("KeyError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        py::print("KeyError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+        py::print("KeyError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     } SNK_END_TRY
     if (py::len(del_module_top::a) == 1) {
         del_module_top::a.erase(0);  SNK_CHECK_GC(26);

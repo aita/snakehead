@@ -86,7 +86,7 @@ void snk_h_top()
     str f_5 = generic_base_match::f(nullptr);  SNK_KEEP(f_5); SNK_CHECK(39);
     py::print(f_1, f_2, f_3, f_4, f_5,
             generic_base_match::g(py::init_rooted(intbox_obj_2.make(), 6)));
-            SNK_KEEP(f_1, f_2, f_3, f_4, f_5); SNK_DROP(f_1, f_2, f_3, f_4, f_5); SNK_CHECK_GC(39);
+            SNK_DROP(f_1, f_2, f_3, f_4, f_5); SNK_CHECK_GC(39);
     generic_base_match::b = py::stored_global<Box<Int>*>(py::init_rooted(py::make<IntBox>(), 8));
             SNK_GC();
     generic_base_match::b->x += 1;
@@ -111,7 +111,7 @@ void snk_h_top()
         }
     }
     py::print(py::is<IntBox>(generic_base_match::b), snk_u, snk_u_1, comp);
-            SNK_KEEP(comp, snk_u, snk_u_1); SNK_DROP(comp); SNK_CHECK_GC(46);
+            SNK_DROP(comp); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (generic_base_match.py's top): it runs once, at the first import of

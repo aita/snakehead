@@ -52,7 +52,7 @@ void flips(Int rounds)
             SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
@@ -106,7 +106,7 @@ void reads(set<str> kinds, list<Int> wrong)
             if (py::load_global(threads_none::cur) != none) {
                 // L38: cur.n = 7
                 Node* value_3 = py::load_global(threads_none::cur);  SNK_KEEP(value_3);
-                SNK_REQUIRE(py::not_none_store_ok(value_3, "n"), 38);  SNK_KEEP(value_3);
+                SNK_REQUIRE(py::not_none_store_ok(value_3, "n"), 38);
                 py::store(py::not_none(value_3)->n, 7);  SNK_DROP(value_3);
             }
         } SNK_EXCEPT(AttributeError, e) {

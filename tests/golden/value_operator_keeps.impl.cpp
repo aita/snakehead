@@ -147,8 +147,7 @@ void main()
         comp_2.append(p_2->n);
     }
             SNK_DROP(nodes);
-    py::print(total, comp, comp_2);
-            SNK_KEEP(comp, comp_2, total); SNK_DROP(comp, comp_2); SNK_CHECK_GC(68);
+    py::print(total, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(68);
 }
 
 // value_operator_keeps.py's top, which the initialisation runs.

@@ -51,7 +51,7 @@ SNK_SMALL void go(Base<Int>* b)
 
     // L43: print(b.look())
     Int look_1 = b->look();  SNK_KEEP(look_1); SNK_DROP(b); SNK_CHECK_GC(43);
-    py::print(look_1);  SNK_KEEP(look_1); SNK_CHECK_GC(43);
+    py::print(look_1);  SNK_CHECK_GC(43);
 }
 
 // L46: def main() -> None:

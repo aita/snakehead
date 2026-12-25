@@ -107,11 +107,10 @@ void main()
     Int snk_u = py::len(ba);  SNK_KEEP(snk_u);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Int b : ba) {  SNK_KEEP(b); SNK_POLL(31);
-        sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(ba);
-    py::print(snk_u, sum_of_comp, py::len(xs), py::list_sum(xs));
-            SNK_KEEP(sum_of_comp, snk_u, xs); SNK_DROP(xs); SNK_CHECK_GC(31);
+    py::print(snk_u, sum_of_comp, py::len(xs), py::list_sum(xs));  SNK_DROP(xs); SNK_CHECK_GC(31);
 }
 
 // threads_repeat.py's top, which the initialisation runs.

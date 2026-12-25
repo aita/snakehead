@@ -327,14 +327,14 @@ file base64.impl.cpp ../../stdlib/base64.py
 786 227 out = bytearray()
 789 228 for i in range(0, len(s), _MAXBINSIZE):
 802 229 out.extend(binascii.b2a_base64(s[i:i + _MAXBINSIZE]))
-816 230 return bytes(out)
-821 233 def decodebytes(s: bytes) -> bytes:
-826 235 return binascii.a2b_base64(s)
-831 14 import binascii
-835 70 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-837 71 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
-840 172 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-847 14 import binascii
+815 230 return bytes(out)
+820 233 def decodebytes(s: bytes) -> bytes:
+825 235 return binascii.a2b_base64(s)
+830 14 import binascii
+834 70 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+836 71 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+839 172 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+846 14 import binascii
 file std_base64.cppm std_base64.py
 file std_base64.impl.cpp std_base64.py
 26 2 import base64
@@ -345,35 +345,35 @@ file std_base64.impl.cpp std_base64.py
 86 8 base64.b64encode(data, b"*&"))
 89 7 print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
 90 8 base64.b64encode(data, b"*&"))
-96 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
-107 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
-112 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
-114 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
-118 11 print(base64.b32encode(data), base64.b32hexencode(data), base64.b16encode(data))
-131 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
-144 13 base64.b16decode(base64.b16encode(data)) == data)
-148 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
-150 13 base64.b16decode(base64.b16encode(data)) == data)
-154 14 print(base64.b85encode(data), base64.b85encode(data, True), base64.b85decode(base64.b85encode(data)) == data)
-170 15 print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) == data)
-182 16 for text in [b"MZXW6===", b"mzxw6===", b"MZXW6==", b"MZXW6YQ", b"1ZXW6===", b"========", b"M1======", b"MY======"]:
-191 17 for fold, mapped in [(False, b"I"), (True, b"L")]:
-203 18 try:
-205 19 print(text, base64.b32decode(text, fold, mapped))
-l 204 212
-214 21 print(text, e)
-l 213 218
-223 22 for text in [b"0A", b"0a", b"0", b"0G"]:
-229 23 try:
-231 24 print(base64.b16decode(text), base64.b16decode(text, True))
-l 230 237
-239 26 print(e)
-l 238 241
-244 27 for text in [b"~~~~~", b"ab,de", b"a", b"abcdefg"]:
-251 28 try:
-253 29 print(base64.b85decode(text))
-l 252 256
-258 31 print(e)
-l 257 260
-f 27 263 1 <module>
-267 2 import base64
+95 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
+106 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
+111 9 print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
+113 10 base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
+117 11 print(base64.b32encode(data), base64.b32hexencode(data), base64.b16encode(data))
+130 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
+143 13 base64.b16decode(base64.b16encode(data)) == data)
+147 12 print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
+149 13 base64.b16decode(base64.b16encode(data)) == data)
+153 14 print(base64.b85encode(data), base64.b85encode(data, True), base64.b85decode(base64.b85encode(data)) == data)
+168 15 print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) == data)
+180 16 for text in [b"MZXW6===", b"mzxw6===", b"MZXW6==", b"MZXW6YQ", b"1ZXW6===", b"========", b"M1======", b"MY======"]:
+189 17 for fold, mapped in [(False, b"I"), (True, b"L")]:
+201 18 try:
+203 19 print(text, base64.b32decode(text, fold, mapped))
+l 202 210
+212 21 print(text, e)
+l 211 215
+220 22 for text in [b"0A", b"0a", b"0", b"0G"]:
+226 23 try:
+228 24 print(base64.b16decode(text), base64.b16decode(text, True))
+l 227 234
+236 26 print(e)
+l 235 238
+241 27 for text in [b"~~~~~", b"ab,de", b"a", b"abcdefg"]:
+248 28 try:
+250 29 print(base64.b85decode(text))
+l 249 253
+255 31 print(e)
+l 254 257
+f 27 260 1 <module>
+264 2 import base64

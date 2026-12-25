@@ -129,13 +129,13 @@ void load(str name)
     } SNK_EXCEPT(TypeError, e) {
         // L13: print("TypeError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(13);
         returning = true;
     } SNK_END_TRY
     if (returning)
         return;
     if (t == none) {
-        py::print(name, "not found");  SNK_KEEP(name); SNK_CHECK_GC(16);
+        py::print(name, "not found");  SNK_CHECK_GC(16);
         return;
     }
     ::snk::addons::Plugin* tcall_value;
@@ -158,11 +158,10 @@ void load(str name)
     }
     ::snk::addons::Plugin* p = tcall_value;  SNK_KEEP(p);
     // L19: print(name, t.__name__, t.__module__, p.run())
-    str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u, t); SNK_GC();
-    str snk_u_1 = py::type_attr_module(t);  SNK_KEEP(snk_u_1, t); SNK_GC();
+    str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u); SNK_GC();
+    str snk_u_1 = py::type_attr_module(t);  SNK_KEEP(snk_u_1); SNK_GC();
     str run_1 = p->run();  SNK_KEEP(run_1); SNK_CHECK(19);
-    py::print(name, snk_u, snk_u_1, run_1);
-            SNK_KEEP(name, run_1, snk_u, snk_u_1); SNK_CHECK_GC(19);
+    py::print(name, snk_u, snk_u_1, run_1);  SNK_CHECK_GC(19);
     SNK_TRY {
         fn<str(str)> rmeth_value;  SNK_KEEP(rmeth_value);
         // L21: shout = reflect.method(p, "shout", str, str)
@@ -203,11 +202,11 @@ void load(str name)
         fn<str(str)> shout = rmeth_value;  SNK_KEEP(shout); SNK_DROP(rmeth_value);
         // L22: print(shout("hi"))
         str result_1 = shout("hi");  SNK_KEEP(result_1); SNK_DROP(shout); SNK_CHECK_GC(22);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(22);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(22);
     } SNK_EXCEPT(AttributeError, e) {
         // L24: print("AttributeError:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-        py::print("AttributeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(24);
+        py::print("AttributeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 

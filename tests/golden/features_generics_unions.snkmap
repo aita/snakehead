@@ -65,18 +65,18 @@ f 106 113 80 lookup
 161 95 print(show(4), show("hi"))
 167 96 print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
 175 97 print(kind(None), kind(5), kind("z"))
-186 99 d: dict[int | str, str] = {1: "one", "two": "two"}
-191 100 print(lookup(d, 1), lookup(d, "two"))
-196 101 vals: list[int | str] = [1, "a", 2]
-199 102 print(vals)
-200 103 for v in vals:
-201 104 if isinstance(v, int):
-202 105 print("n", v + 10)
-204 107 print("s", v.upper())
-209 109 f: Callable[[list[int]], int] = first
-211 110 print(f([7, 8]))
-213 111 u: int | str = 5
-214 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
-f 117 216 84 main
-219 115 main()
-f 220 224 1 <module>
+185 99 d: dict[int | str, str] = {1: "one", "two": "two"}
+190 100 print(lookup(d, 1), lookup(d, "two"))
+195 101 vals: list[int | str] = [1, "a", 2]
+198 102 print(vals)
+199 103 for v in vals:
+200 104 if isinstance(v, int):
+201 105 print("n", v + 10)
+203 107 print("s", v.upper())
+208 109 f: Callable[[list[int]], int] = first
+210 110 print(f([7, 8]))
+212 111 u: int | str = 5
+213 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
+f 117 215 84 main
+218 115 main()
+f 219 223 1 <module>

@@ -146,15 +146,15 @@ void show(A* b)
         // L40: t = f"{b}"
         str _format_1 = b->format_("");  SNK_CHECK(40);
         str t = py::format(_format_1);  SNK_KEEP(t); SNK_GC();
-        py::print("made", t);  SNK_KEEP(t); SNK_CHECK_GC(41);
+        py::print("made", t);  SNK_CHECK_GC(41);
         // L42: t = str(b)
         str _str_1 = b->str_();  SNK_CHECK(42);
         t = _str_1;  SNK_KEEP(t);
-        py::print("made", t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(43);
+        py::print("made", t);  SNK_DROP(t); SNK_CHECK_GC(43);
     } SNK_EXCEPT(ValueError, e) {
         // L45: print("error", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-        py::print("error", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+        py::print("error", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
     } SNK_END_TRY
 }
 
@@ -168,7 +168,7 @@ void showp(P* b)
         // L50: t = f"{b}"
         str _format_1 = b->format_("");  SNK_CHECK(50);
         t = py::format(_format_1);  SNK_KEEP(t); SNK_GC();
-        py::print("made", t);  SNK_KEEP(t); SNK_CHECK_GC(51);
+        py::print("made", t);  SNK_CHECK_GC(51);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(53);
     } SNK_END_TRY
@@ -176,15 +176,15 @@ void showp(P* b)
         // L55: t = str(b)
         str _str_1 = b->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(55);
         t = _str_1;  SNK_KEEP(t); SNK_DROP(_str_1);
-        py::print("made", t);  SNK_KEEP(t); SNK_CHECK_GC(56);
+        py::print("made", t);  SNK_CHECK_GC(56);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(58);
     } SNK_END_TRY
     SNK_TRY {
         // L60: t = repr(b)
-        str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(60);
+        str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
         t = tmp_1;  SNK_KEEP(t); SNK_DROP(tmp_1);
-        py::print("made", t);  SNK_KEEP(t); SNK_CHECK_GC(61);
+        py::print("made", t);  SNK_CHECK_GC(61);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(63);
     } SNK_END_TRY
@@ -434,7 +434,7 @@ void snk_h_top()
         // L79: s = f"{deep}"
         str _format_1 = default_text_raises::deep->format_("");  SNK_KEEP(_format_1); SNK_CHECK(79);
         default_text_raises::s = py::stored_global<str>(py::format(_format_1));
-                SNK_KEEP(_format_1); SNK_DROP(_format_1); SNK_GC();
+                SNK_DROP(_format_1); SNK_GC();
         default_text_raises::snk_h_set_s = true;
         py::print("made");  SNK_GC();
     } SNK_EXCEPT(RecursionError) {

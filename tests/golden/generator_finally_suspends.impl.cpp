@@ -58,7 +58,7 @@ SNK_SMALL bool Scope::exit_(const py::Descriptor* exc_type, BaseException* exc, 
         str snk_u_1 = py::type_attr_name(exc_type);  SNK_KEEP(snk_u_1); SNK_GC();
         str tmp_1 = py::exception_repr_or_none(exc);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
         py::print("exit", snk_u, snk_u_1, tmp_1);
-                SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(27);
+                SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(27);
     }
     return false;
 }
@@ -1035,9 +1035,8 @@ bool delegating_finally::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 104);  SNK_GC();
             state = -1;
@@ -1198,17 +1197,16 @@ void main()
                 SNK_KEEP(index_through_finally_1);
         SNK_TRY {
             while (index_through_finally_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(115);
-                py::print("got", v);  SNK_KEEP(v); SNK_CHECK(116);
+                py::print("got", v);  SNK_CHECK(116);
             }
                     SNK_KEEP(v); SNK_CHECK_GC(115);
         } SNK_FINALLY {
-            py::close_generator(index_through_finally_1);
-                    SNK_KEEP(index_through_finally_1); SNK_GC();
+            py::close_generator(index_through_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(index_through_finally_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
         // L118: print("IndexError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
-        py::print("IndexError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(118);
+        py::print("IndexError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(118);
     } SNK_END_TRY
 
     SNK_TRY {
@@ -1217,17 +1215,16 @@ void main()
                 SNK_KEEP(raise_through_finally_1);
         SNK_TRY {
             while (raise_through_finally_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(121);
-                py::print("got", v);  SNK_KEEP(v); SNK_CHECK(122);
+                py::print("got", v);  SNK_CHECK(122);
             }
                     SNK_KEEP(v); SNK_CHECK_GC(121);
         } SNK_FINALLY {
-            py::close_generator(raise_through_finally_1);
-                    SNK_KEEP(raise_through_finally_1); SNK_GC();
+            py::close_generator(raise_through_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(raise_through_finally_1); SNK_PASS();
     } SNK_EXCEPT(KeyError, e) {
         // L124: print("KeyError:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(124);
-        py::print("KeyError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(124);
+        py::print("KeyError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(124);
     } SNK_END_TRY
 
     SNK_TRY {
@@ -1235,24 +1232,23 @@ void main()
                 py::make<generator_finally_suspends::nested>(list<Int>{1});  SNK_KEEP(nested_1);
         SNK_TRY {
             while (nested_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(127);
-                py::print("got", v);  SNK_KEEP(v); SNK_CHECK(128);
+                py::print("got", v);  SNK_CHECK(128);
             }
                     SNK_KEEP(v); SNK_CHECK_GC(127);
         } SNK_FINALLY {
-            py::close_generator(nested_1);  SNK_KEEP(nested_1); SNK_GC();
+            py::close_generator(nested_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(nested_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
         // L130: print("nested IndexError:", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(130);
-        py::print("nested IndexError:", tmp_3);
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(130);
+        py::print("nested IndexError:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(130);
     } SNK_END_TRY
 
     generator_finally_suspends::caught* caught_1 =
             py::make<generator_finally_suspends::caught>(list<Int>{10, 20});  SNK_KEEP(caught_1);
     while (caught_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(132);
 
-        py::print("got", v);  SNK_KEEP(v); SNK_CHECK(133);
+        py::print("got", v);  SNK_CHECK(133);
     }
             SNK_KEEP(v); SNK_DROP(caught_1); SNK_CHECK_GC(132);
 
@@ -1262,16 +1258,16 @@ void main()
                 SNK_KEEP(with_error_1);
         SNK_TRY {
             while (with_error_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(136);
-                py::print("got", v);  SNK_KEEP(v); SNK_CHECK(137);
+                py::print("got", v);  SNK_CHECK(137);
             }
                     SNK_KEEP(v); SNK_CHECK(136);
         } SNK_FINALLY {
-            py::close_generator(with_error_1);  SNK_KEEP(with_error_1); SNK_GC();
+            py::close_generator(with_error_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(with_error_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
         // L139: print("with IndexError:", e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(139);
-        py::print("with IndexError:", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(139);
+        py::print("with IndexError:", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(139);
     } SNK_END_TRY
 
     generator_finally_suspends::looping* looping_1 =
@@ -1279,11 +1275,11 @@ void main()
     SNK_TRY {
         while (looping_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(141);
 
-            py::print("got", v);  SNK_KEEP(v); SNK_CHECK(142);
+            py::print("got", v);  SNK_CHECK(142);
         }
                 SNK_KEEP(v); SNK_CHECK(141);
     } SNK_FINALLY {
-        py::close_generator(looping_1);  SNK_KEEP(looping_1); SNK_GC();
+        py::close_generator(looping_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(looping_1); SNK_PASS();
 
     SNK_TRY {
@@ -1292,37 +1288,36 @@ void main()
                 SNK_KEEP(delegating_finally_1);
         SNK_TRY {
             while (delegating_finally_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(145);
-                py::print("got", v);  SNK_KEEP(v); SNK_CHECK(146);
+                py::print("got", v);  SNK_CHECK(146);
             }
                     SNK_KEEP(v); SNK_CHECK(145);
         } SNK_FINALLY {
-            py::close_generator(delegating_finally_1);  SNK_KEEP(delegating_finally_1); SNK_GC();
+            py::close_generator(delegating_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(delegating_finally_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
         // L148: print("delegating IndexError:", e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(148);
-        py::print("delegating IndexError:", tmp_5);
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(148);
+        py::print("delegating IndexError:", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(148);
     } SNK_END_TRY
 
     Generator<Int, py::NoneType, py::NoneType>* g =
             py::make<generator_finally_suspends::finished_after>(list<Int>{3});  SNK_KEEP(g);
     // L151: print(next(g))
-    Int tmp_6 = py::next_or_stop(g);  SNK_KEEP(tmp_6, g); SNK_CHECK_GC(151);
-    py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(151);
+    Int tmp_6 = py::next_or_stop(g);  SNK_KEEP(tmp_6); SNK_CHECK_GC(151);
+    py::print(tmp_6);  SNK_CHECK_GC(151);
     SNK_TRY {
-        py::next_or_stop(g);  SNK_KEEP(g); SNK_CHECK_GC(153);
+        py::next_or_stop(g);  SNK_CHECK_GC(153);
     } SNK_EXCEPT(IndexError, e) {
         // L155: print("IndexError:", e)
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(155);
-        py::print("IndexError:", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(155);
+        py::print("IndexError:", tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(155);
     } SNK_END_TRY
     SNK_TRY {
-        py::next_or_stop(g);  SNK_KEEP(g); SNK_CHECK_GC(157);
+        py::next_or_stop(g);  SNK_CHECK_GC(157);
     } SNK_EXCEPT(StopIteration) {
         py::print("finished after the error");  SNK_GC();
     } SNK_END_TRY
-    py::close_by_hand(g);  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(160);
+    py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(160);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

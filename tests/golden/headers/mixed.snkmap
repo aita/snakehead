@@ -238,271 +238,271 @@ file random.cpp ../../stdlib/random.py
 567 261 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
 570 263 if step > 0 and stop > start:
 573 264 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-588 265 if step < 0 and stop < start:
-591 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-609 267 if step == 1:
-610 268 if width > 0:
-612 269 return start + self._randbelow(width)
-616 270 raise ValueError(f"empty range in randrange({start}, {stop})")
-622 271 if step > 0:
-623 272 n = (width + step - 1) // step
-624 273 elif step < 0:
-625 274 n = (width + step + 1) // step
-628 276 raise ValueError("zero step for randrange()")
-630 277 if n <= 0:
-632 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-639 279 return start + step * self._randbelow(n)
-645 281 def randint(self, a: int, b: int) -> int:
-649 283 if b < a:
-651 284 raise ValueError(f"empty range in randint({a}, {b})")
-655 285 n = b - a + 1
-656 286 if n <= 0:  # (past an int of a fixed size)
-658 287 return self._step_below(a, u64(b) - u64(a), u64(1))
-667 288 return a + self._randbelow(n)
-672 292 def _index_below(self, n: int) -> int:
-676 293 if not n:
-678 294 raise IndexError("Cannot choose from an empty sequence")
-682 295 return self._randbelow(n)
-687 297 def _sample_indices(self, n: int, k: int) -> list[int]:
-696 298 if not 0 <= k <= n:
-698 299 raise ValueError("Sample larger than population or is negative")
-701 300 result: list[int] = []
-702 301 setsize = 21  # size of a small set minus size of an empty list
-703 302 if k > 5:
-705 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-716 304 if n <= setsize:
-718 305 pool = list(range(n))
-745 306 for i in range(k):
-757 307 j = self._randbelow(n - i)
-760 308 result.append(pool[j])
-763 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-767 307 j = self._randbelow(n - i)
-769 308 result.append(pool[j])
-772 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-776 311 selected: set[int] = set()
-783 312 for i in range(k):
-795 313 j = self._randbelow(n)
-796 314 while j in selected:
-797 315 j = self._randbelow(n)
-800 316 selected.add(j)
-801 317 result.append(j)
-805 313 j = self._randbelow(n)
-806 314 while j in selected:
-807 315 j = self._randbelow(n)
-810 316 selected.add(j)
-811 317 result.append(j)
-815 318 return result
-820 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-831 322 if cum_weights is None:
-832 323 if weights is None:
-834 324 fn = float(n)
-837 325 return [_math.floor(self.random() * fn) for i in range(k)]
-871 326 cum: list[float] = []
-872 327 total = 0.0
-873 328 for w in weights:
-876 329 total += w
-877 330 cum.append(total)
-880 331 elif weights is not None:
-882 332 raise TypeError("Cannot specify both weights and cumulative weights")
-885 334 cum = cum_weights
-888 335 if len(cum) != n:
-890 336 raise ValueError("The number of weights does not match the population")
-894 337 total = cum[-1] + 0.0
-897 338 if total <= 0.0:
-899 339 raise ValueError("Total of weights must be greater than zero")
-902 340 if not _math.isfinite(total):
-904 341 raise ValueError("Total of weights must be finite")
-907 342 hi = n - 1
-908 343 out: list[int] = []
-920 344 for i in range(k):
-933 345 x = self.random() * total
-935 346 lo = 0
-936 347 top = hi
-937 348 while lo < top:
-938 349 mid = (lo + top) // 2
-939 350 if x < cum[mid]:
-940 351 top = mid
-942 353 lo = mid + 1
-945 354 out.append(lo)
-950 345 x = self.random() * total
-952 346 lo = 0
-953 347 top = hi
-954 348 while lo < top:
-955 349 mid = (lo + top) // 2
-956 350 if x < cum[mid]:
-957 351 top = mid
-959 353 lo = mid + 1
-962 354 out.append(lo)
-965 355 return out
-970 382 def uniform(self, a: float, b: float) -> float:
-975 384 return a + (b - a) * self.random()
-982 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-986 388 u = self.random()
-988 389 if mode is None:
-989 390 c = 0.5
-990 391 elif high == low:
-991 392 return low
-994 394 c = (mode - low) / (high - low)
-998 395 if u > c:
-999 396 u = 1.0 - u
-1000 397 c = 1.0 - c
-1002 398 low, high = high, low
-1007 399 return low + (high - low) * _math.sqrt(u * c)
-1013 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1018 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1024 404 while True:
-1025 405 u1 = self.random()
-1027 406 u2 = 1.0 - self.random()
-1030 407 z = magic * (u1 - 0.5) / u2
-1033 408 zz = z * z / 4.0
-1036 409 if zz <= -_math.log(u2):
-1039 410 break
-1042 411 return mu + z * sigma
-1047 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1051 415 z = self._gauss_next
-1052 416 self._gauss_next = None
-1053 417 if z is None:
-1055 418 x2pi = self.random() * (2.0 * _math.pi)
-1058 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1064 420 z = _math.cos(x2pi) * g2rad
-1067 421 self._gauss_next = _math.sin(x2pi) * g2rad
-1070 422 return mu + z * sigma
-1075 424 def lognormvariate(self, mu: float, sigma: float) -> float:
-1080 426 return _math.exp(self.normalvariate(mu, sigma))
-1087 428 def expovariate(self, lambd: float = 1.0) -> float:
-1092 430 return -_math.log(1.0 - self.random()) / lambd
-1103 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1107 434 twopi = 2.0 * _math.pi
-1108 435 if kappa <= 1e-6:
-1110 436 return twopi * self.random()
-1114 437 s = 0.5 / kappa
-1118 438 r = s + _math.sqrt(1.0 + s * s)
-1121 439 while True:
-1122 440 u1 = self.random()
-1123 441 z = _math.cos(_math.pi * u1)
-1125 442 d = z / (r + z)
-1128 443 u2 = self.random()
-1131 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1137 445 break
-1141 446 q = 1.0 / r
-1145 447 f = (q + z) / (1.0 + q * z)
-1148 448 u3 = self.random()
-1150 449 if u3 > 0.5:
-1152 450 theta = (mu + _math.acos(f)) % twopi
-1158 452 theta = (mu - _math.acos(f)) % twopi
-1163 453 return theta
-1168 455 def gammavariate(self, alpha: float, beta: float) -> float:
-1172 457 if alpha <= 0.0 or beta <= 0.0:
-1174 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1179 459 if alpha > 1.0:
-1180 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1182 461 bbb = alpha - _math.log(4.0)
-1185 462 ccc = alpha + ainv
-1186 463 while True:
-1187 464 u1 = self.random()
-1188 465 if not 1e-7 < u1 < 0.9999999:
-1189 466 continue
-1192 467 u2 = 1.0 - self.random()
-1195 468 v = _math.log(u1 / (1.0 - u1)) / ainv
-1205 469 x = alpha * _math.exp(v)
-1207 470 z = u1 * u1 * u2
-1208 471 r = bbb + ccc * v - x
-1211 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1223 473 return x * beta
-1226 474 elif alpha == 1.0:
-1228 475 return -_math.log(1.0 - self.random()) * beta
-1234 477 while True:
-1235 478 u = self.random()
-1236 479 b = (_math.e + alpha) / _math.e
-1237 480 p = b * u
-1238 481 if p <= 1.0:
-1240 482 x = p ** (1.0 / alpha)
-1247 484 x = -_math.log((b - p) / alpha)
-1255 485 u1 = self.random()
-1256 486 if p > 1.0:
-1259 487 if u1 <= x ** (alpha - 1.0):
-1262 488 break
-1267 489 elif u1 <= _math.exp(-x):
-1269 490 break
-1273 491 return x * beta
-1280 493 def betavariate(self, alpha: float, beta: float) -> float:
-1284 495 y = self.gammavariate(alpha, 1.0)
-1285 496 if y:
-1287 497 return y / (y + self.gammavariate(beta, 1.0))
-1292 498 return 0.0
-1297 500 def paretovariate(self, alpha: float) -> float:
-1302 502 u = 1.0 - self.random()
-1305 503 return float(u ** (-1.0 / alpha))
-1314 505 def weibullvariate(self, alpha: float, beta: float) -> float:
-1319 507 u = 1.0 - self.random()
-1322 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1336 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1341 519 if n < 0:
-1343 520 raise ValueError("n must be non-negative")
-1345 521 if p <= 0.0 or p >= 1.0:
-1346 522 if p == 0.0:
-1347 523 return 0
-1349 524 if p == 1.0:
-1350 525 return n
-1353 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1357 529 if n == 1:
-1359 530 return 1 if self.random() < p else 0
-1363 533 if p > 0.5:
-1365 534 return n - self.binomialvariate(n, 1.0 - p)
-1387 536 if n * p < 10.0:
-1390 538 x = 0
-1391 539 y = 0
-1392 540 c = _math.log2(1.0 - p)
-1394 541 if not c:
-1395 542 return x
-1397 543 while True:
-1398 544 u = self.random()
-1399 545 if u == 0.0:
-1400 546 continue  # Reject case where random() returned 0.0
-1403 547 y += _math.floor(_math.log2(u) / c) + 1
-1410 548 if y > n:
-1411 549 return x
-1413 550 x += 1
-1417 553 setup_complete = False
-1419 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1422 555 b = 1.15 + 2.53 * spq
-1423 556 a = -0.0873 + 0.0248 * b + 0.01 * p
-1425 557 c = n * p + 0.5
-1429 558 vr = 0.92 - 4.2 / b
-1432 559 alpha = 0.0
-1433 560 lpq = 0.0
-1434 561 m = 0
-1435 562 h = 0.0
-1437 564 while True:
-1439 565 u = self.random()
-1440 566 u -= 0.5
-1441 567 us = 0.5 - _math.fabs(u)
-1443 568 k = _math.floor((2.0 * a / us + b) * u + c)
-1448 569 if k < 0 or k > n:
-1449 570 continue
-1451 571 v = self.random()
-1453 575 if us >= 0.07 and v <= vr:
-1454 576 return k
-1457 578 if not setup_complete:
-1459 579 alpha = (2.83 + 5.1 / b) * spq
-1463 580 lpq = _math.log(p / (1.0 - p))
-1469 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1474 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1481 583 setup_complete = True  # Only needs to be done once
-1485 586 v *= alpha / (a / (us * us) + b)
-1493 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1505 588 return k
-1517 77 def _seed(n: int, /) -> None: ...
-1528 81 def random() -> float:
-1538 87 def _word() -> int: ...
-1545 91 def _entropy() -> int:
-1556 610 def seed(a: int | None = None) -> None:
-1558 612 _inst.seed(a)
-1562 57 import math as _math
-1567 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1571 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1575 607 _inst: _Shared = _Shared()
-1582 57 import math as _math
+587 265 if step < 0 and stop < start:
+590 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+606 267 if step == 1:
+607 268 if width > 0:
+609 269 return start + self._randbelow(width)
+613 270 raise ValueError(f"empty range in randrange({start}, {stop})")
+619 271 if step > 0:
+620 272 n = (width + step - 1) // step
+621 273 elif step < 0:
+622 274 n = (width + step + 1) // step
+625 276 raise ValueError("zero step for randrange()")
+627 277 if n <= 0:
+629 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+636 279 return start + step * self._randbelow(n)
+642 281 def randint(self, a: int, b: int) -> int:
+646 283 if b < a:
+648 284 raise ValueError(f"empty range in randint({a}, {b})")
+652 285 n = b - a + 1
+653 286 if n <= 0:  # (past an int of a fixed size)
+655 287 return self._step_below(a, u64(b) - u64(a), u64(1))
+664 288 return a + self._randbelow(n)
+669 292 def _index_below(self, n: int) -> int:
+673 293 if not n:
+675 294 raise IndexError("Cannot choose from an empty sequence")
+679 295 return self._randbelow(n)
+684 297 def _sample_indices(self, n: int, k: int) -> list[int]:
+693 298 if not 0 <= k <= n:
+695 299 raise ValueError("Sample larger than population or is negative")
+698 300 result: list[int] = []
+699 301 setsize = 21  # size of a small set minus size of an empty list
+700 302 if k > 5:
+702 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+713 304 if n <= setsize:
+715 305 pool = list(range(n))
+742 306 for i in range(k):
+754 307 j = self._randbelow(n - i)
+757 308 result.append(pool[j])
+760 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+764 307 j = self._randbelow(n - i)
+766 308 result.append(pool[j])
+769 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+773 311 selected: set[int] = set()
+780 312 for i in range(k):
+792 313 j = self._randbelow(n)
+793 314 while j in selected:
+794 315 j = self._randbelow(n)
+796 316 selected.add(j)
+797 317 result.append(j)
+801 313 j = self._randbelow(n)
+802 314 while j in selected:
+803 315 j = self._randbelow(n)
+805 316 selected.add(j)
+806 317 result.append(j)
+810 318 return result
+815 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+826 322 if cum_weights is None:
+827 323 if weights is None:
+829 324 fn = float(n)
+832 325 return [_math.floor(self.random() * fn) for i in range(k)]
+866 326 cum: list[float] = []
+867 327 total = 0.0
+868 328 for w in weights:
+871 329 total += w
+872 330 cum.append(total)
+875 331 elif weights is not None:
+877 332 raise TypeError("Cannot specify both weights and cumulative weights")
+880 334 cum = cum_weights
+883 335 if len(cum) != n:
+885 336 raise ValueError("The number of weights does not match the population")
+889 337 total = cum[-1] + 0.0
+892 338 if total <= 0.0:
+894 339 raise ValueError("Total of weights must be greater than zero")
+897 340 if not _math.isfinite(total):
+899 341 raise ValueError("Total of weights must be finite")
+902 342 hi = n - 1
+903 343 out: list[int] = []
+915 344 for i in range(k):
+928 345 x = self.random() * total
+930 346 lo = 0
+931 347 top = hi
+932 348 while lo < top:
+933 349 mid = (lo + top) // 2
+934 350 if x < cum[mid]:
+935 351 top = mid
+937 353 lo = mid + 1
+940 354 out.append(lo)
+945 345 x = self.random() * total
+947 346 lo = 0
+948 347 top = hi
+949 348 while lo < top:
+950 349 mid = (lo + top) // 2
+951 350 if x < cum[mid]:
+952 351 top = mid
+954 353 lo = mid + 1
+957 354 out.append(lo)
+960 355 return out
+965 382 def uniform(self, a: float, b: float) -> float:
+970 384 return a + (b - a) * self.random()
+977 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+981 388 u = self.random()
+983 389 if mode is None:
+984 390 c = 0.5
+985 391 elif high == low:
+986 392 return low
+989 394 c = (mode - low) / (high - low)
+993 395 if u > c:
+994 396 u = 1.0 - u
+995 397 c = 1.0 - c
+997 398 low, high = high, low
+1002 399 return low + (high - low) * _math.sqrt(u * c)
+1008 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1013 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1019 404 while True:
+1020 405 u1 = self.random()
+1022 406 u2 = 1.0 - self.random()
+1025 407 z = magic * (u1 - 0.5) / u2
+1028 408 zz = z * z / 4.0
+1031 409 if zz <= -_math.log(u2):
+1034 410 break
+1037 411 return mu + z * sigma
+1042 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1046 415 z = self._gauss_next
+1047 416 self._gauss_next = None
+1048 417 if z is None:
+1050 418 x2pi = self.random() * (2.0 * _math.pi)
+1053 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1059 420 z = _math.cos(x2pi) * g2rad
+1062 421 self._gauss_next = _math.sin(x2pi) * g2rad
+1065 422 return mu + z * sigma
+1070 424 def lognormvariate(self, mu: float, sigma: float) -> float:
+1075 426 return _math.exp(self.normalvariate(mu, sigma))
+1082 428 def expovariate(self, lambd: float = 1.0) -> float:
+1087 430 return -_math.log(1.0 - self.random()) / lambd
+1098 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1102 434 twopi = 2.0 * _math.pi
+1103 435 if kappa <= 1e-6:
+1105 436 return twopi * self.random()
+1109 437 s = 0.5 / kappa
+1113 438 r = s + _math.sqrt(1.0 + s * s)
+1116 439 while True:
+1117 440 u1 = self.random()
+1118 441 z = _math.cos(_math.pi * u1)
+1120 442 d = z / (r + z)
+1123 443 u2 = self.random()
+1126 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1132 445 break
+1136 446 q = 1.0 / r
+1140 447 f = (q + z) / (1.0 + q * z)
+1143 448 u3 = self.random()
+1145 449 if u3 > 0.5:
+1147 450 theta = (mu + _math.acos(f)) % twopi
+1153 452 theta = (mu - _math.acos(f)) % twopi
+1158 453 return theta
+1163 455 def gammavariate(self, alpha: float, beta: float) -> float:
+1167 457 if alpha <= 0.0 or beta <= 0.0:
+1169 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1174 459 if alpha > 1.0:
+1175 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1177 461 bbb = alpha - _math.log(4.0)
+1180 462 ccc = alpha + ainv
+1181 463 while True:
+1182 464 u1 = self.random()
+1183 465 if not 1e-7 < u1 < 0.9999999:
+1184 466 continue
+1187 467 u2 = 1.0 - self.random()
+1190 468 v = _math.log(u1 / (1.0 - u1)) / ainv
+1200 469 x = alpha * _math.exp(v)
+1202 470 z = u1 * u1 * u2
+1203 471 r = bbb + ccc * v - x
+1206 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1218 473 return x * beta
+1221 474 elif alpha == 1.0:
+1223 475 return -_math.log(1.0 - self.random()) * beta
+1229 477 while True:
+1230 478 u = self.random()
+1231 479 b = (_math.e + alpha) / _math.e
+1232 480 p = b * u
+1233 481 if p <= 1.0:
+1235 482 x = p ** (1.0 / alpha)
+1242 484 x = -_math.log((b - p) / alpha)
+1250 485 u1 = self.random()
+1251 486 if p > 1.0:
+1254 487 if u1 <= x ** (alpha - 1.0):
+1257 488 break
+1262 489 elif u1 <= _math.exp(-x):
+1264 490 break
+1268 491 return x * beta
+1275 493 def betavariate(self, alpha: float, beta: float) -> float:
+1279 495 y = self.gammavariate(alpha, 1.0)
+1280 496 if y:
+1282 497 return y / (y + self.gammavariate(beta, 1.0))
+1287 498 return 0.0
+1292 500 def paretovariate(self, alpha: float) -> float:
+1297 502 u = 1.0 - self.random()
+1300 503 return float(u ** (-1.0 / alpha))
+1309 505 def weibullvariate(self, alpha: float, beta: float) -> float:
+1314 507 u = 1.0 - self.random()
+1317 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1331 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1336 519 if n < 0:
+1338 520 raise ValueError("n must be non-negative")
+1340 521 if p <= 0.0 or p >= 1.0:
+1341 522 if p == 0.0:
+1342 523 return 0
+1344 524 if p == 1.0:
+1345 525 return n
+1348 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1352 529 if n == 1:
+1354 530 return 1 if self.random() < p else 0
+1358 533 if p > 0.5:
+1360 534 return n - self.binomialvariate(n, 1.0 - p)
+1382 536 if n * p < 10.0:
+1385 538 x = 0
+1386 539 y = 0
+1387 540 c = _math.log2(1.0 - p)
+1389 541 if not c:
+1390 542 return x
+1392 543 while True:
+1393 544 u = self.random()
+1394 545 if u == 0.0:
+1395 546 continue  # Reject case where random() returned 0.0
+1398 547 y += _math.floor(_math.log2(u) / c) + 1
+1405 548 if y > n:
+1406 549 return x
+1408 550 x += 1
+1412 553 setup_complete = False
+1414 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1417 555 b = 1.15 + 2.53 * spq
+1418 556 a = -0.0873 + 0.0248 * b + 0.01 * p
+1420 557 c = n * p + 0.5
+1424 558 vr = 0.92 - 4.2 / b
+1427 559 alpha = 0.0
+1428 560 lpq = 0.0
+1429 561 m = 0
+1430 562 h = 0.0
+1432 564 while True:
+1434 565 u = self.random()
+1435 566 u -= 0.5
+1436 567 us = 0.5 - _math.fabs(u)
+1438 568 k = _math.floor((2.0 * a / us + b) * u + c)
+1443 569 if k < 0 or k > n:
+1444 570 continue
+1446 571 v = self.random()
+1448 575 if us >= 0.07 and v <= vr:
+1449 576 return k
+1452 578 if not setup_complete:
+1454 579 alpha = (2.83 + 5.1 / b) * spq
+1458 580 lpq = _math.log(p / (1.0 - p))
+1464 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1469 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1476 583 setup_complete = True  # Only needs to be done once
+1480 586 v *= alpha / (a / (us * us) + b)
+1488 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1500 588 return k
+1512 77 def _seed(n: int, /) -> None: ...
+1523 81 def random() -> float:
+1533 87 def _word() -> int: ...
+1540 91 def _entropy() -> int:
+1551 610 def seed(a: int | None = None) -> None:
+1553 612 _inst.seed(a)
+1557 57 import math as _math
+1562 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1566 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1570 607 _inst: _Shared = _Shared()
+1577 57 import math as _math
 file mixed.hpp mixed.py
 0 107 main()
 30 14 class Item:

@@ -368,7 +368,7 @@ void Parser_::_add(str c)
         Int field_size_limit_2 = csv::_core::field_size_limit(Optional<Int>{py::nothing});
                 SNK_KEEP(field_size_limit_2); SNK_CHECK(63);
         str value_1 = py::format("field larger than field limit (", field_size_limit_2, ")");
-                SNK_KEEP(value_1, field_size_limit_2); SNK_CHECK(63);
+                SNK_KEEP(value_1); SNK_CHECK(63);
         SNK_RAISE(py::exception_with<csv::_core::Error>(py::box(value_1)), 63);
     }
     this->_chars.append(c);
@@ -879,14 +879,14 @@ list<str> Reader::snk_u_ZuZunext_Zu()
         this->line_num += 1;
         if (parser->state_ == csv::START_RECORD_) {
             Optional<list<str>> whole = csv::_whole_line(*line, dialect);
-                    SNK_KEEP(whole, line); SNK_CHECK(239);
+                    SNK_KEEP(whole); SNK_CHECK(239);
             if (whole != none) {
                 return *whole;
             }
                     SNK_DROP(whole);
         }
         {
-            auto&& held = (*line).chars();  SNK_KEEP(held, line);
+            auto&& held = (*line).chars();  SNK_KEEP(held);
             for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(242);
                 parser->process(c);  SNK_CHECK(243);
             }
@@ -925,8 +925,7 @@ void DictReader::init_(Iterator<str>* f, Optional<list<str>> fieldnames, Optiona
 
     this->_fieldnames = py::stored<Optional<list<str>>>(this,
             fieldnames == none ? Optional<list<str>>{py::nothing}
-            : Optional<list<str>>{py::some, (*fieldnames).copy()});
-            SNK_KEEP(fieldnames); SNK_DROP(fieldnames);
+            : Optional<list<str>>{py::some, (*fieldnames).copy()});  SNK_DROP(fieldnames);
     this->restval = py::stored<Optional<str>>(this, restval);  SNK_DROP(restval);
     // L273: self.reader = reader(f, dialect, delimiter=delimiter, quotechar=quotechar,
     //         escapechar=escapechar,
@@ -949,7 +948,7 @@ Optional<list<str>> DictReader::fieldnames()
         Iterator<list<str>>* _snk_iterate_1 = this->reader->_snk_iterate();
                 SNK_KEEP(_snk_iterate_1); SNK_CHECK_GC(281);
         Optional<list<str>> tmp_1 = py::next_or(_snk_iterate_1, Optional<list<str>>{py::nothing});
-                SNK_KEEP(tmp_1, _snk_iterate_1); SNK_DROP(_snk_iterate_1); SNK_CHECK_GC(281);
+                SNK_KEEP(tmp_1); SNK_DROP(_snk_iterate_1); SNK_CHECK_GC(281);
         this->_fieldnames = py::stored<Optional<list<str>>>(this, tmp_1);
     }
     this->line_num = py::stored<Int>(this, this->reader->line_num);
@@ -982,27 +981,24 @@ dict<str, str> DictReader::snk_u_ZuZunext_Zu()
     if (names == none) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(297);
     }
-    if (py::len(row) > py::len(*names)) {  SNK_KEEP(names);
+    if (py::len(row) > py::len(*names)) {
         // L300: raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected: "
         //                   "a dict of strs keeps no more")
         Int tmp_1 = py::int_text(this->line_num);  SNK_KEEP(tmp_1); SNK_CHECK_GC(300);
         str value_1 = py::format("line ", tmp_1, " has ", py::len(row), " fields, ",
                 py::len(*names), " expected: a dict of strs keeps no more");
-                SNK_KEEP(value_1, tmp_1, names); SNK_CHECK_GC(300);
+                SNK_KEEP(value_1); SNK_CHECK_GC(300);
         SNK_RAISE(py::exception_with<csv::_core::Error>(py::box(value_1)), 300);
-    } else {  SNK_KEEP(names);
     }
             SNK_GC();
     Optional<str> restval = this->restval;  SNK_KEEP(restval);
-    if (py::len(row) < py::len(*names) && restval == none) {  SNK_KEEP(names);
+    if (py::len(row) < py::len(*names) && restval == none) {
         // L305: raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected:
         //         pass restval")
         Int tmp_2 = py::int_text(this->line_num);  SNK_KEEP(tmp_2); SNK_CHECK_GC(305);
         str value_2 = py::format("line ", tmp_2, " has ", py::len(row), " fields, ",
-                py::len(*names), " expected: pass restval");
-                SNK_KEEP(value_2, tmp_2, names); SNK_CHECK_GC(305);
+                py::len(*names), " expected: pass restval");  SNK_KEEP(value_2); SNK_CHECK_GC(305);
         SNK_RAISE(py::exception_with<csv::_core::Error>(py::box(value_2)), 305);
-    } else {  SNK_KEEP(names);
     }
             SNK_GC();
     dict<str, str> d;  SNK_KEEP(d);
@@ -1012,7 +1008,7 @@ dict<str, str> DictReader::snk_u_ZuZunext_Zu()
     //           elif restval is not None:
     //               d[names[i]] = restval
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(*names);  SNK_KEEP(i_to_1, names); SNK_GC();
+    Int i_to_1 = py::len(*names);  SNK_KEEP(i_to_1); SNK_GC();
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -1020,15 +1016,14 @@ dict<str, str> DictReader::snk_u_ZuZunext_Zu()
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(307);
             if (i_big_1 < py::len(row)) {
                 d.set((*names).unchecked(i_big_1.value()), row.unchecked(i_big_1.value()));
-                        SNK_KEEP(names);
             } else if (restval != none) {
-                d.set((*names).unchecked(i_big_1.value()), *restval);  SNK_KEEP(names, restval);
+                d.set((*names).unchecked(i_big_1.value()), *restval);
             }
         }
                 SNK_GC();
@@ -1037,9 +1032,9 @@ dict<str, str> DictReader::snk_u_ZuZunext_Zu()
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (py::small(i) < py::len(row)) {  SNK_GC();
-                    d.set((*names).unchecked(i), row.unchecked(i));  SNK_KEEP(names);
+                    d.set((*names).unchecked(i), row.unchecked(i));
                 } else if (restval != none) {  SNK_GC();
-                    d.set((*names).unchecked(i), *restval);  SNK_KEEP(names, restval);
+                    d.set((*names).unchecked(i), *restval);
                 }
             }
         }
@@ -1151,7 +1146,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
                 }
                         SNK_KEEP(elt);
             } SNK_FINALLY {
-                py::close_generator(generator_1);  SNK_KEEP(generator_1);
+                py::close_generator(generator_1);
             } SNK_END_GUARD  SNK_CHECK(425);
             matches = comp;  SNK_KEEP(matches);
             if (py::len(matches) != 0) {
@@ -1174,7 +1169,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
                 SNK_KEEP(group_1); SNK_CHECK(438);
         str key = str(csv::union_text_(group_1));  SNK_KEEP(key);
         if (py::len(key) != 0) {
-            quotes.add_or(key, 0, 1);  SNK_KEEP(key);
+            quotes.add_or(key, 0, 1);
         }
         if (!delimited) {
             continue;
@@ -1184,9 +1179,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
                 SNK_KEEP(group_2); SNK_CHECK(443);
         key = str(csv::union_text_(group_2));  SNK_KEEP(key);
         if (py::len(key) != 0 && (delimiters == none || (*delimiters).contains(key))) {
-                    SNK_KEEP(delimiters, key);
-            delims.add_or(key, 0, 1);  SNK_KEEP(key);
-        } else {  SNK_KEEP(delimiters, key);
+            delims.add_or(key, 0, 1);
         }
         if (!spaced) {
             continue;
@@ -1197,7 +1190,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
         Optional<str> group_3 = m->group(std::variant<Int, str>{std::in_place_index<1>, "space"});
                 SNK_CHECK(448);
         Optional<str> tested448_15 = group_3;  SNK_KEEP(tested448_15);
-        bool test_answer448_15 = py::truthy(tested448_15);  SNK_KEEP(tested448_15);
+        bool test_answer448_15 = py::truthy(tested448_15);
         if (test_answer448_15) {
             spaces += 1;
         }
@@ -1224,7 +1217,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, py::format("((", d, ")|^)\\W*", q, "[^", d, "\\n]*", q, "[^", d,
             "\\n]*", q, "\\W*((", d, ")|$)")}, enum_value_(::snk::re::MULTILINE));
-            SNK_KEEP(dq_regexp, d, q); SNK_CHECK(465);
+            SNK_KEEP(dq_regexp); SNK_CHECK(465);
 
     // L467: doublequote = dq_regexp.search(data) is not None
     ::snk::re::Match<str>* search_1 = dq_regexp->search(data, 0, std::int64_t{4611686018427387903});
@@ -1306,8 +1299,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
                 for (str char_item_1 : ascii) {  SNK_KEEP(char_item_1);
                     char_ = char_item_1;  SNK_KEEP(char_);
                     dict<Int, Int> meta = frequency.setdefault(char_, dict<Int, Int>());
-                            SNK_KEEP(meta, char_);
-                    Int freq = line.count(char_);  SNK_KEEP(char_);
+                            SNK_KEEP(meta);
+                    Int freq = line.count(char_);
                     meta.add_or(freq, 0, 1);  SNK_DROP(meta);
                 }
             }
@@ -1339,7 +1332,7 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                     if (std::get<1>(items.unchecked(i_big_1.value())) >
@@ -1382,21 +1375,18 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
                     std::pair<str, std::pair<Int, Int>> values_1 = item533_20;
                     k = values_1.first;  SNK_KEEP(k);
                     v = values_1.second;  SNK_KEEP(v);
-                    if (std::get<0>(v) > 0 && std::get<1>(v) > 0) {  SNK_KEEP(v);
+                    if (std::get<0>(v) > 0 && std::get<1>(v) > 0) {
                         // L535: if (v[1] / total) >= consistency and (delimiters is None or k in
                         //         delimiters):
                         //           delims[k] = v
                         double value_2{};
-                        SNK_REQUIRE(py::to_float(std::get<1>(v), value_2), 535);  SNK_KEEP(v);
+                        SNK_REQUIRE(py::to_float(std::get<1>(v), value_2), 535);
                         double div_1{};
                         SNK_REQUIRE(py::div(value_2, total, div_1), 535);
                         if (div_1 >= consistency &&
                                 (delimiters == none || (*delimiters).contains(k))) {
-                                    SNK_KEEP(delimiters, k);
                             delims.set(k, v);
-                        } else {  SNK_KEEP(delimiters, k);
                         }
-                    } else {  SNK_KEEP(v);
                     }
                 }
             }
@@ -1426,12 +1416,11 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
 
     if (py::len(delims) > 1) {
         for (str d : this->preferred) {  SNK_KEEP(d);
-            if (delims.contains(d)) {  SNK_KEEP(d);
+            if (delims.contains(d)) {
                 // L554: return (d, lines[0].count(d) == lines[0].count(d + " "))
                 str item_5{};
                 SNK_REQUIRE(lines.item(0, item_5), 554);  SNK_KEEP(item_5);
                 return {d, item_5.count(d) == lines.unchecked(0).count(d + " ")};
-            } else {  SNK_KEEP(d);
             }
         }
     }
@@ -1446,10 +1435,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
             k = values_2.first;  SNK_KEEP(k);
             v = values_2.second;  SNK_KEEP(v);
             if (py::len(delim) == 0 || v > most || py::py_eq(v, most) && k > delim) {
-                        SNK_KEEP(most, v);
                 delim = k;  SNK_KEEP(delim);
                 most = v;  SNK_KEEP(most);
-            } else {  SNK_KEEP(most, v);
             }
         }
     }
@@ -1529,15 +1516,14 @@ bool Sniffer::has_header(str sample)
                 Optional<Int> before = item_2;  SNK_KEEP(before);
                 if (before == none) {
                     kinds.set(col, Optional<Int>{py::some, kind});
-                } else if (*before != py::small(kind)) {  SNK_KEEP(before);
-                    kinds.erase(col);  SNK_KEEP(col); SNK_CHECK(604);
-                } else {  SNK_KEEP(before);
+                } else if (*before != py::small(kind)) {
+                    kinds.erase(col);  SNK_CHECK(604);
                 }
                         SNK_DROP(before);
             }
         }
     }
-            SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_1, row); SNK_CHECK(587);
+            SNK_DROP(Reader_snk_iterate_1, row); SNK_CHECK(587);
 
     std::int64_t votes = 0;
     {
@@ -1549,13 +1535,12 @@ bool Sniffer::has_header(str sample)
             Optional<Int> column = values_1.second;  SNK_KEEP(column);
             if (column == none) {
                 votes += 1;
-            } else if (*column >= 0) {  SNK_KEEP(column);
+            } else if (*column >= 0) {
                 // L613: votes += 1 if len(header[col]) != column else -1
                 str item_3{};
                 SNK_REQUIRE(header.item(col, item_3), 613);  SNK_KEEP(item_3);
-                votes += (py::len(item_3) != *column ? Int(1) : Int(-1)).value();
-                        SNK_KEEP(column); SNK_DROP(item_3);
-            } else {  SNK_KEEP(column);
+                votes += (py::len(item_3) != *column ? Int(1) : Int(-1)).value();  SNK_DROP(item_3);
+            } else {
                 // L615: votes += -1 if _is_number(header[col]) else 1
                 str item_4{};
                 SNK_REQUIRE(header.item(col, item_4), 615);
@@ -1638,9 +1623,8 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
                 SNK_KEEP(attribute_value_5);
     }
     Optional<str> escape = attribute_value_5;  SNK_KEEP(escape); SNK_DROP(attribute_value_5);
-    if (escape != none && body.contains(*escape)) {  SNK_KEEP(escape);
+    if (escape != none && body.contains(*escape)) {
         return Optional<list<str>>{py::nothing};
-    } else {  SNK_KEEP(escape);
     }
             SNK_DROP(escape);
     // L177: quote = d.quotechar
@@ -1681,16 +1665,16 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
         or_2 = attribute_value_11 == csv::_core::QUOTE_NONE;
     }
     if (!or_2) {
-        or_2 = !body.contains(*quote);  SNK_KEEP(quote);
+        or_2 = !body.contains(*quote);
     }
     if (or_2) {
         // L180: return body.split(delimiter)
-        list<str> tmp_1 = body.split(delimiter);  SNK_KEEP(delimiter); SNK_CHECK(180);
+        list<str> tmp_1 = body.split(delimiter);  SNK_CHECK(180);
         return Optional<list<str>>{py::some, tmp_1};
     }
     list<str> fields;  SNK_KEEP(fields);
     Int at = 0;  SNK_KEEP(at);
-    str pair = *quote + *quote;  SNK_KEEP(pair, quote);
+    str pair = *quote + *quote;  SNK_KEEP(pair);
     // L184: double = d.doublequote
     bool attribute_value_15;
     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 3)) {
@@ -1705,29 +1689,27 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     bool double_ = attribute_value_15;
     while (true) {
         Int end;  SNK_KEEP(end);
-        if (at < py::small(n) && body.unchecked(at.value()) == *quote) {  SNK_KEEP(quote);
+        if (at < py::small(n) && body.unchecked(at.value()) == *quote) {
             std::int64_t start = at.value() + 1;
-            end = body.find(*quote, start);  SNK_KEEP(end, quote);
+            end = body.find(*quote, start);  SNK_KEEP(end);
             bool doubled = false;
             while (double_ && (0 <= end && end < n - 1) &&
-                    body.unchecked(end.value() + 1) == *quote) {  SNK_KEEP(quote);
+                    body.unchecked(end.value() + 1) == *quote) {
                 doubled = true;
-                end = body.find(*quote, end.value() + 2);  SNK_KEEP(end, quote);
+                end = body.find(*quote, end.value() + 2);  SNK_KEEP(end);
             }
-                    SNK_KEEP(quote);
             if (end < 0 || end + 1 < py::small(n) && body.unchecked(end.value() + 1) != delimiter) {
                 return Optional<list<str>>{py::nothing};
             }
-            str text = body.slice(start, end);  SNK_KEEP(text, end);
-            fields.append(doubled ? text.replace(pair, *quote) : text);
-                    SNK_KEEP(pair, quote); SNK_DROP(text);
+            str text = body.slice(start, end);  SNK_KEEP(text);
+            fields.append(doubled ? text.replace(pair, *quote) : text);  SNK_DROP(text);
             at = end + 1;  SNK_KEEP(at);
-        } else {  SNK_KEEP(quote);
-            end = body.find(delimiter, at);  SNK_KEEP(end, at, delimiter);
+        } else {
+            end = body.find(delimiter, at);  SNK_KEEP(end);
             if (end < 0) {
                 end = py::small(n);  SNK_KEEP(end);
             }
-            fields.append(body.slice(at, end));  SNK_KEEP(at, end);
+            fields.append(body.slice(at, end));
             at = end;  SNK_KEEP(at);
         }
         if (at >= py::small(n)) {
@@ -1802,7 +1784,7 @@ bool _is_number(str text)
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), text);
     SNK_TRY {
         SNK_LIB_FRAME(void);
-        py::parse_float(text);  SNK_KEEP(text); SNK_CHECK(623);
+        py::parse_float(text);  SNK_CHECK(623);
     } SNK_EXCEPT(ValueError) {
         result = false;
         returning = true;
@@ -1848,21 +1830,18 @@ void snk_h_top()
     // L40: _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
     std::tuple<Int, Int, Int, Int> values_1 = std::tuple<Int, Int, Int, Int>{0, 1, 2, 3};
             SNK_KEEP(values_1);
-    csv::START_RECORD_ = py::stored_global<Int>(std::get<0>(values_1));  SNK_KEEP(values_1);
-    csv::START_FIELD_ = py::stored_global<Int>(std::get<1>(values_1));  SNK_KEEP(values_1);
-    csv::ESCAPED_CHAR_ = py::stored_global<Int>(std::get<2>(values_1));  SNK_KEEP(values_1);
-    csv::IN_FIELD_ = py::stored_global<Int>(std::get<3>(values_1));
-            SNK_KEEP(values_1); SNK_DROP(values_1);
+    csv::START_RECORD_ = py::stored_global<Int>(std::get<0>(values_1));
+    csv::START_FIELD_ = py::stored_global<Int>(std::get<1>(values_1));
+    csv::ESCAPED_CHAR_ = py::stored_global<Int>(std::get<2>(values_1));
+    csv::IN_FIELD_ = py::stored_global<Int>(std::get<3>(values_1));  SNK_DROP(values_1);
     // L41: _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6,
     //         7
     std::tuple<Int, Int, Int, Int> values_2 = std::tuple<Int, Int, Int, Int>{4, 5, 6, 7};
             SNK_KEEP(values_2);
-    csv::IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<0>(values_2));  SNK_KEEP(values_2);
+    csv::IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<0>(values_2));
     csv::ESCAPE_IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<1>(values_2));
-            SNK_KEEP(values_2);
     csv::QUOTE_IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<2>(values_2));
-            SNK_KEEP(values_2);
-    csv::EAT_CRNL_ = py::stored_global<Int>(std::get<3>(values_2));  SNK_KEEP(values_2);
+    csv::EAT_CRNL_ = py::stored_global<Int>(std::get<3>(values_2));
     csv::AFTER_ESCAPED_CRNL_ = 8;
 }
 

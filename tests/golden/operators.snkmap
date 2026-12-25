@@ -30,20 +30,20 @@ f 76 84 17 flags
 126 35 f **= 2.0
 129 36 print(x, f)
 131 37 print(squares(5), evens_of([1, 2, 3, 4, 6]), flags(0b10110001))
-137 38 words = ["apple", "fig", "banana"]
-138 39 lengths = [len(w) for w in words if len(w) > 3]
-145 40 pairs = [i * 10 + j for i in range(3) for j in range(i)]
-158 41 ages = {"ann": 31, "bob": 42}
-159 42 names: list[str] = [k + "=" + str(v) for k, v in ages.items()]
-170 43 grid = [[r * 3 + c for c in range(3)] for r in range(2)]
-182 44 halves: list[float] = [n / 2 for n in [1, 2, 3]]
-193 45 print(lengths, pairs, names, grid, halves)
-196 46 squares_of = {w: len(w) for w in words if w != "fig"}
-203 47 initials = {w[0] for w in words}
-211 48 nested = {k: [v * i for i in range(3)] for k, v in ages.items()}
-225 49 mods = {x % 3 for x in range(10)}
-230 50 print(squares_of, sorted(initials), nested, len(mods))
-233 51 assert len(words) == 3, "three words"
-237 52 assert x > 0
-240 53 assert len(sys.argv) > 5, "needs " + str(5) + " arguments"
-f 88 243 21 main
+136 38 words = ["apple", "fig", "banana"]
+137 39 lengths = [len(w) for w in words if len(w) > 3]
+144 40 pairs = [i * 10 + j for i in range(3) for j in range(i)]
+157 41 ages = {"ann": 31, "bob": 42}
+158 42 names: list[str] = [k + "=" + str(v) for k, v in ages.items()]
+169 43 grid = [[r * 3 + c for c in range(3)] for r in range(2)]
+181 44 halves: list[float] = [n / 2 for n in [1, 2, 3]]
+192 45 print(lengths, pairs, names, grid, halves)
+194 46 squares_of = {w: len(w) for w in words if w != "fig"}
+201 47 initials = {w[0] for w in words}
+209 48 nested = {k: [v * i for i in range(3)] for k, v in ages.items()}
+223 49 mods = {x % 3 for x in range(10)}
+228 50 print(squares_of, sorted(initials), nested, len(mods))
+230 51 assert len(words) == 3, "three words"
+234 52 assert x > 0
+237 53 assert len(sys.argv) > 5, "needs " + str(5) + " arguments"
+f 88 240 21 main

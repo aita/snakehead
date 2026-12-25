@@ -55,5 +55,5 @@ f 112 116 60 big
 168 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
 171 81 floats = [f32(0.5), f32(1.0 / 3.0)]
 173 82 print(floats, floats[1] * 3.0)
-175 83 print(i32(2147483647 + len(sys.argv)))
-f 120 178 64 main
+174 83 print(i32(2147483647 + len(sys.argv)))
+f 120 177 64 main

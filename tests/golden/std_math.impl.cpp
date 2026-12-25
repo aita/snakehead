@@ -50,8 +50,7 @@ void powers()
     str show_1 = std_math::show(tmp_5);  SNK_KEEP(show_1); SNK_CHECK(14);
     double tmp_6 = py::math::cbrt(-8.0);  SNK_CHECK_GC(14);
     str show_2 = std_math::show(tmp_6);  SNK_CHECK(14);
-    py::print(tmp_1, tmp_2, tmp_3, tmp_4, show_1, show_2);
-            SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(14);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(14);
     // L15: print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0),
     //         math.exp2(-1.0), show(math.expm1(1e-10)))
     double tmp_7 = py::math::exp(0.0);  SNK_CHECK(15);
@@ -62,8 +61,7 @@ void powers()
     double tmp_11 = py::math::exp2(-1.0);  SNK_CHECK_GC(15);
     double tmp_12 = py::math::expm1(1e-10);  SNK_CHECK_GC(15);
     str show_4 = std_math::show(tmp_12);  SNK_CHECK(15);
-    py::print(tmp_7, show_3, tmp_9, tmp_10, tmp_11, show_4);
-            SNK_KEEP(show_3); SNK_DROP(show_3); SNK_CHECK_GC(15);
+    py::print(tmp_7, show_3, tmp_9, tmp_10, tmp_11, show_4);  SNK_DROP(show_3); SNK_CHECK_GC(15);
     // L16: print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)),
     //         math.log(inf))
     double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, 1.0},
@@ -79,8 +77,7 @@ void powers()
     double log_5 = ::snk::math::log(
             std::variant<double, Int>{std::in_place_index<0>, ::snk::math::inf},
             std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(16);
-    py::print(log_1, show_5, log_3, show_6, log_5);
-            SNK_KEEP(show_5); SNK_DROP(show_5); SNK_CHECK_GC(16);
+    py::print(log_1, show_5, log_3, show_6, log_5);  SNK_DROP(show_5); SNK_CHECK_GC(16);
     // L17: print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)),
     //         math.log2(3) > 1.5)
     double log2_1 = ::snk::math::log2(std::variant<double, Int>{std::in_place_index<0>, 1024.0});
@@ -135,8 +132,7 @@ void trigonometry()
     str show_1 = std_math::show(tmp_4);  SNK_KEEP(show_1); SNK_CHECK_GC(24);
     double tmp_5 = py::math::cos(::snk::math::pi / 3.0);  SNK_CHECK(24);
     str show_2 = std_math::show(tmp_5);  SNK_CHECK(24);
-    py::print(tmp_1, tmp_2, tmp_3, show_1, show_2);
-            SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(24);
+    py::print(tmp_1, tmp_2, tmp_3, show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(24);
     // L25: print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) ==
     //         math.pi / 2)
     double tmp_6 = py::math::asin(1.0);  SNK_CHECK_GC(25);
@@ -209,7 +205,7 @@ void special()
     double tmp_3 = py::math::gamma(0.5);  SNK_CHECK_GC(39);
     str show_1 = std_math::show(tmp_3);  SNK_KEEP(show_1); SNK_CHECK(39);
     double tmp_4 = py::math::gamma(::snk::math::inf);  SNK_CHECK_GC(39);
-    py::print(tmp_1, tmp_2, show_1, tmp_4);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(39);
+    py::print(tmp_1, tmp_2, show_1, tmp_4);  SNK_DROP(show_1); SNK_CHECK_GC(39);
     // L40: print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf),
     //         show(math.lgamma(10.0)))
     double tmp_5 = py::math::lgamma(1.0);  SNK_CHECK_GC(40);
@@ -351,8 +347,7 @@ void sums()
     py::print(fsum_1, snk_u, fsum_2);  SNK_GC();
     // L64: print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan,
     //         1.0])), fsum([0.5, 0.25]))
-    double fsum_3 = ::snk::math::fsum(py::iter_list(empty));
-            SNK_KEEP(empty); SNK_DROP(empty); SNK_CHECK_GC(64);
+    double fsum_3 = ::snk::math::fsum(py::iter_list(empty));  SNK_DROP(empty); SNK_CHECK_GC(64);
     double fsum_4 = ::snk::math::fsum(py::iter_list(list<double>()));  SNK_CHECK_GC(64);
     double fsum_5 = ::snk::math::fsum(py::iter_list(list<double>{::snk::math::inf, 1.0}));
             SNK_CHECK_GC(64);
@@ -380,8 +375,7 @@ void sums()
             comp.append(x * 0.1);
         }
     }
-    double fsum_11 = ::snk::math::fsum(py::iter_list(comp));
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(65);
+    double fsum_11 = ::snk::math::fsum(py::iter_list(comp));  SNK_DROP(comp); SNK_CHECK_GC(65);
     py::print(fsum_9, fsum_10, fsum_11);  SNK_GC();
     // L66: print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
     double fsum_12 = ::snk::math::fsum(py::iter_list(list<double>{1.7e308, -1.7e308, 1.0}));
@@ -405,8 +399,7 @@ void integers()
     Int factorial_2 = ::snk::math::factorial(1);  SNK_KEEP(factorial_2); SNK_CHECK(70);
     Int factorial_3 = ::snk::math::factorial(10);  SNK_KEEP(factorial_3); SNK_CHECK(70);
     Int factorial_4 = ::snk::math::factorial(20);  SNK_CHECK(70);
-    py::print(factorial_1, factorial_2, factorial_3, factorial_4);
-            SNK_KEEP(factorial_1, factorial_2, factorial_3); SNK_CHECK_GC(70);
+    py::print(factorial_1, factorial_2, factorial_3, factorial_4);  SNK_CHECK_GC(70);
     py::print(::snk::math::gcd(tuple_of<Int>()), ::snk::math::gcd(tuple_of<Int>{12}),
             ::snk::math::gcd(tuple_of<Int>{-12, 18}), ::snk::math::gcd(tuple_of<Int>{0, 0}),
             ::snk::math::gcd(tuple_of<Int>{12, 18, 27}), ::snk::math::gcd(tuple_of<Int>{7, 0}));
@@ -417,8 +410,7 @@ void integers()
     Int lcm_3 = ::snk::math::lcm(tuple_of<Int>{-4, 6});  SNK_KEEP(lcm_3); SNK_CHECK(72);
     Int lcm_4 = ::snk::math::lcm(tuple_of<Int>{3, 0, 5});  SNK_KEEP(lcm_4); SNK_CHECK(72);
     Int lcm_5 = ::snk::math::lcm(tuple_of<Int>{2, 3, 4});  SNK_CHECK(72);
-    py::print(lcm_1, lcm_2, lcm_3, lcm_4, lcm_5);
-            SNK_KEEP(lcm_1, lcm_2, lcm_3, lcm_4); SNK_CHECK_GC(72);
+    py::print(lcm_1, lcm_2, lcm_3, lcm_4, lcm_5);  SNK_CHECK_GC(72);
     // L73: print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]],
     //         isqrt(2**62), isqrt(9223372036854775807))
     list<Int> comp;  SNK_KEEP(comp);
@@ -449,7 +441,7 @@ void integers()
             SNK_KEEP(isqrt_2); SNK_CHECK(73);
     Int isqrt_3 = ::snk::math::isqrt(py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_CHECK(73);
-    py::print(comp, isqrt_2, isqrt_3);  SNK_KEEP(isqrt_2, comp); SNK_DROP(comp); SNK_CHECK_GC(73);
+    py::print(comp, isqrt_2, isqrt_3);  SNK_DROP(comp); SNK_CHECK_GC(73);
     // L74: print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
     Int comb_1 = ::snk::math::comb(5, 2);  SNK_KEEP(comb_1); SNK_CHECK(74);
     Int comb_2 = ::snk::math::comb(10, 0);  SNK_KEEP(comb_2); SNK_CHECK(74);
@@ -457,16 +449,14 @@ void integers()
     Int comb_4 = ::snk::math::comb(3, 5);  SNK_KEEP(comb_4); SNK_CHECK(74);
     Int comb_5 = ::snk::math::comb(60, 30);  SNK_KEEP(comb_5); SNK_CHECK(74);
     Int comb_6 = ::snk::math::comb(66, 33);  SNK_CHECK(74);
-    py::print(comb_1, comb_2, comb_3, comb_4, comb_5, comb_6);
-            SNK_KEEP(comb_1, comb_2, comb_3, comb_4, comb_5); SNK_CHECK_GC(74);
+    py::print(comb_1, comb_2, comb_3, comb_4, comb_5, comb_6);  SNK_CHECK_GC(74);
     // L75: print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
     Int perm_1 = ::snk::math::perm(5, Optional<Int>{py::nothing});  SNK_KEEP(perm_1); SNK_CHECK(75);
     Int perm_2 = ::snk::math::perm(5, Optional<Int>{py::some, 2});  SNK_KEEP(perm_2); SNK_CHECK(75);
     Int perm_3 = ::snk::math::perm(5, Optional<Int>{py::some, 0});  SNK_KEEP(perm_3); SNK_CHECK(75);
     Int perm_4 = ::snk::math::perm(3, Optional<Int>{py::some, 5});  SNK_KEEP(perm_4); SNK_CHECK(75);
     Int perm_5 = ::snk::math::perm(20, Optional<Int>{py::some, 20});  SNK_CHECK(75);
-    py::print(perm_1, perm_2, perm_3, perm_4, perm_5);
-            SNK_KEEP(perm_1, perm_2, perm_3, perm_4); SNK_CHECK_GC(75);
+    py::print(perm_1, perm_2, perm_3, perm_4, perm_5);  SNK_CHECK_GC(75);
 }
 
 // L78: def arguments() -> None:
@@ -497,9 +487,9 @@ void arguments()
     // L85: print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2,
     //         steps=True))
     double fsum_6 = ::snk::math::fsum(py::iter_list(py::list_as_floats(ints)));
-            SNK_KEEP(ints); SNK_DROP(ints); SNK_CHECK_GC(85);
+            SNK_DROP(ints); SNK_CHECK_GC(85);
     double fsum_7 = ::snk::math::fsum(py::iter_list(py::list_as_floats(flags)));
-            SNK_KEEP(flags); SNK_DROP(flags); SNK_CHECK_GC(85);
+            SNK_DROP(flags); SNK_CHECK_GC(85);
     double fsum_8 = ::snk::math::fsum(py::iter_list(list<double>()));  SNK_CHECK_GC(85);
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0, Optional<Int>{py::some, 1});
             SNK_CHECK(85);
@@ -507,9 +497,9 @@ void arguments()
     std::pair<double, double> p = std::pair<double, double>{3.0, 4.0};  SNK_KEEP(p);
     // L87: print(math.dist(p, (0.0, 0.0)), math.fsum(p))
     double dist_3 = ::snk::math::dist(py::iter_list(list<double>{std::get<0>(p), std::get<1>(p)}),
-            py::iter_list(list<double>{0.0, 0.0}));  SNK_KEEP(p); SNK_CHECK_GC(87);
+            py::iter_list(list<double>{0.0, 0.0}));  SNK_CHECK_GC(87);
     double fsum_9 = ::snk::math::fsum(py::iter_list(list<double>{std::get<0>(p), std::get<1>(p)}));
-            SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(87);
+            SNK_DROP(p); SNK_CHECK_GC(87);
     py::print(dist_3, fsum_9);  SNK_GC();
     // L88: print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True),
     //         math.factorial(True))
@@ -521,8 +511,7 @@ void arguments()
             SNK_KEEP(trunc_1); SNK_CHECK(88);
     double tmp_1 = py::math::sqrt(1.0);  SNK_CHECK(88);
     Int factorial_1 = ::snk::math::factorial(1);  SNK_CHECK(88);
-    py::print(floor_1, ceil_1, trunc_1, tmp_1, factorial_1);
-            SNK_KEEP(ceil_1, floor_1, trunc_1); SNK_CHECK_GC(88);
+    py::print(floor_1, ceil_1, trunc_1, tmp_1, factorial_1);  SNK_CHECK_GC(88);
     std::int64_t big = std::int64_t{9223372036854775807};
     // L91: print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
     Int perm_1 = ::snk::math::perm(big, Optional<Int>{py::some, 1});
@@ -531,7 +520,7 @@ void arguments()
             SNK_KEEP(perm_2); SNK_CHECK(91);
     Int comb_1 = ::snk::math::comb(big, 1);  SNK_KEEP(comb_1); SNK_CHECK(91);
     Int comb_2 = ::snk::math::comb(big, big - 1);  SNK_CHECK(91);
-    py::print(perm_1, perm_2, comb_1, comb_2);  SNK_KEEP(comb_1, perm_1, perm_2); SNK_CHECK_GC(91);
+    py::print(perm_1, perm_2, comb_1, comb_2);  SNK_CHECK_GC(91);
     // L92: print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1,
     //         0))
     Int snk_u = ::snk::math::gcd(tuple_of<Int>{-big - 1, 6});  SNK_KEEP(snk_u);
@@ -539,8 +528,7 @@ void arguments()
     Int snk_u_2 = ::snk::math::gcd(tuple_of<Int>{-big - 1, -1});  SNK_KEEP(snk_u_2);
     Int snk_u_3 = ::snk::math::gcd(tuple_of<Int>{0, -5});  SNK_KEEP(snk_u_3);
     Int lcm_1 = ::snk::math::lcm(tuple_of<Int>{-big - 1, 0});  SNK_CHECK(92);
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, lcm_1);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(92);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, lcm_1);  SNK_CHECK_GC(92);
 }
 
 // L95: def values() -> None:
@@ -567,7 +555,7 @@ void values()
             SNK_DROP(generator_1); SNK_CHECK(98);
     list<double> tmp_2 = py::sorted_by(list<double>{3.7, -1.2}, ::snk::math::fabs, false);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(98);
-    py::print(result_1, comp, tmp_2);  SNK_KEEP(comp, tmp_2); SNK_DROP(comp, tmp_2); SNK_GC();
+    py::print(result_1, comp, tmp_2);  SNK_DROP(comp, tmp_2); SNK_GC();
 }
 
 // L101: def main() -> None:

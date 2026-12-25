@@ -112,7 +112,7 @@ SNK_SMALL void Relay::init_(fn<Int(Int)> cb, Int v)
     }
             SNK_GC();
     Int tmp_1 = py::to_int(static_cast<double>(rounded_1));  SNK_KEEP(tmp_1); SNK_CHECK(215);
-    this->y = py::stored<Int>(this, cb(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(cb); SNK_GC();
+    this->y = py::stored<Int>(this, cb(tmp_1));  SNK_DROP(cb); SNK_GC();
     this->z = py::stored<Int>(this, this->cb(Int(3)));
 }
 
@@ -408,7 +408,7 @@ void main()
     // L145: print(B().name(), uses_later())
     str snk_u = b_obj.make()->name();  SNK_KEEP(snk_u); SNK_GC();
     Int uses_later_1 = regressions::uses_later();  SNK_CHECK(145);
-    py::print(snk_u, uses_later_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(145);
+    py::print(snk_u, uses_later_1);  SNK_DROP(snk_u); SNK_CHECK_GC(145);
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
     str narrowed_branch_1 = regressions::narrowed_branch(b_obj_1.make());
             SNK_KEEP(narrowed_branch_1); SNK_CHECK_GC(146);
@@ -416,7 +416,6 @@ void main()
             SNK_KEEP(narrowed_branch_2); SNK_CHECK(146);
     Int with_plain_1 = regressions::with_plain();  SNK_CHECK(146);
     py::print(narrowed_branch_1, narrowed_branch_2, with_plain_1);
-            SNK_KEEP(narrowed_branch_1, narrowed_branch_2);
             SNK_DROP(narrowed_branch_1, narrowed_branch_2); SNK_CHECK_GC(146);
     Link* chain = py::init(link_obj.make(), 2, py::init(py::make<Link>(), 1, nullptr));
             SNK_KEEP(chain); SNK_GC();
@@ -444,7 +443,7 @@ void main()
     regressions::generator_with_check* generator_with_check_1 =
             py::make<regressions::generator_with_check>(3);  SNK_KEEP(generator_with_check_1);
     while (generator_with_check_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(159);
-        py::print("yield", g);  SNK_KEEP(g); SNK_CHECK(160);
+        py::print("yield", g);  SNK_CHECK(160);
     }
             SNK_KEEP(g); SNK_DROP(generator_with_check_1); SNK_CHECK(159);
     py::print(regressions::shift(1.5, 2.0), str(std::string_view("a\000b", 3)));  SNK_GC();
@@ -452,12 +451,11 @@ void main()
     str literal_choice_1 = regressions::literal_choice(true);
             SNK_KEEP(literal_choice_1); SNK_CHECK(162);
     str literal_choice_2 = regressions::literal_choice(false);  SNK_CHECK(162);
-    py::print(literal_choice_1, literal_choice_2);
-            SNK_KEEP(literal_choice_1); SNK_DROP(literal_choice_1); SNK_CHECK_GC(162);
+    py::print(literal_choice_1, literal_choice_2);  SNK_DROP(literal_choice_1); SNK_CHECK_GC(162);
     regressions::checked_once();  SNK_CHECK(163);
     // L164: print(Grabber().grab(Runner()))
     Int grab_1 = grabber_obj.make()->grab(py::make<Runner>());  SNK_KEEP(grab_1); SNK_CHECK_GC(164);
-    py::print(grab_1);  SNK_KEEP(grab_1); SNK_CHECK_GC(164);
+    py::print(grab_1);  SNK_CHECK_GC(164);
     Relay* relay = py::init_rooted(relay_obj.make(), lambda_closure_0{}, 4);
             SNK_KEEP(relay); SNK_CHECK_GC(165);
     py::print(relay->y, relay->z);  SNK_DROP(relay); SNK_CHECK_GC(166);
@@ -556,8 +554,7 @@ void checked_once()
     std::int64_t a = 1;
     std::int64_t many =
             a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
-    py::print(y, xs, d, s.sorted(), total, many);
-            SNK_KEEP(d, total, xs, y); SNK_DROP(d, s, xs); SNK_CHECK_GC(196);
+    py::print(y, xs, d, s.sorted(), total, many);  SNK_DROP(d, s, xs); SNK_CHECK_GC(196);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

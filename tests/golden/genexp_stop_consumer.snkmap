@@ -119,42 +119,42 @@ l 408 425
 l 426 434
 436 66 case 5:
 438 67 return str(sum(h.n for h in hs if h))
-l 440 448
-l 449 453
-456 68 case 6:
-458 69 return str(sum(d[h] for h in hs))
-l 460 466
-l 467 471
-474 70 case 7:
-476 71 return str(sum(1 for h in hs if h in hs[1:]))
-l 478 487
-l 488 492
-495 72 case 8:
-497 73 return str(len({h for h in hs}))
-504 75 return "end"
-f 293 506 54 runs
-509 78 def main() -> None:
-519 79 with swallow():
-522 80 stop()
-l 521 523
-524 81 g = gen()
-527 82 print(next(g), g.throw(StopIteration()))
-531 83 for how in ["none", "hash", "eq", "bool", "check"]:
-534 84 for k in range(10):
-537 85 hs = [H(0, "none"), H(1, how), H(2, how)]
-539 86 try:
-541 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
-l 540 547
-548 89 print(how, k, "stop")
-l 548 549
-551 91 print(how, k, "runtime", e)
-l 550 553
-554 93 print(how, k, "key")
-l 554 555
-561 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-577 95 print(z is None)
-f 510 578 78 main
-581 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
-585 98 main()
-f 582 586 1 <module>
-590 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+l 440 447
+l 448 452
+455 68 case 6:
+457 69 return str(sum(d[h] for h in hs))
+l 459 465
+l 466 470
+473 70 case 7:
+475 71 return str(sum(1 for h in hs if h in hs[1:]))
+l 477 486
+l 487 491
+494 72 case 8:
+496 73 return str(len({h for h in hs}))
+503 75 return "end"
+f 293 505 54 runs
+508 78 def main() -> None:
+518 79 with swallow():
+521 80 stop()
+l 520 522
+523 81 g = gen()
+526 82 print(next(g), g.throw(StopIteration()))
+530 83 for how in ["none", "hash", "eq", "bool", "check"]:
+533 84 for k in range(10):
+536 85 hs = [H(0, "none"), H(1, how), H(2, how)]
+538 86 try:
+540 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
+l 539 546
+547 89 print(how, k, "stop")
+l 547 548
+550 91 print(how, k, "runtime", e)
+l 549 552
+553 93 print(how, k, "key")
+l 553 554
+560 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
+576 95 print(z is None)
+f 509 577 78 main
+580 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+584 98 main()
+f 581 585 1 <module>
+589 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

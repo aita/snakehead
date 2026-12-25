@@ -52,7 +52,7 @@ bytes content()
     ::snk::io::BufferedReader* tmp_1 =
             py::overload_member<1>(open_1, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(13);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(13);
     SNK_WITH(tmp_1, 13, ::snk::io::BufferedReader* f) {
                 SNK_KEEP(f);
         // L14: return f.read()
@@ -84,7 +84,7 @@ void start()
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(18);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(18);
     SNK_WITH(tmp_1, 18, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         // L19: f.write("".join(f"line {i} of the file\n" for i in range(12)).encode())
@@ -93,7 +93,7 @@ void start()
             comp.append(py::format("line ", i, " of the file\n"));
         }
         bytes tmp_2 = py::encode_utf8(str("").join(comp));
-                SNK_KEEP(tmp_2, comp); SNK_DROP(comp); SNK_CHECK_GC(19);
+                SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(19);
         f->write(tmp_2);  SNK_CHECK(19);
     } SNK_END_WITH  SNK_PASS();
 }
@@ -184,24 +184,22 @@ void mixed(str mode, Int size, Int seed)
                         // L32: got = repr(f.read(n))
                         bytes read_1 = f->read(Optional<Int>{py::some, n});
                                 SNK_KEEP(read_1); SNK_CHECK(32);
-                        got = str(repr_text(read_1));  SNK_KEEP(got, read_1); SNK_DROP(read_1);
+                        got = str(repr_text(read_1));  SNK_KEEP(got); SNK_DROP(read_1);
                     } else if (op == 1) {
                         // L34: got = repr(f.read1(n))
                         bytes read1_1 = f->read1(Optional<Int>{py::some, n});
                                 SNK_KEEP(read1_1); SNK_CHECK(34);
-                        got = str(repr_text(read1_1));  SNK_KEEP(got, read1_1); SNK_DROP(read1_1);
+                        got = str(repr_text(read1_1));  SNK_KEEP(got); SNK_DROP(read1_1);
                     } else if (op == 2) {
                         // L36: got = repr(f.readline())
                         bytes readline_1 = f->readline(Optional<Int>{py::some, -1});
                                 SNK_KEEP(readline_1); SNK_CHECK(36);
-                        got = str(repr_text(readline_1));
-                                SNK_KEEP(got, readline_1); SNK_DROP(readline_1);
+                        got = str(repr_text(readline_1));  SNK_KEEP(got); SNK_DROP(readline_1);
                     } else if (op == 3) {
                         // L38: got = repr(f.readline(n))
                         bytes readline_2 = f->readline(Optional<Int>{py::some, n});
                                 SNK_KEEP(readline_2); SNK_CHECK(38);
-                        got = str(repr_text(readline_2));
-                                SNK_KEEP(got, readline_2); SNK_DROP(readline_2);
+                        got = str(repr_text(readline_2));  SNK_KEEP(got); SNK_DROP(readline_2);
                     } else if (op == 4) {
                         // L40: got = repr(f.peek()[:1])
                         bytes peek_1 = f->peek(0);  SNK_KEEP(peek_1); SNK_CHECK(40);
@@ -237,14 +235,13 @@ void mixed(str mode, Int size, Int seed)
                         f->flush();  SNK_CHECK(50);
                         // L51: got = repr(content())
                         bytes content_1 = io_mixed::content();  SNK_KEEP(content_1); SNK_CHECK(51);
-                        got = str(repr_text(content_1));
-                                SNK_KEEP(got, content_1); SNK_DROP(content_1);
+                        got = str(repr_text(content_1));  SNK_KEEP(got); SNK_DROP(content_1);
                     } else if (op == 12) {
-                        bytearray b = bytearray::of_count(n);  SNK_KEEP(b, n); SNK_CHECK(53);
+                        bytearray b = bytearray::of_count(n);  SNK_KEEP(b); SNK_CHECK(53);
                         // L54: got = str(f.readinto(b)) + repr(b)
                         Int readinto_1 = f->readinto(b);  SNK_KEEP(readinto_1); SNK_CHECK(54);
                         str value_2 = py::format(readinto_1, str(repr_text(b)));
-                                SNK_KEEP(readinto_1, b); SNK_DROP(b); SNK_CHECK(54);
+                                SNK_DROP(b); SNK_CHECK(54);
                         got = value_2;  SNK_KEEP(got);
                     } else if (op == 13) {
                         // L56: got = str(f.truncate() if n == 7 else f.tell())
@@ -257,7 +254,7 @@ void mixed(str mode, Int size, Int seed)
                             Int tell_1 = f->tell();  SNK_CHECK(56);
                             value_3 = tell_1;  SNK_KEEP(value_3);
                         }
-                        str tmp_6 = py::to_str(value_3);  SNK_KEEP(value_3); SNK_CHECK(56);
+                        str tmp_6 = py::to_str(value_3);  SNK_CHECK(56);
                         got = tmp_6;  SNK_KEEP(got);
                     } else {
                         // L58: got = repr(f.read()) if n == 5 else f"{f.read(3)!r} {f.write(b'--')}
@@ -266,8 +263,7 @@ void mixed(str mode, Int size, Int seed)
                         if (n == 5) {
                             bytes read_2 = f->read(Optional<Int>{py::some, -1});
                                     SNK_KEEP(read_2); SNK_CHECK(58);
-                            value_4 = str(repr_text(read_2));
-                                    SNK_KEEP(value_4, read_2); SNK_DROP(read_2);
+                            value_4 = str(repr_text(read_2));  SNK_KEEP(value_4); SNK_DROP(read_2);
                         } else {
                             bytes read_3 = f->read(Optional<Int>{py::some, 3});
                                     SNK_KEEP(read_3); SNK_CHECK(58);
@@ -275,7 +271,7 @@ void mixed(str mode, Int size, Int seed)
                             Int tmp_7 = py::int_text(write_2);  SNK_KEEP(tmp_7); SNK_CHECK(58);
                             bytes read_4 = f->read(Optional<Int>{py::some, 3});  SNK_CHECK(58);
                             str value_5 = py::format(read_3, " ", tmp_7, " ", read_4);
-                                    SNK_KEEP(read_3, tmp_7); SNK_DROP(read_3); SNK_CHECK(58);
+                                    SNK_DROP(read_3); SNK_CHECK(58);
                             value_4 = value_5;  SNK_KEEP(value_4);
                         }
                         got = value_4;  SNK_KEEP(got); SNK_DROP(value_4);
@@ -284,13 +280,13 @@ void mixed(str mode, Int size, Int seed)
                     // L60: got = f"{type(e).__name__} {e}"
                     str tmp_8 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_8);
                     str tmp_9 = py::exception_str(e);  SNK_CHECK(60);
-                    got = py::format(tmp_8, " ", tmp_9);  SNK_KEEP(got, tmp_8); SNK_DROP(tmp_8);
+                    got = py::format(tmp_8, " ", tmp_9);  SNK_KEEP(got); SNK_DROP(tmp_8);
                 } SNK_END_TRY
                 // L61: seen.append(f"{op}:{got}@{f.tell()}")
-                Int tmp_10 = py::int_text(op);  SNK_KEEP(tmp_10, op); SNK_CHECK(61);
+                Int tmp_10 = py::int_text(op);  SNK_KEEP(tmp_10); SNK_CHECK(61);
                 Int tell_2 = f->tell();  SNK_CHECK(61);
                 str value_6 = py::format(tmp_10, ":", got, "@", tell_2);
-                        SNK_KEEP(tmp_10, got); SNK_DROP(got); SNK_CHECK(61);
+                        SNK_DROP(got); SNK_CHECK(61);
                 seen.append(value_6);
             }
         }
@@ -298,7 +294,7 @@ void mixed(str mode, Int size, Int seed)
     // L62: print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()),
     //         content()[:30])
     bytes tmp_11 = py::encode_utf8(str("\n").join(seen));
-            SNK_KEEP(tmp_11, seen); SNK_DROP(seen); SNK_CHECK_GC(62);
+            SNK_KEEP(tmp_11); SNK_DROP(seen); SNK_CHECK_GC(62);
     Int crc32_1 = ::snk::binascii::crc32(tmp_11, 0);
             SNK_KEEP(crc32_1); SNK_DROP(tmp_11); SNK_CHECK(62);
     bytes content_2 = io_mixed::content();  SNK_CHECK(62);
@@ -306,7 +302,6 @@ void mixed(str mode, Int size, Int seed)
     bytes content_3 = io_mixed::content();  SNK_KEEP(content_3); SNK_CHECK(62);
     bytes snk_u_1 = content_3.slice(0, 30);  SNK_KEEP(snk_u_1); SNK_DROP(content_3); SNK_GC();
     py::print(mode, size, seed, crc32_1, snk_u, snk_u_1);
-            SNK_KEEP(crc32_1, mode, seed, size, snk_u, snk_u_1);
             SNK_DROP(mode, seed, size, snk_u_1); SNK_CHECK_GC(62);
 }
 
@@ -335,7 +330,7 @@ void update()
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(67);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(67);
     SNK_WITH(tmp_1, 67, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         // L68: f.write(bytes(300_000))
@@ -376,7 +371,7 @@ void update()
                     comp.append(b + py::small(py::mod64(i, 251)));
                 }
                         SNK_DROP(d);
-                bytes tmp_4 = bytes::of_ints(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(74);
+                bytes tmp_4 = bytes::of_ints(comp);  SNK_DROP(comp); SNK_CHECK(74);
                 g->write(tmp_4);  SNK_CHECK(74);
             }
         }
@@ -385,15 +380,14 @@ void update()
         bytes read_1 = g->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_1); SNK_CHECK(76);
         Int snk_u = py::list_sum(read_1.to_list());  SNK_KEEP(snk_u); SNK_DROP(read_1); SNK_GC();
         Int tell_1 = g->tell();  SNK_CHECK(76);
-        py::print(snk_u, tell_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(76);
+        py::print(snk_u, tell_1);  SNK_CHECK_GC(76);
         g->seek(150000, 0);  SNK_CHECK(77);
         g->write(py::bytes_literal<"x">() * 140000);  SNK_CHECK_GC(78);
         // L79: print(g.tell(), g.read(3), g.tell())
         Int tell_2 = g->tell();  SNK_KEEP(tell_2); SNK_CHECK(79);
         bytes read_2 = g->read(Optional<Int>{py::some, 3});  SNK_KEEP(read_2); SNK_CHECK(79);
         Int tell_3 = g->tell();  SNK_CHECK(79);
-        py::print(tell_2, read_2, tell_3);
-                SNK_KEEP(read_2, tell_2); SNK_DROP(read_2); SNK_CHECK_GC(79);
+        py::print(tell_2, read_2, tell_3);  SNK_DROP(read_2); SNK_CHECK_GC(79);
     } SNK_END_WITH  SNK_PASS();
     // L80: print(sum(list(content())))
     bytes content_1 = io_mixed::content();  SNK_KEEP(content_1); SNK_CHECK(80);
@@ -433,8 +427,7 @@ void text()
         // L86: print(f.readline(), f.tell())
         str readline_1 = f->readline(-1);  SNK_KEEP(readline_1); SNK_CHECK(86);
         Int tell_1 = f->tell();  SNK_CHECK(86);
-        py::print(readline_1, tell_1);
-                SNK_KEEP(readline_1); SNK_DROP(readline_1); SNK_CHECK_GC(86);
+        py::print(readline_1, tell_1);  SNK_DROP(readline_1); SNK_CHECK_GC(86);
         Int at = f->tell();  SNK_KEEP(at); SNK_CHECK(87);
         f->seek(at, 0);  SNK_CHECK(88);
         f->write("LINE");  SNK_CHECK(89);
@@ -517,11 +510,10 @@ void reader(Int size, Int seed)
                     Int seek_1 = f->seek(randrange_1, 0);  SNK_CHECK(110);
                     py::print_with(" ", " ", seek_1);  SNK_CHECK(110);
                 } else if (op == 3) {
-                    bytearray b = bytearray::of_count(n);  SNK_KEEP(b, n); SNK_CHECK(112);
+                    bytearray b = bytearray::of_count(n);  SNK_KEEP(b); SNK_CHECK(112);
                     // L113: print(f.readinto(b), b, end=" ")
                     Int readinto_1 = f->readinto(b);  SNK_CHECK(113);
-                    py::print_with(" ", " ", readinto_1, b);
-                            SNK_KEEP(b); SNK_DROP(b); SNK_CHECK(113);
+                    py::print_with(" ", " ", readinto_1, b);  SNK_DROP(b); SNK_CHECK(113);
                 } else if (op == 4) {
                     // L115: print(f.seek(-n, 2), end=" ")
                     Int seek_2 = f->seek(-n, 2);  SNK_CHECK(115);
@@ -591,7 +583,7 @@ void large()
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(127);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(127);
     SNK_WITH(tmp_1, 127, ::snk::io::BufferedWriter* w) {
                 SNK_KEEP(w);
         // L128: w.write(bytes([i for i in range(253)]) * 2000)
@@ -599,8 +591,7 @@ void large()
         for (std::int64_t i = 0; i < 253; i++) {  SNK_GC();
             comp.append(py::small(i));
         }
-        bytes tmp_2 = bytes::of_ints(comp);
-                SNK_KEEP(tmp_2, comp); SNK_DROP(comp); SNK_CHECK_GC(128);
+        bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(128);
         bytes value_1 = tmp_2 * 2000;  SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK_GC(128);
         w->write(value_1);  SNK_DROP(value_1); SNK_CHECK(128);
     } SNK_END_WITH  SNK_PASS();
@@ -633,8 +624,7 @@ void large()
                 SNK_KEEP(snk_u_1); SNK_GC();
         Int tell_1 = f->tell();  SNK_CHECK(131);
         py::print(read_1, readinto_1, snk_u, snk_u_1, tell_1);
-                SNK_KEEP(read_1, readinto_1, snk_u, snk_u_1); SNK_DROP(read_1, snk_u, snk_u_1);
-                SNK_CHECK_GC(131);
+                SNK_DROP(read_1, snk_u, snk_u_1); SNK_CHECK_GC(131);
         // L132: print(f.readinto(b), b[-3:], f.tell(), f.readinto(b), b[99_980:99_992],
         //         f.readinto(b), f.tell())
         Int readinto_2 = f->readinto(b);  SNK_KEEP(readinto_2); SNK_CHECK(132);
@@ -646,7 +636,6 @@ void large()
         Int readinto_4 = f->readinto(b);  SNK_KEEP(readinto_4); SNK_CHECK(132);
         Int tell_3 = f->tell();  SNK_CHECK(132);
         py::print(readinto_2, snk_u_2, tell_2, readinto_3, snk_u_3, readinto_4, tell_3);
-                SNK_KEEP(readinto_2, readinto_3, readinto_4, snk_u_2, snk_u_3, tell_2);
                 SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(132);
         f->seek(100, 0);  SNK_CHECK(133);
         // L134: print(len(f.read(300_000)), f.read(2), len(f.read(300_000)), f.tell())
@@ -656,15 +645,13 @@ void large()
         bytes read_4 = f->read(Optional<Int>{py::some, 300000});  SNK_CHECK(134);
         Int snk_u_5 = py::len(read_4);  SNK_KEEP(snk_u_5);
         Int tell_4 = f->tell();  SNK_CHECK(134);
-        py::print(snk_u_4, read_3, snk_u_5, tell_4);
-                SNK_KEEP(read_3, snk_u_4, snk_u_5); SNK_DROP(read_3); SNK_CHECK_GC(134);
+        py::print(snk_u_4, read_3, snk_u_5, tell_4);  SNK_DROP(read_3); SNK_CHECK_GC(134);
         f->seek(-131072, 2);  SNK_CHECK(135);
         // L136: print(f.readinto(b), f.read(1), f.readinto(bytearray()))
         Int readinto_5 = f->readinto(b);  SNK_KEEP(readinto_5); SNK_DROP(b); SNK_CHECK(136);
         bytes read_5 = f->read(Optional<Int>{py::some, 1});  SNK_KEEP(read_5); SNK_CHECK(136);
         Int readinto_6 = f->readinto(bytearray());  SNK_KEEP(readinto_6); SNK_CHECK_GC(136);
-        py::print(readinto_5, read_5, readinto_6);
-                SNK_KEEP(read_5, readinto_5, readinto_6); SNK_DROP(read_5); SNK_CHECK_GC(136);
+        py::print(readinto_5, read_5, readinto_6);  SNK_DROP(read_5); SNK_CHECK_GC(136);
     } SNK_END_WITH  SNK_PASS();
     // L137: with io.FileIO(PATH) as raw:
     //           small = bytearray(20)
@@ -678,8 +665,7 @@ void large()
         // L139: print(raw.readinto(small), small, raw.tell())
         Int readinto_7 = raw->readinto(small);  SNK_KEEP(readinto_7); SNK_CHECK(139);
         Int tell_5 = raw->tell();  SNK_CHECK(139);
-        py::print(readinto_7, small, tell_5);
-                SNK_KEEP(readinto_7, small); SNK_DROP(small); SNK_CHECK_GC(139);
+        py::print(readinto_7, small, tell_5);  SNK_DROP(small); SNK_CHECK_GC(139);
     } SNK_END_WITH  SNK_PASS();
 }
 

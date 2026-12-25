@@ -51,12 +51,12 @@ Int churn(Int n)
                     (str) tmp_1, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: xs = [str(i), str(i + 1), str(i + 2)]
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(20);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(20);
             str tmp_2 = py::to_str(i_big_1 + 1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
             str tmp_3 = py::to_str(i_big_1 + 2);  SNK_CHECK(20);
             list<str> xs{tmp_1, tmp_2, tmp_3};  SNK_DROP(tmp_1, tmp_2);
@@ -104,10 +104,9 @@ void main(str number, str text)
                     (
                     []() noexcept { static constexpr py::bigint::Constant<7> k{
                     &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return py::bigint::constant_int(k); }()) + py::small(i)));
-                    SNK_KEEP(number); SNK_CHECK(29);
+                    return py::bigint::constant_int(k); }()) + py::small(i)));  SNK_CHECK(29);
             py::reflect::setattr(py::load_own_global(threads_publish::BOX), text,
-                    py::box(py::format("text-", i)));  SNK_KEEP(text); SNK_CHECK(30);
+                    py::box(py::format("text-", i)));  SNK_CHECK(30);
             // L31: total += churn(400)
             Int churn_1 = threads_publish::churn(400);  SNK_CHECK(31);
             total = py::own::add<1>(total, churn_1);  SNK_KEEP(total);

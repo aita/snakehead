@@ -33,7 +33,7 @@ void snk_h_top()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("a") + str("b")), py::box(str("c")), py::box(Int(3))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(4);
+    py::print(tmp_1, tmp_2);  SNK_CHECK_GC(4);
     dynamic_set_strs::xs = py::stored_global<list<Any>>(
             list<Any>{py::box(str("x")), py::box(str("yy")), py::box(str("")), py::box(str("zé")),
             py::box(Int(4)), py::box(str("a longer one")),
@@ -46,14 +46,12 @@ void snk_h_top()
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(str("a")), py::box(str(""))})});
             SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(6);
-    py::print(tmp_3, tmp_4, tmp_5);
-            SNK_KEEP(tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(6);
+    py::print(tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(6);
     dynamic_set_strs::d = py::stored_global<dict<str, Int>>(dict<str, Int>{{"b", 1}, {"a", 2}});
     // L8: print(d, d["a"], "b" in d)
     Int item_1{};
     SNK_REQUIRE(dynamic_set_strs::d.item("a", item_1), 8);  SNK_KEEP(item_1);
-    py::print(dynamic_set_strs::d, item_1, dynamic_set_strs::d.contains("b"));
-            SNK_KEEP(item_1); SNK_CHECK_GC(8);
+    py::print(dynamic_set_strs::d, item_1, dynamic_set_strs::d.contains("b"));  SNK_CHECK_GC(8);
 }
 
 // The module's initialisation (dynamic_set_strs.py's top): it runs once, at the first import of the

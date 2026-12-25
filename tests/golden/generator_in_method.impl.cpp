@@ -44,7 +44,7 @@ list<Int> Box::items()
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(13);
     return comp;
 }
@@ -71,7 +71,7 @@ list<Int> Box::below()
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(20);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int x_2;  SNK_KEEP(x_2);
@@ -84,7 +84,7 @@ list<Int> Box::below()
         }
                 SNK_KEEP(x_2);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(20);
     return comp + comp_2;
 }
@@ -228,7 +228,7 @@ SNK_SMALL void main()
     // L25: print(b.items(), b.below(), b.n)
     list<Int> items_1 = b->items();  SNK_KEEP(items_1); SNK_CHECK_GC(25);
     list<Int> below_1 = b->below();  SNK_CHECK(25);
-    py::print(items_1, below_1, b->n);  SNK_KEEP(items_1); SNK_DROP(b, items_1); SNK_CHECK_GC(25);
+    py::print(items_1, below_1, b->n);  SNK_DROP(b, items_1); SNK_CHECK_GC(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

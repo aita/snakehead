@@ -63,7 +63,7 @@ void main()
     py::print("one");  SNK_GC();
     // L24: print(P(1))
     str _str_1 = py::init(p_obj_1.make(), 1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(24);
-    py::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(24);
+    py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(24);
     // L25: print(P(1), g())
     P* print_arg0 = py::init(p_obj_2.make(), 1);  SNK_KEEP(print_arg0); SNK_GC();
     Int print_arg1 = print_argument_order::g();  SNK_CHECK(25);

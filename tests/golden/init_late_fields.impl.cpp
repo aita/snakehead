@@ -139,7 +139,7 @@ void main()
     Int snk_u = py::get_field(c, &Child::late, &Child::fields_set_, 0, "late");  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 1, "items"), 69);
     py::print(snk_u, py::get_field(c, &Child::items, &Child::fields_set_, 1, "items"), c->early);
-            SNK_KEEP(snk_u); SNK_CHECK_GC(69);
+            SNK_CHECK_GC(69);
     // L70: c.late += 1
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 70);
     py::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
@@ -163,7 +163,7 @@ void main()
         Child* value_1 = static_cast<Child*>(p);  SNK_KEEP(value_1);
         SNK_REQUIRE(py::field_set_ok(value_1, &Child::fields_set_, 0, "late"), 79);
         py::print(snk_u_1, py::get_field(value_1, &Child::late, &Child::fields_set_, 0, "late"));
-                SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_CHECK_GC(79);
+                SNK_DROP(value_1); SNK_CHECK_GC(79);
         static_cast<Child*>(p)->grow(7);  SNK_CHECK(80);
         // L81: print(p.late, p.items)
         Child* value_2 = static_cast<Child*>(p);
@@ -173,7 +173,7 @@ void main()
         Child* value_3 = static_cast<Child*>(p);  SNK_KEEP(value_3);
         SNK_REQUIRE(py::field_set_ok(value_3, &Child::fields_set_, 1, "items"), 81);
         py::print(snk_u_2, py::get_field(value_3, &Child::items, &Child::fields_set_, 1, "items"));
-                SNK_KEEP(snk_u_2); SNK_DROP(value_3); SNK_CHECK_GC(81);
+                SNK_DROP(value_3); SNK_CHECK_GC(81);
         // L82: p.late += 1
         SNK_REQUIRE(py::field_set_ok(static_cast<Child*>(p), &Child::fields_set_, 0, "late"), 82);
         py::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late") += 1;
@@ -224,7 +224,7 @@ void main()
             SNK_KEEP(snk_u_4);
     SNK_REQUIRE(py::field_set_ok(g, &Grand::fields_set_, 0, "depth"), 98);
     py::print(snk_u_3, snk_u_4, py::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
-            py::len(seen));  SNK_KEEP(snk_u_3, snk_u_4); SNK_DROP(g, seen); SNK_CHECK_GC(98);
+            py::len(seen));  SNK_DROP(g, seen); SNK_CHECK_GC(98);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

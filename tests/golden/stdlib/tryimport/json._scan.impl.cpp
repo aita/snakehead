@@ -39,7 +39,7 @@ SNK_SMALL void ScanError::init_(str msg, Int pos)
 {
     SNK_ROOTS_IN(py::ctx(), this, msg, pos);
 
-    py::set_exception_args(this, py::box(msg));  SNK_KEEP(msg);
+    py::set_exception_args(this, py::box(msg));
     this->msg = py::stored<str>(this, msg);
     this->pos = py::stored<Int>(this, pos);
 }
@@ -51,7 +51,7 @@ void Scanner::init_(str text, bool strict)
 
     this->text = py::stored<str>(this, text);  SNK_ROOTS_IN(py::ctx(), this, text);
     // L59: self.data = text.encode("utf-8", "surrogatepass")
-    bytes tmp_1 = py::encode_named(text, "utf-8", "surrogatepass");  SNK_KEEP(text); SNK_CHECK(59);
+    bytes tmp_1 = py::encode_named(text, "utf-8", "surrogatepass");  SNK_CHECK(59);
     this->data = py::stored<bytes>(this, tmp_1);
     this->strict = strict;
     this->ascii = py::len(this->data) == py::len(text);  SNK_DROP(text);
@@ -231,38 +231,33 @@ Any Scanner::value(Int pos, str missing)
         Any number_1 = number(pos, missing);  SNK_KEEP(number_1); SNK_CHECK_GC(117);
         return number_1;
     }
-    if (c == 110 && this->data.startswith(py::bytes_literal<"null">(), pos)) {  SNK_KEEP(pos);
+    if (c == 110 && this->data.startswith(py::bytes_literal<"null">(), pos)) {
         this->end = py::small(pos.value() + 4);
         return Any();
-    } else {  SNK_KEEP(pos);
     }
             SNK_GC();
-    if (c == 116 && this->data.startswith(py::bytes_literal<"true">(), pos)) {  SNK_KEEP(pos);
+    if (c == 116 && this->data.startswith(py::bytes_literal<"true">(), pos)) {
         this->end = py::small(pos.value() + 4);
         return py::box(true);
-    } else {  SNK_KEEP(pos);
     }
             SNK_GC();
-    if (c == 102 && this->data.startswith(py::bytes_literal<"false">(), pos)) {  SNK_KEEP(pos);
+    if (c == 102 && this->data.startswith(py::bytes_literal<"false">(), pos)) {
         this->end = py::small(pos.value() + 5);
         return py::box(false);
-    } else {  SNK_KEEP(pos);
     }
             SNK_GC();
-    if (c == 78 && this->data.startswith(py::bytes_literal<"NaN">(), pos)) {  SNK_KEEP(pos);
+    if (c == 78 && this->data.startswith(py::bytes_literal<"NaN">(), pos)) {
         this->end = py::small(pos.value() + 3);
         // L129: return float("nan")
         double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(129);
         return py::box(tmp_1);
-    } else {  SNK_KEEP(pos);
     }
             SNK_GC();
-    if (c == 73 && this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {  SNK_KEEP(pos);
+    if (c == 73 && this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {
         this->end = py::small(pos.value() + 8);
         // L132: return float("inf")
         double tmp_2 = py::parse_float("inf");  SNK_CHECK_GC(132);
         return py::box(tmp_2);
-    } else {  SNK_KEEP(pos);
     }
             SNK_GC();
     // L133: raise ScanError(missing, pos)
@@ -317,12 +312,11 @@ Any Scanner::number(Int start, str missing)
                     (Int) i_big_1, (str) text);
     if (item_1 == 45) {
         pos += 1;  SNK_KEEP(pos);
-        if (this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {  SNK_KEEP(pos);
+        if (this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {
             this->end = py::small(pos.value() + 8);
             // L149: return float("-inf")
             double tmp_1 = py::parse_float("-inf");  SNK_CHECK(149);
             return py::box(tmp_1);
-        } else {  SNK_KEEP(pos);
         }
     }
     // L150: if pos >= size or not 48 <= data[pos] <= 57:
@@ -428,7 +422,7 @@ Any Scanner::number(Int start, str missing)
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                    SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 // L168: if data[i] != 45:
@@ -457,11 +451,11 @@ Any Scanner::number(Int start, str missing)
     str text = slice(start, pos);  SNK_KEEP(text); SNK_DROP(start);
     if (real) {
         // L173: return float(text)
-        double tmp_5 = py::parse_float(text);  SNK_KEEP(text); SNK_CHECK(173);
+        double tmp_5 = py::parse_float(text);  SNK_CHECK(173);
         return py::box(tmp_5);
     }
     // L174: return int(text)
-    Int tmp_6 = py::parse_int(text);  SNK_KEEP(text); SNK_DROP(text); SNK_CHECK(174);
+    Int tmp_6 = py::parse_int(text);  SNK_DROP(text); SNK_CHECK(174);
     return py::box(tmp_6);
 }
 
@@ -624,7 +618,7 @@ str Scanner::escape(Int pos, Int begin)
             SNK_DROP(data);
     this->end = py::stored<Int>(this, pos);  SNK_DROP(pos);
     // L244: return chr(code)
-    str tmp_1 = py::chr(code);  SNK_KEEP(code); SNK_CHECK(244);
+    str tmp_1 = py::chr(code);  SNK_CHECK(244);
     return tmp_1;
 }
 
@@ -698,12 +692,11 @@ list<Any> Scanner::array(Int pos)
         if (c == 91) {
             // L270: values.append(self.array(pos + 1))
             list<Any> array_1 = array(pos + 1);  SNK_KEEP(array_1); SNK_CHECK(270);
-            values.append(py::box(array_1));  SNK_KEEP(array_1); SNK_DROP(array_1); SNK_CHECK(270);
+            values.append(py::box(array_1));  SNK_DROP(array_1); SNK_CHECK(270);
         } else if (c == 123) {
             // L272: values.append(self.object(pos + 1))
             dict<str, Any> object_1 = object(pos + 1);  SNK_KEEP(object_1); SNK_CHECK(272);
-            values.append(py::box(object_1));
-                    SNK_KEEP(object_1); SNK_DROP(object_1); SNK_CHECK(272);
+            values.append(py::box(object_1));  SNK_DROP(object_1); SNK_CHECK(272);
         } else {
             // L274: values.append(self.value(pos, "Expecting value"))
             Any value_2 = value(pos, "Expecting value");  SNK_CHECK(274);
@@ -779,7 +772,7 @@ dict<str, Any> Scanner::object(Int pos)
     }
     while (true) {  SNK_GC_POLL(298);
         str key = string(pos + 1);  SNK_KEEP(key); SNK_CHECK(299);
-        key = this->keys.setdefault(key, key);  SNK_KEEP(key, key);
+        key = this->keys.setdefault(key, key);  SNK_KEEP(key);
         pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(301);
         // L302: if pos >= size or data[pos] != 58:
         //           raise ScanError("Expecting ':' delimiter", pos)
@@ -807,11 +800,11 @@ dict<str, Any> Scanner::object(Int pos)
         if (c == 91) {
             // L307: pairs[key] = self.array(pos + 1)
             list<Any> array_1 = array(pos + 1);  SNK_KEEP(array_1); SNK_CHECK(307);
-            pairs.set(key, py::box(array_1));  SNK_KEEP(array_1); SNK_DROP(array_1);
+            pairs.set(key, py::box(array_1));  SNK_DROP(array_1);
         } else if (c == 123) {
             // L309: pairs[key] = self.object(pos + 1)
             dict<str, Any> object_1 = object(pos + 1);  SNK_KEEP(object_1); SNK_CHECK(309);
-            pairs.set(key, py::box(object_1));  SNK_KEEP(object_1); SNK_DROP(object_1);
+            pairs.set(key, py::box(object_1));  SNK_DROP(object_1);
         } else {
             // L311: pairs[key] = self.value(pos, "Expecting value")
             Any value_3 = value(pos, "Expecting value");  SNK_CHECK(311);

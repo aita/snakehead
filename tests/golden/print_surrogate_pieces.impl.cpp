@@ -31,7 +31,7 @@ SNK_SMALL void main()
     // L9: print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
     str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     str tmp_2 = py::chr(57343);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    py::print_stderr("x", tmp_1, "y" + tmp_2);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::print_stderr("x", tmp_1, "y" + tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
     py::print_with("-", "!\n", "a", "b");  SNK_GC();
     // L11: print("ab", "c" + chr(0xD800))
     str tmp_3 = py::chr(55296);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);

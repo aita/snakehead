@@ -763,25 +763,25 @@ void main()
                     (jump_cancelled::gen_with_continue*) gen_with_continue_1);
     SNK_TRY {
         while (gen_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(132);
-            py::print("gen", g);  SNK_KEEP(g); SNK_CHECK(133);
+            py::print("gen", g);  SNK_CHECK(133);
         }
                 SNK_KEEP(g); SNK_CHECK_GC(132);
     } SNK_FINALLY {
-        py::close_generator(gen_1);  SNK_KEEP(gen_1); SNK_GC();
+        py::close_generator(gen_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen_1); SNK_PASS();
     jump_cancelled::gen_continue* gen_continue_1 = py::make<jump_cancelled::gen_continue>();
             SNK_KEEP(gen_continue_1);
     SNK_TRY {
         while (gen_continue_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(134);
-            py::print("gen_continue", g);  SNK_KEEP(g); SNK_CHECK(135);
+            py::print("gen_continue", g);  SNK_CHECK(135);
         }
                 SNK_KEEP(g); SNK_CHECK_GC(134);
     } SNK_FINALLY {
-        py::close_generator(gen_continue_1);  SNK_KEEP(gen_continue_1); SNK_GC();
+        py::close_generator(gen_continue_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen_continue_1); SNK_PASS();
     // L136: print("plain", plain())
     Int plain_1 = jump_cancelled::plain();  SNK_KEEP(plain_1); SNK_CHECK_GC(136);
-    py::print("plain", plain_1);  SNK_KEEP(plain_1); SNK_CHECK_GC(136);
+    py::print("plain", plain_1);  SNK_CHECK_GC(136);
     // L137: print("loop_break", loop_break())
     Int loop_break_1 = jump_cancelled::loop_break();  SNK_CHECK(137);
     py::print("loop_break", loop_break_1);  SNK_CHECK_GC(137);
@@ -795,21 +795,21 @@ void main()
             SNK_KEEP(gen_with_1);
     SNK_TRY {
         while (gen_with_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(140);
-            py::print("gen_with", g);  SNK_KEEP(g); SNK_CHECK(141);
+            py::print("gen_with", g);  SNK_CHECK(141);
         }
                 SNK_KEEP(g); SNK_CHECK(140);
     } SNK_FINALLY {
-        py::close_generator(gen_with_1);  SNK_KEEP(gen_with_1); SNK_GC();
+        py::close_generator(gen_with_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen_with_1); SNK_PASS();
     jump_cancelled::gen_with_continue* gen_with_continue_1 =
             py::make<jump_cancelled::gen_with_continue>();  SNK_KEEP(gen_with_continue_1);
     SNK_TRY {
         while (gen_with_continue_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(142);
-            py::print("gen_with_continue", g);  SNK_KEEP(g); SNK_CHECK(143);
+            py::print("gen_with_continue", g);  SNK_CHECK(143);
         }
                 SNK_KEEP(g); SNK_CHECK(142);
     } SNK_FINALLY {
-        py::close_generator(gen_with_continue_1);  SNK_KEEP(gen_with_continue_1); SNK_GC();
+        py::close_generator(gen_with_continue_1);  SNK_GC();
     } SNK_END_TRY
 }
 

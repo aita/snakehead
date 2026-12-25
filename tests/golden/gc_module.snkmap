@@ -80,13 +80,13 @@ f 105 123 35 figures
 151 60 collect(0)
 152 61 collect(generation=1)
 154 62 print(isenabled(), sum(node.n for node in keep))
-162 63 gc.enable()
-164 64 print(isenabled(), churn(50000))
-167 65 for generation in (-1, 3):
-170 66 try:
-171 67 gc.collect(generation)
-l 171 172
-174 69 print("ValueError:", e)
-l 173 176
-179 70 figures()
-f 127 180 52 main
+161 63 gc.enable()
+163 64 print(isenabled(), churn(50000))
+166 65 for generation in (-1, 3):
+169 66 try:
+170 67 gc.collect(generation)
+l 170 171
+173 69 print("ValueError:", e)
+l 172 175
+178 70 figures()
+f 127 179 52 main

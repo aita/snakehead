@@ -93,7 +93,7 @@ Int work(list<W*> ws, W* w)
             // L39: if i == 1000 and w in ws:
             //          bad += 1
             if (i == 1000) {
-                bool tmp_1 = py::py_contains(ws, w);  SNK_KEEP(ws, w); SNK_CHECK(39);
+                bool tmp_1 = py::py_contains(ws, w);  SNK_CHECK(39);
                 if (tmp_1) {
                     bad += 1;
                 }
@@ -122,7 +122,7 @@ void main()
     // L49: print(work([W(2)], w))
     Int work_1 = threads_first_start_eq::work(list<W*>{py::init(py::make<W>(), 2)}, w);
             SNK_KEEP(work_1); SNK_DROP(w); SNK_CHECK_GC(49);
-    py::print(work_1);  SNK_KEEP(work_1); SNK_CHECK(49);
+    py::print(work_1);  SNK_CHECK(49);
     SNK_REQUIRE(py::load_global(threads_first_start_eq::STOP).put(0, true), 50);  SNK_GC();
     {
         auto held = py::load_global(threads_first_start_eq::STARTED);  SNK_KEEP(held);

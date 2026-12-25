@@ -170,7 +170,7 @@ void main()
             SNK_ROOTS(t, counter_1, (list<fn<Int()>>) peeks, (fn<Int()>) p,
                     (generator_closures::watcher*) watcher_1, (fn<Int()>) p_item_1);
     while (counter_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(29);
-        py::print("total", t);  SNK_KEEP(t); SNK_CHECK(30);
+        py::print("total", t);  SNK_CHECK(30);
     }
             SNK_KEEP(t); SNK_DROP(counter_1); SNK_CHECK_GC(29);
     list<fn<Int()>> peeks;  SNK_KEEP(peeks);

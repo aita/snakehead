@@ -37,15 +37,14 @@ Any V::exit_(tuple_of<Any> _dyn_a)
             SNK_ROOTS(this, _dyn_a, (Any) a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4,
                     (Any) tmp_6);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L10: print(len(a), a[0], repr(a[1]))
     Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK(10);
     Any tmp_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     Any tmp_3 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
     str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_3}));
             SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, tmp_3); SNK_CHECK_GC(10);
-    py::print(tmp_1, tmp_2, tmp_4);
-            SNK_KEEP(tmp_1, tmp_2, tmp_4); SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(10);
+    py::print(tmp_1, tmp_2, tmp_4);  SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(10);
     // L11: return len(a) == 3 and a[1] is not None
     Int tmp_5 = py::dyn::len(a);  SNK_CHECK(11);
     bool and_1 = tmp_5 == 3;
@@ -72,7 +71,7 @@ SNK_SMALL str M::exit_(const py::Descriptor* t_given, BaseException* v, py::Trac
     Any t = py::box(t_given);  SNK_ROOTS(t, (str) tmp_1);
     // L19: print(t, repr(v))
     str tmp_1 = py::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    py::print(t, tmp_1);  SNK_KEEP(t, tmp_1); SNK_DROP(t, tmp_1); SNK_CHECK_GC(19);
+    py::print(t, tmp_1);  SNK_DROP(t, tmp_1); SNK_CHECK_GC(19);
     return "yes";
 }
 
@@ -90,7 +89,7 @@ SNK_SMALL bool T::exit_(BaseException* v)
     py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
     // L28: print("T", repr(v))
     str tmp_1 = py::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    py::print("T", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+    py::print("T", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(28);
     return false;
 }
 
@@ -237,9 +236,7 @@ void snk_h_top()
             SNK_KEEP(quiet_2); SNK_CHECK_GC(45);
     Any quiet_3 = dynamic_exit_any::quiet(py::box(py::make<T>()));
             SNK_KEEP(quiet_3); SNK_CHECK_GC(45);
-    py::print(quiet_1, quiet_2, quiet_3);
-            SNK_KEEP(quiet_1, quiet_2, quiet_3); SNK_DROP(quiet_1, quiet_2, quiet_3);
-            SNK_CHECK_GC(45);
+    py::print(quiet_1, quiet_2, quiet_3);  SNK_DROP(quiet_1, quiet_2, quiet_3); SNK_CHECK_GC(45);
     dynamic_exit_any::go(py::box(py::make<M>()));  SNK_CHECK_GC(46);
     {
         auto&& held = py::make<M>();  SNK_KEEP(held);
@@ -270,7 +267,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L56: print("out", repr(e))
         str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
-        py::print("out", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(56);
+        py::print("out", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(56);
     } SNK_END_TRY
 }
 

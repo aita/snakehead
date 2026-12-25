@@ -1530,7 +1530,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 str basename_1 = ntpath::basename(
                         std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                         profile});  SNK_KEEP(basename_1);
-                or_1 = *current != basename_1;  SNK_KEEP(current); SNK_DROP(basename_1);
+                or_1 = *current != basename_1;  SNK_DROP(basename_1);
             }
             if (or_1) {
                 return name;
@@ -1600,7 +1600,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 parts.append(name.slice(i, py::len(name)));
                 break;
             }
-            variable = name.slice(i + 1, close);  SNK_KEEP(variable, close);
+            variable = name.slice(i + 1, close);  SNK_KEEP(variable);
             end = close.value() + 1;
         } else if (c == "$") {
             if (name.slice(i + 1, i + 2) == "$") {
@@ -1614,7 +1614,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                     parts.append(name.slice(i, py::len(name)));
                     break;
                 }
-                variable = name.slice(i + 2, close);  SNK_KEEP(variable, close);
+                variable = name.slice(i + 2, close);  SNK_KEEP(variable);
                 end = close.value() + 1;
             } else {
                 while (end < n && ntpath::_is_word(name.unchecked(end))) {
@@ -1627,8 +1627,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
         Optional<str> value = py::len(variable) != 0
                 ? ::snk::snakehead_osbase::environ_->get(variable, Optional<str>{py::nothing})
                 : Optional<str>{py::nothing};  SNK_KEEP(value); SNK_DROP(variable);
-        parts.append(value == none ? name.slice(i, end) : *value);
-                SNK_KEEP(value); SNK_DROP(value);
+        parts.append(value == none ? name.slice(i, end) : *value);  SNK_DROP(value);
         i = end;
     }
             SNK_DROP(name);
@@ -1737,8 +1736,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         return "\\\\.\\NUL";
     }
     bool missing = strict.index() == 0;
-    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;
-            SNK_KEEP(strict); SNK_GC();
+    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;  SNK_GC();
     if (whole.contains(str(std::string_view("\000", 1)))) {
         if (strictly) {
             // L330: raise OSError("embedded null character in path")
@@ -1754,7 +1752,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_final_path_,
             py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(n, encode_path_1); SNK_DROP(encode_path_1); SNK_CHECK_GC(332);
+            SNK_KEEP(n); SNK_DROP(encode_path_1); SNK_CHECK_GC(332);
     if (n >= 0) {
         // L334: return decode_name(taken(n))
         bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_CHECK(334);
@@ -1767,7 +1765,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         //           raise e
         bool and_1 = missing;
         if (and_1) {
-            Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(337);
+            Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(337);
             and_1 = tmp_1 == Optional<Int>{py::some, ::snk::errno_::ENOENT_};  SNK_DROP(tmp_1);
         }
         if (!and_1) {
@@ -1824,7 +1822,7 @@ void snk_h_top()
     {
         auto&& held = str("123456789¹²³").chars();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
-            comp.append(py::format("COM", c));  SNK_KEEP(c);
+            comp.append(py::format("COM", c));
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
@@ -1832,7 +1830,7 @@ void snk_h_top()
     {
         auto&& held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
-            comp_2.append(py::format("LPT", c_2));  SNK_KEEP(c_2);
+            comp_2.append(py::format("LPT", c_2));
         }
     }
     frozenset<str> tmp_3 = py::frozenset_of(tmp_2 + comp_2);  SNK_CHECK(169);

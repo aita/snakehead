@@ -35,33 +35,33 @@ f 143 147 47 float_or_str
 f 150 158 59 <lambda>
 161 51 def one(v):
 165 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
-238 53 b = Box(v)
-247 54 print(b, b.v, isinstance(b.v, int))
-253 55 b.w = v
-261 56 print(b, b.w, isinstance(back(v), int))
-274 57 local: int | float = v
-281 58 print(local, pair((v, "a")), rest(v, 1, v))
-309 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 315
-316 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 327
-328 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 339
-340 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 352
-353 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 371
-372 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 381
-382 59 for f in [show, show_none, show_str, show_default, back, result]:
-395 60 print(f(v), end=" ")
-400 61 print()
-f 162 401 51 one
-404 66 one(2**53 + 1)
-410 67 one(-(2**53) - 1)
-411 68 one(3)
-412 69 one(2.5)
-413 70 one(2**70)
-419 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
-f 405 437 1 <module>
-441 66 one(2**53 + 1)
+237 53 b = Box(v)
+246 54 print(b, b.v, isinstance(b.v, int))
+252 55 b.w = v
+260 56 print(b, b.w, isinstance(back(v), int))
+273 57 local: int | float = v
+280 58 print(local, pair((v, "a")), rest(v, 1, v))
+307 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 313
+314 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 325
+326 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 337
+338 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 350
+351 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 369
+370 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 379
+380 59 for f in [show, show_none, show_str, show_default, back, result]:
+393 60 print(f(v), end=" ")
+398 61 print()
+f 162 399 51 one
+402 66 one(2**53 + 1)
+408 67 one(-(2**53) - 1)
+409 68 one(3)
+410 69 one(2.5)
+411 70 one(2**70)
+417 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
+f 403 434 1 <module>
+438 66 one(2**53 + 1)

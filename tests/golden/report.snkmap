@@ -18,5 +18,5 @@ file report.impl.cpp report.py
 26 6 def main() -> None:
 33 7 t = totals.Tally("report")
 35 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-42 9 print(label(t.name), share(4))
-f 27 46 6 main
+41 9 print(label(t.name), share(4))
+f 27 45 6 main

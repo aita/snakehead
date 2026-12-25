@@ -118,7 +118,7 @@ void main()
     Int apply_int_1 = recursion_values::apply_int(recursion_values::callback, 1);
             SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
     str apply_str_1 = recursion_values::apply_str(recursion_values::shout, "a");  SNK_CHECK(54);
-    py::print(apply_int_1, apply_str_1);  SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
+    py::print(apply_int_1, apply_str_1);  SNK_CHECK_GC(54);
     list<Shape*> shapes{py::init(py::make<Square>(), 2), py::make<Circle>(), py::make<Shape>()};
     // L56: print(total(shapes))
     Int total_1 = recursion_values::total(shapes);  SNK_CHECK(56);

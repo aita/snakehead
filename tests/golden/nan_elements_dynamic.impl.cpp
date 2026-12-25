@@ -77,7 +77,7 @@ void store(Any x)
                         Any tmp_8 = py::dyn::callmethod(site_setdefault_1, d, {x, py::box(Int(2))});
                                 SNK_KEEP(tmp_8); SNK_CHECK(33);
                         Int tmp_9 = py::dyn::len(d);  SNK_CHECK(33);
-                        py::print(tmp_8, tmp_9);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK(33);
+                        py::print(tmp_8, tmp_9);  SNK_DROP(tmp_8); SNK_CHECK(33);
                     }
                 }
             }
@@ -145,7 +145,7 @@ void snk_h_top()
             bool tmp_9 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "", {nan_elements_dynamic::x, tmp_8}));
                     SNK_CHECK(9);
-            py::print(tmp_4, tmp_5, tmp_6, tmp_7, tmp_9);  SNK_KEEP(tmp_5, tmp_6); SNK_CHECK(9);
+            py::print(tmp_4, tmp_5, tmp_6, tmp_7, tmp_9);  SNK_CHECK(9);
             py::dyn::callmethod(site_discard_1, nan_elements_dynamic::s, {nan_elements_dynamic::x});
                     SNK_CHECK(10);
             // L11: print(len(s), len(s & {1.0}))
@@ -154,7 +154,7 @@ void snk_h_top()
                     SNK_DROP(_dyn_x_6_0_1, tmp_2, tmp_3, tmp_5, tmp_6, tmp_8); SNK_CHECK(11);
             Any tmp_12 = py::dyn::bit_and(nan_elements_dynamic::s, tmp_11);  SNK_CHECK(11);
             Int tmp_13 = py::dyn::len(tmp_12);  SNK_CHECK(11);
-            py::print(tmp_10, tmp_13);  SNK_KEEP(tmp_10); SNK_CHECK(11);
+            py::print(tmp_10, tmp_13);  SNK_CHECK(11);
             SNK_TRY {
                 // L13: print(d[x])
                 Any tmp_14 = py::dyn::getitem(nan_elements_dynamic::d, nan_elements_dynamic::x);

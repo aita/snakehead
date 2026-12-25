@@ -61,5 +61,5 @@ f 58 62 41 a
 77 34 later = Later()
 88 56 k = K()
 91 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
-f 78 102 1 <module>
-106 34 later = Later()
+f 78 101 1 <module>
+105 34 later = Later()

@@ -116,7 +116,7 @@ void main()
     V* part_heap_result_3 = ::snk::heapq::_heapreplace_objects<V*>(part_heap_3, item_1, less_1);
             SNK_CHECK(27);
     Int snk_u_1 = part_heap_result_3->n;
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(27);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(27);
     dict<str, list<V*>> rows = dict<str, list<V*>>{
             {"a", list<V*>{py::init(py::make<V>(), 4), py::init(py::make<V>(), 2)}}};
             SNK_KEEP(rows);
@@ -140,7 +140,7 @@ void main()
     V* part_heap_result_5 = ::snk::heapq::_heappushpop_objects<V*>(part_heap_5, item_5, less_2);
             SNK_CHECK(30);
     Int snk_u_3 = part_heap_result_5->n;
-    py::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(30);
+    py::print(snk_u_2, snk_u_3);  SNK_CHECK_GC(30);
 }
 
 // heapq_objects_expression.py's top, which the initialisation runs.

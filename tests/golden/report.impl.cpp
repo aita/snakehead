@@ -36,13 +36,12 @@ void main()
     Int add_all_2 = t->add_all(list<Int>{10});  SNK_KEEP(add_all_2); SNK_CHECK(8);
     Int snk_u = t->added;  SNK_KEEP(snk_u);
     std::int64_t total_1 = py::host_call(counter::total);  SNK_CHECK_GC(8);
-    py::print(add_all_1, add_all_2, snk_u, total_1);
-            SNK_KEEP(add_all_1, add_all_2, snk_u); SNK_CHECK_GC(8);
+    py::print(add_all_1, add_all_2, snk_u, total_1);  SNK_CHECK_GC(8);
     // L9: print(label(t.name), share(4))
     str label_1 = str(py::host_call(counter::label, t->name.view()));
             SNK_KEEP(label_1); SNK_DROP(t); SNK_CHECK_GC(9);
     std::int64_t share_1 = py::host_call(counter::share, 4);  SNK_CHECK_GC(9);
-    py::print(label_1, share_1);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(9);
+    py::print(label_1, share_1);  SNK_DROP(label_1); SNK_CHECK_GC(9);
 }
 
 }  // namespace snk::report

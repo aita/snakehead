@@ -92,72 +92,72 @@ l 445 448
 452 86 withs(c, big)
 l 452 453
 455 88 print(e, c.x, c.log)
-l 454 461
-462 89 try:
-464 90 for x in gen(big):
-467 91 print(x)
-l 466 470
-l 471 472
-l 463 473
-475 93 print(e)
-l 474 477
-479 94 for y in gen2(big):
-482 95 print(y)
-l 481 485
-l 486 487
-489 96 print(outer(1, 0))
-491 97 try:
-493 98 print(outer(big, 3))
-l 492 495
-497 100 print(e)
-l 496 499
-501 101 print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
-508 102 f: Callable[[int], float] = lambda n: n / 2 + 1
-509 103 try:
-511 104 print(f(big))
-l 510 513
-515 106 print(e)
-l 514 517
-f 420 518 77 main
-521 112 def f(n: int) -> float:
-526 113 x = n / 2
-529 114 print("after div", x)
-530 115 return x
-f 522 531 112 f
-534 118 def g(n: int) -> float:
-539 119 x = float(n)
-542 120 print("after float", x)
-543 121 return x
-f 535 544 118 g
-547 124 def h(n: int, ys: list[float]) -> float:
-552 125 ys.append(n + 0.5)
-556 126 ys.append(n * 0.5)
-559 127 return ys[0]
-f 548 560 124 h
-563 130 def k(n: int) -> None:
-569 131 try:
-571 132 x = n / 2
-l 570 574
-575 134 print("caught")
-576 135 return
-l 575 577
-578 131 try:
-580 136 print("not caught", x)
-f 564 581 130 k
-584 139 def more() -> None:
-588 140 ys: list[float] = []
-589 141 for i in range(4):
-592 142 try:
-593 143 if i == 0: f(10**400)
-606 144 if i == 1: g(10**400)
-619 145 if i == 2: h(10**400, ys)
-632 146 if i == 3: k(10**400)
-l 593 645
-647 148 print(i, e, ys)
-l 646 649
-f 585 652 139 more
-655 4 import math
-661 109 main()
-663 151 more()
-f 656 664 1 <module>
-668 4 import math
+l 454 460
+461 89 try:
+463 90 for x in gen(big):
+466 91 print(x)
+l 465 469
+l 470 471
+l 462 472
+474 93 print(e)
+l 473 476
+478 94 for y in gen2(big):
+481 95 print(y)
+l 480 484
+l 485 486
+488 96 print(outer(1, 0))
+490 97 try:
+492 98 print(outer(big, 3))
+l 491 494
+496 100 print(e)
+l 495 498
+500 101 print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
+507 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+508 103 try:
+510 104 print(f(big))
+l 509 512
+514 106 print(e)
+l 513 516
+f 420 517 77 main
+520 112 def f(n: int) -> float:
+525 113 x = n / 2
+528 114 print("after div", x)
+529 115 return x
+f 521 530 112 f
+533 118 def g(n: int) -> float:
+538 119 x = float(n)
+541 120 print("after float", x)
+542 121 return x
+f 534 543 118 g
+546 124 def h(n: int, ys: list[float]) -> float:
+551 125 ys.append(n + 0.5)
+555 126 ys.append(n * 0.5)
+558 127 return ys[0]
+f 547 559 124 h
+562 130 def k(n: int) -> None:
+568 131 try:
+570 132 x = n / 2
+l 569 573
+574 134 print("caught")
+575 135 return
+l 574 576
+577 131 try:
+579 136 print("not caught", x)
+f 563 580 130 k
+583 139 def more() -> None:
+587 140 ys: list[float] = []
+588 141 for i in range(4):
+591 142 try:
+592 143 if i == 0: f(10**400)
+605 144 if i == 1: g(10**400)
+618 145 if i == 2: h(10**400, ys)
+631 146 if i == 3: k(10**400)
+l 592 644
+646 148 print(i, e, ys)
+l 645 648
+f 584 651 139 more
+654 4 import math
+660 109 main()
+662 151 more()
+f 655 663 1 <module>
+667 4 import math

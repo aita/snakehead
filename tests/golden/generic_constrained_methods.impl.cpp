@@ -44,11 +44,11 @@ void main()
     // L40: print(c.label("hi"), c.label(3))
     str label_1 = c->label<str>("hi");  SNK_KEEP(label_1); SNK_CHECK(40);
     str label_2 = c->label<Int>(3);  SNK_CHECK(40);
-    py::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(40);
+    py::print(label_1, label_2);  SNK_DROP(label_1); SNK_CHECK_GC(40);
     // L41: print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
     Int total_1 = c->total<Int>(list<Int>{1, 2, 3});  SNK_KEEP(total_1); SNK_CHECK(41);
     double total_2 = c->total<double>(list<double>{0.5, 0.25});  SNK_CHECK(41);
-    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(41);
+    py::print(total_1, total_2);  SNK_CHECK_GC(41);
     // L42: print(c.last_of([1.5, 2.5]))
     double last_of_1 = c->last_of<double>(list<double>{1.5, 2.5});  SNK_DROP(c); SNK_CHECK(42);
     py::print(last_of_1);  SNK_GC();

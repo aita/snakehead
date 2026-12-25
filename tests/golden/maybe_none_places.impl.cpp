@@ -142,7 +142,7 @@ void main()
     SNK_REQUIRE(d.item(py::init_rooted(py::make<K>(), 1, Optional<str>{py::nothing}), item_2), 47);
             SNK_KEEP(item_2); SNK_GC();
     py::print(item_1, item_2, py::init_rooted(py::make<K>(), 1, Optional<str>{py::nothing}));
-            SNK_KEEP(item_1, item_2); SNK_CHECK_GC(47);
+            SNK_CHECK_GC(47);
     N* n = py::init_rooted(py::make<N>(), 1, Optional<str>{py::nothing});  SNK_KEEP(n); SNK_GC();
     // L49: print(n, n.t, n == N(1, None), N(1, "z").t.upper())
     Optional<str> snk_u = n->t;  SNK_KEEP(snk_u);
@@ -151,11 +151,11 @@ void main()
             SNK_KEEP(value_1);
     SNK_REQUIRE(py::not_none_attr_ok(value_1, "upper"), 49);  SNK_GC();
     py::print(n, maybe_none_places::union_text_(snk_u), snk_u_1, py::not_none(value_1).upper());
-            SNK_KEEP(n); SNK_CHECK_GC(49);
+            SNK_CHECK_GC(49);
     D* t = py::make<D>(py::KeyOrder<2>{0, 1}, Optional<str>{py::nothing}, 1);  SNK_KEEP(t);
     py::print(t, t->t == none,
             t->eq_(py::make<D>(py::KeyOrder<2>{0, 1}, Optional<str>{py::nothing}, 1)));
-            SNK_KEEP(t); SNK_CHECK_GC(51);
+            SNK_CHECK_GC(51);
     // L52: print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
     str give_1 = maybe_none_places::give<str>(Optional<str>{py::some, "a"}, "b");
             SNK_KEEP(give_1); SNK_CHECK(52);
@@ -165,7 +165,7 @@ void main()
             SNK_KEEP(give_3); SNK_CHECK(52);
     double give_4 = maybe_none_places::give<double>(Optional<double>{py::nothing}, 2.5);
             SNK_CHECK(52);
-    py::print(give_1, give_2, give_3, give_4);  SNK_KEEP(give_1, give_2, give_3); SNK_CHECK_GC(52);
+    py::print(give_1, give_2, give_3, give_4);  SNK_CHECK_GC(52);
     py::print(maybe_none_places::union_text_(maybe_none_places::NAME));  SNK_CHECK_GC(53);
     maybe_none_places::setname("x");  SNK_CHECK(54);
     // L55: print(NAME.upper(), len(NAME))
@@ -173,8 +173,7 @@ void main()
     str snk_u_2 = py::not_none(maybe_none_places::NAME).upper();  SNK_KEEP(snk_u_2);
     SNK_REQUIRE(py::not_none_or(maybe_none_places::NAME, "object of type 'NoneType' has no len()"),
             55);  SNK_GC(); SNK_GC();
-    py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));
-            SNK_KEEP(snk_u_2); SNK_CHECK_GC(55);
+    py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));  SNK_CHECK_GC(55);
     Base* b = sub_obj.make();  SNK_KEEP(b); SNK_GC();
     // L57: print(b.get().upper())
     Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
@@ -188,7 +187,7 @@ void main()
     } SNK_EXCEPT(AttributeError, e) {
         // L61: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
     } SNK_END_TRY
     if (maybe_none_places::NAME != none) {
         // L63: print(NAME + "!")
@@ -203,7 +202,7 @@ void main()
     if (x == none) {
         x = Optional<str>{py::some, "w"};  SNK_KEEP(x);
     }
-    py::print((*x).upper());  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(68);
+    py::print((*x).upper());  SNK_DROP(x); SNK_CHECK_GC(68);
 }
 
 // maybe_none_places.py's top, which the initialisation runs.

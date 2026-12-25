@@ -78,25 +78,25 @@ void main()
     // L27: LOG[0] += 1 if d == e else 0
     Int item_1{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_1), 27);  SNK_KEEP(item_1);
-    bool value_1 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK(27);
+    bool value_1 = py::py_eq(d, e);  SNK_CHECK(27);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_1 + (value_1 ? Int(1) : Int(0))), 27);
             SNK_GC();
     py::print("a", runtime_calls_ordered::LOG);  SNK_CHECK_GC(28);
     // L29: LOG[0] += int(d == e)
     Int item_2{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_2), 29);  SNK_KEEP(item_2);
-    bool value_2 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK(29);
+    bool value_2 = py::py_eq(d, e);  SNK_CHECK(29);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_2 + Int(value_2)), 29);  SNK_GC();
     py::print("b", runtime_calls_ordered::LOG);  SNK_CHECK_GC(30);
     // L31: print("c", both(LOG[0], d == e), LOG)
     Int a = runtime_calls_ordered::LOG.unchecked(0);  SNK_KEEP(a);
-    bool value_3 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK_GC(31);
+    bool value_3 = py::py_eq(d, e);  SNK_CHECK_GC(31);
     Int both_1 = runtime_calls_ordered::both(a, value_3);  SNK_CHECK(31);
     py::print("c", both_1, runtime_calls_ordered::LOG);  SNK_CHECK_GC(31);
     // L32: print("d", LOG[0] + (1 if d == e else 0), LOG)
     Int item_3{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_3), 32);  SNK_KEEP(item_3);
-    bool value_4 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK_GC(32);
+    bool value_4 = py::py_eq(d, e);  SNK_CHECK_GC(32);
     py::print("d", item_3 + (value_4 ? Int(1) : Int(0)), runtime_calls_ordered::LOG);
             SNK_CHECK_GC(32);
     // L33: LOG[0] += 1 if K(1) in d else 0
@@ -143,14 +143,14 @@ void main()
     // L45: LOG[0] += xs.count(K(2))
     Int item_10{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_10), 45);  SNK_KEEP(item_10);
-    Int tmp_10 = py::py_count(xs, py::init(py::make<K>(), 2));  SNK_KEEP(xs); SNK_CHECK(45);
+    Int tmp_10 = py::py_count(xs, py::init(py::make<K>(), 2));  SNK_CHECK(45);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_10 + tmp_10), 45);  SNK_GC();
     py::print("k", runtime_calls_ordered::LOG);  SNK_CHECK_GC(46);
     // L47: LOG[0] += 1 if xs == [K(1), K(2)] else 0
     Int item_11{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_11), 47);  SNK_KEEP(item_11);
     bool value_6 = py::py_eq(xs, list<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)});
-            SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK(47);
+            SNK_DROP(xs); SNK_CHECK(47);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_11 + (value_6 ? Int(1) : Int(0))), 47);
             SNK_GC();
     py::print("l", runtime_calls_ordered::LOG);  SNK_CHECK_GC(48);
@@ -173,13 +173,10 @@ void main()
     Int item_14{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_14), 53);  SNK_KEEP(item_14);
     list<K*> tmp_13 = d.keys_view().list();  SNK_KEEP(tmp_13); SNK_DROP(d); SNK_CHECK_GC(53);
-    set<K*> tmp_14 = py::set_of_keys(tmp_13);
-            SNK_KEEP(tmp_14, tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(53);
+    set<K*> tmp_14 = py::set_of_keys(tmp_13);  SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(53);
     list<K*> tmp_15 = e.keys_view().list();  SNK_KEEP(tmp_15); SNK_DROP(e); SNK_CHECK_GC(53);
-    set<K*> tmp_16 = py::set_of_keys(tmp_15);
-            SNK_KEEP(tmp_16, tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(53);
-    bool value_8 = py::py_eq(tmp_14, tmp_16);
-            SNK_KEEP(tmp_14, tmp_16); SNK_DROP(tmp_14, tmp_16); SNK_CHECK(53);
+    set<K*> tmp_16 = py::set_of_keys(tmp_15);  SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(53);
+    bool value_8 = py::py_eq(tmp_14, tmp_16);  SNK_DROP(tmp_14, tmp_16); SNK_CHECK(53);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_14 + (value_8 ? Int(1) : Int(0))), 53);
             SNK_GC();
     py::print("o", runtime_calls_ordered::LOG);  SNK_CHECK_GC(54);

@@ -52,8 +52,7 @@ Int Ints::total()
                     SNK_KEEP(attribute_value_1);
         }
         SNK_REQUIRE(py::holds_member<0>(attribute_value_1, nullptr, "int", "int|NoneType"), 39);
-        value_1 = *attribute_value_1;
-                SNK_KEEP(value_1, attribute_value_1); SNK_DROP(attribute_value_1); SNK_GC();
+        value_1 = *attribute_value_1;  SNK_KEEP(value_1); SNK_DROP(attribute_value_1); SNK_GC();
     } else {
         value_1 = Int(0);  SNK_KEEP(value_1);
     }
@@ -71,7 +70,7 @@ Int Ints::total()
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(40);
     return sum_of_comp + more;
 }
@@ -95,7 +94,7 @@ void snk_h_top()
     Bag<Int>* _iadd_1 = generic_base_operators::a->snk_u_ZuZuiadd_Zu(
             py::init(py::make<Ints>(), list<Int>{5}));  SNK_KEEP(_iadd_1); SNK_CHECK_GC(44);
     Ints* tmp_1 = py::narrow_object<Ints, Bag<Int>>(_iadd_1);
-            SNK_KEEP(tmp_1, _iadd_1); SNK_DROP(_iadd_1); SNK_CHECK_GC(44);
+            SNK_KEEP(tmp_1); SNK_DROP(_iadd_1); SNK_CHECK_GC(44);
     generic_base_operators::a = py::stored_global<Ints*>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(44);
     py::set_field(generic_base_operators::a, &Ints::default_, &Ints::fields_set_, 0) =
             py::stored<Optional<Int>>(generic_base_operators::a, Optional<Int>{py::some, 10});
@@ -125,7 +124,7 @@ void snk_h_top()
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(50);
     Int total_1 = generic_base_operators::a->total();  SNK_KEEP(total_1); SNK_CHECK(51);
     Bag<Int>* _add_1 = generic_base_operators::a->operator+(generic_base_operators::a);
@@ -140,7 +139,7 @@ void snk_h_top()
             py::line_arg(total_1),
             py::line_arg(tmp_3),
             tmp_4 != 0, generic_base_operators::snk_h_class_BagZd_made);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(53);
+            SNK_DROP(comp); SNK_CHECK_GC(53);
     generic_base_operators::b = py::stored_global<Ints*>(generic_base_operators::a);
     // L57: b += a
     Bag<Int>* _iadd_2 = generic_base_operators::b->snk_u_ZuZuiadd_Zu(generic_base_operators::a);
@@ -153,7 +152,7 @@ void snk_h_top()
     Int total_2 = generic_base_operators::b->total();  SNK_KEEP(total_2); SNK_CHECK(59);
     Int total_3 = generic_base_operators::a->total();  SNK_KEEP(total_3); SNK_CHECK(59);
     py::print(total_2, total_3, py::same_object(generic_base_operators::b,
-            generic_base_operators::a));  SNK_KEEP(total_2, total_3); SNK_CHECK_GC(59);
+            generic_base_operators::a));  SNK_CHECK_GC(59);
 }
 
 // The module's initialisation (generic_base_operators.py's top): it runs once, at the first import

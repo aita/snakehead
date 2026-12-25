@@ -81,12 +81,11 @@ void HMAC::init_(bytes key, Optional<bytes> msg, Any digestmod)
                 SNK_KEEP(key); SNK_DROP(_hash_3); SNK_CHECK(92);
     }
             SNK_DROP(digestmod);
-    this->_outer->update(py::hashlib::padded(key, this->block_size, 92));
-            SNK_KEEP(key); SNK_CHECK(93);
+    this->_outer->update(py::hashlib::padded(key, this->block_size, 92));  SNK_CHECK(93);
     this->_inner->update(py::hashlib::padded(key, this->block_size, 54));
-            SNK_KEEP(key); SNK_DROP(key); SNK_CHECK(94);
+            SNK_DROP(key); SNK_CHECK(94);
     if (msg != none) {
-        this->_inner->update(*msg);  SNK_KEEP(msg); SNK_CHECK(96);
+        this->_inner->update(*msg);  SNK_CHECK(96);
     }
 }
 
@@ -124,15 +123,13 @@ HMAC* HMAC::copy()
     other = py::box(hmac_1);  SNK_KEEP(other);
     // L112: other._inner = self._inner.copy()
     ::snk::hashlib::Hash_* copy_1 = this->_inner->copy();  SNK_KEEP(copy_1); SNK_CHECK(112);
-    py::dyn::setattr(site_inner_1, other, py::box(copy_1));
-            SNK_KEEP(copy_1); SNK_DROP(copy_1); SNK_CHECK(112);
+    py::dyn::setattr(site_inner_1, other, py::box(copy_1));  SNK_DROP(copy_1); SNK_CHECK(112);
     // L113: other._outer = self._outer.copy()
     ::snk::hashlib::Hash_* copy_2 = this->_outer->copy();  SNK_KEEP(copy_2); SNK_CHECK(113);
-    py::dyn::setattr(site_outer_1, other, py::box(copy_2));
-            SNK_KEEP(copy_2); SNK_DROP(copy_2); SNK_CHECK(113);
+    py::dyn::setattr(site_outer_1, other, py::box(copy_2));  SNK_DROP(copy_2); SNK_CHECK(113);
     py::dyn::setattr(site_digest_size_1, other, py::box(this->digest_size));  SNK_CHECK(114);
     // L115: return other
-    HMAC* tmp_1 = py::dyn::to_object<HMAC>(other, false);  SNK_KEEP(other); SNK_CHECK(115);
+    HMAC* tmp_1 = py::dyn::to_object<HMAC>(other, false);  SNK_CHECK(115);
     return tmp_1;
 }
 
@@ -151,8 +148,7 @@ bytes HMAC::digest()
     // L125: h.update(self._inner.digest())
     bytes digest_1 = this->_inner->digest(Optional<Int>{py::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
-    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});
-            SNK_KEEP(digest_1); SNK_DROP(digest_1); SNK_CHECK(125);
+    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});  SNK_DROP(digest_1); SNK_CHECK(125);
     // L126: return h.digest()
     Any tmp_1 = py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
     bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
@@ -199,13 +195,13 @@ bool compare_digest(Any a, Any b)
             SNK_ROOTS_IN(py::ctx(), a, b, x, (str) tmp_1, (str) tmp_2, (bytes) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_x_52_4, (str) tmp_9, (Any) tmp_10,
                     (bytes) tmp_11);
-    if (py::any_is_str(a) && py::any_is_str(b)) {  SNK_KEEP(a, b);
+    if (py::any_is_str(a) && py::any_is_str(b)) {
         // L49: if not a.isascii() or not b.isascii():
         //          raise TypeError("comparing strings with non-ASCII characters is not supported")
-        str tmp_1 = py::unbox_str(a, nullptr);  SNK_KEEP(tmp_1, a); SNK_CHECK(49);
+        str tmp_1 = py::unbox_str(a, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(49);
         bool or_1 = !tmp_1.isascii_();  SNK_DROP(tmp_1);
         if (!or_1) {
-            str tmp_2 = py::unbox_str(b, nullptr);  SNK_KEEP(tmp_2, b); SNK_CHECK(49);
+            str tmp_2 = py::unbox_str(b, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(49);
             or_1 = !tmp_2.isascii_();  SNK_DROP(tmp_2);
         }
         if (or_1) {
@@ -215,12 +211,11 @@ bool compare_digest(Any a, Any b)
                     50);
         }
         // L51: return _same(a.encode(), b.encode())
-        str tmp_3 = py::unbox_str(a, nullptr);  SNK_KEEP(a); SNK_CHECK(51);
+        str tmp_3 = py::unbox_str(a, nullptr);  SNK_CHECK(51);
         bytes tmp_4 = py::encode_utf8(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(51);
-        str tmp_5 = py::unbox_str(b, nullptr);  SNK_KEEP(b); SNK_CHECK(51);
+        str tmp_5 = py::unbox_str(b, nullptr);  SNK_CHECK(51);
         bytes tmp_6 = py::encode_utf8(tmp_5);  SNK_CHECK(51);
         return py::hashlib::same(tmp_4, tmp_6);
-    } else {  SNK_KEEP(a, b);
     }
     {
         auto&& held = list<Any>{a, b};  SNK_KEEP(held);
@@ -252,7 +247,7 @@ bool compare_digest(Any a, Any b)
     }
     // L55: return _same(bytes(a), bytes(b))
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {a});  SNK_KEEP(tmp_10); SNK_CHECK(55);
-    bytes tmp_11 = py::dyn::to_bytes(tmp_10);  SNK_KEEP(tmp_11, tmp_10); SNK_CHECK(55);
+    bytes tmp_11 = py::dyn::to_bytes(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(55);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {b});  SNK_DROP(tmp_10, x); SNK_CHECK(55);
     bytes tmp_13 = py::dyn::to_bytes(tmp_12);  SNK_CHECK(55);
     return py::hashlib::same(tmp_11, tmp_13);
@@ -267,16 +262,15 @@ namespace snk::hmac {
 {
     SNK_LIB_FRAME(::snk::hashlib::Hash_*);  SNK_ROOTS_IN(py::ctx(), digestmod, data);
 
-    if (py::any_is_str(digestmod)) {  SNK_KEEP(digestmod);
+    if (py::any_is_str(digestmod)) {
         // L60: return hashlib.new(digestmod, data)
-        str tmp_1 = py::unbox_str(digestmod, nullptr);  SNK_KEEP(digestmod); SNK_CHECK(60);
+        str tmp_1 = py::unbox_str(digestmod, nullptr);  SNK_CHECK(60);
         ::snk::hashlib::Hash_* new_1 = ::snk::hashlib::new_(tmp_1, data, true);  SNK_CHECK(60);
         return new_1;
-    } else {  SNK_KEEP(digestmod);
     }
     // L61: made: hashlib._Hash = digestmod(data)
     Any tmp_2 = py::dyn::call(digestmod, {py::box(data)});
-            SNK_KEEP(data); SNK_DROP(data, digestmod); SNK_CHECK(61);
+            SNK_DROP(data, digestmod); SNK_CHECK(61);
     ::snk::hashlib::Hash_* made = py::dyn::to_object<::snk::hashlib::Hash_>(tmp_2, false);
             SNK_CHECK(61);
     return made;

@@ -143,7 +143,7 @@ void main()
                 "s");  SNK_KEEP(made_43_38_); SNK_GC();
         if (made_43_38_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_38_, "log_pipe", 20, "first", "log_pipe.py",
-                    43, "main");  SNK_KEEP(made_43_38_); SNK_CHECK_GC(43);
+                    43, "main");  SNK_CHECK_GC(43);
         }
                 SNK_DROP(made_43_38_);
     }
@@ -154,7 +154,7 @@ void main()
                 SNK_KEEP(made_44_25_); SNK_GC();
         if (made_44_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_44_25_, "log_pipe", 20, "heartbeat",
-                    "log_pipe.py", 44, "main");  SNK_KEEP(made_44_25_); SNK_CHECK_GC(44);
+                    "log_pipe.py", 44, "main");  SNK_CHECK_GC(44);
         }
                 SNK_DROP(made_44_25_);
     }
@@ -165,7 +165,7 @@ void main()
                 SNK_KEEP(made_45_27_); SNK_GC();
         if (made_45_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_27_, "log_pipe", 10, "not wanted",
-                    "log_pipe.py", 45, "main");  SNK_KEEP(made_45_27_); SNK_CHECK_GC(45);
+                    "log_pipe.py", 45, "main");  SNK_CHECK_GC(45);
         }
                 SNK_DROP(made_45_27_);
     }
@@ -182,7 +182,7 @@ void main()
                 "10.0.0.7", 2);  SNK_KEEP(made_47_44_); SNK_GC();
         if (made_47_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_47_44_, "log_pipe", 20, "masked", "log_pipe.py",
-                    47, "main");  SNK_KEEP(made_47_44_); SNK_CHECK_GC(47);
+                    47, "main");  SNK_CHECK_GC(47);
         }
                 SNK_DROP(made_47_44_);
     }
@@ -193,7 +193,7 @@ void main()
                 "main", "1234");  SNK_KEEP(made_48_51_); SNK_GC();
         if (made_48_51_ != none) {
             ::snk::_snakehead_log::_deliver(*made_48_51_, "log_pipe", 20, "never written unmasked",
-                    "log_pipe.py", 48, "main");  SNK_KEEP(made_48_51_); SNK_CHECK_GC(48);
+                    "log_pipe.py", 48, "main");  SNK_CHECK_GC(48);
         }
                 SNK_DROP(made_48_51_);
     }
@@ -204,7 +204,7 @@ void main()
                 "5678");  SNK_KEEP(made_49_37_); SNK_GC();
         if (made_49_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_49_37_, "log_pipe", 20, "nor this", "log_pipe.py",
-                    49, "main");  SNK_KEEP(made_49_37_); SNK_CHECK_GC(49);
+                    49, "main");  SNK_CHECK_GC(49);
         }
                 SNK_DROP(made_49_37_);
     }
@@ -215,7 +215,7 @@ void main()
                 SNK_KEEP(made_50_36_); SNK_GC();
         if (made_50_36_ != none) {
             ::snk::_snakehead_log::_deliver(*made_50_36_, "log_pipe", 20, "the next one is",
-                    "log_pipe.py", 50, "main");  SNK_KEEP(made_50_36_); SNK_CHECK_GC(50);
+                    "log_pipe.py", 50, "main");  SNK_CHECK_GC(50);
         }
                 SNK_DROP(made_50_36_);
     }
@@ -234,7 +234,7 @@ void main()
                 SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
         if (made_52_79_ != none) {
             ::snk::_snakehead_log::_deliver(*made_52_79_, "log_pipe", 20, "another list",
-                    "log_pipe.py", 52, "main");  SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
+                    "log_pipe.py", 52, "main");  SNK_CHECK_GC(52);
         }
                 SNK_DROP(made_52_79_);
     }
@@ -249,7 +249,7 @@ void main()
                 "p");  SNK_KEEP(made_54_39_); SNK_GC();
         if (made_54_39_ != none) {
             ::snk::_snakehead_log::_deliver(*made_54_39_, "log_pipe", 20, "none", "log_pipe.py", 54,
-                    "main");  SNK_KEEP(made_54_39_); SNK_CHECK_GC(54);
+                    "main");  SNK_CHECK_GC(54);
         }
                 SNK_DROP(made_54_39_);
     }
@@ -266,7 +266,7 @@ void main()
                         2);  SNK_KEEP(made_56_34_); SNK_GC();
                 if (made_56_34_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_56_34_, "log_pipe", 20, "kept",
-                            "log_pipe.py", 56, "main");  SNK_KEEP(made_56_34_); SNK_CHECK_GC(56);
+                            "log_pipe.py", 56, "main");  SNK_CHECK_GC(56);
                 }
                         SNK_DROP(made_56_34_);
             }
@@ -292,9 +292,7 @@ void main()
     SNK_REQUIRE(cap->records.item(0, item_2), 58);
     Int number_3 = log_pipe::number(item_2, "b");  SNK_KEEP(number_3); SNK_CHECK(58);
     py::print(snk_u, number_1, number_2, number_3, r->msg == "kept",
-            r->line == cap->records.unchecked(0)->line);
-            SNK_KEEP(number_1, number_2, number_3, snk_u); SNK_DROP(cap, r, snk_u);
-            SNK_CHECK_GC(58);
+            r->line == cap->records.unchecked(0)->line);  SNK_DROP(cap, r, snk_u); SNK_CHECK_GC(58);
 }
 
 // log_pipe.py's top, which the initialisation runs.

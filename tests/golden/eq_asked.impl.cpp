@@ -116,7 +116,7 @@ void snk_h_top()
     Optional<bool> part_asked = part_compared->snk_h_eq_object(py::box(Int(part_compared_with)));
             SNK_KEEP(part_asked); SNK_DROP(part_compared); SNK_CHECK_GC(23);
     bool part_asked_result = part_asked == none ? false : *part_asked;
-            SNK_KEEP(part_asked); SNK_DROP(part_asked); SNK_GC();
+            SNK_DROP(part_asked); SNK_GC();
     bool part_compared_with_result = part_asked_result;
     bool part_compared_result = part_compared_with_result;
     std::int64_t part_compared_2 = 1;
@@ -127,7 +127,7 @@ void snk_h_top()
             py::box(Int(part_compared_2)));
             SNK_KEEP(part_asked_2); SNK_DROP(part_compared_with_2); SNK_CHECK_GC(24);
     bool part_asked_result_2 = part_asked_2 == none ? false : *part_asked_2;
-            SNK_KEEP(part_asked_2); SNK_DROP(part_asked_2); SNK_GC();
+            SNK_DROP(part_asked_2); SNK_GC();
     bool part_compared_with_result_2 = part_asked_result_2;
     bool part_compared_result_2 = part_compared_with_result_2;
     V* part_compared_3 = eq_asked::v;  SNK_KEEP(part_compared_3);
@@ -138,7 +138,7 @@ void snk_h_top()
             py::box(Int(part_compared_with_3)));
             SNK_KEEP(part_asked_3); SNK_DROP(part_compared_3); SNK_CHECK_GC(25);
     bool part_asked_result_3 = part_asked_3 == none ? false : *part_asked_3;
-            SNK_KEEP(part_asked_3); SNK_DROP(part_asked_3); SNK_GC();
+            SNK_DROP(part_asked_3); SNK_GC();
     bool part_compared_with_result_3 = !part_asked_result_3;
     bool part_compared_result_3 = part_compared_with_result_3;
     std::int64_t part_compared_4 = 2;
@@ -149,7 +149,7 @@ void snk_h_top()
             py::box(Int(part_compared_4)));
             SNK_KEEP(part_asked_4); SNK_DROP(part_compared_with_4); SNK_CHECK_GC(26);
     bool part_asked_result_4 = part_asked_4 == none ? false : *part_asked_4;
-            SNK_KEEP(part_asked_4); SNK_DROP(part_asked_4); SNK_GC();
+            SNK_DROP(part_asked_4); SNK_GC();
     bool part_compared_with_result_4 = !part_asked_result_4;
     bool part_compared_result_4 = part_compared_with_result_4;
     V* part_compared_5 = eq_asked::v;  SNK_KEEP(part_compared_5);
@@ -159,7 +159,7 @@ void snk_h_top()
     Optional<bool> part_asked_5 = part_compared_5->snk_h_eq_object(py::box(part_compared_with_5));
             SNK_KEEP(part_asked_5); SNK_DROP(part_compared_5); SNK_CHECK_GC(27);
     bool part_asked_result_5 = part_asked_5 == none ? false : *part_asked_5;
-            SNK_KEEP(part_asked_5); SNK_DROP(part_asked_5); SNK_GC();
+            SNK_DROP(part_asked_5); SNK_GC();
     bool part_compared_with_result_5 = part_asked_result_5;
     bool part_compared_result_5 = part_compared_with_result_5;
     double part_compared_6 = 1.0;
@@ -169,7 +169,7 @@ void snk_h_top()
     Optional<bool> part_asked_6 = part_compared_with_6->snk_h_eq_object(py::box(part_compared_6));
             SNK_KEEP(part_asked_6); SNK_DROP(part_compared_with_6); SNK_CHECK_GC(28);
     bool part_asked_result_6 = part_asked_6 == none ? false : *part_asked_6;
-            SNK_KEEP(part_asked_6); SNK_DROP(part_asked_6); SNK_GC();
+            SNK_DROP(part_asked_6); SNK_GC();
     bool part_compared_with_result_6 = part_asked_result_6;
     bool part_compared_result_6 = part_compared_with_result_6;
     V* part_compared_7 = eq_asked::v;  SNK_KEEP(part_compared_7);
@@ -179,7 +179,7 @@ void snk_h_top()
     Optional<bool> part_asked_7 = part_compared_7->snk_h_eq_object(py::box(part_compared_with_7));
             SNK_KEEP(part_asked_7); SNK_DROP(part_compared_7); SNK_CHECK_GC(29);
     bool part_asked_result_7 = part_asked_7 == none ? false : *part_asked_7;
-            SNK_KEEP(part_asked_7); SNK_DROP(part_asked_7); SNK_GC();
+            SNK_DROP(part_asked_7); SNK_GC();
     bool part_compared_with_result_7 = part_asked_result_7;
     bool part_compared_result_7 = part_compared_with_result_7;
     bool part_compared_8 = true;
@@ -189,7 +189,7 @@ void snk_h_top()
     Optional<bool> part_asked_8 = part_compared_with_8->snk_h_eq_object(py::box(part_compared_8));
             SNK_KEEP(part_asked_8); SNK_DROP(part_compared_with_8); SNK_CHECK_GC(30);
     bool part_asked_result_8 = part_asked_8 == none ? false : *part_asked_8;
-            SNK_KEEP(part_asked_8); SNK_DROP(part_asked_8); SNK_GC();
+            SNK_DROP(part_asked_8); SNK_GC();
     bool part_compared_with_result_8 = part_asked_result_8;
     bool part_compared_result_8 = part_compared_with_result_8;
     V* part_compared_9 = eq_asked::v;  SNK_KEEP(part_compared_9);
@@ -197,10 +197,10 @@ void snk_h_top()
     str part_compared_with_9 = "a";  SNK_KEEP(part_compared_with_9);
     // L31: v == "a",
     Optional<bool> part_asked_9 = part_compared_9->snk_h_eq_object(py::box(part_compared_with_9));
-            SNK_KEEP(part_asked_9, part_compared_with_9);
-            SNK_DROP(part_compared_9, part_compared_with_9); SNK_CHECK_GC(31);
+            SNK_KEEP(part_asked_9); SNK_DROP(part_compared_9, part_compared_with_9);
+            SNK_CHECK_GC(31);
     bool part_asked_result_9 = part_asked_9 == none ? false : *part_asked_9;
-            SNK_KEEP(part_asked_9); SNK_DROP(part_asked_9); SNK_GC();
+            SNK_DROP(part_asked_9); SNK_GC();
     bool part_compared_with_result_9 = part_asked_result_9;
     bool part_compared_result_9 = part_compared_with_result_9;
     str part_compared_10 = "a";  SNK_KEEP(part_compared_10);
@@ -209,10 +209,10 @@ void snk_h_top()
     // L32: "a" == v,
     Optional<bool> part_asked_10 = part_compared_with_10->snk_h_eq_object(
             py::box(part_compared_10));
-            SNK_KEEP(part_asked_10, part_compared_10);
-            SNK_DROP(part_compared_10, part_compared_with_10); SNK_CHECK_GC(32);
+            SNK_KEEP(part_asked_10); SNK_DROP(part_compared_10, part_compared_with_10);
+            SNK_CHECK_GC(32);
     bool part_asked_result_10 = part_asked_10 == none ? false : *part_asked_10;
-            SNK_KEEP(part_asked_10); SNK_DROP(part_asked_10); SNK_GC();
+            SNK_DROP(part_asked_10); SNK_GC();
     bool part_compared_with_result_10 = part_asked_result_10;
     bool part_compared_result_10 = part_compared_with_result_10;
     V* part_compared_11 = eq_asked::v;  SNK_KEEP(part_compared_11);
@@ -221,10 +221,10 @@ void snk_h_top()
     // L33: v != "a",
     Optional<bool> part_asked_11 = part_compared_11->snk_h_eq_object(
             py::box(part_compared_with_11));
-            SNK_KEEP(part_asked_11, part_compared_with_11);
-            SNK_DROP(part_compared_11, part_compared_with_11); SNK_CHECK_GC(33);
+            SNK_KEEP(part_asked_11); SNK_DROP(part_compared_11, part_compared_with_11);
+            SNK_CHECK_GC(33);
     bool part_asked_result_11 = part_asked_11 == none ? false : *part_asked_11;
-            SNK_KEEP(part_asked_11); SNK_DROP(part_asked_11); SNK_GC();
+            SNK_DROP(part_asked_11); SNK_GC();
     bool part_compared_with_result_11 = !part_asked_result_11;
     bool part_compared_result_11 = part_compared_with_result_11;
     V* part_compared_12 = eq_asked::v;  SNK_KEEP(part_compared_12);
@@ -234,7 +234,7 @@ void snk_h_top()
     Optional<bool> part_asked_12 = part_compared_12->snk_h_eq_object(Any());
             SNK_KEEP(part_asked_12); SNK_DROP(part_compared_12); SNK_CHECK_GC(34);
     bool part_asked_result_12 = part_asked_12 == none ? false : *part_asked_12;
-            SNK_KEEP(part_asked_12); SNK_DROP(part_asked_12); SNK_GC();
+            SNK_DROP(part_asked_12); SNK_GC();
     bool part_compared_with_result_12 = part_asked_result_12;
     bool part_compared_result_12 = part_compared_with_result_12;
     py::print(part_compared_result, part_compared_result_2, part_compared_result_3,

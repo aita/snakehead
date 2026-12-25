@@ -140,8 +140,8 @@ SNK_SMALL void Err::init_(Int code)
     SNK_DEF("__init__", 88, void);  SNK_ROOTS(this, code, (str) value_1);
 
     // L89: super().__init__(f"code {code}")
-    str value_1 = py::format("code ", code);  SNK_KEEP(value_1, code); SNK_CHECK_GC(89);
-    py::set_exception_args(this, py::box(value_1));  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    str value_1 = py::format("code ", code);  SNK_KEEP(value_1); SNK_CHECK_GC(89);
+    py::set_exception_args(this, py::box(value_1));  SNK_DROP(value_1); SNK_GC();
     this->code = py::stored<Int>(this, code);
     this->extra = py::stored<Int>(this, code + 1);
 }
@@ -189,7 +189,6 @@ void main()
     Int print_arg6 = py::init(square_obj.make(), 4)->area();  SNK_KEEP(print_arg6); SNK_GC();
     str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(97);
     py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
-            SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
             SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
             SNK_KEEP(n); SNK_GC();
@@ -203,8 +202,7 @@ void main()
         value_1 = Optional<Int>{py::nothing};  SNK_KEEP(value_1);
     }
             SNK_DROP(n);
-    py::print(snk_u, class_slots::union_text_(value_1));
-            SNK_KEEP(snk_u); SNK_DROP(value_1); SNK_CHECK_GC(99);
+    py::print(snk_u, class_slots::union_text_(value_1));  SNK_DROP(value_1); SNK_CHECK_GC(99);
     // L100: print(D(1, "b"), D(1, "b") == D(1, "b"))
     D* print_arg0 = py::init_rooted(d_obj.make(), 1, "b");  SNK_KEEP(print_arg0); SNK_GC();
     bool print_arg1_2 = py::init_rooted(d_obj_1.make(), 1,
@@ -221,8 +219,7 @@ void main()
         Int print_arg2_2 = e->extra;  SNK_KEEP(print_arg2_2);
         str print_text0_3 = py::exception_str(e);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(104);
         py::print(print_text0_3, print_arg1_3, print_arg2_2);
-                SNK_KEEP(print_arg1_3, print_arg2_2, print_text0_3); SNK_DROP(print_text0_3);
-                SNK_CHECK_GC(104);
+                SNK_DROP(print_text0_3); SNK_CHECK_GC(104);
     } SNK_END_TRY
 }
 

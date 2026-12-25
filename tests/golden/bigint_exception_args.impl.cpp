@@ -52,10 +52,10 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L10: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(10);
         // L11: print(repr(e))
         str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
     bigint_exception_args::xs = py::stored_global<list<Int>>(
             list<Int>{
@@ -93,7 +93,7 @@ void snk_h_top()
     } SNK_EXCEPT(KeyError, e) {
         // L18: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(18);
     } SNK_END_TRY
     // L19: print(f"{2**80} {2**80!r} {2**80:x} {-2**80:,}")
     Int tmp_4 =
@@ -121,8 +121,8 @@ void snk_h_top()
             -3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), ",");
             SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
     str value_1 = py::format(tmp_4, " ", tmp_5, " ", tmp_6, " ", tmp_7);
-            SNK_KEEP(value_1, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(19);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(19);
+            SNK_KEEP(value_1); SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(19);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (bigint_exception_args.py's top): it runs once, at the first import

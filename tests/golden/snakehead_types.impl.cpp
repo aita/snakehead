@@ -60,7 +60,7 @@ void main()
     str largest_2 = snakehead_types::largest<str>(list<str>{"b", "a"});
             SNK_KEEP(largest_2); SNK_CHECK(37);
     py::print(largest_1, largest_2, static_cast<double>(static_cast<float>(0.1)) + 1.0);
-            SNK_KEEP(largest_1, largest_2); SNK_DROP(largest_2); SNK_CHECK_GC(37);
+            SNK_DROP(largest_2); SNK_CHECK_GC(37);
     py::print(static_cast<std::int64_t>(
             snakehead_types::same(static_cast<std::int32_t>(-2147483648))),
             static_cast<std::int64_t>(py::fixed_add<std::int32_t>(static_cast<std::int32_t>(5),
@@ -80,7 +80,7 @@ void main()
     bool snk_u = py::len(py::third_party_notices()) > 0;  SNK_GC();
     str tmp_1 = py::narrow_member<1>(snakehead_types::pick(1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
     Int tmp_2 = py::narrow_member<0>(snakehead_types::pick(0));  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-    py::print(snk_u, tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+    py::print(snk_u, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(42);
     list<std::int32_t> heap{static_cast<std::int32_t>(3), static_cast<std::int32_t>(1)};
             SNK_KEEP(heap);
     ::snk::heapq::heapify<std::int32_t>(heap);  SNK_CHECK(44);

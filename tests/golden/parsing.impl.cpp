@@ -85,9 +85,9 @@ void main()
         for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(27);
             // L28: print(repr(s), int(s))
-            str snk_u = py::repr(s);  SNK_KEEP(snk_u, s);
-            Int tmp_1 = py::parse_int(s);  SNK_KEEP(s); SNK_CHECK(28);
-            py::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(28);
+            str snk_u = py::repr(s);  SNK_KEEP(snk_u);
+            Int tmp_1 = py::parse_int(s);  SNK_CHECK(28);
+            py::print(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(28);
         }
     }
     {
@@ -96,9 +96,9 @@ void main()
         for (str s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(29);
             // L30: print(repr(s), float(s))
-            str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1, s);
-            double tmp_2 = py::parse_float(s);  SNK_KEEP(s); SNK_CHECK(30);
-            py::print(snk_u_1, tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(30);
+            str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1);
+            double tmp_2 = py::parse_float(s);  SNK_CHECK(30);
+            py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(30);
         }
     }
             SNK_DROP(s);
@@ -111,7 +111,6 @@ void main()
     str describe_3 = parsing::describe(py::init(box_obj.make(), -1));
             SNK_KEEP(describe_3); SNK_CHECK_GC(32);
     py::print(describe_1, describe_2, describe_3);
-            SNK_KEEP(describe_1, describe_2, describe_3);
             SNK_DROP(describe_1, describe_2, describe_3); SNK_CHECK_GC(32);
     list<str> words{"12", "x", "34"};  SNK_KEEP(words);
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
@@ -120,7 +119,7 @@ void main()
     str item_1{};
     SNK_REQUIRE(words.item(py::len(py::sys::argv), item_1), 34);  SNK_DROP(words);
     Int tmp_5 = py::parse_int(item_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
-    py::print(tmp_3 + tmp_4, tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
+    py::print(tmp_3 + tmp_4, tmp_5);  SNK_CHECK_GC(34);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

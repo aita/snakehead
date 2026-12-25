@@ -363,7 +363,7 @@ str two_closures()
         before = tmp_1;  SNK_KEEP(before); SNK_DROP(tmp_1);
     } SNK_ELSE {
         // L94: before = str(r)
-        str tmp_2 = py::to_str(r);  SNK_KEEP(tmp_2, r); SNK_CHECK_GC(94);
+        str tmp_2 = py::to_str(r);  SNK_KEEP(tmp_2); SNK_CHECK_GC(94);
         before = tmp_2;  SNK_KEEP(before); SNK_DROP(tmp_2);
     } SNK_END_TRY
     x->value = 5;  SNK_DROP(x);
@@ -372,7 +372,7 @@ str two_closures()
     Int result_2 = g();  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(96);
     Int result_3 = h();  SNK_KEEP(result_3); SNK_DROP(h); SNK_CHECK_GC(96);
     str value_1 = py::format(before, " / ", result_2 + result_3);
-            SNK_KEEP(value_1, before); SNK_DROP(before); SNK_CHECK_GC(96);
+            SNK_KEEP(value_1); SNK_DROP(before); SNK_CHECK_GC(96);
     return value_1;
 }
 
@@ -411,10 +411,10 @@ str called_in_loop()
                 SNK_REQUIRE(fs.item(k->value, item_1), 105);  SNK_KEEP(item_1);
                 Int result_1 = item_1();  SNK_DROP(item_1); SNK_CHECK(105);
                 str tmp_1 = py::to_str(result_1);  SNK_CHECK(105);
-                out_ = py::own::append(out_, out_room, tmp_1, ",");  SNK_KEEP(out_, out_);
+                out_ = py::own::append(out_, out_room, tmp_1, ",");  SNK_KEEP(out_);
             } SNK_EXCEPT(NameError, e) {
                 out_ = py::own::append(out_, out_room, py::type_attr_name(py::type_of(e)), ",");
-                        SNK_KEEP(out_, out_);
+                        SNK_KEEP(out_);
             } SNK_END_TRY
         }
     }
@@ -425,8 +425,7 @@ str called_in_loop()
     fn<Int()> item_2{};
     SNK_REQUIRE(fs.item(0, item_2), 109);  SNK_KEEP(item_2); SNK_DROP(fs);
     Int result_2 = item_2();  SNK_KEEP(result_2); SNK_DROP(item_2); SNK_CHECK_GC(109);
-    str value_1 = py::format(out_, result_2);
-            SNK_KEEP(value_1, out_, result_2); SNK_DROP(out_); SNK_CHECK_GC(109);
+    str value_1 = py::format(out_, result_2);  SNK_KEEP(value_1); SNK_DROP(out_); SNK_CHECK_GC(109);
     return value_1;
 }
 
@@ -466,7 +465,7 @@ str via_global()
     SNK_REQUIRE(closure_forward_reference::saved.item(0, item_1), 131);  SNK_KEEP(item_1);
     Int result_1 = item_1();  SNK_KEEP(result_1); SNK_DROP(item_1); SNK_CHECK_GC(131);
     str value_1 = py::format(msg, " / ", result_1);
-            SNK_KEEP(value_1, msg, result_1); SNK_DROP(msg); SNK_CHECK_GC(131);
+            SNK_KEEP(value_1); SNK_DROP(msg); SNK_CHECK_GC(131);
     return value_1;
 }
 
@@ -504,7 +503,7 @@ str via_attribute()
     // L143: return msg + " / " + str(obj.cb())
     Int result_1 = obj->cb();  SNK_DROP(obj); SNK_CHECK(143);
     str value_1 = py::format(msg, " / ", result_1);
-            SNK_KEEP(value_1, msg); SNK_DROP(msg); SNK_CHECK_GC(143);
+            SNK_KEEP(value_1); SNK_DROP(msg); SNK_CHECK_GC(143);
     return value_1;
 }
 
@@ -578,7 +577,7 @@ str narrowed()
     SNK_TRY {
         // L172: out = str(peek())
         Int result_1 = peek();  SNK_KEEP(result_1); SNK_CHECK_GC(172);
-        str tmp_1 = py::to_str(result_1);  SNK_KEEP(tmp_1, result_1); SNK_CHECK_GC(172);
+        str tmp_1 = py::to_str(result_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(172);
         out_ = tmp_1;  SNK_KEEP(out_); SNK_DROP(tmp_1);
     } SNK_EXCEPT(NameError, e) {
         out_ = py::type_attr_name(py::type_of(e));  SNK_KEEP(out_); SNK_GC();
@@ -588,7 +587,7 @@ str narrowed()
     // L176: return out + " " + str(peek())
     Int result_2 = peek();  SNK_KEEP(result_2); SNK_DROP(peek); SNK_CHECK_GC(176);
     str value_1 = py::format(out_, " ", result_2);
-            SNK_KEEP(value_1, out_, result_2); SNK_DROP(out_); SNK_CHECK_GC(176);
+            SNK_KEEP(value_1); SNK_DROP(out_); SNK_CHECK_GC(176);
     return value_1;
 }
 
@@ -629,14 +628,13 @@ void snk_h_top()
             SNK_KEEP(nested_levels_1); SNK_CHECK(185);
     Int rebound_1 = closure_forward_reference::rebound();  SNK_CHECK(185);
     py::print(annotated_1, mutual_1, mutual_2, nested_levels_1, rebound_1);
-            SNK_KEEP(annotated_1, nested_levels_1); SNK_DROP(annotated_1); SNK_CHECK_GC(185);
+            SNK_DROP(annotated_1); SNK_CHECK_GC(185);
     // L186: print(outer(), outer2(), outer4(), outer5())
     Int outer_1 = closure_forward_reference::outer();  SNK_KEEP(outer_1); SNK_CHECK(186);
     Int outer2_1 = closure_forward_reference::outer2();  SNK_KEEP(outer2_1); SNK_CHECK(186);
     Int outer4_1 = closure_forward_reference::outer4();  SNK_KEEP(outer4_1); SNK_CHECK(186);
     Int outer5_1 = closure_forward_reference::outer5();  SNK_CHECK(186);
-    py::print(outer_1, outer2_1, outer4_1, outer5_1);
-            SNK_KEEP(outer2_1, outer4_1, outer_1); SNK_CHECK_GC(186);
+    py::print(outer_1, outer2_1, outer4_1, outer5_1);  SNK_CHECK_GC(186);
 }
 
 // The module's initialisation (closure_forward_reference.py's top): it runs once, at the first

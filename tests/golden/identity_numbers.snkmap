@@ -14,13 +14,13 @@ file identity_numbers.impl.cpp identity_numbers.py
 81 16 for p in ps:
 82 17 if p not in d:
 83 18 d[p] = p.n
-88 19 print(len(d), all(d[p] == p.n for p in ps))
-103 20 few = [id(p) for p in ps[:20]]
-111 21 junk = [[i] for i in range(60000)]
-124 23 few == [id(p) for p in ps[:20]],
-131 22 print(
-132 24 len(set(id(p) for p in ps)) == len(ps),
-136 22 print(
-f 32 139 9 main
-142 29 main()
-f 143 147 1 <module>
+87 19 print(len(d), all(d[p] == p.n for p in ps))
+102 20 few = [id(p) for p in ps[:20]]
+110 21 junk = [[i] for i in range(60000)]
+123 23 few == [id(p) for p in ps[:20]],
+130 22 print(
+131 24 len(set(id(p) for p in ps)) == len(ps),
+135 22 print(
+f 32 138 9 main
+141 29 main()
+f 142 146 1 <module>

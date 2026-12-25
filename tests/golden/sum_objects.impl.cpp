@@ -33,7 +33,7 @@ SNK_SMALL V* V::operator+(V* other)
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) value_1);
     // L11: print(f"{self.n}+{other.n}", end=" ")
     str value_1 = py::format(this->n, "+", other->n);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
-    py::print_with(" ", " ", value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    py::print_with(" ", " ", value_1);  SNK_DROP(value_1); SNK_GC();
     return py::init(py::make<V>(), this->n + other->n);
 }
 
@@ -43,8 +43,8 @@ SNK_SMALL V* V::snk_u_ZuZuradd_Zu(Int other)
     SNK_DEF("__radd__", 14, V*);  SNK_ROOTS(this, other, (str) value_1);
 
     // L15: print(f"{other}+r{self.n}", end=" ")
-    str value_1 = py::format(other, "+r", this->n);  SNK_KEEP(value_1, other); SNK_CHECK_GC(15);
-    py::print_with(" ", " ", value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    str value_1 = py::format(other, "+r", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    py::print_with(" ", " ", value_1);  SNK_DROP(value_1); SNK_GC();
     return py::init(py::make<V>(), this->n + other);
 }
 
@@ -231,7 +231,7 @@ void snk_h_top()
     }
             SNK_DROP(part_sum_items_4);
     Int snk_u_1 = part_sum_of_4->n;  SNK_DROP(part_sum_of_4);
-    py::print("none", snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(51);
+    py::print("none", snk_u, snk_u_1);  SNK_CHECK_GC(51);
     // L52: print(
     //          sum([Num(x) for x in range(4)], Num(0)).n,
     //          sum((V(x) for x in range(3)), start=V(0)).n,
@@ -271,7 +271,7 @@ void snk_h_top()
             SNK_DROP(part_sum_items_6);
     Int snk_u_3 =
             part_sum_of_6->n;  SNK_DROP(part_sum_of_6);
-    py::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(54);
+    py::print(snk_u_2, snk_u_3);  SNK_CHECK_GC(54);
     // L56: print(
     //          sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
     //          sum([[1], [2, 3]], []),
@@ -298,7 +298,6 @@ void snk_h_top()
     }
             SNK_DROP(part_sum_items_9);
     py::print(part_sum_of_7, part_sum_of_8, part_sum_of_9);
-            SNK_KEEP(part_sum_of_7, part_sum_of_8, part_sum_of_9);
             SNK_DROP(part_sum_of_7, part_sum_of_8, part_sum_of_9); SNK_CHECK_GC(56);
     SNK_TRY {
         // L62: sum([Strict()], Strict())
@@ -313,13 +312,13 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L64: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(64);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(64);
     } SNK_END_TRY
 
     // L74: print(over(vs, V(0)))
     Int over_1 = sum_objects::over(sum_objects::vs, py::init(v_obj_3.make(), 0));
             SNK_KEEP(over_1); SNK_CHECK_GC(74);
-    py::print(over_1);  SNK_KEEP(over_1); SNK_CHECK_GC(74);
+    py::print(over_1);  SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (sum_objects.py's top): it runs once, at the first import of the

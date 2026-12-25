@@ -48,11 +48,11 @@ SNK_SMALL void describe(BaseException* e)
     // L8: print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
     str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
     str tmp_1 = py::exception_repr_or_none(py::exception_cause(e));
-            SNK_KEEP(tmp_1, e); SNK_CHECK_GC(8);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     str tmp_2 = py::exception_repr_or_none(py::exception_context(e));
-            SNK_KEEP(tmp_2, e); SNK_CHECK_GC(8);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     py::print(snk_u, tmp_1, tmp_2, py::exception_suppress_context(e));
-            SNK_KEEP(e, snk_u, tmp_1, tmp_2); SNK_DROP(e, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(8);
+            SNK_DROP(e, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(8);
 }
 
 // L11: def fail_inside() -> None:
@@ -169,7 +169,7 @@ void main()
         bool snk_u_2 = py::same_object(py::exception_cause(again), again);  SNK_GC();
         str tmp_1 = py::exception_str_or_none(py::exception_context(again));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        py::print(snk_u_2, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(80);
+        py::print(snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(80);
     } SNK_END_TRY
     ValueError* plain = py::exception_with<ValueError>(py::box(str("never raised")));
             SNK_KEEP(plain); SNK_GC();

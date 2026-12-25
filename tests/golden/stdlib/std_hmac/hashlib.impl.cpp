@@ -101,19 +101,17 @@ bytes Hash_::digest(Optional<Int> length)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("digest() missing required argument 'length' (pos 1)"))), 109);
         }
-        if (*length < 0) {  SNK_KEEP(length);
+        if (*length < 0) {
             // L111: raise ValueError("length must be non-negative")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("length must be non-negative"))),
                     111);
-        } else {  SNK_KEEP(length);
         }
-        if (*length > std::int64_t{4294967295}) {  SNK_KEEP(length);
+        if (*length > std::int64_t{4294967295}) {
             // L113: raise OverflowError("length is too large")
             SNK_RAISE(py::exception_with<OverflowError>(py::box(str("length is too large"))), 113);
-        } else {  SNK_KEEP(length);
         }
         // L114: return _digest(self._state, length)
-        bytes tmp_1 = py::hashlib::digest(this->_state, *length);  SNK_KEEP(length); SNK_CHECK(114);
+        bytes tmp_1 = py::hashlib::digest(this->_state, *length);  SNK_CHECK(114);
         return tmp_1;
     }
     if (length != none) {
@@ -226,9 +224,9 @@ SNK_SMALL Hash_* _made(Int algorithm, bytes data)
 {
     SNK_LIB_FRAME(Hash_*);  SNK_ROOTS_IN(py::ctx(), algorithm, data, (Any) state_);
 
-    Any state_ = py::hashlib::open(algorithm);  SNK_KEEP(state_, algorithm); SNK_CHECK(132);
+    Any state_ = py::hashlib::open(algorithm);  SNK_KEEP(state_); SNK_CHECK(132);
     if (py::len(data) != 0) {
-        py::hashlib::update(state_, data);  SNK_KEEP(data, state_); SNK_CHECK(134);
+        py::hashlib::update(state_, data);  SNK_CHECK(134);
     }
     // L135: return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
     Int item_1{};
@@ -395,7 +393,7 @@ Hash_* _blake2(Int algorithm, bytes data, Int digest_size, bytes key, bytes salt
         //         between 1 and {most} bytes, here it is {digest_size}")
         str value_1 = py::format("digest_size for ", big ? "Blake2b" : "Blake2s",
                 " must be between 1 and ", most, " bytes, here it is ", digest_size);
-                SNK_KEEP(value_1, digest_size); SNK_CHECK(207);
+                SNK_KEEP(value_1); SNK_CHECK(207);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 207);
     }
     if (py::len(salt) > py::small(py::floordiv64(most, 4))) {
@@ -456,12 +454,11 @@ Hash_* _blake2(Int algorithm, bytes data, Int digest_size, bytes key, bytes salt
             leaf_size, py::rshift(node_offset, Int(32)),
             static_cast<std::int64_t>(node_offset.low_bits() & 4294967295ULL), node_depth,
             inner_size, last_node);
-            SNK_KEEP(state_, digest_size, key, salt, person, fanout, depth, leaf_size);
-            SNK_KEEP(node_depth, inner_size);
+            SNK_KEEP(state_);
             SNK_DROP(depth, fanout, inner_size, key, leaf_size, node_depth, node_offset, person);
             SNK_DROP(salt); SNK_CHECK(228);
     if (py::len(data) != 0) {
-        py::hashlib::update(state_, data);  SNK_KEEP(data, state_); SNK_CHECK(231);
+        py::hashlib::update(state_, data);  SNK_CHECK(231);
     }
     // L232: return _Hash(algorithm, state, digest_size)
     Hash_* _hash_1 = py::init(py::make<Hash_>(), algorithm, state_, digest_size);  SNK_CHECK(232);
@@ -519,15 +516,14 @@ Int _number_of(str name)
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), name, (str) known);
 
     str known = list<str>{"MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"}.contains(name)
-            ? name.lower() : name;  SNK_KEEP(known, name);
-    if (!hashlib::NAMES_.contains(known)) {  SNK_KEEP(known);
+            ? name.lower() : name;  SNK_KEEP(known);
+    if (!hashlib::NAMES_.contains(known)) {
         // L253: raise ValueError("unsupported hash type " + name)
         SNK_RAISE(py::exception_with<ValueError>(py::box("unsupported hash type " + name)), 253);
-    } else {  SNK_KEEP(known);
     }
             SNK_DROP(name);
     // L254: return _NAMES.index(known)
-    Int tmp_1 = hashlib::NAMES_.index(known);  SNK_KEEP(known); SNK_CHECK(254);
+    Int tmp_1 = hashlib::NAMES_.index(known);  SNK_CHECK(254);
     return tmp_1;
 }
 

@@ -57,8 +57,7 @@ SNK_SMALL void main()
 
     // L37: print(report(), CFG)
     str report_1 = module_var_paths::report();  SNK_KEEP(report_1); SNK_CHECK_GC(37);
-    py::print(report_1, module_var_paths::CFG);
-            SNK_KEEP(report_1); SNK_DROP(report_1); SNK_CHECK_GC(37);
+    py::print(report_1, module_var_paths::CFG);  SNK_DROP(report_1); SNK_CHECK_GC(37);
 }
 
 // module_var_paths.py's top, which the initialisation runs.

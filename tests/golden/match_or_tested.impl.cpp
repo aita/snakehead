@@ -207,7 +207,7 @@ void snk_h_top()
             comp.append(last_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(61);
+    py::print(comp);  SNK_CHECK_GC(61);
     // L62: print([first(e) for e in nodes])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
@@ -218,7 +218,7 @@ void snk_h_top()
             comp_2.append(first_1);
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(62);
+    py::print(comp_2);  SNK_CHECK_GC(62);
     // L63: print([three(e) for e in nodes], three(None))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     {
@@ -228,8 +228,7 @@ void snk_h_top()
             Int three_1 = match_or_tested::three(
                     std::visit([](const auto& x) {
                      return std::variant<Leaf*, Neg*, Test*, std::monostate>{
-                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, e_3));
-                    SNK_KEEP(e_3); SNK_CHECK(63);
+                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, e_3));  SNK_CHECK(63);
             comp_3.append(three_1);
         }
     }
@@ -237,7 +236,7 @@ void snk_h_top()
     Int three_2 = match_or_tested::three(
             std::variant<Leaf*, Neg*, Test*, std::monostate>{std::in_place_index<3>});
             SNK_CHECK(63);
-    py::print(comp_3, three_2);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(63);
+    py::print(comp_3, three_2);  SNK_DROP(comp_3); SNK_CHECK_GC(63);
 }
 
 // The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the

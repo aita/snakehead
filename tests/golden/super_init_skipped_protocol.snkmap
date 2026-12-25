@@ -45,17 +45,17 @@ f 82 87 49 __init__
 f 91 95 53 show
 98 73 def main() -> None:
 116 74 print(show(Lazy(True)), show(Plain()), show(Later()))
-127 75 a: Named = Lazy(True)
-130 76 print(a.name)
-132 77 p: Named = Plain()
-134 78 print(p.name)
-136 79 late = Lazy(False)
-137 80 rename(late, "set later")
-139 81 print(late.name, show(late))
-144 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
-150 83 for h in held:
-152 84 print(both(h), keep(h).name, show(h))
-164 85 b: Named = Lazy(False)
-166 86 b.name = "via the protocol"
-168 87 print(b.name, hasattr(late, "size"))
-f 99 171 73 main
+126 75 a: Named = Lazy(True)
+129 76 print(a.name)
+131 77 p: Named = Plain()
+133 78 print(p.name)
+135 79 late = Lazy(False)
+136 80 rename(late, "set later")
+138 81 print(late.name, show(late))
+143 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
+149 83 for h in held:
+151 84 print(both(h), keep(h).name, show(h))
+162 85 b: Named = Lazy(False)
+164 86 b.name = "via the protocol"
+166 87 print(b.name, hasattr(late, "size"))
+f 99 169 73 main

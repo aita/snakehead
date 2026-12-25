@@ -121,7 +121,7 @@ template <class A> str fixed(A a, Int n)
 
     if (n == 0) {
         // L15: return str(n)
-        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(15);
+        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
         return tmp_1;
     }
     // L16: return "." + fixed([1], n - 1)
@@ -226,7 +226,7 @@ template <class T> T again_closure_0<T>::operator()(T y, Int k)
     fn<T(T, Int)> tmp_1 = again->value;  SNK_ROOTS(k, tmp_1, (T) tmp_2, (T) result_1);
     T tmp_2 = f(y);  SNK_KEEP(tmp_2); SNK_GC();
     T result_1 = tmp_1(tmp_2, k - 1);
-            SNK_KEEP(result_1, tmp_2); SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK_GC(53);
+            SNK_KEEP(result_1); SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK_GC(53);
     return result_1;
 }
 

@@ -47,7 +47,7 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     static_cast<void>(-a);
     static_cast<void>(!(a != 0));
     static_cast<void>(a < b && b < 3);
-            SNK_ROOTS(a, b, p, xs, q, d, ys, (str) item_6, (char32_t) code_1);
+            SNK_ROOTS(a, b, p, xs, q, d, ys, (str) slot_7, (char32_t) code_1);
     // L19: p.v
     std::get<0>(t);  SNK_GC();
     // L21: t
@@ -57,7 +57,7 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     static_cast<void>(set<Int>{a, b});
     // L27: 5
     // L28: f"{a}"
-    str value_1 = py::format(a);  SNK_KEEP(a); SNK_CHECK_GC(28);
+    str value_1 = py::format(a);  SNK_CHECK_GC(28);
     static_cast<void>(a != 0 ? b : a);
     static_cast<void>(a != 0 ? a : values_not_read::g(b));
     static_cast<void>(b != 0 ? a : values_not_read::g(3));
@@ -95,23 +95,23 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     }
             SNK_DROP(p);
     if (q.index() == 0) {
-        static_cast<void>(*std::get_if<0>(&q));  SNK_KEEP(q); SNK_GC();
-        static_cast<void>(*std::get_if<0>(&q) + 1);  SNK_KEEP(q); SNK_GC();
+        static_cast<void>(*std::get_if<0>(&q));  SNK_GC();
+        static_cast<void>(*std::get_if<0>(&q) + 1);  SNK_GC();
     }
             SNK_DROP(q);
-    xs.contains(a);  SNK_KEEP(a); SNK_GC();
+    xs.contains(a);  SNK_GC();
     // L50: None
     py::parse_int("3");  SNK_CHECK_GC(51);
     // L52: float(a)
     double value_2{};
     SNK_REQUIRE(py::to_float(a, value_2), 52);
-    py::to_str(a);  SNK_KEEP(a); SNK_CHECK_GC(53);
+    py::to_str(a);  SNK_CHECK_GC(53);
     py::len(xs);
     py::abs_int(a);
     py::max_of<Int>(a, b);
     // L57: a**b
     Int ipow_1{};
-    SNK_REQUIRE(py::ipow(a, b, ipow_1), 57);  SNK_KEEP(a, b); SNK_GC();
+    SNK_REQUIRE(py::ipow(a, b, ipow_1), 57);  SNK_GC();
     // L58: a << b
     Int lshift_1{};
     SNK_REQUIRE(py::lshift(a, b, lshift_1), 58);
@@ -120,14 +120,14 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     static_cast<void>(str("a") + str("b"));  SNK_GC();
     // L61: "abc"[a]
     str item_6{};
-    SNK_REQUIRE(str("abc").item(a, item_6), 61);  SNK_KEEP(item_6); SNK_DROP(item_6); SNK_GC();
+    SNK_REQUIRE(str("abc").item(a, item_6), 61);  SNK_DROP(slot_7); SNK_GC();
     // L62: "abc"[a] == "b"
     char32_t code_1{};  SNK_KEEP(code_1);
     SNK_REQUIRE(str("abc").code(a, code_1), 62);  SNK_GC();
     static_cast<void>(code_1 == U'b');  SNK_DROP(b, code_1);
     static_cast<void>(a != 0);  SNK_DROP(a);
     py::round_float(fl);  SNK_CHECK_GC(64);
-    py::py_eq(xs, list<Int>{1});  SNK_KEEP(xs); SNK_DROP(xs); SNK_GC();
+    py::py_eq(xs, list<Int>{1});  SNK_DROP(xs); SNK_GC();
 }
 
 // L69: def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int,
@@ -190,7 +190,7 @@ void main()
                 // L91: print(k, type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(91);
-                py::print(k, snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(91);
+                py::print(k, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(91);
             } SNK_END_TRY
         }
     }
@@ -203,12 +203,12 @@ void main()
             bytearray b = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(b);
             SNK_TRY {
                 SNK_REQUIRE(b.put(w, v), 95);
-                py::print(b);  SNK_KEEP(b);
+                py::print(b);
             } SNK_EXCEPT_OF(Exception, (IndexError, ValueError), e) {
                 // L98: print(type(e).__name__, e)
                 str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1);
                 str tmp_2 = py::exception_str(e);  SNK_CHECK(98);
-                py::print(snk_u_1, tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(98);
+                py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(98);
             } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
         }
     }

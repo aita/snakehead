@@ -118,8 +118,8 @@ void main()
     Mem* n = py::init_rooted(py::make<Mem>(), Optional<Reg>{py::nothing}, 4);
             SNK_KEEP(n); SNK_GC();
     py::print(n->base == none, m->base == none, m->base != none);  SNK_GC();
-    py::print(m);  SNK_KEEP(m); SNK_CHECK_GC(40);
-    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(41);
+    py::print(m);  SNK_CHECK_GC(40);
+    py::print(n);  SNK_CHECK_GC(41);
     // L42: print(describe(m), describe(n), describe(n.with_base(Reg(5))),
     //         describe(m.with_base(None)))
     str describe_1 = value_optional_fields::describe(m);  SNK_KEEP(describe_1); SNK_CHECK(42);
@@ -129,10 +129,9 @@ void main()
     str describe_4 = value_optional_fields::describe(m->with_base(Optional<Reg>{py::nothing}));
             SNK_CHECK(42);
     py::print(describe_1, describe_2, describe_3, describe_4);
-            SNK_KEEP(describe_1, describe_2, describe_3);
             SNK_DROP(describe_1, describe_2, describe_3); SNK_CHECK_GC(42);
     py::print(m->eq_(py::init_rooted(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8)),
-            m->eq_(n));  SNK_KEEP(n); SNK_DROP(m, n); SNK_GC();
+            m->eq_(n));  SNK_DROP(m, n); SNK_GC();
     Slot* s = py::init_rooted(py::make<Slot>(), Optional<Reg>{py::nothing});  SNK_KEEP(s); SNK_GC();
     // L45: print(s, s.reg is None)
     bool print_arg1 = s->reg == none;

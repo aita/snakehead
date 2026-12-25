@@ -77,7 +77,7 @@ Int parse(str s)
     Int v;  SNK_ROOTS(s, result, v, (Int) tmp_1);
     SNK_TRY {
         // L51: v = int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(51);
+        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
         v = tmp_1;  SNK_KEEP(v);
     } SNK_EXCEPT(ValueError) {
         result = -1;  SNK_KEEP(result);
@@ -179,7 +179,7 @@ void snk_h_top()
             comp.append(area_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     hunt_accepts::maybe = py::stored_global<list<Shape*>>(
             list<Shape*>{py::make<Square>(), nullptr, py::make<Circle>()});
     py::print(py::len(hunt_accepts::maybe), hunt_accepts::maybe.unchecked(1) == none);  SNK_GC();
@@ -209,8 +209,7 @@ void snk_h_top()
         comp_2.append(result_3);
     }
             SNK_DROP(makers_1);
-    py::print(result_1, result_2, comp_2);
-            SNK_KEEP(result_1, result_2, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(82);
+    py::print(result_1, result_2, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(82);
     // L83: print([f() for f in late])
     list<Int> comp_3;  SNK_KEEP(comp_3);
     {
@@ -221,7 +220,7 @@ void snk_h_top()
             comp_3.append(result_4);
         }
     }
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(83);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(83);
     py::print(str(" ").join(str("abc").chars()),
             str("-").join(str("xyz").slice(1, py::len("xyz")).chars()));  SNK_CHECK_GC(84);
     hunt_accepts::c = py::len(py::sys::argv) > 5;
@@ -233,11 +232,11 @@ void snk_h_top()
     // L90: print(bump(3))
     Int tmp_1 = py::overload_member<0>(hunt_accepts::bump(Optional<Int>{py::some, 3}), "bump",
             "int", "int|NoneType");  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
+    py::print(tmp_1);  SNK_CHECK_GC(90);
     // L91: print(parse("3"), parse("x"))
     Int parse_1 = hunt_accepts::parse("3");  SNK_KEEP(parse_1); SNK_CHECK(91);
     Int parse_2 = hunt_accepts::parse("x");  SNK_CHECK(91);
-    py::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(91);
+    py::print(parse_1, parse_2);  SNK_CHECK_GC(91);
     py::print(true, true, false);  SNK_GC();
 }
 

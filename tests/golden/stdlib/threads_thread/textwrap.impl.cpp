@@ -66,7 +66,7 @@ str dedent(str text)
     // L354: l1 = min(non_blank_lines) if non_blank_lines else ""
     str value_1;  SNK_KEEP(value_1);
     if (py::len(non_blank_lines) != 0) {
-        str tmp_1 = py::list_min(non_blank_lines);  SNK_KEEP(non_blank_lines); SNK_CHECK(354);
+        str tmp_1 = py::list_min(non_blank_lines);  SNK_CHECK(354);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         value_1 = "";  SNK_KEEP(value_1);
@@ -75,7 +75,7 @@ str dedent(str text)
     // L355: l2 = max(non_blank_lines) if non_blank_lines else ""
     str value_2;  SNK_KEEP(value_2);
     if (py::len(non_blank_lines) != 0) {
-        str tmp_2 = py::list_max(non_blank_lines);  SNK_KEEP(non_blank_lines); SNK_CHECK(355);
+        str tmp_2 = py::list_max(non_blank_lines);  SNK_CHECK(355);
         value_2 = tmp_2;  SNK_KEEP(value_2);
     } else {
         value_2 = "";  SNK_KEEP(value_2);

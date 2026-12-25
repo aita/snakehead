@@ -111,7 +111,7 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L23: print("TypeError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     } SNK_END_TRY
     SNK_TRY {
         // L25: print(d.g(2.0))
@@ -120,7 +120,7 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L27: print("TypeError:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-        py::print("TypeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
+        py::print("TypeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
         // L29: print(d.g())
@@ -129,7 +129,7 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L31: print("TypeError:", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-        py::print("TypeError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(31);
+        py::print("TypeError:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(31);
     } SNK_END_TRY
     d->snk_h_dflt_g(2, 4.0, 2);  SNK_CHECK(32);
 }

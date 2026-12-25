@@ -113,7 +113,7 @@ void main()
     if (chain_1) {
         chain_1 = tmp_1 < 1.0;
     }
-    py::print(out_, chain_1);  SNK_KEEP(out_); SNK_DROP(out_); SNK_GC();
+    py::print(out_, chain_1);  SNK_DROP(out_); SNK_GC();
 }
 
 // threads_random.py's top, which the initialisation runs.

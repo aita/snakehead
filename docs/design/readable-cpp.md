@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (decided 2026-12-25): steps 1 to 3 of "The steps". For 0.4, and before the lowering is ported to Python.
+**Status: built in part** (decided 2026-12-25): steps 1 to 4 of "The steps", not 5. For 0.4, and before the lowering is ported to Python.
 
 SPEC.md 1 says that the output is readable C++. From the shadow stack (0.2) and the exceptions that are
 tested after each call (0.3) until 0.4 it was not: the management of roots, safe points and exceptions hid the program.
@@ -134,6 +134,22 @@ names in full, as before.
   of 467 in the module form.
 - **The yardstick:** windows 43.2%, lines over 100 columns 925.
 
+**Step 4.** `Shadow.written` says which locals a call writes: an element's or a division's result, a generator's `next(x)`, a `range()` loop's counter, what is
+passed by its address, and `range_bounds`, `replace`, `ipow` and `delegate`. Every other argument is unchanged by the call and is not stored again after it.
+
+- The table is no mark on the argument in the tree, as the decision had it: the callees are few, and a mark on an `Id` would hide it from the passes' patterns.
+- **The proof is the C++ compiler's.** `SNAKEHEAD_SHADOW_STACK=check`, the stress mode's code, gives every argument that is said to be unchanged as
+  `std::as_const(x)`: a call that writes it does not compile. Over the sources of the whole corpus it found `ipow` and `delegate`, which are in the
+  table since.
+- A store right before its slot is emptied is gone, and what an `if`'s condition wrote is stored after the `if` where its branch leaves, not in an `else`.
+- **In the golden files** 39,395 locals are stored for 58,603, and 2 `else` hold only a store for 296.
+- **Instructions**, the code of half of 62 programs with clang 526,626 to 525,380, of a third with GCC 222,102 to 220,907. Some functions are a few longer, as
+  the compiler unrolls or inlines otherwise with less in them. Run under valgrind, 13 programs with clang and 7 with GCC: from 0.35% fewer (gc_threads) to
+  0.10% more (bintrees, whose text only has fewer stores; the same object code of steps 0 and 3 differs by 0.07% there) with clang, and to 0.16% more
+  (dynamic_genexp_reads) with GCC: 3,957 instructions, which are 118 fewer when both are linked by the system's linker and not lld. The 25 loads of
+  `bench/host_frames` run the number they ran, churn's 0.4% being the directory it is built in: the compiler of step 4 gives the old number in another.
+- **The yardstick:** windows 44.2%, lines over 100 columns 832.
+
 ## The steps
 
 Each is made in both printers at once (`cpp/emit.ml`, `compiler/python/cpp/emit.py`; `selfhost_test` compares them), and changes
@@ -149,7 +165,7 @@ the golden files.
    is right only where the body cannot put another dict in its place.
 
 **A test keeps it** (`tests/readability_test.py`, over the golden files): the share of windows of three statements that take at most six
-lines has a floor (14.9% before step 1, 35.4% after it, 43.2% after step 3), no management stands at a statement's indentation outside a head, and the number of
+lines has a floor (14.9% before step 1, 44.2% after step 4), no management stands at a statement's indentation outside a head, and the number of
 lines over 100 columns only falls.
 
 ## Two levels, one language

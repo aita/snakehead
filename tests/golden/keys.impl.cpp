@@ -51,12 +51,11 @@ void main()
     str tmp_3 = d.get(3.0, "none");  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
     str item_1{};
     SNK_REQUIRE(d.item(0.0, item_1), 18);
-    py::print(d, snk_u, tmp_1, tmp_2, tmp_3, item_1);
-            SNK_KEEP(d, snk_u, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
+    py::print(d, snk_u, tmp_1, tmp_2, tmp_3, item_1);  SNK_DROP(tmp_3); SNK_CHECK_GC(18);
     d.erase(0.5);  SNK_CHECK_GC(19);
     // L20: print(d, d.pop(2.5), d)
     str tmp_4 = d.pop(2.5);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    py::print(d, tmp_4, d);  SNK_KEEP(d, tmp_4); SNK_DROP(d, tmp_4); SNK_CHECK_GC(20);
+    py::print(d, tmp_4, d);  SNK_DROP(d, tmp_4); SNK_CHECK_GC(20);
     dict<std::pair<Int, Int>, str> grid =
             dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 0}, "origin"},
             {std::pair<Int, Int>{1, 2}, "a"}};  SNK_KEEP(grid);
@@ -67,7 +66,7 @@ void main()
     bool snk_u_2 = grid.contains(std::pair<Int, Int>{2, 2});  SNK_GC();
     str item_2{};
     SNK_REQUIRE(grid.item(std::pair<Int, Int>{2, 1}, item_2), 24);
-    py::print(grid, snk_u_1, snk_u_2, item_2);  SNK_KEEP(grid); SNK_CHECK_GC(24);
+    py::print(grid, snk_u_1, snk_u_2, item_2);  SNK_CHECK_GC(24);
     {
         auto&& held = grid.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -111,15 +110,14 @@ void main()
     }
     list<std::tuple<Int, Int, Int>> snk_u_4 = comp_2.sorted();
             SNK_KEEP(snk_u_4); SNK_DROP(comp_2); SNK_GC();
-    py::print(snk_u_3, item_3, snk_u_4);
-            SNK_KEEP(item_3, snk_u_3, snk_u_4); SNK_DROP(snk_u_4); SNK_CHECK_GC(38);
+    py::print(snk_u_3, item_3, snk_u_4);  SNK_DROP(snk_u_4); SNK_CHECK_GC(38);
     dict<std::tuple<Int, double, str>, bool> tri =
             dict<std::tuple<Int, double, str>, bool>{
             {std::tuple<Int, double, str>{1, 2.5, "x"}, true}};  SNK_KEEP(tri); SNK_CHECK(39);
     // L40: print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
     bool tmp_5 = tri.get(std::tuple<Int, double, str>{1, 2.5, "x"}, false);  SNK_CHECK_GC(40);
     bool tmp_6 = tri.get(std::tuple<Int, double, str>{1, 2.5, "y"}, false);  SNK_CHECK_GC(40);
-    py::print(tri, tmp_5, tmp_6);  SNK_KEEP(tri); SNK_DROP(tri); SNK_CHECK_GC(40);
+    py::print(tri, tmp_5, tmp_6);  SNK_DROP(tri); SNK_CHECK_GC(40);
     dict<double, Int> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t x_2 = 0; x_2 < 5; x_2++) {  SNK_GC();
         comp_3.set(py::truediv(x_2, 2), x_2 * x_2);  SNK_CHECK(41);
@@ -127,7 +125,7 @@ void main()
     dict<double, Int> sq = comp_3;  SNK_KEEP(sq); SNK_DROP(comp_3);
     // L42: print(sq, sq.setdefault(9.5, 0), sq)
     Int tmp_7 = sq.setdefault(9.5, 0);  SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
-    py::print(sq, tmp_7, sq);  SNK_KEEP(sq, tmp_7); SNK_DROP(sq); SNK_CHECK_GC(42);
+    py::print(sq, tmp_7, sq);  SNK_DROP(sq); SNK_CHECK_GC(42);
 }
 
 }  // namespace snk::keys

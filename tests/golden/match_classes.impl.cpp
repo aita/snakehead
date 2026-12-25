@@ -77,7 +77,7 @@ SNK_SMALL str pair_text(Pair* p)
             if (n > 5) {
                 matched = true;
                 // L40: return f"big x {n}"
-                str value_1 = py::format("big x ", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(40);
+                str value_1 = py::format("big x ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(40);
                 return value_1;
             }
         }
@@ -144,79 +144,64 @@ str describe(Any x)
         return "nothing";
     } else {
         // L66: True:
-        bool and_1 = py::any_is_bool(x);  SNK_KEEP(x); SNK_GC();
+        bool and_1 = py::any_is_bool(x);  SNK_GC();
         if (and_1) {
-            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_KEEP(x); SNK_CHECK_GC(66);
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(66);
             and_1 = tmp_1;
         }
         if (and_1) {
             return "yes";
         } else {
-            if (py::any_is_bool(x)) {  SNK_KEEP(x);
-                bool b = py::unbox_bool(x, nullptr);  SNK_KEEP(x); SNK_CHECK_GC(68);
+            if (py::any_is_bool(x)) {
+                bool b = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(68);
                 return py::format("bool ", b);
-            } else {  SNK_KEEP(x);
+            } else {
                 Int n;  SNK_KEEP(n);
-                if (py::any_is_int(x)) {  SNK_KEEP(x);
-                    n = py::unbox_int(x, nullptr);  SNK_KEEP(n, x); SNK_CHECK_GC(70);
+                if (py::any_is_int(x)) {
+                    n = py::unbox_int(x, nullptr);  SNK_KEEP(n); SNK_CHECK_GC(70);
                     if (n < 0) {
                         matched = true;
                         // L71: return f"negative {n}"
                         str value_1 = py::format("negative ", n);
-                                SNK_KEEP(value_1, n); SNK_CHECK_GC(71);
+                                SNK_KEEP(value_1); SNK_CHECK_GC(71);
                         return value_1;
                     }
-                } else {  SNK_KEEP(x);
                 }
                         SNK_GC();
                 if (!matched) {
-                    if (py::any_is_int(x)) {  SNK_KEEP(x);
-                        n = py::unbox_int(x, nullptr);  SNK_KEEP(n, x); SNK_CHECK_GC(72);
+                    if (py::any_is_int(x)) {
+                        n = py::unbox_int(x, nullptr);  SNK_KEEP(n); SNK_CHECK_GC(72);
                         // L73: return f"int {n + 1}"
                         str value_2 = py::format("int ", n + 1);
                                 SNK_KEEP(value_2); SNK_CHECK_GC(73);
                         return value_2;
-                    } else {  SNK_KEEP(x);
-                        if (py::any_is_float(x)) {  SNK_KEEP(x);
-                            double v = py::unbox_float(x, nullptr);  SNK_KEEP(x); SNK_CHECK_GC(74);
-                            return py::format("float ", v * 2.0);
-                        } else {  SNK_KEEP(x);
-                            if (py::any_is_str(x)) {  SNK_KEEP(x);
-                                str t = py::unbox_str(x, nullptr);
-                                        SNK_KEEP(t, x); SNK_CHECK_GC(76);
-                                return py::format("str ", t.upper());
-                            } else {  SNK_KEEP(x);
-                                if (py::any_is_list(x)) {  SNK_KEEP(x);
-                                    list<Any> xs = py::unbox_list(x, nullptr);
-                                            SNK_KEEP(xs, x); SNK_CHECK_GC(78);
-                                    return py::format("list of ", py::len(xs));
-                                } else {  SNK_KEEP(x);
-                                    if (py::any_is_dict(x)) {  SNK_KEEP(x);
-                                        dict<str, Any> d = py::unbox_dict(x, nullptr);
-                                                SNK_KEEP(d, x); SNK_CHECK_GC(80);
-                                        return py::format("dict of ", py::len(d));
-                                    } else {  SNK_KEEP(x);
-                                        if (py::any_is_object<Circle>(x)) {  SNK_KEEP(x);
-                                            // L82: r):
-                                            Circle* tmp_2 = py::unbox_object<Circle>(x, nullptr);
-                                                    SNK_KEEP(tmp_2, x); SNK_CHECK_GC(82);
-                                            double r = tmp_2->r;  SNK_DROP(tmp_2);
-                                            return py::format("circle ", r);
-                                        } else {  SNK_KEEP(x);
-                                            if (py::any_is_object<Shape>(x)) {  SNK_KEEP(x);
-                                                // L84: nm):
-                                                Shape* tmp_3 = py::unbox_object<Shape>(x, nullptr);
-                                                        SNK_KEEP(tmp_3, x); SNK_CHECK_GC(84);
-                                                str nm = tmp_3->name;  SNK_DROP(tmp_3);
-                                                return py::format("shape ", nm);
-                                            } else {  SNK_KEEP(x);
-                                                return "something else";
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    } else if (py::any_is_float(x)) {
+                        double v = py::unbox_float(x, nullptr);  SNK_CHECK_GC(74);
+                        return py::format("float ", v * 2.0);
+                    } else if (py::any_is_str(x)) {
+                        str t = py::unbox_str(x, nullptr);  SNK_KEEP(t); SNK_CHECK_GC(76);
+                        return py::format("str ", t.upper());
+                    } else if (py::any_is_list(x)) {
+                        list<Any> xs = py::unbox_list(x, nullptr);  SNK_KEEP(xs); SNK_CHECK_GC(78);
+                        return py::format("list of ", py::len(xs));
+                    } else if (py::any_is_dict(x)) {
+                        dict<str, Any> d = py::unbox_dict(x, nullptr);
+                                SNK_KEEP(d); SNK_CHECK_GC(80);
+                        return py::format("dict of ", py::len(d));
+                    } else if (py::any_is_object<Circle>(x)) {
+                        // L82: r):
+                        Circle* tmp_2 = py::unbox_object<Circle>(x, nullptr);
+                                SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
+                        double r = tmp_2->r;  SNK_DROP(tmp_2);
+                        return py::format("circle ", r);
+                    } else if (py::any_is_object<Shape>(x)) {
+                        // L84: nm):
+                        Shape* tmp_3 = py::unbox_object<Shape>(x, nullptr);
+                                SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
+                        str nm = tmp_3->name;  SNK_DROP(tmp_3);
+                        return py::format("shape ", nm);
+                    } else {
+                        return "something else";
                     }
                 }
             }

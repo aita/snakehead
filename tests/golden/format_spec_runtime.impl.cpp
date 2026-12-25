@@ -111,9 +111,8 @@ void main()
         list<str> out_;  SNK_KEEP(out_);
         SNK_TRY {
             // L20: out.append(format(-1234567, spec))
-            str tmp_1 = py::format_int(-1234567, py::format(spec));
-                    SNK_KEEP(tmp_1, spec); SNK_CHECK(20);
-            out_.append(py::format(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1);
+            str tmp_1 = py::format_int(-1234567, py::format(spec));  SNK_KEEP(tmp_1); SNK_CHECK(20);
+            out_.append(py::format(tmp_1));  SNK_DROP(tmp_1);
         } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L22: out.append(str(e))
             str tmp_2 = py::exception_str(e);  SNK_CHECK(22);
@@ -122,8 +121,8 @@ void main()
         SNK_TRY {
             // L24: out.append(format(big(5), spec))
             str tmp_3 = py::format_int(format_spec_runtime::big(5), py::format(spec));
-                    SNK_KEEP(tmp_3, spec); SNK_CHECK(24);
-            out_.append(py::format(tmp_3));  SNK_KEEP(tmp_3); SNK_DROP(tmp_3);
+                    SNK_KEEP(tmp_3); SNK_CHECK(24);
+            out_.append(py::format(tmp_3));  SNK_DROP(tmp_3);
         } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L26: out.append(str(e))
             str tmp_4 = py::exception_str(e);  SNK_CHECK(26);
@@ -131,9 +130,8 @@ void main()
         } SNK_END_TRY
         SNK_TRY {
             // L28: out.append(format(True, spec))
-            str tmp_5 = py::format_bool(true, py::format(spec));
-                    SNK_KEEP(tmp_5, spec); SNK_CHECK(28);
-            out_.append(py::format(tmp_5));  SNK_KEEP(tmp_5); SNK_DROP(tmp_5);
+            str tmp_5 = py::format_bool(true, py::format(spec));  SNK_KEEP(tmp_5); SNK_CHECK(28);
+            out_.append(py::format(tmp_5));  SNK_DROP(tmp_5);
         } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L30: out.append(str(e))
             str tmp_6 = py::exception_str(e);  SNK_CHECK(30);
@@ -142,8 +140,8 @@ void main()
         SNK_TRY {
             // L32: out.append(format(-1234.56789012, spec))
             str tmp_7 = py::format_float(-1234.56789012, py::format(spec));
-                    SNK_KEEP(tmp_7, spec); SNK_CHECK(32);
-            out_.append(py::format(tmp_7));  SNK_KEEP(tmp_7); SNK_DROP(tmp_7);
+                    SNK_KEEP(tmp_7); SNK_CHECK(32);
+            out_.append(py::format(tmp_7));  SNK_DROP(tmp_7);
         } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L34: out.append(str(e))
             str tmp_8 = py::exception_str(e);  SNK_CHECK(34);
@@ -152,8 +150,8 @@ void main()
         SNK_TRY {
             // L36: out.append(f"{1.797e308:{spec}}"[:40])
             str tmp_9 = py::format_float(1.797e308, py::format(spec));
-                    SNK_KEEP(tmp_9, spec); SNK_CHECK(36);
-            out_.append(py::format(tmp_9).slice(0, 40));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9);
+                    SNK_KEEP(tmp_9); SNK_CHECK(36);
+            out_.append(py::format(tmp_9).slice(0, 40));  SNK_DROP(tmp_9);
         } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L38: out.append(str(e))
             str tmp_10 = py::exception_str(e);  SNK_CHECK(38);
@@ -161,17 +159,16 @@ void main()
         } SNK_END_TRY
         SNK_TRY {
             // L40: out.append(format("héy", spec))
-            str tmp_11 = py::format_str("héy", py::format(spec));
-                    SNK_KEEP(tmp_11, spec); SNK_CHECK(40);
-            out_.append(py::format(tmp_11));  SNK_KEEP(tmp_11); SNK_DROP(tmp_11);
+            str tmp_11 = py::format_str("héy", py::format(spec));  SNK_KEEP(tmp_11); SNK_CHECK(40);
+            out_.append(py::format(tmp_11));  SNK_DROP(tmp_11);
         } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L42: out.append(str(e))
             str tmp_12 = py::exception_str(e);  SNK_CHECK(42);
             out_.append(tmp_12);
         } SNK_END_TRY
-        py::print(py::repr(spec));  SNK_KEEP(spec); SNK_CHECK(43);
+        py::print(py::repr(spec));  SNK_CHECK(43);
         for (str line : out_) {  SNK_KEEP(line); SNK_GC_POLL(44);
-            py::print("   ", py::repr(line));  SNK_KEEP(line); SNK_CHECK(45);
+            py::print("   ", py::repr(line));  SNK_CHECK(45);
         }
                 SNK_DROP(out_);
     }

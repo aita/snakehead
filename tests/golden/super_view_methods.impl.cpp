@@ -285,7 +285,7 @@ Int B::total()
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(25);
     return t;
 }
@@ -302,7 +302,7 @@ str B::names()
     //          out += k
     list<str> keys_1 = A::keys();  SNK_KEEP(keys_1); SNK_CHECK_GC(31);
     for (str k : keys_1) {  SNK_KEEP(k); SNK_GC_POLL(31);
-        out_ = py::own::append(out_, out_room, k);  SNK_KEEP(out_, k, out_);
+        out_ = py::own::append(out_, out_room, k);  SNK_KEEP(out_);
     }
     return py::own::share(out_, out_room);
 }
@@ -322,7 +322,7 @@ list<double> B::halves()
             comp.append(v);
         }
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(36);
     return comp;
 }
@@ -345,15 +345,14 @@ void main()
         }
                 SNK_KEEP(x); SNK_CHECK_GC(41);
     } SNK_FINALLY {
-        py::close_generator(B_items_1);  SNK_KEEP(B_items_1); SNK_GC();
+        py::close_generator(B_items_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(B_items_1); SNK_PASS();
     list<Int> tens = comp;  SNK_KEEP(tens); SNK_DROP(comp);
     // L42: print(b.total(), tens, b.names(), b.halves())
     Int total_1 = b->total();  SNK_KEEP(total_1); SNK_CHECK_GC(42);
     str names_1 = b->names();  SNK_KEEP(names_1); SNK_CHECK(42);
     list<double> halves_1 = b->halves();  SNK_DROP(b); SNK_CHECK(42);
-    py::print(total_1, tens, names_1, halves_1);
-            SNK_KEEP(names_1, tens, total_1); SNK_DROP(names_1, tens); SNK_CHECK_GC(42);
+    py::print(total_1, tens, names_1, halves_1);  SNK_DROP(names_1, tens); SNK_CHECK_GC(42);
     dict<str, Int> d = dict<str, Int>{{"x", 1}};  SNK_KEEP(d);
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();

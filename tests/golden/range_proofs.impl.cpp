@@ -228,8 +228,7 @@ Int reversed_ranges(list<Int> xs)
     Int i_by_1 = Int(1);
             SNK_ROOTS(xs, total, i_from_1, i_to_1, i_by_1, (Int) k_from_1, (Int) k_to_1,
                     (Int) k_by_1, (Int) m_from_1, (Int) m_to_1, (Int) m_by_1);
-    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
                 SNK_GC_POLL(59);
         std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
@@ -244,8 +243,7 @@ Int reversed_ranges(list<Int> xs)
     Int k_from_1 = Int(1);  SNK_KEEP(k_from_1);
     Int k_to_1 = Int(n);  SNK_KEEP(k_to_1);
     Int k_by_1 = Int(1);  SNK_KEEP(k_by_1);
-    std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);
-            SNK_KEEP(k_from_1, k_to_1, k_by_1); SNK_GC();
+    std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);  SNK_GC();
     for (std::int64_t k = py::range_last(k_from_1, k_to_1, k_by_1).value(); k_left_1 != 0; ) {
                 SNK_GC_POLL(61);
         std::uint64_t k_block_1 = py::range_block_steps(k_left_1);
@@ -260,8 +258,7 @@ Int reversed_ranges(list<Int> xs)
     Int m_from_1 = Int(0);  SNK_KEEP(m_from_1);
     Int m_to_1 = Int(py::len(xs).value() - 1);  SNK_KEEP(m_to_1);
     Int m_by_1 = Int(1);  SNK_KEEP(m_by_1);
-    std::uint64_t m_left_1 = py::range_count(m_from_1, m_to_1, m_by_1);
-            SNK_KEEP(m_from_1, m_to_1, m_by_1); SNK_GC();
+    std::uint64_t m_left_1 = py::range_count(m_from_1, m_to_1, m_by_1);  SNK_GC();
     for (std::int64_t m = py::range_last(m_from_1, m_to_1, m_by_1).value(); m_left_1 != 0; ) {
                 SNK_GC_POLL(63);
         std::uint64_t m_block_1 = py::range_block_steps(m_left_1);
@@ -732,7 +729,7 @@ void main()
     Int steps_1 = range_proofs::steps(list<Int>{1, 4, 9, 16});  SNK_KEEP(steps_1); SNK_CHECK(238);
     Int steps_2 = range_proofs::steps(list<Int>());  SNK_KEEP(steps_2); SNK_CHECK_GC(238);
     Int steps_3 = range_proofs::steps(list<Int>{7});  SNK_CHECK(238);
-    py::print(steps_1, steps_2, steps_3);  SNK_KEEP(steps_1, steps_2); SNK_CHECK_GC(238);
+    py::print(steps_1, steps_2, steps_3);  SNK_CHECK_GC(238);
     // L239: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
     Int from_one_1 = range_proofs::from_one(list<Int>{1, 2, 3});
             SNK_KEEP(from_one_1); SNK_CHECK(239);
@@ -741,31 +738,27 @@ void main()
             SNK_KEEP(backwards_1); SNK_CHECK(239);
     Int backwards_2 = range_proofs::backwards(list<Int>());
             SNK_KEEP(backwards_2); SNK_CHECK_GC(239);
-    py::print(from_one_1, from_one_2, backwards_1, backwards_2);
-            SNK_KEEP(backwards_1, backwards_2, from_one_1, from_one_2); SNK_CHECK_GC(239);
+    py::print(from_one_1, from_one_2, backwards_1, backwards_2);  SNK_CHECK_GC(239);
     // L240: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
     Int reversed_ranges_1 = range_proofs::reversed_ranges(list<Int>{1, 2, 3});
             SNK_KEEP(reversed_ranges_1); SNK_CHECK(240);
     Int reversed_ranges_2 = range_proofs::reversed_ranges(list<Int>());
             SNK_KEEP(reversed_ranges_2); SNK_CHECK_GC(240);
     Int prefix_pairs_1 = range_proofs::prefix_pairs(list<Int>{3, 1, 2, 5});  SNK_CHECK(240);
-    py::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);
-            SNK_KEEP(reversed_ranges_1, reversed_ranges_2); SNK_CHECK_GC(240);
+    py::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);  SNK_CHECK_GC(240);
     list<Int> ys{1, 2, 3};  SNK_KEEP(ys);
     range_proofs::smooth(ys);  SNK_CHECK(242);
     // L243: print(ys, rounds([1, 2, 3]), rounds([]))
     Int rounds_1 = range_proofs::rounds(list<Int>{1, 2, 3});  SNK_KEEP(rounds_1); SNK_CHECK(243);
     Int rounds_2 = range_proofs::rounds(list<Int>());  SNK_KEEP(rounds_2); SNK_CHECK_GC(243);
-    py::print(ys, rounds_1, rounds_2);
-            SNK_KEEP(rounds_1, rounds_2, ys); SNK_DROP(ys); SNK_CHECK_GC(243);
+    py::print(ys, rounds_1, rounds_2);  SNK_DROP(ys); SNK_CHECK_GC(243);
     // L244: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     Int negative_start_1 = range_proofs::negative_start(list<Int>{1, 2, 3});
             SNK_KEEP(negative_start_1); SNK_CHECK(244);
     Int other_list_1 = range_proofs::other_list(list<Int>{1, 2}, list<Int>{5, 6, 7});
             SNK_KEEP(other_list_1); SNK_CHECK(244);
     Int append_in_loop_1 = range_proofs::append_in_loop(list<Int>{1, 2});  SNK_CHECK(244);
-    py::print(negative_start_1, other_list_1, append_in_loop_1);
-            SNK_KEEP(negative_start_1, other_list_1); SNK_CHECK_GC(244);
+    py::print(negative_start_1, other_list_1, append_in_loop_1);  SNK_CHECK_GC(244);
     // L245: print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True),
     //         wide_step([1, 2, 3, 4, 5]))
     Int alias_reassigned_1 = range_proofs::alias_reassigned(list<Int>{1, 2, 3}, false);
@@ -773,13 +766,12 @@ void main()
     Int alias_reassigned_2 = range_proofs::alias_reassigned(list<Int>{1, 2, 3}, true);
             SNK_KEEP(alias_reassigned_2); SNK_CHECK(245);
     Int wide_step_1 = range_proofs::wide_step(list<Int>{1, 2, 3, 4, 5});  SNK_CHECK(245);
-    py::print(alias_reassigned_1, alias_reassigned_2, wide_step_1);
-            SNK_KEEP(alias_reassigned_1, alias_reassigned_2); SNK_CHECK_GC(245);
+    py::print(alias_reassigned_1, alias_reassigned_2, wide_step_1);  SNK_CHECK_GC(245);
     // L246: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
     Int first_1 = range_proofs::first(list<Int>{4, 5, 6});  SNK_KEEP(first_1); SNK_CHECK(246);
     Int doubled_then_summed_1 = range_proofs::doubled_then_summed(list<Int>{1, 2, 3});
             SNK_CHECK(246);
-    py::print(first_1, doubled_then_summed_1);  SNK_KEEP(first_1); SNK_CHECK_GC(246);
+    py::print(first_1, doubled_then_summed_1);  SNK_CHECK_GC(246);
     Bag* bag = py::init(bag_obj.make(), list<Int>{3, 1, 4, 1, 5});  SNK_KEEP(bag); SNK_GC();
     // L248: print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
     Int total_1 = bag->total();  SNK_KEEP(total_1); SNK_CHECK(248);
@@ -788,21 +780,19 @@ void main()
     Int backwards_3 = bag->backwards();  SNK_KEEP(backwards_3); SNK_DROP(bag); SNK_CHECK(248);
     Int total_2 = py::init(bag_obj_1.make(), list<Int>())->total();
             SNK_KEEP(total_2); SNK_CHECK_GC(248);
-    py::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);
-            SNK_KEEP(aliased_1, backwards_3, neighbours_1, total_1, total_2); SNK_CHECK_GC(248);
+    py::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);  SNK_CHECK_GC(248);
     // L249: print(field_of_local(Bag([2, 7, 1])))
     Int field_of_local_1 = range_proofs::field_of_local(
             py::init(bag_obj_2.make(), list<Int>{2, 7, 1}));
             SNK_KEEP(field_of_local_1); SNK_CHECK_GC(249);
-    py::print(field_of_local_1);  SNK_KEEP(field_of_local_1); SNK_CHECK_GC(249);
+    py::print(field_of_local_1);  SNK_CHECK_GC(249);
     // L250: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
     Int offsets_1 = range_proofs::offsets(list<Int>{1, 4, 9, 16});
             SNK_KEEP(offsets_1); SNK_CHECK(250);
     Int may_reach_end_1 = range_proofs::may_reach_end(list<Int>{5, 6, 8});
             SNK_KEEP(may_reach_end_1); SNK_CHECK(250);
     Int scaled_1 = range_proofs::scaled(list<Int>{2, 3, 5});  SNK_CHECK(250);
-    py::print(offsets_1, may_reach_end_1, scaled_1);
-            SNK_KEEP(may_reach_end_1, offsets_1); SNK_CHECK_GC(250);
+    py::print(offsets_1, may_reach_end_1, scaled_1);  SNK_CHECK_GC(250);
     // L251: print(wide_counter([1, 2, 3, 4, 5]))
     Int wide_counter_1 = range_proofs::wide_counter(list<Int>{1, 2, 3, 4, 5});  SNK_CHECK(251);
     py::print(wide_counter_1);  SNK_CHECK_GC(251);

@@ -96,12 +96,12 @@ Int churn(Int n)
             SNK_ROOTS(n, kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(13);
             // L14: kept.append(Node("n" + str(i), None))
-            str value_1 = py::format("n", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(14);
+            str value_1 = py::format("n", i_big_1);  SNK_CHECK(14);
             kept.append(py::init(py::make<Node>(), value_1, nullptr));
         }
                 SNK_GC();
@@ -128,12 +128,12 @@ SNK_SMALL void main()
     // L43: print(Joiner("-").length("abc", 12))
     Int length_1 = py::init(joiner_obj.make(), "-")->length("abc", 12);
             SNK_KEEP(length_1); SNK_CHECK_GC(43);
-    py::print(length_1);  SNK_KEEP(length_1); SNK_CHECK_GC(43);
+    py::print(length_1);  SNK_CHECK_GC(43);
     // L44: print(Joiner(b"-").length(b"abc", 12))
     Int length_2 = py::init(joiner_obj_1.make(),
             py::bytes_literal<"-">())->length(py::bytes_literal<"abc">(), 12);
             SNK_KEEP(length_2); SNK_CHECK_GC(44);
-    py::print(length_2);  SNK_KEEP(length_2); SNK_CHECK_GC(44);
+    py::print(length_2);  SNK_CHECK_GC(44);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

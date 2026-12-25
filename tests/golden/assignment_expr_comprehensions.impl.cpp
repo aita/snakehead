@@ -66,7 +66,7 @@ void main()
             }
         }
     }
-    py::print(comp, y);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(12);
+    py::print(comp, y);  SNK_DROP(comp); SNK_CHECK_GC(12);
     Int total = 0;  SNK_KEEP(total);
     // L14: print([total := total + v for v in [1, 2, 3]], total)
     list<Int> comp_2;  SNK_KEEP(comp_2);
@@ -78,7 +78,7 @@ void main()
             comp_2.append(total);
         }
     }
-    py::print(comp_2, total);  SNK_KEEP(comp_2, total); SNK_DROP(comp_2); SNK_CHECK_GC(14);
+    py::print(comp_2, total);  SNK_DROP(comp_2); SNK_CHECK_GC(14);
     Int last = -1;  SNK_KEEP(last);
     // L16: print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
     bool comp_3 = false;
@@ -93,7 +93,7 @@ void main()
             }
         }
     }
-    py::print(comp_3, last);  SNK_KEEP(last); SNK_CHECK_GC(16);
+    py::print(comp_3, last);  SNK_CHECK_GC(16);
     // L17: print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
     bool comp_4 = true;
     {
@@ -107,7 +107,7 @@ void main()
             }
         }
     }
-    py::print(comp_4, last);  SNK_KEEP(last); SNK_CHECK_GC(17);
+    py::print(comp_4, last);  SNK_CHECK_GC(17);
     // L18: print({(k := v): k + 1 for v in range(3)}, k)
     dict<Int, Int> comp_5;  SNK_KEEP(comp_5);
     for (std::int64_t v_4 = 0; v_4 < 3; ) {  SNK_GC_POLL(18);
@@ -118,7 +118,7 @@ void main()
             comp_5.set(k, k.value() + 1);
         }
     }
-    py::print(comp_5, k);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(18);
+    py::print(comp_5, k);  SNK_DROP(comp_5); SNK_CHECK_GC(18);
     // L19: print([[(j := a * b) for a in range(3)] for b in range(3)], j)
     list<list<Int>> comp_6;  SNK_KEEP(comp_6);
     for (std::int64_t b = 0; b < 3; ) {  SNK_GC_POLL(19);
@@ -136,7 +136,7 @@ void main()
             comp_6.append(comp_7);  SNK_DROP(comp_7);
         }
     }
-    py::print(comp_6, j);  SNK_KEEP(comp_6); SNK_DROP(comp_6); SNK_CHECK_GC(19);
+    py::print(comp_6, j);  SNK_DROP(comp_6); SNK_CHECK_GC(19);
     // L20: print(sum((t := t0) for t0 in [1, 2, 3]), t)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
@@ -147,7 +147,7 @@ void main()
             sum_of_comp += t;  SNK_KEEP(sum_of_comp);
         }
     }
-    py::print(sum_of_comp, t);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(20);
+    py::print(sum_of_comp, t);  SNK_CHECK_GC(20);
     std::int64_t z;
     // L21: ys = [z := 5, z**2]
     z = 5;
@@ -157,7 +157,7 @@ void main()
     list<Int> snk_u = list<Int>{3, 1, 2};
     fn<Int(Int)> snk_u_1 = lambda_closure_0{};
     list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     Int n = 0;  SNK_KEEP(n);
     // L25: while n < 3 and (n := n + 1) != 2:
     //          print("n", n)
@@ -169,9 +169,9 @@ void main()
         }
         if (!and_1)
             break;  SNK_POLL(25);
-        py::print("n", n);  SNK_KEEP(n); SNK_CHECK(26);
+        py::print("n", n);  SNK_CHECK(26);
     }
-    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(27);
+    py::print(n);  SNK_CHECK_GC(27);
     list<str> words{"a", "bb", "ccc"};  SNK_KEEP(words);
     // L29: print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
     list<str> comp_8;  SNK_KEEP(comp_8);
@@ -183,7 +183,7 @@ void main()
         }
     }
             SNK_DROP(words);
-    py::print(comp_8, ln);  SNK_KEEP(comp_8); SNK_DROP(comp_8); SNK_CHECK_GC(29);
+    py::print(comp_8, ln);  SNK_DROP(comp_8); SNK_CHECK_GC(29);
 }
 
 // assignment_expr_comprehensions.py's top, which the initialisation runs.

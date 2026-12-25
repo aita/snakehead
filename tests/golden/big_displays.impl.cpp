@@ -1243,15 +1243,13 @@ void main()
     Int item_2{};
     SNK_REQUIRE(codes.item("k139", item_2), 120);  SNK_KEEP(item_2);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, item_2, codes.keys_view().list().slice(70, 73));
-            SNK_KEEP(item_1, item_2, snk_u, snk_u_1, snk_u_2); SNK_DROP(codes, item_1);
-            SNK_CHECK_GC(120);
+            SNK_DROP(codes, item_1); SNK_CHECK_GC(120);
     // L121: print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299],
     //         len(strs))
     Int item_3{};
     SNK_REQUIRE(pairs.item(std::pair<Int, Int>{139, 1}, item_3), 121);  SNK_KEEP(item_3);
     py::print(item_3, py::len(pairs), py::len(some), some.contains(13), some.contains(311),
-            strs.unchecked(299), py::len(strs));
-            SNK_KEEP(item_3); SNK_DROP(pairs, some, strs); SNK_CHECK_GC(121);
+            strs.unchecked(299), py::len(strs));  SNK_DROP(pairs, some, strs); SNK_CHECK_GC(121);
 }
 
 // big_displays.py's top, which the initialisation runs.

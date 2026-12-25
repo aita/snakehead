@@ -110,11 +110,11 @@ void main()
     list<Node*> slots = comprehension_none::make(3);  SNK_KEEP(slots); SNK_CHECK_GC(37);
     // L38: print(slots, count(slots))
     Int count_1 = comprehension_none::count(slots);  SNK_CHECK(38);
-    py::print(slots, count_1);  SNK_KEEP(slots); SNK_CHECK(38);
+    py::print(slots, count_1);  SNK_CHECK(38);
     SNK_REQUIRE(slots.put(1, py::init_rooted(py::make<Node>(), 5)), 39);  SNK_GC(); SNK_GC();
     // L40: print(slots, count(slots))
     Int count_2 = comprehension_none::count(slots);  SNK_CHECK(40);
-    py::print(slots, count_2);  SNK_KEEP(slots); SNK_DROP(slots); SNK_CHECK_GC(40);
+    py::print(slots, count_2);  SNK_DROP(slots); SNK_CHECK_GC(40);
 
     list<list<Node*>> comp;  SNK_KEEP(comp);
 
@@ -136,7 +136,7 @@ void main()
 
     list<list<Node*>> grid = comp;  SNK_KEEP(grid); SNK_DROP(comp);
     SNK_REQUIRE(grid.unchecked(1).put(0, py::init_rooted(py::make<Node>(), 1)), 43);  SNK_GC();
-    py::print(grid);  SNK_KEEP(grid); SNK_DROP(grid); SNK_CHECK_GC(44);
+    py::print(grid);  SNK_DROP(grid); SNK_CHECK_GC(44);
 
     dict<str, Node*> comp_3;  SNK_KEEP(comp_3);
 
@@ -152,7 +152,7 @@ void main()
 
     dict<str, Node*> by_name = comp_3;  SNK_KEEP(by_name); SNK_DROP(comp_3);
     by_name.set("b", py::init_rooted(py::make<Node>(), 2));  SNK_GC();
-    py::print(by_name);  SNK_KEEP(by_name); SNK_DROP(by_name); SNK_CHECK_GC(48);
+    py::print(by_name);  SNK_DROP(by_name); SNK_CHECK_GC(48);
 
     list<Sized*> comp_4;  SNK_KEEP(comp_4);
 
@@ -177,7 +177,7 @@ void main()
         comp_5.append(value_1);
     }
             SNK_DROP(boxes);
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(52);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(52);
 
     list<fn<Int(Int)>> comp_6;  SNK_KEEP(comp_6);
 

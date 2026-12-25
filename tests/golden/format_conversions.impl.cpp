@@ -139,11 +139,10 @@ void main()
     str _format_2 = a->format_("q");  SNK_KEEP(_format_2); SNK_CHECK(61);
     str tmp_2 = py::format_str(a->str_(), ">4");  SNK_KEEP(tmp_2); SNK_GC();
     str tmp_3 = str(repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK_GC(61);
-    str tmp_4 = py::format_str(tmp_3, "<4");  SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+    str tmp_4 = py::format_str(tmp_3, "<4");  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_GC();
     str tmp_5 = py::format_str(a->str_(), py::format(w));  SNK_KEEP(tmp_5); SNK_CHECK_GC(61);
     py::print(py::format(_format_1, "|", _str_1, "|", tmp_1, "|", _format_2, "|", tmp_2, "|", tmp_4,
             "|", tmp_5, "|"));
-            SNK_KEEP(_format_1, _format_2, _str_1, tmp_1, tmp_2, tmp_4, tmp_5);
             SNK_DROP(_format_1, _format_2, _str_1, tmp_1, tmp_2, tmp_4, tmp_5); SNK_CHECK_GC(61);
     // L62: print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
     str _format_3 = b->format_("");  SNK_KEEP(_format_3); SNK_CHECK(62);
@@ -154,7 +153,6 @@ void main()
     str tmp_8 = str(repr_text(b));  SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
     py::print(py::format(_format_3, "|", _str_2, "|", tmp_6, "|", _format_4, "|", tmp_7, "|",
             py::format_str(tmp_8, "<4"), "|"));
-            SNK_KEEP(_format_3, _format_4, _str_2, tmp_6, tmp_7, tmp_8);
             SNK_DROP(_format_3, _format_4, _str_2, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(62);
     py::print(py::format(c->format_(""), "|", c->str_(), "|", str(repr_text(c)), "|",
             py::format_str(c->str_(), "^6"), "|"));  SNK_CHECK_GC(63);
@@ -163,7 +161,7 @@ void main()
     str snk_u = py::format(py::format_str(a->str_(), ">5"));  SNK_KEEP(snk_u); SNK_GC();
     str tmp_9 = str(repr_text(a));  SNK_KEEP(tmp_9); SNK_CHECK_GC(64);
     str snk_u_1 = py::format(py::format_str(tmp_9, ">5"));
-            SNK_KEEP(snk_u_1, tmp_9); SNK_DROP(tmp_9); SNK_GC();
+            SNK_KEEP(snk_u_1); SNK_DROP(tmp_9); SNK_GC();
     str _format_5 = a->format_("u");  SNK_CHECK(64);
     str snk_u_2 = py::format(_format_5);  SNK_KEEP(snk_u_2); SNK_GC();
     str _format_6 = a->format_("");  SNK_CHECK(64);
@@ -171,28 +169,26 @@ void main()
     str snk_u_4 = a->str_();  SNK_KEEP(snk_u_4);
     str tmp_10 = str(repr_text(a));  SNK_KEEP(tmp_10); SNK_CHECK_GC(64);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_10, py::format(c->str_()));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_10);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_10); SNK_CHECK_GC(64);
     // L65: print(g(a), g(b))
     str g_1 = format_conversions::g<A*>(a);  SNK_KEEP(g_1); SNK_CHECK(65);
     str g_2 = format_conversions::g<B*>(b);  SNK_CHECK(65);
-    py::print(g_1, g_2);  SNK_KEEP(g_1); SNK_DROP(g_1); SNK_CHECK_GC(65);
+    py::print(g_1, g_2);  SNK_DROP(g_1); SNK_CHECK_GC(65);
     A* y = b;  SNK_KEEP(y);
     // L67: print(f"{y!s}{y=}{y=!s}{y=:k}")
     str _str_3 = y->str_();  SNK_KEEP(_str_3);
-    str tmp_11 = str(repr_text(y));  SNK_KEEP(tmp_11, y); SNK_CHECK_GC(67);
+    str tmp_11 = str(repr_text(y));  SNK_KEEP(tmp_11); SNK_CHECK_GC(67);
     str _str_4 = y->str_();  SNK_KEEP(_str_4);
     str _format_7 = y->format_("k");  SNK_KEEP(_format_7); SNK_CHECK(67);
     py::print(py::format(_str_3, "y=", tmp_11, "y=", _str_4, "y=", _format_7));
-            SNK_KEEP(_format_7, _str_3, _str_4, tmp_11);
             SNK_DROP(_format_7, _str_3, _str_4, tmp_11, y); SNK_CHECK_GC(67);
     // L68: print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
     list<A*> tmp_12 = list<A*>{a};  SNK_KEEP(tmp_12);
     str tmp_13 = str(py::repr_text(std::pair<A*, Int>{a, 1}));  SNK_KEEP(tmp_13); SNK_CHECK_GC(68);
     str value_1 = py::format(tmp_12, "|", tmp_13, "|", py::format_str(py::to_str(1.5), ">6"), "|",
             py::format_str(py::to_str(Int(3)), ">4"), "|", py::format_str("None", ">6"), "|", true);
-            SNK_KEEP(value_1, tmp_12, tmp_13); SNK_DROP(tmp_12, tmp_13); SNK_CHECK_GC(68);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(68);
+            SNK_KEEP(value_1); SNK_DROP(tmp_12, tmp_13); SNK_CHECK_GC(68);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(68);
     A* o = w > 2 ? a : nullptr;  SNK_KEEP(o);
     A* n = w > 2 ? nullptr : a;  SNK_KEEP(n);
     Optional<str> s = w > 2 ? Optional<str>{py::some, "q"} : Optional<str>{py::nothing};
@@ -200,25 +196,22 @@ void main()
     std::variant<A*, Int> u = w > 2 ? std::variant<A*, Int>{std::in_place_index<0>, a}
             : std::variant<A*, Int>{std::in_place_index<1>, 3};  SNK_KEEP(u);
     // L73: print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
-    str tmp_14 = py::to_str(o);  SNK_KEEP(tmp_14, o); SNK_CHECK_GC(73);
-    str tmp_15 = str(repr_text(o));  SNK_KEEP(tmp_15, o); SNK_CHECK_GC(73);
-    str tmp_16 = py::to_str(n);  SNK_KEEP(tmp_16, n); SNK_CHECK_GC(73);
-    str tmp_17 = str(repr_text(n));  SNK_KEEP(tmp_17, n); SNK_DROP(n); SNK_CHECK_GC(73);
+    str tmp_14 = py::to_str(o);  SNK_KEEP(tmp_14); SNK_CHECK_GC(73);
+    str tmp_15 = str(repr_text(o));  SNK_KEEP(tmp_15); SNK_CHECK_GC(73);
+    str tmp_16 = py::to_str(n);  SNK_KEEP(tmp_16); SNK_CHECK_GC(73);
+    str tmp_17 = str(repr_text(n));  SNK_KEEP(tmp_17); SNK_DROP(n); SNK_CHECK_GC(73);
     str tmp_18 = str(format_conversions::union_text_(s));  SNK_KEEP(tmp_18); SNK_GC();
     str tmp_19 = str(format_conversions::union_repr_(s));  SNK_KEEP(tmp_19); SNK_GC();
     str tmp_20 = str(format_conversions::union_text_(u));  SNK_KEEP(tmp_20); SNK_CHECK_GC(73);
     str tmp_21 = str(format_conversions::union_repr_(u));  SNK_KEEP(tmp_21); SNK_CHECK_GC(73);
     str tmp_22 = py::format_str(str(format_conversions::union_repr_(s)), ">5");
             SNK_KEEP(tmp_22); SNK_GC();
-    str tmp_23 = py::to_str(o);  SNK_KEEP(tmp_23, o); SNK_DROP(o); SNK_CHECK_GC(73);
-    str tmp_24 = py::format_str(tmp_23, ">3");
-            SNK_KEEP(tmp_24, tmp_23); SNK_DROP(tmp_23); SNK_GC();
+    str tmp_23 = py::to_str(o);  SNK_KEEP(tmp_23); SNK_DROP(o); SNK_CHECK_GC(73);
+    str tmp_24 = py::format_str(tmp_23, ">3");  SNK_KEEP(tmp_24); SNK_DROP(tmp_23); SNK_GC();
     str tmp_25 = str(format_conversions::union_repr_(u));
             SNK_KEEP(tmp_25); SNK_DROP(u); SNK_CHECK_GC(73);
     py::print(py::format(tmp_14, "|", tmp_15, "|", tmp_16, "|", tmp_17, "|", tmp_18, "|", tmp_19,
             "|", tmp_20, "|", tmp_21, "|", tmp_22, "|", tmp_24, "|", py::format_str(tmp_25, ">3")));
-            SNK_KEEP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21);
-            SNK_KEEP(tmp_22, tmp_24, tmp_25);
             SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21);
             SNK_DROP(tmp_22, tmp_24, tmp_25); SNK_CHECK_GC(73);
     // L74: print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
@@ -230,7 +223,6 @@ void main()
     str tmp_28 = str(repr_text(a));  SNK_KEEP(tmp_28); SNK_CHECK_GC(74);
     py::print(py::format(_format_8, "|", _str_5, "|", tmp_26, "|", _format_9, "|", tmp_27, "|",
             py::format_str(tmp_28, "<4"), "|"));
-            SNK_KEEP(_format_8, _format_9, _str_5, tmp_26, tmp_27, tmp_28);
             SNK_DROP(_format_8, _format_9, _str_5, tmp_26, tmp_27, tmp_28); SNK_CHECK_GC(74);
     // L75: print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
     str _str_6 = a->str_();  SNK_KEEP(_str_6);
@@ -239,17 +231,15 @@ void main()
     str tmp_31 = str(repr_text(a));  SNK_KEEP(tmp_31); SNK_CHECK_GC(75);
     py::print(py::format(_str_6, "|", tmp_29, "|", tmp_30, "|", py::format_str(tmp_31, "<4"), "|",
             b->str_()), py::format(a->str_()), py::format(str(repr_text(c))));
-            SNK_KEEP(_str_6, tmp_29, tmp_30, tmp_31); SNK_DROP(_str_6, tmp_29, tmp_30, tmp_31);
-            SNK_CHECK_GC(75);
+            SNK_DROP(_str_6, tmp_29, tmp_30, tmp_31); SNK_CHECK_GC(75);
     dict<Int, A*> one = dict<Int, A*>{{1, a}};  SNK_KEEP(one);
     // L77: print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
     str tmp_32 = str(repr_text(list<A*>{a, b}));  SNK_KEEP(tmp_32); SNK_CHECK_GC(77);
     str value_2 = py::format(list<A*>{a, b});  SNK_KEEP(value_2); SNK_CHECK_GC(77);
-    str value_3 = py::format(one);  SNK_KEEP(value_3, one); SNK_DROP(one); SNK_CHECK_GC(77);
+    str value_3 = py::format(one);  SNK_KEEP(value_3); SNK_DROP(one); SNK_CHECK_GC(77);
     str tmp_33 = str(py::repr_text(std::pair<A*, B*>{a, b}));  SNK_KEEP(tmp_33); SNK_CHECK_GC(77);
     py::print(tmp_32, value_2, value_3, py::format(py::format_str(tmp_33, ">10")));
-            SNK_KEEP(tmp_32, tmp_33, value_2, value_3); SNK_DROP(tmp_32, tmp_33, value_2, value_3);
-            SNK_CHECK_GC(77);
+            SNK_DROP(tmp_32, tmp_33, value_2, value_3); SNK_CHECK_GC(77);
     // L78: print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
     str _str_7 = py::init_rooted(d_obj.make(), 1)->str_();  SNK_KEEP(_str_7); SNK_CHECK_GC(78);
     str tmp_34 = str(repr_text(py::init_rooted(d_obj_1.make(), 1)));
@@ -257,7 +247,7 @@ void main()
     py::print(py::format(_str_7, "|", tmp_34, "|", py::init_rooted(d_obj_2.make(), 1)->format_(""),
             "|", py::init_rooted(d_obj_3.make(), 1)->format_("x"), "|", e_obj.make()->str_(), "|",
             e_obj_1.make()->format_(""), "|", e_obj_2.make()->format_("x")));
-            SNK_KEEP(_str_7, tmp_34); SNK_DROP(_str_7, tmp_34); SNK_CHECK_GC(78);
+            SNK_DROP(_str_7, tmp_34); SNK_CHECK_GC(78);
     std::int64_t x = 3;
     // L80: print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
     str value_4 = py::format(x, x, py::format_str(py::to_str(Int(x)), ">3"),
@@ -265,7 +255,7 @@ void main()
             py::format_str(py::to_str(2.5), ">5"), "|", py::format_str(py::repr("s"), ">5"), "|",
             py::format_str(py::to_str(true), ">5"));
             SNK_KEEP(value_4); SNK_DROP(s); SNK_CHECK_GC(80);
-    py::print(value_4);  SNK_KEEP(value_4); SNK_DROP(value_4); SNK_CHECK_GC(80);
+    py::print(value_4);  SNK_DROP(value_4); SNK_CHECK_GC(80);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -39,8 +39,7 @@ str key(str line)
         // L8: return m.group(1)
         Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_1); SNK_CHECK(8);
-        SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 8);
-                SNK_KEEP(group_1); SNK_GC();
+        SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 8);  SNK_GC();
         return py::not_none(group_1);
     }
     return "none";
@@ -71,7 +70,6 @@ list<str> words(str s)
                 std::variant<Int, str>{std::in_place_index<0>, 1});
                 SNK_KEEP(_getitem_1); SNK_CHECK(17);
         SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 17);
-                SNK_KEEP(_getitem_1);
         out_.append(py::not_none(_getitem_1));  SNK_DROP(_getitem_1);
         at = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(at); SNK_CHECK(18);
@@ -99,7 +97,6 @@ list<str> last(list<str> lines)
                     std::variant<Int, str>{std::in_place_index<0>, 1});
                     SNK_KEEP(_getitem_1); SNK_CHECK(23);
             SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 23);
-                    SNK_KEEP(_getitem_1);
             comp.append(py::not_none(_getitem_1));  SNK_DROP(_getitem_1);
         }
                 SNK_DROP(m);
@@ -117,8 +114,7 @@ SNK_SMALL void main()
     str key_2 = std_re_walrus::key("=");  SNK_KEEP(key_2); SNK_CHECK(27);
     list<str> words_1 = std_re_walrus::words("ab c  de");  SNK_KEEP(words_1); SNK_CHECK(27);
     list<str> last_1 = std_re_walrus::last(list<str>{"x1", "y", "z3"});  SNK_CHECK(27);
-    py::print(key_1, key_2, words_1, last_1);
-            SNK_KEEP(key_1, key_2, words_1); SNK_DROP(key_1, key_2, words_1); SNK_CHECK_GC(27);
+    py::print(key_1, key_2, words_1, last_1);  SNK_DROP(key_1, key_2, words_1); SNK_CHECK_GC(27);
 }
 
 // std_re_walrus.py's top, which the initialisation runs.

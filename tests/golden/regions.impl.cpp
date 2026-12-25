@@ -39,8 +39,7 @@ void Payload::init_(Int seed)
     }
     this->values = py::stored<list<Int>>(this, comp);  SNK_DROP(comp);
     // L20: self.name = f"payload{seed}"
-    str value_1 = py::format("payload", seed);
-            SNK_KEEP(value_1, seed); SNK_DROP(seed); SNK_CHECK_GC(20);
+    str value_1 = py::format("payload", seed);  SNK_KEEP(value_1); SNK_DROP(seed); SNK_CHECK_GC(20);
     this->name = py::stored<str>(this, value_1);
 }
 
@@ -1019,7 +1018,7 @@ Int churn(Int r)
     list<str> junk;  SNK_ROOTS(r, junk, (Int) total, (str) s);
     for (std::int64_t k = 0; k < 200; k++) {  SNK_GC();
         // L150: junk.append(f"j{r}-{k}")
-        str value_1 = py::format("j", r, "-", k);  SNK_KEEP(r); SNK_CHECK(150);
+        str value_1 = py::format("j", r, "-", k);  SNK_CHECK(150);
         junk.append(value_1);
     }
             SNK_DROP(r);

@@ -23,14 +23,14 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 155 143 frames: list[FrameSummary] = []
 158 144 while tb is not None:
 161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 146 tb = tb.tb_next
-172 147 if limit is not None:
-173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 149 return frames
-181 45 _RECURSIVE_CUTOFF = 3
-185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-193 45 _RECURSIVE_CUTOFF = 3
+168 146 tb = tb.tb_next
+171 147 if limit is not None:
+172 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+176 149 return frames
+180 45 _RECURSIVE_CUTOFF = 3
+184 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+186 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+192 45 _RECURSIVE_CUTOFF = 3
 file lines_of_operations.cppm lines_of_operations.py
 file lines_of_operations.impl.cpp lines_of_operations.py
 30 6 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:

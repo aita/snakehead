@@ -28,53 +28,53 @@ f 158 163 19 pair
 f 166 172 60 <lambda>
 175 35 def main() -> None:
 180 36 print(list(range(3)), list(range(2, 9, 3)), list(range(3, 0, -1)), list(range(0)))
-236 38 tuple(range(3)),
-240 37 print(
-242 39 sorted(set(range(3))),
-246 37 print(
-247 40 sum(range(5)),
-251 41 max(range(1, 7)),
-264 42 sorted(range(3, 0, -1)),
-269 37 print(
-272 44 b = Bag([1, 2, 2])
-274 45 print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
-305 46 print(list(gen(2)), tuple(gen(2)), sorted(set(gen(3))))
-340 47 print(
-341 49 list(pair()),
-344 47 print(
-345 51 tuple(pair()),
-346 52 sorted(set((1, 1, 2))),
+235 38 tuple(range(3)),
+239 37 print(
+240 39 sorted(set(range(3))),
+244 37 print(
+245 40 sum(range(5)),
+249 41 max(range(1, 7)),
+262 42 sorted(range(3, 0, -1)),
+267 37 print(
+269 44 b = Bag([1, 2, 2])
+271 45 print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
+299 46 print(list(gen(2)), tuple(gen(2)), sorted(set(gen(3))))
+331 47 print(
+332 49 list(pair()),
+335 47 print(
+336 51 tuple(pair()),
+337 52 sorted(set((1, 1, 2))),
+338 47 print(
+339 52 sorted(set((1, 1, 2))),
+340 53 sorted(set(pair())),
+345 47 print(
+346 53 sorted(set(pair())),
 347 47 print(
-348 52 sorted(set((1, 1, 2))),
-349 53 sorted(set(pair())),
-354 47 print(
-355 53 sorted(set(pair())),
-356 47 print(
-357 51 tuple(pair()),
-361 55 t = (5, 6, 7)
-363 56 print(list(t), sorted(set(t)))
-378 57 print(list("abc"), tuple("añ"), sorted(set("hello")))
-389 59 tuple(x * x for x in range(3)),
-393 58 print(
-395 60 tuple(map(str, [1, 2])),
-396 58 print(
-398 60 tuple(map(str, [1, 2])),
+348 51 tuple(pair()),
+351 55 t = (5, 6, 7)
+353 56 print(list(t), sorted(set(t)))
+364 57 print(list("abc"), tuple("añ"), sorted(set("hello")))
+375 59 tuple(x * x for x in range(3)),
+379 58 print(
+381 60 tuple(map(str, [1, 2])),
+382 58 print(
+384 60 tuple(map(str, [1, 2])),
+392 58 print(
+394 61 tuple(reversed([1, 2])),
+395 58 print(
+397 61 tuple(reversed([1, 2])),
+403 58 print(
+405 62 tuple(zip([1], ["a"])),
 406 58 print(
-408 61 tuple(reversed([1, 2])),
-409 58 print(
-411 61 tuple(reversed([1, 2])),
-417 58 print(
-419 62 tuple(zip([1], ["a"])),
-420 58 print(
-422 62 tuple(zip([1], ["a"])),
-429 58 print(
-435 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
-458 65 print([list(range(i)) for i in range(3)])
-474 66 n = 4
-476 67 xs = list(range(n))
-484 68 n = 7
-485 69 xs.append(n)
-487 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
-f 176 496 35 main
-499 73 main()
-f 500 504 1 <module>
+408 62 tuple(zip([1], ["a"])),
+415 58 print(
+420 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
+442 65 print([list(range(i)) for i in range(3)])
+458 66 n = 4
+460 67 xs = list(range(n))
+468 68 n = 7
+469 69 xs.append(n)
+471 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
+f 176 480 35 main
+483 73 main()
+f 484 488 1 <module>

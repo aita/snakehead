@@ -256,7 +256,7 @@ template <> inline str urlencode<str>(dict<str, str> query, bool doseq, str safe
                     std::variant<bytes, str>{std::in_place_index<1>, v}, safe, encoding, errors);
                     SNK_KEEP(quote_plus_2); SNK_CHECK(196);
             out_.append(py::format(quote_plus_1, "=", quote_plus_2));
-                    SNK_KEEP(quote_plus_1, quote_plus_2); SNK_DROP(quote_plus_1, quote_plus_2);
+                    SNK_DROP(quote_plus_1, quote_plus_2);
         }
     }
             SNK_DROP(encoding, errors, safe); SNK_CHECK(195);
@@ -286,7 +286,7 @@ template <> inline str urlencode<Int>(dict<str, Int> query, bool doseq, str safe
                     std::variant<bytes, str>{std::in_place_index<1>, tmp_1}, safe, encoding,
                     errors);  SNK_KEEP(quote_plus_2); SNK_DROP(tmp_1); SNK_CHECK(196);
             out_.append(py::format(quote_plus_1, "=", quote_plus_2));
-                    SNK_KEEP(quote_plus_1, quote_plus_2); SNK_DROP(quote_plus_1, quote_plus_2);
+                    SNK_DROP(quote_plus_1, quote_plus_2);
         }
     }
             SNK_DROP(encoding, errors, safe); SNK_CHECK(195);
@@ -315,7 +315,7 @@ template <> inline str urlencode<double>(dict<str, double> query, bool doseq, st
                     std::variant<bytes, str>{std::in_place_index<1>, py::to_str(v)}, safe, encoding,
                     errors);  SNK_KEEP(quote_plus_2); SNK_CHECK(196);
             out_.append(py::format(quote_plus_1, "=", quote_plus_2));
-                    SNK_KEEP(quote_plus_1, quote_plus_2); SNK_DROP(quote_plus_1, quote_plus_2);
+                    SNK_DROP(quote_plus_1, quote_plus_2);
         }
     }
             SNK_DROP(encoding, errors, safe); SNK_CHECK(195);
@@ -344,7 +344,7 @@ template <> inline str urlencode<bool>(dict<str, bool> query, bool doseq, str sa
                     std::variant<bytes, str>{std::in_place_index<1>, py::to_str(v)}, safe, encoding,
                     errors);  SNK_KEEP(quote_plus_2); SNK_CHECK(196);
             out_.append(py::format(quote_plus_1, "=", quote_plus_2));
-                    SNK_KEEP(quote_plus_1, quote_plus_2); SNK_DROP(quote_plus_1, quote_plus_2);
+                    SNK_DROP(quote_plus_1, quote_plus_2);
         }
     }
             SNK_DROP(encoding, errors, safe); SNK_CHECK(195);

@@ -66,8 +66,7 @@ void main()
         } SNK_EXCEPT(AttributeError, e) {
             // L31: print("AttributeError:", e)
             str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-            py::print("AttributeError:", tmp_1);
-                    SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Circle>(), 3.0);
@@ -89,8 +88,7 @@ void main()
         } SNK_EXCEPT(AttributeError, e) {
             // L38: print("AttributeError:", e)
             str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-            py::print("AttributeError:", tmp_2);
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+            py::print("AttributeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(38);
         } SNK_END_TRY
     }
 }

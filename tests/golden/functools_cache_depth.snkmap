@@ -10,10 +10,10 @@ file functools_cache_depth.impl.cpp functools_cache_depth.py
 37 11 return 1 + deep(n - 1)
 f 29 40 7 deep
 47 7 @cache
-f 89 97 7 deep
-118 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
-122 7 @cache
-129 15 print("down")
-131 16 print(deep(900))
-f 119 133 1 <module>
-137 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
+f 87 95 7 deep
+116 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an
+120 7 @cache
+127 15 print("down")
+129 16 print(deep(900))
+f 117 131 1 <module>
+135 1 """A cached function takes one level of the recursion limit a call, as in CPython: 900 deep, then an

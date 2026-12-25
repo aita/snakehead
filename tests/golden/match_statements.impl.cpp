@@ -75,8 +75,7 @@ SNK_SMALL str http(Int status)
         if (code >= 500) {
             matched = true;
             // L49: return f"server error {code}"
-            str value_1 = py::format("server error ", code);
-                    SNK_KEEP(value_1, code); SNK_CHECK_GC(49);
+            str value_1 = py::format("server error ", code);  SNK_KEEP(value_1); SNK_CHECK_GC(49);
             return value_1;
         }
         if (!matched) {
@@ -124,8 +123,7 @@ str where(Point* p)
         if (p->x == 0) {
             y = p->y;  SNK_KEEP(y);
             // L77: return f"on the y axis at {y}"
-            str value_1 = py::format("on the y axis at ", y);
-                    SNK_KEEP(value_1, y); SNK_CHECK_GC(77);
+            str value_1 = py::format("on the y axis at ", y);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
             return value_1;
         } else {
             Int x;  SNK_KEEP(x);
@@ -133,7 +131,7 @@ str where(Point* p)
                 x = p->x;  SNK_KEEP(x);
                 // L79: return f"on the x axis at {x}"
                 str value_2 = py::format("on the x axis at ", x);
-                        SNK_KEEP(value_2, x); SNK_CHECK_GC(79);
+                        SNK_KEEP(value_2); SNK_CHECK_GC(79);
                 return value_2;
             } else {
                 x = p->x;  SNK_KEEP(x);
@@ -142,7 +140,7 @@ str where(Point* p)
                     matched = true;
                     // L81: return f"on the diagonal at {x}"
                     str value_3 = py::format("on the diagonal at ", x);
-                            SNK_KEEP(value_3, x); SNK_CHECK_GC(81);
+                            SNK_KEEP(value_3); SNK_CHECK_GC(81);
                     return value_3;
                 }
                 if (!matched) {
@@ -150,7 +148,7 @@ str where(Point* p)
                     y = p->y;  SNK_KEEP(y);
                     // L83: return f"at {x}, {y}"
                     str value_4 = py::format("at ", x, ", ", y);
-                            SNK_KEEP(value_4, x, y); SNK_CHECK_GC(83);
+                            SNK_KEEP(value_4); SNK_CHECK_GC(83);
                     return value_4;
                 }
             }
@@ -173,16 +171,16 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
     if (s == none) {
         return "nothing";
     } else if (s.index() == 3) {
-        Int x = (*std::get_if<3>(&s))->x;  SNK_KEEP(x, s); SNK_GC();
-        Int y = (*std::get_if<3>(&s))->y;  SNK_KEEP(y, s); SNK_GC();
+        Int x = (*std::get_if<3>(&s))->x;  SNK_KEEP(x); SNK_GC();
+        Int y = (*std::get_if<3>(&s))->y;  SNK_KEEP(y); SNK_GC();
         // L91: return f"point {x} {y}"
-        str value_1 = py::format("point ", x, " ", y);  SNK_KEEP(value_1, x, y); SNK_CHECK_GC(91);
+        str value_1 = py::format("point ", x, " ", y);  SNK_KEEP(value_1); SNK_CHECK_GC(91);
         return value_1;
     } else {
         if (s.index() == 2) {
-            Point* part_start = (*std::get_if<2>(&s))->start;  SNK_KEEP(part_start, s); SNK_GC();
+            Point* part_start = (*std::get_if<2>(&s))->start;  SNK_KEEP(part_start); SNK_GC();
             if (part_start->x == 0 && part_start->y == 0) {
-                Point* end = (*std::get_if<2>(&s))->end;  SNK_KEEP(end, s); SNK_GC();
+                Point* end = (*std::get_if<2>(&s))->end;  SNK_KEEP(end); SNK_GC();
                 matched = true;
                 // L93: return f"line from the origin to {end.x} {end.y}"
                 str value_2 = py::format("line from the origin to ", end->x, " ", end->y);
@@ -194,15 +192,15 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
         if (!matched) {
             if (s.index() == 2) {
                 Point* part_start_2 = (*std::get_if<2>(&s))->start;
-                        SNK_KEEP(part_start_2, s); SNK_GC();
-                Point* part_end = (*std::get_if<2>(&s))->end;  SNK_KEEP(part_end, s); SNK_GC();
+                        SNK_KEEP(part_start_2); SNK_GC();
+                Point* part_end = (*std::get_if<2>(&s))->end;  SNK_KEEP(part_end); SNK_GC();
                 Int x1 = part_start_2->x;  SNK_KEEP(x1); SNK_DROP(part_start_2);
                 Int x2 = part_end->x;  SNK_KEEP(x2); SNK_DROP(part_end);
                 if (x1 == x2) {
                     matched = true;
                     // L95: return f"vertical line at {x1}"
                     str value_3 = py::format("vertical line at ", x1);
-                            SNK_KEEP(value_3, x1); SNK_CHECK_GC(95);
+                            SNK_KEEP(value_3); SNK_CHECK_GC(95);
                     return value_3;
                 }
             }
@@ -211,8 +209,8 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
                     return "line";
                 } else {
                     if (s.index() == 1) {
-                        Point* c = (*std::get_if<1>(&s))->center;  SNK_KEEP(c, s); SNK_GC();
-                        double r = (*std::get_if<1>(&s))->r;  SNK_KEEP(s); SNK_GC();
+                        Point* c = (*std::get_if<1>(&s))->center;  SNK_KEEP(c); SNK_GC();
+                        double r = (*std::get_if<1>(&s))->r;  SNK_GC();
                         if (r > 5.0) {
                             matched = true;
                             // L99: return f"big circle at {c.x} {c.y}"
@@ -224,14 +222,14 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
                     }
                     if (!matched) {
                         if (s.index() == 1) {
-                            Circle* circle = *std::get_if<1>(&s);  SNK_KEEP(circle, s); SNK_GC();
+                            Circle* circle = *std::get_if<1>(&s);  SNK_KEEP(circle); SNK_GC();
                             return py::format("circle of ", circle->r);
                         } else {
-                            Int w = (*std::get_if<0>(&s))->w;  SNK_KEEP(w, s); SNK_GC();
-                            Int h = (*std::get_if<0>(&s))->h;  SNK_KEEP(h, s); SNK_GC();
+                            Int w = (*std::get_if<0>(&s))->w;  SNK_KEEP(w); SNK_GC();
+                            Int h = (*std::get_if<0>(&s))->h;  SNK_KEEP(h); SNK_GC();
                             // L103: return f"box {w}x{h}"
                             str value_5 = py::format("box ", w, "x", h);
-                                    SNK_KEEP(value_5, w, h); SNK_CHECK_GC(103);
+                                    SNK_KEEP(value_5); SNK_CHECK_GC(103);
                             return value_5;
                         }
                     }
@@ -260,39 +258,38 @@ str value(std::variant<double, Int, str, std::monostate> v)
 
     bool matched = false;  SNK_ROOTS(v, (Int) n, (str) value_1, (str) value_2, (str) s);
     if (v.index() == 0 && *std::get_if<0>(&v) == 0 || v.index() == 1 && *std::get_if<1>(&v) == 0) {
-                SNK_KEEP(v);
         return "zero";
-    } else {  SNK_KEEP(v);
+    } else {
         if (v.index() == 0 && *std::get_if<0>(&v) == 1.5 || v.index() == 1 &&
-                *std::get_if<1>(&v) == 1.5) {  SNK_KEEP(v);
+                *std::get_if<1>(&v) == 1.5) {
             return "one and a half";
-        } else {  SNK_KEEP(v);
-            if (v.index() == 2 && *std::get_if<2>(&v) == "") {  SNK_KEEP(v);
+        } else {
+            if (v.index() == 2 && *std::get_if<2>(&v) == "") {
                 return "empty";
-            } else {  SNK_KEEP(v);
+            } else {
                 Int n;  SNK_KEEP(n);
                 if (v.index() == 1) {
-                    n = *std::get_if<1>(&v);  SNK_KEEP(n, v); SNK_GC();
+                    n = *std::get_if<1>(&v);  SNK_KEEP(n); SNK_GC();
                     if (n < 0) {
                         matched = true;
                         // L123: return f"negative {n}"
                         str value_1 = py::format("negative ", n);
-                                SNK_KEEP(value_1, n); SNK_CHECK_GC(123);
+                                SNK_KEEP(value_1); SNK_CHECK_GC(123);
                         return value_1;
                     }
                 }
                 if (!matched) {
                     if (v.index() == 1) {
-                        n = *std::get_if<1>(&v);  SNK_KEEP(n, v); SNK_GC();
+                        n = *std::get_if<1>(&v);  SNK_KEEP(n); SNK_GC();
                         // L125: return f"int {n + 1}"
                         str value_2 = py::format("int ", n + 1);
                                 SNK_KEEP(value_2); SNK_CHECK_GC(125);
                         return value_2;
                     } else if (v.index() == 2) {
-                        str s = *std::get_if<2>(&v);  SNK_KEEP(s, v); SNK_GC();
+                        str s = *std::get_if<2>(&v);  SNK_KEEP(s); SNK_GC();
                         return "str " + s.upper();
                     } else if (v.index() == 0) {
-                        double f = *std::get_if<0>(&v);  SNK_KEEP(v); SNK_GC();
+                        double f = *std::get_if<0>(&v);  SNK_GC();
                         return py::format("float ", f * 2.0);
                     } else {
                         return "none";
@@ -379,7 +376,7 @@ str pair(std::pair<Int, Int> t)
         if (subject0 == 0) {
             y = subject1;  SNK_KEEP(y);
             // L157: return f"y {y}"
-            str value_1 = py::format("y ", y);  SNK_KEEP(value_1, y); SNK_CHECK_GC(157);
+            str value_1 = py::format("y ", y);  SNK_KEEP(value_1); SNK_CHECK_GC(157);
             return value_1;
         } else {
             Int x;  SNK_KEEP(x);
@@ -389,7 +386,7 @@ str pair(std::pair<Int, Int> t)
                     matched = true;
                     // L159: return f"positive x {x}"
                     str value_2 = py::format("positive x ", x);
-                            SNK_KEEP(value_2, x); SNK_CHECK_GC(159);
+                            SNK_KEEP(value_2); SNK_CHECK_GC(159);
                     return value_2;
                 }
             }
@@ -397,7 +394,7 @@ str pair(std::pair<Int, Int> t)
                 x = subject0;  SNK_KEEP(x);
                 y = subject1;  SNK_KEEP(y);
                 // L161: return f"{x}, {y}"
-                str value_3 = py::format(x, ", ", y);  SNK_KEEP(value_3, x, y); SNK_CHECK_GC(161);
+                str value_3 = py::format(x, ", ", y);  SNK_KEEP(value_3); SNK_CHECK_GC(161);
                 return value_3;
             }
         }
@@ -508,7 +505,7 @@ str settings(dict<str, Int> d)
         dict<str, Int> others = comp;  SNK_KEEP(others); SNK_DROP(comp);
         // L193: return f"{w}x{h} and {len(others)} more"
         str value_1 = py::format(w, "x", h, " and ", py::len(others), " more");
-                SNK_KEEP(value_1, w, h); SNK_DROP(others); SNK_CHECK_GC(193);
+                SNK_KEEP(value_1); SNK_DROP(others); SNK_CHECK_GC(193);
         return value_1;
     } else {
         // L194: {"width": 0}:
@@ -526,7 +523,7 @@ str settings(dict<str, Int> d)
             SNK_REQUIRE(d.item("width", item_4), 196);
             w = item_4;  SNK_KEEP(w);
             // L197: return f"width {w}"
-            str value_2 = py::format("width ", w);  SNK_KEEP(value_2, w); SNK_CHECK_GC(197);
+            str value_2 = py::format("width ", w);  SNK_KEEP(value_2); SNK_CHECK_GC(197);
             return value_2;
         } else {
             return py::format(py::len(d), " other settings");
@@ -570,8 +567,7 @@ list<str> rows(list<std::pair<str, Int>> table)
                 name = subject0;  SNK_KEEP(name);
                 count = subject1;  SNK_KEEP(count);
                 // L220: out.append(f"{name} has {count}")
-                str value_1 = py::format(name, " has ", count);
-                        SNK_KEEP(name, count); SNK_CHECK(220);
+                str value_1 = py::format(name, " has ", count);  SNK_CHECK(220);
                 out_.append(value_1);
             }
         }
@@ -599,7 +595,7 @@ void main()
         for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(225);
             // L226: print(s, http(s))
             str http_1 = match_statements::http(s);  SNK_CHECK(226);
-            py::print(s, http_1);  SNK_KEEP(s); SNK_CHECK(226);
+            py::print(s, http_1);  SNK_CHECK(226);
         }
     }
     {
@@ -690,19 +686,19 @@ void main()
             list<Point*>{py::init_rooted(py::make<Point>(), 0, 0),
             py::init_rooted(py::make<Point>(), 1, 1), py::init_rooted(py::make<Point>(), 2, 2)});
             SNK_KEEP(nested_1); SNK_CHECK_GC(246);
-    py::print(nested_1);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(246);
+    py::print(nested_1);  SNK_DROP(nested_1); SNK_CHECK_GC(246);
     // L247: print(nested([Point(3, 1), Point(3, 7)]))
     str nested_2 = match_statements::nested(
             list<Point*>{py::init_rooted(py::make<Point>(), 3, 1),
             py::init_rooted(py::make<Point>(), 3, 7)});  SNK_KEEP(nested_2); SNK_CHECK_GC(247);
-    py::print(nested_2);  SNK_KEEP(nested_2); SNK_DROP(nested_2); SNK_CHECK_GC(247);
+    py::print(nested_2);  SNK_DROP(nested_2); SNK_CHECK_GC(247);
     // L248: print(nested([Point(3, 1)]))
     str nested_3 = match_statements::nested(list<Point*>{py::init_rooted(py::make<Point>(), 3, 1)});
             SNK_KEEP(nested_3); SNK_CHECK_GC(248);
-    py::print(nested_3);  SNK_KEEP(nested_3); SNK_DROP(nested_3); SNK_CHECK_GC(248);
+    py::print(nested_3);  SNK_DROP(nested_3); SNK_CHECK_GC(248);
     // L249: print(nested([]))
     str nested_4 = match_statements::nested(list<Point*>());  SNK_KEEP(nested_4); SNK_CHECK_GC(249);
-    py::print(nested_4);  SNK_KEEP(nested_4); SNK_DROP(nested_4); SNK_CHECK_GC(249);
+    py::print(nested_4);  SNK_DROP(nested_4); SNK_CHECK_GC(249);
     {
         auto&& held_5 = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 0},
                 std::pair<Int, Int>{0, 2}, std::pair<Int, Int>{2, 0}, std::pair<Int, Int>{3, 3},

@@ -10,7 +10,7 @@ f 27 36 5 tabs
 39 12 tabs(True)
 44 13 d = {"}": 1, "#": 2, "a": 3}
 47 14 print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
-58 15 print(0x_ff, 0b_1_0, 0o17, 1_000.5_0e1_0, 1e-0_3, .5, 5., 0_0)
-60 16 print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
-f 40 65 1 <module>
-69 12 tabs(True)
+56 15 print(0x_ff, 0b_1_0, 0o17, 1_000.5_0e1_0, 1e-0_3, .5, 5., 0_0)
+58 16 print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
+f 40 62 1 <module>
+66 12 tabs(True)

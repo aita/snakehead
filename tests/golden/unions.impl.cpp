@@ -77,7 +77,7 @@ SNK_SMALL str describe(std::variant<Int, str, std::monostate> v)
     if (v.index() == 0) {
         // L33: return f"int {v + 1}"
         str value_1 = py::format("int ", *std::get_if<0>(&v) + 1);
-                SNK_KEEP(value_1, v); SNK_CHECK_GC(33);
+                SNK_KEEP(value_1); SNK_CHECK_GC(33);
         return value_1;
     }
     return "str " + *std::get_if<1>(&v);
@@ -147,7 +147,7 @@ void main()
     str describe_3 = unions::describe(
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "hi"});  SNK_CHECK(65);
     py::print(describe_1, describe_2, describe_3);
-            SNK_KEEP(describe_1, describe_2); SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(65);
+            SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(65);
     // L66: print(size(Point(2, 3)), size(Circle(1.0)))
     double size_1 =
             unions::size(std::variant<Circle*, Point*>{std::in_place_index<1>,
@@ -166,17 +166,16 @@ void main()
             str value_1 = py::format("<", unions::union_text_(p), ">");
                     SNK_KEEP(value_1); SNK_CHECK(69);
             py::print(unions::union_text_(p), tmp_1, tmp_2, value_1);
-                    SNK_KEEP(tmp_1, tmp_2, value_1); SNK_DROP(tmp_1, tmp_2, value_1); SNK_CHECK(69);
-            if (p.index() == 0 && *std::get_if<0>(&p) > 10) {  SNK_KEEP(p);
-                py::print("big", *std::get_if<0>(&p) * 2);  SNK_KEEP(p); SNK_CHECK(71);
-            } else {  SNK_KEEP(p);
+                    SNK_DROP(tmp_1, tmp_2, value_1); SNK_CHECK(69);
+            if (p.index() == 0 && *std::get_if<0>(&p) > 10) {
+                py::print("big", *std::get_if<0>(&p) * 2);  SNK_CHECK(71);
             }
                     SNK_DROP(p);
         }
     }
     Optional<str> w = unions::first_word(list<str>{"one", "two"});  SNK_KEEP(w);
     if (w != none) {
-        py::print(py::len(*w), *w);  SNK_KEEP(w); SNK_CHECK_GC(74);
+        py::print(py::len(*w), *w);  SNK_CHECK_GC(74);
     }
             SNK_DROP(w);
     py::print(unions::union_text_(unions::first_word(list<str>())));  SNK_CHECK_GC(75);
@@ -192,13 +191,13 @@ void main()
     Int total = 0;  SNK_KEEP(total);
     for (std::variant<Int, str> it : items) {  SNK_KEEP(it); SNK_POLL(84);
         if (it.index() == 0) {  SNK_GC();
-            total += *std::get_if<0>(&it);  SNK_KEEP(total, it);
+            total += *std::get_if<0>(&it);  SNK_KEEP(total);
         } else {  SNK_GC();
-            py::print("skip", *std::get_if<1>(&it));  SNK_KEEP(it); SNK_CHECK(88);
+            py::print("skip", *std::get_if<1>(&it));  SNK_CHECK(88);
         }
     }
             SNK_DROP(items);
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(89);
+    py::print(total);  SNK_CHECK_GC(89);
     dict<str, Optional<Kind>> names =
             dict<str, Optional<Kind>>{{"a", Optional<Kind>{py::some, Kind::RED}},
             {"b", Optional<Kind>{py::nothing}}};  SNK_KEEP(names);
@@ -207,13 +206,13 @@ void main()
         Optional<Kind> item_1{};
         SNK_REQUIRE(names.item(k, item_1), 92);
         Optional<Kind> v = item_1;  SNK_KEEP(v);
-        py::print(k, unions::union_text_(v));  SNK_KEEP(k); SNK_DROP(v); SNK_CHECK(93);
+        py::print(k, unions::union_text_(v));  SNK_DROP(v); SNK_CHECK(93);
     }
             SNK_DROP(names);
     Optional<Int> n = Optional<Int>{py::some, 3};  SNK_KEEP(n);
     while (n != none) {  SNK_GC_POLL(95);
-        py::print("n", *n);  SNK_KEEP(n); SNK_CHECK(96);
-        n = *n > 0 ? Optional<Int>{py::some, *n - 1} : Optional<Int>{py::nothing};  SNK_KEEP(n, n);
+        py::print("n", *n);  SNK_CHECK(96);
+        n = *n > 0 ? Optional<Int>{py::some, *n - 1} : Optional<Int>{py::nothing};  SNK_KEEP(n);
     }
             SNK_DROP(n);
     std::variant<list<Int>, str> q =
@@ -222,8 +221,8 @@ void main()
         // L100: print(q[len(sys.argv) + 1])
         Int item_2{};
         SNK_REQUIRE((*std::get_if<0>(&q)).item(py::len(py::sys::argv).value() + 1, item_2), 100);
-                SNK_KEEP(item_2, q); SNK_GC();
-        py::print(item_2);  SNK_KEEP(item_2); SNK_CHECK_GC(100);
+                SNK_KEEP(item_2); SNK_GC();
+        py::print(item_2);  SNK_CHECK_GC(100);
     }
 }
 

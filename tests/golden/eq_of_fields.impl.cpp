@@ -115,16 +115,15 @@ str L::has(Node* n)
     // L50: return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None ==
     //         self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in
     //         [self.head]}"
-    bool eq_1 = py::py_eq(n, this->head);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool value_1 = !py::py_eq(this->head, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool ne_1 = !py::py_eq(n, this->head);  SNK_KEEP(n); SNK_CHECK_GC(50);
+    bool eq_1 = py::py_eq(n, this->head);  SNK_CHECK_GC(50);
+    bool value_1 = !py::py_eq(this->head, n);  SNK_CHECK_GC(50);
+    bool ne_1 = !py::py_eq(n, this->head);  SNK_CHECK_GC(50);
     bool value_2 = this->head == none;  SNK_CHECK(50);
     bool tmp_1 = this->head == none;
     bool value_3 = py::py_eq(this->head, this->head);  SNK_CHECK_GC(50);
-    bool tmp_2 = py::py_contains(this->items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool tmp_3 = py::py_contains(this->items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool tmp_4 = py::py_contains(list<Node*>{this->head}, n);
-            SNK_KEEP(n); SNK_DROP(n); SNK_CHECK_GC(50);
+    bool tmp_2 = py::py_contains(this->items, n);  SNK_CHECK_GC(50);
+    bool tmp_3 = py::py_contains(this->items, n);  SNK_CHECK_GC(50);
+    bool tmp_4 = py::py_contains(list<Node*>{this->head}, n);  SNK_DROP(n); SNK_CHECK_GC(50);
     return py::format(eq_1, " ", value_1, " ", ne_1, " ", value_2, " ", tmp_1, " ", value_3, " ",
             tmp_2, " ", !tmp_3, " ", tmp_4);
 }
@@ -189,7 +188,7 @@ void snk_h_top()
     str has_2 = eq_of_fields::l->has(eq_of_fields::n);  SNK_KEEP(has_2); SNK_CHECK(75);
     str has_3 = eq_of_fields::l->has(py::init_rooted(py::make<Node>(), 1, nullptr));
             SNK_KEEP(has_3); SNK_CHECK_GC(75);
-    py::print(has_2, has_3);  SNK_KEEP(has_2, has_3); SNK_DROP(has_2, has_3); SNK_CHECK_GC(75);
+    py::print(has_2, has_3);  SNK_DROP(has_2, has_3); SNK_CHECK_GC(75);
     eq_of_fields::nn = py::stored_global<Node*>(eq_of_fields::n->next);
     if (!(eq_of_fields::nn != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(77);

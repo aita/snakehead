@@ -34,22 +34,20 @@ SNK_SMALL str _number(Int num)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), num);
 
-    if (html::_invalid_charrefs.contains(num)) {  SNK_KEEP(num);
+    if (html::_invalid_charrefs.contains(num)) {
         // L101: return _invalid_charrefs[num]
         str item_1{};
         SNK_REQUIRE(html::_invalid_charrefs.item(num, item_1), 101);
         return item_1;
-    } else {  SNK_KEEP(num);
     }
     if (55296 <= num && num <= 57343 || num > 1114111) {
         return "�";
     }
-    if (html::_invalid_codepoints.contains(num)) {  SNK_KEEP(num);
+    if (html::_invalid_codepoints.contains(num)) {
         return "";
-    } else {  SNK_KEEP(num);
     }
     // L106: return chr(num)
-    str tmp_1 = py::chr(num);  SNK_KEEP(num); SNK_CHECK(106);
+    str tmp_1 = py::chr(num);  SNK_CHECK(106);
     return tmp_1;
 }
 
@@ -59,12 +57,11 @@ str _name(str s)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), s, (str) item_2);
 
-    if (html::entities::html5.contains(s)) {  SNK_KEEP(s);
+    if (html::entities::html5.contains(s)) {
         // L112: return _html5[s]
         str item_1{};
         SNK_REQUIRE(html::entities::html5.item(s, item_1), 112);
         return item_1;
-    } else {  SNK_KEEP(s);
     }
     for (std::int64_t x = py::len(s).value() - 1; x > 1; x--) {
         if (html::entities::html5.contains(s.slice(0, x))) {
@@ -125,13 +122,12 @@ str unescape(str s)
         Int start = at + 1;  SNK_KEEP(start);
         Int end = start;  SNK_KEEP(end);
         str text = "";  SNK_KEEP(text);
-        if (s.slice(start, start + 1) == "#") {  SNK_KEEP(start);
+        if (s.slice(start, start + 1) == "#") {
             Int digits = start + 1;  SNK_KEEP(digits);
             std::int64_t base = 10;
-            if (s.slice(digits, digits + 1).lower() == "x") {  SNK_KEEP(digits);
+            if (s.slice(digits, digits + 1).lower() == "x") {
                 digits += 1;  SNK_KEEP(digits);
                 base = 16;
-            } else {  SNK_KEEP(digits);
             }
             // L159: num, end = _digits(s, digits, base)
             std::pair<Int, Int> values_1 = html::_digits(s, digits, py::small(base));
@@ -142,34 +138,31 @@ str unescape(str s)
                 end = start;  SNK_KEEP(end);
             } else {
                 text = html::_number(num);  SNK_KEEP(text); SNK_CHECK(163);
-                if (s.slice(end, end + 1) == ";") {  SNK_KEEP(end);
+                if (s.slice(end, end + 1) == ";") {
                     end += 1;  SNK_KEEP(end);
-                } else {  SNK_KEEP(end);
                 }
             }
-        } else {  SNK_KEEP(start);
+        } else {
             while (end < py::len(s) && end.value() - start.value() < 32 &&
                     !py::text_has("\t\n\014 <&#;", s.code_unchecked(end.value()))) {
                 end += 1;  SNK_KEEP(end);
             }
             if (end > start) {
-                if (s.slice(end, end + 1) == ";") {  SNK_KEEP(end);
+                if (s.slice(end, end + 1) == ";") {
                     end += 1;  SNK_KEEP(end);
-                } else {  SNK_KEEP(end);
                 }
-                text = html::_name(s.slice(start, end));
-                        SNK_KEEP(text, end, start); SNK_CHECK(172);
+                text = html::_name(s.slice(start, end));  SNK_KEEP(text); SNK_CHECK(172);
             }
         }
         if (end > start) {
-            out_.append(s.slice(done, at));  SNK_KEEP(at, done);
+            out_.append(s.slice(done, at));
             out_.append(text);
             done = end;  SNK_KEEP(done);
         }
                 SNK_DROP(text);
-        at = s.find("&", end);  SNK_KEEP(at, end);
+        at = s.find("&", end);  SNK_KEEP(at);
     }
-    out_.append(s.slice(done, py::len(s)));  SNK_KEEP(done); SNK_DROP(s);
+    out_.append(s.slice(done, py::len(s)));  SNK_DROP(s);
     return str("").join(out_);
 }
 

@@ -79,7 +79,6 @@ template <class T> void heapify(list<T> heap)
     Int i_to_1 = Int(py::floordiv64(n, 2));
     Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, i_from_1, i_to_1, i_by_1);
     std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
             i = py::range_next(i, -1)) {
         heapq::_siftup<T>(heap, i);  SNK_CHECK(88);

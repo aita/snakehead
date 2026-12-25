@@ -50,8 +50,8 @@ list<Int> lines(py::Traceback* tb)
 
     list<Int> out_;  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(9);
-        out_.append(py::traceback_lineno(tb));  SNK_KEEP(tb);
-        tb = py::traceback_next(tb);  SNK_KEEP(tb, tb);
+        out_.append(py::traceback_lineno(tb));
+        tb = py::traceback_next(tb);  SNK_KEEP(tb);
     }
     return out_;
 }
@@ -157,7 +157,7 @@ void main()
         // L64: print(lines(e.__traceback__))
         list<Int> lines_1 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_1); SNK_CHECK_GC(64);
-        py::print(lines_1);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(64);
+        py::print(lines_1);  SNK_DROP(lines_1); SNK_CHECK_GC(64);
         // L65: print(strip(traceback.format_tb(e.__traceback__)))
         list<str> format_tb_1 = ::snk::traceback::format_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(format_tb_1); SNK_CHECK_GC(65);
@@ -174,7 +174,7 @@ void main()
         // L70: print(lines(e.__traceback__))
         list<Int> lines_2 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_2); SNK_CHECK_GC(70);
-        py::print(lines_2);  SNK_KEEP(lines_2); SNK_DROP(lines_2); SNK_CHECK_GC(70);
+        py::print(lines_2);  SNK_DROP(lines_2); SNK_CHECK_GC(70);
     } SNK_END_TRY
     SNK_TRY {
         list<Int> comp;  SNK_KEEP(comp);
@@ -193,7 +193,7 @@ void main()
         // L75: print(lines(e.__traceback__))
         list<Int> lines_3 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_3); SNK_CHECK_GC(75);
-        py::print(lines_3);  SNK_KEEP(lines_3); SNK_DROP(lines_3); SNK_CHECK_GC(75);
+        py::print(lines_3);  SNK_DROP(lines_3); SNK_CHECK_GC(75);
     } SNK_END_TRY
     SNK_TRY {
         std_traceback_text::outer();  SNK_CHECK_GC(77);
@@ -201,7 +201,7 @@ void main()
         // L79: print(lines(e.__traceback__))
         list<Int> lines_4 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_4); SNK_CHECK_GC(79);
-        py::print(lines_4);  SNK_KEEP(lines_4); SNK_DROP(lines_4); SNK_CHECK_GC(79);
+        py::print(lines_4);  SNK_DROP(lines_4); SNK_CHECK_GC(79);
     } SNK_END_TRY
     SNK_TRY {
         std_traceback_text::chained();  SNK_CHECK_GC(81);
@@ -209,7 +209,7 @@ void main()
         // L83: print(lines(e.__traceback__))
         list<Int> lines_5 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_5); SNK_CHECK_GC(83);
-        py::print(lines_5);  SNK_KEEP(lines_5); SNK_DROP(lines_5); SNK_CHECK_GC(83);
+        py::print(lines_5);  SNK_DROP(lines_5); SNK_CHECK_GC(83);
         // L84: print(strip(traceback.format_exception(e)))
         list<str> format_exception_1 = ::snk::traceback::format_exception(e,
                 Optional<Int>{py::nothing}, true);  SNK_CHECK(84);
@@ -224,7 +224,7 @@ void main()
         // L88: print(lines(e.__traceback__))
         list<Int> lines_6 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_6); SNK_CHECK_GC(88);
-        py::print(lines_6);  SNK_KEEP(lines_6); SNK_DROP(lines_6); SNK_CHECK_GC(88);
+        py::print(lines_6);  SNK_DROP(lines_6); SNK_CHECK_GC(88);
     } SNK_END_TRY
     SNK_TRY {
         dict<str, Int> d;  SNK_KEEP(d);
@@ -233,7 +233,7 @@ void main()
         // L93: print(lines(e.__traceback__))
         list<Int> lines_7 = std_traceback_text::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_7); SNK_CHECK_GC(93);
-        py::print(lines_7);  SNK_KEEP(lines_7); SNK_DROP(lines_7); SNK_CHECK_GC(93);
+        py::print(lines_7);  SNK_DROP(lines_7); SNK_CHECK_GC(93);
     } SNK_END_TRY
     SNK_TRY {
         // L95: raise ValueError("x")

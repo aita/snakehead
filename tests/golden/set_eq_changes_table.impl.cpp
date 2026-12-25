@@ -88,7 +88,7 @@ void main()
                             // L46: print(act, wanted, how, r, len(S), LOG)
                             Int tmp_2 = py::len(set_eq_changes_table::S);  SNK_CHECK(46);
                             py::print(act, wanted, how, r, tmp_2, set_eq_changes_table::LOG);
-                                    SNK_KEEP(r, wanted); SNK_DROP(r); SNK_CHECK(46);
+                                    SNK_DROP(r); SNK_CHECK(46);
                         }
                     }
                 }

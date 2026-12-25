@@ -101,11 +101,10 @@ void one(Int k, Any held)
                         py::log::emit("log_values_raise", 20, "typed", "first held last",
                         "log_values_raise.py", 33, "one",
                         list<Any>{py::box(Int(1)), py::box(Int(2))}, held, last_33_68_);
-                        SNK_KEEP(made_33_68_, held, last_33_68_); SNK_CHECK_GC(33);
+                        SNK_KEEP(made_33_68_); SNK_CHECK_GC(33);
                 if (made_33_68_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_33_68_, "log_values_raise", 20, "typed",
-                            "log_values_raise.py", 33, "one");
-                            SNK_KEEP(made_33_68_); SNK_CHECK_GC(33);
+                            "log_values_raise.py", 33, "one");  SNK_CHECK_GC(33);
                 }
                         SNK_DROP(made_33_68_);
             }
@@ -113,7 +112,7 @@ void one(Int k, Any held)
         } else if (k == 1) {
             // L35: log.bind(held=held).info("bound", n=1)
             dict<str, Any> tmp_1 = py::log::converted("held", held);
-                    SNK_KEEP(tmp_1, held); SNK_CHECK_GC(35);
+                    SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
             ::snk::_snakehead_log::Logger* logger_35_50_ =
                     ::snk::_snakehead_log::_logger("log_values_raise", tmp_1);
                     SNK_KEEP(logger_35_50_); SNK_DROP(tmp_1);
@@ -124,8 +123,7 @@ void one(Int k, Any held)
                         SNK_KEEP(made_35_50_); SNK_CHECK_GC(35);
                 if (made_35_50_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_35_50_, logger_35_50_->_name, 20, "bound",
-                            "log_values_raise.py", 35, "one");
-                            SNK_KEEP(made_35_50_); SNK_CHECK_GC(35);
+                            "log_values_raise.py", 35, "one");  SNK_CHECK_GC(35);
                 }
                         SNK_DROP(made_35_50_);
             }
@@ -138,11 +136,10 @@ void one(Int k, Any held)
                 Optional<dict<str, Any>> made_37_53_ =
                         py::log::emit("log_values_raise", 20, "inside", "held",
                         "log_values_raise.py", 37, "one", held_37_53_);
-                        SNK_KEEP(made_37_53_, held_37_53_); SNK_CHECK_GC(37);
+                        SNK_KEEP(made_37_53_); SNK_CHECK_GC(37);
                 if (made_37_53_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_37_53_, "log_values_raise", 20, "inside",
-                            "log_values_raise.py", 37, "one");
-                            SNK_KEEP(made_37_53_); SNK_CHECK_GC(37);
+                            "log_values_raise.py", 37, "one");  SNK_CHECK_GC(37);
                 }
                         SNK_DROP(made_37_53_);
             }
@@ -154,11 +151,10 @@ void one(Int k, Any held)
                 Optional<dict<str, Any>> made_39_77_ =
                         py::log::emit("log_values_raise", 20, "leaves", "items held",
                         "log_values_raise.py", 39, "one", items_39_77_, held);
-                        SNK_KEEP(made_39_77_, items_39_77_, held); SNK_CHECK_GC(39);
+                        SNK_KEEP(made_39_77_); SNK_CHECK_GC(39);
                 if (made_39_77_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_39_77_, "log_values_raise", 20, "leaves",
-                            "log_values_raise.py", 39, "one");
-                            SNK_KEEP(made_39_77_); SNK_CHECK_GC(39);
+                            "log_values_raise.py", 39, "one");  SNK_CHECK_GC(39);
                 }
                         SNK_DROP(made_39_77_);
             }
@@ -166,15 +162,15 @@ void one(Int k, Any held)
         }
         // L40: print(k, "written", after())
         str after_1 = log_values_raise::after();  SNK_CHECK(40);
-        py::print(k, "written", after_1);  SNK_KEEP(k); SNK_CHECK_GC(40);
+        py::print(k, "written", after_1);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(TypeError, e) {
         // L42: print(k, "TypeError", e)
         str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-        py::print(k, "TypeError", tmp_2);  SNK_KEEP(k, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(42);
+        py::print(k, "TypeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(42);
     } SNK_EXCEPT(SystemExit, e) {
         // L44: print(k, "SystemExit", e.code)
         Any tmp_3 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
-        py::print(k, "SystemExit", tmp_3);  SNK_KEEP(k, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(44);
+        py::print(k, "SystemExit", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
@@ -208,7 +204,7 @@ void main()
             while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(50);
                 log_values_raise::one(py::small(k), v);  SNK_CHECK(51);
             }
-                    SNK_KEEP(v); SNK_DROP(generator_1, v); SNK_CHECK(50);
+                    SNK_DROP(generator_1, v); SNK_CHECK(50);
         }
     }
 }

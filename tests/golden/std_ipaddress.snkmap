@@ -71,346 +71,346 @@ g 36
 305 224 elif isinstance(address, bytes):
 306 225 self._check_packed_address(address, 4)
 307 226 self._ip = _from_bytes(address)
-310 228 if "/" in address:
-312 229 raise AddressValueError(f"Unexpected '/' in {address!r}")
-318 230 self._ip = _v4_from_string(address)
-325 233 def version(self) -> int:
-327 234 return 4
-331 237 def max_prefixlen(self) -> int:
-333 238 return 32
-337 240 def _make(self, n: int) -> _BaseAddress:
-342 241 return IPv4Address(n)
-348 243 def __str__(self) -> str:
-354 244 return _v4_to_string(self._ip)
-359 246 def __repr__(self) -> str:
-365 247 return f"IPv4Address('{self}')"
-370 250 def reverse_pointer(self) -> str:
-376 251 return ".".join(str(self).split(".")[::-1]) + ".in-addr.arpa"
-385 254 def is_reserved(self) -> bool:
-387 256 return self._ip >> 28 == 15
-393 259 def is_private(self) -> bool:
-398 262 return _inside(self._ip, _V4_PRIVATE, 32) and not _inside(self._ip, _V4_EXCEPTIONS, 32)
-410 265 def is_global(self) -> bool:
-415 267 return self._ip >> 22 != 0x64400000 >> 22 and not self.is_private
-424 270 def is_multicast(self) -> bool:
-426 271 return self._ip >> 28 == 14
-430 274 def is_unspecified(self) -> bool:
-432 275 return self._ip == 0
-436 278 def is_loopback(self) -> bool:
-438 279 return self._ip >> 24 == 127
-442 282 def is_link_local(self) -> bool:
-444 283 return self._ip >> 16 == 0xA9FE
-448 286 def ipv6_mapped(self) -> "IPv6Address":
-453 287 return IPv6Address(f"::ffff:{self}")
-461 398 def __init__(self, address: str | int | bytes) -> None:
-465 399 super().__init__()
-466 400 self.scope_id: str | None = None
-467 401 if isinstance(address, int):
-468 402 self._check_int_address(address)
-469 403 self._ip = address
-470 404 elif isinstance(address, bytes):
-471 405 self._check_packed_address(address, 16)
-472 406 self._ip = _from_bytes(address)
-475 408 if "/" in address:
-477 409 raise AddressValueError(f"Unexpected '/' in {address!r}")
-482 410 text, percent, scope = address.partition("%")
-484 411 if percent:
-485 412 if not scope or "%" in scope:
-487 413 raise AddressValueError(f'Invalid IPv6 address: "{address!r}"')
-491 414 self.scope_id = scope
-494 415 self._ip = _v6_from_string(text)
-500 418 def version(self) -> int:
-502 419 return 6
-506 422 def max_prefixlen(self) -> int:
-508 423 return 128
-512 425 def _zone(self) -> str | None:
-514 426 return self.scope_id
-518 428 def _make(self, n: int) -> _BaseAddress:
-523 429 return IPv6Address(n)
-529 431 def __str__(self) -> str:
-535 432 if self._ip >> 32 != 0xFFFF:
-536 433 text = _v6_to_string(self._ip)
-539 436 text = f"{_v6_to_string(self._ip >> 32)}:{_v4_to_string(self._ip & 0xFFFFFFFF)}"
-547 437 zone = self.scope_id
-548 438 return text if zone is None else text + "%" + zone
-552 440 def __repr__(self) -> str:
-558 441 return f"IPv6Address('{self}')"
-563 443 def __hash__(self) -> int:
-568 444 return hash((self._ip, "" if self.scope_id is None else self.scope_id))
-581 446 def _full(self) -> str:
-585 447 if self.scope_id is not None:
-588 448 _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an error
-591 449 hex_str = f"{self._ip:032x}"
-593 450 return ":".join([hex_str[x * 4:x * 4 + 4] for x in range(8)])
-602 453 def exploded(self) -> str:
-606 454 mapped = self.ipv4_mapped
-607 455 if mapped is None:
-609 456 return self._full()
-613 457 return f"{self._full()[:30]}{mapped}"
-620 460 def reverse_pointer(self) -> str:
-626 461 mapped = self.ipv4_mapped
-628 462 if mapped is None:
-629 463 text = self.exploded
-632 465 text = f"{self._full()[:30]}{mapped._ip:008x}"
-639 466 return ".".join([c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
-654 469 def is_multicast(self) -> bool:
-658 470 mapped = self.ipv4_mapped
-659 471 if mapped is not None:
-660 472 return mapped.is_multicast
-662 473 return self._ip >> 120 == 0xFF
-666 476 def is_reserved(self) -> bool:
-670 477 mapped = self.ipv4_mapped
-671 478 if mapped is not None:
-672 479 return mapped.is_reserved
-675 480 return _inside(self._ip, _V6_RESERVED, 128)
-680 483 def is_link_local(self) -> bool:
-684 484 mapped = self.ipv4_mapped
-685 485 if mapped is not None:
-686 486 return mapped.is_link_local
-688 487 return self._ip >> 118 == 0xFE80 >> 6
-692 490 def is_site_local(self) -> bool:
-694 491 return self._ip >> 118 == 0xFEC0 >> 6
-700 494 def is_private(self) -> bool:
-704 497 mapped = self.ipv4_mapped
-705 498 if mapped is not None:
-707 499 return mapped.is_private
-713 500 return _inside(self._ip, _V6_PRIVATE, 128) and not _inside(self._ip, _V6_EXCEPTIONS, 128)
-724 503 def is_global(self) -> bool:
-728 504 mapped = self.ipv4_mapped
-729 505 if mapped is not None:
-731 506 return mapped.is_global
-736 507 return not self.is_private
-741 510 def is_unspecified(self) -> bool:
-745 511 mapped = self.ipv4_mapped
-746 512 if mapped is not None:
-747 513 return mapped.is_unspecified
-749 514 return self._ip == 0
-753 517 def is_loopback(self) -> bool:
-757 518 mapped = self.ipv4_mapped
-758 519 if mapped is not None:
-759 520 return mapped.is_loopback
-761 521 return self._ip == 1
-765 524 def ipv4_mapped(self) -> IPv4Address | None:
-769 525 if self._ip >> 32 != 0xFFFF:
-770 526 return None
-774 527 return IPv4Address(self._ip & 0xFFFFFFFF)
-781 530 def teredo(self) -> tuple[IPv4Address, IPv4Address] | None:
-785 531 if self._ip >> 96 != 0x20010000:
-786 532 return None
-790 533 return IPv4Address(self._ip >> 64 & 0xFFFFFFFF), IPv4Address(~self._ip & 0xFFFFFFFF)
-804 536 def sixtofour(self) -> IPv4Address | None:
-808 537 if self._ip >> 112 != 0x2002:
-809 538 return None
-813 539 return IPv4Address(self._ip >> 80 & 0xFFFFFFFF)
-825 86 def _from_bytes(data: bytes) -> int:
-827 87 value = 0
-828 88 for b in data:
-829 89 value = value << 8 | b
-831 90 return value
-835 93 def _inside(ip: int, networks: list[tuple[int, int]], bits: int) -> bool:
-839 94 for base, prefix in networks:
-842 95 if ip >> (bits - prefix) == base >> (bits - prefix):
-847 96 return True
-850 97 return False
-854 182 def _parse_octet(octet: str) -> int:
-858 183 if not octet:
-860 184 raise ValueError("Empty octet not permitted")
-862 185 if not (octet.isascii() and octet.isdigit()):
-864 186 raise ValueError(f"Only decimal digits permitted in {octet!r}")
-867 187 if len(octet) > 3:
-869 188 raise ValueError(f"At most 3 characters permitted in {octet!r}")
-872 189 if octet != "0" and octet[0] == "0":
-874 190 raise ValueError(f"Leading zeros are not permitted in {octet!r}")
-877 191 value = int(octet)
-878 192 if value > 255:
-880 193 raise ValueError(f"Octet {value} (> 255) not permitted")
-884 194 return value
-888 197 def _v4_from_string(text: str) -> int:
-893 198 if not text:
-895 199 raise AddressValueError("Address cannot be empty")
-898 200 octets = text.split(".")
-899 201 if len(octets) != 4:
-901 202 raise AddressValueError(f"Expected 4 octets in {text!r}")
-904 203 value = 0
-905 204 for octet in octets:
-906 205 try:
-908 206 value = value << 8 | _parse_octet(octet)
-l 907 911
-913 208 raise AddressValueError(f"{e} in {text!r}") from None
-l 912 917
-919 209 return value
-923 212 def _v4_to_string(ip: int) -> str:
-928 213 return f"{ip >> 24 & 255}.{ip >> 16 & 255}.{ip >> 8 & 255}.{ip & 255}"
-938 293 def _parse_hextet(hextet: str) -> int:
-942 294 for c in hextet:
-945 295 if c not in _HEX_DIGITS:
-947 296 raise ValueError(f"Only hex digits permitted in {hextet!r}")
-954 297 if len(hextet) > 4:
-956 298 raise ValueError(f"At most 4 characters permitted in {hextet!r}")
-960 299 return int(hextet, 16)
-965 302 def _v6_from_string(text: str) -> int:
-975 303 if not text:
-977 304 raise AddressValueError("Address cannot be empty")
-980 305 if len(text) > 45:
-981 306 shorten = text
-982 307 if len(shorten) > 100:
-984 308 shorten = f"{text[:45]}({len(text) - 90} chars elided){text[-45:]}"
-989 309 raise AddressValueError(f"At most 45 characters expected in {shorten!r}")
-992 310 max_parts = 9
-993 311 parts = text.split(":", max_parts)
-994 312 if len(parts) < 3:
-996 313 raise AddressValueError(f"At least 3 parts expected in {text!r}")
-999 314 if "." in parts[-1]:
-1001 315 try:
-1003 316 v4 = IPv4Address(parts.pop())._ip
-l 1002 1007
-1009 318 raise AddressValueError(f"{e} in {text!r}") from None
-l 1008 1013
-1014 319 parts.append(f"{v4 >> 16 & 0xFFFF:x}")
-1018 320 parts.append(f"{v4 & 0xFFFF:x}")
-1022 321 if len(parts) > max_parts:
-1024 322 raise AddressValueError(f"At most {max_parts - 1} colons permitted in {text!r}")
-1028 323 skip = -1
-1030 324 for i in range(1, len(parts) - 1):
-1033 325 if not parts[i]:
-1034 326 if skip >= 0:
-1036 327 raise AddressValueError(f"At most one '::' permitted in {text!r}")
-1040 328 skip = i
-1043 329 hi = 0
-1044 330 lo = 0
-1045 331 skipped = 0
-1046 332 if skip >= 0:
-1047 333 hi = skip
-1048 334 lo = len(parts) - skip - 1
-1049 335 if not parts[0]:
-1050 336 hi -= 1
-1051 337 if hi:
-1054 338 raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
-1059 339 if not parts[-1]:
-1060 340 lo -= 1
-1061 341 if lo:
-1064 342 raise AddressValueError(f"Trailing ':' only permitted as part of '::' in {text!r}")
-1069 343 skipped = 8 - (hi + lo)
-1070 344 if skipped < 1:
-1073 345 raise AddressValueError(f"Expected at most 7 other parts with '::' in {text!r}")
-1078 347 if len(parts) != 8:
-1080 348 raise AddressValueError(f"Exactly 8 parts expected without '::' in {text!r}")
-1084 349 if not parts[0]:
-1087 350 raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
-1091 351 if not parts[-1]:
-1094 352 raise AddressValueError(f"Trailing ':' only permitted as part of '::' in {text!r}")
-1098 353 hi = len(parts)
-1100 354 try:
-1101 355 value = 0
-1102 356 for i in range(hi):
-1108 357 value = value << 16 | _parse_hextet(parts[i])
-1115 358 value <<= 16 * skipped
-1118 359 for i in range(len(parts) - lo, len(parts)):
-1124 360 value = value << 16 | _parse_hextet(parts[i])
-1130 361 return value
-l 1101 1131
-1133 363 raise AddressValueError(f"{e} in {text!r}") from None
-l 1132 1137
-1138 354 try:
-1142 366 def _v6_to_string(ip: int, count: int = 8) -> str:
-1144 367 hextets = [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
-1180 368 best_start = -1
-1181 369 best_len = 0
-1182 370 start = -1
-1183 371 length = 0
-1195 372 for index in range(len(hextets)):
-1208 373 if hextets[index] == "0":
-1209 374 length += 1
-1210 375 if start == -1:
-1211 376 start = index
-1213 377 if length > best_len:
-1214 378 best_len = length
-1215 379 best_start = start
-1218 381 length = 0
-1219 382 start = -1
-1224 373 if hextets[index] == "0":
-1225 374 length += 1
-1226 375 if start == -1:
-1227 376 start = index
-1229 377 if length > best_len:
-1230 378 best_len = length
-1231 379 best_start = start
-1234 381 length = 0
-1235 382 start = -1
-1239 383 if best_len > 1:
-1240 384 end = best_start + best_len
-1241 385 head = hextets[:best_start]
-1242 386 tail = hextets[end:]
-1244 387 if not tail:
-1245 388 tail = [""]
-1247 389 if not head:
-1248 390 head = [""]
-1250 391 hextets = head + [""] + tail
-1252 392 return ":".join(hextets)
-1273 542 def ip_address(address: str | int | bytes) -> IPv4Address | IPv6Address:
-1279 558 try:
-1281 559 return IPv4Address(address)
-l 1280 1286
-l 1287 1288
-1289 558 try:
-1291 562 try:
-1293 563 return IPv6Address(address)
-l 1292 1298
-l 1299 1300
-1301 562 try:
-1303 566 if isinstance(address, str):
-1305 567 raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
-1309 568 if isinstance(address, int):
-1311 569 raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
-1317 570 raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
-1323 26 _V4_PRIVATE: list[tuple[int, int]] = [
-1344 42 _V4_EXCEPTIONS: list[tuple[int, int]] = [
-1347 46 _V6_PRIVATE: list[tuple[int, int]] = [
-1382 59 _V6_EXCEPTIONS: list[tuple[int, int]] = [
-1407 67 _V6_RESERVED: list[tuple[int, int]] = [
-1466 290 _HEX_DIGITS = "0123456789ABCDEFabcdef"
-1471 26 _V4_PRIVATE: list[tuple[int, int]] = [
+309 228 if "/" in address:
+311 229 raise AddressValueError(f"Unexpected '/' in {address!r}")
+316 230 self._ip = _v4_from_string(address)
+323 233 def version(self) -> int:
+325 234 return 4
+329 237 def max_prefixlen(self) -> int:
+331 238 return 32
+335 240 def _make(self, n: int) -> _BaseAddress:
+340 241 return IPv4Address(n)
+346 243 def __str__(self) -> str:
+352 244 return _v4_to_string(self._ip)
+357 246 def __repr__(self) -> str:
+363 247 return f"IPv4Address('{self}')"
+368 250 def reverse_pointer(self) -> str:
+374 251 return ".".join(str(self).split(".")[::-1]) + ".in-addr.arpa"
+383 254 def is_reserved(self) -> bool:
+385 256 return self._ip >> 28 == 15
+391 259 def is_private(self) -> bool:
+396 262 return _inside(self._ip, _V4_PRIVATE, 32) and not _inside(self._ip, _V4_EXCEPTIONS, 32)
+408 265 def is_global(self) -> bool:
+413 267 return self._ip >> 22 != 0x64400000 >> 22 and not self.is_private
+422 270 def is_multicast(self) -> bool:
+424 271 return self._ip >> 28 == 14
+428 274 def is_unspecified(self) -> bool:
+430 275 return self._ip == 0
+434 278 def is_loopback(self) -> bool:
+436 279 return self._ip >> 24 == 127
+440 282 def is_link_local(self) -> bool:
+442 283 return self._ip >> 16 == 0xA9FE
+446 286 def ipv6_mapped(self) -> "IPv6Address":
+451 287 return IPv6Address(f"::ffff:{self}")
+459 398 def __init__(self, address: str | int | bytes) -> None:
+463 399 super().__init__()
+464 400 self.scope_id: str | None = None
+465 401 if isinstance(address, int):
+466 402 self._check_int_address(address)
+467 403 self._ip = address
+468 404 elif isinstance(address, bytes):
+469 405 self._check_packed_address(address, 16)
+470 406 self._ip = _from_bytes(address)
+472 408 if "/" in address:
+474 409 raise AddressValueError(f"Unexpected '/' in {address!r}")
+478 410 text, percent, scope = address.partition("%")
+480 411 if percent:
+481 412 if not scope or "%" in scope:
+483 413 raise AddressValueError(f'Invalid IPv6 address: "{address!r}"')
+487 414 self.scope_id = scope
+490 415 self._ip = _v6_from_string(text)
+496 418 def version(self) -> int:
+498 419 return 6
+502 422 def max_prefixlen(self) -> int:
+504 423 return 128
+508 425 def _zone(self) -> str | None:
+510 426 return self.scope_id
+514 428 def _make(self, n: int) -> _BaseAddress:
+519 429 return IPv6Address(n)
+525 431 def __str__(self) -> str:
+531 432 if self._ip >> 32 != 0xFFFF:
+532 433 text = _v6_to_string(self._ip)
+535 436 text = f"{_v6_to_string(self._ip >> 32)}:{_v4_to_string(self._ip & 0xFFFFFFFF)}"
+543 437 zone = self.scope_id
+544 438 return text if zone is None else text + "%" + zone
+548 440 def __repr__(self) -> str:
+554 441 return f"IPv6Address('{self}')"
+559 443 def __hash__(self) -> int:
+564 444 return hash((self._ip, "" if self.scope_id is None else self.scope_id))
+577 446 def _full(self) -> str:
+581 447 if self.scope_id is not None:
+584 448 _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an error
+587 449 hex_str = f"{self._ip:032x}"
+589 450 return ":".join([hex_str[x * 4:x * 4 + 4] for x in range(8)])
+598 453 def exploded(self) -> str:
+602 454 mapped = self.ipv4_mapped
+603 455 if mapped is None:
+605 456 return self._full()
+609 457 return f"{self._full()[:30]}{mapped}"
+616 460 def reverse_pointer(self) -> str:
+622 461 mapped = self.ipv4_mapped
+624 462 if mapped is None:
+625 463 text = self.exploded
+628 465 text = f"{self._full()[:30]}{mapped._ip:008x}"
+635 466 return ".".join([c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
+650 469 def is_multicast(self) -> bool:
+654 470 mapped = self.ipv4_mapped
+655 471 if mapped is not None:
+656 472 return mapped.is_multicast
+658 473 return self._ip >> 120 == 0xFF
+662 476 def is_reserved(self) -> bool:
+666 477 mapped = self.ipv4_mapped
+667 478 if mapped is not None:
+668 479 return mapped.is_reserved
+671 480 return _inside(self._ip, _V6_RESERVED, 128)
+676 483 def is_link_local(self) -> bool:
+680 484 mapped = self.ipv4_mapped
+681 485 if mapped is not None:
+682 486 return mapped.is_link_local
+684 487 return self._ip >> 118 == 0xFE80 >> 6
+688 490 def is_site_local(self) -> bool:
+690 491 return self._ip >> 118 == 0xFEC0 >> 6
+696 494 def is_private(self) -> bool:
+700 497 mapped = self.ipv4_mapped
+701 498 if mapped is not None:
+703 499 return mapped.is_private
+709 500 return _inside(self._ip, _V6_PRIVATE, 128) and not _inside(self._ip, _V6_EXCEPTIONS, 128)
+720 503 def is_global(self) -> bool:
+724 504 mapped = self.ipv4_mapped
+725 505 if mapped is not None:
+727 506 return mapped.is_global
+732 507 return not self.is_private
+737 510 def is_unspecified(self) -> bool:
+741 511 mapped = self.ipv4_mapped
+742 512 if mapped is not None:
+743 513 return mapped.is_unspecified
+745 514 return self._ip == 0
+749 517 def is_loopback(self) -> bool:
+753 518 mapped = self.ipv4_mapped
+754 519 if mapped is not None:
+755 520 return mapped.is_loopback
+757 521 return self._ip == 1
+761 524 def ipv4_mapped(self) -> IPv4Address | None:
+765 525 if self._ip >> 32 != 0xFFFF:
+766 526 return None
+770 527 return IPv4Address(self._ip & 0xFFFFFFFF)
+777 530 def teredo(self) -> tuple[IPv4Address, IPv4Address] | None:
+781 531 if self._ip >> 96 != 0x20010000:
+782 532 return None
+786 533 return IPv4Address(self._ip >> 64 & 0xFFFFFFFF), IPv4Address(~self._ip & 0xFFFFFFFF)
+800 536 def sixtofour(self) -> IPv4Address | None:
+804 537 if self._ip >> 112 != 0x2002:
+805 538 return None
+809 539 return IPv4Address(self._ip >> 80 & 0xFFFFFFFF)
+821 86 def _from_bytes(data: bytes) -> int:
+823 87 value = 0
+824 88 for b in data:
+825 89 value = value << 8 | b
+827 90 return value
+831 93 def _inside(ip: int, networks: list[tuple[int, int]], bits: int) -> bool:
+835 94 for base, prefix in networks:
+838 95 if ip >> (bits - prefix) == base >> (bits - prefix):
+843 96 return True
+846 97 return False
+850 182 def _parse_octet(octet: str) -> int:
+854 183 if not octet:
+856 184 raise ValueError("Empty octet not permitted")
+858 185 if not (octet.isascii() and octet.isdigit()):
+860 186 raise ValueError(f"Only decimal digits permitted in {octet!r}")
+863 187 if len(octet) > 3:
+865 188 raise ValueError(f"At most 3 characters permitted in {octet!r}")
+868 189 if octet != "0" and octet[0] == "0":
+870 190 raise ValueError(f"Leading zeros are not permitted in {octet!r}")
+873 191 value = int(octet)
+874 192 if value > 255:
+876 193 raise ValueError(f"Octet {value} (> 255) not permitted")
+880 194 return value
+884 197 def _v4_from_string(text: str) -> int:
+889 198 if not text:
+891 199 raise AddressValueError("Address cannot be empty")
+894 200 octets = text.split(".")
+895 201 if len(octets) != 4:
+897 202 raise AddressValueError(f"Expected 4 octets in {text!r}")
+900 203 value = 0
+901 204 for octet in octets:
+902 205 try:
+904 206 value = value << 8 | _parse_octet(octet)
+l 903 907
+909 208 raise AddressValueError(f"{e} in {text!r}") from None
+l 908 913
+915 209 return value
+919 212 def _v4_to_string(ip: int) -> str:
+924 213 return f"{ip >> 24 & 255}.{ip >> 16 & 255}.{ip >> 8 & 255}.{ip & 255}"
+934 293 def _parse_hextet(hextet: str) -> int:
+938 294 for c in hextet:
+941 295 if c not in _HEX_DIGITS:
+943 296 raise ValueError(f"Only hex digits permitted in {hextet!r}")
+949 297 if len(hextet) > 4:
+951 298 raise ValueError(f"At most 4 characters permitted in {hextet!r}")
+955 299 return int(hextet, 16)
+960 302 def _v6_from_string(text: str) -> int:
+970 303 if not text:
+972 304 raise AddressValueError("Address cannot be empty")
+975 305 if len(text) > 45:
+976 306 shorten = text
+977 307 if len(shorten) > 100:
+979 308 shorten = f"{text[:45]}({len(text) - 90} chars elided){text[-45:]}"
+984 309 raise AddressValueError(f"At most 45 characters expected in {shorten!r}")
+987 310 max_parts = 9
+988 311 parts = text.split(":", max_parts)
+989 312 if len(parts) < 3:
+991 313 raise AddressValueError(f"At least 3 parts expected in {text!r}")
+994 314 if "." in parts[-1]:
+996 315 try:
+998 316 v4 = IPv4Address(parts.pop())._ip
+l 997 1002
+1004 318 raise AddressValueError(f"{e} in {text!r}") from None
+l 1003 1008
+1009 319 parts.append(f"{v4 >> 16 & 0xFFFF:x}")
+1013 320 parts.append(f"{v4 & 0xFFFF:x}")
+1017 321 if len(parts) > max_parts:
+1019 322 raise AddressValueError(f"At most {max_parts - 1} colons permitted in {text!r}")
+1023 323 skip = -1
+1025 324 for i in range(1, len(parts) - 1):
+1028 325 if not parts[i]:
+1029 326 if skip >= 0:
+1031 327 raise AddressValueError(f"At most one '::' permitted in {text!r}")
+1035 328 skip = i
+1038 329 hi = 0
+1039 330 lo = 0
+1040 331 skipped = 0
+1041 332 if skip >= 0:
+1042 333 hi = skip
+1043 334 lo = len(parts) - skip - 1
+1044 335 if not parts[0]:
+1045 336 hi -= 1
+1046 337 if hi:
+1049 338 raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
+1054 339 if not parts[-1]:
+1055 340 lo -= 1
+1056 341 if lo:
+1059 342 raise AddressValueError(f"Trailing ':' only permitted as part of '::' in {text!r}")
+1064 343 skipped = 8 - (hi + lo)
+1065 344 if skipped < 1:
+1068 345 raise AddressValueError(f"Expected at most 7 other parts with '::' in {text!r}")
+1073 347 if len(parts) != 8:
+1075 348 raise AddressValueError(f"Exactly 8 parts expected without '::' in {text!r}")
+1079 349 if not parts[0]:
+1082 350 raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
+1086 351 if not parts[-1]:
+1089 352 raise AddressValueError(f"Trailing ':' only permitted as part of '::' in {text!r}")
+1093 353 hi = len(parts)
+1095 354 try:
+1096 355 value = 0
+1097 356 for i in range(hi):
+1103 357 value = value << 16 | _parse_hextet(parts[i])
+1110 358 value <<= 16 * skipped
+1113 359 for i in range(len(parts) - lo, len(parts)):
+1119 360 value = value << 16 | _parse_hextet(parts[i])
+1125 361 return value
+l 1096 1126
+1128 363 raise AddressValueError(f"{e} in {text!r}") from None
+l 1127 1132
+1133 354 try:
+1137 366 def _v6_to_string(ip: int, count: int = 8) -> str:
+1139 367 hextets = [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
+1175 368 best_start = -1
+1176 369 best_len = 0
+1177 370 start = -1
+1178 371 length = 0
+1190 372 for index in range(len(hextets)):
+1203 373 if hextets[index] == "0":
+1204 374 length += 1
+1205 375 if start == -1:
+1206 376 start = index
+1208 377 if length > best_len:
+1209 378 best_len = length
+1210 379 best_start = start
+1213 381 length = 0
+1214 382 start = -1
+1219 373 if hextets[index] == "0":
+1220 374 length += 1
+1221 375 if start == -1:
+1222 376 start = index
+1224 377 if length > best_len:
+1225 378 best_len = length
+1226 379 best_start = start
+1229 381 length = 0
+1230 382 start = -1
+1234 383 if best_len > 1:
+1235 384 end = best_start + best_len
+1236 385 head = hextets[:best_start]
+1237 386 tail = hextets[end:]
+1239 387 if not tail:
+1240 388 tail = [""]
+1242 389 if not head:
+1243 390 head = [""]
+1245 391 hextets = head + [""] + tail
+1247 392 return ":".join(hextets)
+1268 542 def ip_address(address: str | int | bytes) -> IPv4Address | IPv6Address:
+1274 558 try:
+1276 559 return IPv4Address(address)
+l 1275 1281
+l 1282 1283
+1284 558 try:
+1286 562 try:
+1288 563 return IPv6Address(address)
+l 1287 1293
+l 1294 1295
+1296 562 try:
+1298 566 if isinstance(address, str):
+1300 567 raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
+1304 568 if isinstance(address, int):
+1306 569 raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
+1312 570 raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
+1318 26 _V4_PRIVATE: list[tuple[int, int]] = [
+1339 42 _V4_EXCEPTIONS: list[tuple[int, int]] = [
+1342 46 _V6_PRIVATE: list[tuple[int, int]] = [
+1377 59 _V6_EXCEPTIONS: list[tuple[int, int]] = [
+1402 67 _V6_RESERVED: list[tuple[int, int]] = [
+1461 290 _HEX_DIGITS = "0123456789ABCDEFabcdef"
+1466 26 _V4_PRIVATE: list[tuple[int, int]] = [
 file std_ipaddress.cppm std_ipaddress.py
 file std_ipaddress.impl.cpp std_ipaddress.py
 27 11 def flags(a: IPv4Address | IPv6Address) -> None:
 33 12 print(a.is_private, a.is_global, a.is_multicast, a.is_reserved, a.is_loopback, a.is_link_local, a.is_unspecified)
-f 28 88 11 flags
-91 2 import ipaddress
-162 5 FOURS = ["127.0.0.1", "10.1.2.3", "8.8.8.8", "192.0.0.9", "169.254.1.1", "224.0.0.5", "0.0.0.0", "100.64.0.1",
-177 7 SIXES = ["::", "::1", "fe80::1%eth0", "2001:db8::8:800:200c:417a", "::ffff:192.168.1.1", "ff02::2", "fc00::5",
-195 15 for text in FOURS:
-204 16 four = IPv4Address(text)
-216 17 print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-255 18 flags(four)
-261 19 print(four == IPv4Address(four.packed), four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
-291 20 for text in SIXES:
-297 21 six = IPv6Address(text)
-307 22 print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-335 23 flags(six)
-340 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
-357 25 if six.scope_id is None:
-360 26 print(six.exploded, six.reverse_pointer)
-373 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-421 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
-440 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
-462 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
-480 32 for text in bad:
-485 33 for which in [4, 6]:
-490 34 try:
-493 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
-l 491 515
-517 37 print(e)
-l 516 519
-522 38 try:
-524 39 print(ip_address(text))
-l 523 532
-534 41 print(e)
-l 533 536
-539 42 for n in [-1, 2**32, 2**128]:
-548 43 try:
-550 44 print(IPv4Address(n))
-l 549 557
-559 46 print(e)
-l 558 561
-f 92 564 1 <module>
-568 2 import ipaddress
+f 28 86 11 flags
+89 2 import ipaddress
+160 5 FOURS = ["127.0.0.1", "10.1.2.3", "8.8.8.8", "192.0.0.9", "169.254.1.1", "224.0.0.5", "0.0.0.0", "100.64.0.1",
+175 7 SIXES = ["::", "::1", "fe80::1%eth0", "2001:db8::8:800:200c:417a", "::ffff:192.168.1.1", "ff02::2", "fc00::5",
+193 15 for text in FOURS:
+202 16 four = IPv4Address(text)
+214 17 print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
+251 18 flags(four)
+257 19 print(four == IPv4Address(four.packed), four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
+287 20 for text in SIXES:
+293 21 six = IPv6Address(text)
+303 22 print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
+330 23 flags(six)
+335 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
+351 25 if six.scope_id is None:
+354 26 print(six.exploded, six.reverse_pointer)
+366 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
+413 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
+432 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
+454 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
+472 32 for text in bad:
+477 33 for which in [4, 6]:
+482 34 try:
+485 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
+l 483 507
+509 37 print(e)
+l 508 511
+514 38 try:
+516 39 print(ip_address(text))
+l 515 524
+526 41 print(e)
+l 525 528
+531 42 for n in [-1, 2**32, 2**128]:
+540 43 try:
+542 44 print(IPv4Address(n))
+l 541 549
+551 46 print(e)
+l 550 553
+f 90 556 1 <module>
+560 2 import ipaddress

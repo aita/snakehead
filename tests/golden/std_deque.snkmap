@@ -23,245 +23,245 @@ g 156
 401 73 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
 405 74 if maxlen is not None and maxlen < 0:
 407 75 raise ValueError("maxlen must be non-negative")
-410 76 self._left: list[T] = []
-411 77 self._right: list[T] = []
-412 78 self._limit = -1 if maxlen is None else maxlen
-414 79 self._state = 0
-415 80 self._in_repr = False
-416 81 if iterable is not None:
-417 82 self.extend(iterable)
-423 85 def maxlen(self) -> int | None:
-425 87 return None if self._limit < 0 else self._limit
-430 89 def _fill_left(self) -> None:
-435 91 n = (len(self._right) + 1) // 2
-437 92 for i in range(n - 1, -1, -1):
-440 93 self._left.append(self._right[i])
-443 94 del self._right[:n]
-448 96 def _fill_right(self) -> None:
-453 98 n = (len(self._left) + 1) // 2
-455 99 for i in range(n - 1, -1, -1):
-456 100 self._right.append(self._left[i])
-459 101 del self._left[:n]
-464 103 def append(self, x: T, /) -> None:
-468 105 self._right.append(x)
-469 106 self._state += 1
-472 107 if self._limit >= 0 and len(self) > self._limit:
-475 108 self.popleft()
-482 110 def appendleft(self, x: T, /) -> None:
-486 112 self._left.append(x)
-487 113 self._state += 1
-490 114 if self._limit >= 0 and len(self) > self._limit:
-493 115 self.pop()
-500 117 def pop(self) -> T:
-504 119 if not self._right:
-505 120 if not self._left:
-507 121 raise IndexError("pop from an empty deque")
-509 122 self._fill_right()
-511 123 self._state += 1
-513 124 return self._right.pop()
-519 126 def popleft(self) -> T:
-523 128 if not self._left:
-524 129 if not self._right:
-526 130 raise IndexError("pop from an empty deque")
-528 131 self._fill_left()
-530 132 self._state += 1
-532 133 return self._left.pop()
-538 135 def extend(self, iterable: Iterable[T], /) -> None:
-545 137 for x in iterable:
-547 138 self.append(x)
-554 140 def extendleft(self, iterable: Iterable[T], /) -> None:
-561 142 for x in iterable:
-563 143 self.appendleft(x)
-569 145 def _items(self) -> list[T]:
-573 146 items = self._left[::-1]
-574 147 items.extend(self._right)
-575 148 return items
-579 150 def __len__(self) -> int:
-584 151 return len(self._left) + len(self._right)
-590 153 def __iter__(self) -> Iterator[T]:
-592 154 return _deque_items(self, self._state)
-596 156 def _iter_of(self, other: "deque[T]") -> Iterator[T]:
-601 159 return iter(self._items()) if other is self else iter(other)
-617 161 def __reversed__(self) -> Iterator[T]:
-619 163 return _deque_items_reversed(self, self._state)
-623 165 def __getitem__(self, i: int, /) -> T:
-628 166 n = len(self._left)
-630 167 if i < 0:
-632 168 i += n + len(self._right)
-637 169 if i < 0 or i >= n + len(self._right):
-644 170 raise IndexError("deque index out of range")
-646 171 if i < n:
-647 172 return self._left[n - 1 - i]
-649 173 return self._right[i - n]
-653 175 def __setitem__(self, i: int, x: T, /) -> None:
-658 176 n = len(self._left)
-660 177 if i < 0:
-662 178 i += n + len(self._right)
-667 179 if i < 0 or i >= n + len(self._right):
-674 180 raise IndexError("deque index out of range")
-676 181 if i < n:
-677 182 self._left[n - 1 - i] = x
-679 184 self._right[i - n] = x
-684 186 def __delitem__(self, i: int, /) -> None:
-689 187 n = len(self._left)
-691 188 if i < 0:
-693 189 i += n + len(self._right)
-698 190 if i < 0 or i >= n + len(self._right):
-705 191 raise IndexError("deque index out of range")
-707 192 if i < n:
-708 193 del self._left[n - 1 - i]
-710 195 del self._right[i - n]
-712 196 self._state += 1
-716 198 def __contains__(self, x: T, /) -> bool:
-720 199 state = self._state
-728 200 for i in range(len(self)):
-743 201 item = (self[i],)
-745 202 found = x in item
-746 203 if self._state != state:
-748 204 raise RuntimeError("deque mutated during iteration")
-751 205 if found:
-752 206 return True
-758 201 item = (self[i],)
-760 202 found = x in item
-761 203 if self._state != state:
-763 204 raise RuntimeError("deque mutated during iteration")
-766 205 if found:
-767 206 return True
-771 207 return False
-775 209 def __repr__(self) -> str:
-781 210 if self._in_repr:   # it holds itself, as an item whose repr shows it
-782 211 return "[...]"
-784 212 self._in_repr = True
-787 213 try:
-788 214 if self._limit < 0:
-790 215 return f"deque({self._items()!r})"
-797 216 return f"deque({self._items()!r}, maxlen={self._limit})"
-l 788 801
-802 218 self._in_repr = False
-l 802 803
-804 213 try:
-809 220 def clear(self) -> None:
-815 222 if len(self) == 0:
-817 223 return
-819 224 self._left.clear()
-820 225 self._right.clear()
-821 226 self._state += 1
-826 228 def copy(self) -> "deque[T]":
-831 230 return deque(self._items(), self.maxlen)
-839 232 def __copy__(self) -> "deque[T]":
-844 234 return self.copy()
-850 236 def reverse(self) -> None:
-852 238 self._left, self._right = self._right, self._left
-859 240 def rotate(self, n: int = 1, /) -> None:
-863 242 size = len(self)
-864 243 if size <= 1:
-865 244 return
-867 245 n %= size
-868 246 right = n <= size // 2
-869 247 if not right:
-870 248 n = size - n
-873 249 while n > 0:   # as many items at a time as one end's list has
-875 250 if right:
-876 251 if not self._right:
-877 252 self._fill_right()
-880 253 k = min(n, len(self._right))
-882 254 _move(self._right, self._left, k)
-884 256 if not self._left:
-885 257 self._fill_left()
-888 258 k = min(n, len(self._left))
-890 259 _move(self._left, self._right, k)
-892 260 n -= k
-894 261 self._state += 1
-899 263 def insert(self, i: int, x: T, /) -> None:
-904 265 n = len(self._left)
-907 266 size = n + len(self._right)
-909 267 if size == self._limit:
-911 268 raise IndexError("deque already at its maximum size")
-914 269 if i < 0:
-915 270 i = max(i + size, 0)
-916 271 elif i > size:
-917 272 i = size
-919 273 if i <= n:
-920 274 self._left.insert(n - i, x)
-922 276 self._right.insert(i - n, x)
-924 277 self._state += 1
-929 279 def count(self, x: T, /) -> int:
-933 281 state = self._state
-934 282 n = 0
-941 283 for i in range(len(self)):
-956 284 item = (self[i],)
-960 285 if x in item:
-962 286 n += 1
-964 287 if self._state != state:
-966 288 raise RuntimeError("deque mutated during iteration")
-973 284 item = (self[i],)
-977 285 if x in item:
-979 286 n += 1
-981 287 if self._state != state:
-983 288 raise RuntimeError("deque mutated during iteration")
-988 289 return n
-995 291 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
-999 296 size = len(self)
-1000 297 if start < 0:
-1001 298 start = max(start + size, 0)
-1005 299 end = size if stop is None else stop
-1006 300 if end < 0:
-1007 301 end += size
-1009 302 state = self._state
-1010 303 for i in range(start, min(end, size)):
-1018 304 item = (self[i],)
-1020 305 found = x in item
-1021 306 if self._state != state:
-1023 307 raise RuntimeError("deque mutated during iteration")
-1026 308 if found:
-1027 309 return i
-1032 310 raise ValueError("deque.index(x): x not in deque")
-1037 312 def remove(self, value: T, /) -> None:
-1041 314 state = self._state
-1050 315 for i in range(len(self)):
-1065 316 item = (self[i],)
-1067 317 found = value in item
-1068 318 if self._state != state:
-1070 319 raise IndexError("deque mutated during iteration")
-1073 320 if found:
-1074 321 del self[i]
-1075 322 return
-1081 316 item = (self[i],)
-1083 317 found = value in item
-1084 318 if self._state != state:
-1086 319 raise IndexError("deque mutated during iteration")
-1089 320 if found:
-1090 321 del self[i]
-1091 322 return
-1096 323 raise ValueError("deque.remove(x): x not in deque")
-1100 325 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
-1104 326 self.extend(value)
-1105 327 return self
-1109 329 def __add__(self, value: "deque[T]", /) -> "deque[T]":
-1115 330 d = self.copy()
-1118 331 for x in value._items():
-1120 332 d.append(x)
-1122 333 return d
-1126 335 def __mul__(self, value: int, /) -> "deque[T]":
-1131 336 d = self.copy()
-1132 337 d *= value
-1133 338 return d
-1137 340 def __imul__(self, value: int, /) -> "deque[T]":
-1141 341 if value <= 0:
-1142 342 self.clear()
-1143 343 return self
-1147 344 items = self._items()
-1151 345 for _ in range(value - 1):
-1162 346 for x in items:
-1163 347 self.append(x)
-1168 346 for x in items:
-1169 347 self.append(x)
-1173 348 return self
-1177 350 def __eq__(self, other: object) -> bool:
-1183 353 return self._items() == other._items()
-1196 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
-1202 60 for _ in range(n):
-1216 61 b.append(a.pop())
+409 76 self._left: list[T] = []
+410 77 self._right: list[T] = []
+411 78 self._limit = -1 if maxlen is None else maxlen
+412 79 self._state = 0
+413 80 self._in_repr = False
+414 81 if iterable is not None:
+415 82 self.extend(iterable)
+421 85 def maxlen(self) -> int | None:
+423 87 return None if self._limit < 0 else self._limit
+428 89 def _fill_left(self) -> None:
+433 91 n = (len(self._right) + 1) // 2
+435 92 for i in range(n - 1, -1, -1):
+438 93 self._left.append(self._right[i])
+441 94 del self._right[:n]
+446 96 def _fill_right(self) -> None:
+451 98 n = (len(self._left) + 1) // 2
+453 99 for i in range(n - 1, -1, -1):
+454 100 self._right.append(self._left[i])
+457 101 del self._left[:n]
+462 103 def append(self, x: T, /) -> None:
+466 105 self._right.append(x)
+467 106 self._state += 1
+470 107 if self._limit >= 0 and len(self) > self._limit:
+473 108 self.popleft()
+480 110 def appendleft(self, x: T, /) -> None:
+484 112 self._left.append(x)
+485 113 self._state += 1
+488 114 if self._limit >= 0 and len(self) > self._limit:
+491 115 self.pop()
+498 117 def pop(self) -> T:
+502 119 if not self._right:
+503 120 if not self._left:
+505 121 raise IndexError("pop from an empty deque")
+507 122 self._fill_right()
+509 123 self._state += 1
+511 124 return self._right.pop()
+517 126 def popleft(self) -> T:
+521 128 if not self._left:
+522 129 if not self._right:
+524 130 raise IndexError("pop from an empty deque")
+526 131 self._fill_left()
+528 132 self._state += 1
+530 133 return self._left.pop()
+536 135 def extend(self, iterable: Iterable[T], /) -> None:
+543 137 for x in iterable:
+545 138 self.append(x)
+552 140 def extendleft(self, iterable: Iterable[T], /) -> None:
+559 142 for x in iterable:
+561 143 self.appendleft(x)
+567 145 def _items(self) -> list[T]:
+571 146 items = self._left[::-1]
+572 147 items.extend(self._right)
+573 148 return items
+577 150 def __len__(self) -> int:
+582 151 return len(self._left) + len(self._right)
+588 153 def __iter__(self) -> Iterator[T]:
+590 154 return _deque_items(self, self._state)
+594 156 def _iter_of(self, other: "deque[T]") -> Iterator[T]:
+599 159 return iter(self._items()) if other is self else iter(other)
+615 161 def __reversed__(self) -> Iterator[T]:
+617 163 return _deque_items_reversed(self, self._state)
+621 165 def __getitem__(self, i: int, /) -> T:
+626 166 n = len(self._left)
+628 167 if i < 0:
+630 168 i += n + len(self._right)
+635 169 if i < 0 or i >= n + len(self._right):
+642 170 raise IndexError("deque index out of range")
+644 171 if i < n:
+645 172 return self._left[n - 1 - i]
+647 173 return self._right[i - n]
+651 175 def __setitem__(self, i: int, x: T, /) -> None:
+656 176 n = len(self._left)
+658 177 if i < 0:
+660 178 i += n + len(self._right)
+665 179 if i < 0 or i >= n + len(self._right):
+672 180 raise IndexError("deque index out of range")
+674 181 if i < n:
+675 182 self._left[n - 1 - i] = x
+677 184 self._right[i - n] = x
+682 186 def __delitem__(self, i: int, /) -> None:
+687 187 n = len(self._left)
+689 188 if i < 0:
+691 189 i += n + len(self._right)
+696 190 if i < 0 or i >= n + len(self._right):
+703 191 raise IndexError("deque index out of range")
+705 192 if i < n:
+706 193 del self._left[n - 1 - i]
+708 195 del self._right[i - n]
+710 196 self._state += 1
+714 198 def __contains__(self, x: T, /) -> bool:
+718 199 state = self._state
+726 200 for i in range(len(self)):
+741 201 item = (self[i],)
+743 202 found = x in item
+744 203 if self._state != state:
+746 204 raise RuntimeError("deque mutated during iteration")
+749 205 if found:
+750 206 return True
+756 201 item = (self[i],)
+758 202 found = x in item
+759 203 if self._state != state:
+761 204 raise RuntimeError("deque mutated during iteration")
+764 205 if found:
+765 206 return True
+769 207 return False
+773 209 def __repr__(self) -> str:
+779 210 if self._in_repr:   # it holds itself, as an item whose repr shows it
+780 211 return "[...]"
+782 212 self._in_repr = True
+785 213 try:
+786 214 if self._limit < 0:
+788 215 return f"deque({self._items()!r})"
+795 216 return f"deque({self._items()!r}, maxlen={self._limit})"
+l 786 799
+800 218 self._in_repr = False
+l 800 801
+802 213 try:
+807 220 def clear(self) -> None:
+813 222 if len(self) == 0:
+815 223 return
+817 224 self._left.clear()
+818 225 self._right.clear()
+819 226 self._state += 1
+824 228 def copy(self) -> "deque[T]":
+829 230 return deque(self._items(), self.maxlen)
+837 232 def __copy__(self) -> "deque[T]":
+842 234 return self.copy()
+848 236 def reverse(self) -> None:
+850 238 self._left, self._right = self._right, self._left
+857 240 def rotate(self, n: int = 1, /) -> None:
+861 242 size = len(self)
+862 243 if size <= 1:
+863 244 return
+865 245 n %= size
+866 246 right = n <= size // 2
+867 247 if not right:
+868 248 n = size - n
+871 249 while n > 0:   # as many items at a time as one end's list has
+873 250 if right:
+874 251 if not self._right:
+875 252 self._fill_right()
+878 253 k = min(n, len(self._right))
+880 254 _move(self._right, self._left, k)
+882 256 if not self._left:
+883 257 self._fill_left()
+886 258 k = min(n, len(self._left))
+888 259 _move(self._left, self._right, k)
+890 260 n -= k
+892 261 self._state += 1
+897 263 def insert(self, i: int, x: T, /) -> None:
+902 265 n = len(self._left)
+905 266 size = n + len(self._right)
+907 267 if size == self._limit:
+909 268 raise IndexError("deque already at its maximum size")
+912 269 if i < 0:
+913 270 i = max(i + size, 0)
+914 271 elif i > size:
+915 272 i = size
+917 273 if i <= n:
+918 274 self._left.insert(n - i, x)
+920 276 self._right.insert(i - n, x)
+922 277 self._state += 1
+927 279 def count(self, x: T, /) -> int:
+931 281 state = self._state
+932 282 n = 0
+939 283 for i in range(len(self)):
+954 284 item = (self[i],)
+958 285 if x in item:
+960 286 n += 1
+962 287 if self._state != state:
+964 288 raise RuntimeError("deque mutated during iteration")
+971 284 item = (self[i],)
+975 285 if x in item:
+977 286 n += 1
+979 287 if self._state != state:
+981 288 raise RuntimeError("deque mutated during iteration")
+986 289 return n
+993 291 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
+997 296 size = len(self)
+998 297 if start < 0:
+999 298 start = max(start + size, 0)
+1003 299 end = size if stop is None else stop
+1004 300 if end < 0:
+1005 301 end += size
+1007 302 state = self._state
+1008 303 for i in range(start, min(end, size)):
+1015 304 item = (self[i],)
+1017 305 found = x in item
+1018 306 if self._state != state:
+1020 307 raise RuntimeError("deque mutated during iteration")
+1023 308 if found:
+1024 309 return i
+1029 310 raise ValueError("deque.index(x): x not in deque")
+1034 312 def remove(self, value: T, /) -> None:
+1038 314 state = self._state
+1047 315 for i in range(len(self)):
+1062 316 item = (self[i],)
+1064 317 found = value in item
+1065 318 if self._state != state:
+1067 319 raise IndexError("deque mutated during iteration")
+1070 320 if found:
+1071 321 del self[i]
+1072 322 return
+1078 316 item = (self[i],)
+1080 317 found = value in item
+1081 318 if self._state != state:
+1083 319 raise IndexError("deque mutated during iteration")
+1086 320 if found:
+1087 321 del self[i]
+1088 322 return
+1093 323 raise ValueError("deque.remove(x): x not in deque")
+1097 325 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
+1101 326 self.extend(value)
+1102 327 return self
+1106 329 def __add__(self, value: "deque[T]", /) -> "deque[T]":
+1112 330 d = self.copy()
+1115 331 for x in value._items():
+1117 332 d.append(x)
+1119 333 return d
+1123 335 def __mul__(self, value: int, /) -> "deque[T]":
+1128 336 d = self.copy()
+1129 337 d *= value
+1130 338 return d
+1134 340 def __imul__(self, value: int, /) -> "deque[T]":
+1138 341 if value <= 0:
+1139 342 self.clear()
+1140 343 return self
+1144 344 items = self._items()
+1148 345 for _ in range(value - 1):
+1158 346 for x in items:
+1159 347 self.append(x)
+1164 346 for x in items:
+1165 347 self.append(x)
+1169 348 return self
+1173 350 def __eq__(self, other: object) -> bool:
+1179 353 return self._items() == other._items()
+1191 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
+1197 60 for _ in range(n):
+1210 61 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file std_deque.cppm std_deque.py
 31 8 class E:
@@ -440,37 +440,37 @@ f 288 292 179 <lambda>
 445 171 show("maxlen 0", z)
 446 172 ps = deque([P(1, "a"), P(2, "b")])
 452 173 print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
-461 174 ps.remove(P(1, "a"))
-464 175 print(ps, ps == deque([P(2, "b")]))
-473 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
-487 177 print(n, deque([2]) in n)
-493 178 fs = deque([1.5, 2.5])
-499 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-l 506 515
-l 516 517
-l 530 538
-l 539 540
-l 552 555
-l 556 557
-l 570 574
-l 575 576
-581 180 for i, x in enumerate(deque("ab")):
-598 181 print(i, x)
-l 592 601
-l 602 603
-604 182 it = iter(d)
-606 183 print(next(it), next(it))
-609 184 d.pop()
-610 185 try:
-611 186 next(it)
-l 611 612
-614 188 print(e)
-l 613 616
-617 189 for how in range(11):
-620 190 mutate(how)
-623 191 errors()
-f 296 624 121 main
-627 4 from collections import deque
-631 194 main()
-f 628 632 1 <module>
-636 4 from collections import deque
+460 174 ps.remove(P(1, "a"))
+463 175 print(ps, ps == deque([P(2, "b")]))
+472 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
+486 177 print(n, deque([2]) in n)
+492 178 fs = deque([1.5, 2.5])
+498 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+l 505 514
+l 515 516
+l 529 537
+l 538 539
+l 551 554
+l 555 556
+l 569 573
+l 574 575
+580 180 for i, x in enumerate(deque("ab")):
+597 181 print(i, x)
+l 591 600
+l 601 602
+603 182 it = iter(d)
+605 183 print(next(it), next(it))
+608 184 d.pop()
+609 185 try:
+610 186 next(it)
+l 610 611
+613 188 print(e)
+l 612 615
+616 189 for how in range(11):
+619 190 mutate(how)
+622 191 errors()
+f 296 623 121 main
+626 4 from collections import deque
+630 194 main()
+f 627 631 1 <module>
+635 4 from collections import deque

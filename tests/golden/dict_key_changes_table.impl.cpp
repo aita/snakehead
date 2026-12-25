@@ -112,7 +112,7 @@ void main()
     // L56: print(d.get(Key(32, "k4"), -1), len(d))
     Int tmp_1 = d.get(py::init(py::make<Key>(), 32, "k4"), -1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     Int tmp_2 = py::len(d);  SNK_CHECK(56);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    py::print(tmp_1, tmp_2);  SNK_CHECK_GC(56);
     dict_key_changes_table::BOX->armed = true;
     d.set(py::init(py::make<Key>(), 40, "new"), 7);  SNK_CHECK(58);
     // L59: print(len(d), d[Key(40, "new")])
@@ -120,7 +120,7 @@ void main()
     Int item_1{};
     SNK_REQUIRE(d.item(py::init(py::make<Key>(), 40, "new"), item_1), 59);
             SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
-    py::print(tmp_3, item_1);  SNK_KEEP(item_1, tmp_3); SNK_CHECK_GC(59);
+    py::print(tmp_3, item_1);  SNK_CHECK_GC(59);
     dict<Key2*, Int> e = dict_key_changes_table::CLEAR->d;  SNK_KEEP(e);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_2 = py::range_block_end(i, 5, 1);
@@ -132,7 +132,7 @@ void main()
     // L64: print(e.get(Key2(4), -1), len(e))
     Int tmp_4 = e.get(py::init(py::make<Key2>(), 4), -1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
     Int tmp_5 = py::len(e);  SNK_CHECK(64);
-    py::print(tmp_4, tmp_5);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
+    py::print(tmp_4, tmp_5);  SNK_CHECK_GC(64);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(65);
         const std::int64_t i_end_3 = py::range_block_end(i, 5, 1);
         for (; i < i_end_3; i++) {  SNK_GC();
@@ -148,7 +148,7 @@ void main()
         comp.append(k->n);
     }
             SNK_DROP(e);
-    py::print(tmp_6, comp);  SNK_KEEP(comp, tmp_6); SNK_DROP(comp); SNK_CHECK_GC(69);
+    py::print(tmp_6, comp);  SNK_DROP(comp); SNK_CHECK_GC(69);
 }
 
 // L76: def signs(s: set[float]) -> list[float]:
@@ -213,7 +213,6 @@ void snk_h_top()
     list<double> signs_7 = dict_key_changes_table::signs(dict_key_changes_table::a - tmp_4);
             SNK_KEEP(signs_7); SNK_DROP(tmp_4); SNK_CHECK_GC(83);
     py::print(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7);
-            SNK_KEEP(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7);
             SNK_DROP(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7); SNK_GC();
     dict_key_changes_table::a &= dict_key_changes_table::c;  SNK_GC();
     dict_key_changes_table::a = py::stored_global<set<double>>(dict_key_changes_table::a);

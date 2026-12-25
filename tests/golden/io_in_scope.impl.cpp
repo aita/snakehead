@@ -52,7 +52,7 @@ void Holder::init_(str path)
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(27);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(27);
     this->file = tmp_1;
     this->name = py::stored<str>(this, path);
 }
@@ -259,7 +259,7 @@ void temporary()
     ::snk::tempfile::NamedBinaryFile* f =
             py::overload_member<0>(NamedTemporaryFile_1, "NamedTemporaryFile", "NamedBinaryFile",
             "NamedBinaryFile|NamedTextFile");
-            SNK_KEEP(f, NamedTemporaryFile_1); SNK_DROP(NamedTemporaryFile_1); SNK_CHECK_GC(46);
+            SNK_KEEP(f); SNK_DROP(NamedTemporaryFile_1); SNK_CHECK_GC(46);
     str name = f->name();  SNK_KEEP(name);
     io_in_scope::work();  SNK_CHECK(48);
     // L49: print("temporary", os.path.exists(name))
@@ -297,7 +297,7 @@ void descriptor_()
             true);  SNK_KEEP(open_1); SNK_CHECK_GC(53);
     ::snk::io::TextIOWrapper* log = py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(log, open_1); SNK_DROP(open_1); SNK_CHECK_GC(53);
+            SNK_KEEP(log); SNK_DROP(open_1); SNK_CHECK_GC(53);
     Int fd = log->fileno();  SNK_KEEP(fd); SNK_CHECK(54);
     io_in_scope::work();  SNK_CHECK(55);
     // L56: with open(ROOT + "/db.txt", "w") as db:
@@ -313,7 +313,7 @@ void descriptor_()
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_2); SNK_DROP(open_2); SNK_CHECK_GC(56);
+            SNK_KEEP(tmp_1); SNK_DROP(open_2); SNK_CHECK_GC(56);
     SNK_WITH(tmp_1, 56, ::snk::io::TextIOWrapper* db) {
                 SNK_KEEP(db);
         ::snk::os::write(fd, py::bytes_literal<"to the log">());  SNK_CHECK_GC(57);
@@ -331,7 +331,7 @@ void descriptor_()
     ::snk::io::TextIOWrapper* tmp_2 =
             py::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_2, open_3); SNK_DROP(open_3); SNK_CHECK_GC(60);
+            SNK_KEEP(tmp_2); SNK_DROP(open_3); SNK_CHECK_GC(60);
     SNK_WITH(tmp_2, 60, ::snk::io::TextIOWrapper* back) {
                 SNK_KEEP(back);
         // L61: print("descriptor", back.read(), os.path.getsize(ROOT + "/log.txt"))
@@ -339,8 +339,7 @@ void descriptor_()
         Int getsize_1 = ::snk::posixpath::getsize(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
                 io_in_scope::ROOT + "/log.txt"});  SNK_KEEP(getsize_1); SNK_CHECK_GC(61);
-        py::print("descriptor", read_1, getsize_1);
-                SNK_KEEP(getsize_1, read_1); SNK_DROP(read_1); SNK_CHECK_GC(61);
+        py::print("descriptor", read_1, getsize_1);  SNK_DROP(read_1); SNK_CHECK_GC(61);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -396,7 +395,7 @@ void held()
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(73);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(73);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -406,7 +405,7 @@ void held()
     ::snk::io::TextIOWrapper* tmp_2 =
             py::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_2, open_2); SNK_DROP(open_2); SNK_CHECK_GC(73);
+            SNK_KEEP(tmp_2); SNK_DROP(open_2); SNK_CHECK_GC(73);
     list<::snk::io::TextIOWrapper*> files{tmp_1, tmp_2};  SNK_KEEP(files); SNK_DROP(tmp_1, tmp_2);
     list<Int> comp;  SNK_KEEP(comp);
     for (::snk::io::TextIOWrapper* f : files) {  SNK_KEEP(f); SNK_GC_POLL(74);
@@ -425,7 +424,7 @@ void held()
     ::snk::io::TextIOWrapper* tmp_3 =
             py::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_3, open_3); SNK_DROP(open_3); SNK_CHECK_GC(75);
+            SNK_KEEP(tmp_3); SNK_DROP(open_3); SNK_CHECK_GC(75);
     auto held_2 = std::pair<::snk::io::TextIOWrapper*, Int>{tmp_3, 3};
             SNK_KEEP(held_2); SNK_DROP(tmp_3);
     auto& [first, second] = held_2;
@@ -440,7 +439,7 @@ void held()
     ::snk::io::TextIOWrapper* maybe =
             py::overload_member<4>(open_4, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(maybe, open_4); SNK_DROP(open_4); SNK_CHECK_GC(77);
+            SNK_KEEP(maybe); SNK_DROP(open_4); SNK_CHECK_GC(77);
     // L78: fourth = maybe.fileno() if maybe is not None else -1
     Int value_1;  SNK_KEEP(value_1);
     if (maybe != none) {
@@ -461,7 +460,7 @@ void held()
             comp_2.append(fstat_1->st_size);
         }
     }
-    py::print("held", comp_2, second);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(80);
+    py::print("held", comp_2, second);  SNK_DROP(comp_2); SNK_CHECK_GC(80);
 }
 
 str lambda_closure_0::operator()()
@@ -493,10 +492,10 @@ void indirect()
 
     py::stack<Named_of<Job*>> named_of_obj;  SNK_KEEP(named_of_obj);
     Iterator<str>* g = py::make<io_in_scope::workdir>();  SNK_KEEP(g);
-    str p = py::next_or_stop(g);  SNK_KEEP(p, g); SNK_CHECK_GC(113);
+    str p = py::next_or_stop(g);  SNK_KEEP(p); SNK_CHECK_GC(113);
     // L114: named: Named = Job()
     Job* job_1 = py::init_rooted(py::make<Job>());  SNK_KEEP(job_1); SNK_CHECK_GC(114);
-    Named* named = named_of_obj.make(job_1);  SNK_KEEP(named, job_1); SNK_DROP(job_1); SNK_GC();
+    Named* named = named_of_obj.make(job_1);  SNK_KEEP(named); SNK_DROP(job_1); SNK_GC();
     str q = named->path();  SNK_KEEP(q); SNK_CHECK(115);
     fn<str()> call = io_in_scope::maker();  SNK_KEEP(call); SNK_CHECK(116);
     str r = call();  SNK_KEEP(r); SNK_GC();
@@ -515,7 +514,7 @@ void indirect()
             comp.append(isdir_1);
         }
     }
-    py::print("indirect", comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::print("indirect", comp);  SNK_DROP(comp); SNK_GC();
 }
 
 // L124: def main() -> None:
@@ -543,7 +542,7 @@ void main()
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(129);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(129);
     io_in_scope::parameter(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(129);
     io_in_scope::held();  SNK_CHECK(130);
     io_in_scope::indirect();  SNK_CHECK(131);
@@ -570,7 +569,7 @@ void snk_h_top()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, io_in_scope::ROOT});  SNK_KEEP(listdir_1); SNK_CHECK(135);
     {
-        auto&& held = py::sorted(listdir_1, false);  SNK_KEEP(held, listdir_1); SNK_GC();
+        auto&& held = py::sorted(listdir_1, false);  SNK_KEEP(held); SNK_GC();
         for (str name_item_1 : held) {  SNK_KEEP(name_item_1); SNK_GC();
             io_in_scope::name = name_item_1;  SNK_POLL(135);
             io_in_scope::snk_h_set_name = true;

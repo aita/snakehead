@@ -67,7 +67,7 @@ SNK_SMALL str shown(list<str> log)
 {
     SNK_DEF("shown", 26, str);  SNK_ROOTS(log, (str) out_);
 
-    str out_ = str(" ").join(log);  SNK_KEEP(out_, log); SNK_GC();
+    str out_ = str(" ").join(log);  SNK_KEEP(out_); SNK_GC();
     log.clear();  SNK_DROP(log); SNK_GC();
     return out_;
 }
@@ -92,7 +92,7 @@ void main()
     d.set(k, 1);  SNK_CHECK(36);
     // L37: print("store", shown(log))
     str shown_1 = dict_hash_once::shown(log);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
-    py::print("store", shown_1);  SNK_KEEP(shown_1); SNK_DROP(shown_1); SNK_CHECK_GC(37);
+    py::print("store", shown_1);  SNK_DROP(shown_1); SNK_CHECK_GC(37);
     Sum* s = py::init(sum_obj.make());  SNK_KEEP(s); SNK_GC();
     // L39: s.total += d[k]
     Int old_1 = s->total;  SNK_KEEP(old_1);
@@ -102,7 +102,7 @@ void main()
     // L40: print("read", s.total, shown(log))
     Int snk_u = s->total;  SNK_KEEP(snk_u); SNK_DROP(s);
     str shown_2 = dict_hash_once::shown(log);  SNK_CHECK(40);
-    py::print("read", snk_u, shown_2);  SNK_KEEP(snk_u); SNK_CHECK_GC(40);
+    py::print("read", snk_u, shown_2);  SNK_CHECK_GC(40);
     // L41: d[k] += 1
     Int item_2{};
     SNK_REQUIRE(d.item(k, item_2), 41);  SNK_KEEP(item_2); SNK_GC();
@@ -111,12 +111,12 @@ void main()
     Int item_3{};
     SNK_REQUIRE(d.item(k, item_3), 42);  SNK_KEEP(item_3); SNK_GC();
     str shown_3 = dict_hash_once::shown(log);  SNK_CHECK(42);
-    py::print("in place", item_3, shown_3);  SNK_KEEP(item_3); SNK_CHECK_GC(42);
+    py::print("in place", item_3, shown_3);  SNK_CHECK_GC(42);
     // L43: print("equal key", d[Key(3, log)], shown(log))
     Int item_4{};
     SNK_REQUIRE(d.item(py::init(py::make<Key>(), 3, log), item_4), 43);  SNK_KEEP(item_4); SNK_GC();
     str shown_4 = dict_hash_once::shown(log);  SNK_CHECK(43);
-    py::print("equal key", item_4, shown_4);  SNK_KEEP(item_4); SNK_CHECK_GC(43);
+    py::print("equal key", item_4, shown_4);  SNK_CHECK_GC(43);
     // L44: print("same hash", Key(103, log) in d, shown(log))
     bool tmp_1 = d.contains(py::init(key_obj.make(), 103, log));  SNK_CHECK_GC(44);
     str shown_5 = dict_hash_once::shown(log);  SNK_CHECK(44);
@@ -134,24 +134,24 @@ void main()
     // L48: print("grown", len(d), shown(log))
     Int tmp_3 = py::len(d);  SNK_KEEP(tmp_3); SNK_CHECK(48);
     str shown_7 = dict_hash_once::shown(log);  SNK_CHECK(48);
-    py::print("grown", tmp_3, shown_7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
+    py::print("grown", tmp_3, shown_7);  SNK_CHECK_GC(48);
     // L49: print(d.setdefault(Key(3, log), 9), d.setdefault(Key(4, log), 9), shown(log))
     Int tmp_4 = d.setdefault(py::init(py::make<Key>(), 3, log), 9);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(49);
     Int tmp_5 = d.setdefault(py::init(py::make<Key>(), 4, log), 9);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(49);
     str shown_8 = dict_hash_once::shown(log);  SNK_CHECK(49);
-    py::print(tmp_4, tmp_5, shown_8);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(49);
+    py::print(tmp_4, tmp_5, shown_8);  SNK_CHECK_GC(49);
     // L50: print(d.get(Key(5, log), -1), d.pop(k), shown(log))
     Int tmp_6 = d.get(py::init(py::make<Key>(), 5, log), -1);  SNK_KEEP(tmp_6); SNK_CHECK_GC(50);
-    Int tmp_7 = d.pop(k);  SNK_KEEP(tmp_7, k); SNK_CHECK_GC(50);
+    Int tmp_7 = d.pop(k);  SNK_KEEP(tmp_7); SNK_CHECK_GC(50);
     str shown_9 = dict_hash_once::shown(log);  SNK_CHECK(50);
-    py::print(tmp_6, tmp_7, shown_9);  SNK_KEEP(tmp_6, tmp_7); SNK_CHECK_GC(50);
+    py::print(tmp_6, tmp_7, shown_9);  SNK_CHECK_GC(50);
     d.erase(py::init(py::make<Key>(), 20, log));  SNK_CHECK_GC(51);
     // L52: print(len(d), shown(log))
     Int tmp_8 = py::len(d);  SNK_KEEP(tmp_8); SNK_DROP(d); SNK_CHECK(52);
     str shown_10 = dict_hash_once::shown(log);  SNK_CHECK(52);
-    py::print(tmp_8, shown_10);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
+    py::print(tmp_8, shown_10);  SNK_CHECK_GC(52);
     dict<std::pair<Int, str>, Int> comp;  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 30; i_2++) {  SNK_GC();
         comp.set(std::pair<Int, str>{i_2, py::to_str(Int(i_2))}, i_2);
@@ -162,11 +162,10 @@ void main()
     SNK_REQUIRE(pairs.item(std::pair<Int, str>{7, "7"}, item_5), 54);  SNK_KEEP(item_5);
     bool snk_u_1 = pairs.contains(std::pair<Int, str>{7, "8"});  SNK_GC();
     Int tmp_9 = pairs.pop(std::pair<Int, str>{3, "3"});  SNK_KEEP(tmp_9); SNK_CHECK_GC(54);
-    py::print(item_5, snk_u_1, tmp_9, py::len(pairs));
-            SNK_KEEP(item_5, tmp_9); SNK_DROP(pairs); SNK_CHECK_GC(54);
+    py::print(item_5, snk_u_1, tmp_9, py::len(pairs));  SNK_DROP(pairs); SNK_CHECK_GC(54);
     dict<Key*, Int> none;  SNK_KEEP(none);
     // L56: print("empty", k in none, shown(log))
-    bool tmp_10 = none.contains(k);  SNK_KEEP(k); SNK_DROP(k, none); SNK_CHECK_GC(56);
+    bool tmp_10 = none.contains(k);  SNK_DROP(k, none); SNK_CHECK_GC(56);
     str shown_11 = dict_hash_once::shown(log);  SNK_DROP(log); SNK_CHECK(56);
     py::print("empty", tmp_10, shown_11);  SNK_CHECK_GC(56);
 }

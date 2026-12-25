@@ -37,13 +37,12 @@ void show(Any what, Any f)
         Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
         str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
-        py::print(what, tmp_2);  SNK_KEEP(tmp_2, what); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
+        py::print(what, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(15);
     } SNK_EXCEPT(Exception, e) {
         // L17: print(what, type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-        py::print(what, snk_u, tmp_3);
-                SNK_KEEP(snk_u, tmp_3, what); SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(17);
+        py::print(what, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

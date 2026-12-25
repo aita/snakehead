@@ -79,11 +79,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sort.cppm threads_sort.py
 0 84 main()
 28 5 class Item:
@@ -177,8 +177,8 @@ f 235 300 52 own
 399 78 churn(20000)
 401 79 last = other.lists[0]
 405 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
-f 304 427 60 main
-430 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
-f 431 435 1 <module>
-450 60 def main() -> None:
-455 84 main()
+f 304 426 60 main
+429 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
+f 430 434 1 <module>
+449 60 def main() -> None:
+454 84 main()

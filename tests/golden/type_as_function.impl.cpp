@@ -324,7 +324,7 @@ void snk_h_top()
     Optional<Int> maybe_1 = type_as_function::maybe<Int>("4", lambda_closure_20{});
             SNK_KEEP(maybe_1); SNK_CHECK(73);
     py::print(of_1, of_2, type_as_function::union_text_(maybe_1));
-            SNK_KEEP(of_1); SNK_DROP(maybe_1); SNK_CHECK_GC(73);
+            SNK_DROP(maybe_1); SNK_CHECK_GC(73);
     // L74: counts = defaultdict(int, {"a": 1})
     fn<Int()> default_factory = lambda_closure_21{};  SNK_KEEP(default_factory);
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
@@ -342,7 +342,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L80: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(80);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 

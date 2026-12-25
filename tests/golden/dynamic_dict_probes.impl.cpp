@@ -45,19 +45,18 @@ bool K::eq_(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS(this, o, (Any) tmp_1, (K*) tmp_2, (Any) snk_u, (K*) tmp_4);
-    if (py::any_is_object<K>(o)) {  SNK_KEEP(o);
+    if (py::any_is_object<K>(o)) {
         // L13: LOG.append(self.x * 100 + o.x)
         Any tmp_1 = py::dyn::mul(this->x, py::box(Int(100)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        K* tmp_2 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_2, o); SNK_CHECK_GC(13);
+        K* tmp_2 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
         Any tmp_3 = py::dyn::add(tmp_1, tmp_2->x);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(13);
         py::dyn::callmethod(site_append_1, dynamic_dict_probes::LOG, {tmp_3});  SNK_CHECK(13);
         // L14: return self.x == o.x
         Any snk_u = this->x;  SNK_KEEP(snk_u);
-        K* tmp_4 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_4, o); SNK_CHECK_GC(14);
+        K* tmp_4 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
         Any snk_u_1 = tmp_4->x;  SNK_DROP(tmp_4);
         bool tmp_5 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(14);
         return tmp_5;
-    } else {  SNK_KEEP(o);
     }
             SNK_DROP(o); SNK_GC();
     return false;
@@ -160,7 +159,7 @@ void main()
         }
     }
     d2 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
-            SNK_KEEP(d2, comp); SNK_DROP(d, d2, comp, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12);
+            SNK_DROP(d, d2, comp, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12);
             SNK_DROP(snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_2, snk_u_3, snk_u_4);
             SNK_DROP(snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);

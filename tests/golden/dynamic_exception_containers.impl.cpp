@@ -28,29 +28,28 @@ void f(Any v)
             SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (str) tmp_6);
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));
-            SNK_KEEP(e, v); SNK_GC();
+            SNK_KEEP(e); SNK_GC();
     // L8: print(repr(e), str(e), e)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    py::print(tmp_1, tmp_2, e);  SNK_KEEP(e, tmp_1, tmp_2); SNK_CHECK_GC(8);
+    py::print(tmp_1, tmp_2, e);  SNK_CHECK_GC(8);
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v)), v));
-            SNK_KEEP(e, v); SNK_GC();
+            SNK_KEEP(e); SNK_GC();
     // L10: print(repr(e), str(e), e)
     str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
     str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
-    py::print(tmp_3, tmp_4, e);  SNK_KEEP(e, tmp_3, tmp_4); SNK_CHECK_GC(10);
-    e = py::box(py::exception_with<X>(v));  SNK_KEEP(e, v); SNK_GC();
+    py::print(tmp_3, tmp_4, e);  SNK_CHECK_GC(10);
+    e = py::box(py::exception_with<X>(v));  SNK_KEEP(e); SNK_GC();
     // L12: print(repr(e), str(e), e)
     str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
     str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
             SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, v); SNK_CHECK_GC(12);
-    py::print(tmp_5, tmp_6, e);
-            SNK_KEEP(e, tmp_5, tmp_6); SNK_DROP(e, tmp_5, tmp_6); SNK_CHECK_GC(12);
+    py::print(tmp_5, tmp_6, e);  SNK_DROP(e, tmp_5, tmp_6); SNK_CHECK_GC(12);
 }
 
 // dynamic_exception_containers.py's top, which the initialisation runs.
