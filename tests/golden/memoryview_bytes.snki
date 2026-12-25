@@ -1,16 +1,16 @@
 snakehead-interface 1
 module memoryview_bytes (memoryview_bytes.py)
 imports snakehead_memoryview snakehead_slice
-def error(what: str, f: Callable[[], Any]) -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-def total(v: memoryview) -> int: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-def fill(v: memoryview, n: int) -> None: may raise ValueError, TypeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-def reads() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, TypeError, NotImplementedError; may allocate
-def answers() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, TypeError, KeyError; may allocate
-def stores() -> None: may raise ValueError, TypeError, IndexError, NotImplementedError, KeyboardInterrupt, RecursionError; may allocate
-def uses() -> None: may raise ValueError, IndexError, KeyboardInterrupt, UnicodeDecodeError, RecursionError; may allocate
-def changed() -> None: may raise ValueError, RecursionError, TypeError, IndexError; may allocate
-def ended() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, TypeError; may allocate
-def main() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
+def error(what: str, f: Callable[[], Any]) -> None: may raise RecursionError, ZeroDivisionError, KeyboardInterrupt; may allocate
+def total(v: memoryview) -> int: may raise ValueError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+def fill(v: memoryview, n: int) -> None: may raise ValueError, ZeroDivisionError, TypeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+def reads() -> None: may raise ValueError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, TypeError, NotImplementedError; may allocate
+def answers() -> None: may raise ValueError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt, TypeError, KeyError; may allocate
+def stores() -> None: may raise ValueError, TypeError, ZeroDivisionError, IndexError, NotImplementedError, KeyboardInterrupt, RecursionError; may allocate
+def uses() -> None: may raise ValueError, ZeroDivisionError, UnicodeDecodeError, RecursionError; may allocate
+def changed() -> None: may raise ValueError, RecursionError, TypeError, ZeroDivisionError, IndexError; may allocate
+def ended() -> None: may raise ValueError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt, TypeError; may allocate
+def main() -> None: may raise ValueError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, ValueError, IndexError, KeyboardInterrupt, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, ZeroDivisionError, IndexError, KeyboardInterrupt, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
 cpp-interface ed6c6fa857457838cb8ab6c1a29612da

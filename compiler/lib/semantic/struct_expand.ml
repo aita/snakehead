@@ -209,7 +209,23 @@ let given (i : item) (v : expr) =
 let buffer what (b : expr) =
   match b.ty with
   | TBytes | TByteArray | TArray _ -> b
+  | _ when is_view b.ty -> b
   | t -> error b.loc "%s takes a bytes, a bytearray or an array, not %s" what (ty_name t)
+
+(* A memoryview's method for struct (stdlib/snakehead_memoryview.py) *)
+let of_view name (v : expr) args =
+  match v.ty with
+  | TClass c ->
+    let m = Option.get (find_method c name) in
+    mk (Call (Method m, v :: args, List.init (1 + List.length args) Fun.id)) m.msig.ret v.loc
+  | _ -> assert false
+
+(* The [total] bytes at [at] of a view: a bytes to read them from, and where they are in it. Those of a view of a
+   bytes are read in place, those of a bytearray's as they are at this moment. *)
+let window hold loc (v : expr) (at : expr) total =
+  let b, s = hold "window" (of_view "_window" (again v) [ again at; int loc total ]) in
+  let from, t = hold "from" (of_view "_window_from" (again v) [ again at ]) in
+  (b, from, [ s; t ])
 
 (* What the items are read from: a bytearray or an array as it is at one moment, other threads or not *)
 let snapshot h loc (b : expr) =
@@ -221,6 +237,7 @@ let snapshot h loc (b : expr) =
 let size_of loc (b : expr) =
   match b.ty with
   | TArray _ -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::structs::byte_length")) TInt loc [ b ]
+  | TClass _ -> of_view "_byte_count" b []
   | _ -> len loc b
 
 let index what (x : expr) =
@@ -249,7 +266,10 @@ let expand h loc name (l : layout) (args : expr list) =
     arity loc name 1 1 n;
     let b, s = hold "buffer" (snapshot h loc (buffer name (List.hd args))) in
     let at, t = hold "at" (h.call "_exact" [ size_of loc b; int loc l.total ]) in
-    whole h loc [ s; t ] (tuple h loc l b at)
+    if is_view b.ty then
+      let b, from, w = window hold loc b at l.total in
+      whole h loc (s :: t :: w) (tuple h loc l b from)
+    else whole h loc [ s; t ] (tuple h loc l b at)
   | "unpack_from", _ ->
     arity loc name 1 2 n;
     let given = buffer name (List.hd args) in
@@ -258,7 +278,10 @@ let expand h loc name (l : layout) (args : expr list) =
     let off, more = if plain off then (off, []) else let o, s = hold "offset" off in (o, [ s ]) in
     let at, t = start hold loc off (fun () -> size_of loc (again b)) l.total (fun () ->
         h.call "_start" [ size_of loc (again b); again off; int loc l.total ]) in
-    whole h loc (s @ more @ t) (tuple h loc l b at)
+    if is_view b.ty then
+      let b, from, w = window hold loc b at l.total in
+      whole h loc (s @ more @ t @ w) (tuple h loc l b from)
+    else whole h loc (s @ more @ t) (tuple h loc l b at)
   | "iter_unpack", _ ->
     arity loc name 1 1 n;
     let b = buffer name (List.hd args) in
@@ -284,7 +307,7 @@ let expand h loc name (l : layout) (args : expr list) =
     (* every argument is evaluated before anything is written *)
     let into = if skip = 0 then None else match args with
         | b :: o :: _ ->
-          (match b.ty with TByteArray | TArray _ -> () | t -> error b.loc "pack_into() writes into a bytearray or an array, not %s" (ty_name t));
+          (match b.ty with TByteArray | TArray _ -> () | t when is_view t -> () | t -> error b.loc "pack_into() writes into a bytearray or an array, not %s" (ty_name t));
           let b, s = hold "buffer" b in
           let o, t = hold "offset" (index name o) in
           Some (b, o, [ s; t ])
@@ -304,8 +327,13 @@ let expand h loc name (l : layout) (args : expr list) =
        whole h loc (sets @ (make :: writes out (int loc 0)))
          (call_rt (runtime ~allocates:(Some "allocates a bytes") (CFunc "snakehead::bytes::of_view")) TBytes loc [ out ])
      | Some (b, o, first) ->
-       let at, start = start hold loc o (fun () -> size_of loc (again b)) l.total (fun () ->
-           h.call "_into_start" [ size_of loc (again b); again o; int loc l.total ]) in
+       (* (a view: the place is tested against its length, and the bytes are its bytearray's, from where it starts) *)
+       let view = b in
+       let b, open_ = if is_view b.ty then let b, s = hold "data" (of_view "_writable" (again b) []) in (b, [ s ]) else (b, []) in
+       let at, start = start hold loc o (fun () -> size_of loc (again view)) l.total (fun () ->
+           h.call "_into_start" [ size_of loc (again view); again o; int loc l.total ]) in
+       let at, start = if view == b then (at, start) else
+           let from, s = hold "from" (of_view "_place" (again view) [ at ]) in (from, open_ @ start @ [ s ]) in
        let clear = mk_stmt (ExprStmt (h.call "_write_bytes" [ b; at; int loc l.total; mk (Bytes "") TBytes loc ])) loc in
        (* CPython clears the bytes, then writes the items up to one that raises. Where every value fits, that is
           each item's write, and the bytes that hold none. *)

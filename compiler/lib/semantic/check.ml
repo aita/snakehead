@@ -3529,10 +3529,11 @@ and compare_checked fs loc ops xs =
     let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (Bytes_check.is_view x.ty && Bytes_check.is_byte_seq y.ty) || (Bytes_check.is_byte_seq x.ty && Bytes_check.is_view y.ty) ->
-    (* a memoryview and a bytes or a bytearray, by their bytes (a released view is equal to none) *)
-    let view, other, order = if Bytes_check.is_view x.ty then (x, y, [ 0; 1 ]) else (y, x, [ 1; 0 ]) in
+    (* a memoryview and a bytes or a bytearray, by their items (a released view is equal to none); a bytearray on the
+       left compares the bytes, as CPython's does *)
+    let view, other, name, order = if Bytes_check.is_view x.ty then (x, y, "_same_bytes", [ 0; 1 ]) else (y, x, "_same_as_left", [ 1; 0 ]) in
     let c = match view.ty with TClass c -> c | _ -> assert false in
-    let same = dunder_of fs loc view c "_same_bytes" [ (other.loc, other) ] ~order in
+    let same = dunder_of fs loc view c name [ (other.loc, other) ] ~order in
     if op = A.Eq then same else mk (Not same) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && find_method c "__eq__" = None && not (has_gen_eq c) ->
     (* @dataclass(eq=False): object's __eq__, identity *)
@@ -7160,6 +7161,8 @@ and ints_source fs (e : A.expr) = match e.desc with
   | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
     let v = A.mk (A.Name Hidden.elt) e.loc in
     { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+  (* (a memoryview gives its bytes, which are not its items where it is cast) *)
+  | _ when Dunders.may_iterate ~builtin:(builtin_name fs) e && Bytes_check.is_view (check_expr fs e).ty -> e
   | _ -> as_list_arg fs e
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)

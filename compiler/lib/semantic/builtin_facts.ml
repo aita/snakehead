@@ -148,3 +148,6 @@ let call bk ty loc args = call_ bk ty loc args (List.init (List.length args) Fun
 let call_rt_ info ty loc args order = mk (Call (Builtin { bk = Runtime; info }, args, order)) ty loc
 
 let call_rt info ty loc args = call_rt_ info ty loc args (List.init (List.length args) Fun.id)
+
+(* The memoryview of typed code (stdlib/snakehead_memoryview.py) *)
+let is_view = function TClass c -> c.cname = "memoryview" && c.cmod = "snakehead_memoryview" && Stdmods.is_std_module c.cmod | _ -> false

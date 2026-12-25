@@ -16,7 +16,7 @@ type chk = ?expected:ty -> A.expr -> expr
 let is_byte_seq = function TBytes | TByteArray -> true | _ -> false
 
 (* The built-in memoryview (stdlib/snakehead_memoryview.py) *)
-let is_view = function TClass c -> c.cname = "memoryview" && c.cmod = "snakehead_memoryview" && Stdmods.is_std_module c.cmod | _ -> false
+let is_view = Builtin_facts.is_view
 
 (* A bytes-like argument that is a memoryview: its bytes, which the runtime's functions take *)
 let bytes_of_view (x : expr) =

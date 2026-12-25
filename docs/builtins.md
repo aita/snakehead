@@ -436,7 +436,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
   `tests/cases/bytes_unions.py`.
 
-**memoryview** of a `bytes`, a `bytearray` or a `memoryview`: format `"B"`, one dimension (`stdlib/snakehead_memoryview.py`;
+**memoryview** of a `bytes`, a `bytearray` or a `memoryview`, of one dimension and of ints (`stdlib/snakehead_memoryview.py`;
 [design/span.md](design/span.md), section 3).
 - Items, stores, slices and their assignment without a copy of the rest, `len`, iteration, `in`, `==` and `!=` also with a `bytes` or a `bytearray`,
   `hash` of a read-only one, `tobytes`, `tolist`, `hex` with a separator, `index`, `count`, `toreadonly`, `release`, `with`, and the attributes.
@@ -444,7 +444,11 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
 - Taken where a bytes-like object is: `bytes(v)`, `ba += v`, `ba[a:b] = v`, `b.find(v)`, `int.from_bytes(v)`. That copies the bytes of a
   bytearray's view.
 - A view of a bytearray follows it when it is resized, where CPython raises `BufferError` ([differences.md](differences.md)).
-- Not yet: `cast`, a slice with a step, a view of an `array.array`, `struct` and files over a view, and dynamic code.
+- `cast` between bytes and ints of a size (`b B h H i I l L q Q n N`), in one dimension: `v[i]` is an `int`. A view of floats, characters or bools
+  raises `NotImplementedError` (`tests/cases/memoryview_cast.py`).
+- `struct`'s `unpack`, `unpack_from` and `pack_into`: of a view of a `bytes` in place, of a bytearray's view the format's bytes are copied first
+  (`tests/cases/struct_memoryview.py`).
+- Not yet: a slice with a step, a view of an `array.array`, files over a view, `iter_unpack`, and dynamic code.
 
 **Left out** (each an error that says so):
 - the buffer protocol (snakehead.ffi's `from_buffer` lends a bytearray's bytes to C without a copy);

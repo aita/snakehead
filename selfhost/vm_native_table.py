@@ -528,6 +528,8 @@ KNOWN = {
     "view.item": True,
     "view.new": True,
     "view.store": True,
+    "view.store_word": True,
+    "view.word": True,
     "vm.collect": True,
     "vm.live_bytes": True,
 }
@@ -673,6 +675,8 @@ CALLS = {
     "snakehead::undeclined": "undeclined",
     "snakehead::views::item": "view.item",
     "snakehead::views::store": "view.store",
+    "snakehead::views::store_word": "view.store_word",
+    "snakehead::views::word": "view.word",
     "snakehead::with_cause": "exc.with_cause",
     "snakehead::with_traceback": "exc.with_tb",
     "snakehead::write_output": "sys:$write_output",

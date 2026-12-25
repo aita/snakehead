@@ -46,6 +46,7 @@ log_values: ints past 64 bits
 long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
 memoryview_bytes: ints past 64 bits
+memoryview_cast: ints past 64 bits
 neg_of_big_part: ints past 64 bits
 number_space: ints past 64 bits
 numdecimal: decimal needs ints of any size

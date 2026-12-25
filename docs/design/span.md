@@ -67,6 +67,9 @@ three are one load or store already for a `bytes`; over a view the store needs n
 |---|---|
 | `v[i]` in a loop, of a `bytes`; of a `bytearray` | 2.4; 2.7 |
 | `v[i] = n` (`ba[i] = n`: 1.2) | 3.3 |
+| `v.cast("I")[i]`; stored | 4.4; 9 |
+| `struct.unpack_from("<I", v, i)` of a view of a `bytes` (of the `bytes`: 0.9); of a `bytearray` | 7.2; 34 |
+| `struct.pack_into("<I", v, i, n)` (into the `bytearray`: 1.2) | 6.5 |
 | a slice of 8 bytes and one item of it | 33 |
 | `a[i]` of an `array.array("B")` | 2.4 |
 | `b[i]` of a `bytes`, proven to be inside | 0.15 |
@@ -122,7 +125,7 @@ The module of CPython, on Linux, macOS and Windows: `mmap(fileno, length, access
 | | Step | Done when |
 |---|---|---|
 | 1 | `memoryview` of `bytes` and `bytearray`, format `"B"`: read, write, slice, copy; the VM too | **built** |
-| 2 | `cast`, `array.array`, `struct` and `int.from_bytes` over views, files and sockets | patching words in place is as fast as reading them (1.3 ns now, for the lock) |
+| 2 | `cast` to ints and `struct` over views: **built**. Then `array.array`, files and sockets | patching words in place is as fast as reading them (1.3 ns now, for the lock) |
 | 3 | `mmap` | `readelf -s` in Snakehead reads a 100 MB file without copying it |
 | 4 | `Span[T]` of numbers, the support package's `Span` over `memoryview` | mypy `--strict`, the same results under CPython |
 | 5 | `Span` of records | with the records |

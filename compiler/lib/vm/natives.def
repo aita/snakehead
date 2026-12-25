@@ -543,5 +543,7 @@ view.dict
 view.item = snakehead::views::item
 view.new
 view.store = snakehead::views::store
+view.store_word = snakehead::views::store_word
+view.word = snakehead::views::word
 vm.collect = snakehead::request_collection
 vm.live_bytes

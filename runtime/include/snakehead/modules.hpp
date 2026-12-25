@@ -614,6 +614,61 @@ SNAKEHEAD_INLINE bool store(const bytearray& data, structs::At start, structs::A
     return at >= 0 && data.set_if_there(at, static_cast<std::uint8_t>(value.value()));
 }
 
+// The items of a cast view: words of this machine's order. Their kind is their size, 1, 2, 4 or 8, below zero for a
+// signed one. `use` is called with a word of the size, and with the type that the item has.
+template <class F>
+SNAKEHEAD_INLINE auto of_kind(std::int64_t kind, F use)
+{
+    switch (kind) {
+    case -1: return use(std::int8_t{});
+    case 2: return use(std::uint16_t{});
+    case -2: return use(std::int16_t{});
+    case 4: return use(std::uint32_t{});
+    case -4: return use(std::int32_t{});
+    case 8: return use(std::uint64_t{});
+    case -8: return use(std::int64_t{});
+    default: return use(std::uint8_t{});
+    }
+}
+
+// -1 also where the index is outside: the caller looks whether it is
+SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, bool follows, structs::At start, structs::At stop, structs::At kind, Int index)
+{
+    return of_kind(kind.value(), [&](auto w) -> Int {
+        constexpr std::int64_t size = sizeof w;
+        const std::int64_t end = follows ? std::min(stop.value(), data.size().value()) : stop.value();
+        const std::int64_t i = place(0, (end - start.value()) / size, index);
+        if (i < 0)
+            return Int(-1);
+        const std::int64_t at = start.value() + i * size;
+        unsigned char raw[size];
+        if (!follows)
+            std::memcpy(raw, ByteView(fixed).data + at, size);
+        else if (!data.template load_if_there<size>(at, raw)) [[unlikely]]
+            return Int(-1);
+        std::memcpy(&w, raw, size);
+        if constexpr (std::is_unsigned_v<decltype(w)>)
+            return Int::from_u64(w);
+        else
+            return Int::fit(static_cast<std::int64_t>(w));
+    });
+}
+
+// A value that fits the kind
+SNAKEHEAD_INLINE bool store_word(const bytearray& data, structs::At start, structs::At stop, structs::At kind, Int index, Int value)
+{
+    return of_kind(kind.value(), [&](auto w) -> bool {
+        constexpr std::int64_t size = sizeof w;
+        const std::int64_t i = place(0, (std::min(stop.value(), data.size().value()) - start.value()) / size, index);
+        if (i < 0)
+            return false;
+        w = static_cast<decltype(w)>(value.low_bits());
+        unsigned char raw[size];
+        std::memcpy(raw, &w, size);
+        return data.template store_if_there<size>(start.value() + i * size, raw);
+    });
+}
+
 }  // namespace snakehead::views
 
 // time (snakehead/stdlib/time.py declares these with @cpp): the monotonic clock (perf_counter and

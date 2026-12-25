@@ -2169,6 +2169,8 @@ constexpr NativeEntry native_table[] = {
     {"struct.byte_length", NV(x) *r = wI(snakehead::structs::byte_length(bview(a[0]))); NE},
     {"view.item", NV(x) *r = wI(snakehead::views::item(bytes::of_object(static_cast<BytesObject*>(a[0].p)), ba(a[1]), a[2].i != 0, iv(a[3]), iv(a[4]), iv(a[5]))); NE},
     {"view.store", NV(x) *r = wi(snakehead::views::store(ba(a[0]), iv(a[1]), iv(a[2]), iv(a[3]), iv(a[4])) ? 1 : 0); NE},
+    {"view.word", NV(x) *r = wI(snakehead::views::word(bytes::of_object(static_cast<BytesObject*>(a[0].p)), ba(a[1]), a[2].i != 0, iv(a[3]), iv(a[4]), iv(a[5]), iv(a[6]))); NE},
+    {"view.store_word", NV(x) *r = wi(snakehead::views::store_word(ba(a[0]), iv(a[1]), iv(a[2]), iv(a[3]), iv(a[4]), iv(a[5])) ? 1 : 0); NE},
     {"struct.number", NV(x) *r = struct_number(a[0], iv(a[1]).value()); NE},
     {"struct.native_long", NV(x) *r = wI(snakehead::structs::native_long()); NE},
     {"struct.native_pointer", NV(x) *r = wI(snakehead::structs::native_pointer()); NE},

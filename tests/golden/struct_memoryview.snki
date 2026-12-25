@@ -1,0 +1,12 @@
+snakehead-interface 1
+module struct_memoryview (struct_memoryview.py)
+imports snakehead_memoryview struct_
+def error(what: str, f: Callable[[], Any]) -> None: may raise ZeroDivisionError, RecursionError; may allocate
+def put(v: memoryview, at: int, x: int) -> int: may raise TypeError, ValueError, ZeroDivisionError, struct.error, RecursionError; may allocate; escapes at, x
+def put_two(v: memoryview, x: int, y: int) -> int: may raise TypeError, ValueError, ZeroDivisionError, struct.error, RecursionError; may allocate; escapes x, y
+def reads(v: memoryview) -> None: may raise ValueError, ZeroDivisionError, struct.error, IndexError, NotImplementedError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes v
+def writes(a: bytearray) -> None: may raise TypeError, ValueError, ZeroDivisionError, struct.error, NotImplementedError, Exception, RecursionError, KeyboardInterrupt; may allocate; escapes a
+def main() -> None: may raise ValueError, ZeroDivisionError, struct.error, IndexError, NotImplementedError, TypeError, RecursionError, KeyboardInterrupt, Exception; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, IndexError, NotImplementedError, RecursionError, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, IndexError, NotImplementedError, RecursionError, KeyboardInterrupt, Exception; may allocate
+cpp-interface 7635a49ad69defd758e1d47ee01d4180
