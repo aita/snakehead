@@ -152,6 +152,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     program's is held.
   - `gc.freeze()` collects, then keeps what is alive until `gc.unfreeze()`; `gc.get_freeze_count()` counts the collector's objects, so its number is not
     CPython's. In a board's compiled program no collection looks at what is frozen ([design/freeze.md](design/freeze.md)); elsewhere nothing else changes.
+    Use it once a large scene is made of which a frame changes little: where nearly all of its objects are changed again and again, collections take as long as
+    without it, or longer.
   - Refused, each with its reason: `get_count`, `get_stats`, the thresholds, `get_objects`, `callbacks`,
     `garbage` and the rest, which say how CPython's own collector works.
 - **The log library** (`from snakehead import log`, or names of it `from snakehead.log import Record`; `stdlib/_snakehead_log.py`, which

@@ -29,7 +29,7 @@ stores one into the scene: into the same 20 objects in turn, or into all of them
 | 1,500 | 52 ms | 7.0 ms | 78 ms | 69 ms |
 
 - **What the pause depends on** is no longer the scene, but the arena's size (the sweep) and what is not frozen: the frame's garbage and the objects changed since.
-- **A scene all of whose objects change** gains nothing. It loses little.
+- **When to use it:** once a large scene is made of which a frame changes little. One all of whose objects change again and again gains nothing or loses: 66 ms for 55 at 800 objects.
 - **The mean frame** is 10% longer at 50 objects (1.09 ms for 0.99), as each store asks whether its holder is frozen, and shorter where a scene is large and little of it changes (1,500: 1.07 ms for 1.21).
 - **Code:** up to 4.8 KB, only in a program that calls `freeze()`. Another's is as it was.
 - **With the collector's steps** ([mini-steps.md](mini-steps.md)) both can be built. The steps alone keep that program under 4 ms and cost more of the mean time where much is alive (1.9 ms at
