@@ -1210,6 +1210,18 @@ and quiet_syntax (e : A.expr) = match e.desc with
   | A.Slice (a, b, c) -> List.for_all (Option.fold ~none:true ~some:quiet_syntax) [ a; b; c ]
   | _ -> false
 
+(* [e] checked, where it is a `T | None` of dynamic code *)
+and none_probe fs (e : A.expr) = match check_expr fs e with x when may_be_none x -> Some x | _ -> None
+
+(* What [none] makes of a statement or an expression of dynamic code on a `T | None`, or else what [plain] does. A
+   module whose types all are known passes as typed code does, and is the same with the marker: [plain] first there *)
+and none_or_plain : 'a. (unit -> 'a option) -> (unit -> 'a) -> 'a = fun none plain ->
+  if not (types_looked_for ()) then plain ()
+  else if mixed_now () then (match none () with Some r -> r | None -> plain ())
+  else match plain () with
+    | r -> r
+    | exception (Syntax.Diag.Error _ as e) -> (match none () with Some r -> r | None -> raise e)
+
 (* An index, or a slice's bounds, evaluated into hidden locals: the statements, and the index of those *)
 and held_index fs loc (i : A.expr) =
   let part k (e : A.expr) =
@@ -1224,16 +1236,21 @@ and held_index fs loc (i : A.expr) =
 
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
-  match (if types_looked_for () && not (quiet_syntax i) then Some (check_expr fs v) else None) with
-  | Some x when may_be_none x ->
-    (* (the index is evaluated before None raises) *)
-    let o, first = hold_hidden fs loc "none_of" loc x in
-    let more, i = held_index fs loc i in
-    let r = check_subscript fs loc (a_name o.vname v.loc) i in
-    let res, last = hold_hidden fs loc "none_item" loc r in
-    mk (Comp ((first :: more) @ [ last ], res)) r.ty loc
-  | _ ->
-  let v = enum_class_value fs (settle (Raises "'NoneType' object is not subscriptable") (check_expr fs v)) in
+  if quiet_syntax i then check_subscript_of fs loc v i
+  else none_or_plain (fun () ->
+      Option.map (fun x ->
+          (* (the index is evaluated before None raises) *)
+          let o, first = hold_hidden fs loc "none_of" loc x in
+          let more, i = held_index fs loc i in
+          let r = check_subscript fs loc (a_name o.vname v.loc) i in
+          let res, last = hold_hidden fs loc "none_item" loc r in
+          mk (Comp ((first :: more) @ [ last ], res)) r.ty loc) (none_probe fs v))
+      (fun () -> check_subscript_of fs loc v i)
+
+and check_subscript_of fs loc (v : A.expr) (i : A.expr) =
+  let v = check_expr fs v in
+  if may_be_none v && not (quiet_syntax i) then error loc "this value may be None: test `is not None` first";
+  let v = enum_class_value fs (settle (Raises "'NoneType' object is not subscriptable") v) in
   let index what = [ (i, Raises (what ^ " indices must be integers or slices, not NoneType")) ] in
   let uses = match v.ty with
     | TStr -> [ (i, Raises "string indices must be integers, not 'NoneType'") ]
@@ -11135,9 +11152,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     List.iter (fun n -> if not (List.mem n fs.nonlocals) then error loc "nonlocal %s outside a nested function" n) names;
     []
   | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } as t ] ->
-    (match none_place fs loc t "'NoneType' object does not support item deletion" with
-     | Some (pre, place) -> pre @ check_stmt fs { A.s = A.Delete [ place ]; sloc = loc }
-     | None -> del_slice fs loc v lo hi st)
+    none_or_plain (fun () ->
+        Option.map (fun (pre, place) -> pre @ check_stmt fs { A.s = A.Delete [ place ]; sloc = loc })
+          (none_place fs loc t "'NoneType' object does not support item deletion"))
+      (fun () -> del_slice fs loc v lo hi st)
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
     when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_property m | _ -> false) ->
@@ -11648,10 +11666,9 @@ and narrowed_container fs (target : A.expr) =
    T and changed; another's result is stored where it was *)
 and none_target fs loc (target : A.expr) op (value : A.expr) =
   let quiet = match target.desc with A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true | _ -> false in
-  if not (types_looked_for () && quiet) then None else
-  let x = check_expr fs target in
+  Option.bind (if quiet then none_probe fs target else None) @@ fun x ->
   match but_none x.ty with
-  | Some t when may_be_none x && (match t with TInt | TFloat | TStr | TBytes | TTuple _ | TTupleOf _ | TList _ | TByteArray | TDict _ | TSet _ -> true | _ -> false) ->
+  | Some t when (match t with TInt | TFloat | TStr | TBytes | TTuple _ | TTupleOf _ | TList _ | TByteArray | TDict _ | TSet _ -> true | _ -> false) ->
     let st s = { A.s; sloc = loc } in
     let before, first = hold_hidden fs loc "none_before" loc x in
     let given = as_bound (check_expr fs ?expected:(match t with TList _ when op = A.Add && list_display value -> Some t | _ -> None) value) in
@@ -11674,12 +11691,10 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   match enum_member_set fs loc target (inplace_call loc op target value) with
   | Some raised -> raised
   | None ->
-  match none_place fs loc target "'NoneType' object is not subscriptable" with
-  | Some (pre, place) -> pre @ check_aug_assign fs loc place op value
-  | None ->
-  match none_target fs loc target op value with
-  | Some stmts -> stmts
-  | None ->
+  none_or_plain (fun () ->
+      match none_place fs loc target "'NoneType' object is not subscriptable" with
+      | Some (pre, place) -> Some (pre @ check_aug_assign fs loc place op value)
+      | None -> none_target fs loc target op value) @@ fun () ->
   match dyn_class_target fs target with
   | Some var ->
     let v = as_bound (check_any fs value) in
@@ -13443,9 +13458,8 @@ and del_slice fs loc (v : A.expr) lo hi st =
 (* del d[k] and del xs[i] *)
 and del_item fs loc (t : A.expr) =
   let one s = [ mk_stmt s loc ] in
-  match none_place fs loc t "'NoneType' object does not support item deletion" with
-  | Some (pre, place) -> pre @ del_item fs loc place
-  | None ->
+  none_or_plain (fun () ->
+      Option.map (fun (pre, place) -> pre @ del_item fs loc place) (none_place fs loc t "'NoneType' object does not support item deletion")) @@ fun () ->
   match t.desc with
   | A.Subscript (dv, kx) when dynamic_now () && (check_expr fs dv).ty = TAny ->
     one (ExprStmt (dyn "delitem" TNone loc [ check_expr fs dv; as_bound (check_any fs kx) ]))
@@ -14385,10 +14399,8 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
    place. None for another target *)
 and none_place fs loc (target : A.expr) text =
   match target.desc with
-  | A.Subscript (c, k) when types_looked_for () ->
-    let x = check_expr fs c in
-    if not (may_be_none x) then None
-    else begin
+  | A.Subscript (c, k) ->
+    Option.bind (none_probe fs c) @@ fun x -> begin
       let hold what (x : expr) = let (v : var), s = hold_hidden fs loc ("none_" ^ what) loc x in (v, s) in
       let settled (x : expr) before k =
         let v, s = hold "held" (settle (Raises text) x) in
@@ -14403,9 +14415,11 @@ and none_place fs loc (target : A.expr) text =
 
 and assign_item fs loc (target : A.expr) (value : A.expr) = into_none_place fs loc target value assign_item_
 and into_none_place fs loc (target : A.expr) (value : A.expr) store =
-  match none_place fs loc target "'NoneType' object does not support item assignment" with
-  | Some (pre, place) when quiet_syntax value -> pre @ store fs loc place value
-  | Some (pre, place) ->
+  none_or_plain (fun () -> Option.map (into_place fs loc value store) (none_place fs loc target "'NoneType' object does not support item assignment"))
+    (fun () -> store fs loc target value)
+and into_place fs loc (value : A.expr) store (pre, (place : A.expr)) =
+  if quiet_syntax value then pre @ store fs loc place value
+  else
     (* (the value is evaluated first, for the items' type) *)
     let item = match (match place.desc with A.Subscript (c, _) -> (check_expr fs c).ty | _ -> TNone) with
       | TList _ as xs when (match place.desc with A.Subscript (_, { desc = A.Slice _; _ }) -> true | _ -> false) -> if list_display value then Some xs else None
@@ -14414,7 +14428,6 @@ and into_none_place fs loc (target : A.expr) (value : A.expr) store =
       | _ -> None in
     let v, first = hold_hidden fs loc "none_value" value.loc (as_bound (check_expr fs ?expected:item value)) in
     (first :: pre) @ store fs loc place (a_name v.vname value.loc)
-  | None -> store fs loc target value
 
 and assign_item_ fs loc (target : A.expr) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
