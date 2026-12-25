@@ -139,15 +139,26 @@ def put(at: i64, data: bytes) -> None:
 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
 
 
+# The first n bytes of `new`, to `at` of what a view's `where` says; False where there are not so many
+@cpp("snakehead::views::fill_from", raises=False, allocates=None)
+def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
+
+
+# Of several threads that release one view, True for one
+@cpp("snakehead::views::last_use", raises=False, allocates=None)
+def _last_use(live: bytearray, /) -> bool: ...
+
+
 @final
 class memoryview:
-    __slots__ = ("_fixed", "_data", "_where", "_export", "_start", "_stop", "_kind", "_format", "_readonly", "_released", "_hash")
+    __slots__ = ("_fixed", "_data", "_where", "_export", "_live", "_start", "_stop", "_kind", "_format", "_readonly", "_released", "_hash")
 
     def __init__(self, object: bytes | bytearray | memoryview | Memory) -> None:
         self._fixed = b""
         self._data = _NOTHING
         self._where = _FIXED
-        self._export: list[Export] | None = None   # (empty once it is released: one pop() has it, of two threads')
+        self._export: Export | None = None
+        self._live = _NOTHING
         self._start = i64(0)
         self._stop = i64(0)
         self._kind = i64(1)
@@ -166,7 +177,8 @@ class memoryview:
         elif isinstance(object, Memory):
             export = object._exported()
             self._where = _MAPPED
-            self._export = [export]
+            self._export = export
+            self._live = bytearray(b"\1")
             self._start = export.start
             self._stop = export.stop
             self._readonly = export.readonly
@@ -178,11 +190,12 @@ class memoryview:
         self._fixed = v._fixed
         self._data = v._data
         self._where = v._where
-        if v._export is not None:
-            export = v._shared()
-            if not export._count(1):
+        export = v._export
+        if export is not None:
+            if v._released or not export._count(1):
                 raise ValueError(_RELEASED)
-            self._export = [export]
+            self._export = export
+            self._live = bytearray(b"\1")
         self._start = start
         self._stop = stop
         self._kind = v._kind
@@ -195,11 +208,10 @@ class memoryview:
 
     def _shared(self) -> Export:
         """Of a Memory: what holds it"""
-        held = self._export
-        if held is not None:
-            for export in held:
-                return export
-        raise ValueError(_RELEASED)
+        export = self._export
+        if export is None or self._released:
+            raise ValueError(_RELEASED)
+        return export
 
     def _length(self) -> int:
         """The items there are now."""
@@ -505,7 +517,7 @@ class memoryview:
     def _packed(self, at: int, data: bytearray) -> None:
         """What pack_into(), of the offset at, wrote into what _writable() gave"""
         if self._where == _MAPPED:
-            self._fill(self._start + i64(at if at >= 0 else at + self._byte_count()), bytes(data))
+            self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
 
     def _writable(self, size: int) -> bytearray:
         if self._readonly:
@@ -518,8 +530,19 @@ class memoryview:
             raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
         data = bytearray(self._length() * self._width())
         n = readinto(data)
-        self._fill(self._start, bytes(data[:n]))
+        self._fill_from(self._start, data, n)
         return n
+
+    def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
+        """_fill(), of the first bytes of a bytearray made for it"""
+        export = self._export
+        if export is not None:
+            export._hold()
+        there = _fill_from(self._data, self._where, start, data, i64(n))
+        if export is not None:
+            export._let_go()
+        if not there:
+            raise ValueError("the buffer became shorter while it was written")
 
     # -- its end
 
@@ -527,12 +550,8 @@ class memoryview:
         self._released = True
         self._readonly = True
         self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
-        held = self._export
-        if held is not None:
-            try:
-                export = held.pop()
-            except IndexError:
-                return
+        export = self._export
+        if export is not None and _last_use(self._live):
             export._count(-1)   # (after _stop: close() may come from here on)
 
     def __enter__(self) -> memoryview:

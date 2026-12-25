@@ -823,7 +823,7 @@ void at_safe_point() noexcept
         self->passed.store(world().passes.load(std::memory_order_acquire), std::memory_order_release);
 }
 
-void wait_for_readers() noexcept
+bool wait_for_readers() noexcept
 {
     const Record* me = self;
     World& w = world();
@@ -831,7 +831,7 @@ void wait_for_readers() noexcept
     {
         std::lock_guard<std::mutex> hold(w.lock);
         if (w.first == nullptr || (w.first == me && me->next == nullptr))
-            return;
+            return true;
         mine = w.passes.fetch_add(1, std::memory_order_acq_rel) + 1;
         w.passes_waited += 1;
         snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_pass, std::memory_order_seq_cst);
@@ -839,11 +839,12 @@ void wait_for_readers() noexcept
             if (r != me && r->due != nullptr)
                 snakehead::gc::ask_to_stop(*r->due);   // (its next allocation is a safe point)
     }
+    bool all = false;
     {
         const Blocked waiting;   // (another thread may stop the world, or wait for this one, meanwhile)
         const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
-        for (;;) {
-            bool all = true;
+        while (!(interrupt_pending() && takes_interrupts())) {
+            all = true;
             {
                 std::lock_guard<std::mutex> hold(w.lock);
                 for (Record* r = w.first; r != nullptr; r = r->next) {
@@ -870,6 +871,7 @@ void wait_for_readers() noexcept
     std::lock_guard<std::mutex> hold(w.lock);
     if (--w.passes_waited == 0)
         snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_pass, std::memory_order_seq_cst);
+    return all;
 }
 
 void stopping_point(bool rooted) noexcept

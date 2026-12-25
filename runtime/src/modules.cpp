@@ -387,10 +387,42 @@ bool put_into(const bytearray& data, structs::At at, const bytes& from)
     return true;
 }
 
-void wait_for_readers()
+bool wait_for_readers()
 {
 #if defined(SNAKEHEAD_THREADS)
-    threading::wait_for_readers();
+    return threading::wait_for_readers();
+#else
+    return true;
+#endif
+}
+
+bool fill_from(const bytearray& data, structs::At where, structs::At at, const bytearray& from, structs::At n)
+{
+    const auto count = static_cast<std::uint64_t>(n.value());
+    const auto& source = from.object()->items;
+    if (n.value() < 0 || at.value() < 0 || count > source.size())
+        return false;
+    if (where.value() == at_address) {
+        if (count != 0)
+            std::memcpy(address(at.value()), source.begin(), count);
+        return true;
+    }
+    const LockedWrite hold(data.object());
+    auto& items = data.object()->items;
+    if (static_cast<std::uint64_t>(at.value()) + count > items.size())
+        return false;
+    if (count != 0)
+        std::memcpy(items.begin() + at.value(), source.begin(), count);
+    return true;
+}
+
+bool last_use(const bytearray& live)
+{
+    std::uint8_t& one = *live.object()->items.begin();
+#if defined(SNAKEHEAD_THREADS)
+    return detail::word_ref(one).exchange(std::uint8_t{0}, std::memory_order_acq_rel) != 0;
+#else
+    return std::exchange(one, std::uint8_t{0}) != 0;
 #endif
 }
 

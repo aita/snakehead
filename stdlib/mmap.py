@@ -58,7 +58,7 @@ _READ_ONLY = "mmap can't modify a readonly memory map."
 
 
 @cpp("snakehead::views::wait_for_readers", raises=False, allocates=None, waits=True)
-def _wait_for_readers() -> None: ...
+def _wait_for_readers() -> bool: ...
 
 
 class _Views(Export):
@@ -360,7 +360,9 @@ class mmap(Memory):
             raise BufferError("cannot close exported pointers exist")
         if r == 2:
             # Views were made of it, and all are released: another thread may be in the read of an item yet.
-            _wait_for_readers()
+            # (Ctrl+C ends the wait: the mapping is closed then, and its memory goes with a further close() or the object.)
+            while not _wait_for_readers():
+                check_signals()
             lib.map_unmap(self._map)
 
     def __enter__(self) -> mmap:

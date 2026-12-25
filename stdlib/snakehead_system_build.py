@@ -2899,8 +2899,10 @@ static int64_t map_close(sys_map *m)
     int64_t r = 1;
     sys_enter();
     if (m->at == NULL) {
+        if (m->base != NULL && m->shown)   /* (another thread's close() is in the wait, or an interrupt ended it) */
+            r = 2;
         sys_leave();
-        return 1;
+        return r;
     }
     if (m->pins > 0)
         r = -1;
@@ -2917,7 +2919,17 @@ static int64_t map_close(sys_map *m)
     return r;
 }
 
-static void map_unmap(sys_map *m) { map_drop(m); }
+/* (once, of several close()) */
+static void map_unmap(sys_map *m)
+{
+    int64_t mine;
+    sys_enter();
+    mine = m->shown;
+    m->shown = 0;
+    sys_leave();
+    if (mine)
+        map_drop(m);
+}
 
 static void map_let_go(sys_map *m)
 {

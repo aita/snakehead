@@ -544,7 +544,9 @@ ue.start
 undeclined = snakehead::undeclined
 view.copied = snakehead::views::copied
 view.dict
+view.fill_from = snakehead::views::fill_from
 view.item = snakehead::views::item
+view.last_use = snakehead::views::last_use
 view.new
 view.put = snakehead::views::put
 view.put_into = snakehead::views::put_into

@@ -718,8 +718,15 @@ SNAKEHEAD_INLINE void put(structs::At at, const bytes& from)
 }
 // ... and into the bytearray that a view follows, at `at`: false where it has not so many bytes there (now)
 bool put_into(const bytearray& data, structs::At at, const bytes& from);
-// Until no other thread is in item(), store(), word() or store_word() of memory that no view shows any more
-void wait_for_readers();
+// Waits until no other thread is in item(), store(), word() or store_word() of memory that no view shows any more.
+// False: a request to interrupt came first
+bool wait_for_readers();
+// The first n bytes of `from` (which no other thread has), to where a view writes them: at an address, or into its
+// bytearray. False where there are not so many bytes
+bool fill_from(const bytearray& data, structs::At where, structs::At at, const bytearray& from, structs::At n);
+// Of several threads that release one view, true for one: `live` holds a byte, 1 until then. (Atomic with --threads=racy
+// too: what is counted wrongly would be unmapped under a view.)
+bool last_use(const bytearray& live);
 
 }  // namespace snakehead::views
 
