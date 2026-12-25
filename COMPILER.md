@@ -89,6 +89,7 @@ note and the sections above disagree about what is built, the sections above are
 | Threads: an owner for shared objects (proposed) | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
+| One grammar for two parsers: a trial of polypact (experiment) | [docs/design/parser-generator.md](docs/design/parser-generator.md) |
 | Self-hosting: porting the checker | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
 | Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
