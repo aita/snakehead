@@ -974,6 +974,22 @@ bool same_key(const K& a, const K& b)
         return false;
 }
 
+// The hash of a dict's key in its table. A dict's order is that of its insertions, so nothing shows this one: an
+// object of a class that hashes by identity has its address here, mixed, where the collector moves nothing. A set's
+// order comes of the hash, and hash() and id() print it: they keep the collector's number (element_hash), which is the
+// same in each run, as an address is not. (Code that shares its tables with the VM hashes as the VM does.)
+template <class K>
+SNAKEHEAD_INLINE std::int64_t place_hash(const K& key)
+{
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_VM_BORDER)
+    if constexpr (requires { hashes_by_identity(key); }) {
+        const std::uint64_t h = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(key)) * 0x9e3779b97f4a7c15ULL;
+        return static_cast<std::int64_t>(h ^ (h >> 32));
+    } else
+#endif
+        return element_hash(key);
+}
+
 // The table under a dict whose keys may run the program's __hash__ and __eq__: CPython 3.14's
 // (Objects/dictobject.c), so that the calls are CPython's. The hash is taken once an operation
 // and kept with the entry, and __eq__ is called only of a key of the same hash that is not the
@@ -1010,7 +1026,7 @@ struct HashedTable {
     // The position of key's entry, or -1 (also with an exception pending).
     std::int64_t find(const K& key) const
     {
-        const std::int64_t h = element_hash(key);   // (of an empty dict too: a __hash__ runs)
+        const std::int64_t h = place_hash(key);   // (of an empty dict too: a __hash__ runs)
         return raised() ? -1 : find(key, h);
     }
     std::int64_t find(const K& key, std::int64_t h) const
@@ -1072,7 +1088,7 @@ struct HashedTable {
     template <class Lock, class F>
     void locked(const K& key, F&& f, Asked = {})
     {
-        const std::int64_t h = element_hash(key);
+        const std::int64_t h = place_hash(key);
         if (!raised())
             locked_hashed<Lock>(key, static_cast<std::uint64_t>(h), f);
     }
@@ -1157,7 +1173,7 @@ struct HashedTable {
     // Insert or replace (a replaced key keeps its position)
     void insert(const K& key, V value)
     {
-        const std::int64_t h = element_hash(key);
+        const std::int64_t h = place_hash(key);
         if (!raised())
             insert(key, std::move(value), h);
     }
@@ -1178,7 +1194,7 @@ struct HashedTable {
     // exception pending
     std::int64_t find_or_insert(const K& key, V value)
     {
-        const std::int64_t h = element_hash(key);
+        const std::int64_t h = place_hash(key);
         if (raised())
             return -1;
         const std::int64_t at = find(key, h);

@@ -36,6 +36,7 @@ struct K : Object {
 inline std::uint64_t hash_key(K* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(K* a, K* b) { return a == b; }
+inline void hashes_by_identity(K*) {}
 
 // L12: class H:
 struct H : Object {
