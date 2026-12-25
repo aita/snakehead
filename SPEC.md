@@ -1048,6 +1048,9 @@ Each is tested against a mock host first (`tests/hosts`).
      - compiled code and the VM in one program: the lists, strs and ints are the runtime's in both already, an `Any` is converted at the border, and a loaded module, which is dynamic code, uses the program's objects through it. One form of `Any` for both is a question of speed, for later;
      - then `importlib.import_module` in a compiled program.
   6. Inline caches for the operations on `Any` in compiled code.
+     - **No program slower than under PyPy** (decided, 2026-12-25), for code without a hint, unchanged. The measure is the Python programs of [are-we-fast-yet](https://github.com/smarr/are-we-fast-yet), which
+       has the same programs in other languages, so that a table stands beside C++, Java and JavaScript too; with them pyperformance's programs that compile. Times are of runs long enough for PyPy's JIT, the best
+       iteration of several, never the start alone. What needs the analysis of the whole program that is planned for 0.5 may stay behind until then, and is named with its figure.
   7. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
   8. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
   - Where there is room: ranges over the whole program, or `pickle`. Between them: the secret of the hashes, and the documentation for users.
