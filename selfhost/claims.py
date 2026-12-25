@@ -284,6 +284,7 @@ class Claims:
     def enter(self, module: str) -> None:
         self.file = self.files.get(module, "")
         self.module = module
+        self.effects.module = module  # (an unset variable of another module is no name there but an attribute)
 
     # -- @noalloc --
 
