@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "pedantic"
 
-TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore"]
+TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped"]
 
 # A project file, options, and what the error says
 WRONG = [

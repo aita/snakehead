@@ -1,0 +1,8 @@
+$ (no option)
+exit 0
+
+$ --pedantic
+exit 0
+
+$ --pedantic --untyped-warnings=warn
+exit 0

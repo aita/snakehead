@@ -70,7 +70,8 @@ Python imports them; the option replaces the project file's.
 
 `check --show-inferred` prints the types found, and for each module how many of its names without hints are `Any`s;
 `SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all,
-often gives the code after it its types back. Five small programs without hints (`bench/dynamic`), in seconds; every
+often gives the code after it its types back. `check --untyped-warnings=warn` names them, one for each cause, with the
+hint to write (differences.md, "Warnings"); `--pedantic` makes them errors. Five small programs without hints (`bench/dynamic`), in seconds; every
 name of them has a type:
 
 | | fib | loop | lists | floats | attrs |

@@ -50,9 +50,9 @@ let format ~file (loc : Ast.loc) msg =
    what CPython would not (an int converted where a float is expected prints 2.0); [May_diff]: it may,
    depending on the run (a recursion's depth). [Raises]: code that raises whenever it runs, as it does in
    CPython (a read the order of initialisation shows always fails, D1). [Unused_ignore]: an ignore comment
-   that silences nothing. Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
+   that silences nothing. [Untyped]: a name of dynamic code whose type inference leaves open (Untyped). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
    what to write instead. *)
-type tag = Diff | May_diff | Raises | Unused_ignore
+type tag = Diff | May_diff | Raises | Unused_ignore | Untyped
 
 (* Each tag on its own: printed, off, or an error that stops the build. *)
 type mode = Warn | Off | As_error
@@ -65,6 +65,7 @@ let kinds = [
   { tag = May_diff; name = "cpython-may-diff"; heading = "may differ from CPython"; default = Warn; pedantic = false };
   { tag = Raises; name = "always-raises"; heading = "always raises"; default = Warn; pedantic = true };
   { tag = Unused_ignore; name = "unused-ignore"; heading = "unused ignore"; default = Off; pedantic = true };
+  { tag = Untyped; name = "untyped"; heading = "no type found"; default = Off; pedantic = true };
 ]
 
 let kind_of tag = List.find (fun k -> k.tag = tag) kinds

@@ -124,7 +124,7 @@ options:
   --no-modules       cpp, build, run: the header form explicitly (the default)
   --no-ast-compare   check without comparing with CPython's ast
   --pedantic         check, cpp, build, run: code that is likely broken is an error: the warnings tagged
-                     always-raises, and unused-ignore; also build(pedantic=True) in snakehead.build
+                     always-raises, unused-ignore and untyped; also build(pedantic=True) in snakehead.build
   --no-pedantic      without what the project file's build(pedantic=True) asks for
   --TAG-warnings=error|warn|off, --no-TAG-warnings
                      check, cpp, build, run: the warnings of one tag, whatever --pedantic says; also
@@ -135,6 +135,8 @@ options:
                                          (default: warn)
                        unused-ignore     a `# snakehead: ignore[TAG]` that silences nothing
                                          (default: off)
+                       untyped           names of dynamic code without a hint that inference finds
+                                         no type for (default: off)
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
                      them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
                      which every call of the program's functions may raise), "noalloc" or where

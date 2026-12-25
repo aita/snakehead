@@ -3108,6 +3108,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
   let finish p =
     notes ();
+    Untyped.warn p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     p in

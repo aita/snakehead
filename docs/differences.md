@@ -385,6 +385,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   | `cpython-may-diff` | may differ from CPython | warn | warn |
   | `always-raises` | always raises | warn | error |
   | `unused-ignore` | unused ignore | off | error |
+  | `untyped` | no type found | off | error |
 
 - `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
@@ -399,6 +400,13 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   Not judged are an ignore of a tag that is off, one in a function that nothing reaches (its body is not checked:
   `Front.judged_ignores`), and those of `stdlib/` and of installed packages. Where a warning is given for one
   target or one size of `int` alone, `ignore[cpython-diff, unused-ignore]` says so.
+- `untyped` (`compiler/ocaml/src/semantic/untyped.ml`): in dynamic code, a parameter, result, local, field or module
+  variable without a hint that is an `Any`, or holds items that are. One warning for a cause, at the first of its names,
+  with the number of the others. A cause is the error that the checker had for the names' types; what an
+  operation gives (`json.loads(s)`), or the items of a display; a call that the compiler does not see; a name that may be
+  unbound; an attribute whose name is computed. A name whose value is another's has that one's cause. Not reported: what
+  follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; a
+  function that nothing calls; the result of a lambda, which has no name; `stdlib/` and installed packages.
 - `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
   `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
   always_raises="error")`, the tags with `_` for `-`.
