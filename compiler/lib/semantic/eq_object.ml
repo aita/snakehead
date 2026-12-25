@@ -116,10 +116,18 @@ let expand (menv : Context.menv) classes =
     List.exists (fun (s : A.stmt) -> List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with
         | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__eq__") -> true
         | _ -> false)) (List.concat_map (fun s -> W.stmt_exprs s @ List.concat_map (List.concat_map W.stmt_exprs) (W.blocks s)) [ s ])) f.body in
+  (* In a module of dynamic code `other: object` is an Any already, and __eq__ itself is asked of every value, but where it
+     overrides one that took its class so (Decl.declare_method) *)
+  let takes_any (c : cls) =
+    Hashtbl.mem Types.dynamic_mods c.cmod
+    && (match Option.bind c.base (fun b -> find_method b "__eq__") with
+        | Some { mcls; msig = { params = [ { pty = TClass _; _ } ]; _ }; _ } -> mcls.chost <> None || mcls.cbuiltin
+        | _ -> true) in
   let wants (c : cls) (f : A.funcdef) =
     (match f.fargs.posonlyargs @ f.fargs.args with
      | [ _; { annotation = Some { desc = A.Name "object"; _ }; _ } ] -> true
      | _ -> false)
+    && not (takes_any c)
     && f.fargs.vararg = None && f.fargs.kwonlyargs = [] && f.fargs.kwarg = None
     && ((match c.base with Some b -> has (generic_of b) | None -> false)
         (* (super().__eq__(other) of a base without one has nothing to call) *)
