@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -150,14 +151,22 @@ def main() -> int:
             return 1
         found = [w for w in written if w.exists()]
         print(f"{len(found)} programs of {len(sources)}, {len(SNIPPETS)} of them written here")
-        listed = out / "list"
-        listed.write_text("".join(f"{w}\n" for w in found), encoding="utf-8")
+        parts = max(1, os.cpu_count() or 1)
+
+        def replay(cmd: list[str], k: int) -> subprocess.CompletedProcess[str]:
+            """Every `parts`-th program: one process takes long."""
+            listed = out / f"list.{k}"
+            listed.write_text("".join(f"{w}\n" for w in found[k::parts]), encoding="utf-8")
+            return subprocess.run([*cmd, str(listed)], capture_output=True, text=True, env=env)
+
         for side, cmd in sides.items():
-            r = subprocess.run([*cmd, str(listed)], capture_output=True, text=True, env=env)
-            for w, s in reversed(list(zip(written, sources))):
-                r.stdout = r.stdout.replace(f"{w}:", f"{s}:")
-            print(f"{side}: {r.stdout[-6000:].strip()}{r.stderr[-3000:]}")
-            ok &= r.returncode == 0 and "0 not ported" in r.stdout
+            with ThreadPoolExecutor(parts) as pool:
+                ends = list(pool.map(lambda k: replay(cmd, k), range(parts)))
+            for r in ends:
+                for w, s in reversed(list(zip(written, sources))):
+                    r.stdout = r.stdout.replace(f"{w}:", f"{s}:")
+                print(f"{side}: {r.stdout[-6000:].strip()}{r.stderr[-3000:]}")
+                ok &= r.returncode == 0 and re.search(r"\b0 not ported", r.stdout) is not None
     print("checker replay: the same answers" if ok else "checker replay: FAILED")
     return 0 if ok else 1
 
