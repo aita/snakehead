@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+FULL_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 
