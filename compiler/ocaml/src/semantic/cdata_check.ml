@@ -29,6 +29,7 @@ type data =
   | Data of Ffi.cmod * Cdef.ctype  (** a pointer, an array, a struct *)
   | Number of Cdef.ctype  (** what ffi.cast to a number type gives *)
   | Buffer  (** ffi.buffer(...) *)
+  | Library of Ffi.cmod  (** what ffi.dlopen of a module without C source gives *)
 
 (* The classes made so far, each with what it stands for: one per C type (a struct's name is its
    module's own). Lifetime: one program (Ffi.reset). *)
@@ -99,6 +100,15 @@ let () = Types.cdata_c_type := (fun cm c ->
 
 let buffer_class () = class_for "buffer" "ffi_buffer" "snakehead::ffi::Buffer" Buffer
 
+let library_class (m : Ffi.cmod) = class_for ("library:" ^ m.mname) ("ffi_library_M" ^ Ffi.mangle_name m.mname) "snakehead::ffi::Library" (Library m)
+let () = Types.library_type := (fun cm loc ->
+    let m = Ffi.find cm in
+    if not (Ffi.by_dlopen m) then error loc "ffi.dlopen is of a module whose build file has set_source(\"%s\", None)" cm;
+    TClass (library_class m))
+let () = Types.is_library_of := (fun cm c -> match List.find_opt (fun (_, k, _) -> k == c) !classes with
+    | Some (_, _, Library m) -> m.mname = cm
+    | _ -> false)
+
 (* The type of the Python value cffi reads a C value of type [t] as. *)
 let ty_of m (t : Cdef.ctype) =
   match t.d with
@@ -114,6 +124,7 @@ let describe (t : ty) =
   match data_of t with
   | Some (Data (_, t) | Number t) -> "cdata '" ^ Cdef.show t ^ "'"
   | Some Buffer -> "ffi.buffer"
+  | Some (Library m) -> "a library of " ^ m.mname
   | None -> (match t with TNone -> "NoneType" | t -> ty_name t)
 
 (* -- calls of the runtime ------------------------------------------------------------- *)
@@ -345,6 +356,29 @@ let record_of (t : ty) = match data_of t with
   | Some (Data (m, ({ d = Cdef.Rec r; _ } | { d = Cdef.Ptr { d = Cdef.Rec r; _ }; _ }))) -> Some (m, r)
   | _ -> None
 
+(* lib.NAME of a library that ffi.dlopen opened: a constant of the cdef, or a pointer to the function, looked
+   up when it is first read *)
+let library_attribute loc (m : Ffi.cmod) (lib : expr) name : expr =
+  match List.find_opt (fun (c : Cdef.const) -> c.cname = name) m.consts, List.find_index (fun (f : Cdef.fn) -> f.name = name) m.fns with
+  | Some { value = Some v; _ }, _ -> (match lib.e with
+      | Local _ | Self | Const _ -> mk (Int v) TInt loc
+      | _ -> rt ~allocates:nothing "library_constant" [ (if v = Int64.min_int then "INT64_MIN" else Int64.to_string v) ] TInt loc [ lib ] [ 0 ])
+  | _, Some k ->
+    let t = Ffi.fn_ptr (List.nth m.fns k) in
+    ignore (type_arg t);
+    rt ~allocates ~fails:true ~writes:true "library_function" [ string_of_int k ] (TClass (class_of m t)) loc [ lib ] [ 0 ]
+  | _ -> error loc "cffi library '%s' has no function, constant or global variable named '%s' (its cdef is in %s)" m.mname name (Filename.basename m.build_file)
+
+(* The function type of a call of [f], a cdata: of a library that ffi.dlopen opened, or of a pointer of the
+   type of one of such a module's functions, among the modules [ms] *)
+let callee (ms : Ffi.cmod list) (f : expr) : (Ffi.cmod * Cdef.fn) option =
+  match data_of f.ty with
+  | Some (Data (_, ({ d = Cdef.Ptr { d = Cdef.Fn _; _ }; _ } as t))) ->
+    List.find_map (fun (m : Ffi.cmod) ->
+        if not (Ffi.by_dlopen m) then None
+        else Option.map (fun c -> (m, c)) (List.find_opt (fun c -> same_type (Ffi.fn_ptr c) t) (Ffi.callers m))) ms
+  | _ -> None
+
 let find_member loc what (r : Cdef.record) name =
   match r.members with
   | None -> error loc "%s has no field '%s': the cdef does not declare the members of %s" what name r.rname
@@ -384,6 +418,9 @@ let index (chk : chk) loc (v : expr) (i : A.expr) : expr =
 
 (* v.name: a struct's member, through a pointer to it too *)
 let attribute loc (v : expr) name : expr =
+  match data_of v.ty with
+  | Some (Library m) -> library_attribute loc m v name
+  | _ ->
   match record_of v.ty with
   | Some (m, r) -> load loc (Member (m, r, find_member loc (describe v.ty) r name, v))
   | None -> error loc "%s has no attribute '%s'" (describe v.ty) name
@@ -596,20 +633,20 @@ let is_null (x : expr) = match x.e with
 let later_names = [
   ("typeof", "a C type is written as a string where it is used");
   ("callback", "the ABI mode's callbacks are not supported");
-  ("dlopen", "ABI mode is not supported: name the library in the build file's set_source");
   ("new_allocator", "it comes later"); ("getctype", "it comes later");
 ]
 
 let unknown loc ffi attr =
   match List.assoc_opt attr later_names with
   | Some why -> error loc "%s.%s is not supported yet: %s" ffi attr why
-  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, gc, from_buffer, unpack, new_handle, from_handle, release)" ffi attr
+  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, gc, from_buffer, unpack, new_handle, from_handle, release, dlopen, dlclose, error)" ffi attr
 
 (* ffi.name as a value *)
 let ffi_attribute (m : Ffi.cmod) loc ffi attr =
   match attr with
   | "NULL" -> null m loc
-  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "gc" | "from_buffer" | "unpack" | "new_handle" | "from_handle" | "release" -> error loc "%s.%s can only be called here" ffi attr
+  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "gc" | "from_buffer" | "unpack" | "new_handle" | "from_handle" | "release" | "dlopen" | "dlclose" -> error loc "%s.%s can only be called here" ffi attr
+  | "error" -> error loc "%s.error is read in an except clause alone yet" ffi
   | _ -> unknown loc ffi attr
 
 (* The C type a call names in its first argument *)
@@ -713,7 +750,7 @@ let rec addressof (chk : chk) loc (x : expr) (steps : A.expr list) : expr =
   | _ -> error loc "ffi.addressof() takes a struct, a union or an array cdata, not %s" (describe x.ty)
 
 (* A call ffi.attr(args); [lib_module]: the generated module whose `lib` a name is *)
-let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws : A.keyword list) : expr =
+let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) ~(modules : Ffi.cmod list) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws : A.keyword list) : expr =
   let what = ffi ^ "." ^ attr ^ "()" in
   let bind names = Bytes_check.bind loc what names args kws in
   let maxlen = function None -> mk (Int (-1L)) TInt loc | Some a -> expect_ty a.A.loc ~target:TInt (chk ~expected:TInt a) in
@@ -837,6 +874,30 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
       | Some (Data (_, { d = Cdef.Ptr b; _ })) when is_void b -> rt ~fails:true ~allocates:nothing "from_handle" [] TAny loc [ x ] [ 0 ]
       | _ -> error a.loc "expected a 'cdata' object with a 'void *' out of new_handle(), got %s" (describe x.ty))
     | _ -> error loc "%s takes one cdata" what)
+  | "dlopen" -> (
+    if not (Ffi.by_dlopen m) then
+      error loc "%s: the program links the libraries of %s: for one that is opened while it runs, write set_source(\"%s\", None) in %s" what m.mname m.mname (Filename.basename m.build_file);
+    if !Ffi.web then error loc "%s: a WebAssembly program loads no C library while it runs: name it in the build file's set_source and ffi_library(web=...)" what;
+    let opened args = rt ~fails:true ~allocates:(Some "loads a library, whose own code may do anything") ~waits:true "dlopen" [ Ffi.library_cpp m ] (TClass (library_class m)) loc args (seq (List.length args)) in
+    match args, kws with
+    | [], [] -> opened []
+    | [ { desc = A.Constant A.None_; _ } ], [] -> opened []
+    | [ a ], [] -> (
+      let x = chk a in
+      match x.ty with
+      | TStr | TUnion [ TStr; TNone ] | TOptional TStr -> opened [ x ]
+      | TNone -> error a.loc "%s: write None itself, for what the process holds" what
+      | _ -> error a.loc "%s takes a path (a str), or None for what the process holds, not %s" what (describe x.ty))
+    | _ :: f :: _, _ -> error f.A.loc "%s: the flags are not supported yet (without them cffi takes RTLD_NOW)" what
+    | _ -> error loc "%s takes a path, by position" what)
+  | "dlclose" -> (
+    match args, kws with
+    | [ a ], [] -> (
+      let x = chk a in
+      match data_of x.ty with
+      | Some (Library _) -> rt ~allocates:(Some "unloads a library, whose own code may do anything") ~waits:true ~fails:true ~writes:true "dlclose" [] TNone loc [ x ] [ 0 ]
+      | _ -> error a.loc "%s takes what ffi.dlopen gave, not %s" what (describe x.ty))
+    | _ -> error loc "%s takes one library" what)
   | "release" -> (
     match args, kws with
     | [ a ], [] ->
@@ -881,7 +942,18 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
         | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing, a number or a pointer" what)
       (* ffi.gc(p, None): p's destructor taken away *)
       | A.Constant A.None_ -> rt ~allocates:nothing ~fails:true ~writes:true "no_destructor" [] TNone loc [ x ] [ 0 ]
-      | _ -> error d.loc "%s takes a C function as its destructor, lib.NAME" what)
+      | _ -> (
+        let bad () = error d.loc "%s takes a C function as its destructor, lib.NAME" what in
+        let f = match d.desc with A.Attribute _ | A.Name _ -> chk d | _ -> bad () in
+        match callee modules f with
+        | Some (fm, ({ args = [ { d = Cdef.Ptr b; _ } ]; ret = { d = Cdef.Void | Cdef.Scalar _ | Cdef.Ptr _; _ }; _ } as c)) ->
+          if not (is_void b || same_type b item) then
+            error d.loc "the destructor takes a '%s', not %s" (Cdef.show (pointer_to b)) (describe x.ty);
+          let size = Option.map (fun (s : A.expr) -> expect_ty s.loc ~target:TInt (chk ~expected:TInt s)) size in
+          let args = x :: f :: Option.to_list size in
+          rt ~allocates (Ffi.destructor_cpp fm c) [] x.ty loc args (seq (List.length args))
+        | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing, a number or a pointer" what
+        | None -> bad ()))
     | _ -> error loc "%s takes a cdata and a C function" what)
   | _ -> unknown loc ffi attr
 

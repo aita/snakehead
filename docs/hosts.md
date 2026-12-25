@@ -952,7 +952,7 @@ implemented and tested.
 C functions of a library, called from compiled code and from CPython with one file: functions of
 scalar types, and cdata, the C values a program holds, structs, constants and callbacks
 ("cdata" and "Callbacks" below). `snakehead.ffi` is a static subset of **cffi's API mode**
-under its own name: a build file, which CPython runs with the real cffi and the compiler
+(and of its ABI mode, for a library chosen while the program runs: `ffi.dlopen`, below) under its own name: a build file, which CPython runs with the real cffi and the compiler
 only reads, declares the C functions (`cdef`) and the C code that reaches them (`set_source`,
 the real header included); the program imports the module it generates. Under CPython that
 module is cffi's extension module; compiled, a C function is a pointer and a direct call.
@@ -1268,10 +1268,61 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`,
-    `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array` and a function pointer called from Python are errors that
-    say so.
+    `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array` and a function pointer called from Python (but one
+    of the type of a function of an `ffi.dlopen` module's) are errors that say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
+- **A library chosen while the program runs** (`ffi.dlopen`), cffi's out-of-line ABI mode: for one that may
+  not be there, a path the user gives, or one library picked among several. The build file has no C source,
+  so it names no library, and its module has `ffi` alone:
+
+  ```python
+  ffibuilder.cdef("int tiny_add(int a, int b);")
+  ffibuilder.set_source("_tiny", None)
+  ```
+
+  ```python
+  from typing import Annotated, Any, TypeAlias
+
+  from _tiny import ffi
+
+  Tiny: TypeAlias = Annotated[Any, ffi.dlopen]
+
+
+  def opened(path: str | None) -> Tiny | None:
+      try:
+          return ffi.dlopen(path)
+      except OSError:
+          return None
+
+
+  lib = opened("plugins/libtiny.so")
+  if lib is not None:
+      print(lib.tiny_add(1, 2))
+      ffi.dlclose(lib)
+  ```
+
+  - *The types are the cdef's*, known when compiling: a call is checked as one of `lib` above is. What
+    is lost is the check against the header: a cdef that is wrong is not found, and a call through it
+    does what C does. What a cdef leaves to the header (`...` in a struct, a constant without its value)
+    and `extern "Python"` are errors in such a build file.
+  - *`ffi.dlopen(path)`* gives an object, which can be stored, passed and compared with `is`. Its
+    hint is `Annotated[Any, ffi.dlopen]`, of the module's own `ffi`; type inference writes it. `None`, or no
+    argument, is what the process holds already (an `OSError` on Windows, as cffi's). One that
+    does not load is an `OSError` with cffi's message. A path with a separator is opened as it is; a bare name goes to
+    the system's loader, on Windows in the safe directories alone. The flags (`ffi.RTLD_GLOBAL`)
+    are not supported.
+  - *A function is looked up when `lib.NAME` is first read*, before the arguments of its call are
+    evaluated; one the library does not have raises `ffi.error`, which `except ffi.error` catches. `lib.NAME` is a
+    cdata, a pointer to the function: `f = lib.tiny_add` can be called, given to `ffi.gc` or passed to C.
+  - *`ffi.dlclose(lib)`* closes the library; a function read or called afterwards raises `ffi.error`, one
+    kept in a variable too (cffi calls into what is no longer there). A library that is only let go of stays open until the process ends,
+    where cffi closes it: a pointer into it may still be alive.
+  - *How*: a `snakehead::ffi::Library` holds the system's handle and a cdata for each function read. The
+    generated C++ has the table of the cdef's functions and one wrapper for each type of function,
+    which takes the function first and tests that its library is open. The C translation unit has the
+    cdef's structs alone, for their layout and for calls that pass one by value.
+  - *Where*: Windows, Linux and macOS. A WebAssembly build and a board's refuse the call when they are compiled.
 - **Callbacks** (`extern "Python"`). `@ffi.def_extern()` on a function of a module's top makes it
   the C function of its name (or of `name=`); `lib.NAME` is a pointer to that C function, which
   C takes where a pointer to a function goes, and `set_source`'s code calls it by name.

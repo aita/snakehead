@@ -36,7 +36,10 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
 
 namespace snakehead {
 std::string any_repr_text(const Any& a);   // errors.cpp
-}
+
+const GcType FfiError::gc_type = heap_type<FfiError>();
+const Descriptor FfiError::descriptor = describe<FfiError, BaseException, Exception>("ffi.error", "ffi", 0);
+}  // namespace snakehead
 
 #include "message.hpp"
 
@@ -191,7 +194,7 @@ namespace {
 void* try_open(const char* name, bool beside, LoadError& error)
 {
     const std::string full = full_path(name, beside);
-    void* h = dlopen(full.c_str(), RTLD_NOW | RTLD_LOCAL);
+    void* h = ::dlopen(full.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (h == nullptr) {
         const char* why = dlerror();
         keep_error(error, full, why != nullptr ? why : "dlopen failed");
@@ -318,6 +321,10 @@ void CMemory::finalize(Object* o) noexcept
 // reaches, a handle's object that holds it, is not collected: its destructor runs at the program's end.)
 struct Guarded : Cleanup {
     Destructor destroy;
+    // the function's cdata, of a library opened by ffi.dlopen: `callee` keeps it, `function` is read by whichever
+    // thread calls the destructor, which a Handle is not
+    std::optional<snakehead::Handle<Object*>> callee;
+    const CData* function = nullptr;
     void* data = nullptr;
     const CType* type = nullptr;
     std::int64_t size = 0;                              // ffi.gc's size
@@ -360,7 +367,17 @@ void destroy(Guarded* g)
 {
     Context& c = ctx();
     ++c.host_calls;
-    g->destroy.call(g->destroy.function, g->data);
+    CData function;   // (on the stack, as the pointer's own: the wrapper may keep what it is given in a frame)
+#if defined(SNAKEHEAD_GC_MINI)
+    if (g->callee)   // (it may have moved)
+        g->function = static_cast<const CData*>(g->callee->get());
+#endif
+    if (g->function != nullptr) {
+        function.type = g->function->type;
+        function.data = g->function->data;
+        function.owner = g->function->owner;
+    }
+    g->destroy.call(g->destroy.function, g->data, &function);
     --c.host_calls;
     if (c.host_fault) [[unlikely]] {
         char text[64];
@@ -369,6 +386,7 @@ void destroy(Guarded* g)
         snakehead::detail::report_unraisable(heading.c_str(), snakehead::detail::take_host_exception());
     }
     g->owner.reset();
+    g->callee.reset();
 }
 
 void run_guarded(Cleanup* c)
@@ -427,7 +445,9 @@ const Object* made_from(const Object* owner)
     return owner;
 }
 
-CData* Destructor::operator()(const CData* c, Int size) const
+CData* Destructor::operator()(const CData* c, Int size) const { return (*this)(c, nullptr, size); }
+
+CData* Destructor::operator()(const CData* c, const CData* callee, Int size) const
 {
     CGuard* g = make<CGuard>();
     g->owner = snakehead::stored_new(g, c->owner);
@@ -443,6 +463,10 @@ CData* Destructor::operator()(const CData* c, Int size) const
     r->type = c->type;
     if (c->owner != nullptr)
         r->owner.emplace(c->owner);
+    if (callee != nullptr) {
+        r->callee.emplace(const_cast<CData*>(callee));
+        r->function = callee;
+    }
     snakehead::detail::note_cleanup();
     if (runs != Runs::system) {
         AllGuarded& all = all_guarded();
@@ -466,8 +490,10 @@ void no_destructor(CData* c)
     if (!c->guard)
         return raise_kind(FaultKind::TypeError, "Can remove destructor only on a object previously returned by ffi.gc()");
     Guarded* g = static_cast<CGuard*>(c->owner)->record;
-    if (g != nullptr && take(g))
+    if (g != nullptr && take(g)) {
         g->owner.reset();
+        g->callee.reset();
+    }
 }
 
 void Lent::finalize(Object* o) noexcept
@@ -1128,6 +1154,191 @@ void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
     if (v.size != 0)
         std::memmove(b->data + i, v.data, v.size);
 }
+
+// -- a library chosen while the program runs (ffi.dlopen) --------------------------------------
+
+namespace {
+
+// The system's loader, with cffi's flags and its text of what went wrong
+#if defined(_WIN32)
+
+std::string system_error()
+{
+    char text[32];
+    snakehead::detail::message(text, "error 0x", snakehead::detail::Hex{GetLastError()});
+    return text;
+}
+
+void* load_library(const char* path, std::string& why)
+{
+    LoadError error;
+    void* h = try_open(path, false, error);
+    if (h == nullptr)
+        why = system_error();
+    return h;
+}
+
+void* find_symbol(void* library, const char* name, std::string& why)
+{
+    void* const f = symbol(library, name);
+    if (f == nullptr)
+        why = system_error();
+    return f;
+}
+
+bool unload_library(void* library, std::string& why)
+{
+    if (FreeLibrary(reinterpret_cast<HMODULE>(library)) != 0)
+        return true;
+    why = system_error();
+    return false;
+}
+
+#elif defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)   // (refused when compiling: dlopen())
+
+void* load_library(const char*, std::string&) { return nullptr; }
+void* find_symbol(void*, const char*, std::string&) { return nullptr; }
+bool unload_library(void*, std::string&) { return true; }
+
+#else
+
+std::string system_error()
+{
+    const char* const why = dlerror();
+    return why != nullptr ? why : "(null)";
+}
+
+void* load_library(const char* path, std::string& why)
+{
+    void* const h = ::dlopen(path, RTLD_NOW);
+    if (h == nullptr)
+        why = system_error();
+    return h;
+}
+
+void* find_symbol(void* library, const char* name, std::string& why)
+{
+    dlerror();
+    void* const f = dlsym(library, name);
+    if (f == nullptr)
+        why = system_error();
+    return f;
+}
+
+bool unload_library(void* library, std::string& why)
+{
+    if (::dlclose(library) == 0)
+        return true;
+    why = system_error();
+    return false;
+}
+
+#endif
+
+std::string closed_text(const Library* l) { return std::string("library '") + l->name + "' has been closed"; }
+
+}  // namespace
+
+Library* detail::open_library(const LibraryType& of, const str* path)
+{
+    std::string name = "<None>";
+    if (path != nullptr) {
+        const bytes encoded = encode_utf8(*path);   // (a lone surrogate: UnicodeEncodeError)
+        if (raised())
+            return nullptr;
+        name = encoded.view();
+        if (name.find('\0') != std::string::npos)
+            return raise_kind(FaultKind::TypeError, "load_library() argument 1 must be encoded string without null bytes, not str"), nullptr;
+    }
+#if defined(_WIN32)
+    else
+        return snakehead::raise_text<OSError>("dlopen(None) not supported on Windows"), nullptr;
+#endif
+    std::string why;
+    void* handle;
+    {
+        const snakehead::threading::Blocked waiting;   // (the library's own constructors run here)
+        handle = load_library(path != nullptr ? name.c_str() : nullptr, why);
+    }
+    if (handle == nullptr) {
+        const std::string text = "cannot load library '" + name + "': " + why;
+        return snakehead::raise_text<OSError>(text.data(), text.size()), nullptr;
+    }
+    const std::size_t slots = static_cast<std::size_t>(of.count) * sizeof(CData*);
+    char* const block = static_cast<char*>(std::calloc(slots + name.size() + 1, 1));
+    if (block == nullptr) [[unlikely]]
+        gc_failed(snakehead::gc::Status::out_of_memory);
+    std::memcpy(block + slots, name.data(), name.size());
+    Library* l = make<Library>();
+    l->of = &of;
+    l->functions = reinterpret_cast<CData**>(block);
+    l->name = block + slots;
+    l->handle.store(handle, std::memory_order_release);
+    return l;
+}
+
+CData* detail::find_function(const Library* l, int k)
+{
+    const LibraryFunction& f = l->of->functions[k];
+    void* const handle = l->handle.load(std::memory_order_acquire);
+    if (handle == nullptr) {
+        const std::string text = closed_text(l);
+        return snakehead::raise_text<FfiError>(text.data(), text.size()), nullptr;
+    }
+    std::string why;
+    void* const address = find_symbol(handle, f.name, why);
+    if (address == nullptr) {
+        const std::string text = std::string("symbol '") + f.name + "' not found in library '" + l->name + "': " + why;
+        return snakehead::raise_text<FfiError>(text.data(), text.size()), nullptr;
+    }
+    CData* const c = make_cdata(*f.type, address, -1, const_cast<Library*>(l));
+    snakehead::store(l->functions[k], snakehead::stored(l, c));
+    return c;
+}
+
+void dlclose(const Library* l)
+{
+    void* const handle = l->handle.exchange(nullptr, std::memory_order_acq_rel);
+    if (handle == nullptr)
+        return;
+    for (int k = 0; k < l->of->count; ++k)
+        snakehead::store(l->functions[k], nullptr);
+    std::string why;
+    bool closed;
+    {
+        const snakehead::threading::Blocked waiting;   // (the library's own destructors run here)
+        closed = unload_library(handle, why);
+    }
+    if (!closed) {
+        const std::string text = std::string("closing library '") + l->name + "': " + why;
+        snakehead::raise_text<FfiError>(text.data(), text.size());
+    }
+}
+
+bool detail::refuse_call(const CData* f)
+{
+    if (f->data == nullptr) {
+        const std::string text = std::string("cannot call null pointer pointer from cdata '") + f->type->name + "'";
+        snakehead_host_fault("RuntimeError", text.data(), text.size());
+        return false;
+    }
+    const Object* const from = made_from(f->owner);
+    if (from == nullptr || from->type != &Library::gc_type)
+        return true;
+    const Library* const l = static_cast<const Library*>(from);
+    if (l->handle.load(std::memory_order_acquire) != nullptr)
+        return true;
+    const std::string text = closed_text(l);
+    host_raise(exception_of<FfiError>(text.data(), text.size()));
+    return false;
+}
+
+str Library::repr_() const { return str(std::string("<Lib object for '") + name + "'>"); }
+
+void Library::finalize(Object* o) noexcept { std::free(static_cast<Library*>(o)->functions); }
+
+const GcType Library::gc_type = heap_type<Library, &Library::finalize>();
+const Descriptor Library::descriptor = snakehead::detail::runtime_descriptor<Library>("_cffi_backend.Lib");
 
 }  // namespace snakehead::ffi
 

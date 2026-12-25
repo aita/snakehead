@@ -47,6 +47,10 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - waits_threads.py, threads that are in C while the others work and collect: the same as CPython, and with
   collections as above;
 - shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
+- dlopen.py, the library opened by the program itself, at the path in TINY_LIBRARY (ffi.dlopen; a build
+  file without C source): its functions, a missing one, a closed library, one that is not there: the same as
+  CPython, and with collections as above, the mini collector too; dlopen_threads.py, in several threads. A
+  WebAssembly build refuses it;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
@@ -112,14 +116,14 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py",
-                       "waits_build.py")
+                       "waits_build.py", "dlopen_build.py")
 COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists",
-            "destructors", "destructor_calls", "destructors_threads", "waits_threads")
+            "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads")
 # those of them that end with an error, on purpose
-FAILING = ("pointer_errors",)
+FAILING = ("pointer_errors", "dlopen")
 # those run again with a collection at every safe point: what the collector frees under C
 STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
-            "destructors", "destructor_calls", "destructors_threads", "waits_threads")
+            "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -266,6 +270,8 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
     """What is compared of a run: stdout, the exit status, the error line and its line number."""
     lines = [l for l in r.stderr.splitlines() if l.strip()]
     error = lines[-1].strip() if r.returncode != 0 and lines else ""
+    if program == "dlopen":   # (where the library is, and what the system says of one that is not there)
+        error = error.replace(os.environ["TINY_LIBRARY"], "TINY").partition("': ")[0]
     at = re.findall(rf'File "[^"]*{re.escape(program)}\.py", line (\d+)', r.stderr)
     out: dict[str, object] = {"stdout": r.stdout, "status": r.returncode, "error": error, "line": int(at[-1]) if at and r.returncode != 0 else 0}
     if program == "callbacks":
@@ -323,6 +329,8 @@ def main() -> int:
     ap.add_argument("--update-expected", action="store_true", help="write tests/ffi/expected.json from CPython's cffi")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
+    # where dlopen.py finds the library, which it says to neither side by itself
+    os.environ["TINY_LIBRARY"] = str(BUILD / {"win32": "tiny.dll", "darwin": "libtiny.dylib"}.get(sys.platform, "libtiny.so"))
     form = ["--modules"] if args.modules else []
     why = build_tiny()
     if why is None and "wasm" in toolchains:
@@ -383,7 +391,7 @@ def main() -> int:
             return r
 
         for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "destructors_end", "drift", "archive"):
-            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads", "waits_threads") and wasm:   # no threads there (SPEC.md 5.3)
+            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads", "waits_threads", "dlopen_threads") and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "macros" and not wasm and not sys.platform.startswith("linux"):   # (looked up: on ELF alone)
                 continue
@@ -395,6 +403,10 @@ def main() -> int:
                 # linked statically: a function the library does not have does not link (as cffi's)
                 good = b.returncode != 0 and "tiny_absent" in b.stdout + b.stderr
                 row(program, cc, good, "a link error (as cffi's)" if good else "LINKED", b.stdout + b.stderr)
+                continue
+            if program == "dlopen" and wasm:
+                good = b.returncode != 0 and "a WebAssembly program loads no C library while it runs" in b.stdout + b.stderr
+                row(program, cc, good, "refused when compiling" if good else "NOT REFUSED", b.stdout + b.stderr)
                 continue
             if program == "drift":
                 # the C of the module checks the cdef against the header: each line that differs
@@ -438,7 +450,7 @@ def main() -> int:
                     want = with_enums(program, want, signed=True)
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
-                    if program in ("handles", "slices", "destructors", "destructor_calls"):
+                    if program in ("handles", "slices", "destructors", "destructor_calls", "dlopen"):
                         b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",

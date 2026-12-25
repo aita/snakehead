@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided, for 0.4** (checked 2026-12-25). Nothing of it is built.
+**Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/hosts.md](../hosts.md), "snakehead.ffi"; section 9);
+B and C are not.
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -158,3 +159,22 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 4. An image from outside the program is always verified, the types of its instructions included; there
    is no option to skip it. The verifier comes before `import_module`.
 5. `snakehead.ffi` is refused in loaded images unless the host allows it.
+
+## 9. What building it settled
+
+**A**, as built. What the text above left open, or says otherwise (**[Proposed]**, each the smallest safe reading):
+
+1. **The web and boards refuse `ffi.dlopen` when compiling**, with an error that says so, where section 2 has
+   an `OSError` when the program runs. A program for both writes its optional library in a module that
+   the web build does not import.
+2. **A library's hint** is `Annotated[Any, ffi.dlopen]`: cffi has no public name for its type, and this one can be evaluated
+   by CPython and means nothing to a type checker, as `Annotated[ffi.CData, ...]`. Section 2's example needs it: a
+   variable that is first a library and then `None` is an error without a hint, as any object's, so the pattern is a function that returns
+   `Annotated[Any, ffi.dlopen] | None`.
+3. **`lib.NAME` is a pointer cdata**, as in cffi, made at the first read and kept by the library, so
+   `lib.f is lib.f`. One wrapper serves all functions of one C type. That makes any
+   pointer of such a type callable; others stay an error.
+4. **`ffi.dlopen` takes no flags yet.** Without them cffi passes `RTLD_NOW` alone, and so does this.
+5. **`ffi.error` is read in an `except` clause alone**; raising it, or `isinstance` with it, is an error.
+6. The effects take what a lookup raises for an `Exception`, not for an `ffi.error`: a
+   function that catches `ffi.error` around one is not proven `@noraise`.

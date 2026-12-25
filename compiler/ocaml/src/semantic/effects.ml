@@ -489,6 +489,10 @@ and runtime_raises_ (call : bcpp) =
      or an array of another item; a change of length while ffi.from_buffer lends it *)
   | _ when prefix "snakehead::array_" ->
     [ index_error; overflow; value_error; type_error; find "MemoryError" ] @ if Ffi.in_use () then [ find "BufferError" ] else []
+  (* a library opened while the program runs (ffi.dlopen): ffi.error is an Exception of cffi's own *)
+  | _ when prefix "snakehead::ffi::dlopen" -> [ find "OSError"; type_error; unicode_encode; find "MemoryError" ]
+  | "snakehead::ffi::dlclose" -> [ exc ]
+  | _ when prefix "snakehead::ffi::library_function" -> [ exc; find "MemoryError" ]
   (* cdata (Cdata_check): an index, a null pointer, an initializer *)
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error

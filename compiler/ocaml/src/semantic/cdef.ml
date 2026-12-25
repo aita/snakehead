@@ -51,8 +51,18 @@ let char_ = scalar "char" "char" KChar
    compilers take, which the C++ compiler knows (ffi.hpp: enum_int). *)
 let enum_int = "snakehead::ffi::enum_int"
 let enum name ~signed = scalar name (if signed then "int" else enum_int) KInt
-let is_enum t = match t.d with Scalar (n, c, KInt) -> c = enum_int || (c = "int" && n <> c) | _ -> false
+let is_enum t = match t.d with Scalar (n, c, KInt) -> c = enum_int || ((c = "int" || c = "unsigned int") && n <> c) | _ -> false
 let void = plain Void
+
+(* [t] without the cdef's typedefs, for C that does not have them; an enum as its integer type *)
+let rec bare t =
+  let d = match t.d with
+    | Scalar _ when is_enum t -> (match t.d with Scalar (_, c, k) -> Scalar (c, c, k) | d -> d)
+    | (Void | Scalar _ | Rec _) as d -> d
+    | Ptr b -> Ptr (bare b)
+    | Arr (b, n) -> Arr (bare b, n)
+    | Fn (r, xs) -> Fn (bare r, List.map bare xs) in
+  { t with d; alias = None }
 
 (* cffi's name of a type (`int *`, `char[]`, `int( * )(int, void * )`), in two parts around where
    a declared name would stand. *)
@@ -220,6 +230,7 @@ let unsized t = match t.d with Void | Fn _ -> true | Rec r -> r.members = None |
 (* What the cdef() calls of one build file declare, which each of them and the C types the
    program names (ffi.new("point_t *")) see. *)
 type env = {
+  no_source : bool;  (** the build file's module has no C source (Ffi.cmod): an enum's type is cffi's own, not the C compiler's *)
   typedefs : (string, ctype) Hashtbl.t;
   records : (string, record) Hashtbl.t;  (** by name: `struct point` *)
   declared : (string, unit) Hashtbl.t;  (** functions, typedefs and constants, each declared once *)
@@ -245,11 +256,11 @@ let add_value env cname t cloc =
   declare env cname cloc;
   env.found_consts <- { cname; value = None; ctype = Some { t with const = false }; cloc } :: env.found_consts
 
-let new_env () =
+let new_env ?(no_source = false) () =
   let typedefs = Hashtbl.create 8 in
   (* cffi knows FILE: an opaque struct *)
   Hashtbl.replace typedefs "FILE" { (plain (Rec (new_record "FILE"))) with alias = Some "FILE" };
-  { typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
+  { no_source; typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
     enumerations = Hashtbl.create 4; found_consts = []; found_enums = []; last_enumerators = []; defined = [] }
 
 let show_tok = function
@@ -388,7 +399,7 @@ let enum_type st =
     if st.what <> "cdef" then error start "%s: an enum is declared in the cdef" st.what;
     if Hashtbl.mem st.env.enumerations name then error start "cdef: %s is declared twice" name;
     let signed, names = enumerators st in
-    let t = enum name ~signed in
+    let t = if st.env.no_source && not signed then scalar name "unsigned int" KInt else enum name ~signed in
     if tag <> None then begin
       Hashtbl.replace st.env.enumerations name t;
       st.env.found_enums <- { ename = name; signed; enumerators = names; eloc = start } :: st.env.found_enums
