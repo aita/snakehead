@@ -5879,7 +5879,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         };
         Word* const to = slot(x[0], x[1]);
         const Word* const from = slot(x[2], x[3]);
-        if (to == nullptr || from == nullptr || to->p == nullptr || from->p == nullptr || to->p->type != from->p->type)
+        if (to == nullptr || from == nullptr || to->p == nullptr || from->p == nullptr || plain_type(to->p) != plain_type(from->p))
             return box_bool(false);
         *to = *from;
         return box_bool(true);

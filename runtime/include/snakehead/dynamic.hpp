@@ -1213,7 +1213,7 @@ Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signat
 // current end.
 struct DynIterator : Iterator<Any> {
     // g.send(v) of a generator that takes Anys; false for another iterator
-    virtual bool send(const Any&, Any&) { return false; }
+    virtual inline bool send(const Any&, Any&) { return false; }
 };
 
 template <class T>
