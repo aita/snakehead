@@ -113,7 +113,8 @@ main()
 class Suite:
     def __init__(self, snakehead: Path, shvm: Path, out: Path) -> None:
         self.snakehead, self.shvm, self.out = snakehead, shvm, out
-        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm)}
+        # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
+        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
 
     def fail(self, what: str, detail: str = "") -> None:
@@ -170,7 +171,7 @@ class Suite:
         def bounded() -> None:
             import resource
             resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
-        return subprocess.run([str(self.shvm), str(self.out / "caller.shbc"), str(directory), name, functions], capture_output=True, stdin=subprocess.DEVNULL,
+        return subprocess.run([str(self.shvm), str(self.out / "caller.shbc"), str(directory), name, functions], capture_output=True, stdin=subprocess.DEVNULL, env=self.env,
                               timeout=timeout, preexec_fn=bounded if limit and os.name != "nt" else None)
 
     def call(self, directory: Path, name: str, functions: str) -> str:
@@ -267,7 +268,7 @@ class Suite:
                 shutil.rmtree(place)
                 return "ran on"
             out = r.stdout + r.stderr
-            if b"memory exhaustion" in out:
+            if b"memory exhaustion" in out or b"hard rss limit exhausted" in out:
                 shutil.rmtree(place)
                 return "ran out of memory"
             if r.returncode in (0, 1) and b"Sanitizer" not in out and b"Fatal error" not in out:
