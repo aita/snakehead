@@ -107,6 +107,7 @@ threads_kept_values: one of its fields holds ints past 64 bits
 threads_top_targets: one of its module variables is an int past 64 bits
 value_aug_operator: a literal past 64 bits
 vm_dynamic_bigint: ints past 64 bits
+vm_dynamic_common_first: ints past 64 bits
 vm_dynamic_compare: ints past 64 bits
 vm_dynamic_compat_builtins: ints past 64 bits
 vm_dynamic_compat_compare: ints past 64 bits

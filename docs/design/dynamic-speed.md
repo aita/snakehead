@@ -218,6 +218,22 @@ an entry is not built either; a program that wants it writes the hint on the lis
 A second body is made only where the typed one has a loop or an operation the types make faster, and while the
 function is under a size limit, since code size is itself a cost here.
 
+**Over bytes** the answer is another one, as an item of a bytes is an int. With hints on every parameter and local of the three
+functions (nothing else changed), the engine with bytes takes 57 million instructions a frame for 99, of which the three functions
+are 24 million for 58. In `flat_col` without hints 38% of the instructions are the tests of the operations and their
+results' two words, 18% the arithmetic, 12% values put into their roots, 7% the test for an exception after each operation.
+
+**The plan** (not built): a pass over the HIR of a function, after the inference. A loop's *kinds* are found by going round it: a name is
+of a kind (int, float, bool, bytes, bytearray, str) where each of its assignments in the loop gives that kind, if the names it reads are of theirs; the operations say what
+they give (int and int an int, `/` a float, an item of a bytes an int, `int()` an int, a comparison a bool). The names that come from outside are
+tested once at the loop's head, and the loop is written twice: with typed locals, which is ordinary HIR, so that both back ends and
+every later pass take it as it is, and as today behind it. An innermost loop only, of at least some eight such operations, under a size limit; what the loop calls
+or an item of a list gives stays an `Any` in the typed copy. The errors are the typed operations', whose texts must be compared with the dynamic
+ones' first.
+
+Without the second loop, knowledge inside one body is a smaller step: a name tested stays known until it is assigned, a result that is an
+int or a float needs no root and no test for an exception. It cannot take the tests of the names that go round the loop.
+
 ## 6. The VM
 
 It compiles the same HIR, so inferred types give typed opcodes without a change to it. What is left dynamic uses its caches and quickening.
@@ -255,7 +271,9 @@ What stays an `Any` runs these. Each common operation is a function of its own (
 them"), its operands and result in registers:
 
 - ints of the small range are added, subtracted and compared inline, and floats; the bit operations and mixed numbers first thing in the call;
-- an item of a list by an int in its range is read and written at the place; `[a, b] * n` and `list(xs)` copy blocks;
+- the commonest operands are asked for first: an item of a list by an int in its range is read and written at the place, one of a
+  bytes or a bytearray one call deep, in a function that saves no register; a class's method, an Enum's value and an error come after
+  all of the runtime's own types; `[a, b] * n` and `list(xs)` copy blocks;
 - a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers
   (`Answer`) are made once for a class and a name, never changed, and read without a lock: one word, so that a thread never pairs one class
   with another's offset. A place is 24 bytes, an answer 104, one for each class and name that meet;
@@ -343,6 +361,26 @@ The same of objects of the program's own class and of a frozen one, in C++, befo
 | `o(i)` | 739 | 839 | 62 |
 | `c(i, i)`, c a class held as a value | 1016 | 1756 | 431 |
 
+What comes before the commonest case, the same way (before: as above, with the order of tests that `eval()` has):
+
+| | CPython | before | C++ |
+|---|---:|---:|---:|
+| `b[1]` of a bytes | 144 | 413 | 13 |
+| ... of a bytearray | 164 | 407 | 19 |
+| `b[1] = 65` | 156 | 504 | 10 |
+| `s[1]` | 72 | 432 | 116 |
+| int * 3 | 71 | 8 | 9 |
+| int + 0.5 | 197 | 63 | 12 |
+| int < 0.5 | 293 | 58 | 11 |
+| `min(x, 1.5)` | 407 | 1339 | 8 |
+| `len(s)` | 110 | 157 | 14 |
+| truth of a str | 60 | 115 | 25 |
+| truth of a float | 102 | 102 | 18 |
+| `2 in xs`, the second of three | 265 | 434 | 266 |
+| `"b" in d` | 171 | 249 | 153 |
+| `for x in xs`, of one item | 299 | 468 | 383 |
+| `for j in range(a, b)`, of one step | 895 | 1355 | 625 |
+
 `tests/corpus/aobench.py` with every value written `Any`, at `128 2`: 2.40 s before, 0.97 s after (CPython 11.3 s). Two thirds of the
 instructions left are the program's own code (its frames, its arithmetic), and no part of the runtime that a cache could shorten is 3%.
 
@@ -358,9 +396,9 @@ A str that is all ASCII keeps its hash, as CPython's do (in the word of its leng
 | fields | 44 | 32 |
 | module variables | 55 | 18 |
 
-Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 72 to 96 frames/s
-in five runs, where 0.2.5 ran it at 14 (`--release --no-debug`; CPython runs the original of it at 23 to 28), and 120 million instructions a
-frame for 699 million. The reasons for the `Any`s are not errors of the inference:
+Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 0.2.5 ran it at 14 frames/s.
+The same engine with its pixels, textures and palette in bytes and bytearrays, as its author wrote it: 153 to 157 frames/s and 99 million instructions a
+frame, where it was 40 to 46 and 339 million while a byte was read through `eval()` (CPython: 23; a typed engine of the same algorithm: 674). The reasons for the `Any`s are not errors of the inference:
 
 - its numbers are read from a file: `unpack()` gives ints or strs, as a format says that is only known when it runs, and what is
   computed from an `Any` is one;
