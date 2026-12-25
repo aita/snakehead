@@ -691,6 +691,17 @@ LENT_CHANGES = (
     "14 changed [1, 2, 3]\n"
 )
 
+# The same with the mini collector in a small arena alone (--gc-mini): what the program prints there, and CPython's
+KNOWN_MINI_STDOUT: dict[str, tuple[str, str]] = {
+    # gc.disable() holds until the memory is all taken: then it collects, as the program would end otherwise (docs/differences.md)
+    "gc_module": (
+        "True True\n1249975000 True\nFalse\nFalse 4950\nTrue 1249975000\nValueError: invalid generation\nValueError: invalid generation\n"
+        "held: False\nasked for: True\non again: True\n",
+        "True True\n1249975000 True\nFalse\nFalse 4950\nTrue 1249975000\nValueError: invalid generation\nValueError: invalid generation\n"
+        "held: True\nasked for: True\non again: True\n",
+    ),
+}
+
 # Known stdout differences (SPEC.md 8.1 item 1): the compiled program prints the tuple's first
 # string and CPython its second, both checked exactly, where the order of a generator's close
 # differs. The case's docstring says why.
@@ -1240,6 +1251,8 @@ def main() -> int:
             # a documented stdout difference (SPEC.md 8.1 item 1): both sides are pinned
             known_stdout = KNOWN_STDOUT.get(program)
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
+            if args.gc_mini is not None and program in KNOWN_MINI_STDOUT:
+                stdout_known = (r.stdout, py.stdout) == KNOWN_MINI_STDOUT[program]
             stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout)
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
