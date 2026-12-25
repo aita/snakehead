@@ -231,10 +231,17 @@ JH(h_isinst)
     R[opA(ins)] = wi(o != nullptr && is_instance(o, im->classrefs[ip[1]].desc));
     return 0;
 }
-JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1], opC(ins) != 0); return 0; }
+JH(h_box)
+{
+    const Word v = opC(ins) == 2 ? box_field(R[opB(ins)], im, ip[1]) : box_as(R[opB(ins)], im, ip[1], opC(ins) != 0);
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
 JH(h_dynto)
 {
-    const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr);
+    const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
     if (raised())
         return 1;
     R[opA(ins)] = v;
@@ -803,13 +810,19 @@ void Compiler::instruction(std::uint32_t pc)
     case LGET: case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
     case LGETB: { static constexpr StencilId t[] = T6(LGETB); binary(pc, t, b, c); wrote_t(a); break; }
-    case LSET: case LSETI: case LSETR: case LSETF: {
+    case LSET: {
+        const bool i = now.in_t(b);
+        emit(now.in_f(c) ? (i ? ST_LSETW_TF : ST_LSETW_MF) : i ? ST_LSETW_TM : now.in_t(c) ? ST_LSETW_MT : ST_LSETW_MM, pc);
+        break;
+    }
+    case LSETI: case LSETR: case LSETF: {
         const bool i = now.in_t(b);
         emit(now.in_f(c) ? (i ? ST_LSET_TF : ST_LSET_MF) : i ? ST_LSET_TM : now.in_t(c) ? ST_LSET_MT : ST_LSET_MM, pc);
         break;
     }
     case LSETB: emit(now.in_t(b) ? ST_LSETB_TM : now.in_t(c) ? ST_LSETB_MT : ST_LSETB_MM, pc); break;
-    case LAPPEND: case LAPPENDI: case LAPPENDR: case LAPPENDF:
+    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); break;
+    case LAPPENDI: case LAPPENDR: case LAPPENDF:
         emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc);
         break;
     case LAPPENDB: emit(ST_LAPPENDB_M, pc); break;

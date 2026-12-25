@@ -408,12 +408,15 @@ VARIANTS_BC(LISTGET, LGET, t = *reinterpret_cast<const i64*>(d + at * 4); REG(A)
 VARIANTS_BC(LISTGET, LGETF, f = *reinterpret_cast<const double*>(d + at * 4); REG(A).f = f)
 VARIANTS_BC(LISTGET, LGETB, t = i64{*reinterpret_cast<const std::uint8_t*>(d + (at >> 1))} * 2; REG(A).i = t)
 // R[A][R[B]] = R[C] (the holes: list J_A, index J_B, value J_C)
-#define LISTSET(NAME, INDEX, STORE) \
+// (LSETW, LAPPENDW: a list of Anys, which the interpreter refuses to change while typed code holds a copy of it)
+#define ANY_CHANGE unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type))
+#define LISTSET(NAME, INDEX, STORE) LISTSET_IF(NAME, false, INDEX, STORE)
+#define LISTSET_IF(NAME, REFUSED, INDEX, STORE) \
     STENCIL(NAME) \
     { \
         const L* const l = static_cast<const L*>(REG(A).p); \
         i64 at; \
-        if (unlikely(!place(l, INDEX, &at))) \
+        if (REFUSED || unlikely(!place(l, INDEX, &at))) \
             EXIT; \
         char* const d = static_cast<char*>(l->data); \
         STORE; \
@@ -427,12 +430,18 @@ LISTSET(LSET_TF, t, *reinterpret_cast<double*>(d + at * 4) = f)
 LISTSET(LSETB_MM, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
 LISTSET(LSETB_TM, t, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
 LISTSET(LSETB_MT, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = t != 0)
-#define LISTAPPEND(NAME, STORE) \
+LISTSET_IF(LSETW_MM, ANY_CHANGE, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET_IF(LSETW_MT, ANY_CHANGE, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = t)
+LISTSET_IF(LSETW_MF, ANY_CHANGE, REG(B).i, *reinterpret_cast<double*>(d + at * 4) = f)
+LISTSET_IF(LSETW_TM, ANY_CHANGE, t, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET_IF(LSETW_TF, ANY_CHANGE, t, *reinterpret_cast<double*>(d + at * 4) = f)
+#define LISTAPPEND(NAME, STORE) LISTAPPEND_IF(NAME, false, STORE)
+#define LISTAPPEND_IF(NAME, REFUSED, STORE) \
     STENCIL(NAME) \
     { \
         L* const l = static_cast<L*>(REG(A).p); \
         const std::size_t n = l->size; \
-        if (unlikely(n == l->capacity)) \
+        if (REFUSED || unlikely(n == l->capacity)) \
             EXIT; \
         char* const d = static_cast<char*>(l->data); \
         STORE; \
@@ -443,6 +452,9 @@ LISTAPPEND(LAPPEND_M, reinterpret_cast<i64*>(d)[n] = REG(B).i)
 LISTAPPEND(LAPPEND_T, reinterpret_cast<i64*>(d)[n] = t)
 LISTAPPEND(LAPPEND_F, reinterpret_cast<double*>(d)[n] = f)
 LISTAPPEND(LAPPENDB_M, d[n] = REG(B).i != 0)
+LISTAPPEND_IF(LAPPENDW_M, ANY_CHANGE, reinterpret_cast<i64*>(d)[n] = REG(B).i)
+LISTAPPEND_IF(LAPPENDW_T, ANY_CHANGE, reinterpret_cast<i64*>(d)[n] = t)
+LISTAPPEND_IF(LAPPENDW_F, ANY_CHANGE, reinterpret_cast<double*>(d)[n] = f)
 STENCIL(LLEN_M) { t = static_cast<i64>(static_cast<const L*>(REG(B).p)->size) * 2; REG(A).i = t; NEXT; }
 STENCIL(LLEN_T) { t = static_cast<i64>(reinterpret_cast<const L*>(t)->size) * 2; REG(A).i = t; NEXT; }
 
