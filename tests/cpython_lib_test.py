@@ -460,7 +460,6 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "an object with __index__ as an int" for t in (
             "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
         "CompressObjectTestCase.test_flushes": "a module as a value",
-        "CompressObjectTestCase.test_dictionary": "random.shuffle() from dynamic code",
         **{f"{t}": PICKLE for t in (
             "CompressObjectTestCase.test_compresspickle", "CompressObjectTestCase.test_decompresspickle", "ZlibDecompressorTest.testPickle")},
         "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
@@ -525,7 +524,7 @@ SUITES: dict[str, Suite] = {
         **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},
         "SqliteTypeTests.test_blob": "memoryview",
         **{f"RegressionTests.{t}": "a form of the test's own code: a nested class, a class of str, a weak reference" for t in (
-            "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
+            "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass",
             "test_invalid_isolation_level_type", "test_bpo31770")},
     }),
     "gzip": Suite(["test_gzip.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
@@ -540,7 +539,6 @@ SUITES: dict[str, Suite] = {
         **{f"TestGzip.test_{t}": "an assertion the tests' unittest does not have" for t in (
             "gzip_BadGzipFile_exception fileobj_mode refloop_unraisable").split()},
         "TestGzip.test_write": "a module as a value",
-        "TestGzip.test_write_read_with_pathlike_file": PATH_ANY,
         "TestGzip.test_read_large": "asks for 4 GiB of a test decorator's",
         "TestGzip.test_buffered_reader": "io.BufferedReader of a file that is no FileIO",
         "TestGzip.test_metadata_ascii_name": "os_helper's names of files",
@@ -548,8 +546,6 @@ SUITES: dict[str, Suite] = {
         "TestGzip.test_fileobj_from_fdopen": FD_NAME,
         "TestGzip.test_bytes_filename": BYTES_NAME,
         "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
-        "TestGzip.test_compress_mtime": "an int where a float or None is expected, in a call with *args: the VM does not convert it",
-        "TestOpen.test_pathlike_file": PATH_ANY,
         "TestOpen.test_bad_params": WRONG_TYPE,
         "TestOpen.test_encoding": UTF16,
         "TestCommandLine.*": "the command line",
@@ -567,10 +563,9 @@ SUITES: dict[str, Suite] = {
             "ReadMonkeyMultiStream DecompressLimited").split()},
         **{f"BZ2FileTest.test{t}": LINES_ANY for t in (
             "WriteLines WriteMethodsOnReadOnlyFile").split()},
-        "BZ2FileTest.testBadArgs": "a wrong argument of a class made through a value, where a union is expected: the VM does not check it",
         "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
         "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
-        "BZ2FileTest.testOpenPathLikeFilename": PATH_ANY, "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
+        "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
         "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
         "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
         "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
@@ -592,11 +587,9 @@ SUITES: dict[str, Suite] = {
             "read_from_fileobj_with_int_name write_to_fileobj_with_int_name").split()},
         **{f"FileTestCase.test_{t}": "b\"\".join() of an Any" for t in (
             "write_append write_append_to_file").split()},
-        "FileTestCase.test_init_with_PathLike_filename": PATH_ANY,
         "FileTestCase.test_seekable": SET_METHOD,
         "FileTestCase.test_writelines": LINES_ANY,
         "FileTestCase.test_issue44439": ARRAYS,
-        "OpenTestCase.test_with_pathlike_filename": PATH_ANY,
         "OpenTestCase.test_format_and_filters": "**kwargs of a call of an overloaded function",
         "OpenTestCase.test_encoding": UTF16,
         "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
@@ -665,7 +658,6 @@ class Pieces:
         **{f"HTMLParserTestCase.test_{t}": "a test decorator of CPython's test support" for t in (
             "script_content style_content rcdata_content rawtext_content script_closing_tag closing_tag invalid_closing_tag "
             "invalid_nonascii_closing_tag eof_in_script eof_in_title eof_in_cdata cdata_section_content").split()},
-        "HTMLParserTestCase.test_convert_charrefs": "str.join of a list of Any in dynamic code",
         "TestInheritance.test_base_class_methods_called": "unittest.mock",
     }, changes=[
         (r"html\.parser\.HTMLParser\.__init__\(self, ", "super().__init__("),
@@ -890,7 +882,6 @@ class Pieces:
         "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
-        "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
         **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
@@ -901,7 +892,7 @@ class Pieces:
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
@@ -955,7 +946,6 @@ class Pieces:
             "UrlParseTestCase.test_urlsplit_strip_url",
             "UrlParseTestCase.test_usingsys",
             "UrlParseTestCase.test_parse_qs_encoding",
-            "UrlParseTestCase.test_parse_qsl_max_num_fields",
             "UrlParseTestCase.test_parse_qs_separator",
             "UrlParseTestCase.test_urlencode_sequences",
             "UrlParseTestCase.test_urlencode_quote_via",
@@ -1121,7 +1111,6 @@ class Pieces:
             "TestDictFields.test_dict_reader_fieldnames_accepts_list",
             "TestDictFields.test_dict_reader_set_fieldnames",
             "TestDictFields.test_dict_reader_fieldnames_is_optional",
-            "TestDictFields.test_read_multi",
             "KeyOrderingTest.test_ordered_dict_reader",
         ], "dynamic code cannot iterate or pass what a typed signature gives"),
         **dict.fromkeys([
@@ -1440,9 +1429,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathLikeTests.test_{t}": "does not run under CPython as cut here" for t in (
             "path_realpath"
         ).split()},
-        **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "realpath_curdir realpath_pardir realpath_deep_recursion"
-        ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
         ).split()},
@@ -1466,8 +1452,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "import no_argument"
         ).split()},
         **{f"TestNtpath.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "realpath_curdir realpath_curdir_strict realpath_curdir_missing_ok realpath_pardir realpath_pardir_strict "
-            "realpath_pardir_missing_ok commonpath"
+            "commonpath"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -1527,9 +1512,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PurePosixPathTest.test_{t}": "eval()" for t in (
             "repr_common"
         ).split()},
-        **{f"PurePosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "fspath_common"
-        ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
         ).split()},
@@ -1561,9 +1543,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "a module as a value" for t in (
             "concrete_parser different_parsers_unequal different_parsers_unordered"
-        ).split()},
-        **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1637,7 +1616,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "glob_pathlike glob_dot rglob_pathlike fspath_common"
+            "glob_pathlike glob_dot rglob_pathlike"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1670,7 +1649,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "repr_common"
         ).split()},
         **{f"PathTest.test_{t}": "needs warnings" for t in (
-            "as_uri_common is_reserved_deprecated as_uri_posix"
+            "is_reserved_deprecated"
         ).split()},
         **{f"PathTest.test_{t}": "a method whose signature names Self as a value" for t in (
             "with_name_empty with_stem_empty"

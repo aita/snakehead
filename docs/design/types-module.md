@@ -53,7 +53,7 @@ declared as X itself (`xs: list[Closable]`), which a Protocol of plain methods a
 | Name | Members | Met by | Also plain | When |
 |---|---|---|---|---|
 | `Ordered` | `< <= > >=` with `Self` | int, float, str, bool, the fixed widths, tuples of them, classes with the four methods | no: `<` is between two of one type | built |
-| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Decimal`, and `Fraction` once its arithmetic has types in the standard module | no: the same, and the result's type would be lost | built |
+| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Decimal`, `Fraction` | no: the same, and the result's type would be lost | built |
 | `Additive` | `__add__(Self) -> Self` | int, float, str, lists, a program's `Vec` | no: the same | 0.4 |
 | `Seekable` | `seek(pos, whence=0) -> int`, `tell() -> int` | files, `StringIO`, `BytesIO` | yes | built |
 | `Closable` | `close() -> None` | files, sockets, a program's class | yes; a list of things to close needs it | built |
@@ -143,8 +143,8 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 | **no** | everything marked so above |
 
 An `Iterable[T]` takes what section 1 lists for it but a set, whose order is not CPython's: a list, a tuple and a
-generator always, a dict, a str, a range and a view where the body reads the parameter once. `Numeric` has `Decimal`, and no `Fraction` yet: it comes once
-its module is typed.
+generator always, a dict, a str, a range and a view where the body reads the parameter once. `Numeric` has `Decimal` and
+`Fraction`.
 
 Not yet of the three: `__init__` with such a parameter, a default other than None, a `list[Derived]` for a `Sequence[Base]`.
 

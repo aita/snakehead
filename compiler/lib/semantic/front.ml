@@ -1675,8 +1675,11 @@ let cycles (order : unit_ list) : unit_ list list =
 
 (* -- reachability across modules -------------------------------------------------- *)
 
-(* A program that loads decimal and names Numeric: the module, with what it imports, comes before the modules that
-   name Numeric, whose functions have an instance for a Decimal *)
+(* The standard modules whose class is a Numeric in a program that loads them *)
+let number_classes = [ ("decimal", "Decimal"); ("fractions", "Fraction") ]
+
+(* A program that loads one of them and names Numeric: the module, with what it imports, comes before the modules that
+   name Numeric, whose functions have an instance for a Decimal and a Fraction *)
 let numbers_first st =
   let names_numeric (u : unit_) =
     let bound (p : A.type_param) = match p.tbound with
@@ -1687,20 +1690,21 @@ let numbers_first st =
       | A.ClassDef c -> List.exists bound c.ctype_params || List.exists stmt c.cbody
       | _ -> false in
     List.exists stmt u.ast.body in
-  match Hashtbl.find_opt st.units "decimal" with
-  | Some d when Stdmods.in_dir d.path ->
+  match List.filter (fun (d : unit_) -> Stdmods.in_dir d.path) (List.filter_map (fun (m, _) -> Hashtbl.find_opt st.units m) number_classes) with
+  | [] -> ()
+  | loaded ->
     let users = List.filter names_numeric st.order in
     if users <> [] then begin
       let first = ref [] in
       let rec visit py =
         if not (List.mem py !first) then
           Option.iter (fun (u : unit_) -> first := py :: !first; List.iter visit u.deps) (Hashtbl.find_opt st.units py) in
-      visit d.pyname;
+      List.iter (fun (d : unit_) -> visit d.pyname) loaded;
       let before, after = List.partition (fun (u : unit_) -> List.mem u.pyname !first) st.order in
       st.order <- before @ after;
-      List.iter (fun (u : unit_) -> if not (List.mem u.pyname !first || List.mem d.pyname u.deps) then u.deps <- u.deps @ [ d.pyname ]) users
+      List.iter (fun (d : unit_) ->
+          List.iter (fun (u : unit_) -> if not (List.mem u.pyname !first || List.mem d.pyname u.deps) then u.deps <- u.deps @ [ d.pyname ]) users) loaded
     end
-  | _ -> ()
 
 let is_private_in (u : unit_) n =
   match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
@@ -2798,6 +2802,7 @@ let lend : (program -> unit) ref = ref ignore
 
 (* What is read from the files once for a program, which may be loaded several times *)
 let forget_sources () =
+  Hashtbl.reset Given.fixed;
   Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
 
@@ -3054,9 +3059,11 @@ and load_program_once ~again ~project source : program =
           let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
               ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.ast in
           Hashtbl.replace mod_private u.cname m.private_names;
-          if u.pyname = "decimal" && Stdmods.in_dir u.path then
-            Option.iter (function Context.GClass c -> Types.numeric := Types.numbers @ [ TClass c ] | _ -> ())
-              (Option.bind (Hashtbl.find_opt Context.pctx.module_globals u.cname) (fun g -> Hashtbl.find_opt g "Decimal"));
+          (match List.assoc_opt u.pyname number_classes with
+           | Some n when Stdmods.in_dir u.path ->
+             Option.iter (function Context.GClass c -> Types.numeric := !Types.numeric @ [ TClass c ] | _ -> ())
+               (Option.bind (Hashtbl.find_opt Context.pctx.module_globals u.cname) (fun g -> Hashtbl.find_opt g n))
+           | _ -> ());
           Hashtbl.replace checked u.pyname m
         | Some members when List.memq u members && u == List.nth members (List.length members - 1) ->
           (* an import cycle, once its last module is loaded (every module it imports from

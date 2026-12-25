@@ -40,7 +40,7 @@ crash, and `sys.setrecursionlimit` is safe.
   thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
   (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared.
 - **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
-  `pthread_getattr_np` on Linux, with the first thread's size from `getrlimit` (256 MiB where it is
+  `pthread_getattr_np` on Linux; the first thread's from where the program's name lies on it (`AT_EXECFN`) and `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay
   free, a quarter of the stack where that is less: for what the runtime calls between two tests, the
   raise and its traceback, and host functions. The entry puts back what it found.

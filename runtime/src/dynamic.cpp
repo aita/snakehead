@@ -4743,6 +4743,11 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         return dict_method(self, name, args, n);
     if (is_set(self))
         return set_method(self, name, args, n);
+    if (is_iter(self) && std::string_view(self.type()->name) == "generator" && (name == "send" || name == "throw" || name == "close")) {
+        if (Any r; name == "send" && n == 1 && dyn_iter(self)->send(args[0], r))
+            return r;
+        type_error(std::string(name) + "() of " + (name == "send" ? "this" : "a") + " generator by dynamic code is not supported yet");
+    }
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
         not_yet(std::string("a method of a '") + type_name(self) + "'");
     attribute_error(self, name);
@@ -5939,8 +5944,22 @@ static void hook_dynamic()
 static void hook_dynamic() { set_dynamic_repr(repr_dynamic); }
 #endif
 
+// (dyn_extras_hook)
+static Any attributes_held(const Object* o, const str* name, bool* found)
+{
+    const Any v = Any::of_object(descriptor_of(o), const_cast<Object*>(o));
+    if (name != nullptr) {
+        const ClassMember c = find_member(v, name->view());
+        *found = c.attr != nullptr && c.attr->set != &property_set;
+        return *found ? c.attr->get(v.object()) : Any();
+    }
+    const Any* slot = extras_of(v);
+    return slot == nullptr ? Any() : load(*slot);
+}
+
 bool register_class(const ClassTable* t)
 {
+    dyn_extras_hook.store(attributes_held, std::memory_order_release);
     if ((nclass_tables + 1) * 2 > class_table_slots) {
         const ClassTable** const old = class_tables;
         const std::size_t n = class_table_slots;
@@ -5967,10 +5986,39 @@ void refuse_field_list(std::string_view what)
 namespace {
 // The header's type of a list that is lent: a list's in all else
 struct LentType : GcType {
-    std::string text;
-    const Object* typed;
+    const std::string* text;   // (of lent_text)
+    std::atomic<const Object*> typed;
     Given how;
+    LentType* next = nullptr;   // the next free one
 };
+std::mutex lent_guard;
+// a text that stays
+const std::string* lent_text(std::string_view text)
+{
+    static std::deque<std::string> texts;   // (each stays where it is)
+    for (const std::string& t : texts)
+        if (t == text)
+            return &t;
+    return &texts.emplace_back(text);
+}
+// The types of the lists that are lent for a call. One given back is used again and never freed: another
+// thread, or the collector, may have read it from a shared list's header.
+LentType* free_lent = nullptr;
+LentType* new_lent(const GcType& plain, std::string_view text, const Object* typed, Given how)
+{
+    const std::lock_guard hold(lent_guard);
+    const std::string* const t = lent_text(text);
+    for (LentType** at = &free_lent; *at != nullptr; at = &(*at)->next)
+        if ((*at)->trace == plain.trace && (*at)->text == t && (*at)->how == how) {   // (the words another thread may read stay)
+            LentType* const again = *at;
+            *at = again->next;
+            again->typed = typed;
+            return again;
+        }
+    auto* const made = new LentType{plain, t, typed, how};
+    made->id = detail::lent_type;
+    return made;
+}
 const LentType* lent(const Object* list)
 {
     const GcType* const t = list->type;
@@ -5978,24 +6026,25 @@ const LentType* lent(const Object* list)
 }
 [[noreturn]] void refuse_lent(const LentType* t)
 {
-    const std::string what = t->how == Given::Back ? "typed code changes a copy of this list, " + t->text + ", at the moment"
-                             : t->how == Given::Hold ? "typed code reads a copy of this list, " + t->text + ", at the moment"
-                                                     : "typed code holds a copy of this list, " + t->text + ", which a change would not reach";
+    const std::string what = t->how == Given::Back ? "typed code changes a copy of this list, " + *t->text + ", at the moment"
+                             : t->how == Given::Hold ? "typed code reads a copy of this list, " + *t->text + ", at the moment"
+                                                     : "typed code holds a copy of this list, " + *t->text + ", which a change would not reach";
     type_error(what + " (give the variable that hint, or give typed code list(...) of it)");
 }
 // the types of the lists that are kept, by their text: a program has a few
-const LentType* kept_type(const Object* list, const std::string& text)
+const LentType* kept_type(const GcType& plain, std::string_view text)
 {
-    static std::mutex guard;
-    static std::deque<LentType> types;   // (each stays where it is)
-    const std::lock_guard hold(guard);
-    const GcType* const plain = list->type;
-    for (const LentType& t : types)
-        if (t.text == text && t.trace == plain->trace)
-            return &t;
-    types.push_back(LentType{*plain, text, nullptr, Given::Keep});
-    types.back().id = detail::lent_type;
-    return &types.back();
+    static std::vector<const LentType*> types;
+    {
+        const std::lock_guard hold(lent_guard);
+        for (const LentType* t : types)
+            if (*t->text == text && t->trace == plain.trace)
+                return t;
+    }
+    const LentType* const made = new_lent(plain, text, nullptr, Given::Keep);
+    const std::lock_guard hold(lent_guard);
+    types.push_back(made);
+    return made;
 }
 }  // namespace
 bool is_lent(const Object* list) { return lent(list) != nullptr; }
@@ -6011,21 +6060,14 @@ void lend_list(Object* list, const Object* typed, Given how, const char* type, b
     const LentType* const now = lent(list);
     if (now != nullptr && now->how == Given::Back)
         type_error(std::string("a list that typed code changes is given to it twice, as ") + type + " (give one of them list(...) of it)");
-    if (how == Given::Refuse || (how == Given::Back && (now != nullptr || !same || detail::shared_now(list))))
+    if (how == Given::Refuse || (how == Given::Back && (now != nullptr || !same)))
         type_error(std::string("typed code changes this list, which it takes as ") + type + ": it would change a copy (give the variable that hint, or give typed code list(...) of it)");
-    if (detail::shared_now(list)) {   // (its header is read by other threads)
-        if (how == Given::Keep)
-            type_error(std::string("typed code keeps this list, which threads share, as ") + type + ": it would keep a copy (give the variable that hint, or give typed code list(...) of it)");
-        return;
-    }
+    // (one that threads share too: a change by another thread meanwhile is an error as this one's is)
     if (how == Given::Keep) {
         if (now == nullptr || now->how != Given::Keep)
-            snakehead::gc::replace_type(list->type, kept_type(list, type));
-    } else if (now == nullptr) {
-        auto* const t = new LentType{*list->type, type, typed, how};
-        t->id = detail::lent_type;
-        snakehead::gc::replace_type(list->type, t);
-    }
+            snakehead::gc::replace_type(list->type, kept_type(*list->type, type));
+    } else if (now == nullptr)
+        snakehead::gc::replace_type(list->type, new_lent(*list->type, type, typed, how));
 }
 bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed)
 {
@@ -6034,7 +6076,10 @@ bool take_back(Object* list, const Object* typed, const GcType* plain, bool* cha
         return false;
     *changed = now->how == Given::Back;
     snakehead::gc::replace_type(list->type, plain);
-    delete now;
+    auto* const free = const_cast<LentType*>(now);
+    const std::lock_guard hold(lent_guard);
+    free->next = free_lent;
+    free_lent = free;
     return true;
 }
 void lend(const Any& a, const Object* typed, Given how, const char* type, bool same)
