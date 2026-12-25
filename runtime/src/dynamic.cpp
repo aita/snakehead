@@ -1245,7 +1245,7 @@ void attribute_error(const Any& a, std::string_view name)
 void no_setter(const Any& a, std::string_view name)
 {
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)   // (an Enum's member: stdlib/_enum.py)
-        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
             return raise_built(FaultKind::AttributeError, [&] { return "<enum 'Enum'> cannot set attribute '" + std::string(name) + "'"; });
     return raise_built(FaultKind::AttributeError, [&] {
         return "property '" + std::string(name) + "' of " + quoted(a) + " object has no setter";
@@ -2118,15 +2118,15 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 [[gnu::noinline]] const Answer* find_answer(const Site& s, const Any& o)
 {
     const Descriptor* const type = o.type();
-    if (!has_table(o))
-        return &no_answer;
     std::atomic<Answer*>& chain = answers[(s.hash ^ (reinterpret_cast<std::uintptr_t>(type) >> 4)) & (answer_chains - 1)];
     Answer* const head = chain.load(std::memory_order_acquire);
     for (Answer* a = head; a != nullptr; a = a->next)
-        if (a->type == type && a->hash == s.hash && std::string_view(a->name) == std::string_view(s.name, s.size)) {
+        if (a->type == type && a->hash == s.hash && (a->name == s.name || std::string_view(a->name) == std::string_view(s.name, s.size))) [[likely]] {
             s.last.store(a, std::memory_order_release);
             return a;
         }
+    if (!has_table(o))   // (asked last: a place that classes take turns at misses often)
+        return &no_answer;
     Answer* const made = make_answer(type, s, o.object());
     made->next = head;
     while (!chain.compare_exchange_weak(made->next, made, std::memory_order_acq_rel, std::memory_order_acquire)) {}   // (one made twice is as good)
@@ -6460,7 +6460,7 @@ bool enum_prim(const Any& a, bool text, Any& out)
     if (a.object() == nullptr || known(a))
         return false;
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
-        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
             if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
                 return enum_member_value(a, out);
     return false;
