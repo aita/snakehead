@@ -648,10 +648,10 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
     # a dict that typed code took as a dict[str, Any] takes str keys only (docs/differences.md)
     "givendicts_keys": (
-        "a dict[str, Any] takes str keys, not int\n"
-        "a dict[str, Any] takes str keys, not int\n"
-        "a dict[str, Any] takes str keys, not int\n"
-        "a dict[str, Any] takes str keys, not int\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
         "True False None 1\n",
         "changed\nchanged\nchanged\nTrue False None 2\n",
     ),

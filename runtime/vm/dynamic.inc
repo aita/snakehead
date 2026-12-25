@@ -376,7 +376,7 @@ dict<AnyKey, Word> dict_a(Word w) { return dict<AnyKey, Word>::of_object(static_
 void check_dict_a_key(const Object* d, Word key)
 {
     if (is_dict_a_strs(d) && (any_kind(key) != A_OBJ || key.p == nullptr || key.p->type != &StrObject::gc_type))
-        throw_text<TypeError>(std::string("a dict[str, Any] takes str keys, not ") + any_type_name(key));
+        throw_text<TypeError>(std::string("this dict takes str keys only, not ") + any_type_name(key) + ": typed code holds it as a dict[str, Any] (give typed code dict(...) of it)");
 }
 void set_dict_a(Object* d, Word key, Word x)
 {
@@ -2555,7 +2555,7 @@ void dyn_setitem(Word v, Word key, Word x)
     }
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
         if (any_kind(key) != A_OBJ || key.p->type != &StrObject::gc_type)
-            throw_text<TypeError>(std::string("a dict[str, Any] takes str keys, not ") + any_type_name(key));
+            throw_text<TypeError>(std::string("this dict takes str keys only, not ") + any_type_name(key) + ": typed code holds it as a dict[str, Any] (give typed code dict(...) of it)");
         dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).set(as_str(key), x);
         return;
     }

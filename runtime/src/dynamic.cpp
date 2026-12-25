@@ -2474,7 +2474,7 @@ void dict_set(const Any& d, const Any& key, const Any& v)
             return;
     }
     if (key.kind() != Kind::Str)
-        type_error(std::string("a dict[str, Any] takes str keys, not ") + type_name(key));
+        type_error(std::string("this dict takes str keys only, not ") + type_name(key) + ": typed code holds it as a dict[str, Any] (give typed code dict(...) of it)");
     sdict_of(d).set(str_of(key), v);
 }
 

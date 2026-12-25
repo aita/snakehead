@@ -239,8 +239,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the list too; and a change that dynamic code itself makes to typed code's new list (`s.items.append(1)`, or the list a
   typed function gave back), which `xs` does not have either.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
-  dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError` that says so. Where
-  the typed code only reads its argument, the dict stays as it was. One with a key that is no str is a `TypeError` where
+  dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
+  that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its
+  argument, the dict stays as it was. One with a key that is no str is a `TypeError` where
   it is given.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
