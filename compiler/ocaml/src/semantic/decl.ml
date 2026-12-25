@@ -1790,6 +1790,36 @@ let rec note_loose (bm : meth) =
   loose_methods := bm :: !loose_methods;
   match Option.bind bm.mcls.base (fun b -> find_method b bm.mname) with Some up -> note_loose up | None -> ()
 
+(* Whether [m], a method of dynamic code, overrides [bm] ([seen]: its signature) with one whose only difference
+   is the result, or gives a value where [bm] gives None alone: what calls [bm] would take the None. The result
+   of [bm], and of each it overrides itself, is an Any in the next load of the program (Dynamic.gives_more), and
+   [m]'s is where it gives None alone. True where that is new. *)
+let gives_more (seen : signature) (bm : meth) (m : meth) =
+  let dynamic (x : meth) = Hashtbl.mem Types.dynamic_mods x.mcls.cmod in
+  let note (x : meth) = match Hashtbl.find_opt Log_calls.places x.mcls.cmod with
+    | Some (_, _, path) when dynamic x -> Dynamic.may_give_more path x.mloc
+    | _ -> false in
+  let only_result = overrides_signature { seen with ret = m.msig.ret } m.msig in
+  if equal_ty seen.ret m.msig.ret || not (dynamic bm)
+     || not ((seen.ret = TNone && dynamic m) || (only_result && (loosely bm m || (is_class_level m && is_class_level bm)))) then false
+  else begin
+    let rec up (x : meth) =
+      let above = Option.bind x.mcls.base (fun b -> find_method b x.mname) in
+      let here = x.msig.ret <> TAny && note x in
+      let above = match above with Some y -> up y | None -> false in
+      here || above in
+    let base = up bm in
+    let own = (m.msig.ret = TNone || is_class_level m) && note m in
+    base || own
+  end
+
+(* The methods of no dynamic module that give None by their hint, and that one of dynamic code overrides which
+   gives a value: dynamic code looks a call of one up by its name, for the value *)
+let valued : meth list ref = ref []
+let rec note_valued (bm : meth) =
+  if not (List.memq bm !valued) then valued := bm :: !valued;
+  match Option.bind bm.mcls.base (fun b -> find_method b bm.mname) with Some up -> note_valued up | None -> ()
+
 (* The default value of each parameter of [f] (a method's, without self) as written, in the
    signature's order (by position, *args, keyword-only). *)
 let default_exprs (f : A.funcdef) =
@@ -1822,7 +1852,8 @@ let widens ?(dynamic = false) (b : signature) (m : signature) =
       plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
-  && (if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
+  && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
+      else if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
       else if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
 
 (* The default of [p], a parameter of dynamic code, as one of type [ty], where it is one *)
@@ -1972,8 +2003,13 @@ let overrides classes =
                   if bm.mname = m.mname then m
                   else behind_bridges cls b bm m in
                 let fits = overrides_signature seen m.msig || implicit bm.msig || implicit m.msig in
-                if not fits && bm.mname = m.mname && loosely bm m then note_loose bm
+                let more = not fits && gives_more seen bm m in
+                (* (one that gives an Any, as dynamic code's do once gives_more found them, is overridden through a bridge) *)
+                let bridged = seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
+                if not fits && bm.mname = m.mname && loosely bm m && not bridged then note_loose bm
+                else if more then ()   (* (the program is loaded again) *)
                 else begin
+                if seen.ret = TNone && m.msig.ret <> TNone && not fits then note_valued bm;
                 let m =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
@@ -2005,7 +2041,15 @@ let overrides classes =
                 | Some d when not (List.memq m d.moverrides) -> d.mvirtual <- true; d.moverrides <- d.moverrides @ [ m ]
                 | _ -> ())
               | _ -> ()) cls.methods
-      | _ -> ()) classes
+      | _ -> ()) classes;
+  (* (what is called by name is no virtual function: C++ would ask one result of all) *)
+  List.iter (fun (m : meth) -> m.mvirtual <- false; m.moverrides <- []) !loose_methods;
+  if !Dynamic.found_more then raise Class_consts.Load_again
+
+let overrides classes =
+  Dynamic.found_more := false;
+  (* (another method's error may be one the next load has not) *)
+  try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again
 
 (* The generic methods of a standard module's classes for dynamic code, which looks a method up by name
    when it runs (r.sample(xs, 2)): each with Any for its type parameters, under the hidden name whose

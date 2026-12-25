@@ -92,6 +92,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
   typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
   name, reach the method behind it (`tests/modules/dynoverride`).
+  A method of dynamic code that gives None alone is a C++ `void` function, unless a class of the program,
+  in whatever module, overrides it with one that gives a value: what calls it may then get the other's, so
+  the result of each method of the family is an Any (`Decl.gives_more`; the program is loaded once more
+  with it). So it is in one module for methods whose results differ otherwise and whose parameters do
+  not; where the parameters differ too, a call, typed code's as well, finds the method by name and none of them is
+  virtual.
+  A typed module's `-> None` stays as its hint says, and dynamic code looks a call of such a method up by
+  name. At the REPL's prompt, where a later chunk may override any, the properties, static and class methods
+  that give None alone give an Any. Tests: `tests/modules/dynnone`.
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that
   defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as

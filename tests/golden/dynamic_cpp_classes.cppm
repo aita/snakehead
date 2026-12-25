@@ -122,7 +122,7 @@ struct Shape : snakehead::Object {
     snakehead::Any describe();
 
     // L93: def area(self):
-    SNK_SMALL snakehead::Int area();
+    virtual snakehead::Any area();
 
     // L96: def __repr__(self):
     SNK_SMALL snakehead::str repr_();
@@ -136,7 +136,7 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL snakehead::Any area();
+    SNK_SMALL snakehead::Any area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -245,7 +245,7 @@ inline const snakehead::dyn::Param snk_dyn_Shape_params0_[] = {{"size", 0, false
 inline const snakehead::dyn::Method snk_dyn_Shape_methods_[] = {
     {"__init__", snk_dyn_Shape_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Shape*>(o)->init_(a0_); return snakehead::Any(); }},
     {"describe", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Shape*>(o)->describe(); }},
-    {"area", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Shape*>(o)->area()); }},
+    {"area", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Shape*>(o)->area(); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Shape*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Shape_attrs_[] = {
