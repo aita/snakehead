@@ -251,8 +251,8 @@ the optimised build, the one to ship and to time:
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
-  lld what nothing refers to: `print("hi")` is 324 KB instead of 460, `tests/corpus/aobench.py` 448
-  instead of 559, at the same speed. A profiler or a debugger then has no names: profile a build with
+  lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
+  instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
