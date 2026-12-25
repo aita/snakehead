@@ -847,9 +847,9 @@ let add_handler fc ~start ~stop holes ~cls ~target ~reg =
 let reg_check loc r = if r > 255 then unsupported loc "a function that needs more than 256 registers"
 
 (* (a call without arguments at the top of the registers gives its result there: a register of the function's
-   where the image is verified) *)
-let abc fc o a b c = if !verified && a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
-let abx fc o a bx = if !verified && a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
+   too, as the collector may run where the call returns) *)
+let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
+let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
 
 (* a jump to patch: its position *)
 let jump fc o a =
