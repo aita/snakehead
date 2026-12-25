@@ -325,7 +325,7 @@ void Node::add(snakehead::Int x)
     SNK_FRAME(void);
     SNK_ENTER();
     // L48: self.items = self.items + [x]
-    snakehead::list<snakehead::Int> snk_h_attribute_value_1;
+    snakehead::list<snakehead::Int> snk_h_attribute_value_1 = snakehead::unset<snakehead::list<snakehead::Int>>();
     if (snakehead::field_is_set(this, &Node::fields_set_, 2)) {
         // L48: self.items + [x]
         SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 2, "items"), 48);
@@ -334,15 +334,9 @@ void Node::add(snakehead::Int x)
     } else {
         snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
     }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_attribute_value_1);
     snakehead::set_field(this, &Node::items, &Node::fields_set_,
                          2) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_attribute_value_1 + snakehead::list<snakehead::Int>{x});
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
 }
 
 // L5: class Node:
@@ -485,7 +479,7 @@ void snk_h_top()
     SNK_CHECK(61);
     ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items.append(100);
     // L63: print(a.items, b.items, Node.items)
-    snakehead::list<snakehead::Int> snk_h_attribute_value_13;
+    snakehead::list<snakehead::Int> snk_h_attribute_value_13 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<6>(snk_roots_, snk_h_attribute_value_13);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 2)) {
         // L63: a.items, b.items, Node.items)
@@ -497,7 +491,7 @@ void snk_h_top()
         snakehead::shadow::root<6>(snk_roots_,
                                    snk_h_attribute_value_13 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items);
     }
-    snakehead::list<snakehead::Int> snk_h_attribute_value_14;
+    snakehead::list<snakehead::Int> snk_h_attribute_value_14 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<7>(snk_roots_, snk_h_attribute_value_14);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::b, &Node::fields_set_, 2)) {
         // L63: b.items, Node.items)
@@ -517,7 +511,7 @@ void snk_h_top()
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L64: a.items.append(5)
-    snakehead::list<snakehead::Int> snk_h_attribute_value_15;
+    snakehead::list<snakehead::Int> snk_h_attribute_value_15 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<8>(snk_roots_, snk_h_attribute_value_15);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 2)) {
         // L64: a.items.append(5)
@@ -532,7 +526,7 @@ void snk_h_top()
     snk_h_attribute_value_15.append(5);
     snakehead::shadow::unroot<8>(snk_roots_);
     // L65: print(a.items, Sub(2).items)
-    snakehead::list<snakehead::Int> snk_h_attribute_value_16;
+    snakehead::list<snakehead::Int> snk_h_attribute_value_16 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<9>(snk_roots_, snk_h_attribute_value_16);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 2)) {
         // L65: a.items, Sub(2).items)
@@ -545,7 +539,7 @@ void snk_h_top()
                                    snk_h_attribute_value_16 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items);
     }
     Sub* snk_h_attribute_of_17 = snakehead::init(snakehead::make<Sub>(), 2);
-    snakehead::list<snakehead::Int> snk_h_attribute_value_17;
+    snakehead::list<snakehead::Int> snk_h_attribute_value_17 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<10>(snk_roots_, snk_h_attribute_value_17);
     if (snakehead::field_is_set(snk_h_attribute_of_17, &Node::fields_set_, 2)) {
         // L65: Sub(2).items)

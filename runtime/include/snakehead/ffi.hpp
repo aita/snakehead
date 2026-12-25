@@ -26,6 +26,7 @@
 #include "core.hpp"
 #include "list.hpp"
 #include "str.hpp"
+#include "threads.hpp"
 #ifdef SNAKEHEAD_GC_MINI
 #include "gc/mini.hpp"
 #endif
@@ -407,11 +408,12 @@ SNAKEHEAD_INLINE CData* function()
 // Runs a function of the program's that C called: f(converting) under a host entry, so that an
 // exception it leaves stops here and is printed, as cffi prints it (converting: while the
 // result was made a C value). The collector takes no step while it runs: C's frames hold
-// references it does not see.
+// references it does not see. The call of C it came from is a wait (threads.hpp), which it leaves meanwhile.
 SNAKEHEAD_COLD void callback_failed(const char* name, bool converting, BaseException* e);
 template <class F>
 void callback(const char* name, F&& f)
 {
+    const threading::Unblocked running;
     bool converting = false;
     const Outcome r = enter([&] { f(converting); });
     if (r.failed && r.stopped == Fatal::none) [[unlikely]]

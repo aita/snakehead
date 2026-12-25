@@ -63,18 +63,14 @@ snakehead::Int total_area()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, Shape*);
-    snakehead::shadow::root<0>(snk_roots_, total);
     {
-        auto&& snk_held_1 = ::snk::shapes_a::registry;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        auto snk_held_1 = ::snk::shapes_a::registry;
         for (Shape* s : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, s);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(total, snk_held_1, s);
             SNK_SAFEPOINT(31);
             // L32: total += s.area()
             snakehead::Int area_1 = s->area();
-            snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, area_1));
+            total = snakehead::own::add<1>(total, area_1);
         }
     }
     return total;

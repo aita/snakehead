@@ -7,11 +7,11 @@ file inherited_field_top.impl.cpp inherited_field_top.py
 20 4 def __init__(self, n: int) -> None:
 22 5 self.n = n
 50 13 def label(self) -> str:
-55 14 return "d" + str(self.n)
-f 51 56 13 label
-71 17 c = C(5)
-79 18 print(c.n)
-81 19 d = D(7)
-84 20 print(d.n, d.label())
-f 72 91 1 <module>
-94 17 c = C(5)
+57 14 return "d" + str(self.n)
+f 51 58 13 label
+73 17 c = C(5)
+81 18 print(c.n)
+83 19 d = D(7)
+86 20 print(d.n, d.label())
+f 74 93 1 <module>
+96 17 c = C(5)

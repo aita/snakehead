@@ -1,17 +1,17 @@
 f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 runs a dynamic operation, which may do anything
 pairs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 allocates a list
 lit: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
-nested: noraise; may allocate: line 21 allocates a list
-lists: noraise; may allocate: line 25 allocates a list
-lol: noraise; may allocate: line 29 allocates a list
+nested: may raise TypeError; may allocate: line 21 allocates a list
+lists: may raise TypeError; may allocate: line 25 allocates a list
+lol: may raise TypeError; may allocate: line 29 allocates a list
 tup: noraise; may allocate: line 33 makes an object of what it stores as Any, which allocates
 keyed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 allocates a list
 dl: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 41 allocates a list
 sets: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 allocates a list
 default: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 allocates a list
 typed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
-Q.__init__: noraise; may allocate: line 61 allocates a list
+Q.__init__: may raise TypeError; may allocate: line 61 allocates a list
 Q.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 makes an object of what it stores as Any, which allocates
-annotated: may raise OverflowError; may allocate: line 80 allocates a list
+annotated: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 allocates a list
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 calls f, which runs a dynamic operation, which may do anything (line 6)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls f, which runs a dynamic operation, which may do anything (line 6)

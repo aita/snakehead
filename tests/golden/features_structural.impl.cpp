@@ -229,8 +229,6 @@ SNK_SMALL snakehead::Int speed(snakehead::str m)
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
                                                                snakehead::str> x)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 0) {
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                             *std::get_if<0>(&x) * 2};

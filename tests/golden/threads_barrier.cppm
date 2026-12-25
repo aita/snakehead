@@ -75,13 +75,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, lock);
     snakehead::trace(snk_h_tracer, log);
-    snakehead::trace(snk_h_tracer, arrived);
-}
-
-// Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
-{
     snakehead::trace(snk_h_tracer, rounds);
+    snakehead::trace(snk_h_tracer, arrived);
 }
 
 // threads_barrier.py's top, which the initialisation runs.

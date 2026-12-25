@@ -32,43 +32,43 @@ f 107 112 40 norm1
 222 63 assert_never(m)
 f 213 226 57 speed
 229 70 def double(x: int | str) -> int | str:
-234 71 if isinstance(x, int):
-235 72 return x * 2
-238 73 return x + x
-243 80 def find(k: int, missing_ok: bool = False) -> str | None:
-250 81 if k > 0:
-251 82 return "v" + str(k)
-254 83 if missing_ok:
-255 84 return None
-257 85 return "none"
-f 244 258 80 find
-261 88 def main() -> None:
-284 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-300 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-304 91 print([describe(s) for s in shapes])
-320 93 p = Point(1, 2)
-323 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-330 95 print(p._replace(y=9))
-332 96 seen = {p: "a"}
-335 97 print(seen[Point(1, 2)])
-338 99 m: Movie = {"title": "T"}
-341 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-346 101 m["year"] = 2020
-350 102 print(m, len(m), m["year"])
-364 103 o: Options = {"name": "n"}
-367 104 o["verbose"] = True
-370 105 print(o, "verbose" in o)
-373 106 del o["verbose"]
-377 107 print(o)
-381 108 print(m == {"title": "T", "year": 2020})
-385 110 print(speed("fast"), speed("slow"))
-392 111 print(double(4), double("ab"))
-408 112 print(find(1), find(-1, True), find(-1))
-433 114 v: Literal[1, 2] = 2
-435 115 if v == 1:
-436 116 print("one")
-438 117 elif v == 2:
-439 118 print("two")
-f 262 442 88 main
-445 121 main()
-f 446 453 1 <module>
+232 71 if isinstance(x, int):
+233 72 return x * 2
+236 73 return x + x
+241 80 def find(k: int, missing_ok: bool = False) -> str | None:
+248 81 if k > 0:
+249 82 return "v" + str(k)
+252 83 if missing_ok:
+253 84 return None
+255 85 return "none"
+f 242 256 80 find
+259 88 def main() -> None:
+282 89 print(describe(Square(3.0)), describe(Circle(2.0)))
+298 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+302 91 print([describe(s) for s in shapes])
+318 93 p = Point(1, 2)
+321 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+328 95 print(p._replace(y=9))
+330 96 seen = {p: "a"}
+333 97 print(seen[Point(1, 2)])
+336 99 m: Movie = {"title": "T"}
+339 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+344 101 m["year"] = 2020
+348 102 print(m, len(m), m["year"])
+362 103 o: Options = {"name": "n"}
+365 104 o["verbose"] = True
+368 105 print(o, "verbose" in o)
+371 106 del o["verbose"]
+375 107 print(o)
+379 108 print(m == {"title": "T", "year": 2020})
+383 110 print(speed("fast"), speed("slow"))
+390 111 print(double(4), double("ab"))
+406 112 print(find(1), find(-1, True), find(-1))
+431 114 v: Literal[1, 2] = 2
+433 115 if v == 1:
+434 116 print("one")
+436 117 elif v == 2:
+437 118 print("two")
+f 260 440 88 main
+443 121 main()
+f 444 451 1 <module>

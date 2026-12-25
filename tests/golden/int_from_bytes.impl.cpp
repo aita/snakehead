@@ -277,7 +277,7 @@ void main()
         snakehead::shadow::root<37>(snk_roots_, snk_h_elt_34_31_big_1);
         for (; snk_h_elt_34_31_range_1.next(snk_h_elt_34_31_big_1); ) {
             snakehead::shadow::root<37>(snk_roots_, snk_h_elt_34_31_big_1);
-            snakehead::shadow::root<36>(snk_roots_, snk_h_elt_34_31_range_1);
+            snakehead::shadow::root_moved<36>(snk_roots_, snk_h_elt_34_31_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
             snk_h_comp_34_31.append(snk_h_elt_34_31_big_1);

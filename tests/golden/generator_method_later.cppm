@@ -149,19 +149,20 @@ template <class T> snakehead::list<T> Tagged<T>::tags()
     snakehead::list<T> out_;
     snakehead::Int _;
     ::snk::generator_method_later::Bag_each* Bag_each_1 = snakehead::make<::snk::generator_method_later::Bag_each>(bag);
-    SNK_ROOTS(depth_.context(), snakehead::list<T>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<T>, snakehead::Int,
               ::snk::generator_method_later::Bag_each*);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    snakehead::shadow::root<1>(snk_roots_, _);
-    snakehead::shadow::root<2>(snk_roots_, Bag_each_1);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    snakehead::shadow::root<2>(snk_roots_, _);
+    snakehead::shadow::root<3>(snk_roots_, Bag_each_1);
     while (Bag_each_1->snk_h_next(_)) {
-        snakehead::shadow::root<1>(snk_roots_, _);
+        snakehead::shadow::root<2>(snk_roots_, _);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(44);
         out_.append(tag);
     }
-    snakehead::shadow::root<1>(snk_roots_, _);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, _);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return out_;

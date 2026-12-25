@@ -194,8 +194,6 @@ template <class T> snakehead::list<T> rep_closure_5<T>::operator()(snakehead::In
     static constexpr snakehead::Function fn_{"rep", "closure_default_captures.py", 44};
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(m));
-    snakehead::shadow::root<0>(snk_roots_, m);
     return snakehead::list<T>{self_->v} * (m + n);
 }
 

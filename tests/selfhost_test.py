@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -288,8 +289,12 @@ def vmgen_blob() -> str:
 def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
     """The VM's generator, on the documents effects() wrote."""
     hir = out / "hir"
-    threads = {name for name, path in programs() + FFI if corpus_test.uses_threads(path)}   # (the VM runs one thread)
-    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads and d.stem not in REGISTERED)
+
+    def one_thread(doc: Path) -> bool:
+        """The VM runs one: no program that imports threading, itself or through a module (concurrent.futures)."""
+        return all(m["name"] != "threading" for m in json.loads(doc.read_text(encoding="utf-8"))["modules"])
+
+    docs = sorted(d for d in hir.glob("*.json") if d.stem not in REGISTERED and one_thread(d))
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""

@@ -7,6 +7,7 @@ every user error does: `WHERE: error: MESSAGE`, WHERE "snakehead" when no file i
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import shutil
@@ -217,6 +218,50 @@ def object_collisions(snakehead: Path) -> int:
     return failed
 
 
+def dynamic_option(snakehead: Path) -> int:
+    """--dynamic takes every module of the program as dynamic code, --dynamic=NAMES and the project
+    file's build(dynamic=...) those named, with no line `# snakehead: dynamic` in them; not the standard
+    library's. A build made with it is made again without it."""
+    failed = 0
+    refused = "error: expected int, got str"
+
+    def run(want: str, *argv: str, ok: bool = True) -> None:
+        nonlocal failed
+        r = subprocess.run([str(snakehead), *argv], capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if want not in r.stdout + r.stderr or (r.returncode == 0) != ok:
+            print(f"FAIL snakehead {' '.join(argv)}: expected {want!r}, got exit {r.returncode}, {r.stdout + r.stderr!r}")
+            failed += 1
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "app.py").write_text("import json\n\nimport lib\n\n\ndef mixed(x):\n    y = x\n    y = \"s\"\n    return [x, y]\n\n\n"
+                                  "print(mixed(1), lib.mixed(2), json.dumps([1, \"a\"]))\n", encoding="utf-8")
+        (t / "lib.py").write_text("def mixed(x):\n    y = 0\n    y = \"t\"\n    return [x, y]\n", encoding="utf-8")
+        run("app.py:8:5: " + refused, "check", "app.py", ok=False)
+        run("app.py: ok", "check", "app.py", "--dynamic")
+        run("app.py: ok", "check", "app.py", "--dynamic=app,lib")
+        run("app.py:8:5: " + refused, "check", "app.py", "--dynamic=lib", ok=False)
+        run("lib.py:3:5: " + refused, "check", "app.py", "--dynamic=app", ok=False)
+        run("the program has no module nope (it has lib, app)", "check", "app.py", "--dynamic=nope", ok=False)
+        run("takes the names of modules", "check", "app.py", "--dynamic=", ok=False)
+        run("", "annotate", "app.py", "--check", "--dynamic")
+        for command in ("cpp", "vm", "hir"):
+            run("", command, "app.py", "--dynamic", "-o", str(t / f"out.{command}"))
+        marked = [m["name"] for m in json.loads((t / "out.hir").read_text(encoding="utf-8"))["modules"] if m["dynamic"]]
+        if "lib" not in marked or "app" not in marked or "json._scan" in marked:   # (a typed module of the library's)
+            print(f"FAIL --dynamic: the dynamic modules are {marked}")
+            failed += 1
+        if shutil.which("clang++"):
+            run("[1, 's'] [2, 't'] [1, \"a\"]", "run", "app.py", "--dynamic")
+            run(refused, "run", "app.py", ok=False)
+        (t / "snakehead.build").write_text('build(dynamic=["app", "lib"])\n', encoding="utf-8")
+        run("app.py: ok", "check", "app.py")
+        run("app.py:8:5: " + refused, "check", "app.py", "--dynamic=lib", ok=False)
+        (t / "snakehead.build").write_text("build(dynamic=True)\n", encoding="utf-8")
+        run("app.py: ok", "check", "app.py")
+    return failed
+
+
 THREAD_AT_EXIT = """from threading import Thread
 
 
@@ -394,6 +439,7 @@ def main() -> int:
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
+    failed += dynamic_option(args.snakehead)
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)

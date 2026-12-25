@@ -360,6 +360,8 @@ template <class K, class V> snakehead::dict<K, V> ChainMap<K, V>::_dict()
 {
     SNK_LIB_FRAME(snakehead::dict<K, V>);
     // L1106: return _merged(self.maps)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
     SNK_CHECK(1106);
     return _merged_1;
@@ -370,6 +372,8 @@ template <class K, class V> snakehead::dict<K, V> ChainMap<K, V>::_as_dict()
 {
     SNK_LIB_FRAME(snakehead::dict<K, V>);
     // L1109: return _merged(self.maps)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
     SNK_CHECK(1109);
     return _merged_1;
@@ -404,6 +408,8 @@ template <class K, class V> snakehead::Int ChainMap<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L1124: return len(_merged(self.maps))
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
     SNK_CHECK(1124);
     return snakehead::len(_merged_1);
@@ -414,9 +420,10 @@ template <class K, class V> snakehead::Iterator<K>* ChainMap<K, V>::snk_u_ZuZuit
 {
     SNK_LIB_FRAME(snakehead::Iterator<K>*);
     // L1127: return iter(list(_merged(self.maps)))
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
-    snakehead::shadow::root<0>(snk_roots_, _merged_1);
+    snakehead::shadow::root<1>(snk_roots_, _merged_1);
     SNK_CHECK(1127);
     return snakehead::iter_list(_merged_1.keys_view().list());
 }
@@ -491,8 +498,9 @@ template <class K, class V> chainmap_items<K, V>* ChainMap<K, V>::items()
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::_with(snakehead::list<snakehead::dict<K,
                                                                   V>> maps)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(maps));
-    snakehead::shadow::root<0>(snk_roots_, maps);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(maps));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, maps);
     ChainMap<K, V>* made = snakehead::init_rooted(snakehead::make<ChainMap<K, V>>(),
                                                   snakehead::tuple_of<snakehead::dict<K,
                                                   V>>{maps[0]});
@@ -521,6 +529,8 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
     // L1171: return self.copy()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ChainMap<K, V>* copy_1 = copy();
     SNK_CHECK(1171);
     return copy_1;
@@ -534,14 +544,15 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::new_child(std::varia
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
     snakehead::dict<K, V> first;
-    SNK_ROOTS(snakehead::ctx(), decltype(m), snakehead::dict<K, V>);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::shadow::root<1>(snk_roots_, first);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(m), snakehead::dict<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, m);
+    snakehead::shadow::root<2>(snk_roots_, first);
     if (m.index() != 1) {
-        snakehead::shadow::root<1>(snk_roots_, first = *std::get_if<0>(&m));
-        snakehead::shadow::root<0>(snk_roots_, m);
+        snakehead::shadow::root<2>(snk_roots_, first = *std::get_if<0>(&m));
+        snakehead::shadow::root<1>(snk_roots_, m);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L1180: return self._with([first] + self.maps)
     ChainMap<K, V>* _with_1 = _with(snakehead::list<snakehead::dict<K, V>>{first} + maps);
     SNK_CHECK(1180);
@@ -553,6 +564,8 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::new_child(std::varia
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::parents()
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<snakehead::dict<K, V>> rest = maps.slice(1,
                                                              snakehead::int_constant<std::int64_t{9223372036854775807}>());
     if (snakehead::len(rest) == 0) {
@@ -637,6 +650,8 @@ template <class K, class V> V ChainMap<K, V>::setdefault(K key, V default_)
 // L1217: def update(self, other: dict[K, V], /) -> None:
 template <class K, class V> void ChainMap<K, V>::update(snakehead::dict<K, V> other)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     maps[0].update(other);
 }
 
@@ -654,13 +669,14 @@ template <class K, class V> bool ChainMap<K, V>::eq_(ChainMap<K, V>* other)
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L1227: return _merged(self.maps) == _merged(other.maps)
-    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::dict<K, V>);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::dict<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
-    snakehead::shadow::root<1>(snk_roots_, _merged_1);
+    snakehead::shadow::root<2>(snk_roots_, _merged_1);
     SNK_CHECK(1227);
     snakehead::dict<K, V> _merged_2 = ::snk::collections::_merged<K, V>(other->maps);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(1227);
     return snakehead::py_eq(_merged_1, _merged_2);
 }
@@ -670,13 +686,14 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuor_Zu(snak
                                                                             V> value)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
-    SNK_ROOTS(snakehead::ctx(), decltype(value), ChainMap<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), ChainMap<K, V>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     ChainMap<K, V>* m = copy();
-    snakehead::shadow::root<1>(snk_roots_, m);
+    snakehead::shadow::root<2>(snk_roots_, m);
     SNK_CHECK(1230);
     m->maps[0].update(value);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    snakehead::shadow::root<1>(snk_roots_, value);
     return m;
 }
 
@@ -1054,6 +1071,8 @@ template <class K, class V> snakehead::Int chainmap_keys<K, V>::snk_u_ZuZulen_Zu
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L1017: return len(self._cm)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int _len_1 = _cm->snk_u_ZuZulen_Zu();
     SNK_CHECK(1017);
     return _len_1;
@@ -1064,6 +1083,8 @@ template <class K, class V> snakehead::Iterator<K>* chainmap_keys<K, V>::snk_u_Z
 {
     SNK_LIB_FRAME(snakehead::Iterator<K>*);
     // L1020: return iter(self._cm)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Iterator<K>* _iter_1 = _cm->snk_u_ZuZuiter_Zu();
     SNK_CHECK(1020);
     return _iter_1;
@@ -1120,6 +1141,8 @@ template <class K, class V> snakehead::Int chainmap_values<K, V>::snk_u_ZuZulen_
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L1041: return len(self._cm)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int _len_1 = _cm->snk_u_ZuZulen_Zu();
     SNK_CHECK(1041);
     return _len_1;
@@ -1131,8 +1154,9 @@ template <class K, class V> snakehead::Iterator<V>* chainmap_values<K, V>::snk_u
     SNK_LIB_FRAME(snakehead::Iterator<V>*);
     // L1044: return _chain_values(self._cm, iter(self._cm))
     ChainMap<K, V>* cm = _cm;
-    SNK_ROOTS(snakehead::ctx(), ChainMap<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, cm);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), ChainMap<K, V>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, cm);
     snakehead::Iterator<K>* _iter_1 = _cm->snk_u_ZuZuiter_Zu();
     SNK_CHECK(1044);
     return snakehead::make<::snk::collections::_chain_values<K, V>>(cm, _iter_1);
@@ -1143,10 +1167,11 @@ template <class K, class V> bool chainmap_values<K, V>::snk_u_ZuZucontains_Zu(V 
 {
     SNK_LIB_FRAME(bool);
     // L1047: return value in list(_merged(self._cm.maps).values())
-    SNK_ROOTS(snakehead::ctx(), decltype(value), snakehead::dict<K, V>);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), snakehead::dict<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(_cm->maps);
-    snakehead::shadow::root<1>(snk_roots_, _merged_1);
+    snakehead::shadow::root<2>(snk_roots_, _merged_1);
     SNK_CHECK(1047);
     return snakehead::py_contains(_merged_1.values_view().list(), value);
 }
@@ -1192,6 +1217,8 @@ template <class K, class V> snakehead::Int chainmap_items<K, V>::snk_u_ZuZulen_Z
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L1065: return len(self._cm)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int _len_1 = _cm->snk_u_ZuZulen_Zu();
     SNK_CHECK(1065);
     return _len_1;
@@ -1203,8 +1230,9 @@ template <class K, class V> snakehead::Iterator<std::pair<K, V>>* chainmap_items
     SNK_LIB_FRAME(snakehead::Iterator<std::pair<K, V>>*);
     // L1068: return _chain_items(self._cm, iter(self._cm))
     ChainMap<K, V>* cm = _cm;
-    SNK_ROOTS(snakehead::ctx(), ChainMap<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, cm);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), ChainMap<K, V>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, cm);
     snakehead::Iterator<K>* _iter_1 = _cm->snk_u_ZuZuiter_Zu();
     SNK_CHECK(1068);
     return snakehead::make<::snk::collections::_chain_items<K, V>>(cm, _iter_1);
@@ -1220,11 +1248,12 @@ template <class K, class V> bool chainmap_items<K, V>::snk_u_ZuZucontains_Zu(std
     bool _contains_1 = _cm->snk_u_ZuZucontains_Zu(key);
     SNK_CHECK(1072);
     bool and_1 = _contains_1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, V);
-    snakehead::shadow::root<0>(snk_roots_, snk_held_7);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide, V);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_7);
     if (and_1) {
         V _getitem_1 = _cm->snk_u_ZuZugetitem_Zu(key);
-        snakehead::shadow::root<1>(snk_roots_, _getitem_1);
+        snakehead::shadow::root<2>(snk_roots_, _getitem_1);
         SNK_CHECK(1072);
         and_1 = snakehead::py_contains(snakehead::list<V>{_getitem_1}, value);
     }
@@ -1272,7 +1301,7 @@ template <class K, class V> snakehead::dict<K, V> _merged(snakehead::list<snakeh
 {
     SNK_LIB_FRAME(snakehead::dict<K, V>);
     snakehead::dict<K, V> d;
-    snakehead::dict<K, V> mapping;
+    snakehead::dict<K, V> mapping = snakehead::unset<snakehead::dict<K, V>>();
     // L995: for mapping in reversed(maps):
     //           d.update(mapping)
     SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>, snakehead::dict<K, V>,

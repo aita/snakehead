@@ -78,6 +78,7 @@ from pyast import (
 from type_names import ty_name
 from type_ops import field_owner, find_field, has_class_value, is_kind, of_program
 
+ON_OBJECT = "on an object, in a program with a module of its own of dynamic code"
 BUILTIN_TYPES = ["int", "float", "str", "bool", "bytes", "bytearray", "list", "dict", "tuple", "set", "frozenset"]
 
 
@@ -855,6 +856,10 @@ class Matching:
     def of_dynamic_module(self, c: Cls) -> bool:
         return any(m.dynamic and m.name == c.module for m in self.body.program.types.p.modules)
 
+    def own_dynamic_modules(self) -> bool:
+        """Whether a module of the program's own is dynamic code."""
+        return any(m.dynamic and "stdlib/" not in m.path for m in self.body.program.types.p.modules)
+
     def may_be_unset(self, c: Cls, a: str) -> bool:
         owner = field_owner(c, a)
         if owner is None:
@@ -890,6 +895,16 @@ class Matching:
                 # a list, a tuple, a range (and a NamedTuple): collections.abc.Sequence's here
                 kinds = [isinstance_at(path, name_at(n, l), l) for n in ("list", "tuple", "range")]
                 return ([Test(either(kinds, l))], TAny())
+            case TAny():
+                # of what an object holds in typed code a list and a tuple are sequences: held as a list[Any]
+                if self.own_dynamic_modules():
+                    what = "is not supported yet: a deque or a range of theirs matches in CPython"
+                    raise SourceError(l, f"a sequence pattern {ON_OBJECT}, {what} (test isinstance(x, list) first)")
+                is_list = isinstance_at(path, name_at("list", l), l)
+                is_tuple = isinstance_at(path, name_at("tuple", l), l)
+                other = Expr(IfExp(is_tuple, call_at("list", [path], l), Expr(List([]), l)), l)
+                held = assign_at(hidden.part("sequence", l), Expr(IfExp(is_list, path, other), l), l)
+                return ([Test(either([is_list, is_tuple], l)), Let(held, False)], TList(TAny()))
             case TStr():
                 text = "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
                 raise SourceError(l, text)
@@ -902,6 +917,8 @@ class Matching:
             raise SourceError(l, "a sequence pattern has one starred name at most")
         star = stars[0] if len(stars) == 1 else -1
         tests, inner = self.sequence_test(path, t, l)
+        if t == TAny() and not self.body.dynamic:
+            path = name_at(hidden.part("sequence", l), l)
         match inner:
             case TList(item):
                 return tests + self.items_pattern(path, item, ps, star, False, l)
@@ -998,6 +1015,11 @@ class Matching:
                     raise SourceError(l, f"a mapping pattern on a {self.name(t)}, {several}")
                 return ([Test(isinstance_at(path, name_at("dict", l), l))], values[0])
             case TAny() if self.body.dynamic:
+                return ([Test(isinstance_at(path, name_at("dict", l), l))], t)
+            case TAny():  # (what an object holds in typed code: a dict[str, Any])
+                if self.own_dynamic_modules():
+                    what = "is not supported yet (test isinstance(x, dict) first)"
+                    raise SourceError(l, f"a mapping pattern {ON_OBJECT}, {what}")
                 return ([Test(isinstance_at(path, name_at("dict", l), l))], t)
             case _:
                 raise SourceError(l, f"a mapping pattern matches a dict, never a {self.name(t)}")

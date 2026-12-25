@@ -122,7 +122,7 @@ void clean()
     static constexpr snakehead::Function fn_{"clean", "std_glob.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item27_8;
+    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item27_8 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
     ::snk::os::walk* walk_1 = snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str>{std::in_place_index<1>, ::snk::std_glob::ROOT},
                                                                false, nullptr, false);

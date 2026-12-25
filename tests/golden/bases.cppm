@@ -217,7 +217,7 @@ inline const snakehead::dyn::Method snk_dyn_T_methods_[] = {
     {"off", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<T*>(o)->off()); }},
     {"f", snk_dyn_T_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<T*>(o)->f(snakehead::dyn::to_int(a[0])); }},
     {"pair", snk_dyn_T_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<T*>(o)->pair(snakehead::dyn::to_int(a[0]))); }},
-    {"names", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<T*>(o)->names()); }},
+    {"names", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<T*>(o)->names(), "list[str]"); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 4, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<T>())); }, "T", 0, nullptr, 0, &snakehead::dyn::clone_object<T>};
 inline const bool snk_dyn_T_registered_ = snakehead::dyn::register_class(&snk_dyn_T_);

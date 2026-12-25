@@ -336,28 +336,23 @@ snakehead::Int total(snakehead::bytes data)
     //          n ^= int.from_bytes(data[i : i + 4], "little", signed=True)
     //          n = (n >> 1) ^ struct.unpack_from("<H", data, i)[0]
     std::int64_t i_stop_1 = snakehead::len(data).value() - 3;
-    SNK_ROOTS(depth_.context(), decltype(data), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::root<1>(snk_roots_, n);
     for (std::int64_t i = 0; i < i_stop_1; ) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(data, n);
         SNK_SAFEPOINT(27);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1, 4);
         for (; i < i_end_1; i += 4) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(data, n);
             // L28: n ^= struct.unpack_from("<i", data, i)[0]
             std::int64_t snk_h_part_struct_at_28_13 = i;
             std::int64_t snk_h_part_struct_item_28_13 = snakehead::structs::read_int(data,
                                                                                      snk_h_part_struct_at_28_13,
                                                                                      4,
                                                                                      true).value();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       n = snakehead::own::xor_<1>(n, snakehead::Int(snk_h_part_struct_item_28_13)));
+            n = snakehead::own::xor_<1>(n, snakehead::Int(snk_h_part_struct_item_28_13));
             // L29: n ^= int.from_bytes(data[i : i + 4], "little", signed=True)
             std::int64_t snk_h_part_bytes_word_29_13 = snakehead::structs::read_int(data, i, 4,
                                                                                     true).value();
-            snakehead::shadow::root<1>(snk_roots_,
-                                       n = snakehead::own::xor_<1>(n, snakehead::Int(snk_h_part_bytes_word_29_13)));
+            n = snakehead::own::xor_<1>(n, snakehead::Int(snk_h_part_bytes_word_29_13));
             // L30: n = (n >> 1) ^ struct.unpack_from("<H", data, i)[0]
             std::int64_t snk_h_part_struct_at_30_23 = i;
             std::int64_t snk_h_part_struct_item_30_23 = snakehead::structs::read_uint(data,
@@ -366,7 +361,6 @@ snakehead::Int total(snakehead::bytes data)
                                                                                       true).value();
             snakehead::replace(n,
                                snakehead::own::xor_<1>(snakehead::rshift(n, snakehead::Int(1)), snakehead::small(snk_h_part_struct_item_30_23)));
-            snakehead::shadow::root<1>(snk_roots_, n);
         }
     }
     return n;

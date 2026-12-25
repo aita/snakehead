@@ -803,6 +803,18 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
 
 and lblock fx sx (b : stmt list) = List.concat_map (lstmt fx sx) b
 
+(* Whether a loop's body is small enough to be written twice, for a 64-bit counter and for a
+   RangeLoop: in dynamic code, where the bounds of a range() are rarely proven, any other has the
+   RangeLoop alone, whose step costs two or three instructions more *)
+and dynamic_module fx = Hashtbl.mem Semantic.Types.dynamic_mods fx.m.mod_name
+and small_body (b : stmt list) =
+  let n = ref 0 in
+  let count (s : stmt) =
+    (match s.s with While _ | ForRange _ | ForList _ | ForIter _ | Try _ | With _ -> n := !n + 1000 | _ -> ());
+    List.iter (iter_expr (fun _ -> incr n)) (stmt_exprs s) in
+  List.iter (iter_stmt count) b;
+  !n <= 24
+
 and lfor_range fx sx (s : stmt) v start stop step b =
   let lp = { break_flag = None; cont_flag = None } in
   let sx' = { sx with loop = Some lp; crossed = false } in
@@ -819,7 +831,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let make_body () = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
   (* in the copy of an outer loop for values past 64 bits (in_cold_copy) a loop that would have two
      copies has that one only, so that nested loops do not double the code at each level *)
-  let cold_copy = !in_cold_copy in
+  let outer_cold = !in_cold_copy in
+  let cold_copy = outer_cold || (dynamic_module fx && not (small_body b)) in
   let body = if cold_copy then lazy (make_body ()) else Lazy.from_val (make_body ()) in
   (* reversed(range(a, z, k)) (Check: start RangeLast (a, z, k), stop a - k, step -k): counted
      down by its number of values, taken on 64 unsigned bits, so that a range at either end of
@@ -996,8 +1009,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
           v.raw <- false;
           Semantic.Settled.forget ();   (* (an operation of v may be tested now) *)
           v.cname_ <- big;
-          in_cold_copy := true;
-          Fun.protect ~finally:(fun () -> v.raw <- true; Semantic.Settled.forget (); v.cname_ <- saved; in_cold_copy := cold_copy) (fun () ->
+          in_cold_copy := outer_cold || not cold_copy;
+          Fun.protect ~finally:(fun () -> v.raw <- true; Semantic.Settled.forget (); v.cname_ <- saved; in_cold_copy := outer_cold) (fun () ->
               let lp2 = { break_flag = None; cont_flag = None } in
               let sx2 = { sx with loop = Some lp2; crossed = false } in
               loop_flags lp2 (if strip then lblock fx sx2 b else polled fx sx2 s (lblock fx sx2 b))) in

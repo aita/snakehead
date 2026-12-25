@@ -14,6 +14,6 @@ class Loud(Box): heap
   def $set_level(value: str | None) -> None: may allocate; escapes value
 def store(o: Any, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, value
 def by_name(o: Any, name: str, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, name, value
-def row(n: int) -> Any: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def row(n: int) -> Any: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def other(n: int) -> Any: may raise RecursionError; may allocate; escapes n
-cpp-interface ce1115d1501528bdeadf73a6ef7f4b6b
+cpp-interface ca68ee818fcca22ac270eb94dad947e3

@@ -98,7 +98,7 @@ snakehead::Int run(snakehead::Int steps)
         snakehead::shadow::root<6>(snk_roots_, step_big_1);
         for (; step_range_1.next(step_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, step_big_1);
-            snakehead::shadow::root<5>(snk_roots_, step_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, step_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets.unchecked((step_big_1 % 3).value()),

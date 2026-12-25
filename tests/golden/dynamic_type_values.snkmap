@@ -9,15 +9,15 @@ file dynamic_type_values.impl.cpp dynamic_type_values.py
 19 4 self.x = x
 48 11 def make(t, v):
 57 12 return t(v)
-f 49 64 11 make
-67 0 
-80 15 t = Q
-83 16 print(t.__name__, t)
-92 17 print(type(Q(1)) is t, t == Q, t is P)
-104 18 print(make(P, 3).x)
-116 19 print([P, Q])
-120 20 d = {P: 1, Q: 2}
-128 21 print(d[Q])
-137 22 print(hasattr(t, "nothing"))
-f 68 151 1 <module>
-154 0 
+f 49 77 11 make
+80 0 
+92 15 t = Q
+95 16 print(t.__name__, t)
+102 17 print(type(Q(1)) is t, t == Q, t is P)
+113 18 print(make(P, 3).x)
+118 19 print([P, Q])
+122 20 d = {P: 1, Q: 2}
+130 21 print(d[Q])
+139 22 print(hasattr(t, "nothing"))
+f 81 152 1 <module>
+155 0 

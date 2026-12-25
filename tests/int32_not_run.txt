@@ -81,8 +81,11 @@ number_space: int() of a str past 32 bits
 number_sweeps: a literal past 32 bits
 number_text: a literal past 32 bits
 numbers: a literal past 32 bits
+numdecimal: decimal needs ints of any size
 numeric_bound: ints past 32 bits
 numeric_class: ints past 32 bits
+numeric_decimal: decimal needs ints of any size
+numeric_fraction: decimal needs ints of any size
 operators: ints past 32 bits
 opt_concat: ints past 32 bits
 opt_fuse: ints past 32 bits
@@ -118,6 +121,15 @@ std_base64: binascii, which base64 uses, computes past 32 bits
 std_binascii: binascii computes past 32 bits
 std_calendar_dates: datetime computes past 32 bits
 std_datetime: datetime computes past 32 bits
+std_decimal: decimal needs ints of any size
+std_decimal_eq_dynamic: decimal needs ints of any size
+std_decimal_eq_other: decimal needs ints of any size
+std_decimal_math: decimal needs ints of any size
+std_decimal_ops: decimal needs ints of any size
+std_decimal_random: decimal needs ints of any size
+std_decimal_rational: decimal needs ints of any size
+std_decimal_rational_dynamic: decimal needs ints of any size
+std_decimal_threads: decimal needs ints of any size
 std_deepcopy_fields: ints past 32 bits
 std_ipaddress: ipaddress needs ints of any size
 std_islice_stop_min: a literal past 32 bits

@@ -23,17 +23,18 @@ import os.path;
 import posixpath;
 import snakehead_files;
 import snakehead_osbase;
+import snakehead_sys;
 import tempfile;
 
 namespace snk::log_file {
 
-// L9: def shown(path: str) -> None:
+// L10: def shown(path: str) -> None:
 void shown(snakehead::str path)
 {
-    static constexpr snakehead::Function fn_{"shown", "log_file.py", 9};
+    static constexpr snakehead::Function fn_{"shown", "log_file.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L10: with open(path, encoding="utf-8") as f:
+    // L11: with open(path, encoding="utf-8") as f:
     //          for line in f:
     //              if line.startswith("{"):
     //                  line = "{" + line[line.index(",") + 1:]
@@ -58,16 +59,16 @@ void shown(snakehead::str path)
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
     snakehead::shadow::root<1>(snk_roots_, open_1);
-    SNK_CHECK(10);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, open_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(10);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 10, tmp_1, [&](::snk::io::TextIOWrapper* f) {
+    snakehead::with_(snk_fn_, 11, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_FRAME(void);
         snakehead::shadow::root<3>(snk_roots_, f);
         snakehead::str line;
@@ -77,12 +78,12 @@ void shown(snakehead::str path)
         while (TextIOWrapper_iter_1->snk_h_next(line)) {
             snakehead::shadow::root<4>(snk_roots_, line);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(11);
+            SNK_SAFEPOINT(12);
             if (line.startswith("{")) {
-                // L13: line = "{" + line[line.index(",") + 1:]
+                // L14: line = "{" + line[line.index(",") + 1:]
                 snakehead::Int tmp_2 = line.index(",");
                 snakehead::shadow::root<6>(snk_roots_, tmp_2);
-                SNK_CHECK(13);
+                SNK_CHECK(14);
                 snakehead::shadow::root<4>(snk_roots_,
                                            line = "{" + line.slice(tmp_2.value() + 1, snakehead::len(line)));
             } else if (line.code_at(2) == U':') {
@@ -94,33 +95,33 @@ void shown(snakehead::str path)
             snakehead::shadow::root<4>(snk_roots_, line);
         }
         snakehead::shadow::root<4>(snk_roots_, line);
-        SNK_CHECK(11);
+        SNK_CHECK(12);
     });
     SNK_PASS
 }
 
 ::snk::_snakehead_log::Record* lambda_closure_0::operator()(::snk::_snakehead_log::Record* r)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "log_file.py", 30};
+    static constexpr snakehead::Function fn_{"<lambda>", "log_file.py", 31};
     SNK_FRAME(::snk::_snakehead_log::Record*);
     SNK_ENTER();
-    // L30: r.with_values(more=[1])))
+    // L31: r.with_values(more=[1])))
     SNK_ROOTS(depth_.context(), decltype(r), ::snk::_snakehead_log::Record*);
     snakehead::shadow::root<0>(snk_roots_, r);
     ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(snakehead::log::converted("more",
                                                                                               snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
     snakehead::shadow::root<1>(snk_roots_, _with_values_1);
-    SNK_CHECK(30);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     return _with_values_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-// L19: def kinds(d: str) -> None:
+// L20: def kinds(d: str) -> None:
 void kinds(snakehead::str d)
 {
-    static constexpr snakehead::Function fn_{"kinds", "log_file.py", 19};
+    static constexpr snakehead::Function fn_{"kinds", "log_file.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(d), snakehead::str, ::snk::io::TextIOWrapper*,
@@ -138,7 +139,7 @@ void kinds(snakehead::str d)
                                                 snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "a.log"}});
     snakehead::shadow::root<1>(snk_roots_, path);
     snakehead::shadow::safe_point();
-    // L21: with open(path, "w", encoding="utf-8") as f:
+    // L22: with open(path, "w", encoding="utf-8") as f:
     //          f.write("{,before}\n")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                                              snakehead::Int,
@@ -152,31 +153,31 @@ void kinds(snakehead::str d)
                                                                                                                                                                              std::variant<snakehead::str,
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
-    SNK_CHECK(21);
+    SNK_CHECK(22);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(21);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 21, tmp_1, [&](::snk::io::TextIOWrapper* f) {
+    snakehead::with_(snk_fn_, 22, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_FRAME(void);
         snakehead::shadow::root<3>(snk_roots_, f);
         f->write("{,before}\n");
-        SNK_CHECK(22);
+        SNK_CHECK(23);
     });
     SNK_PASS
-    // L23: log.configure(sink=log.tee((log.INFO, log.File(path)), (log.ERROR, log.File(os.path.join(d, "b.log"), text=True))))
+    // L24: log.configure(sink=log.tee((log.INFO, log.File(path)), (log.ERROR, log.File(os.path.join(d, "b.log"), text=True))))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_1 = ::snk::_snakehead_log::File(path,
                                                                                              false,
                                                                                              0, 3);
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_2 = std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::INFO,
                                                                                                                                                                           File_1};
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_2 = ::snk::_snakehead_log::File(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, d}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "b.log"}}),
                                                                                              true,
                                                                                              0, 3);
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_3 = std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
                                                                                                                                                                           File_2};
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
@@ -184,7 +185,7 @@ void kinds(snakehead::str d)
                                                                                            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{tmp_2, tmp_3});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -193,24 +194,24 @@ void kinds(snakehead::str d)
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_24_37_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_25_37_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "one",
                                                                                                                          "n name",
                                                                                                                          "log_file.py",
-                                                                                                                         24,
+                                                                                                                         25,
                                                                                                                          "kinds",
                                                                                                                          1,
                                                                                                                          "é\n");
-        snakehead::shadow::root<6>(snk_roots_, made_24_37_);
+        snakehead::shadow::root<6>(snk_roots_, made_25_37_);
         snakehead::shadow::safe_point();
-        if (made_24_37_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_24_37_), "log_file", 20, "one",
-                                            "log_file.py", 24, "kinds");
-            snakehead::shadow::root<6>(snk_roots_, made_24_37_);
-            SNK_CHECK(24);
+        if (made_25_37_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_25_37_), "log_file", 20, "one",
+                                            "log_file.py", 25, "kinds");
+            snakehead::shadow::root<6>(snk_roots_, made_25_37_);
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<6>(snk_roots_);
@@ -219,28 +220,28 @@ void kinds(snakehead::str d)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L26: raise ValueError("no")
+            // L27: raise ValueError("no")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no"))),
-                      26);
+                      27);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
             if (snakehead::log::on<"log_file", 40>()) {
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_28_33_ = snakehead::log::emit("log_file",
+                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_29_33_ = snakehead::log::emit("log_file",
                                                                                                                                  40,
                                                                                                                                  "two",
                                                                                                                                  "error",
                                                                                                                                  "log_file.py",
-                                                                                                                                 28,
+                                                                                                                                 29,
                                                                                                                                  "kinds",
                                                                                                                                  e);
-                snakehead::shadow::root<7>(snk_roots_, made_28_33_);
+                snakehead::shadow::root<7>(snk_roots_, made_29_33_);
                 snakehead::shadow::safe_point();
-                if (made_28_33_.index() != 1) {
-                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_28_33_), "log_file", 40,
-                                                    "two", "log_file.py", 28, "kinds");
-                    snakehead::shadow::root<7>(snk_roots_, made_28_33_);
-                    SNK_CHECK(28);
+                if (made_29_33_.index() != 1) {
+                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_29_33_), "log_file", 40,
+                                                    "two", "log_file.py", 29, "kinds");
+                    snakehead::shadow::root<7>(snk_roots_, made_29_33_);
+                    SNK_CHECK(29);
                     snakehead::shadow::safe_point();
                 }
                 snakehead::shadow::unroot<7>(snk_roots_);
@@ -248,12 +249,12 @@ void kinds(snakehead::str d)
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L30: log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
+    // L31: log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_3 = ::snk::_snakehead_log::File(path,
                                                                                              true,
                                                                                              0, 3);
     snakehead::shadow::root<8>(snk_roots_, File_3);
-    SNK_CHECK(30);
+    SNK_CHECK(31);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -264,40 +265,40 @@ void kinds(snakehead::str d)
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(30);
+    SNK_CHECK(31);
     if (snakehead::log::on<"log_file", 30>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_31_24_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_32_24_ = snakehead::log::emit("log_file",
                                                                                                                          30,
                                                                                                                          "three",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         31,
+                                                                                                                         32,
                                                                                                                          "kinds");
-        snakehead::shadow::root<9>(snk_roots_, made_31_24_);
+        snakehead::shadow::root<9>(snk_roots_, made_32_24_);
         snakehead::shadow::safe_point();
-        if (made_31_24_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_31_24_), "log_file", 30, "three",
-                                            "log_file.py", 31, "kinds");
-            snakehead::shadow::root<9>(snk_roots_, made_31_24_);
-            SNK_CHECK(31);
+        if (made_32_24_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_32_24_), "log_file", 30, "three",
+                                            "log_file.py", 32, "kinds");
+            snakehead::shadow::root<9>(snk_roots_, made_32_24_);
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<9>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     ::snk::log_file::shown(path);
-    SNK_CHECK(32);
+    SNK_CHECK(33);
     ::snk::log_file::shown(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>{std::in_place_index<1>, d},
                                                  snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "b.log"}}));
-    SNK_CHECK(33);
+    SNK_CHECK(34);
 }
 
-// L36: def sizes(d: str) -> None:
+// L37: def sizes(d: str) -> None:
 void sizes(snakehead::str d)
 {
-    static constexpr snakehead::Function fn_{"sizes", "log_file.py", 36};
+    static constexpr snakehead::Function fn_{"sizes", "log_file.py", 37};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(d), snakehead::str, snakehead::str,
@@ -316,12 +317,12 @@ void sizes(snakehead::str d)
                                                 snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "r.log"}});
     snakehead::shadow::root<1>(snk_roots_, path);
     snakehead::shadow::safe_point();
-    // L38: log.configure(sink=log.File(path, max_bytes=400, keep=2))
+    // L39: log.configure(sink=log.File(path, max_bytes=400, keep=2))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_1 = ::snk::_snakehead_log::File(path,
                                                                                              false,
                                                                                              400,
                                                                                              2);
-    SNK_CHECK(38);
+    SNK_CHECK(39);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -330,58 +331,58 @@ void sizes(snakehead::str d)
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(38);
+    SNK_CHECK(39);
     for (std::int64_t i = 0; i < 12; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(39);
+        SNK_SAFEPOINT(40);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 12, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::str pad_40_40_ = snakehead::str("x") * 60;
-            snakehead::shadow::root<2>(snk_roots_, pad_40_40_);
+            snakehead::str pad_41_40_ = snakehead::str("x") * 60;
+            snakehead::shadow::root<2>(snk_roots_, pad_41_40_);
             if (snakehead::log::on<"log_file", 20>()) {
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_40_40_ = snakehead::log::emit("log_file",
+                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_41_40_ = snakehead::log::emit("log_file",
                                                                                                                                  20,
                                                                                                                                  "m",
                                                                                                                                  "i pad",
                                                                                                                                  "log_file.py",
-                                                                                                                                 40,
+                                                                                                                                 41,
                                                                                                                                  "sizes",
                                                                                                                                  i,
-                                                                                                                                 pad_40_40_);
-                snakehead::shadow::root<3>(snk_roots_, made_40_40_);
-                snakehead::shadow::root<2>(snk_roots_, pad_40_40_);
-                if (made_40_40_.index() != 1) {
-                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_40_40_), "log_file", 20,
-                                                    "m", "log_file.py", 40, "sizes");
-                    snakehead::shadow::root<3>(snk_roots_, made_40_40_);
-                    SNK_CHECK(40);
+                                                                                                                                 pad_41_40_);
+                snakehead::shadow::root<3>(snk_roots_, made_41_40_);
+                snakehead::shadow::root<2>(snk_roots_, pad_41_40_);
+                if (made_41_40_.index() != 1) {
+                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_41_40_), "log_file", 20,
+                                                    "m", "log_file.py", 41, "sizes");
+                    snakehead::shadow::root<3>(snk_roots_, made_41_40_);
+                    SNK_CHECK(41);
                 }
                 snakehead::shadow::unroot<3>(snk_roots_);
             }
             snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
-    snakehead::str pad_41_52_ = snakehead::str("y") * 500;
-    snakehead::shadow::root<4>(snk_roots_, pad_41_52_);
+    snakehead::str pad_42_52_ = snakehead::str("y") * 500;
+    snakehead::shadow::root<4>(snk_roots_, pad_42_52_);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_41_52_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_42_52_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "longer than all of it",
                                                                                                                          "pad",
                                                                                                                          "log_file.py",
-                                                                                                                         41,
+                                                                                                                         42,
                                                                                                                          "sizes",
-                                                                                                                         pad_41_52_);
-        snakehead::shadow::root<5>(snk_roots_, made_41_52_);
-        snakehead::shadow::root<4>(snk_roots_, pad_41_52_);
+                                                                                                                         pad_42_52_);
+        snakehead::shadow::root<5>(snk_roots_, made_42_52_);
+        snakehead::shadow::root<4>(snk_roots_, pad_42_52_);
         snakehead::shadow::safe_point();
-        if (made_41_52_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_41_52_), "log_file", 20,
-                                            "longer than all of it", "log_file.py", 41, "sizes");
-            snakehead::shadow::root<5>(snk_roots_, made_41_52_);
-            SNK_CHECK(41);
+        if (made_42_52_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_42_52_), "log_file", 20,
+                                            "longer than all of it", "log_file.py", 42, "sizes");
+            snakehead::shadow::root<5>(snk_roots_, made_42_52_);
+            SNK_CHECK(42);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<5>(snk_roots_);
@@ -389,47 +390,47 @@ void sizes(snakehead::str d)
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_42_21_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_43_21_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "after",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         42,
+                                                                                                                         43,
                                                                                                                          "sizes");
-        snakehead::shadow::root<6>(snk_roots_, made_42_21_);
+        snakehead::shadow::root<6>(snk_roots_, made_43_21_);
         snakehead::shadow::safe_point();
-        if (made_42_21_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_42_21_), "log_file", 20, "after",
-                                            "log_file.py", 42, "sizes");
-            snakehead::shadow::root<6>(snk_roots_, made_42_21_);
-            SNK_CHECK(42);
+        if (made_43_21_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_43_21_), "log_file", 20, "after",
+                                            "log_file.py", 43, "sizes");
+            snakehead::shadow::root<6>(snk_roots_, made_43_21_);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<6>(snk_roots_);
     }
     snakehead::shadow::safe_point();
-    // L43: print(sorted(n for n in os.listdir(d) if n.startswith("r.log")))
-    snakehead::list<snakehead::str> snk_h_comp_43_16;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_43_16);
-    // L43: (n for n in os.listdir(d) if n.startswith("r.log")))
+    // L44: print(sorted(n for n in os.listdir(d) if n.startswith("r.log")))
+    snakehead::list<snakehead::str> snk_h_comp_44_16;
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_44_16);
+    // L44: (n for n in os.listdir(d) if n.startswith("r.log")))
     snakehead::list<snakehead::str> listdir_1 = ::snk::os::listdir(std::variant<::snk::snakehead_files::PathLike*,
                                                                    snakehead::str,
                                                                    std::monostate>{std::in_place_index<1>, d});
     snakehead::shadow::root<8>(snk_roots_, listdir_1);
-    SNK_CHECK(43);
-    for (snakehead::str snk_h_v_n_43_16 : listdir_1) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_n_43_16);
+    SNK_CHECK(44);
+    for (snakehead::str snk_h_v_n_44_16 : listdir_1) {
+        snakehead::shadow::root<9>(snk_roots_, snk_h_v_n_44_16);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(43);
-        if (snk_h_v_n_43_16.startswith("r.log")) {
-            snk_h_comp_43_16.append(snk_h_v_n_43_16);
+        SNK_SAFEPOINT(44);
+        if (snk_h_v_n_44_16.startswith("r.log")) {
+            snk_h_comp_44_16.append(snk_h_v_n_44_16);
         }
     }
     snakehead::shadow::unroot<8>(snk_roots_);
-    snk_h_comp_43_16.sort(false);
+    snk_h_comp_44_16.sort(false);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_h_comp_43_16);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_43_16);
+    snakehead::print(snk_h_comp_44_16);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_44_16);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     {
@@ -438,8 +439,8 @@ void sizes(snakehead::str d)
         for (snakehead::str name : snk_held_37) {
             snakehead::shadow::root<11>(snk_roots_, name);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(44);
-            // L45: with open(os.path.join(d, name), encoding="utf-8") as f:
+            SNK_SAFEPOINT(45);
+            // L46: with open(os.path.join(d, name), encoding="utf-8") as f:
             //          print(name, [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                                                      snakehead::Int,
@@ -453,52 +454,52 @@ void sizes(snakehead::str d)
                                                                                                                                                                                      std::variant<snakehead::str,
                                                                                                                                                                                      std::monostate>{std::in_place_index<1>},
                                                                                                                                                                                      true);
-            SNK_CHECK(45);
+            SNK_CHECK(46);
             ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open",
                                                                             "TextIOWrapper",
                                                                             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<12>(snk_roots_, tmp_1);
-            SNK_CHECK(45);
-            snakehead::with_(snk_fn_, 45, tmp_1, [&](::snk::io::TextIOWrapper* f) {
+            SNK_CHECK(46);
+            snakehead::with_(snk_fn_, 46, tmp_1, [&](::snk::io::TextIOWrapper* f) {
                 SNK_FRAME(void);
                 snakehead::shadow::root<13>(snk_roots_, f);
-                // L46: print(name, [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
-                snakehead::list<snakehead::str> snk_h_comp_46_24;
-                snakehead::shadow::root<14>(snk_roots_, snk_h_comp_46_24);
-                snakehead::str snk_h_v_line_46_24;
-                snakehead::shadow::root<15>(snk_roots_, snk_h_v_line_46_24);
+                // L47: print(name, [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
+                snakehead::list<snakehead::str> snk_h_comp_47_24;
+                snakehead::shadow::root<14>(snk_roots_, snk_h_comp_47_24);
+                snakehead::str snk_h_v_line_47_24;
+                snakehead::shadow::root<15>(snk_roots_, snk_h_v_line_47_24);
                 ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 = snakehead::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);
                 snakehead::shadow::root<16>(snk_roots_, TextIOWrapper_iter_1);
-                while (TextIOWrapper_iter_1->snk_h_next(snk_h_v_line_46_24)) {
-                    snakehead::shadow::root<15>(snk_roots_, snk_h_v_line_46_24);
+                while (TextIOWrapper_iter_1->snk_h_next(snk_h_v_line_47_24)) {
+                    snakehead::shadow::root<15>(snk_roots_, snk_h_v_line_47_24);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(46);
-                    // L46: [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
-                    snakehead::Int tmp_2 = snk_h_v_line_46_24.index("\"msg\"");
+                    SNK_SAFEPOINT(47);
+                    // L47: [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else line.index(',"file"')] for line in f])
+                    snakehead::Int tmp_2 = snk_h_v_line_47_24.index("\"msg\"");
                     snakehead::shadow::root<17>(snk_roots_, tmp_2);
-                    SNK_CHECK(46);
+                    SNK_CHECK(47);
                     snakehead::Int value_1;
                     snakehead::shadow::root<18>(snk_roots_, value_1);
-                    if (snk_h_v_line_46_24.contains("\"pad\"")) {
-                        snakehead::Int tmp_3 = snk_h_v_line_46_24.index(",\"pad\"");
-                        SNK_CHECK(46);
+                    if (snk_h_v_line_47_24.contains("\"pad\"")) {
+                        snakehead::Int tmp_3 = snk_h_v_line_47_24.index(",\"pad\"");
+                        SNK_CHECK(47);
                         snakehead::shadow::root<18>(snk_roots_, value_1 = tmp_3);
                     } else {
-                        snakehead::Int tmp_4 = snk_h_v_line_46_24.index(",\"file\"");
-                        SNK_CHECK(46);
+                        snakehead::Int tmp_4 = snk_h_v_line_47_24.index(",\"file\"");
+                        SNK_CHECK(47);
                         snakehead::shadow::root<18>(snk_roots_, value_1 = tmp_4);
                     }
-                    snk_h_comp_46_24.append(snk_h_v_line_46_24.slice(tmp_2, value_1));
+                    snk_h_comp_47_24.append(snk_h_v_line_47_24.slice(tmp_2, value_1));
                     snakehead::shadow::root<17>(snk_roots_, tmp_2);
                     snakehead::shadow::root<18>(snk_roots_, value_1);
                 }
-                snakehead::shadow::root<15>(snk_roots_, snk_h_v_line_46_24);
+                snakehead::shadow::root<15>(snk_roots_, snk_h_v_line_47_24);
                 snakehead::shadow::unroot<16>(snk_roots_);
                 snakehead::shadow::unroot<15>(snk_roots_);
-                SNK_CHECK(46);
-                snakehead::print(name, snk_h_comp_46_24);
+                SNK_CHECK(47);
+                snakehead::print(name, snk_h_comp_47_24);
                 snakehead::shadow::root<11>(snk_roots_, name);
-                snakehead::shadow::root<14>(snk_roots_, snk_h_comp_46_24);
+                snakehead::shadow::root<14>(snk_roots_, snk_h_comp_47_24);
                 snakehead::shadow::unroot<14>(snk_roots_);
             });
             SNK_PASS
@@ -506,31 +507,29 @@ void sizes(snakehead::str d)
     }
 }
 
-// L49: def moved(d: str) -> None:
+// L50: def moved(d: str) -> None:
 void moved(snakehead::str d)
 {
-    static constexpr snakehead::Function fn_{"moved", "log_file.py", 49};
+    static constexpr snakehead::Function fn_{"moved", "log_file.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(d), snakehead::str,
               std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
               std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
-              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
-              snakehead::str, std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-              std::monostate>, std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-              std::monostate>);
+              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::str path = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, d},
                                                 snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "m.log"}});
     snakehead::shadow::root<1>(snk_roots_, path);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L51: log.configure(sink=log.File(path))
+    // L52: log.configure(sink=log.File(path))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_1 = ::snk::_snakehead_log::File(path,
                                                                                              false,
                                                                                              0, 3);
-    SNK_CHECK(51);
+    SNK_CHECK(52);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -539,22 +538,22 @@ void moved(snakehead::str d)
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(51);
+    SNK_CHECK(52);
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_52_21_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_53_21_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "first",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         52,
+                                                                                                                         53,
                                                                                                                          "moved");
-        snakehead::shadow::root<2>(snk_roots_, made_52_21_);
+        snakehead::shadow::root<2>(snk_roots_, made_53_21_);
         snakehead::shadow::safe_point();
-        if (made_52_21_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_52_21_), "log_file", 20, "first",
-                                            "log_file.py", 52, "moved");
-            snakehead::shadow::root<2>(snk_roots_, made_52_21_);
-            SNK_CHECK(52);
+        if (made_53_21_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_53_21_), "log_file", 20, "first",
+                                            "log_file.py", 53, "moved");
+            snakehead::shadow::root<2>(snk_roots_, made_53_21_);
+            SNK_CHECK(53);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<2>(snk_roots_);
@@ -564,34 +563,34 @@ void moved(snakehead::str d)
                       snakehead::str>{std::in_place_index<1>, path},
                       std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, path + ".old"});
-    SNK_CHECK(53);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_54_44_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_55_44_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "into the file that was moved",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         54,
+                                                                                                                         55,
                                                                                                                          "moved");
-        snakehead::shadow::root<3>(snk_roots_, made_54_44_);
+        snakehead::shadow::root<3>(snk_roots_, made_55_44_);
         snakehead::shadow::safe_point();
-        if (made_54_44_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_54_44_), "log_file", 20,
-                                            "into the file that was moved", "log_file.py", 54,
+        if (made_55_44_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_55_44_), "log_file", 20,
+                                            "into the file that was moved", "log_file.py", 55,
                                             "moved");
-            snakehead::shadow::root<3>(snk_roots_, made_54_44_);
-            SNK_CHECK(54);
+            snakehead::shadow::root<3>(snk_roots_, made_55_44_);
+            SNK_CHECK(55);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<3>(snk_roots_);
     }
     snakehead::shadow::safe_point();
-    // L55: log.configure(sink=log.File(path))
+    // L56: log.configure(sink=log.File(path))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_2 = ::snk::_snakehead_log::File(path,
                                                                                              false,
                                                                                              0, 3);
-    SNK_CHECK(55);
+    SNK_CHECK(56);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -600,112 +599,125 @@ void moved(snakehead::str d)
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(55);
+    SNK_CHECK(56);
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_56_30_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_57_30_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "into a new one",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         56,
+                                                                                                                         57,
                                                                                                                          "moved");
-        snakehead::shadow::root<4>(snk_roots_, made_56_30_);
+        snakehead::shadow::root<4>(snk_roots_, made_57_30_);
         snakehead::shadow::safe_point();
-        if (made_56_30_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_56_30_), "log_file", 20,
-                                            "into a new one", "log_file.py", 56, "moved");
-            snakehead::shadow::root<4>(snk_roots_, made_56_30_);
-            SNK_CHECK(56);
+        if (made_57_30_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_57_30_), "log_file", 20,
+                                            "into a new one", "log_file.py", 57, "moved");
+            snakehead::shadow::root<4>(snk_roots_, made_57_30_);
+            SNK_CHECK(57);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<4>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     ::snk::log_file::shown(path + ".old");
-    SNK_CHECK(57);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     ::snk::log_file::shown(path);
-    SNK_CHECK(58);
-    snakehead::str here = ::snk::snakehead_osbase::getcwd();
-    snakehead::shadow::root<5>(snk_roots_, here);
     SNK_CHECK(59);
+}
+
+// L62: def relative(d: str) -> None:
+void relative(snakehead::str d)
+{
+    static constexpr snakehead::Function fn_{"relative", "log_file.py", 62};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::str,
+              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
+              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::str here = ::snk::snakehead_osbase::getcwd();
+    snakehead::shadow::root<1>(snk_roots_, here);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
     ::snk::os::chdir(std::variant<::snk::snakehead_files::PathLike*,
                      snakehead::str>{std::in_place_index<1>, d});
-    SNK_CHECK(60);
-    // L61: log.configure(sink=log.File("rel.log", max_bytes=1))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> File_3 = ::snk::_snakehead_log::File("rel.log",
+    SNK_CHECK(64);
+    // L65: log.configure(sink=log.File("rel.log", max_bytes=1))
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> File_1 = ::snk::_snakehead_log::File("rel.log",
                                                                                              false,
                                                                                              1, 3);
-    SNK_CHECK(61);
+    SNK_CHECK(65);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                                     std::monostate>{std::in_place_index<1>}, File_3,
+                                     std::monostate>{std::in_place_index<1>}, File_1,
                                      std::variant<snakehead::list<snakehead::str>,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(61);
+    SNK_CHECK(65);
     ::snk::os::chdir(std::variant<::snk::snakehead_files::PathLike*,
                      snakehead::str>{std::in_place_index<1>, here});
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(62);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(66);
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_63_17_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_67_17_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "a",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         63,
-                                                                                                                         "moved");
-        snakehead::shadow::root<6>(snk_roots_, made_63_17_);
+                                                                                                                         67,
+                                                                                                                         "relative");
+        snakehead::shadow::root<2>(snk_roots_, made_67_17_);
         snakehead::shadow::safe_point();
-        if (made_63_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_63_17_), "log_file", 20, "a",
-                                            "log_file.py", 63, "moved");
-            snakehead::shadow::root<6>(snk_roots_, made_63_17_);
-            SNK_CHECK(63);
+        if (made_67_17_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_67_17_), "log_file", 20, "a",
+                                            "log_file.py", 67, "relative");
+            snakehead::shadow::root<2>(snk_roots_, made_67_17_);
+            SNK_CHECK(67);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_64_17_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_68_17_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "b",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         64,
-                                                                                                                         "moved");
-        snakehead::shadow::root<7>(snk_roots_, made_64_17_);
+                                                                                                                         68,
+                                                                                                                         "relative");
+        snakehead::shadow::root<3>(snk_roots_, made_68_17_);
         snakehead::shadow::safe_point();
-        if (made_64_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_64_17_), "log_file", 20, "b",
-                                            "log_file.py", 64, "moved");
-            snakehead::shadow::root<7>(snk_roots_, made_64_17_);
-            SNK_CHECK(64);
+        if (made_68_17_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_68_17_), "log_file", 20, "b",
+                                            "log_file.py", 68, "relative");
+            snakehead::shadow::root<3>(snk_roots_, made_68_17_);
+            SNK_CHECK(68);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     ::snk::log_file::shown(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>{std::in_place_index<1>, d},
                                                  snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "rel.log.1"}}));
-    SNK_CHECK(65);
+    SNK_CHECK(69);
     ::snk::log_file::shown(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>{std::in_place_index<1>, d},
                                                  snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "rel.log"}}));
-    SNK_CHECK(66);
+    SNK_CHECK(70);
 }
 
-// L69: def fails(d: str) -> None:
+// L73: def fails(d: str) -> None:
 void fails(snakehead::str d)
 {
-    static constexpr snakehead::Function fn_{"fails", "log_file.py", 69};
+    static constexpr snakehead::Function fn_{"fails", "log_file.py", 73};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str path;
@@ -725,16 +737,16 @@ void fails(snakehead::str d)
             snakehead::shadow::root<3>(snk_roots_, path_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, path = path_item_1);
-            SNK_SAFEPOINT(70);
+            SNK_SAFEPOINT(74);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     ::snk::_snakehead_log::File(path, false, 0, 3);
-                    SNK_CHECK(72);
+                    SNK_CHECK(76);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception* e) {
                     snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e).replace(d, "D"));
+                                     snakehead::exception_str(e).replace(snakehead::repr(d).slice(1, -1), "D"));
                     snakehead::shadow::root<0>(snk_roots_, d);
                 }));
             SNK_PASS
@@ -745,18 +757,18 @@ void fails(snakehead::str d)
             SNK_FRAME(void);
             ::snk::_snakehead_log::File(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, d}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x"}}),
                                         false, 0, 0);
-            SNK_CHECK(76);
+            SNK_CHECK(80);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L79: print(os.path.exists(os.path.join(d, "x")))
+    // L83: print(os.path.exists(os.path.join(d, "x")))
     bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                              snakehead::Int,
                                              snakehead::str>{std::in_place_index<2>, ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, d}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x"}})});
-    SNK_CHECK(79);
+    SNK_CHECK(83);
     snakehead::print(exists_1);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
@@ -764,13 +776,13 @@ void fails(snakehead::str d)
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, path + ".1"}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "full"}})},
                         511, false);
-    SNK_CHECK(82);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
-    // L83: log.configure(sink=log.File(path, max_bytes=1, keep=1))
+    // L87: log.configure(sink=log.File(path, max_bytes=1, keep=1))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> File_1 = ::snk::_snakehead_log::File(path,
                                                                                              false,
                                                                                              1, 1);
-    SNK_CHECK(83);
+    SNK_CHECK(87);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -779,65 +791,67 @@ void fails(snakehead::str d)
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(83);
+    SNK_CHECK(87);
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_84_17_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_88_17_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "a",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         84,
+                                                                                                                         88,
                                                                                                                          "fails");
-        snakehead::shadow::root<4>(snk_roots_, made_84_17_);
+        snakehead::shadow::root<4>(snk_roots_, made_88_17_);
         snakehead::shadow::safe_point();
-        if (made_84_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_84_17_), "log_file", 20, "a",
-                                            "log_file.py", 84, "fails");
-            snakehead::shadow::root<4>(snk_roots_, made_84_17_);
-            SNK_CHECK(84);
+        if (made_88_17_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_88_17_), "log_file", 20, "a",
+                                            "log_file.py", 88, "fails");
+            snakehead::shadow::root<4>(snk_roots_, made_88_17_);
+            SNK_CHECK(88);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<4>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_file", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_85_17_ = snakehead::log::emit("log_file",
+        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_89_17_ = snakehead::log::emit("log_file",
                                                                                                                          20,
                                                                                                                          "b",
                                                                                                                          "",
                                                                                                                          "log_file.py",
-                                                                                                                         85,
+                                                                                                                         89,
                                                                                                                          "fails");
-        snakehead::shadow::root<5>(snk_roots_, made_85_17_);
+        snakehead::shadow::root<5>(snk_roots_, made_89_17_);
         snakehead::shadow::safe_point();
-        if (made_85_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_85_17_), "log_file", 20, "b",
-                                            "log_file.py", 85, "fails");
-            snakehead::shadow::root<5>(snk_roots_, made_85_17_);
-            SNK_CHECK(85);
+        if (made_89_17_.index() != 1) {
+            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_89_17_), "log_file", 20, "b",
+                                            "log_file.py", 89, "fails");
+            snakehead::shadow::root<5>(snk_roots_, made_89_17_);
+            SNK_CHECK(89);
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::unroot<5>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     ::snk::log_file::shown(path);
-    SNK_CHECK(86);
+    SNK_CHECK(90);
 }
 
-// L89: def main() -> None:
+// L93: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "log_file.py", 89};
+    static constexpr snakehead::Function fn_{"main", "log_file.py", 93};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::tempfile::TemporaryDirectory>,
               ::snk::tempfile::TemporaryDirectory*, snakehead::str);
     snakehead::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     snakehead::shadow::root<0>(snk_roots_, temporarydirectory_obj);
-    // L90: with tempfile.TemporaryDirectory() as d:
+    // L95: with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
     //          kinds(d)
     //          sizes(d)
-    //          moved(d)
+    //          if sys.platform != "win32":
+    //              moved(d)
+    //          relative(d)
     //          fails(d)
     //          log.configure(sink=log.stderr())
     ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 = snakehead::init_rooted(temporarydirectory_obj.make(),
@@ -848,24 +862,29 @@ void main()
                                                                                        std::variant<::snk::snakehead_files::PathLike*,
                                                                                        snakehead::str,
                                                                                        std::monostate>{std::in_place_index<2>},
-                                                                                       false, true);
+                                                                                       ::snk::snakehead_sys::_sys_platform == "win32",
+                                                                                       true);
     snakehead::shadow::root<1>(snk_roots_, temporarydirectory_1);
-    SNK_CHECK(90);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 90, temporarydirectory_1, [&](snakehead::str d) {
+    snakehead::with_(snk_fn_, 95, temporarydirectory_1, [&](snakehead::str d) {
         SNK_FRAME(void);
         snakehead::shadow::root<2>(snk_roots_, d);
         ::snk::log_file::kinds(d);
-        SNK_CHECK(91);
+        SNK_CHECK(96);
         ::snk::log_file::sizes(d);
-        SNK_CHECK(92);
-        ::snk::log_file::moved(d);
-        SNK_CHECK(93);
+        SNK_CHECK(97);
+        if (::snk::snakehead_sys::_sys_platform != "win32") {
+            ::snk::log_file::moved(d);
+            SNK_CHECK(99);
+        }
+        ::snk::log_file::relative(d);
+        SNK_CHECK(100);
         ::snk::log_file::fails(d);
-        SNK_CHECK(94);
-        // L95: log.configure(sink=log.stderr())
+        SNK_CHECK(101);
+        // L102: log.configure(sink=log.stderr())
         snakehead::fn<void(::snk::_snakehead_log::Record*)> stderr_1 = ::snk::_snakehead_log::stderr_();
-        SNK_CHECK(95);
+        SNK_CHECK(102);
         ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<1>},
                                          std::variant<snakehead::dict<snakehead::str,
@@ -874,7 +893,7 @@ void main()
                                          std::monostate>{std::in_place_index<1>},
                                          std::variant<snakehead::dict<snakehead::str,
                                          snakehead::Any>, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(95);
+        SNK_CHECK(102);
     });
     SNK_PASS
 }
@@ -885,14 +904,15 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "log_file.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::snakehead_sys::snk_h_init();
+    snakehead::shadow::safe_point();
     ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();
     SNK_CHECK(3);
-    snakehead::shadow::safe_point();
     ::snk::tempfile::snk_h_init();
-    SNK_CHECK(4);
+    SNK_CHECK(5);
     ::snk::_snakehead_log::snk_h_init();
-    SNK_CHECK(6);
+    SNK_CHECK(7);
 }
 
 // The module's initialisation (log_file.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -909,14 +929,14 @@ void snk_h_init()
     }
 }
 
-// L89: def main() -> None:
+// L93: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::log_file::snk_h_init();
-    SNK_CHECK(89);
+    SNK_CHECK(93);
     ::snk::log_file::main();
-    SNK_CHECK(99);
+    SNK_CHECK(106);
 }
 
 }  // namespace snk::log_file

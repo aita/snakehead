@@ -28,6 +28,8 @@ snakehead::str K::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("K<", n, ">");
 }
 
@@ -65,6 +67,8 @@ SNK_SMALL snakehead::str SK::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("SK<", n, ">");
 }
 
@@ -97,6 +101,8 @@ SNK_SMALL snakehead::str T::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("T:", n);
 }
 
@@ -108,6 +114,8 @@ snakehead::str T::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("T<", n, ">");
 }
 
@@ -314,8 +322,6 @@ SNK_SMALL snakehead::Exception* maybe(K* k)
     static constexpr snakehead::Function fn_{"maybe", "exception_args_objects.py", 85};
     SNK_FRAME(snakehead::Exception*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, k);
     return snakehead::exception_with<MyErr>(snakehead::box(k),
                                             snakehead::box(snakehead::str("end")));
 }
@@ -327,12 +333,8 @@ snakehead::list<MyErr*> held(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::list<MyErr*>);
     SNK_ENTER();
     snakehead::list<MyErr*> snk_h_comp_90_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<MyErr*>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_90_11);
     for (snakehead::Int snk_h_v_x_90_11 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_90_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, snk_h_comp_90_11, snk_h_v_x_90_11);
         SNK_SAFEPOINT(90);
         snk_h_comp_90_11.append(snakehead::exception_with<MyErr>(snakehead::box(snakehead::init(snakehead::make<T>(),
                                                                                                 snk_h_v_x_90_11))));

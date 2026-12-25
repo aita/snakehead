@@ -97,6 +97,8 @@ SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack(std::variant<snakeh
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
     // L498: return unpack(self.format, buffer)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
                                                                           snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                                           buffer);
@@ -112,6 +114,8 @@ SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack_from(std::variant<s
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
     // L502: return unpack_from(self.format, buffer, offset)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
                                                                                     snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                                                     buffer, offset);
@@ -126,6 +130,8 @@ SNK_SMALL snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* Struct::iter
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>*);
     // L506: return iter_unpack(self.format, buffer)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
                                                                                                           snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                                                                           buffer);
@@ -139,6 +145,8 @@ SNK_SMALL snakehead::bytes Struct::pack(snakehead::tuple_of<snakehead::Any> valu
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L510: return pack(self.format, *values)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
                                                    snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                                                    values);
@@ -152,6 +160,8 @@ SNK_SMALL void Struct::pack_into(snakehead::bytearray buffer, snakehead::Any off
                                  snakehead::tuple_of<snakehead::Any> values)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     ::snk::struct_::pack_into(std::variant<snakehead::bytes,
                               snakehead::str>{std::in_place_index<1>, snakehead::load(format)},
                               buffer, offset, values);
@@ -863,7 +873,7 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                        snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                         if (code == "c") {
                             out_.append(snakehead::box(snakehead::structs::read_bytes(buffer,
                                                                                       at + k_big_1,
@@ -1314,7 +1324,7 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                        snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                         snakehead::Any value = values[i];
                         snakehead::shadow::root<12>(snk_roots_, value);
                         i += 1;

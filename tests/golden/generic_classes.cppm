@@ -79,10 +79,11 @@ template <class T> void Box<T>::apply(snakehead::fn<T(T)> f)
     static constexpr snakehead::Function fn_{"apply", "generic_classes.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f));
-    snakehead::shadow::root<0>(snk_roots_, f);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(f));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, f);
     put(f(item));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -93,9 +94,10 @@ template <class T> Box<T>* Box<T>::copy()
     SNK_FRAME(Box<T>*);
     SNK_ENTER();
     // L28: return Box(self.item)
-    SNK_ROOTS(depth_.context(), Box<T>*);
+    SNK_ROOTS(depth_.context(), decltype(this), Box<T>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Box<T>* box_1 = snakehead::init_rooted(snakehead::make<Box<T>>(), item);
-    snakehead::shadow::root<0>(snk_roots_, box_1);
+    snakehead::shadow::root<1>(snk_roots_, box_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     return box_1;

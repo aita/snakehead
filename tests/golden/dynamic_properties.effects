@@ -1,8 +1,8 @@
 P.__init__: noraise; noalloc
-P.double: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+P.double: noraise; may allocate: line 8 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 P.bad: may raise AttributeError; noalloc
 f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
 Q.__init__: noraise; noalloc
-Q.triple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+Q.triple: noraise; may allocate: line 45 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 allocates a P object (it escapes: passed to f, which keeps it at line 19)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a P object (it escapes: passed to f, which keeps it at line 19) (line 19)

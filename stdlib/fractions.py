@@ -1,27 +1,30 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
 """Fraction, infinite-precision, rational numbers.
 
-Snakehead: a rational number is an int or a Fraction (there is no numbers module), and an operator's
-other operand one of them or a float; a result to typed code is an Any (narrow it to a Fraction or a
-float). from_number() and from_float() are for dynamic code (typed code calls Fraction(x)), and there
-is no from_decimal().
+Snakehead: typed. A rational number is an int or a Fraction (there is no numbers module), and an
+operator's other operand one of them or a float; with a float the result is a float. Fraction()
+also takes what has as_integer_ratio(), a Decimal among them (there is no from_decimal()).
+Where CPython's result depends on the values (a Fraction power of a Fraction, an int to the power
+of a Fraction) the type is a union, to be narrowed.
 
 Adapted from CPython 3.14's Lib/fractions.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
-this repository). Changes: dynamic code with typeshed's types on the public signatures; strings and
-format specifications read by hand, with no regular expressions; the operators written out; no
-complex numbers and no pickling.
+this repository). Changes: written with types; strings and format specifications read by hand, with no regular
+expressions; the operators written out; no complex numbers and no pickling.
 """
 
 import math
 import sys
-from typing import Any
+from typing import Protocol, overload
 
 from snakehead_rational import Rational
 
-__all__ = ['Fraction']
+__all__ = ['Fraction', '_SupportsIntegerRatio']  # the second: what Fraction() takes, which a caller's C++ names
+
+
+class _SupportsIntegerRatio(Protocol):
+    def as_integer_ratio(self) -> tuple[int, int]: ...
 
 
 # With an int of a fixed size (--int 64, 32) a product that may pass it is an OverflowError, not what wraps
@@ -30,22 +33,43 @@ _INT_BITS = sys.maxsize.bit_length()
 _INT_DIGITS = len(str(sys.maxsize)) - 1
 
 
-def _room(a, b):
+def _room(a: int, b: int) -> None:
     "Raises unless a * b, and the sum of two products as large, is an int"
     if a.bit_length() + b.bit_length() >= _INT_BITS:
         raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
 
 
-def _power_of_10(n):
+def _power_of_10(n: int) -> int:
     if _FIXED and n > _INT_DIGITS:
         raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
-    return 10**n
+    return int(10**n)
 
 
-def _power(base, n):
+def _power(base: int, n: int) -> int:
     if _FIXED and not -1 <= base <= 1 and base.bit_length() * n >= _INT_BITS:
         raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
-    return base ** n
+    return int(base ** n)
+
+
+def _float_ratio(x: float) -> tuple[int, int]:
+    "x.as_integer_ratio()"
+    if math.isnan(x):
+        raise ValueError("cannot convert NaN to integer ratio")
+    if math.isinf(x):
+        raise OverflowError("cannot convert Infinity to integer ratio")
+    mantissa, exp = math.frexp(x)
+    n = int(mantissa * 9007199254740992.0)  # 2**53: x is n * 2**(exp - 53)
+    exp -= 53
+    if not n:
+        return 0, 1
+    while exp < 0 and not n & 1:
+        n >>= 1
+        exp += 1
+    if _FIXED and (n.bit_length() + exp >= _INT_BITS or -exp >= _INT_BITS):
+        raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+    if exp >= 0:
+        return n << exp, 1
+    return n, 1 << -exp
 
 
 # Constants related to the hash implementation;  hash(x) is based
@@ -56,7 +80,7 @@ _PyHASH_MODULUS = sys.maxsize >> 2 if sys.maxsize > 2147483647 else sys.maxsize
 _PyHASH_INF = 314159
 
 
-def _product(a, b):
+def _product(a: int, b: int) -> int:
     "a * b modulo _PyHASH_MODULUS, of two ints below it, by sums that an int of its size holds"
     result = 0
     while b:
@@ -67,7 +91,7 @@ def _product(a, b):
     return result
 
 
-def _hash_algorithm(numerator, denominator):
+def _hash_algorithm(numerator: int, denominator: int) -> int:
 
     # To make sure that the hash of a Fraction agrees with the hash
     # of a numerically equal integer, float or Decimal instance, we
@@ -92,7 +116,7 @@ def _hash_algorithm(numerator, denominator):
 
 # Reading strings
 
-def _digits(s, i):
+def _digits(s: str, i: int) -> int:
     "Where the digits at s[i:] end, an underscore between two of them allowed; i where there are none"
     end = i
     while end < len(s) and (s[end].isdecimal() or (s[end] == '_' and end > i and s[end - 1] != '_'
@@ -101,11 +125,11 @@ def _digits(s, i):
     return end
 
 
-def _parse(text):
+def _parse(text: str) -> "tuple[int, int] | None":
     """The numerator and the denominator, not reduced, that text writes, or None: a sign, then
     num[/denom] or [num][.decimal][E exp], with whitespace around"""
     s = text.strip()
-    i = 1 if s[:1] in ('-', '+') else 0
+    i = 1 if (s[:1] == '-' or s[:1] == '+') else 0
     end = _digits(s, i)
     num = s[i:end]
     if not num and not (s[i:i + 1] == '.' and s[i + 1:i + 2].isdecimal()):
@@ -137,10 +161,10 @@ def _parse(text):
                 numerator = numerator * scale + int(decimal)
                 denominator *= scale
             i = end
-        if s[i:i + 1] in ('e', 'E'):
+        if (s[i:i + 1] == 'e' or s[i:i + 1] == 'E'):
             i += 1
             minus = s[i:i + 1] == '-'
-            if s[i:i + 1] in ('-', '+'):
+            if (s[i:i + 1] == '-' or s[i:i + 1] == '+'):
                 i += 1
             end = _digits(s, i)
             if end == i or end != len(s):   # (before a large power is made)
@@ -164,7 +188,7 @@ def _parse(text):
 
 # Helpers for formatting
 
-def _round_to_exponent(n, d, exponent, no_neg_zero=False):
+def _round_to_exponent(n: int, d: int, exponent: int, no_neg_zero: bool = False) -> tuple[bool, int]:
     """Round a rational number to the nearest multiple of a given power of 10.
 
     Rounds the rational number n/d to the nearest integer multiple of
@@ -199,7 +223,7 @@ def _round_to_exponent(n, d, exponent, no_neg_zero=False):
     return sign, abs(q)
 
 
-def _round_to_figures(n, d, figures):
+def _round_to_figures(n: int, d: int, figures: int) -> tuple[bool, int, int]:
     """Round a rational number to a given number of significant figures.
 
     Rounds the rational number n/d to the given number of significant figures
@@ -238,71 +262,94 @@ def _round_to_figures(n, d, figures):
     return sign, significand, exponent
 
 
-def _number(s, i):
+def _number(s: str, i: int) -> int:
     "Where the ASCII digits at s[i:] end"
     while i < len(s) and s[i] in '0123456789':
         i += 1
     return i
 
 
-def _parse_spec(spec, of_float):
+def _float_power(base: float, exponent: float) -> float:
+    if base < 0.0 and math.isfinite(base) and math.isfinite(exponent) and exponent != math.floor(exponent):
+        raise ValueError("a negative number to a fractional power is complex, which Snakehead does not have")
+    return float(base ** exponent)
+
+
+class _Spec:
+    """The parts of a format specification, "" where one is not there."""
+
+    def __init__(self) -> None:
+        self.fill = ""
+        self.align = ""
+        self.sign = ""
+        self.no_neg_zero = ""
+        self.alt = ""
+        self.zeropad = ""
+        self.minimumwidth = ""
+        self.thousands_sep = ""
+        self.precision = ""
+        self.frac_separators = ""
+        self.presentation_type = ""
+
+
+def _one_of(spec: str, i: int, chars: str) -> str:
+    c = spec[i:i + 1]
+    return c if c and c in chars else ""
+
+
+def _parse_spec(spec: str, of_float: bool) -> "_Spec | None":
     """The parts of a format specification, of the float-style ones (e, E, f, F, g, G and %) or of
     those with no presentation type; None where it is not one"""
-    match = dict(fill=None, align=None, no_neg_zero=None, zeropad=None, precision=None, frac_separators=None)
+    match = _Spec()
     i = 0
     if len(spec) > 1 and spec[1] in '<>=^':
-        match['fill'] = spec[0]
-        match['align'] = spec[1]
+        match.fill = spec[0]
+        match.align = spec[1]
         i = 2
     elif spec[:1] and spec[0] in '<>=^':
-        match['align'] = spec[0]
+        match.align = spec[0]
         i = 1
-
-    def flag(name, chars):
-        nonlocal i
-        c = spec[i:i + 1]
-        if c and c in chars:
-            match[name] = c
-            i += 1
-        else:
-            match[name] = None
-
-    flag('sign', '-+ ')
-    match['sign'] = match['sign'] or ''
+    match.sign = _one_of(spec, i, '-+ ')
+    i += len(match.sign)
     if of_float:
-        flag('no_neg_zero', 'z')
+        match.no_neg_zero = _one_of(spec, i, 'z')
+        i += len(match.no_neg_zero)
     # Alt flag forces a slash and denominator in the output, even for
     # integer-valued Fraction objects.
-    flag('alt', '#')
+    match.alt = _one_of(spec, i, '#')
+    i += len(match.alt)
     if of_float and spec[i:i + 1] == '0' and _number(spec, i) > i + 1:
         # A '0' that's *not* followed by another digit is parsed as a minimum width
         # rather than a zeropad flag.
-        match['zeropad'] = '0'
+        match.zeropad = '0'
         i += 1
     end = _number(spec, i)
     if not of_float and spec[i:i + 1] == '0':
         # We don't implement the zeropad flag since there's no single obvious way
         # to interpret it.
         end = i + 1
-    match['minimumwidth'] = spec[i:end]
+    match.minimumwidth = spec[i:end]
     i = end
-    flag('thousands_sep', ',_')
+    match.thousands_sep = _one_of(spec, i, ',_')
+    i += len(match.thousands_sep)
     if of_float:
         if spec[i:i + 1] == '.':
             i += 1
             end = _number(spec, i)
-            match['precision'] = spec[i:end]
+            match.precision = spec[i:end]
             i = end
-            flag('frac_separators', ',_')
-            if not match['precision'] and not match['frac_separators']:
+            match.frac_separators = _one_of(spec, i, ',_')
+            i += len(match.frac_separators)
+            if not match.precision and not match.frac_separators:
                 return None
-        flag('presentation_type', 'eEfFgG%')
-        if match['presentation_type'] is None:
+        match.presentation_type = _one_of(spec, i, 'eEfFgG%')
+        if not match.presentation_type:
             return None
+        i += 1
     return match if i == len(spec) else None
 
 
-def _coprime(numerator, denominator):
+def _coprime(numerator: int, denominator: int) -> "Fraction":
     """Convert a pair of ints to a rational number, for internal use.
 
     The ratio of integers should be in lowest terms and the denominator
@@ -382,7 +429,7 @@ def _coprime(numerator, denominator):
 # and g2 == 1 for same reason.  That happens also for multiplying
 # rationals, obtained from floats.
 
-def _add(a, b):
+def _add(a: "Fraction", b: "Fraction") -> "Fraction":
     """a + b"""
     na, da = a._numerator, a._denominator
     nb, db = b._numerator, b._denominator
@@ -401,7 +448,7 @@ def _add(a, b):
     return _coprime(t // g2, s * (db // g2))
 
 
-def _sub(a, b):
+def _sub(a: "Fraction", b: "Fraction") -> "Fraction":
     """a - b"""
     na, da = a._numerator, a._denominator
     nb, db = b._numerator, b._denominator
@@ -420,7 +467,7 @@ def _sub(a, b):
     return _coprime(t // g2, s * (db // g2))
 
 
-def _mul(a, b):
+def _mul(a: "Fraction", b: "Fraction") -> "Fraction":
     """a * b"""
     na, da = a._numerator, a._denominator
     nb, db = b._numerator, b._denominator
@@ -438,7 +485,7 @@ def _mul(a, b):
     return _coprime(na * nb, db * da)
 
 
-def _div(a, b):
+def _div(a: "Fraction", b: "Fraction") -> "Fraction":
     """a / b"""
     # Same as _mul(), with inversed b.
     nb, db = b._numerator, b._denominator
@@ -462,7 +509,7 @@ def _div(a, b):
     return _coprime(n, d)
 
 
-def _floordiv(a, b):
+def _floordiv(a: "Fraction", b: "Fraction") -> int:
     """a // b"""
     if _FIXED:
         _room(a.numerator, b.denominator)
@@ -470,7 +517,7 @@ def _floordiv(a, b):
     return (a.numerator * b.denominator) // (a.denominator * b.numerator)
 
 
-def _divmod(a, b):
+def _divmod(a: "Fraction", b: "Fraction") -> "tuple[int, Fraction]":
     """(a // b, a % b)"""
     if _FIXED:
         _room(a.numerator, b.denominator)
@@ -481,7 +528,7 @@ def _divmod(a, b):
     return div, Fraction(n_mod, da * db)
 
 
-def _mod(a, b):
+def _mod(a: "Fraction", b: "Fraction") -> "Fraction":
     """a % b"""
     if _FIXED:
         _room(a.numerator, b.denominator)
@@ -489,42 +536,6 @@ def _mod(a, b):
         _room(a.denominator, b.denominator)
     da, db = a.denominator, b.denominator
     return Fraction((a.numerator * db) % (b.numerator * da), da * db)
-
-
-def _from_number(number):
-    """Converts a finite real number to a rational number, exactly.
-
-    Beware that Fraction.from_number(0.3) != Fraction(3, 10).
-
-    """
-    if type(number) is int:
-        return _coprime(number, 1)
-
-    elif isinstance(number, (int, Fraction)):
-        return _coprime(number.numerator, number.denominator)
-
-    elif (isinstance(number, float) or
-          (not isinstance(number, type) and
-           hasattr(number, 'as_integer_ratio'))):
-        return _coprime(*number.as_integer_ratio())
-
-    else:
-        raise TypeError("argument should be a Rational instance or "
-                        "have the as_integer_ratio() method")
-
-
-def _from_float(f):
-    """Converts a finite float to a rational number, exactly.
-
-    Beware that Fraction.from_float(0.3) != Fraction(3, 10).
-
-    """
-    if isinstance(f, int):
-        return Fraction(f)
-    elif not isinstance(f, float):
-        raise TypeError("%s.from_float() only takes floats, not %r (%s)" %
-                        ("Fraction", f, type(f).__name__))
-    return _coprime(*f.as_integer_ratio())
 
 
 class Fraction(Rational):
@@ -548,7 +559,8 @@ class Fraction(Rational):
 
     """
 
-    def __init__(self, numerator: Any = 0, denominator: Any = None) -> None:
+    def __init__(self, numerator: "int | float | str | Fraction | _SupportsIntegerRatio" = 0,
+                 denominator: "int | Fraction | None" = None) -> None:
         """Constructs a Rational.
 
         Takes a string like '3/2' or '1.5', another Rational instance, a
@@ -577,55 +589,67 @@ class Fraction(Rational):
         Fraction(9, 4)
 
         """
-        self._numerator = numerator
+        self._numerator = 0
         self._denominator = 1
+        n, d = 0, 1
         if denominator is None:
-            if type(numerator) is int:
+            if isinstance(numerator, int):
+                self._numerator = int(numerator)
                 return
-
-            elif isinstance(numerator, (int, Fraction)):
-                self._numerator = numerator.numerator
-                self._denominator = numerator.denominator
+            if isinstance(numerator, Fraction):
+                self._numerator = numerator._numerator
+                self._denominator = numerator._denominator
                 return
-
-            elif isinstance(numerator, str):
+            if isinstance(numerator, str):
                 # Handle construction from strings.
                 parsed = _parse(numerator)
                 if parsed is None:
                     raise ValueError('Invalid literal for Fraction: %r' %
                                      (numerator,))
-                numerator, denominator = parsed
-
-            elif isinstance(numerator, float) or (
-                    not isinstance(numerator, type) and hasattr(numerator, 'as_integer_ratio')):
+                n, d = parsed
+            elif isinstance(numerator, float):
                 # Exact conversion
+                self._numerator, self._denominator = _float_ratio(numerator)
+                return
+            else:
                 self._numerator, self._denominator = numerator.as_integer_ratio()
                 return
-
-            else:
-                raise TypeError("argument should be a string or a Rational "
-                                "instance or have the as_integer_ratio() method")
-
-        elif type(numerator) is int and type(denominator) is int:
-            pass # *very* normal case
-
-        elif (isinstance(numerator, (int, Fraction)) and
-            isinstance(denominator, (int, Fraction))):
-            numerator, denominator = (
-                numerator.numerator * denominator.denominator,
-                denominator.numerator * numerator.denominator
-                )
+        elif isinstance(numerator, int) and isinstance(denominator, int):
+            n, d = int(numerator), int(denominator)  # *very* normal case
+        elif isinstance(numerator, int) and isinstance(denominator, Fraction):
+            n = int(numerator) * denominator._denominator
+            d = denominator._numerator
+        elif isinstance(numerator, Fraction) and isinstance(denominator, int):
+            n = numerator._numerator
+            d = int(denominator) * numerator._denominator
+        elif isinstance(numerator, Fraction) and isinstance(denominator, Fraction):
+            n = numerator._numerator * denominator._denominator
+            d = denominator._numerator * numerator._denominator
         else:
             raise TypeError("both arguments should be "
                             "Rational instances")
 
-        if denominator == 0:
-            raise ZeroDivisionError('Fraction(%s, 0)' % numerator)
-        g = math.gcd(numerator, denominator)
-        if denominator < 0:
+        if d == 0:
+            raise ZeroDivisionError('Fraction(%s, 0)' % n)
+        g = math.gcd(n, d)
+        if d < 0:
             g = -g
-        self._numerator = numerator // g
-        self._denominator = denominator // g
+        self._numerator = n // g
+        self._denominator = d // g
+
+    # (class methods in CPython: a class derived from Fraction gets Fractions here)
+    @classmethod
+    def from_number(cls, number: "int | float | Fraction | _SupportsIntegerRatio") -> "Fraction":
+        """Converts a finite real number to a rational number, exactly."""
+        return Fraction(number)
+
+    @classmethod
+    def from_float(cls, f: "int | float") -> "Fraction":
+        """Converts a finite float to a rational number, exactly.
+
+        Beware that Fraction.from_float(0.3) != Fraction(3, 10).
+        """
+        return Fraction(f)
 
     def is_integer(self) -> bool:
         """Return True if the Fraction is an integer."""
@@ -707,8 +731,7 @@ class Fraction(Rational):
 
     def __repr__(self) -> str:
         """repr(self)"""
-        return '%s(%s, %s)' % (type(self).__name__,
-                               self._numerator, self._denominator)
+        return 'Fraction(%s, %s)' % (self._numerator, self._denominator)
 
     def __str__(self) -> str:
         """str(self)"""
@@ -717,19 +740,19 @@ class Fraction(Rational):
         else:
             return '%s/%s' % (self._numerator, self._denominator)
 
-    def _format_general(self, match):
+    def _format_general(self, match: _Spec) -> str:
         """Helper method for __format__.
 
         Handles fill, alignment, signs, and thousands separators in the
         case of no presentation type.
         """
         # Validate and parse the format specifier.
-        fill = match["fill"] or " "
-        align = match["align"] or ">"
-        pos_sign = "" if match["sign"] == "-" else match["sign"]
-        alternate_form = bool(match["alt"])
-        minimumwidth = int(match["minimumwidth"] or "0")
-        thousands_sep = match["thousands_sep"] or ''
+        fill = match.fill or " "
+        align = match.align or ">"
+        pos_sign = "" if match.sign == "-" else match.sign
+        alternate_form = bool(match.alt)
+        minimumwidth = int(match.minimumwidth or "0")
+        thousands_sep = match.thousands_sep
 
         # Determine the body and sign representation.
         n, d = self._numerator, self._denominator
@@ -751,19 +774,19 @@ class Fraction(Rational):
         else:  # align == "="
             return sign + padding + body
 
-    def _format_float_style(self, match):
+    def _format_float_style(self, match: _Spec) -> str:
         """Helper method for __format__; handles float presentation types."""
-        fill = match["fill"] or " "
-        align = match["align"] or ">"
-        pos_sign = "" if match["sign"] == "-" else match["sign"]
-        no_neg_zero = bool(match["no_neg_zero"])
-        alternate_form = bool(match["alt"])
-        zeropad = bool(match["zeropad"])
-        minimumwidth = int(match["minimumwidth"] or "0")
-        thousands_sep = match["thousands_sep"]
-        precision = int(match["precision"] or "6")
-        frac_sep = match["frac_separators"] or ""
-        presentation_type = match["presentation_type"]
+        fill = match.fill or " "
+        align = match.align or ">"
+        pos_sign = "" if match.sign == "-" else match.sign
+        no_neg_zero = bool(match.no_neg_zero)
+        alternate_form = bool(match.alt)
+        zeropad = bool(match.zeropad)
+        minimumwidth = int(match.minimumwidth or "0")
+        thousands_sep = match.thousands_sep
+        precision = int(match.precision or "6")
+        frac_sep = match.frac_separators or ""
+        presentation_type = match.presentation_type
         trim_zeros = presentation_type in "gG" and not alternate_form
         trim_point = not alternate_form
         exponent_indicator = "E" if presentation_type in "EFG" else "e"
@@ -866,134 +889,163 @@ class Fraction(Rational):
         if match:
             # Refuse the temptation to guess if both alignment _and_
             # zero padding are specified.
-            if match["align"] is None or match["zeropad"] is None:
+            if not match.align or not match.zeropad:
                 return self._format_float_style(match)
 
         raise ValueError(
             f"Invalid format specifier {format_spec!r} "
-            f"for object of type {type(self).__name__!r}"
+            "for object of type 'Fraction'"
         )
 
-    def __add__(self, other):
+    @overload
+    def __add__(self, other: "int | Fraction") -> "Fraction": ...
+    @overload
+    def __add__(self, other: float) -> float: ...
+    def __add__(self, other: "int | float | Fraction") -> "Fraction | float":
         """a + b"""
         if isinstance(other, Fraction):
             return _add(self, other)
         if isinstance(other, int):
-            return _add(self, Fraction(other))
-        if isinstance(other, float):
-            return float(self) + other
-        return NotImplemented
+            return _add(self, Fraction(int(other)))
+        return float(self) + other
 
-    def __radd__(self, other):
+    @overload
+    def __radd__(self, other: int) -> "Fraction": ...
+    @overload
+    def __radd__(self, other: float) -> float: ...
+    def __radd__(self, other: "int | float") -> "Fraction | float":
         if isinstance(other, int):
-            return _add(Fraction(other), self)
-        if isinstance(other, float):
-            return other + float(self)
-        return NotImplemented
+            return _add(Fraction(int(other)), self)
+        return other + float(self)
 
-    def __sub__(self, other):
+    @overload
+    def __sub__(self, other: "int | Fraction") -> "Fraction": ...
+    @overload
+    def __sub__(self, other: float) -> float: ...
+    def __sub__(self, other: "int | float | Fraction") -> "Fraction | float":
         """a - b"""
         if isinstance(other, Fraction):
             return _sub(self, other)
         if isinstance(other, int):
-            return _sub(self, Fraction(other))
-        if isinstance(other, float):
-            return float(self) - other
-        return NotImplemented
+            return _sub(self, Fraction(int(other)))
+        return float(self) - other
 
-    def __rsub__(self, other):
+    @overload
+    def __rsub__(self, other: int) -> "Fraction": ...
+    @overload
+    def __rsub__(self, other: float) -> float: ...
+    def __rsub__(self, other: "int | float") -> "Fraction | float":
         if isinstance(other, int):
-            return _sub(Fraction(other), self)
-        if isinstance(other, float):
-            return other - float(self)
-        return NotImplemented
+            return _sub(Fraction(int(other)), self)
+        return other - float(self)
 
-    def __mul__(self, other):
+    @overload
+    def __mul__(self, other: "int | Fraction") -> "Fraction": ...
+    @overload
+    def __mul__(self, other: float) -> float: ...
+    def __mul__(self, other: "int | float | Fraction") -> "Fraction | float":
         """a * b"""
         if isinstance(other, Fraction):
             return _mul(self, other)
         if isinstance(other, int):
-            return _mul(self, Fraction(other))
-        if isinstance(other, float):
-            return float(self) * other
-        return NotImplemented
+            return _mul(self, Fraction(int(other)))
+        return float(self) * other
 
-    def __rmul__(self, other):
+    @overload
+    def __rmul__(self, other: int) -> "Fraction": ...
+    @overload
+    def __rmul__(self, other: float) -> float: ...
+    def __rmul__(self, other: "int | float") -> "Fraction | float":
         if isinstance(other, int):
-            return _mul(Fraction(other), self)
-        if isinstance(other, float):
-            return other * float(self)
-        return NotImplemented
+            return _mul(Fraction(int(other)), self)
+        return other * float(self)
 
-    def __truediv__(self, other):
+    @overload
+    def __truediv__(self, other: "int | Fraction") -> "Fraction": ...
+    @overload
+    def __truediv__(self, other: float) -> float: ...
+    def __truediv__(self, other: "int | float | Fraction") -> "Fraction | float":
         """a / b"""
         if isinstance(other, Fraction):
             return _div(self, other)
         if isinstance(other, int):
-            return _div(self, Fraction(other))
-        if isinstance(other, float):
-            return float(self) / other
-        return NotImplemented
+            return _div(self, Fraction(int(other)))
+        return float(self) / other
 
-    def __rtruediv__(self, other):
+    @overload
+    def __rtruediv__(self, other: int) -> "Fraction": ...
+    @overload
+    def __rtruediv__(self, other: float) -> float: ...
+    def __rtruediv__(self, other: "int | float") -> "Fraction | float":
         if isinstance(other, int):
-            return _div(Fraction(other), self)
-        if isinstance(other, float):
-            return other / float(self)
-        return NotImplemented
+            return _div(Fraction(int(other)), self)
+        return other / float(self)
 
-    def __floordiv__(self, other):
+    @overload
+    def __floordiv__(self, other: "int | Fraction") -> "int": ...
+    @overload
+    def __floordiv__(self, other: float) -> float: ...
+    def __floordiv__(self, other: "int | float | Fraction") -> "int | float":
         """a // b"""
         if isinstance(other, Fraction):
             return _floordiv(self, other)
         if isinstance(other, int):
-            return _floordiv(self, Fraction(other))
-        if isinstance(other, float):
-            return float(self) // other
-        return NotImplemented
+            return _floordiv(self, Fraction(int(other)))
+        return float(self) // other
 
-    def __rfloordiv__(self, other):
+    @overload
+    def __rfloordiv__(self, other: int) -> "int": ...
+    @overload
+    def __rfloordiv__(self, other: float) -> float: ...
+    def __rfloordiv__(self, other: "int | float") -> "int | float":
         if isinstance(other, int):
-            return _floordiv(Fraction(other), self)
-        if isinstance(other, float):
-            return other // float(self)
-        return NotImplemented
+            return _floordiv(Fraction(int(other)), self)
+        return other // float(self)
 
-    def __divmod__(self, other):
+    def __divmod__(self, other: "int | Fraction") -> "tuple[int, Fraction]":
         """(a // b, a % b)"""
         if isinstance(other, Fraction):
             return _divmod(self, other)
-        if isinstance(other, int):
-            return _divmod(self, Fraction(other))
-        if isinstance(other, float):
-            return divmod(float(self), other)
-        return NotImplemented
+        return _divmod(self, Fraction(int(other)))
 
-    def __rdivmod__(self, other):
-        if isinstance(other, int):
-            return _divmod(Fraction(other), self)
-        if isinstance(other, float):
-            return divmod(other, float(self))
-        return NotImplemented
-
-    def __mod__(self, other):
+    @overload
+    def __mod__(self, other: "int | Fraction") -> "Fraction": ...
+    @overload
+    def __mod__(self, other: float) -> float: ...
+    def __mod__(self, other: "int | float | Fraction") -> "Fraction | float":
         """a % b"""
         if isinstance(other, Fraction):
             return _mod(self, other)
         if isinstance(other, int):
-            return _mod(self, Fraction(other))
-        if isinstance(other, float):
-            return float(self) % other
-        return NotImplemented
+            return _mod(self, Fraction(int(other)))
+        return float(self) % other
 
-    def __rmod__(self, other):
+    @overload
+    def __rmod__(self, other: int) -> "Fraction": ...
+    @overload
+    def __rmod__(self, other: float) -> float: ...
+    def __rmod__(self, other: "int | float") -> "Fraction | float":
         if isinstance(other, int):
-            return _mod(Fraction(other), self)
-        if isinstance(other, float):
-            return other % float(self)
-        return NotImplemented
+            return _mod(Fraction(int(other)), self)
+        return other % float(self)
 
-    def __pow__(self, other, modulo=None):
+    def _raised(self, power: int) -> "Fraction":
+        if power >= 0:
+            return _coprime(_power(self._numerator, power), _power(self._denominator, power))
+        elif self._numerator > 0:
+            return _coprime(_power(self._denominator, -power), _power(self._numerator, -power))
+        elif self._numerator == 0:
+            raise ZeroDivisionError('Fraction(%s, 0)' %
+                                    self._denominator ** -power)
+        return _coprime(_power(-self._denominator, -power), _power(-self._numerator, -power))
+
+    @overload
+    def __pow__(self, other: int) -> "Fraction": ...
+    @overload
+    def __pow__(self, other: float) -> float: ...
+    @overload
+    def __pow__(self, other: "Fraction") -> "Fraction | float": ...
+    def __pow__(self, other: "int | float | Fraction") -> "Fraction | float":
         """a ** b
 
         If b is not an integer, the result will be a float or complex
@@ -1001,54 +1053,40 @@ class Fraction(Rational):
         result will be rational.
 
         """
-        if modulo is not None:
-            return NotImplemented
-        if isinstance(other, (int, Fraction)):
-            if other.denominator == 1:
-                power = other.numerator
-                if power >= 0:
-                    return _coprime(_power(self._numerator, power), _power(self._denominator, power))
-                elif self._numerator > 0:
-                    return _coprime(_power(self._denominator, -power), _power(self._numerator, -power))
-                elif self._numerator == 0:
-                    raise ZeroDivisionError('Fraction(%s, 0)' %
-                                            self._denominator ** -power)
-                else:
-                    return _coprime(_power(-self._denominator, -power), _power(-self._numerator, -power))
-            else:
-                # A fractional power will generally produce an
-                # irrational number.
-                return float(self) ** float(other)
-        elif isinstance(other, float):
-            return float(self) ** other
-        else:
-            return NotImplemented
-
-    def __rpow__(self, other, modulo=None):
-        """a ** b"""
-        if modulo is not None:
-            return NotImplemented
-        if self._denominator == 1 and self._numerator >= 0:
-            # If a is an int, keep it that way if possible.
-            return other ** self._numerator
-
+        if isinstance(other, Fraction):
+            if other._denominator == 1:
+                return self._raised(other._numerator)
+            # A fractional power will generally produce an
+            # irrational number.
+            return _float_power(float(self), float(other))
         if isinstance(other, int):
-            return Fraction(other, 1) ** self
+            return self._raised(int(other))
+        return _float_power(float(self), other)
 
+    @overload
+    def __rpow__(self, other: int) -> "int | float | Fraction": ...
+    @overload
+    def __rpow__(self, other: float) -> float: ...
+    def __rpow__(self, other: "int | float") -> "int | float | Fraction":
+        """a ** b"""
+        if isinstance(other, int):
+            if self._denominator == 1 and self._numerator >= 0:
+                # If a is an int, keep it that way if possible.
+                return _power(int(other), self._numerator)
+            return Fraction(int(other)) ** self
         if self._denominator == 1:
-            return other ** self._numerator
+            return _float_power(float(other), self._numerator)
+        return _float_power(float(other), float(self))
 
-        return other ** float(self)
-
-    def __pos__(self):
+    def __pos__(self) -> "Fraction":
         """+a: Coerces a subclass instance to Fraction"""
         return _coprime(self._numerator, self._denominator)
 
-    def __neg__(self):
+    def __neg__(self) -> "Fraction":
         """-a"""
         return _coprime(-self._numerator, self._denominator)
 
-    def __abs__(self):
+    def __abs__(self) -> "Fraction":
         """abs(a)"""
         return _coprime(abs(self._numerator), self._denominator)
 
@@ -1076,7 +1114,11 @@ class Fraction(Rational):
         # The negations cleverly convince floordiv to return the ceiling.
         return -(-self._numerator // self._denominator)
 
-    def __round__(self, ndigits=None):
+    @overload
+    def __round__(self) -> int: ...
+    @overload
+    def __round__(self, ndigits: int) -> "Fraction": ...
+    def __round__(self, ndigits: "int | None" = None) -> "int | Fraction":
         """round(self, ndigits)
 
         Rounds half toward even.
@@ -1098,9 +1140,9 @@ class Fraction(Rational):
         # these operations will always be Fraction and therefore have
         # round().
         if ndigits > 0:
-            return Fraction(round(self * shift), shift)
+            return Fraction(round(_mul(self, Fraction(shift))), shift)
         else:
-            return Fraction(round(self / shift) * shift)
+            return Fraction(round(_div(self, Fraction(shift))) * shift)
 
     def __hash__(self) -> int:
         """hash(self)"""
@@ -1109,79 +1151,66 @@ class Fraction(Rational):
     def _snakehead_ratio(self) -> tuple[int, int]:
         return self._numerator, self._denominator
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         """a == b"""
-        if isinstance(other, (int, Fraction)):
-            return self._numerator == other.numerator and self._denominator == other.denominator
+        if isinstance(other, Fraction):
+            return self._numerator == other._numerator and self._denominator == other._denominator
+        if isinstance(other, int):
+            return self._numerator == other and self._denominator == 1
         if isinstance(other, float):
             if math.isnan(other) or math.isinf(other):
                 # comparisons with an infinity or nan should behave in
                 # the same way for any finite a, so treat a as zero.
                 return 0.0 == other
-            else:
-                return self == Fraction(other)
-        else:
-            # Since a doesn't know how to compare with b, let's give b
-            # a chance to compare itself with a.
-            return NotImplemented
+            return self == Fraction(other)
+        # Since a doesn't know how to compare with b, let's give b
+        # a chance to compare itself with a.
+        return NotImplemented
 
-    def _compared(self, other):
-        """Two numbers that compare as self and other do, or None where other is
-        not a Rational instance or a float"""
-        # convert other to a Rational instance where reasonable.
-        if isinstance(other, (int, Fraction)):
-            if _FIXED:
-                _room(self._numerator, other.denominator)
-                _room(self._denominator, other.numerator)
-            return self._numerator * other.denominator, self._denominator * other.numerator
+    def _compared(self, other: "int | float | Fraction") -> int:
+        """-1, 0 or 1 as self is below, equal to or above other; 2 where other is a nan"""
         if isinstance(other, float):
-            if math.isnan(other) or math.isinf(other):
-                return 0.0, other
-            else:
-                return self._compared(Fraction(other))
+            if math.isnan(other):
+                return 2
+            if math.isinf(other):
+                return -1 if other > 0 else 1
+            return self._compared(Fraction(other))
+        if isinstance(other, int):
+            n, d = int(other), 1
         else:
-            return None
+            n, d = other._numerator, other._denominator
+        if _FIXED:
+            _room(self._numerator, d)
+            _room(self._denominator, n)
+        left, right = self._numerator * d, self._denominator * n
+        return -1 if left < right else 1 if left > right else 0
 
-    def __lt__(self, other):
+    def __lt__(self, other: "int | float | Fraction") -> bool:
         """a < b"""
-        pair = self._compared(other)
-        if pair is None:
-            return NotImplemented
-        return pair[0] < pair[1]
+        return self._compared(other) == -1
 
-    def __gt__(self, other):
+    def __gt__(self, other: "int | float | Fraction") -> bool:
         """a > b"""
-        pair = self._compared(other)
-        if pair is None:
-            return NotImplemented
-        return pair[0] > pair[1]
+        return self._compared(other) == 1
 
-    def __le__(self, other):
+    def __le__(self, other: "int | float | Fraction") -> bool:
         """a <= b"""
-        pair = self._compared(other)
-        if pair is None:
-            return NotImplemented
-        return pair[0] <= pair[1]
+        c = self._compared(other)
+        return c == -1 or c == 0
 
-    def __ge__(self, other):
+    def __ge__(self, other: "int | float | Fraction") -> bool:
         """a >= b"""
-        pair = self._compared(other)
-        if pair is None:
-            return NotImplemented
-        return pair[0] >= pair[1]
+        c = self._compared(other)
+        return c == 1 or c == 0
 
     def __bool__(self) -> bool:
         """a != 0"""
         return self._numerator != 0
 
-    # (class methods in CPython: a class derived from Fraction gets Fractions here)
-    from_number = _from_number
-    from_float = _from_float
-
     # support for copy and deepcopy
 
-    def __copy__(self):
+    def __copy__(self) -> "Fraction":
         return self     # I'm immutable; therefore I am my own clone
 
-    def __deepcopy__(self, memo):
+    def __deepcopy__(self, memo: dict[int, object]) -> "Fraction":
         return self     # My components are also immutable

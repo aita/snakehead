@@ -100,8 +100,6 @@ SNK_SMALL snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A,
     static constexpr snakehead::Function fn_{"f", "list_display_add.py", 17};
     SNK_FRAME(snakehead::list<std::variant<A, B*>>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
     return xs + snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                      B*>{std::in_place_index<0>, A{1}}};
 }

@@ -185,6 +185,66 @@ let hashed_type_args (p : program) =
     List.iter (fun (t, scope, loc, md) -> enter_mod md; value scope loc t) (Hashtbl.find_all given k)
   done
 
+(* Functions compared inside a container (`f in fs`, fs.index(f), fs == gs, a deque's), which the checker refuses
+   where they are compared themselves: refused with the same text. Generic code is checked once, whatever its type
+   parameters stand for, and may compare them (a deque's index): so each function that does is noted, and what its
+   callers give those parameters is followed, through generic code that gives its own on. *)
+let compared_functions (p : program) =
+  let fkey (f : func) = GFunc (f.fmod, f.name, f.floc_.line)
+  and mkey (m : meth) = GFunc (m.mcls.cmod, m.mcls.cname ^ "." ^ m.mname, m.mloc.line) in
+  let names tps = List.map (fun (t : Syntax.Ast.type_param) -> t.tname) tps in
+  let compared = Hashtbl.create 16 and work = Queue.create () and given = Hashtbl.create 64 in
+  (* values of type [t] are compared in [owner], at [loc] *)
+  let rec compare owner loc t = match t with
+    | TFunc _ -> Syntax.Diag.error loc "comparing %s is not supported yet" (ty_name t)
+    | TVar n when not (Hashtbl.mem compared (owner, n)) -> Hashtbl.replace compared (owner, n) (); Queue.add (owner, n) work
+    | TOptional t | TMaybe t | TList t | TTupleOf t | TDict (_, t) -> compare owner loc t
+    | TTuple ts | TUnion ts -> List.iter (compare owner loc) ts
+    | TClass c -> Option.iter (fun m -> meth owner loc m t) (find_method c "__eq__")
+    | _ -> ()
+  and give target ns tys owner loc =
+    if List.length ns = List.length tys then
+      List.iter2 (fun n t ->
+          Hashtbl.add given (target, n) (t, owner, loc, !cur_mod);
+          if Hashtbl.mem compared (target, n) then compare owner loc t) ns tys
+  (* a method's class type parameters, as its receiver, of type [t], has them *)
+  and meth owner loc (m : meth) t = match t with
+    | TClass c ->
+      let ns = names (generic_of m.mcls).tparams in
+      if ns <> [] then give (mkey m) ns (List.map (fun n -> Types.member_ty c (TVar n)) ns) owner loc
+    | _ -> () in
+  let expr owner (x : expr) =
+    let meth m (recv : expr) = meth owner x.loc m recv.ty in
+    let container (c : expr) = match c.ty with
+      | TList _ | TTuple _ | TTupleOf _ | TDictView (VValues, _, _) -> true
+      | _ -> false in
+    let items (c : expr) = match c.ty with TDictView (_, _, v) -> v | t -> t in
+    match x.e with
+    | Compare ((Syntax.Ast.Eq | Syntax.Ast.NotEq), a, _) -> compare owner x.loc a.ty
+    | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> give (fkey f) (names f.fast.type_params) tys owner x.loc
+    | Call (GenericMethod (m, tys), recv :: _, _) -> give (mkey m) (names m.mast.type_params) tys owner x.loc; meth m recv
+    | Call ((Method m | Super m), recv :: _, _) | BoundMethod (recv, m) | Operator (_, _, m, recv, _) -> meth m recv
+    | Call (Builtin { bk = Contains _; _ }, c :: _, _) when container c -> compare owner x.loc (items c)
+    | Call (Builtin { info = { bcall = CMethod ("contains" | "index" | "count" | "remove"); _ }; _ }, c :: _, _) when container c ->
+      compare owner x.loc (items c)
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_index" | "snakehead::py_count" | "snakehead::py_remove"); _ }; _ }, c :: _, _)
+      when container c -> compare owner x.loc (items c)
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::py_eq" | "snakehead::py_ne"); _ }; _ }, a :: _, _) -> compare owner x.loc a.ty
+    | _ -> () in
+  let body owner (b : stmt list) = List.iter (iter_stmt (fun s -> List.iter (iter_expr (expr owner)) (stmt_exprs s))) b in
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      List.iter (function
+          | IFunc f -> body (fkey f) f.body
+          | IClass c -> List.iter (fun (me : meth) -> body (mkey me) me.mbody) c.methods
+          | IConst _ | IEnum _ -> ()) m.items;
+      List.iter (fun ((f : func), (o : func)) -> body (fkey o) f.body) m.closures;
+      List.iter (fun ((f : func), _) -> body (fkey f) f.body) m.method_closures) p.modules;
+  while not (Queue.is_empty work) do
+    let k = Queue.pop work in
+    List.iter (fun (t, owner, loc, md) -> enter_mod md; compare owner loc t) (Hashtbl.find_all given k)
+  done
+
 (* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
    of them would, which the runtime can do for ints, strs, bools, Enums and objects hashed so
    themselves; a float field is left out yet (CPython finds a nan only as the same object). *)
@@ -422,16 +482,19 @@ let cpython_diffs (p : program) =
 (* The program the analyses began on last: of one they reject, all a test has of it. *)
 let given : program option ref = ref None
 
-let analyse (p : program) =
+(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
+let analyse ?(trial = false) (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
   Numeric_args.program p;
   hashed_type_args p;
+  compared_functions p;
   check_hashed p;
   Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
   definite_assignment p;
+  if not trial then begin
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
@@ -439,6 +502,7 @@ let analyse (p : program) =
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
+  if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
   Effects.claims_and_rules p;
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
@@ -450,6 +514,7 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+  end
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may

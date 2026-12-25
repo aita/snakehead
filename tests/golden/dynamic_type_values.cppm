@@ -38,7 +38,7 @@ inline snakehead::Any t{};
 inline snakehead::Any d{};
 
 // L11: def make(t, v):
-SNK_SMALL snakehead::Any make(snakehead::Any t, snakehead::Any v);
+P* make(const snakehead::Descriptor* t, snakehead::Int v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -58,7 +58,7 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->x = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("x", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<P*>(o)->x; }),
 };
 inline const snakehead::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_P_methods_[] = {

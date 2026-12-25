@@ -476,6 +476,9 @@ handler:
 type_param:
   | n = NAME b = preceded(COLON, test)? { { tname = n; tbound = b; tloc = loc $startpos $endpos } }
   | DSTAR n = NAME { { tname = "**" ^ n; tbound = None; tloc = loc $startpos $endpos } }   /* a ParamSpec */
+  | STAR NAME { raise (Diag.Error (loc $startpos $endpos, "a type parameter for several types (*Ts, a TypeVarTuple) is not supported yet: write a tuple[T, ...], or a function for each number of values")) }
+  | n = NAME preceded(COLON, test)? EQUAL test
+    { raise (Diag.Error (loc $startpos $endpos, Printf.sprintf "a default of a type parameter (%s = ..., PEP 696) is not supported yet: write the type where the class is named" n)) }
 
 with_item:
   | e = test v = preceded(AS, star_target)?

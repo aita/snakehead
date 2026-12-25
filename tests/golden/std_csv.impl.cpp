@@ -56,7 +56,7 @@ void read()
     static constexpr snakehead::Function fn_{"read", "std_csv.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> row;
+    snakehead::list<snakehead::str> row = snakehead::unset<snakehead::list<snakehead::str>>();
     // L19: for row in csv.reader(LINES):
     //          print(row)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, ::snk::csv::Reader*,
@@ -223,7 +223,7 @@ void read()
     // L29: print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_29_15;
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_29_15);
-    snakehead::list<snakehead::str> snk_h_elt_29_15;
+    snakehead::list<snakehead::str> snk_h_elt_29_15 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<10>(snk_roots_, snk_h_elt_29_15);
     // L29: csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     ::snk::csv::Reader* reader_4 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a,\"b"}),
@@ -263,7 +263,7 @@ void read()
     SNK_CHECK(29);
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_29_43;
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_29_43);
-    snakehead::list<snakehead::str> snk_h_elt_29_43;
+    snakehead::list<snakehead::str> snk_h_elt_29_43 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<14>(snk_roots_, snk_h_elt_29_43);
     // L29: csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     ::snk::csv::Reader* reader_5 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a,b"}),
@@ -321,7 +321,7 @@ void read()
                     // L32: print(list(csv.reader(bad, strict=True)))
                     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_32_23;
                     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_32_23);
-                    snakehead::list<snakehead::str> snk_h_elt_32_23;
+                    snakehead::list<snakehead::str> snk_h_elt_32_23 = snakehead::unset<snakehead::list<snakehead::str>>();
                     snakehead::shadow::root<20>(snk_roots_, snk_h_elt_32_23);
                     // L32: csv.reader(bad, strict=True)))
                     ::snk::csv::Reader* reader_6 = ::snk::csv::reader(snakehead::iter_list(bad),
@@ -695,7 +695,7 @@ void dicts()
     SNK_CHECK(65);
     snakehead::print(_next_1);
     snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::str, snakehead::str> row;
+    snakehead::dict<snakehead::str, snakehead::str> row = snakehead::unset<snakehead::dict<snakehead::str, snakehead::str>>();
     snakehead::shadow::root<3>(snk_roots_, row);
     ::snk::csv::DictReader_Zusnk_iterate* DictReader_snk_iterate_1 = snakehead::make<::snk::csv::DictReader_Zusnk_iterate>(reader->snk_u_ZuZuiter_Zu());
     snakehead::shadow::root<4>(snk_roots_, DictReader_snk_iterate_1);
@@ -848,7 +848,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_86_40;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_86_40);
-    snakehead::list<snakehead::str> snk_h_elt_86_40;
+    snakehead::list<snakehead::str> snk_h_elt_86_40 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_86_40);
     // L86: csv.reader(['|a|'], "pipes")))
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"|a|"}),

@@ -329,7 +329,7 @@ void main()
         snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_record_33_16_big_1);
         for (; snk_h_part_struct_record_33_16_range_1.next(snk_h_part_struct_record_33_16_big_1); ) {
             snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_record_33_16_big_1);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_part_struct_record_33_16_range_1);
+            snakehead::shadow::root_moved<20>(snk_roots_, snk_h_part_struct_record_33_16_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);
             // L33: struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
@@ -740,7 +740,7 @@ void snk_h_top()
         snakehead::shadow::root<13>(snk_roots_, snk_h_part_struct_record_60_12_big_1);
         for (; snk_h_part_struct_record_60_12_range_1.next(snk_h_part_struct_record_60_12_big_1); ) {
             snakehead::shadow::root<13>(snk_roots_, snk_h_part_struct_record_60_12_big_1);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_part_struct_record_60_12_range_1);
+            snakehead::shadow::root_moved<12>(snk_roots_, snk_h_part_struct_record_60_12_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(60);
             // L60: PAIR.iter_unpack(b"abcdef"):

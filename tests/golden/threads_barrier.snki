@@ -18,4 +18,4 @@ def check_action_error() -> None: may raise ValueError, KeyboardInterrupt, Runti
 def main() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, threading.BrokenBarrierError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, threading.BrokenBarrierError; may allocate
-cpp-interface 61d4bfae5731db290774466f51e93c61
+cpp-interface 1b6cbf2cfb320f4c4c3f235a7243237d

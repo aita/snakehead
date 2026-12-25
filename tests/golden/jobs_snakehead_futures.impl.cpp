@@ -56,60 +56,44 @@ Tally* tally(snakehead::str name, snakehead::Int n)
     static constexpr snakehead::Function fn_{"tally", "jobs_snakehead_futures.py", 20};
     SNK_FRAME(Tally*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), decltype(n), snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::shadow::root<1>(snk_roots_, n);
     if (n < 0) {
         // L22: raise Refused(name)
         SNK_RAISE(snakehead::exception_with<Refused>(snakehead::box(name)), 22);
     }
     // L23: return Tally(name, sum(range(n)))
     snakehead::Int snk_h_sum_of_comp_23_27 = 0;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_27);
     // L23: range(n)))
     snakehead::Int snk_h_elt_23_27_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_23_27_from_1);
     snakehead::Int snk_h_elt_23_27_to_1 = n;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_elt_23_27_to_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t snk_h_elt_23_27_a_1 = 0;
     std::int64_t snk_h_elt_23_27_b_1 = 0;
     bool snk_h_elt_23_27_cut_1 = false;
     snakehead::range_bounds(snk_h_elt_23_27_from_1, snk_h_elt_23_27_to_1, 1, snk_h_elt_23_27_a_1,
                             snk_h_elt_23_27_b_1, nullptr, &snk_h_elt_23_27_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_23_27_from_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_elt_23_27_to_1);
     if (snk_h_elt_23_27_cut_1) {
         snakehead::RangeLoop<true> snk_h_elt_23_27_range_1 = snakehead::RangeLoop<true>(snk_h_elt_23_27_from_1,
                                                                                         snk_h_elt_23_27_to_1,
                                                                                         1);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_elt_23_27_range_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_23_27_from_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_elt_23_27_to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(name, snk_h_sum_of_comp_23_27, snk_h_elt_23_27_range_1);
         snakehead::Int snk_h_elt_23_27_big_1;
-        snakehead::shadow::root<6>(snk_roots_, snk_h_elt_23_27_big_1);
         for (; snk_h_elt_23_27_range_1.next(snk_h_elt_23_27_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_elt_23_27_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_elt_23_27_range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(name, snk_h_sum_of_comp_23_27,
+                                               snk_h_elt_23_27_range_1, snk_h_elt_23_27_big_1);
             SNK_SAFEPOINT(23);
-            snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_sum_of_comp_23_27 += snk_h_elt_23_27_big_1);
+            snk_h_sum_of_comp_23_27 += snk_h_elt_23_27_big_1;
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(name, snk_h_sum_of_comp_23_27);
     } else {
         for (std::int64_t snk_h_elt_23_27 = snk_h_elt_23_27_a_1; snk_h_elt_23_27 < snk_h_elt_23_27_b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(name, snk_h_sum_of_comp_23_27);
             SNK_SAFEPOINT(23);
             const std::int64_t snk_h_elt_23_27_end_1 = snakehead::range_block_end(snk_h_elt_23_27,
                                                                                   snk_h_elt_23_27_b_1,
                                                                                   1);
             for (; snk_h_elt_23_27 < snk_h_elt_23_27_end_1; snk_h_elt_23_27++) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_27 += snk_h_elt_23_27);
-                snakehead::shadow::safe_point_big(snk_h_sum_of_comp_23_27);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_27);
+                snk_h_sum_of_comp_23_27 += snk_h_elt_23_27;
+                snakehead::shadow::safe_point_big_with(snk_h_sum_of_comp_23_27, name,
+                                                       snk_h_sum_of_comp_23_27);
             }
         }
     }

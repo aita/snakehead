@@ -2,15 +2,15 @@ snakehead-interface 1
 module dynamic_math_floor (dynamic_math_floor.py)
 imports math
 class Half: heap
-  field v: Any
-  def __init__(v: Any) -> None: noalloc; escapes v
-  def __float__() -> float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  field v: float
+  def __init__(v: float) -> None: noalloc; escapes v
+  def __float__() -> float: noalloc
 class Index: heap
   def __index__() -> int: noalloc
 class Own: heap
-  def __floor__() -> Any: may raise RecursionError; noalloc
-  def __ceil__() -> Any: may raise RecursionError; noalloc
-  def __trunc__() -> Any: may raise RecursionError; noalloc
+  def __floor__() -> str: noalloc
+  def __ceil__() -> str: noalloc
+  def __trunc__() -> str: noalloc
 class Plain: heap
 def show(f: Any, v: Any) -> None: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, v
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
@@ -19,4 +19,4 @@ def $called_ceil_of_math(x: Any) -> Any: may raise TypeError, AttributeError, Va
 def $called_trunc_of_math(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 9ba625cc0c56fc09c2ef750d4f1c1926
+cpp-interface bc16dc1158d7ca0e44bfd985851ac9d3

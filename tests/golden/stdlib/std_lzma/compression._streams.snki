@@ -4,6 +4,7 @@ imports io snakehead_files
 def end_of_file() -> EOFError: may allocate
 def underlying(file: PathLike | _BinaryBase | str, mode: str) -> _BinaryBase: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, io.UnsupportedOperation; may allocate; escapes file
 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool: may raise ValueError; noalloc
+def as_text(file: CompressedFile, encoding: str | None, errors: str | None, newline: str | None) -> TextIOWrapper: may raise NotImplementedError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _lzma.LZMAError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt, BaseException; may allocate; escapes file, encoding, errors, newline
 class Decoder: heap
   def decompress(data: bytes, max_length: int) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in lzma._LzmaDecoder
   def ended() -> bool: virtual; may raise NotImplementedError; noalloc; overridden in lzma._LzmaDecoder
@@ -59,4 +60,4 @@ class CompressedFile(io.BufferedIOBase): heap
   def seek(offset: int, whence: int) -> int: may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError, BaseException, UnicodeEncodeError; may allocate; escapes offset
   def tell() -> int: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface ed39f629c50d8d386075678fb69a50c3
+cpp-interface a607e59477567e03ba9feeca4419cee8

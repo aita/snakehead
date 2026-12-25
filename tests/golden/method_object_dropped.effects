@@ -1,0 +1,8 @@
+Holder.__init__: noraise; noalloc
+Node.__init__: noraise; may allocate: line 12 allocates a str
+Node.leave: noraise; may allocate: line 17 allocates a list
+Node.twice: noraise; may allocate: line 22 calls Node.grown, which allocates a list (line 27)
+Node.grown: noraise; may allocate: line 27 allocates a list
+main: may raise AttributeError; may allocate: line 32 allocates a Holder object (it escapes: passed to Node(), which keeps it at line 33)
+$init: may raise AttributeError; may allocate: line 38 calls main, which allocates a Holder object (it escapes: passed to Node(), which keeps it at line 33) (line 32)
+$start: may raise AttributeError; may allocate: line 38 calls $init, which calls main, which allocates a Holder object (it escapes: passed to Node(), which keeps it at line 33) (line 32)

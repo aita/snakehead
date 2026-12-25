@@ -976,8 +976,10 @@ so the VM refuses them. Text: Pico 367,328 B (+4.8 KB).
 `# snakehead: dynamic` near its top, and the REPL's input (`snakehead repl`; `--typed` checks it as
 a typed module instead). Other modules keep today's checks.
 
-- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): every name the module
-  leaves unannotated becomes an `Any`:
+- **First as an ordinary module** (`Front.load_program`), its types inferred (dynamic-speed.md, 1): one that
+  passes is no more dynamic than any other. What follows is of one that does not, and of the REPL's.
+- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): each name without a hint that inference
+  finds no type for (dynamic-speed.md, 2), and every one in the REPL, becomes an `Any`:
   - parameters get `: Any` (a method's `self` excepted);
   - a function without a return annotation gets `-> Any`, `-> None` where it returns no value,
     `-> Iterator[Any]` where it yields, and the protocol's type for `__str__`, `__len__`,
@@ -993,14 +995,20 @@ a typed module instead). Other modules keep today's checks.
   converted when it runs (`Hir.DynTo`): an int where a float is expected, None where an
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
-  `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
+  `Any`s; a typed list flowing into an `Any` is copied into a `list[Any]` where it was made there
+  (`s.split()`), and held by reference where something else holds it too. (`BOX`'s third form, C = 2; image
+  version 30). What becomes of the list that a `list[T]` is copied from is `DYNTO`'s C, and the high four bits of a parameter's
+  kind for a call that dynamic code makes: 0 no change of it from then on, 1 nothing, 2 none until the call ends, 3 its items
+  given back then, 4 a `TypeError` (docs/design/dynamic-speed.md, 4; image version 31).
   A typed field, a result or what a generator yields is boxed by its type when dynamic code reads
   it, a list's tuples too; a typed dict that holds ints, floats or bools as plain words (a
   `dict[int, int]`, a `dict[str, float]`) is a `TypeError` there, as storing one as an `Any` is
   an error when compiling: make it a `dict[str, Any]`.
-- **The C++ path** (all five stages) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
-  {operands})` in the shared runtime, its operands boxed (a typed list copied into a
-  `list[Any]`, as the VM copies it) and a typed result read back (`as_bool`, `as_int`, ...; an
+- **The C++ path** (all five stages) lowers each `Dyn` to a function of the shared runtime, its
+  operands boxed (a typed list as the VM boxes it): the common ones to one
+  of their own, which tests for ints, floats and the class the place saw last before anything else
+  (`snakehead::dyn::add`, `lt`, `getattr`, `callmethod`...; docs/design/dynamic-speed.md section 8), the others to
+  `snakehead::dyn::run(Op, name, {operands})`, which is `eval` and a safe point; a typed result is read back (`as_bool`, `as_int`, ...; an
   unpacking's tuple as the `std::pair` or `std::tuple` the C++ holds), and each `DynTo` to
   `snakehead::dyn::to_int` and the rest (`to_list_int` and the others for a typed list, a copy;
   `to_dict` copies a dict of any key whose keys are strs). A comparison of two `Any`s in a chain
@@ -1118,7 +1126,7 @@ a typed module instead). Other modules keep today's checks.
 
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
-  (CPython would not check). A list crossing either way is copied.
+  (CPython would not check). A `list[Any]` where a `list[int]` is expected is copied.
 - `d.keys()`, `d.values()` and `d.items()` kept as a value are lists, a snapshot, where the dict's
   keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in

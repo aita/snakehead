@@ -83,7 +83,8 @@ template <class T> void Call_<T>::run()
     SNK_ENTER_POLL();
     // L59: if not self.future.set_running_or_notify_cancel():
     //          return
-    SNK_ROOTS(depth_.context(), T, T);
+    SNK_ROOTS(depth_.context(), decltype(this), T, T);
+    snakehead::shadow::root<0>(snk_roots_, this);
     bool set_running_or_notify_cancel_1 = snakehead::load(future)->set_running_or_notify_cancel();
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
@@ -91,16 +92,16 @@ template <class T> void Call_<T>::run()
         return;
     }
     T result = snakehead::unset<T>();
-    snakehead::shadow::root<0>(snk_roots_, result);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L62: result = self.call()
             T result_2 = snakehead::load(call)();
-            snakehead::shadow::root<1>(snk_roots_, result_2);
+            snakehead::shadow::root<2>(snk_roots_, result_2);
             SNK_CHECK(62);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, result = result_2);
+            snakehead::shadow::root<1>(snk_roots_, result = result_2);
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* e) {
             SNK_LIB_FRAME(void);
@@ -119,6 +120,8 @@ template <class T> void Call_<T>::run()
 template <class T> void Call_<T>::cancel()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::load(future)->cancel();
     SNK_CHECK(69);
 }
@@ -867,7 +870,7 @@ template <class A, class B, class T> snakehead::Iterator<T>* _map2(ThreadPoolExe
     double end_time = ::snk::concurrent::futures::thread::_end_time(timeout);
     // L343: return _results([_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     snakehead::list<::snk::concurrent::futures::_base::Future<T>*> snk_h_comp_343_20;
-    std::pair<A, B> snk_h_item343_54_343_20;
+    std::pair<A, B> snk_h_item343_54_343_20 = snakehead::unset<std::pair<A, B>>();
     // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     SNK_ROOTS(snakehead::ctx(), decltype(executor), decltype(fn), decltype(xs), decltype(ys),
               snakehead::list<::snk::concurrent::futures::_base::Future<T>*>, std::pair<A, B>,

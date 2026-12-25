@@ -15,48 +15,45 @@ g 146
 file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
 27 11 def __eq__(self, o):
 38 12 return isinstance(o, tuple) and self[0] == o[0]
-f 28 62 11 __eq__
-65 14 def __ne__(self, o):
-74 15 return not self == o
-f 66 80 14 __ne__
-83 17 def __hash__(self):
-93 18 return hash(self[0])
-f 84 105 17 __hash__
-108 7 class R(NamedTuple):
-f 109 141 7 _make
-164 24 def __eq__(self, o):
-166 25 return True
-170 21 class U(NamedTuple):
-f 171 203 21 _make
-219 28 def show(f):
-226 29 try:
-230 30 print(f())
-l 227 238
-240 32 print(type(e).__name__, e)
-l 239 243
-244 29 try:
-f 220 245 28 show
-247 43 show(lambda: r[2])
-f 248 260 43 <lambda>
-267 44 show(lambda: mk())
-f 268 279 44 <lambda>
-287 35 def main():
-310 36 mk, mu = [R, U]
-351 37 r, u = mk(1), mu(5)
-369 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
-436 39 x, y = r
-445 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
-519 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
-599 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
-621 43 show(lambda: r[2])
-g 623
-626 44 show(lambda: mk())
-g 628
-629 44 show(lambda: mk())
-f 288 681 35 main
-684 0 
-693 7 class R(NamedTuple):
-696 21 class U(NamedTuple):
-698 47 main()
-f 685 700 1 <module>
-703 0 
+f 28 57 11 __eq__
+60 14 def __ne__(self, o):
+69 15 return not self == o
+f 61 74 14 __ne__
+77 17 def __hash__(self):
+87 18 return hash(self[0])
+f 78 94 17 __hash__
+97 7 class R(NamedTuple):
+f 98 131 7 _make
+154 24 def __eq__(self, o):
+156 25 return True
+160 21 class U(NamedTuple):
+f 161 194 21 _make
+210 28 def show(f):
+217 29 try:
+221 30 print(f())
+l 218 229
+231 32 print(type(e).__name__, e)
+l 230 234
+235 29 try:
+f 211 236 28 show
+238 43 show(lambda: r[2])
+f 239 250 43 <lambda>
+257 44 show(lambda: mk())
+f 258 269 44 <lambda>
+277 35 def main():
+293 36 mk, mu = [R, U]
+300 37 r, u = mk(1), mu(5)
+312 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
+367 39 x, y = r
+373 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
+428 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
+494 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
+545 43 show(lambda: r[2])
+547 44 show(lambda: mk())
+f 278 549 35 main
+552 0 
+561 7 class R(NamedTuple):
+564 21 class U(NamedTuple):
+566 47 main()
+f 553 568 1 <module>
+571 0 

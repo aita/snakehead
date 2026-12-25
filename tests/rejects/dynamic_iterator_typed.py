@@ -1,7 +1,8 @@
-# error: 15:17: an Any value of dynamic code where Iterator[int] is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)
+# error: 16:17: an Any value of dynamic code where Iterator[int] is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 from collections.abc import Iterator
+from typing import Any
 
 
 def total(xs: Iterator[int]) -> int:
@@ -11,7 +12,7 @@ def total(xs: Iterator[int]) -> int:
     return n
 
 
-def run(xs):
+def run(xs: Any) -> None:
     print(total(xs))
 
 

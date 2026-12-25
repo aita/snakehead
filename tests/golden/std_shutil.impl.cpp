@@ -86,7 +86,7 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> found;
-    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item20_8;
+    std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item20_8 = snakehead::unset<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>();
     ::snk::os::walk* walk_1 = snakehead::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str>{std::in_place_index<1>, path},
                                                                true, nullptr, false);

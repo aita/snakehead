@@ -15,13 +15,13 @@ import snakehead;
 
 export namespace snk::dynamic_genexp_stop {
 
-inline snakehead::Any xs{};
+inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L5: def stop(x):
-snakehead::Any stop(snakehead::Any x);
+snakehead::Int stop(snakehead::Int x);
 
 // L11: def tried(f):
-snakehead::Any tried(snakehead::Any f);
+snakehead::Any tried(snakehead::fn<snakehead::Any()> f);
 
 // L20: lambda:
 struct lambda_closure_0 {
@@ -112,7 +112,7 @@ void snk_h_top();
 // The module's initialisation (dynamic_genexp_stop.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A StopIteration raised inside a generator expression of dynamic code is a RuntimeError.""" def stop(x):
+// L18: xs = [1, 2] print(tried(lambda: sum(stop(x) for x in xs)), tried(lambda: list(stop(x) for x in xs)), tried(lambda: set(stop(x) for x in xs)), tried(lambda: tuple(stop(x) for x in xs)),) print(tried(lambda: sorted(stop(x) for x in xs)), tried(lambda: min(stop(x) for x in xs)), tried(lambda: any(stop(x) for x in xs)), tried(lambda: all(stop(x) for x in xs)),) print(tried(lambda: max(stop(x) for x in xs)), tried(lambda: [stop(x) for x in xs]), tried(lambda: ",".join(str(stop(x)) for x in xs)), sum(x for x in xs),)
 void snk_h_start();
 
 }  // namespace snk::dynamic_genexp_stop

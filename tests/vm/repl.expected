@@ -22,6 +22,7 @@ sides 3
 18
 TypeError: missing argument unit
 '9m9m'
+(0.5, 0.5, 32)
 4
 (False, False, True)
 True

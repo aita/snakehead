@@ -139,7 +139,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     snakehead::shadow::root<2>(snk_roots_, _mapping);
     _d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item378_16;
+        std::pair<K, V> snk_h_item378_16 = snakehead::unset<std::pair<K, V>>();
         snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
         // L378: for k, v in iterable:
         //           self._d[k] = v
@@ -185,12 +185,16 @@ template <class K, class V> snakehead::Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
 // L392: def __iter__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::iter_view(_d.keys_view());
 }
 
 // L395: def __reversed__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::reversed_view(_d.keys_view());
 }
 
@@ -204,14 +208,15 @@ template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     snakehead::fn<V()> factory = default_factory;
-    SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::fn<V()>);
-    snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::shadow::root<1>(snk_roots_, factory);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::fn<V()>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, key);
+    snakehead::shadow::root<2>(snk_roots_, factory);
     if (_d.contains(key) || factory == nullptr) {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
         return _d[key];
     } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
+        snakehead::shadow::root<1>(snk_roots_, key);
     }
     V value = factory();
     _d.set(key, value);
@@ -280,6 +285,8 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
     // L435: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     defaultdict<K, V>* defaultdict_1 = snakehead::init_rooted(snakehead::make<defaultdict<K, V>>(),
                                                               default_factory, nullptr,
                                                               std::variant<snakehead::dict<K, V>,
@@ -295,6 +302,8 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
     // L439: return self.copy()
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     defaultdict<K, V>* copy_1 = copy();
     SNK_CHECK(439);
     return copy_1;
@@ -311,13 +320,14 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
                                                                                   V> value)
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
-    SNK_ROOTS(snakehead::ctx(), decltype(value), defaultdict<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(value), defaultdict<K, V>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
     defaultdict<K, V>* d = copy();
-    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, d);
     SNK_CHECK(447);
     d->_d.update(value);
-    snakehead::shadow::root<0>(snk_roots_, value);
+    snakehead::shadow::root<1>(snk_roots_, value);
     return d;
 }
 

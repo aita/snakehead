@@ -48,7 +48,7 @@ let typecode (x : expr) =
 type source = Items of expr | Raw of expr | Array of expr
 
 let source (chk : chk) what elt (a : A.expr) =
-  let x = to_c_double a (fun () -> as_seq (chk ~expected:(TList elt) a)) in
+  let x = to_c_double a (fun () -> into_ Hinted (fun () -> as_seq (chk ~expected:(TList elt) a))) in
   no_any x ("passing it to " ^ what);
   match x.ty with
   | TBytes | TByteArray -> Raw x
@@ -81,7 +81,7 @@ let int_arg (chk : chk) what (a : A.expr) =
   no_any x ("passing it to " ^ what);
   expect_ty a.loc ~target:TInt x
 
-let value (chk : chk) elt (a : A.expr) = to_c_double a (fun () -> expect_ty a.loc ~target:elt (chk ~expected:elt a))
+let value (chk : chk) elt (a : A.expr) = to_c_double a (fun () -> into_ Hinted (fun () -> expect_ty a.loc ~target:elt (chk ~expected:elt a)))   (* (an array converts, as CPython's) *)
 
 (* A method of an array [b] of [elt]s *)
 let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : A.keyword list) =

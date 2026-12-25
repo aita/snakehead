@@ -321,6 +321,8 @@ class frozenset {
 public:
     frozenset() : o_(make<SetObject<T>>()) {}
     explicit frozenset(SetObject<T>* o) : o_(o) {}
+    // a handle on an object (null: a local that has no value yet, snakehead::unset)
+    static frozenset of_object(SetObject<T>* o) { return frozenset(o); }
 
     Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
@@ -1249,6 +1251,7 @@ public:
         slow_ = false;
         return false;
     }
+    SNAKEHEAD_INLINE bool past_small() const { return slow_; }
     void trace_words(Tracer& t) const
     {
         trace(t, nxt_);

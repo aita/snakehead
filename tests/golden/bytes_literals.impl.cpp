@@ -102,7 +102,7 @@ snakehead::bytes joined(snakehead::Int rounds)
         snakehead::shadow::root<5>(snk_roots_, k_big_1);
         for (; k_range_1.next(k_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, k_big_1);
-            snakehead::shadow::root<4>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, k_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::shadow::root<1>(snk_roots_,

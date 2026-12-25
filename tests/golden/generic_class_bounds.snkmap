@@ -17,23 +17,23 @@ f 77 82 24 __init__
 f 92 104 30 total
 107 36 def names(self) -> str:
 113 37 return ", ".join([s.name for s in self.items])
-f 108 123 36 names
-126 39 def biggest(self) -> S:
-131 40 best = self.items[0]
-132 41 for s in self.items:
-136 42 if s.area() > best.area():
-139 43 best = s
-142 44 return best
-f 127 143 39 biggest
-162 47 class Tally[N: (int, float)]:
-181 48 def __init__(self, start: N) -> None:
-183 49 self.total: N = start
-187 51 def add(self, n: N) -> None:
-192 52 self.total = self.total + n
-f 188 193 51 add
-196 54 def over(self, limit: N) -> bool:
-201 55 return self.total > limit
-f 197 202 54 over
+f 108 124 36 names
+127 39 def biggest(self) -> S:
+132 40 best = self.items[0]
+133 41 for s in self.items:
+137 42 if s.area() > best.area():
+140 43 best = s
+143 44 return best
+f 128 144 39 biggest
+163 47 class Tally[N: (int, float)]:
+182 48 def __init__(self, start: N) -> None:
+184 49 self.total: N = start
+188 51 def add(self, n: N) -> None:
+193 52 self.total = self.total + n
+f 189 194 51 add
+197 54 def over(self, limit: N) -> bool:
+202 55 return self.total > limit
+f 198 203 54 over
 file generic_class_bounds.impl.cpp generic_class_bounds.py
 0 73 main()
 20 6 def __init__(self, name: str) -> None:

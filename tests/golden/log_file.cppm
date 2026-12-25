@@ -19,29 +19,32 @@ import _snakehead_log;
 
 export namespace snk::log_file {
 
-// L9: def shown(path: str) -> None:
+// L10: def shown(path: str) -> None:
 void shown(snakehead::str path);
 
-// L30: lambda r:
+// L31: lambda r:
 struct lambda_closure_0 {
     ::snk::_snakehead_log::Record* operator()(::snk::_snakehead_log::Record* r);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L19: def kinds(d: str) -> None:
+// L20: def kinds(d: str) -> None:
 void kinds(snakehead::str d);
 
-// L36: def sizes(d: str) -> None:
+// L37: def sizes(d: str) -> None:
 void sizes(snakehead::str d);
 
-// L49: def moved(d: str) -> None:
+// L50: def moved(d: str) -> None:
 void moved(snakehead::str d);
 
-// L69: def fails(d: str) -> None:
+// L62: def relative(d: str) -> None:
+void relative(snakehead::str d);
+
+// L73: def fails(d: str) -> None:
 void fails(snakehead::str d);
 
-// L89: def main() -> None:
+// L93: def main() -> None:
 void main();
 
 // log_file.py's top, which the initialisation runs.
@@ -50,7 +53,7 @@ void snk_h_top();
 // The module's initialisation (log_file.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L89: def main() -> None:
+// L93: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::log_file

@@ -9,46 +9,46 @@ file dynamic_fall_off.impl.cpp dynamic_fall_off.py
 18 26 def __init__(self, v):
 20 27 self.v = v
 24 29 def get(self, want):
-34 30 if want:
-39 31 return self.v
-41 30 if want:
-f 25 42 29 get
-58 5 def sign(x):
-69 6 if x > 0:
-74 7 return "plus"
-78 8 elif x < 0:
-83 9 return "minus"
-87 6 if x > 0:
-f 59 88 5 sign
-91 12 def find(xs, y):
-101 13 for i in range(len(xs)):
-143 14 if xs[i] == y:
-151 15 return i
-158 13 for i in range(len(xs)):
-167 14 if xs[i] == y:
-175 15 return i
-183 13 for i in range(len(xs)):
-f 92 184 12 find
-187 18 def tried(s):
-197 19 try:
-201 20 return int(s)
-l 198 210
-213 22 print("not a number:", s)
-l 211 216
-218 19 try:
-f 188 223 18 tried
-225 35 def inner(m):
-234 36 if m:
-239 37 return n
-241 36 if m:
-f 226 242 35 inner
-250 34 def outer(n):
-255 35 def inner(m):
-260 39 return [inner(0), inner(1)]
-f 251 270 34 outer
-273 42 print(sign(2), sign(-1), sign(0))
-307 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-324 44 print(tried("12"), tried("x"))
-339 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 274 361 1 <module>
-364 42 print(sign(2), sign(-1), sign(0))
+29 30 if want:
+30 31 return self.v
+32 30 if want:
+f 25 33 29 get
+49 5 def sign(x):
+54 6 if x > 0:
+55 7 return "plus"
+56 8 elif x < 0:
+57 9 return "minus"
+59 6 if x > 0:
+f 50 60 5 sign
+63 12 def find(xs, y):
+71 13 for i in range(len(xs)):
+82 14 if xs[i] == y:
+83 15 return i
+88 13 for i in range(len(xs)):
+91 14 if xs[i] == y:
+92 15 return i
+97 13 for i in range(len(xs)):
+f 64 98 12 find
+101 18 def tried(s):
+111 19 try:
+115 20 return int(s)
+l 112 124
+127 22 print("not a number:", s)
+l 125 130
+132 19 try:
+f 102 138 18 tried
+140 35 def inner(m):
+145 36 if m:
+146 37 return n
+148 36 if m:
+f 141 149 35 inner
+157 34 def outer(n):
+162 35 def inner(m):
+167 39 return [inner(0), inner(1)]
+f 158 177 34 outer
+180 42 print(sign(2), sign(-1), sign(0))
+201 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+210 44 print(tried("12"), tried("x"))
+220 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 181 239 1 <module>
+242 42 print(sign(2), sign(-1), sign(0))

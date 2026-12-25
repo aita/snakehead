@@ -13,7 +13,7 @@ import io
 from io import _BinaryBase
 from snakehead_files import PathLike
 
-__all__ = ["CompressedFile", "DecompressReader", "Decoder", "check_text", "end_of_file", "underlying"]
+__all__ = ["CompressedFile", "DecompressReader", "Decoder", "as_text", "check_text", "end_of_file", "underlying"]
 
 
 def end_of_file() -> EOFError:
@@ -41,6 +41,15 @@ def check_text(mode: str, encoding: str | None, errors: str | None, newline: str
     if newline is not None:
         raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
     return False
+
+
+def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+    """The file as one of text; it is closed where that is refused, as nothing else holds it."""
+    try:
+        return io.TextIOWrapper(file, encoding, errors, newline)
+    except BaseException:
+        file.close()
+        raise
 
 
 class Decoder:
