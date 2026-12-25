@@ -99,6 +99,11 @@ frames stays its own limit (1,001, also after a higher `sys.setrecursionlimit()`
 class tables that it does not have today. One that does: 3.0 MB more of text in the release profile (0.37 to 3.35 MB for a small program), the JIT with it,
 and the tables of the classes in the modules that it exports (`register=`). The first build compiles the VM, about a minute.
 
+**Speed.** The module's own code runs as fast as in shvm (`bench/vm_jit/dyn.py` as a module: every part within 3%, `dlist` 13.1 against 16.9 ms).
+What crosses costs more, as each name is looked up by its text (release profile, ns, against CPython's): a call of the module's function by the program 83 (19), of
+the program's by the module 77 (24), an append to the program's list 64 (23), a read of a field of the program's object 38 (15). The inline caches of
+compiled dynamic code (SPEC.md 10, item 6 of 0.4) are the place to bring them down.
+
 **Threads** stay out: a VM runs on one thread, and a program with `threading` that loads modules is refused at first. What
 keeps the way open: the VM's state reached from the context and not in globals, and stores through one function, where the shared heap's rule would go.
 

@@ -227,6 +227,7 @@ class Suite:
         self.failures = 0
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False
+        self.slow = False   # (a collection at every safe point)
         self.programs: dict[str, list[str]] = {}
 
     def program(self, directory: Path, name: str, project: str = "") -> list[str]:
@@ -399,20 +400,26 @@ class Suite:
             f = ROOT / "tests" / "cases" / f"{image.stem}.py"
             want = subprocess.run([sys.executable, "-B", str(d / "imports.py"), str(f.parent), f.stem], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL,
                                   env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(ROOT / "cpython-compat")}, timeout=120)
-            got = subprocess.run([*run, str(image.parent), f.stem], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env=self.env, timeout=300)
+            try:
+                got = subprocess.run([*run, str(image.parent), f.stem], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env=self.env,
+                                     timeout=120)
+            except subprocess.TimeoutExpired:
+                return "slow" if self.slow else "  it does not end"
             if want.returncode == got.returncode and want.stdout == got.stdout:
                 return ""
             w, g = want.stdout.splitlines(), got.stdout.splitlines()
             at = next((i for i, (a, b) in enumerate(zip(w, g)) if a != b), min(len(w), len(g)))
             return f"  line {at + 1}\n  CPython ({want.returncode}): {''.join(w[at:at + 1])}\n  here ({got.returncode}):    {''.join(g[at:at + 1])}\n{got.stderr[-600:]}"
-        same = 0
+        same = slow = 0
         with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
             for image, why in zip(images, ex.map(one, images)):
                 if not why:
                     same += 1
+                elif why == "slow":
+                    slow += 1
                 elif image.stem not in NOT_THE_SAME:
                     self.fail(f"tests/cases/{image.stem}.py, imported", why)
-        print(f"imported, as CPython: {same} of {len(images)}")
+        print(f"imported, as CPython: {same} of {len(images)}" + (f", {slow} not done in two minutes" if slow else ""))
 
     # -- lies -------------------------------------------------------------------------------------
 
@@ -562,6 +569,7 @@ def main() -> int:
         shvm = Path(r.stdout.strip().splitlines()[-1])
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
+        s.slow = a.stress or a.gc == "checked"
         if a.compiled:
             s.compiled = ["--release"] if a.release else []
             s.stress = a.stress

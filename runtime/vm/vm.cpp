@@ -252,13 +252,22 @@ void trace_dict_variant(snakehead::gc::Object* g, Tracer& t) noexcept
     o->table.entries.trace_buffer(t);
     o->table.index.trace_buffer(t);
 }
+// A type like t, whose descriptor stays t's (snakehead::descriptor_of, in a program that holds the VM)
+#if SNAKEHEAD_VM_BORDER
+inline snakehead::gc::Type variant_of(snakehead::gc::Type t)
+{
+    t.id = snakehead::detail::variant_type;
+    return t;
+}
+#else
+#define variant_of(...) __VA_ARGS__   // (the type itself, which the compiler copies when it compiles: a board's flash has no code for it)
+#endif
 template <class K, int V>
 const snakehead::gc::Type* dict_variant()
 {
     static snakehead::gc::Type v = [] {
-        snakehead::gc::Type x = DictObject<K, Word>::gc_type;
+        snakehead::gc::Type x = variant_of(DictObject<K, Word>::gc_type);
         x.trace = &trace_dict_variant<K, V>;
-        x.id = snakehead::detail::variant_type;
         x.trace_range = nullptr;
         return x;
     }();
@@ -346,11 +355,7 @@ using VDictA = DictObject<AnyKey, Word>;
 // type from then on: it takes no other key.
 const snakehead::gc::Type* dict_a_strs()
 {
-    static const snakehead::gc::Type t = [] {
-        snakehead::gc::Type x = VDictA::gc_type;
-        x.id = snakehead::detail::variant_type;
-        return x;
-    }();
+    static const snakehead::gc::Type t = variant_of(VDictA::gc_type);
     return &t;
 }
 inline bool is_dict_a_strs(const Object* o) { return o->type == dict_a_strs(); }
@@ -581,9 +586,8 @@ const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<
 inline void hold_raw(list<Word>& l)
 {
     static snakehead::gc::Type v = [] {
-        snakehead::gc::Type x = ListObject<Word>::gc_type;
+        snakehead::gc::Type x = variant_of(ListObject<Word>::gc_type);
         x.trace = &trace_raw_list;
-        x.id = snakehead::detail::variant_type;
         x.trace_range = nullptr;
         return x;
     }();
@@ -1766,7 +1770,11 @@ bool less_s(const Word& a, const Word& b) { return as_str(a) < as_str(b); }
 // Calls a function value (a FnObj) from a native; an exception leaving it stays pending (raised())
 Word call_value(Word fn, const Word* args, std::uint32_t n);
 // The same from a native of typed code (a sort's key), whose words are not what a loaded module's function takes: a TypeError
+#if SNAKEHEAD_VM_LOADING
 Word call_typed(Word fn, const Word* args, std::uint32_t n);
+#else
+#define call_typed call_value
+#endif
 
 // The keys of a list's elements, key(x) for each, until one raises (pending)
 void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
@@ -8562,15 +8570,8 @@ bool foreign_to_typed(Word fn)
     throw_text<TypeError>("typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)");
     return true;
 }
+Word call_typed(Word fn, const Word* args, std::uint32_t n) { return foreign_to_typed(fn) ? Word() : call_value(fn, args, n); }
 #endif
-Word call_typed(Word fn, const Word* args, std::uint32_t n)
-{
-#if SNAKEHEAD_VM_LOADING
-    if (foreign_to_typed(fn))
-        return Word();
-#endif
-    return call_value(fn, args, n);
-}
 }  // namespace
 
 // -- dropped generators (SPEC.md 5.2 A8; docs/design/microcontroller.md 9.4) ---------------
