@@ -40,7 +40,8 @@ class memoryview: heap
   field _format: str
   field _readonly: bool
   field _released: bool
-  field _hash: int | None
+  field _hashed: bool
+  field _hash: int
   def __init__(object: Memory | bytearray | bytes | memoryview) -> None: may raise TypeError, Exception, ValueError; may allocate; escapes object
   def _take(v: memoryview, start: i64, stop: i64) -> None: may raise Exception, ValueError; may allocate; escapes start, stop
   def _check() -> None: may raise ValueError; noalloc
@@ -100,4 +101,4 @@ class memoryview: heap
 def memoryview___iter__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
 def memoryview___reversed__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface e7610835d786e0788792c8e8e9084e73
+cpp-interface 5153ef4189d905fc1b6e77761d237a4d
