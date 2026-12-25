@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file eq_none_container.cppm eq_none_container.py
-21 9 class K:
-37 19 class H:
+29 9 class K:
+45 19 class H:
 file eq_none_container.impl.cpp eq_none_container.py
-21 10 def __init__(self, v: int) -> None:
-23 11 self.v = v
-27 13 def __eq__(self, other: Any) -> bool:
-32 14 print("  K.__eq__ of", self.v, "with None:", other is None)
-35 15 return other is None or (isinstance(other, K) and self.v == other.v)
-f 28 47 13 __eq__
-g 68
-86 23 def main() -> None:
-107 24 k = K(1)
-109 25 xs: list[Optional[K]] = [k, None]
-112 26 print(None in xs, xs.count(None), xs.index(None))
-132 27 ys: list[Optional[K]] = [None]
-134 28 ks: list[Optional[K]] = [k]
-137 29 print(k in ys, ys == ks, ks == ys)
-157 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
-172 31 zs: list[Optional[K]] = [K(2), None]
-174 32 zs.remove(None)
-179 33 print(len(zs), zs[0] is None)
-f 87 188 23 main
-191 36 main()
-f 192 199 1 <module>
+26 10 def __init__(self, v: int) -> None:
+28 11 self.v = v
+32 13 def __eq__(self, other: Any) -> bool:
+36 14 print("  K.__eq__ of", self.v, "with None:", other is None)
+38 15 return other is None or (isinstance(other, K) and self.v == other.v)
+f 33 49 13 __eq__
+g 58
+64 23 def main() -> None:
+78 24 k = K(1)
+79 25 xs: list[Optional[K]] = [k, None]
+81 26 print(None in xs, xs.count(None), xs.index(None))
+85 27 ys: list[Optional[K]] = [None]
+86 28 ks: list[Optional[K]] = [k]
+88 29 print(k in ys, ys == ks, ks == ys)
+93 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
+100 31 zs: list[Optional[K]] = [K(2), None]
+101 32 zs.remove(None)
+103 33 print(len(zs), zs[0] is None)
+f 65 107 23 main
+110 36 main()
+f 111 115 1 <module>

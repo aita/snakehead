@@ -13,16 +13,25 @@ export module total_ordering;
 
 import snakehead;
 
+namespace snk::total_ordering {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::total_ordering
+
 export namespace snk::total_ordering {
 
+inline constexpr const char* snk_file_ = "total_ordering.py";
+
 // L12: class ByLt:
-struct ByLt : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct ByLt : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L16: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(ByLt* other);
@@ -39,17 +48,17 @@ struct ByLt : snakehead::Object {
     // L11: total_ordering class ByLt:
     SNK_SMALL bool snk_u_ZuZuge_Zu(ByLt* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class ByLe:
-struct ByLe : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct ByLe : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L27: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L30: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(ByLe* other);
@@ -66,17 +75,17 @@ struct ByLe : snakehead::Object {
     // L25: functools.total_ordering class ByLe:
     SNK_SMALL bool snk_u_ZuZuge_Zu(ByLe* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L40: class ByGt:
-struct ByGt : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct ByGt : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L41: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L44: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(ByGt* other);
@@ -93,17 +102,17 @@ struct ByGt : snakehead::Object {
     // L39: total_ordering class ByGt:
     SNK_SMALL bool snk_u_ZuZuge_Zu(ByGt* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: class ByGe:
-struct ByGe : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct ByGe : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L55: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L58: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(ByGe* other);
@@ -120,25 +129,25 @@ struct ByGe : snakehead::Object {
     // L53: total_ordering class ByGe:
     SNK_SMALL bool snk_u_ZuZugt_Zu(ByGe* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L68: @dataclass
 // L69: class Version:
-struct Version : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int major{};
-    snakehead::Int minor{};
+struct Version : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int major{};
+    Int minor{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int major, snakehead::Int minor);
+    void init_(Int major, Int minor);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Version* snk_h_other) const;
@@ -155,29 +164,30 @@ struct Version : snakehead::Object {
     // L67: total_ordering @dataclass class Version:
     SNK_SMALL bool snk_u_ZuZuge_Zu(Version* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L77: class Pre(Version):
 struct Pre : Version {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L78: def __lt__(self, other: Version) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Version* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L83: class Half:
-struct Half : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+struct Half : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L84: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L87: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Half* other);
@@ -185,13 +195,13 @@ struct Half : snakehead::Object {
     // L90: def __le__(self, other: "Half") -> bool:
     SNK_SMALL bool snk_u_ZuZule_Zu(Half* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L96: class Whole(Half):
 struct Whole : Half {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L97: def __lt__(self, other: Half) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Half* other);
@@ -202,13 +212,13 @@ struct Whole : Half {
     // L95: total_ordering class Whole(Half):
     SNK_SMALL bool snk_u_ZuZuge_Zu(Half* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L103: class Inherits(Half):
 struct Inherits : Half {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L102: total_ordering class Inherits(Half):
     SNK_SMALL bool snk_u_ZuZult_Zu(Half* other);
@@ -219,13 +229,13 @@ struct Inherits : Half {
     // L102: total_ordering class Inherits(Half):
     SNK_SMALL bool snk_u_ZuZuge_Zu(Half* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L108: class Raises:
-struct Raises : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Raises : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L109: def __eq__(self, other: object) -> bool:
     bool eq_(Raises* other);
@@ -242,49 +252,35 @@ struct Raises : snakehead::Object {
     // L107: total_ordering class Raises:
     SNK_SMALL bool snk_u_ZuZuge_Zu(Raises* other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int i{};
-inline snakehead::Int j{};
+inline Int i{};
+inline Int j{};
 inline bool snk_h_set_i{};
 inline bool snk_h_set_j{};
-inline snakehead::list<Version*> vs = snakehead::list<Version*>::of_object(nullptr);
+inline list<Version*> vs = list<Version*>::of_object(nullptr);
 
 // L116: def largest[T: Ordered](xs: list[T]) -> T:
-template <class T> T largest(snakehead::list<T> xs)
+template <class T> T largest(list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "total_ordering.py", 116};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 116, T);
+
     // L117: best = xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 117);
-    T best = item_1;
+    T best = item_1;  SNK_ROOTS(xs, best, (list<T>) tmp_1, (T) x);
     // L118: for x in xs[1:]:
     //           if x > best:
     //               best = x
-    SNK_ROOTS(depth_.context(), decltype(xs), T, snakehead::list<T>, T);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, best);
-    snakehead::list<T> tmp_1 = xs.slice(1,
-                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(118);
-    snakehead::shadow::safe_point();
-    for (T x : tmp_1) {
-        snakehead::shadow::root<3>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(118);
+    list<T> tmp_1 = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(118);
+    for (T x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(118);
         // L119: if x > best:
         //           best = x
-        bool order_1 = snakehead::param_gt<T>(x, best);
-        snakehead::shadow::root<3>(snk_roots_, x);
-        snakehead::shadow::root<1>(snk_roots_, best);
-        SNK_CHECK(119);
+        bool order_1 = py::param_gt<T>(x, best);  SNK_KEEP(x, best); SNK_CHECK(119);
         if (order_1) {
-            snakehead::shadow::root<1>(snk_roots_, best = x);
+            best = x;  SNK_KEEP(best);
         }
     }
     return best;
@@ -294,35 +290,36 @@ template <class T> T largest(snakehead::list<T> xs)
 struct lambda_closure_0 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L145: orted(vs)
 struct lambda_closure_1 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L149: lambda a, b:
 struct lambda_closure_2 {
     Version* operator()(Version* a, Version* b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, j);
-    snakehead::trace(snk_h_tracer, vs);
+    py::trace(tracer, i);
+    py::trace(tracer, j);
+    py::trace(tracer, vs);
 }
 
 // total_ordering.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (total_ordering.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (total_ordering.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import functools from dataclasses import dataclass from functools import reduce

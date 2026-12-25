@@ -456,7 +456,9 @@ class Unset:
         """The fields of c's own that may be read before they are set, or that its __init__ never sets."""
         init = own_init(c)
         if init is None:
-            return [f.name for f in c.fields if f.name in c.object_values]
+            # (the fields an ordinary class without an __init__ declares, `x: T` in its body)
+            declared = not c.dataclass and c.kind == "plain"
+            return [f.name for f in c.fields if declared or f.name in c.object_values]
         base = script_base(c)
         b = c.base
         base_sees = self.construction_sees_self(base) if base is not None else b is not None and b.host

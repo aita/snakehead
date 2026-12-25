@@ -1,164 +1,162 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-47 92 class Lock:
-86 577 class Thread:
-188 652 def run() -> None:
-200 653 function()
-211 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-213 652 def run() -> None:
-214 654 return run
-218 658 def run() -> None:
-230 659 function(a)
-241 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-243 658 def run() -> None:
-244 660 return run
+56 92 class Lock:
+96 577 class Thread:
+197 652 def run() -> None:
+209 653 function()
+218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+220 652 def run() -> None:
+221 654 return run
+225 658 def run() -> None:
+238 659 function(a)
+248 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+250 658 def run() -> None:
+251 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
-37 97 def __init__(self) -> None:
-39 98 self._state: int = 0
-46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-49 105 _check_timeout(blocking, timeout)
-52 106 return _lock_acquire(self, blocking, timeout)
-61 108 def release(self) -> None:
-64 113 _lock_release(self)
-70 115 def locked(self) -> bool:
-72 117 return _lock_locked(self)
-76 119 def __enter__(self) -> bool:
-80 120 return _lock_acquire(self, True, -1.0)
-86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-89 123 _lock_release(self)
-112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 593 self._target = target
-118 595 self.name = _newname(_target_name) if name is None or name == "" else name
-136 596 self._ident: int = 0  # set before the thread runs
-137 597 self._started: int = 0
-138 598 self._done: int = 0
-146 600 def start(self) -> None:
-151 606 _thread_start(self, self.name, self.run)
-162 608 def run(self) -> None:
-166 615 target = self._target
-169 616 if target is not None:
-170 617 target()
-182 619 def join(self, timeout: float | None = None) -> None:
-187 626 if self._started == 0:
-189 627 raise RuntimeError("cannot join thread before it is started")
-192 628 if self._ident == get_ident():
-194 629 raise RuntimeError("cannot join current thread")
-197 630 if timeout is None:
-198 631 _thread_join(self, -1.0)
-201 633 _check_range(timeout)
-203 634 _thread_join(self, max(timeout, 0.0))
-211 637 def ident(self) -> int | None:
-213 639 ident = self._ident
-214 640 return ident if ident != 0 else None
-220 642 def is_alive(self) -> bool:
-222 644 return self._started != 0 and not _thread_done(self)
-245 34 def get_ident() -> int:
-255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-265 49 def _lock_release(lock: Lock) -> None: ...
-273 53 def _lock_locked(lock: Lock) -> bool: ...
-279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-297 70 def _thread_done(thread: Thread) -> bool: ...
-303 74 def _isnan(x: float) -> bool: ...
-309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-314 79 raise ValueError("Invalid value NaN (not a number)")
-317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-319 81 raise OverflowError("timestamp out of range for platform time_t")
-325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-328 85 _check_range(timeout)
-330 86 if not blocking and timeout != -1.0:
-332 87 raise ValueError("can't specify a timeout for a non-blocking call")
-335 88 if timeout < 0 and timeout != -1.0:
-337 89 raise ValueError("timeout value must be a non-negative number")
-343 567 def _newname(target: str) -> str:
-350 569 with _counter_lock:
-354 570 _counter += 1
-356 571 n = _counter
-l 353 358
-360 569 with _counter_lock:
-361 572 if target != "":
-363 573 return f"Thread-{n} ({target})"
-371 574 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 400 _counter_lock = Lock()
-387 401 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+46 97 def __init__(self) -> None:
+48 98 self._state: int = 0
+55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+59 105 _check_timeout(blocking, timeout)
+61 106 return _lock_acquire(self, blocking, timeout)
+69 108 def release(self) -> None:
+73 113 _lock_release(self)
+78 115 def locked(self) -> bool:
+80 117 return _lock_locked(self)
+84 119 def __enter__(self) -> bool:
+89 120 return _lock_acquire(self, True, -1.0)
+95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+99 123 _lock_release(self)
+110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+114 593 self._target = target
+116 595 self.name = _newname(_target_name) if name is None or name == "" else name
+124 596 self._ident: int = 0  # set before the thread runs
+125 597 self._started: int = 0
+126 598 self._done: int = 0
+134 600 def start(self) -> None:
+138 606 _thread_start(self, self.name, self.run)
+148 608 def run(self) -> None:
+152 615 target = self._target
+153 616 if target is not None:
+154 617 target()
+164 619 def join(self, timeout: float | None = None) -> None:
+168 626 if self._started == 0:
+170 627 raise RuntimeError("cannot join thread before it is started")
+173 628 if self._ident == get_ident():
+175 629 raise RuntimeError("cannot join current thread")
+178 630 if timeout is None:
+179 631 _thread_join(self, -1.0)
+181 633 _check_range(timeout)
+182 634 _thread_join(self, max(timeout, 0.0))
+188 637 def ident(self) -> int | None:
+190 639 ident = self._ident
+191 640 return ident if ident != 0 else None
+196 642 def is_alive(self) -> bool:
+198 644 return self._started != 0 and not _thread_done(self)
+204 34 def get_ident() -> int:
+214 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+224 49 def _lock_release(lock: Lock) -> None: ...
+232 53 def _lock_locked(lock: Lock) -> bool: ...
+238 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+246 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+256 70 def _thread_done(thread: Thread) -> bool: ...
+262 74 def _isnan(x: float) -> bool: ...
+268 77 def _check_range(timeout: float) -> None:
+272 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+274 79 raise ValueError("Invalid value NaN (not a number)")
+277 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+280 81 raise OverflowError("timestamp out of range for platform time_t")
+286 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+290 85 _check_range(timeout)
+291 86 if not blocking and timeout != -1.0:
+293 87 raise ValueError("can't specify a timeout for a non-blocking call")
+296 88 if timeout < 0 and timeout != -1.0:
+298 89 raise ValueError("timeout value must be a non-negative number")
+304 567 def _newname(target: str) -> str:
+309 569 with _counter_lock:
+312 570 _counter += 1
+314 571 n = _counter
+l 311 315
+317 569 with _counter_lock:
+318 572 if target != "":
+320 573 return f"Thread-{n} ({target})"
+326 574 return f"Thread-{n}"
+335 30 TIMEOUT_MAX: float = 9223372036.0
+339 400 _counter_lock = Lock()
+341 401 _counter: int = 0
+346 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-35 78 def sleep(secs: int | float, /) -> None:
+36 78 def sleep(secs: int | float, /) -> None:
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
-23 15 class HeapInfo:
+32 15 class HeapInfo:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
-39 29 def _live_bytes() -> int: ...
-45 33 def _used_bytes() -> int: ...
-51 37 def _collections() -> int: ...
-57 41 def _shared_bytes() -> int: ...
-63 45 def _shared_collections() -> int: ...
-69 49 def _last_pause() -> float: ...
-75 53 def _longest_pause() -> float: ...
-86 56 def heap_info() -> HeapInfo:
-90 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
-106 63 def collect_for(us: int) -> bool:
+22 29 def _live_bytes() -> int: ...
+28 33 def _used_bytes() -> int: ...
+34 37 def _collections() -> int: ...
+40 41 def _shared_bytes() -> int: ...
+46 45 def _shared_collections() -> int: ...
+52 49 def _last_pause() -> float: ...
+58 53 def _longest_pause() -> float: ...
+69 56 def heap_info() -> HeapInfo:
+74 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
+91 63 def collect_for(us: int) -> bool:
 file bisect.cppm ../../stdlib/bisect.py
-44 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-56 64 if lo < 0:
-58 65 raise ValueError("lo must be non-negative")
-61 66 end = len(a) if hi is None or hi == -1 else hi
-65 67 while lo < end:
-66 68 mid = (lo + end) // 2
-71 69 if a[mid] < x:
-74 70 lo = mid + 1
-76 72 end = mid
-79 73 return lo
+57 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+62 64 if lo < 0:
+64 65 raise ValueError("lo must be non-negative")
+66 66 end = len(a) if hi is None or hi == -1 else hi
+67 67 while lo < end:
+68 68 mid = (lo + end) // 2
+73 69 if a[mid] < x:
+76 70 lo = mid + 1
+78 72 end = mid
+81 73 return lo
 file bisect.impl.cpp ../../stdlib/bisect.py
 file heap_figures_threads.cppm heap_figures_threads.py
 0 57 main()
-21 12 class Node:
-43 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+30 12 class Node:
+52 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
 file heap_figures_threads.impl.cpp heap_figures_threads.py
 0 57 main()
-26 13 def __init__(self, n: int) -> None:
-31 14 self.xs = [n, n + 1]
-f 27 33 13 __init__
-48 22 def work(n: int) -> None:
-53 23 mine = [Node(i) for i in range(100)]
-76 24 for f in range(8):
-84 25 for i in range(n):
-108 26 SHARED.append(Node(i))
-115 25 for i in range(n):
-120 26 SHARED.append(Node(i))
-126 27 LONG[f] = f
-128 28 LONG.insert(0, f)
-129 29 LONG.pop(0)
-131 30 collect_for(100)
-136 31 h = heap_info()
-139 32 OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <= h.longest_pause_us)
-f 49 156 22 work
-159 35 def late(n: int) -> str:
-168 37 kept = Node(n)
-174 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
-f 160 185 35 late
-187 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-f 188 199 45 <lambda>
-207 42 def main() -> None:
-213 43 LONG.extend([i for i in range(20000)])
-238 44 texts: list[str] = []
-241 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-293 46 for t in ts:
-298 47 t.start()
-301 48 time.sleep(0.02)
-304 49 for t in ts:
-309 50 t.join()
-314 51 h = heap_info()
-317 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
-345 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
-f 208 352 42 main
-355 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-362 17 LONG: list[int] = []
-365 18 SHARED: list[Node] = []
-368 19 OK: list[bool] = []
-f 356 371 1 <module>
-374 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-390 42 def main() -> None:
-395 57 main()
+32 13 def __init__(self, n: int) -> None:
+36 14 self.xs = [n, n + 1]
+f 33 37 13 __init__
+40 22 def work(n: int) -> None:
+44 23 mine = [Node(i) for i in range(100)]
+57 24 for f in range(8):
+62 25 for i in range(n):
+76 26 SHARED.append(Node(i))
+89 27 LONG[f] = f
+90 28 LONG.insert(0, f)
+91 29 LONG.pop(0)
+92 30 collect_for(100)
+96 31 h = heap_info()
+99 32 OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <= h.longest_pause_us)
+f 41 115 22 work
+118 35 def late(n: int) -> str:
+124 37 kept = Node(n)
+127 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
+f 119 132 35 late
+134 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+f 135 141 45 <lambda>
+144 42 def main() -> None:
+149 43 LONG.extend([i for i in range(20000)])
+165 44 texts: list[str] = []
+168 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+198 46 for t in ts:
+200 47 t.start()
+202 48 time.sleep(0.02)
+203 49 for t in ts:
+205 50 t.join()
+208 51 h = heap_info()
+211 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
+231 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
+f 145 234 42 main
+237 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+243 17 LONG: list[int] = []
+245 18 SHARED: list[Node] = []
+247 19 OK: list[bool] = []
+f 238 249 1 <module>
+253 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+269 42 def main() -> None:
+274 57 main()

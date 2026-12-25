@@ -22,340 +22,201 @@ import html.parser;
 
 namespace snk::std_htmlparser {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "std_htmlparser.py";
+
 // L7: def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-SNK_SMALL void P::handle_starttag(snakehead::str tag, snakehead::list<std::pair<snakehead::str,
-                                  std::variant<snakehead::str, std::monostate>>> attrs)
+SNK_SMALL void P::handle_starttag(str tag, list<std::pair<str, Optional<str>>> attrs)
 {
-    static constexpr snakehead::Function fn_{"handle_starttag", "std_htmlparser.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(tag), decltype(attrs));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, tag);
-    snakehead::shadow::root<2>(snk_roots_, attrs);
-    snakehead::print("start", tag, attrs, getpos(),
-                     ::snk::std_htmlparser::union_text_(get_starttag_text()));
-    snakehead::shadow::root<2>(snk_roots_, attrs);
-    snakehead::shadow::root<1>(snk_roots_, tag);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+    SNK_DEF("handle_starttag", 7, void);  SNK_ROOTS(this, tag, attrs);
+
+    py::print("start", tag, attrs, getpos(), std_htmlparser::union_text_(get_starttag_text()));
+            SNK_KEEP(attrs, tag); SNK_DROP(attrs, tag); SNK_CHECK_GC(8);
 }
 
 // L10: def handle_endtag(self, tag: str) -> None:
-SNK_SMALL void P::handle_endtag(snakehead::str tag)
+SNK_SMALL void P::handle_endtag(str tag)
 {
-    static constexpr snakehead::Function fn_{"handle_endtag", "std_htmlparser.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("end", tag);
-    SNK_CHECK(11);
+    SNK_DEF("handle_endtag", 10, void);
+
+    py::print("end", tag);  SNK_CHECK(11);
 }
 
 // L13: def handle_data(self, data: str) -> None:
-SNK_SMALL void P::handle_data(snakehead::str data)
+SNK_SMALL void P::handle_data(str data)
 {
-    static constexpr snakehead::Function fn_{"handle_data", "std_htmlparser.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::print("data", snakehead::repr(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    SNK_DEF("handle_data", 13, void);  SNK_ROOTS(data);
+
+    py::print("data", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(14);
 }
 
 // L16: def handle_comment(self, data: str) -> None:
-SNK_SMALL void P::handle_comment(snakehead::str data)
+SNK_SMALL void P::handle_comment(str data)
 {
-    static constexpr snakehead::Function fn_{"handle_comment", "std_htmlparser.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::print("comment", snakehead::repr(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    SNK_DEF("handle_comment", 16, void);  SNK_ROOTS(data);
+
+    py::print("comment", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(17);
 }
 
 // L19: def handle_decl(self, decl: str) -> None:
-SNK_SMALL void P::handle_decl(snakehead::str decl)
+SNK_SMALL void P::handle_decl(str decl)
 {
-    static constexpr snakehead::Function fn_{"handle_decl", "std_htmlparser.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(decl));
-    snakehead::shadow::root<0>(snk_roots_, decl);
-    snakehead::print("decl", snakehead::repr(decl));
-    snakehead::shadow::root<0>(snk_roots_, decl);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+    SNK_DEF("handle_decl", 19, void);  SNK_ROOTS(decl);
+
+    py::print("decl", py::repr(decl));  SNK_KEEP(decl); SNK_DROP(decl); SNK_CHECK_GC(20);
 }
 
 // L22: def handle_pi(self, data: str) -> None:
-SNK_SMALL void P::handle_pi(snakehead::str data)
+SNK_SMALL void P::handle_pi(str data)
 {
-    static constexpr snakehead::Function fn_{"handle_pi", "std_htmlparser.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::print("pi", snakehead::repr(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+    SNK_DEF("handle_pi", 22, void);  SNK_ROOTS(data);
+
+    py::print("pi", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(23);
 }
 
 // L25: def unknown_decl(self, data: str) -> None:
-SNK_SMALL void P::unknown_decl(snakehead::str data)
+SNK_SMALL void P::unknown_decl(str data)
 {
-    static constexpr snakehead::Function fn_{"unknown_decl", "std_htmlparser.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::print("unknown", snakehead::repr(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
+    SNK_DEF("unknown_decl", 25, void);  SNK_ROOTS(data);
+
+    py::print("unknown", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(26);
 }
 
 // L28: def handle_charref(self, name: str) -> None:
-SNK_SMALL void P::handle_charref(snakehead::str name)
+SNK_SMALL void P::handle_charref(str name)
 {
-    static constexpr snakehead::Function fn_{"handle_charref", "std_htmlparser.py", 28};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("charref", name);
-    SNK_CHECK(29);
+    SNK_DEF("handle_charref", 28, void);
+
+    py::print("charref", name);  SNK_CHECK(29);
 }
 
 // L31: def handle_entityref(self, name: str) -> None:
-SNK_SMALL void P::handle_entityref(snakehead::str name)
+SNK_SMALL void P::handle_entityref(str name)
 {
-    static constexpr snakehead::Function fn_{"handle_entityref", "std_htmlparser.py", 31};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("entityref", name);
-    SNK_CHECK(32);
-}
+    SNK_DEF("handle_entityref", 31, void);
 
-void P::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::html::parser::HTMLParser::trace_fields(t);
+    py::print("entityref", name);  SNK_CHECK(32);
 }
-
-const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>,
-                                   ::snk::html::parser::HTMLParser::gc_type.finalize, false, 0,
-                                   &P::descriptor};
-const snakehead::Descriptor P::descriptor{"P", &::snk::html::parser::HTMLParser::descriptor,
-                                          &P::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "P"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<P>,
-                                          1, snakehead::ancestors<::snk::html::parser::HTMLParser>};
 
 // L36: def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-SNK_SMALL void Q::handle_startendtag(snakehead::str tag, snakehead::list<std::pair<snakehead::str,
-                                     std::variant<snakehead::str, std::monostate>>> attrs)
+SNK_SMALL void Q::handle_startendtag(str tag, list<std::pair<str, Optional<str>>> attrs)
 {
-    static constexpr snakehead::Function fn_{"handle_startendtag", "std_htmlparser.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("startend", tag, attrs);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("handle_startendtag", 36, void);
 
-void Q::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::html::parser::HTMLParser::trace_fields(t);
+    py::print("startend", tag, attrs);  SNK_CHECK_GC(37);
 }
-
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>,
-                                   ::snk::html::parser::HTMLParser::gc_type.finalize, false, 0,
-                                   &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", &::snk::html::parser::HTMLParser::descriptor,
-                                          &Q::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Q"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Q>,
-                                          1, snakehead::ancestors<::snk::html::parser::HTMLParser>};
 
 // L49: def run(doc: str, convert: bool, step: int) -> None:
-void run(snakehead::str doc, bool convert, snakehead::Int step)
+void run(str doc, bool convert, Int step)
 {
-    static constexpr snakehead::Function fn_{"run", "std_htmlparser.py", 49};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    P* p = snakehead::init(snakehead::make<P>(), convert, false);
-    std::int64_t snk_h_part_range_start_51_13 = 0;
-    std::int64_t snk_h_part_range_stop_51_13 = snakehead::len(doc).value();
-    snakehead::Int snk_h_part_range_step_51_13 = step;
-    SNK_ROOTS(depth_.context(), decltype(doc), decltype(step), P*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, doc);
-    snakehead::shadow::root<1>(snk_roots_, step);
-    snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_step_51_13);
-    if (snk_h_part_range_step_51_13 == 0) {
+    SNK_DEF("run", 49, void);
+
+    P* p = py::init(py::make<P>(), convert, false);
+    std::int64_t part_range_start = 0;
+    std::int64_t part_range_stop = py::len(doc).value();
+    Int part_range_step = step;
+            SNK_ROOTS(doc, step, p, part_range_step, (Int) part_range_at_from_1,
+                    (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
+                    (Int) part_range_at_big_1, (Int) i);
+    if (part_range_step == 0) {
         // L51: for i in range(0, len(doc), step):
         //          p.feed(doc[i:i + step])
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
-                  51);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
+                51);
     }
     // L51: for i in range(0, len(doc), step):
     //          p.feed(doc[i:i + step])
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_51_13 - snk_h_part_range_start_51_13) + snk_h_part_range_step_51_13, snk_h_part_range_step_51_13 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_51_13, floordiv_1),
-                51);
-    snakehead::Int snk_h_part_range_count_51_13 = floordiv_1;
+    Int floordiv_1{};
+    SNK_REQUIRE(py::own::floordiv<1>(
+            py::own::sub<1>(py::small(part_range_stop - part_range_start) + part_range_step,
+            part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 51);
+    Int part_range_count = floordiv_1;
     // L51: for i in range(0, len(doc), step):
     //          p.feed(doc[i:i + step])
-    snakehead::Int snk_h_part_range_at_51_13_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_51_13_from_1);
-    snakehead::Int snk_h_part_range_at_51_13_to_1 = snk_h_part_range_count_51_13;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_51_13_to_1);
-    std::int64_t snk_h_part_range_at_51_13_a_1 = 0;
-    std::int64_t snk_h_part_range_at_51_13_b_1 = 0;
-    bool snk_h_part_range_at_51_13_cut_1 = false;
-    snakehead::range_bounds(snk_h_part_range_at_51_13_from_1, snk_h_part_range_at_51_13_to_1, 1,
-                            snk_h_part_range_at_51_13_a_1, snk_h_part_range_at_51_13_b_1, nullptr,
-                            &snk_h_part_range_at_51_13_cut_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_51_13_from_1);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_51_13_to_1);
-    if (snk_h_part_range_at_51_13_cut_1) {
-        snakehead::RangeLoop<true> snk_h_part_range_at_51_13_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_51_13_from_1,
-                                                                                                  snk_h_part_range_at_51_13_to_1,
-                                                                                                  1);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_part_range_at_51_13_range_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_51_13_from_1);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_51_13_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_part_range_at_51_13_big_1;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_part_range_at_51_13_big_1);
-        for (; snk_h_part_range_at_51_13_range_1.next(snk_h_part_range_at_51_13_big_1); ) {
-            snakehead::shadow::root<7>(snk_roots_, snk_h_part_range_at_51_13_big_1);
-            snakehead::shadow::root_moved<6>(snk_roots_, snk_h_part_range_at_51_13_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(51);
-            snakehead::Int i = snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_51_13),
-                                                      snk_h_part_range_at_51_13_big_1 * snk_h_part_range_step_51_13);
-            snakehead::shadow::root<8>(snk_roots_, i);
-            p->feed(doc.slice(i, i + step));
-            snakehead::shadow::root<8>(snk_roots_, i);
-            SNK_CHECK(52);
+    Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
+    Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+    std::int64_t part_range_at_a_1 = 0;
+    std::int64_t part_range_at_b_1 = 0;
+    bool part_range_at_cut_1 = false;
+    py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
+            part_range_at_b_1, nullptr, &part_range_at_cut_1);
+            SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
+    if (part_range_at_cut_1) {
+        py::RangeLoop<true> part_range_at_range_1 =
+                py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
+                SNK_KEEP(part_range_at_range_1, part_range_at_from_1, part_range_at_to_1); SNK_GC();
+        Int part_range_at_big_1;  SNK_KEEP(part_range_at_big_1);
+        for (; part_range_at_range_1.next(part_range_at_big_1); ) {
+                    SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
+                    SNK_GC_POLL(51);
+            Int i = py::own::add<2>(py::small(part_range_start),
+                    part_range_at_big_1 * part_range_step);  SNK_KEEP(i);
+            p->feed(doc.slice(i, i + step));  SNK_KEEP(i); SNK_CHECK(52);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_part_range_at_51_13 = snk_h_part_range_at_51_13_a_1; snk_h_part_range_at_51_13 < snk_h_part_range_at_51_13_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(51);
-            const std::int64_t snk_h_part_range_at_51_13_end_1 = snakehead::range_block_end(snk_h_part_range_at_51_13,
-                                                                                            snk_h_part_range_at_51_13_b_1,
-                                                                                            1);
-            for (; snk_h_part_range_at_51_13 < snk_h_part_range_at_51_13_end_1; snk_h_part_range_at_51_13++) {
-                snakehead::shadow::safe_point();
-                snakehead::Int i = snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_51_13),
-                                                          snakehead::Int(snk_h_part_range_at_51_13) * snk_h_part_range_step_51_13);
-                snakehead::shadow::root<8>(snk_roots_, i);
-                p->feed(doc.slice(i, i + step));
-                snakehead::shadow::root<8>(snk_roots_, i);
-                SNK_CHECK(52);
+        for (std::int64_t part_range_at = part_range_at_a_1; part_range_at < part_range_at_b_1; ) {
+                    SNK_GC_POLL(51);
+            const std::int64_t part_range_at_end_1 =
+                    py::range_block_end(part_range_at, part_range_at_b_1, 1);
+            for (; part_range_at < part_range_at_end_1; part_range_at++) {  SNK_GC();
+                Int i = py::own::add<2>(py::small(part_range_start),
+                        Int(part_range_at) * part_range_step);  SNK_KEEP(i);
+                p->feed(doc.slice(i, i + step));  SNK_KEEP(i); SNK_CHECK(52);
             }
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    p->close();
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    snakehead::print(p->getpos());
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+            SNK_DROP(doc, step);
+    p->close();  SNK_CHECK_GC(53);
+    py::print(p->getpos());  SNK_DROP(p); SNK_CHECK_GC(54);
 }
 
 // L57: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_htmlparser.py", 57};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 57, void);
+
     std::uint64_t doc_room = 0;
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::Int, Q*, snakehead::str);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) step,
+                    (Q*) q, (str) doc);
     {
-        auto&& snk_held_34 = snakehead::list<bool>{true, false};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_34);
-        for (bool convert : snk_held_34) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(58);
+        auto&& held = list<bool>{true, false};  SNK_KEEP(held);
+        for (bool convert : held) {  SNK_GC_POLL(58);
             {
-                auto&& snk_held_35 = snakehead::list<snakehead::Int>{1, 7, 1000};
-                snakehead::shadow::root<1>(snk_roots_, snk_held_35);
-                for (snakehead::Int step : snk_held_35) {
-                    snakehead::shadow::root<2>(snk_roots_, step);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(59);
-                    ::snk::std_htmlparser::run(::snk::std_htmlparser::DOC, convert, step);
-                    SNK_CHECK(60);
+                auto&& held_2 = list<Int>{1, 7, 1000};  SNK_KEEP(held_2);
+                for (Int step : held_2) {  SNK_KEEP(step); SNK_GC_POLL(59);
+                    std_htmlparser::run(std_htmlparser::DOC, convert, step);  SNK_CHECK(60);
                 }
             }
         }
     }
-    Q* q = snakehead::init(snakehead::make<Q>(), true, false);
-    snakehead::shadow::root<3>(snk_roots_, q);
-    q->feed("<br/><a></a>");
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    q->close();
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(63);
+    Q* q = py::init(py::make<Q>(), true, false);  SNK_KEEP(q);
+    q->feed("<br/><a></a>");  SNK_CHECK_GC(62);
+    q->close();  SNK_DROP(q); SNK_CHECK(63);
     std::int64_t state_ = 1;
-    for (std::int64_t n = 0; n < 250; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(65);
-        const std::int64_t n_end_1 = snakehead::range_block_end(n, 250, 1);
-        for (; n < n_end_1; n++) {
-            snakehead::shadow::safe_point();
+    for (std::int64_t n = 0; n < 250; ) {  SNK_GC_POLL(65);
+        const std::int64_t n_end_1 = py::range_block_end(n, 250, 1);
+        for (; n < n_end_1; n++) {  SNK_GC();
             doc_room = 0;
-            snakehead::str doc = "";
-            snakehead::shadow::root<4>(snk_roots_, doc);
-            for (std::int64_t k = 0; k < snakehead::mod64(n, 17) + 1; ) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(67);
-                const std::int64_t k_end_1 = snakehead::range_block_end(k,
-                                                                        snakehead::mod64(n, 17) + 1,
-                                                                        1);
-                for (; k < k_end_1; k++) {
-                    snakehead::shadow::safe_point();
-                    state_ = snakehead::mod64(state_ * 1103515245 + 12345,
-                                              std::int64_t{2147483648});
+            str doc = "";  SNK_KEEP(doc);
+            for (std::int64_t k = 0; k < py::mod64(n, 17) + 1; ) {  SNK_GC_POLL(67);
+                const std::int64_t k_end_1 = py::range_block_end(k, py::mod64(n, 17) + 1, 1);
+                for (; k < k_end_1; k++) {  SNK_GC();
+                    state_ = py::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
                     // L69: doc += PIECES[(state >> 16) % len(PIECES)]
                     std::int64_t mod64_1{};
-                    SNK_REQUIRE(snakehead::mod64(snakehead::rshift64(state_, 16), snakehead::len(::snk::std_htmlparser::PIECES).value(), mod64_1),
-                                69);
-                    snakehead::str item_1{};
-                    SNK_REQUIRE(::snk::std_htmlparser::PIECES.item(mod64_1, item_1), 69);
-                    snakehead::shadow::root<4>(snk_roots_,
-                                               doc = snakehead::own::append(doc, doc_room, item_1));
-                    snakehead::shadow::root<4>(snk_roots_, doc);
+                    SNK_REQUIRE(py::mod64(py::rshift64(state_, 16),
+                            py::len(std_htmlparser::PIECES).value(), mod64_1), 69);
+                    str item_1{};
+                    SNK_REQUIRE(std_htmlparser::PIECES.item(mod64_1, item_1), 69);
+                    doc = py::own::append(doc, doc_room, item_1);  SNK_KEEP(doc, doc);
                 }
             }
-            snakehead::print(snakehead::repr(snakehead::own::share(doc, doc_room)));
-            SNK_CHECK(70);
-            ::snk::std_htmlparser::run(snakehead::own::share(doc, doc_room),
-                                       snakehead::mod64(n, 2) == 0,
-                                       snakehead::mod64(n, 3) != 0 ? snakehead::Int(snakehead::mod64(n, 5) + 1) : snakehead::Int(1000));
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(71);
+            py::print(py::repr(py::own::share(doc, doc_room)));  SNK_CHECK(70);
+            std_htmlparser::run(py::own::share(doc, doc_room), py::mod64(n, 2) == 0,
+                    py::mod64(n, 3) != 0 ? Int(py::mod64(n, 5) + 1) : Int(1000));
+                    SNK_DROP(doc); SNK_CHECK(71);
         }
     }
 }
@@ -363,18 +224,18 @@ void main()
 // std_htmlparser.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_htmlparser.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::html::snk_h_init();
-    SNK_CHECK(3);
-    snakehead::shadow::safe_point();
-    ::snk::html::parser::snk_h_init();
-    SNK_CHECK(3);
-    ::snk::std_htmlparser::DOC = snakehead::stored_global<snakehead::str>("<!DOCTYPE html><html><head><title>A &amp; B</title><style>p { x: \"<b>\" }</style></head>\n<body><p class=big id=\"x&lt;y\" data-a='1&amp;2&ampx' hidden>Hello &eacute; &#233; &#x41; &nosuch; & <br/>\n<script>if (a < b && c) { \"</div>\" }</script><!-- note --><!--> <?php x ?><![CDATA[raw]]></p><textarea><p>&lt;</textarea>\n</BODY></html><!bogus></ x></>< a <3");
-    snakehead::shadow::safe_point();
-    ::snk::std_htmlparser::PIECES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::html::snk_h_init();  SNK_CHECK_GC(3);
+
+    ::snk::html::parser::snk_h_init();  SNK_CHECK(3);
+
+    std_htmlparser::DOC = py::stored_global<str>(
+            "<!DOCTYPE html><html><head><title>A &amp; B</title><style>p { x: \"<b>\" }</style></head>\n<body><p class=big id=\"x&lt;y\" data-a='1&amp;2&ampx' hidden>Hello &eacute; &#233; &#x41; &nosuch; & <br/>\n<script>if (a < b && c) { \"</div>\" }</script><!-- note --><!--> <?php x ?><![CDATA[raw]]></p><textarea><p>&lt;</textarea>\n</BODY></html><!bogus></ x></>< a <3");
+            SNK_GC();
+
+    std_htmlparser::PIECES = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "<",
             "a",
             "</",
@@ -403,28 +264,29 @@ void snk_h_top()
             "amp",
             "plaintext",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
-    ::snk::std_htmlparser::main();
-    SNK_CHECK(74);
+
+    std_htmlparser::main();  SNK_CHECK(74);
 }
 
-// The module's initialisation (std_htmlparser.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_htmlparser.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -432,8 +294,32 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_htmlparser::snk_h_init();
-    SNK_CHECK(3);
+
+    std_htmlparser::snk_h_init();  SNK_CHECK(3);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void P::trace_fields(py::Tracer& t) const
+{
+    ::snk::html::parser::HTMLParser::trace_fields(t);
+}
+
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>,
+        ::snk::html::parser::HTMLParser::gc_type.finalize, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", &::snk::html::parser::HTMLParser::descriptor, &P::gc_type,
+        "__main__", py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>, 1,
+        py::ancestors<::snk::html::parser::HTMLParser>};
+
+void Q::trace_fields(py::Tracer& t) const
+{
+    ::snk::html::parser::HTMLParser::trace_fields(t);
+}
+
+const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>,
+        ::snk::html::parser::HTMLParser::gc_type.finalize, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", &::snk::html::parser::HTMLParser::descriptor, &Q::gc_type,
+        "__main__", py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
+        py::ancestors<::snk::html::parser::HTMLParser>};
 
 }  // namespace snk::std_htmlparser

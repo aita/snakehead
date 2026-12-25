@@ -4,8 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
-// read lists at random while one changes them in each way there is. Whatever a read gives was in the list whole.
+// xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three
+//         threads
+// read lists at random while one changes them in each way there is. Whatever a read gives was in
+//         the list whole.
 module;
 
 #include <cstdint>
@@ -18,199 +20,161 @@ export module threads_reads;
 import snakehead;
 import threading;
 
+namespace snk::threads_reads {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::threads_reads
+
 export namespace snk::threads_reads {
 
+inline constexpr const char* snk_file_ = "threads_reads.py";
+
 // L7: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::Int twice{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    Int twice{};
 
     // L8: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Lists:
-struct Lists : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> small{};
-    snakehead::list<snakehead::Int> big{};
-    snakehead::list<double> floats{};
-    snakehead::list<snakehead::str> texts{};
-    snakehead::list<Node*> nodes{};
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> pairs{};
-    snakehead::list<snakehead::list<snakehead::Int>> inner{};
+struct Lists : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> small{};
+    list<Int> big{};
+    list<double> floats{};
+    list<str> texts{};
+    list<Node*> nodes{};
+    list<std::pair<Int, Int>> pairs{};
+    list<list<Int>> inner{};
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Random:
-struct Random : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int s{};
+struct Random : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int s{};
 
     // L30: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(snakehead::Int seed);
+    SNK_SMALL void init_(Int seed);
 
     // L33: def below(self, n: int) -> int:
-    SNK_SMALL snakehead::Int below(snakehead::Int n);
+    SNK_SMALL Int below(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int BIG{};
+inline Int BIG{};
 inline Lists* ALL{};
 inline ::snk::threading::Event* DONE{};
 
 // L38: def one[T](xs: list[T], make: list[T], r: Random) -> None:
 // A change of xs, which stays a list of 40 to 400 of what `make` has.
-template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Random* r)
+template <class T> void one(list<T> xs, list<T> make, Random* r)
 {
-    static constexpr snakehead::Function fn_{"one", "threads_reads.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int k = r->below(16);
-    SNK_CHECK(40);
+    SNK_DEF("one", 38, void);
+
+    Int k = r->below(16);  SNK_CHECK(40);
     // L41: x = make[r.below(len(make))]
-    snakehead::Int below_1 = r->below(snakehead::len(make));
-    SNK_CHECK(41);
-    T item_1 = snakehead::unfilled<T>();
+    Int below_1 = r->below(py::len(make));  SNK_CHECK(41);
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(make.item(below_1, item_1), 41);
     T x = item_1;
-    std::int64_t n = snakehead::len(xs).value();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(make), decltype(r), snakehead::Int, T,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, make);
-    snakehead::shadow::root<2>(snk_roots_, r);
-    snakehead::shadow::root<3>(snk_roots_, k);
-    snakehead::shadow::root<4>(snk_roots_, x);
+    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, k, x, (Int) a);
     if (n < 40) {
-        xs.extend(make);
-        snakehead::shadow::root<1>(snk_roots_, make);
-        snakehead::shadow::safe_point();
+        xs.extend(make);  SNK_KEEP(make); SNK_GC();
     } else if (n > 400) {
-        xs.erase_slice(60, nullptr);
-        SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        xs.erase_slice(60, nullptr);  SNK_CHECK_GC(46);
     } else if (k == 0) {
         xs.append(x);
     } else if (k == 1) {
-        xs.pop();
-        SNK_CHECK(50);
-        snakehead::shadow::safe_point();
+        xs.pop();  SNK_CHECK_GC(50);
     } else if (k == 2) {
         // L52: xs.pop(r.below(n))
-        snakehead::Int below_2 = r->below(snakehead::small(n));
-        SNK_CHECK(52);
-        xs.pop(below_2);
-        SNK_CHECK(52);
-        snakehead::shadow::safe_point();
+        Int below_2 = r->below(py::small(n));  SNK_CHECK(52);
+        xs.pop(below_2);  SNK_CHECK_GC(52);
     } else if (k == 3) {
         // L54: xs.insert(r.below(n), x)
-        snakehead::Int below_3 = r->below(snakehead::small(n));
-        SNK_CHECK(54);
-        xs.insert(below_3, x);
-        snakehead::shadow::root<4>(snk_roots_, x);
-        SNK_CHECK(54);
-        snakehead::shadow::safe_point();
+        Int below_3 = r->below(py::small(n));  SNK_CHECK(54);
+        xs.insert(below_3, x);  SNK_KEEP(x); SNK_CHECK_GC(54);
     } else if (k == 4) {
         // L56: del xs[r.below(n)]
-        snakehead::Int below_4 = r->below(snakehead::small(n));
-        SNK_CHECK(56);
-        xs.erase(below_4);
-        SNK_CHECK(56);
-        snakehead::shadow::safe_point();
+        Int below_4 = r->below(py::small(n));  SNK_CHECK(56);
+        xs.erase(below_4);  SNK_CHECK_GC(56);
     } else if (k == 5) {
         // L58: xs[r.below(n)] = x
-        snakehead::Int below_5 = r->below(snakehead::small(n));
-        SNK_CHECK(58);
+        Int below_5 = r->below(py::small(n));  SNK_CHECK(58);
         SNK_REQUIRE(xs.put(below_5, x), 58);
     } else if (k == 6) {
-        xs.reverse();
-        snakehead::shadow::safe_point();
+        xs.reverse();  SNK_GC();
     } else if (k == 7) {
-        xs.set_slice(nullptr, nullptr, make);
-        snakehead::shadow::root<1>(snk_roots_, make);
-        SNK_CHECK(62);
-        snakehead::shadow::safe_point();
+        xs.set_slice(nullptr, nullptr, make);  SNK_KEEP(make); SNK_CHECK_GC(62);
     } else if (k == 8) {
-        snakehead::Int a = r->below(snakehead::small(n - 20));
-        snakehead::shadow::root<5>(snk_roots_, a);
-        SNK_CHECK(64);
-        xs.set_slice(a, a + 20, make.slice(0, 10));
-        snakehead::shadow::root<5>(snk_roots_, a);
-        SNK_CHECK(65);
-        snakehead::shadow::safe_point();
+        Int a = r->below(py::small(n - 20));  SNK_KEEP(a); SNK_CHECK(64);
+        xs.set_slice(a, a + 20, make.slice(0, 10));  SNK_KEEP(a); SNK_CHECK_GC(65);
     } else if (k == 9) {
-        xs.set_slice(0, 20, 2, make.slice(0, 10));
-        SNK_CHECK(67);
-        snakehead::shadow::safe_point();
+        xs.set_slice(0, 20, 2, make.slice(0, 10));  SNK_CHECK_GC(67);
     } else if (k == 10) {
-        xs.erase_slice(nullptr, nullptr, 3);
-        SNK_CHECK(69);
-        snakehead::shadow::safe_point();
+        xs.erase_slice(nullptr, nullptr, 3);  SNK_CHECK_GC(69);
     } else if (k == 11) {
-        xs.clear();
-        snakehead::shadow::safe_point();
-        xs.extend(make);
-        snakehead::shadow::root<1>(snk_roots_, make);
-        snakehead::shadow::safe_point();
+        xs.clear();  SNK_GC();
+        xs.extend(make);  SNK_KEEP(make); SNK_GC();
     } else if (k == 12) {
-        snakehead::shadow::root<0>(snk_roots_, xs *= 2);
-        SNK_CHECK(74);
-        snakehead::shadow::safe_point();
+        xs *= 2;  SNK_KEEP(xs); SNK_CHECK_GC(74);
     } else if (k == 13) {
-        snakehead::shadow::root<0>(snk_roots_, xs += make.slice(0, 5));
-        snakehead::shadow::safe_point();
+        xs += make.slice(0, 5);  SNK_KEEP(xs); SNK_GC();
     } else {
         // L78: xs[r.below(n)] = xs[r.below(n)]
-        snakehead::Int below_6 = r->below(snakehead::small(n));
-        SNK_CHECK(78);
-        T item_2 = snakehead::unfilled<T>();
+        Int below_6 = r->below(py::small(n));  SNK_CHECK(78);
+        T item_2 = py::unfilled<T>();
         SNK_REQUIRE(xs.item(below_6, item_2), 78);
-        snakehead::Int below_7 = r->below(snakehead::small(n));
-        SNK_CHECK(78);
+        Int below_7 = r->below(py::small(n));  SNK_CHECK(78);
         SNK_REQUIRE(xs.put(below_7, item_2), 78);
     }
 }
 
 // L103: lambda n:
 struct lambda_closure_0 {
-    snakehead::Int operator()(Node* n);
+    Int operator()(Node* n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L81: def write(rounds: int) -> None:
-void write(snakehead::Int rounds);
+void write(Int rounds);
 
 // L109: def read(seed: int, bad: list[str]) -> None:
-void read(snakehead::Int seed, snakehead::list<snakehead::str> bad);
+void read(Int seed, list<str> bad);
 
 // L151: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BIG);
-    snakehead::trace(snk_h_tracer, ALL);
-    snakehead::trace(snk_h_tracer, DONE);
+    py::trace(tracer, BIG);
+    py::trace(tracer, ALL);
+    py::trace(tracer, DONE);
 }
 
 // threads_reads.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_reads.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_reads.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L151: def main() -> None:

@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file generic_param_unions.cppm generic_param_unions.py
-19 5 class Pattern[S: (str, bytes)]:
-34 6 def __init__(self, text: S) -> None:
-36 7 self.text: S = text
-62 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
-67 16 if isinstance(p, Pattern):
-68 17 return p
-70 18 return Pattern(p)
-f 63 71 15 compiled
-75 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-84 22 return len(compiled(p).text) * 100 + len(s)
-f 77 89 21 size
-91 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-100 22 return len(compiled(p).text) * 100 + len(s)
-f 93 105 21 size
-109 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-116 26 if p is None:
-117 27 return other
-121 28 if isinstance(p, Pattern):
-122 29 return p.text[:1]
-124 30 return p[:1]
-f 112 125 25 first
-127 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-134 26 if p is None:
-135 27 return other
-139 28 if isinstance(p, Pattern):
-140 29 return p.text[:1]
-142 30 return p[:1]
-f 130 143 25 first
+29 5 class Pattern[S: (str, bytes)]:
+44 6 def __init__(self, text: S) -> None:
+46 7 self.text: S = text
+65 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
+69 16 if isinstance(p, Pattern):
+70 17 return p
+72 18 return Pattern(p)
+f 66 73 15 compiled
+77 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+82 22 return len(compiled(p).text) * 100 + len(s)
+f 78 85 21 size
+87 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+92 22 return len(compiled(p).text) * 100 + len(s)
+f 88 95 21 size
+99 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+103 26 if p is None:
+104 27 return other
+107 28 if isinstance(p, Pattern):
+108 29 return p.text[:1]
+110 30 return p[:1]
+f 100 111 25 first
+113 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+118 26 if p is None:
+119 27 return other
+122 28 if isinstance(p, Pattern):
+123 29 return p.text[:1]
+125 30 return p[:1]
+f 115 126 25 first
 file generic_param_unions.impl.cpp generic_param_unions.py
-19 9 def same(self, other: "S | Pattern[S]") -> bool:
+20 9 def same(self, other: "S | Pattern[S]") -> bool:
 22 10 if isinstance(other, Pattern):
 23 11 return self.text == other.text
 25 12 return self.text == other
 29 9 def same(self, other: "S | Pattern[S]") -> bool:
-32 10 if isinstance(other, Pattern):
-33 11 return self.text == other.text
-35 12 return self.text == other
-39 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-42 34 if isinstance(x, str):
-43 35 return 1
-45 36 if isinstance(x, bytes):
-46 37 return 2
-48 38 return 3
-52 41 def main() -> None:
-64 42 a = compiled("xy")
-69 43 b = compiled(b"xyz")
-75 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
-96 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
-125 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
-131 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
-168 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
-175 49 u: str | Pattern[str] = a
-178 50 print(compiled(u) is a)
-f 53 185 41 main
-188 53 main()
-f 189 196 1 <module>
+31 10 if isinstance(other, Pattern):
+32 11 return self.text == other.text
+34 12 return self.text == other
+38 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
+40 34 if isinstance(x, str):
+41 35 return 1
+43 36 if isinstance(x, bytes):
+44 37 return 2
+46 38 return 3
+50 41 def main() -> None:
+59 42 a = compiled("xy")
+62 43 b = compiled(b"xyz")
+66 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
+77 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+92 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+99 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+115 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+123 49 u: str | Pattern[str] = a
+126 50 print(compiled(u) is a)
+f 51 129 41 main
+132 53 main()
+f 133 137 1 <module>

@@ -19,4 +19,4 @@ def _chunks(pat: str, i: int, j: int) -> list[str]: may raise IndexError, KeyErr
 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]: may raise IndexError, KeyError, ValueError; may allocate; escapes pat, star, question_mark
 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str: may allocate; escapes parts, star_indices
 def $init() -> None: noalloc
-cpp-interface 548e5e73922825b62e0e6fb9a5be4134
+cpp-interface 92b31bfa526ff44e37c2a26636c122bf

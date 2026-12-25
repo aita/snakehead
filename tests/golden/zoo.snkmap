@@ -1,146 +1,143 @@
 snakehead-sourcemap 1
 file geometry.vec.cppm geometry/vec.py
-33 10 class Vec:
+39 10 class Vec:
 file geometry.vec.impl.cpp geometry/vec.py
 20 14 def __add__(self, o: "Vec") -> "Vec":
 22 15 return Vec(self.x + o.x, self.y + o.y)
 26 17 def scaled(self, k: float) -> "Vec":
 28 18 return Vec(self.x * k, self.y * k)
-41 21 def dot(a: Vec, b: Vec) -> float:
-43 22 return a.x * b.x + a.y * b.y
-47 25 def is_zero(v: Vec) -> bool:
-49 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
+32 21 def dot(a: Vec, b: Vec) -> float:
+34 22 return a.x * b.x + a.y * b.y
+38 25 def is_zero(v: Vec) -> bool:
+40 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
 file geometry.cppm geometry/__init__.py
 file geometry.impl.cpp geometry/__init__.py
-20 7 def unit_x() -> Vec:
-22 8 return Vec(1.0, 0.0)
+21 7 def unit_x() -> Vec:
+23 8 return Vec(1.0, 0.0)
 file geometry.shapes.cppm geometry/shapes.py
-21 5 class Shape:
-40 17 class Square(Shape):
+28 5 class Shape:
+47 17 class Square(Shape):
 file geometry.shapes.impl.cpp geometry/shapes.py
-21 6 def __init__(self, name: str, at: Vec) -> None:
-23 7 self.name = name
-24 8 self.at = at
-28 10 def area(self) -> float:
-30 11 return 0.0
-34 13 def describe(self) -> str:
-40 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-f 35 49 13 describe
-66 18 def __init__(self, at: Vec, side: float) -> None:
-71 19 super().__init__("square", at)
-72 20 self.side = side
-f 67 73 18 __init__
-76 22 def area(self) -> float:
-78 23 return self.side * self.side
-97 26 def total_area(shapes: list[Shape]) -> float:
-102 27 total = 0.0
-103 28 for s in shapes:
-106 29 total += s.area()
-109 30 return total
-f 98 110 26 total_area
-114 33 def spread(shapes: list[Shape]) -> float:
-119 35 best = 0.0
-120 36 for a in shapes:
-122 37 for b in shapes:
-124 38 best = max(best, dot(a.at, b.at))
-127 39 return best
-f 115 128 33 spread
+23 6 def __init__(self, name: str, at: Vec) -> None:
+25 7 self.name = name
+26 8 self.at = at
+30 10 def area(self) -> float:
+32 11 return 0.0
+36 13 def describe(self) -> str:
+41 14 return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
+f 37 46 13 describe
+49 18 def __init__(self, at: Vec, side: float) -> None:
+53 19 super().__init__("square", at)
+54 20 self.side = side
+f 50 55 18 __init__
+58 22 def area(self) -> float:
+60 23 return self.side * self.side
+64 26 def total_area(shapes: list[Shape]) -> float:
+68 27 total = 0.0
+69 28 for s in shapes:
+71 29 total += s.area()
+74 30 return total
+f 65 75 26 total_area
+79 33 def spread(shapes: list[Shape]) -> float:
+83 35 best = 0.0
+84 36 for a in shapes:
+85 37 for b in shapes:
+86 38 best = max(best, dot(a.at, b.at))
+89 39 return best
+f 80 90 33 spread
 file inventory.cppm inventory.py
-146 25 class StockError(Exception):
-154 29 class Stock:
-171 41 def counts(stocks: list[Stock]) -> Iterator[int]:
-198 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
-234 55 def pick[T](xs: list[T], i: int) -> T:
-239 56 return xs[i % len(xs)]
-f 235 244 55 pick
+153 25 class StockError(Exception):
+161 29 class Stock:
+178 41 def counts(stocks: list[Stock]) -> Iterator[int]:
+206 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
+243 55 def pick[T](xs: list[T], i: int) -> T:
+248 56 return xs[i % len(xs)]
+f 244 253 55 pick
 file inventory.impl.cpp inventory.py
-37 30 def __init__(self, kind: Kind, count: int) -> None:
-39 31 self.kind = kind
-40 32 self.count = count
-44 34 def take(self, n: int) -> int:
-49 35 if n > self.count:
-51 36 raise StockError()
-53 37 self.count -= n
-54 38 return self.count
-f 45 55 34 take
-85 42 for s in stocks:
-97 43 yield s.count
-c 74 111 41 counts
-160 49 for s in stocks:
-170 50 yield s.count
-c 156 183 46 guarded
-200 48 try:
-210 52 print("guarded done")
-212 48 try:
-c 187 222 46 guarded
-279 60 def clamp(n: int) -> int:
-284 61 return min(n, LIMIT)
-f 280 285 60 clamp
-288 16 def label(self) -> str:
-293 17 return self.name.lower()
-f 289 294 16 Kind_label
+23 30 def __init__(self, kind: Kind, count: int) -> None:
+25 31 self.kind = kind
+26 32 self.count = count
+30 34 def take(self, n: int) -> int:
+34 35 if n > self.count:
+36 36 raise StockError()
+38 37 self.count -= n
+39 38 return self.count
+f 31 40 34 take
+55 42 for s in stocks:
+61 43 yield s.count
+c 46 70 41 counts
+105 49 for s in stocks:
+115 50 yield s.count
+c 100 128 46 guarded
+143 48 try:
+151 52 print("guarded done")
+152 48 try:
+c 132 161 46 guarded
+198 60 def clamp(n: int) -> int:
+202 61 return min(n, LIMIT)
+f 199 203 60 clamp
+206 16 def label(self) -> str:
+210 17 return self.name.lower()
+f 207 211 16 Kind_label
 file zoo.cppm zoo.py
 0 79 main()
-29 20 class Circle(Shape):
-45 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
+37 20 class Circle(Shape):
+53 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
 file zoo.impl.cpp zoo.py
 0 79 main()
-30 21 def __init__(self, at: Vec, radius: float) -> None:
-35 22 super().__init__("circle", at)
-36 23 self.radius = radius
-f 31 37 21 __init__
-40 25 def area(self) -> float:
-42 26 return 3.0 * self.radius * self.radius
-71 74 for c in inventory.guarded(stocks):
-76 75 yield c * 10
-c 66 94 71 guarded
-110 74 for c in inventory.guarded(stocks):
-c 98 126 71 guarded
-178 30 def capped(n: int) -> int:
-183 31 if n < 1 or n > 1000:
-184 32 return 0
-187 33 return max(clamp(n), inventory.clamp(n - 1))
-f 179 192 30 capped
-195 36 def take_all(stocks: list[Stock], n: int) -> int:
-200 37 failures = 0
-204 38 for s in stocks:
-208 39 try:
-211 40 s.take(n)
-l 209 213
-215 42 failures += 1
-l 214 216
-217 39 try:
-219 43 return failures
-f 196 220 36 take_all
-223 46 def main() -> None:
-238 47 a = Vec(1.0, 2.0)
-240 48 b = unit_x() + a.scaled(2.0)
-243 49 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
-248 50 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
-259 51 for s in shapes:
-264 52 print(s.describe())
-270 53 print(total_area(shapes), geometry.shapes.spread(shapes))
-277 54 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
-280 55 left = [c for c in inventory.counts(stocks)]
-299 56 print(take_all(stocks, 2), left)
-307 57 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-326 58 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-338 59 print(capped(9), capped(2))
-347 60 for c in inventory.guarded(stocks):
-356 61 print("first", c)
-359 62 break
-l 350 363
-l 364 368
-370 60 for c in inventory.guarded(stocks):
-371 63 seen = [c for c in inventory.guarded(stocks)]
-l 378 388
-l 389 393
-399 64 print(sum(seen))
-404 65 for c in guarded(stocks):
-414 66 print("wrapped", c)
-417 67 break
-l 408 421
-l 422 426
-428 65 for c in guarded(stocks):
-429 68 inventory.Stock(Kind.TOY, 0).take(1)
-f 224 432 46 main
+35 21 def __init__(self, at: Vec, radius: float) -> None:
+39 22 super().__init__("circle", at)
+40 23 self.radius = radius
+f 36 41 21 __init__
+44 25 def area(self) -> float:
+46 26 return 3.0 * self.radius * self.radius
+59 74 for c in inventory.guarded(stocks):
+64 75 yield c * 10
+c 53 82 71 guarded
+96 74 for c in inventory.guarded(stocks):
+c 86 107 71 guarded
+142 30 def capped(n: int) -> int:
+146 31 if n < 1 or n > 1000:
+147 32 return 0
+150 33 return max(clamp(n), inventory.clamp(n - 1))
+f 143 153 30 capped
+156 36 def take_all(stocks: list[Stock], n: int) -> int:
+160 37 failures = 0
+161 38 for s in stocks:
+162 39 try:
+163 40 s.take(n)
+l 163 164
+165 42 failures += 1
+l 165 166
+168 43 return failures
+f 157 169 36 take_all
+172 46 def main() -> None:
+184 47 a = Vec(1.0, 2.0)
+185 48 b = unit_x() + a.scaled(2.0)
+186 49 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
+191 50 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
+198 51 for s in shapes:
+200 52 print(s.describe())
+204 53 print(total_area(shapes), geometry.shapes.spread(shapes))
+207 54 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
+211 55 left = [c for c in inventory.counts(stocks)]
+221 56 print(take_all(stocks, 2), left)
+225 57 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
+239 58 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+244 59 print(capped(9), capped(2))
+248 60 for c in inventory.guarded(stocks):
+252 61 print("first", c)
+253 62 break
+l 251 256
+l 257 258
+259 63 seen = [c for c in inventory.guarded(stocks)]
+l 264 268
+l 269 270
+272 64 print(sum(seen))
+273 65 for c in guarded(stocks):
+277 66 print("wrapped", c)
+278 67 break
+l 276 281
+l 282 283
+284 68 inventory.Stock(Kind.TOY, 0).take(1)
+f 173 285 46 main

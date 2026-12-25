@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // Classes of dynamic code whose methods, without hints, override typed ones: a call from typed code
-// reaches them, their results read as the typed method's; a call from dynamic code passes what they take.
+// reaches them, their results read as the typed method's; a call from dynamic code passes what they
+//         take.
 module;
 
 #include <cstdint>
@@ -18,264 +19,338 @@ export module dynoverride;
 import snakehead;
 import bases;
 
+namespace snk::dynoverride {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::dynoverride
+
 export namespace snk::dynoverride {
 
 // L9: class A(bases.Base):
 struct A : ::snk::bases::Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L10: def ident(self, x):
     SNK_SMALL ::snk::bases::Item* ident(::snk::bases::Item* x) override;
 
     // L10: def ident(self, x):
-    SNK_SMALL snakehead::Any snk_h_own_5_ident_A(snakehead::Any x);
+    SNK_SMALL Any snk_h_own_5_ident_A(Any x);
 
     // L13: def count(self, n, step=1, more=0):
-    SNK_SMALL snakehead::Int count(snakehead::Int n, snakehead::Int step = 1) override;
+    SNK_SMALL Int count(Int n, Int step = 1) override;
 
     // L13: def count(self, n, step=1, more=0):
-    virtual snakehead::Any snk_h_own_5_count_A(snakehead::Any n,
-                                               snakehead::Any step = snakehead::box(snakehead::Int(1)),
-                                               snakehead::Any more = snakehead::box(snakehead::Int(0)));
+    virtual Any snk_h_own_5_count_A(Any n, Any step = py::box(Int(1)), Any more = py::box(Int(0)));
 
     // L16: def name(self, x):
-    SNK_SMALL snakehead::str name(::snk::bases::Item* x) override;
+    SNK_SMALL str name(::snk::bases::Item* x) override;
 
     // L16: def name(self, x):
-    virtual snakehead::Any snk_h_own_4_name_A(snakehead::Any x);
+    virtual Any snk_h_own_4_name_A(Any x);
 
     // L19: def note(self, text):
-    SNK_SMALL void note(snakehead::str text) override;
+    SNK_SMALL void note(str text) override;
 
     // L19: def note(self, text):
-    SNK_SMALL snakehead::Any snk_h_own_4_note_A(snakehead::Any text);
+    SNK_SMALL Any snk_h_own_4_note_A(Any text);
 
     // L23: def maybe(self, x):
-    std::variant<snakehead::Int, std::monostate> maybe(double x) override;
+    Optional<Int> maybe(double x) override;
 
     // L23: def maybe(self, x):
-    SNK_SMALL snakehead::Any snk_h_own_5_maybe_A(snakehead::Any x);
+    SNK_SMALL Any snk_h_own_5_maybe_A(Any x);
 
     // L27: def size(self):
-    SNK_SMALL snakehead::Int size() override;
+    SNK_SMALL Int size() override;
 
     // L27: def size(self):
-    SNK_SMALL snakehead::Any snk_h_own_4_size_A();
+    SNK_SMALL Any snk_h_own_4_size_A();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L32: def count(self, n, step=1, more=0):
-    SNK_SMALL snakehead::Any snk_h_own_5_count_A(snakehead::Any n,
-                                                 snakehead::Any step = snakehead::box(snakehead::Int(1)),
-                                                 snakehead::Any more = snakehead::box(snakehead::Int(0))) override;
+    SNK_SMALL Any snk_h_own_5_count_A(Any n, Any step = py::box(Int(1)),
+            Any more = py::box(Int(0))) override;
 
     // L35: def name(self, x):
-    SNK_SMALL snakehead::Any snk_h_own_4_name_A(snakehead::Any x) override;
+    SNK_SMALL Any snk_h_own_4_name_A(Any x) override;
 
     // L35: def name(self, x):
-    snakehead::Any snk_h_own_4_name_B(snakehead::Any x);
+    Any snk_h_own_4_name_B(Any x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class C(bases.Base):
 struct C : ::snk::bases::Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L40: def ident(self, x):
     SNK_SMALL ::snk::bases::Item* ident(::snk::bases::Item* x) override;
 
     // L40: def ident(self, x):
-    SNK_SMALL snakehead::Any snk_h_own_5_ident_C(snakehead::Any x);
+    SNK_SMALL Any snk_h_own_5_ident_C(Any x);
 
     // L43: def name(self, x):
-    SNK_SMALL snakehead::str name(::snk::bases::Item* x) override;
+    SNK_SMALL str name(::snk::bases::Item* x) override;
 
     // L43: def name(self, x):
-    SNK_SMALL snakehead::Any snk_h_own_4_name_C(snakehead::Any x);
+    SNK_SMALL Any snk_h_own_4_name_C(Any x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L70: class V(bases.U):
 struct V : ::snk::bases::U {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any n{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
 
     // L71: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Any n);
+    SNK_SMALL void init_(Any n);
 
     // L74: def off(self, k=3, extra=None):
-    SNK_SMALL snakehead::Int snk_h_own_3_off_U(snakehead::Int k = 3) override;
+    SNK_SMALL Int snk_h_own_3_off_U(Int k = 3) override;
 
     // L74: def off(self, k=3, extra=None):
-    SNK_SMALL snakehead::Any snk_h_own_3_off_V(snakehead::Any k = snakehead::box(snakehead::Int(3)),
-                                               snakehead::Any extra = snakehead::Any());
+    SNK_SMALL Any snk_h_own_3_off_V(Any k = py::box(Int(3)), Any extra = Any());
 
     // L77: def __eq__(self, o):
     bool eq_(::snk::bases::U* o) override;
 
     // L77: def __eq__(self, o):
-    bool snk_h_own_6_ZuZueq_ZuZuV(snakehead::Any o);
+    bool snk_h_own_6_ZuZueq_ZuZuV(Any o);
 
     // L82: def __hash__(self):
-    SNK_SMALL snakehead::Int hash_() override;
+    SNK_SMALL Int hash_() override;
 
     // L85: def __repr__(self):
-    SNK_SMALL snakehead::str repr_() override;
+    SNK_SMALL str repr_() override;
 
     // L88: def __lt__(self, o):
     SNK_SMALL bool snk_u_ZuZult_Zu(::snk::bases::U* o) override;
 
     // L88: def __lt__(self, o):
-    SNK_SMALL bool snk_h_own_6_ZuZult_ZuZuV(snakehead::Any o);
+    SNK_SMALL bool snk_h_own_6_ZuZult_ZuZuV(Any o);
 
     // L91: def __add__(self, n):
-    SNK_SMALL snakehead::Int operator+(snakehead::Int n) override;
+    SNK_SMALL Int operator+(Int n) override;
 
     // L91: def __add__(self, n):
-    SNK_SMALL snakehead::Any snk_h_own_7_ZuZuadd_ZuZuV(snakehead::Any n);
+    SNK_SMALL Any snk_h_own_7_ZuZuadd_ZuZuV(Any n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(V* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(V* a, V* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(V* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(V* a, V* b) { return py::py_eq(a, b); }
 
 // L95: class X(bases.T):
 struct X : ::snk::bases::T {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L96: def pair(self, n):
-    SNK_SMALL std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int n) override;
+    SNK_SMALL std::pair<Int, str> pair(Int n) override;
 
     // L96: def pair(self, n):
-    SNK_SMALL snakehead::Any snk_h_own_4_pair_X(snakehead::Any n);
+    SNK_SMALL Any snk_h_own_4_pair_X(Any n);
 
     // L99: def names(self):
-    SNK_SMALL snakehead::list<snakehead::str> names() override;
+    SNK_SMALL list<str> names() override;
 
     // L99: def names(self):
-    SNK_SMALL snakehead::Any snk_h_own_5_names_X();
+    SNK_SMALL Any snk_h_own_5_names_X();
 
     // L102: def off(self):
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> off() override;
+    SNK_SMALL Optional<Int> off() override;
 
     // L102: def off(self):
-    SNK_SMALL snakehead::Any snk_h_own_3_off_X();
+    SNK_SMALL Any snk_h_own_3_off_X();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any a{};
-inline snakehead::Any b{};
-inline snakehead::Any o{};
-inline snakehead::Any f{};
-inline snakehead::Any u{};
-inline snakehead::Any x{};
-inline snakehead::Any _dyn_o_61_0{};
+inline Any a{};
+inline Any b{};
+inline Any o{};
+inline Any f{};
+inline Any u{};
+inline Any x{};
+inline Any _dyn_o_61_0{};
 inline bool snk_h_set_Zudyn_o_61_0{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, o);
-    snakehead::trace(snk_h_tracer, f);
-    snakehead::trace(snk_h_tracer, u);
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, _dyn_o_61_0);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, o);
+    py::trace(tracer, f);
+    py::trace(tracer, u);
+    py::trace(tracer, x);
+    py::trace(tracer, _dyn_o_61_0);
 }
 
 // dynoverride.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dynoverride.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dynoverride.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L6: import bases class A(bases.Base):
 void snk_h_start();
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_A_params1_[] = {{"n", 0, false}, {"step", 0, true}, {"more", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_A_params2_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_A_params3_[] = {{"text", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_A_params4_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_A_methods_[] = {
-    {"ident", snk_dyn_A_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<A*>(o)->snk_h_own_5_ident_A(a[0]); }},
-    {"count", snk_dyn_A_params1_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[2]); if (snakehead::raised()) return snakehead::Any(); return static_cast<A*>(o)->snk_h_own_5_count_A(a[0], a1_, a2_); }},
-    {"name", snk_dyn_A_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<A*>(o)->snk_h_own_4_name_A(a[0]); }},
-    {"note", snk_dyn_A_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<A*>(o)->snk_h_own_4_note_A(a[0]); }},
-    {"maybe", snk_dyn_A_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<A*>(o)->snk_h_own_5_maybe_A(a[0]); }},
+inline const py::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}};
+inline const py::dyn::Param snk_dyn_A_params1_[] =
+        {{"n", 0, false}, {"step", 0, true}, {"more", 0, true}};
+inline const py::dyn::Param snk_dyn_A_params2_[] = {{"x", 0, false}};
+inline const py::dyn::Param snk_dyn_A_params3_[] = {{"text", 0, false}};
+inline const py::dyn::Param snk_dyn_A_params4_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"ident", snk_dyn_A_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->snk_h_own_5_ident_A(a[0]); }},
+    {"count", snk_dyn_A_params1_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0))) : a[2]);
+        if (py::raised()) return Any();
+        return static_cast<A*>(o)->snk_h_own_5_count_A(a[0], a1_, a2_); }},
+    {"name", snk_dyn_A_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->snk_h_own_4_name_A(a[0]); }},
+    {"note", snk_dyn_A_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->snk_h_own_4_note_A(a[0]); }},
+    {"maybe", snk_dyn_A_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->snk_h_own_5_maybe_A(a[0]); }},
 };
-inline const snakehead::dyn::Field snk_dyn_A_attrs_[] = {
-    {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<A*>(o)->size()); }, &snakehead::dyn::property_set},
-    {"$own_4_size_A", [](snakehead::Object* o) -> snakehead::Any { return static_cast<A*>(o)->snk_h_own_4_size_A(); }, &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_A_attrs_[] = {
+    {"size", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->size()); },
+        &py::dyn::property_set},
+    {"$own_4_size_A", [](Object* o) -> Any { return static_cast<A*>(o)->snk_h_own_4_size_A(); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 5, snk_dyn_A_attrs_, 2, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<A>())); }, "A", 0, nullptr, 0, &snakehead::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = snakehead::dyn::register_class(&snk_dyn_A_);
+inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 5,
+        snk_dyn_A_attrs_, 2, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_B_params0_[] = {{"n", 0, false}, {"step", 0, true}, {"more", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_B_params1_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_B_methods_[] = {
-    {"count", snk_dyn_B_params0_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[2]); if (snakehead::raised()) return snakehead::Any(); return static_cast<B*>(o)->snk_h_own_5_count_A(a[0], a1_, a2_); }},
-    {"name", snk_dyn_B_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<B*>(o)->snk_h_own_4_name_B(a[0]); }},
+inline const py::dyn::Param snk_dyn_B_params0_[] =
+        {{"n", 0, false}, {"step", 0, true}, {"more", 0, true}};
+inline const py::dyn::Param snk_dyn_B_params1_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"count", snk_dyn_B_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0))) : a[2]);
+        if (py::raised()) return Any();
+        return static_cast<B*>(o)->snk_h_own_5_count_A(a[0], a1_, a2_); }},
+    {"name", snk_dyn_B_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<B*>(o)->snk_h_own_4_name_B(a[0]); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<B>())); }, "B", 0, nullptr, 0, &snakehead::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = snakehead::dyn::register_class(&snk_dyn_B_);
+inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
+inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_C_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_C_params1_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_C_methods_[] = {
-    {"ident", snk_dyn_C_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<C*>(o)->snk_h_own_5_ident_C(a[0]); }},
-    {"name", snk_dyn_C_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<C*>(o)->snk_h_own_4_name_C(a[0]); }},
+inline const py::dyn::Param snk_dyn_C_params0_[] = {{"x", 0, false}};
+inline const py::dyn::Param snk_dyn_C_params1_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"ident", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<C*>(o)->snk_h_own_5_ident_C(a[0]); }},
+    {"name", snk_dyn_C_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<C*>(o)->snk_h_own_4_name_C(a[0]); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<C>())); }, "C", 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dyn_C_);
+inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_V_fields_[] = {
-    snakehead::dyn::any_field("n", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->n; }),
+inline const py::dyn::Field snk_dyn_V_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<V*>(o)->n; }),
 };
-inline const snakehead::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_V_params1_[] = {{"k", 0, true}, {"extra", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_V_params5_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_V_params6_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_V_methods_[] = {
-    {"__init__", snk_dyn_V_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<V*>(o)->init_(a[0]); return snakehead::Any(); }},
-    {"off", snk_dyn_V_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(3))) : a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]); if (snakehead::raised()) return snakehead::Any(); return static_cast<V*>(o)->snk_h_own_3_off_V(a0_, a1_); }},
-    {"__eq__", snk_dyn_V_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<V*>(o)->snk_h_own_6_ZuZueq_ZuZuV(a[0])); }},
-    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<V*>(o)->hash_()); }},
-    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<V*>(o)->repr_()); }},
-    {"__lt__", snk_dyn_V_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<V*>(o)->snk_h_own_6_ZuZult_ZuZuV(a[0])); }},
-    {"__add__", snk_dyn_V_params6_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->snk_h_own_7_ZuZuadd_ZuZuV(a[0]); }},
+inline const py::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_V_params1_[] = {{"k", 0, true}, {"extra", 0, true}};
+inline const py::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
+inline const py::dyn::Param snk_dyn_V_params5_[] = {{"o", 0, false}};
+inline const py::dyn::Param snk_dyn_V_params6_[] = {{"n", 0, false}};
+inline const py::dyn::Method snk_dyn_V_methods_[] = {
+    {"__init__", snk_dyn_V_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
+        return Any(); }},
+    {"off", snk_dyn_V_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(3))) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); return static_cast<V*>(o)->snk_h_own_3_off_V(a0_, a1_); }},
+    {"__eq__", snk_dyn_V_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_h_own_6_ZuZueq_ZuZuV(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->hash_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->repr_()); }},
+    {"__lt__", snk_dyn_V_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_h_own_6_ZuZult_ZuZuV(a[0])); }},
+    {"__add__", snk_dyn_V_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<V*>(o)->snk_h_own_7_ZuZuadd_ZuZuV(a[0]); }},
 };
-inline const snakehead::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1, snk_dyn_V_methods_, 7, nullptr, 0, nullptr, snk_dyn_V_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<V>(), a[0]))); }, "V.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<V>};
-inline const bool snk_dyn_V_registered_ = snakehead::dyn::register_class(&snk_dyn_V_);
+inline const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
+        snk_dyn_V_methods_, 7, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<V>};
+inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 // the names of class X for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_X_params0_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_X_methods_[] = {
-    {"pair", snk_dyn_X_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<X*>(o)->snk_h_own_4_pair_X(a[0]); }},
-    {"names", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<X*>(o)->snk_h_own_5_names_X(); }},
-    {"off", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<X*>(o)->snk_h_own_3_off_X(); }},
+inline const py::dyn::Param snk_dyn_X_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Method snk_dyn_X_methods_[] = {
+    {"pair", snk_dyn_X_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<X*>(o)->snk_h_own_4_pair_X(a[0]); }},
+    {"names", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<X*>(o)->snk_h_own_5_names_X(); }},
+    {"off", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<X*>(o)->snk_h_own_3_off_X(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 3, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<X>())); }, "X", 0, nullptr, 0, &snakehead::dyn::clone_object<X>};
-inline const bool snk_dyn_X_registered_ = snakehead::dyn::register_class(&snk_dyn_X_);
+inline const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 3,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
+        &py::dyn::clone_object<X>};
+inline const bool snk_dyn_X_registered_ = py::dyn::register_class(&snk_dyn_X_);
 
 }  // namespace snk::dynoverride

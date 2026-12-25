@@ -5,4 +5,4 @@ def draw(rng: Random, out: list[bool]) -> None: may raise IndexError, ValueError
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, RecursionError; may allocate
-cpp-interface a035aec0ec8b0d97b40935c7f789a33c
+cpp-interface f5d524ff1e5bb9eba311fd0349a72c37

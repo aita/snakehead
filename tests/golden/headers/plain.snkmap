@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file shapes_b.cpp shapes_b.py
-14 10 def __init__(self, side: int) -> None:
-16 11 self.side = side
-20 13 def area(self) -> int:
-22 14 return self.side * self.side
-43 17 def label(s: Shape) -> str:
-50 18 return "shape #" + str(shapes_a.count)
-f 44 55 17 label
-58 3 from shapes_a import Shape
-66 6 print("shapes_b: start")
-68 21 print("shapes_b: end")
-f 59 70 1 <module>
-73 3 from shapes_a import Shape
+16 10 def __init__(self, side: int) -> None:
+18 11 self.side = side
+22 13 def area(self) -> int:
+24 14 return self.side * self.side
+28 17 def label(s: Shape) -> str:
+33 18 return "shape #" + str(shapes_a.count)
+f 29 36 17 label
+39 3 from shapes_a import Shape
+45 6 print("shapes_b: start")
+47 21 print("shapes_b: end")
+f 40 48 1 <module>
+52 3 from shapes_a import Shape
 file shapes_a.cpp shapes_a.py
-14 7 def area(self) -> int:
-16 8 return 0
-29 17 def make_square(n: int) -> shapes_b.Square:
-34 19 count += 1
-36 20 s = shapes_b.Square(n)
-37 21 registry.append(s)
-38 22 return s
-f 30 39 17 make_square
-42 25 def describe(s: Shape) -> str:
-50 26 return shapes_b.label(s) + " of area " + str(s.area())
-f 43 63 25 describe
-66 29 def total_area() -> int:
-71 30 total = 0
-72 31 for s in registry:
-78 32 total += s.area()
-82 33 return total
-f 67 83 29 total_area
-86 3 print("shapes_a: start")
-93 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
-95 13 registry: list[Shape] = []
-97 14 count = 0
-98 36 print("shapes_a: end")
-f 87 100 1 <module>
-103 3 print("shapes_a: start")
+16 7 def area(self) -> int:
+18 8 return 0
+22 17 def make_square(n: int) -> shapes_b.Square:
+26 19 count += 1
+28 20 s = shapes_b.Square(n)
+29 21 registry.append(s)
+30 22 return s
+f 23 31 17 make_square
+34 25 def describe(s: Shape) -> str:
+39 26 return shapes_b.label(s) + " of area " + str(s.area())
+f 35 44 25 describe
+47 29 def total_area() -> int:
+51 30 total = 0
+52 31 for s in registry:
+56 32 total += s.area()
+60 33 return total
+f 48 61 29 total_area
+64 3 print("shapes_a: start")
+70 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
+72 13 registry: list[Shape] = []
+73 14 count = 0
+75 36 print("shapes_a: end")
+f 65 76 1 <module>
+80 3 print("shapes_a: start")
 file plain.hpp plain.py
 0 14 main()
 file plain.cpp plain.py
 0 14 main()
-18 7 def main() -> None:
-25 8 print(shapes_a.describe(shapes_a.make_square(3)))
-36 9 print(shapes_a.describe(shapes_a.make_square(2)))
-44 10 print(shapes_a.total_area())
-f 19 49 7 main
-52 4 import shapes_a
-f 53 60 1 <module>
-77 7 def main() -> None:
-82 14 main()
+22 7 def main() -> None:
+27 8 print(shapes_a.describe(shapes_a.make_square(3)))
+33 9 print(shapes_a.describe(shapes_a.make_square(2)))
+37 10 print(shapes_a.total_area())
+f 23 39 7 main
+42 4 import shapes_a
+f 43 47 1 <module>
+65 7 def main() -> None:
+70 14 main()
 file shapes_b.cycle_.hpp shapes_b.py
-68 9 class Square(Shape):
+80 9 class Square(Shape):
 file shapes_b.cycle_.hpp shapes_a.py
-28 6 class Shape:
+39 6 class Shape:

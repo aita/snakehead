@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file fault_raise_end_of_if.cppm fault_raise_end_of_if.py
 0 36 main()
-17 5 class Box:
-32 15 class Pair[T]:
-49 16 def __init__(self, a: T, n: int) -> None:
-51 17 self.a = a
-52 18 self.n = n
-56 20 def first(self, limit: int) -> T:
-61 21 if self.n > limit:
-63 22 raise IndexError("too far")
-66 23 return self.a
-f 57 67 20 first
+27 5 class Box:
+42 15 class Pair[T]:
+59 16 def __init__(self, a: T, n: int) -> None:
+61 17 self.a = a
+62 18 self.n = n
+66 20 def first(self, limit: int) -> T:
+70 21 if self.n > limit:
+72 22 raise IndexError("too far")
+74 23 return self.a
+f 67 75 20 first
 file fault_raise_end_of_if.impl.cpp fault_raise_end_of_if.py
 0 36 main()
-17 6 def __init__(self, a: int) -> None:
-19 7 self.a = a
-23 9 def get(self, limit: int) -> int:
-28 10 if self.a > limit:
-30 11 raise ValueError("too big")
-33 12 return self.a
-f 24 34 9 get
-49 26 def main() -> None:
-56 27 b = Box(5)
-58 28 print(b.get(10))
-62 29 p = Pair("x", 3)
-64 30 print(p.first(5))
-69 31 print(b.get(5))
-74 32 print(p.first(1))
-f 50 78 26 main
+20 6 def __init__(self, a: int) -> None:
+22 7 self.a = a
+26 9 def get(self, limit: int) -> int:
+30 10 if self.a > limit:
+32 11 raise ValueError("too big")
+34 12 return self.a
+f 27 35 9 get
+38 26 def main() -> None:
+44 27 b = Box(5)
+46 28 print(b.get(10))
+48 29 p = Pair("x", 3)
+50 30 print(p.first(5))
+53 31 print(b.get(5))
+56 32 print(p.first(1))
+f 39 58 26 main

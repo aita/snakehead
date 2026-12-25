@@ -24,249 +24,165 @@ import snakehead_sys;
 
 namespace snk::os_realpath {
 
+using py::Int, py::OSError, py::Optional, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "os_realpath.py";
+
 // L14: def shown(p: str, base: str) -> str:
-SNK_SMALL snakehead::str shown(snakehead::str p, snakehead::str base)
+SNK_SMALL str shown(str p, str base)
 {
-    static constexpr snakehead::Function fn_{"shown", "os_realpath.py", 14};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p));
-    snakehead::shadow::root<0>(snk_roots_, p);
+    SNK_DEF("shown", 14, str);  SNK_ROOTS(p);
+
     return p.replace(base, "BASE");
 }
 
 // L18: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "os_realpath.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 18, void);
+
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         return;
     }
-    SNK_ROOTS(depth_.context(), std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
-              ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, std::variant<snakehead::Int, std::monostate>, snakehead::str,
-              snakehead::str, snakehead::str, std::variant<snakehead::Int, std::monostate>,
-              snakehead::str);
-    ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
-                          snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT}, true,
-                          nullptr);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
-                        snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/dir/deep"},
-                        511, false);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
+            SNK_ROOTS(
+                    (
+                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) f, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) abspath_1, (str) base,
+                    (py::shadow::ErasedWide) held_3, (str) p, (str) snk_u, (str) snk_u_1,
+                    (str) tmp_2, (Optional<Int>) part_operand, (str) strerror_1, (str) snk_u_2,
+                    (str) tmp_3, (Optional<Int>) part_operand_2, (str) strerror_2);
+    ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, os_realpath::ROOT}, true, nullptr);  SNK_CHECK_GC(21);
+    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            os_realpath::ROOT + "/dir/deep"}, 511, false);  SNK_CHECK_GC(22);
     // L23: with open(ROOT + "/file", "w") as f:
     //          f.write("x")
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, ::snk::os_realpath::ROOT + "/file"},
-                                                                                                                                                                             "w",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    snakehead::shadow::root<0>(snk_roots_, open_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
-                                                                    "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, open_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 23, tmp_1, [&](::snk::io::TextIOWrapper* f) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<2>(snk_roots_, f);
-        f->write("x");
-        SNK_CHECK(24);
-    });
-    SNK_PASS
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, os_realpath::ROOT + "/file"}, "w", -1,
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            true);  SNK_KEEP(open_1); SNK_CHECK_GC(23);
+    ::snk::io::TextIOWrapper* tmp_1 =
+            py::overload_member<4>(open_1, "open", "TextIOWrapper",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(23);
+    SNK_WITH(tmp_1, 23, ::snk::io::TextIOWrapper* f) {
+                SNK_KEEP(f);
+        f->write("x");  SNK_CHECK(24);
+    } SNK_END_WITH  SNK_PASS();
     {
-        auto&& snk_held_26 = ::snk::os_realpath::LINKS;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_26);
-        for (auto snk_held_25 : snk_held_26) {
-            snakehead::shadow::root<4>(snk_roots_, snk_held_25);
-            snakehead::shadow::safe_point();
-            auto& [target, link] = snk_held_25;
-            SNK_SAFEPOINT(25);
-            ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*,
-                               snakehead::str>{std::in_place_index<1>, target},
-                               std::variant<::snk::snakehead_files::PathLike*,
-                               snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", link)},
-                               false);
-            SNK_CHECK(26);
+        auto&& held = os_realpath::LINKS;  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [target, link] = held_2;  SNK_POLL(25);
+            ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, str>{
+                    std::in_place_index<1>, target},
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    py::format(os_realpath::ROOT, "/", link)}, false);  SNK_CHECK(26);
         }
     }
     // L27: os.symlink(os.path.abspath(ROOT + "/dir"), ROOT + "/whole")
-    snakehead::str abspath_1 = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,
-                                                        snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/dir"});
-    snakehead::shadow::root<5>(snk_roots_, abspath_1);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*,
-                       snakehead::str>{std::in_place_index<1>, abspath_1},
-                       std::variant<::snk::snakehead_files::PathLike*,
-                       snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/whole"},
-                       false);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::str base = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT},
-                                                    std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                    bool>{std::in_place_index<1>, false});
-    snakehead::shadow::root<6>(snk_roots_, base);
-    SNK_CHECK(28);
+    str abspath_1 = ::snk::os::path::abspath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            os_realpath::ROOT + "/dir"});  SNK_KEEP(abspath_1); SNK_CHECK_GC(27);
+    ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            abspath_1}, std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            os_realpath::ROOT + "/whole"}, false);  SNK_DROP(abspath_1); SNK_CHECK_GC(27);
+    str base = ::snk::os::path::realpath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            os_realpath::ROOT},
+            std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
+            false});  SNK_KEEP(base); SNK_CHECK(28);
     {
-        auto&& snk_held_27 = ::snk::os_realpath::PATHS +
-                             snakehead::list<snakehead::str>{"whole/deep"};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_27);
-        snakehead::shadow::safe_point();
-        for (snakehead::str p : snk_held_27) {
-            snakehead::shadow::root<8>(snk_roots_, p);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(29);
+        auto&& held_3 = os_realpath::PATHS + list<str>{"whole/deep"};  SNK_KEEP(held_3); SNK_GC();
+        for (str p : held_3) {  SNK_KEEP(p); SNK_GC_POLL(29);
             // L30: print(repr(p), shown(os.path.realpath(ROOT + "/" + p), base))
-            snakehead::str snk_u = snakehead::repr(p);
-            snakehead::shadow::root<9>(snk_roots_, snk_u);
-            snakehead::shadow::root<8>(snk_roots_, p);
-            snakehead::str realpath_1 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                  snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", p)},
-                                                                  std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                                  bool>{std::in_place_index<1>, false});
-            snakehead::shadow::root<8>(snk_roots_, p);
-            SNK_CHECK(30);
-            snakehead::str shown_1 = ::snk::os_realpath::shown(realpath_1, base);
-            SNK_CHECK(30);
-            snakehead::print(snk_u, shown_1);
-            snakehead::shadow::root<9>(snk_roots_, snk_u);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            SNK_CHECK(30);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L32: print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
-                    snakehead::str realpath_2 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                          snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", p)},
-                                                                          std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                                          bool>{std::in_place_index<1>, true});
-                    snakehead::shadow::root<8>(snk_roots_, p);
-                    SNK_CHECK(32);
-                    snakehead::str shown_2 = ::snk::os_realpath::shown(realpath_2, base);
-                    SNK_CHECK(32);
-                    snakehead::print("  strict", shown_2);
-                    SNK_CHECK(32);
-                },
-                snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-                    SNK_FRAME(void);
-                    // L34: print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
-                    snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-                    snakehead::str tmp_2 = snakehead::exception_str(e);
-                    snakehead::shadow::root<11>(snk_roots_, tmp_2);
-                    SNK_CHECK(34);
-                    std::variant<snakehead::Int, std::monostate> snk_h_part_operand_34_81 = snakehead::os_error_errno(e);
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_part_operand_34_81);
-                    SNK_CHECK(34);
-                    snakehead::Int snk_h_part_chosen_34_81 = snk_h_part_operand_34_81.index() != 1 && *std::get_if<0>(&snk_h_part_operand_34_81) != 0 ? *std::get_if<0>(&snk_h_part_operand_34_81) : snakehead::Int(0);
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_part_operand_34_81);
-                    snakehead::shadow::unroot<12>(snk_roots_);
-                    snakehead::str strerror_1 = ::snk::os::strerror(snk_h_part_chosen_34_81);
-                    snakehead::shadow::root<13>(snk_roots_, strerror_1);
-                    SNK_CHECK(34);
-                    snakehead::str shown_3 = ::snk::os_realpath::shown(tmp_2.replace(strerror_1, "..."),
-                                                                       base);
-                    snakehead::shadow::root<13>(snk_roots_, strerror_1);
-                    snakehead::shadow::unroot<13>(snk_roots_);
-                    snakehead::shadow::unroot<11>(snk_roots_);
-                    SNK_CHECK(34);
-                    snakehead::print("  strict", snk_u_1, shown_3);
-                    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-                    snakehead::shadow::unroot<10>(snk_roots_);
-                    SNK_CHECK(34);
-                }));
-            SNK_PASS
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L36: print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
-                    snakehead::str realpath_3 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                          snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", p)},
-                                                                          std::variant<::snk::snakehead_osbase::AllowMissing*,
-                                                                          bool>{std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
-                    snakehead::shadow::root<8>(snk_roots_, p);
-                    SNK_CHECK(36);
-                    snakehead::str shown_4 = ::snk::os_realpath::shown(realpath_3, base);
-                    SNK_CHECK(36);
-                    snakehead::print("  missing", shown_4);
-                    SNK_CHECK(36);
-                },
-                snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-                    SNK_FRAME(void);
-                    // L38: print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
-                    snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<14>(snk_roots_, snk_u_2);
-                    snakehead::str tmp_3 = snakehead::exception_str(e);
-                    snakehead::shadow::root<15>(snk_roots_, tmp_3);
-                    SNK_CHECK(38);
-                    std::variant<snakehead::Int, std::monostate> snk_h_part_operand_38_82 = snakehead::os_error_errno(e);
-                    snakehead::shadow::root<16>(snk_roots_, snk_h_part_operand_38_82);
-                    SNK_CHECK(38);
-                    snakehead::Int snk_h_part_chosen_38_82 = snk_h_part_operand_38_82.index() != 1 && *std::get_if<0>(&snk_h_part_operand_38_82) != 0 ? *std::get_if<0>(&snk_h_part_operand_38_82) : snakehead::Int(0);
-                    snakehead::shadow::root<16>(snk_roots_, snk_h_part_operand_38_82);
-                    snakehead::shadow::unroot<16>(snk_roots_);
-                    snakehead::str strerror_2 = ::snk::os::strerror(snk_h_part_chosen_38_82);
-                    snakehead::shadow::root<17>(snk_roots_, strerror_2);
-                    SNK_CHECK(38);
-                    snakehead::str shown_5 = ::snk::os_realpath::shown(tmp_3.replace(strerror_2, "..."),
-                                                                       base);
-                    snakehead::shadow::root<17>(snk_roots_, strerror_2);
-                    snakehead::shadow::unroot<17>(snk_roots_);
-                    snakehead::shadow::unroot<15>(snk_roots_);
-                    SNK_CHECK(38);
-                    snakehead::print("  missing", snk_u_2, shown_5);
-                    snakehead::shadow::root<14>(snk_roots_, snk_u_2);
-                    snakehead::shadow::unroot<14>(snk_roots_);
-                    SNK_CHECK(38);
-                }));
-            SNK_PASS
+            str snk_u = py::repr(p);  SNK_KEEP(snk_u, p);
+            str realpath_1 = ::snk::os::path::realpath(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    py::format(os_realpath::ROOT, "/", p)},
+                    std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{
+                    std::in_place_index<1>, false});  SNK_KEEP(p); SNK_CHECK(30);
+            str shown_1 = os_realpath::shown(realpath_1, base);  SNK_CHECK(30);
+            py::print(snk_u, shown_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(30);
+            SNK_TRY {
+                // L32: print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True),
+                //         base))
+                str realpath_2 = ::snk::os::path::realpath(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        py::format(os_realpath::ROOT, "/", p)},
+                        std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{
+                        std::in_place_index<1>, true});  SNK_KEEP(p); SNK_CHECK(32);
+                str shown_2 = os_realpath::shown(realpath_2, base);  SNK_CHECK(32);
+                py::print("  strict", shown_2);  SNK_CHECK(32);
+            } SNK_EXCEPT(OSError, e) {
+                // L34: print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno
+                //         or 0), "..."), base))
+                str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1);
+                str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK(34);
+                Optional<Int> part_operand = py::os_error_errno(e);
+                        SNK_KEEP(part_operand); SNK_CHECK(34);
+                Int part_chosen = py::truthy(part_operand) ? *part_operand : Int(0);
+                        SNK_KEEP(part_operand); SNK_DROP(part_operand);
+                str strerror_1 = ::snk::os::strerror(part_chosen);
+                        SNK_KEEP(strerror_1); SNK_CHECK(34);
+                str shown_3 = os_realpath::shown(tmp_2.replace(strerror_1, "..."), base);
+                        SNK_KEEP(strerror_1); SNK_DROP(strerror_1, tmp_2); SNK_CHECK(34);
+                py::print("  strict", snk_u_1, shown_3);
+                        SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(34);
+            } SNK_END_TRY
+            SNK_TRY {
+                // L36: print("  missing", shown(os.path.realpath(ROOT + "/" + p,
+                //         strict=os.path.ALLOW_MISSING), base))
+                str realpath_3 = ::snk::os::path::realpath(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        py::format(os_realpath::ROOT, "/", p)},
+                        std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{
+                        std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
+                        SNK_KEEP(p); SNK_CHECK(36);
+                str shown_4 = os_realpath::shown(realpath_3, base);  SNK_CHECK(36);
+                py::print("  missing", shown_4);  SNK_CHECK(36);
+            } SNK_EXCEPT(OSError, e) {
+                // L38: print("  missing", type(e).__name__,
+                //         shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+                str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2);
+                str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK(38);
+                Optional<Int> part_operand_2 = py::os_error_errno(e);
+                        SNK_KEEP(part_operand_2); SNK_CHECK(38);
+                Int part_chosen_2 = py::truthy(part_operand_2) ? *part_operand_2 : Int(0);
+                        SNK_KEEP(part_operand_2); SNK_DROP(part_operand_2);
+                str strerror_2 = ::snk::os::strerror(part_chosen_2);
+                        SNK_KEEP(strerror_2); SNK_CHECK(38);
+                str shown_5 = os_realpath::shown(tmp_3.replace(strerror_2, "..."), base);
+                        SNK_KEEP(strerror_2); SNK_DROP(strerror_2, tmp_3); SNK_CHECK(38);
+                py::print("  missing", snk_u_2, shown_5);
+                        SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK(38);
+            } SNK_END_TRY
         }
     }
-    snakehead::shadow::unroot<6>(snk_roots_);
-    ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
-                          snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT}, false,
-                          nullptr);
-    SNK_CHECK(39);
+            SNK_DROP(base);
+    ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, os_realpath::ROOT}, false, nullptr);  SNK_CHECK(39);
 }
 
 // os_realpath.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "os_realpath.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::snakehead_sys::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
     ::snk::io::snk_h_init();
-    ::snk::os::snk_h_init();
-    SNK_CHECK(3);
-    ::snk::shutil::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::os_realpath::ROOT = snakehead::stored_global<snakehead::str>("build/os_realpath.tmp");
-    ::snk::os_realpath::LINKS = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, snakehead::str>>>([] {
-        static constexpr std::pair<snakehead::TextRow, snakehead::TextRow> snk_rows_[] = {
+
+    ::snk::os::snk_h_init();  SNK_CHECK(3);
+    ::snk::shutil::snk_h_init();  SNK_CHECK(4);
+
+    os_realpath::ROOT = py::stored_global<str>("build/os_realpath.tmp");
+    os_realpath::LINKS = py::stored_global<list<std::pair<str, str>>>([] {
+        static constexpr std::pair<py::TextRow, py::TextRow> snk_rows_[] = {
             {"file", "to_file"},
             {"dir", "to_dir"},
             {"none", "broken"},
@@ -279,10 +195,10 @@ void snk_h_top()
             {".", "here"},
             {"to_file/..", "through"},
         };
-        return snakehead::of_rows<snakehead::list<std::pair<snakehead::str, snakehead::str>>>(snk_rows_);
+        return py::of_rows<list<std::pair<str, str>>>(snk_rows_);
     }());
-    ::snk::os_realpath::PATHS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    os_realpath::PATHS = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "to_file",
             "to_dir/deep",
@@ -305,37 +221,45 @@ void snk_h_top()
             "through",
             "dir/deep/../../to_dir/deep",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
-    ::snk::os_realpath::main();
-    SNK_CHECK(42);
+
+    os_realpath::main();  SNK_CHECK(42);
 }
 
-// The module's initialisation (os_realpath.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_realpath.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L1: """os.path.realpath() with strict= of each kind, on a system with symbolic links.""" import os import shutil import sys ROOT = "build/os_realpath.tmp" LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"), ("to_dir/", "slashed"), ("none/x/..", "up"), (".", "here"), ("to_file/..", "through")] PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/", "to_file/x", "slashed/deep/", "up", "here/here/to_dir", "through", "dir/deep/../../to_dir/deep"] def shown(p: str, base: str) -> str:
+// L1: """os.path.realpath() with strict= of each kind, on a system with symbolic links.""" import
+//         os import shutil import sys ROOT = "build/os_realpath.tmp" LINKS = [("file", "to_file"),
+//         ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"),
+//         ("dir/../to_file", "around"), ("to_dir/", "slashed"), ("none/x/..", "up"), (".", "here"),
+//         ("to_file/..", "through")] PATHS = ["", "to_file", "to_dir/deep", "to_dir/none",
+//         "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.",
+//         "file/..", "to_file/", "to_file/x", "slashed/deep/", "up", "here/here/to_dir", "through",
+//         "dir/deep/../../to_dir/deep"] def shown(p: str, base: str) -> str:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::os_realpath::snk_h_init();
-    SNK_CHECK(1);
+
+    os_realpath::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::os_realpath

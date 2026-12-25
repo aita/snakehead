@@ -5,4 +5,4 @@ def load(name: str) -> None: may raise UnicodeEncodeError, ValueError, Recursion
 def main() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, TypeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, TypeError, KeyboardInterrupt; may allocate
-cpp-interface 68a25a997ada9cc82cde3f43e182be72
+cpp-interface 366a19e9fcae9fa6256020055f6070c0

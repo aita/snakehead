@@ -1,56 +1,54 @@
 snakehead-sourcemap 1
 file int_low_bits.cppm int_low_bits.py
 0 80 main()
-24 11 class Rng:
+33 11 class Rng:
 file int_low_bits.impl.cpp int_low_bits.py
 0 80 main()
-24 12 def __init__(self, seed: int) -> None:
-26 13 self.state = seed & 0x7FFFFFFF
-30 15 def below(self, n: int) -> int:
-34 16 self.state = (self.state * 1103515245 + 12345) & 0x7FFFFFFF
-36 17 return self.state % n
-f 31 39 15 below
-54 20 def masked(a: int, b: int) -> list[int]:
-59 21 return [
-f 55 72 20 masked
-75 38 def remainders(a: int, b: int) -> list[int]:
+30 12 def __init__(self, seed: int) -> None:
+32 13 self.state = seed & 0x7FFFFFFF
+36 15 def below(self, n: int) -> int:
+40 16 self.state = (self.state * 1103515245 + 12345) & 0x7FFFFFFF
+44 17 return self.state % n
+f 37 47 15 below
+50 20 def masked(a: int, b: int) -> list[int]:
+54 21 return [
+f 51 73 20 masked
+76 38 def remainders(a: int, b: int) -> list[int]:
 80 39 return [(a + b) % 2, (a * b) % 256, (a - b) % 2**32, (a * 3) % 2**63, (a * b) % 2**64, (a * b) % 2**70,
-f 76 90 38 remainders
-93 43 def widths(a: int, b: int) -> tuple[u8, i32, u32, u64]:
+f 77 92 38 remainders
+95 43 def widths(a: int, b: int) -> tuple[u8, i32, u32, u64]:
 99 44 return (u8(a + b), i32(a * b), u32(a * b + 1), u64(a * b - 1))
-f 95 103 43 widths
-106 47 def shifted(a: int, n: int) -> int:
-111 48 return (a << n) & 0xFFFFFFFF
-f 107 114 47 shifted
-118 51 def one_value(a: int) -> int:
-120 53 low = a & 0xFF
-121 54 high = (a >> 8) & 0xFF
-123 55 return low * 256 + high - (low if low > high else 0)
-127 58 def main() -> None:
-140 59 for a in VALUES:
-147 60 for b in (3, -5, 2**62 - 1, -(2**63), 2**70 + 1):
-158 61 print(a, b, masked(a, b), remainders(a, b))
-170 62 print(widths(a, b), one_value(a))
-182 63 print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
-204 64 try:
-208 65 print(shifted(1, -1))
-l 205 213
-217 67 print("ValueError:", e)
-l 214 225
-226 64 try:
-227 68 rng = Rng(2**80 + 99)
-231 69 xs = [3, 1, 4, 1, 5]
-234 70 print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
-256 71 print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-277 72 try:
-280 73 rng.below(0)
-l 278 282
-285 75 print("ZeroDivisionError:", rng.state)
-l 283 288
-289 72 try:
-290 76 print((2**100 + 7) & 0xFF, -1 % 2**64, 10**30 % 2**64)
-f 128 295 58 main
-298 7 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
-f 299 327 1 <module>
-349 58 def main() -> None:
-354 80 main()
+f 96 106 43 widths
+109 47 def shifted(a: int, n: int) -> int:
+114 48 return (a << n) & 0xFFFFFFFF
+f 110 117 47 shifted
+121 51 def one_value(a: int) -> int:
+123 53 low = a & 0xFF
+124 54 high = (a >> 8) & 0xFF
+126 55 return low * 256 + high - (low if low > high else 0)
+130 58 def main() -> None:
+141 59 for a in VALUES:
+144 60 for b in (3, -5, 2**62 - 1, -(2**63), 2**70 + 1):
+153 61 print(a, b, masked(a, b), remainders(a, b))
+159 62 print(widths(a, b), one_value(a))
+168 63 print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
+182 64 try:
+184 65 print(shifted(1, -1))
+l 183 186
+188 67 print("ValueError:", e)
+l 187 190
+191 68 rng = Rng(2**80 + 99)
+196 69 xs = [3, 1, 4, 1, 5]
+198 70 print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
+211 71 print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
+229 72 try:
+230 73 rng.below(0)
+l 230 231
+232 75 print("ZeroDivisionError:", rng.state)
+l 232 233
+234 76 print((2**100 + 7) & 0xFF, -1 % 2**64, 10**30 % 2**64)
+f 131 239 58 main
+242 7 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
+f 243 276 1 <module>
+299 58 def main() -> None:
+304 80 main()

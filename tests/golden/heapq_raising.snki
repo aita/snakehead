@@ -18,4 +18,4 @@ def grown(how: str, n: int) -> None: may raise KeyboardInterrupt, ValueError, Re
 def main() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, RuntimeError, TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-cpp-interface 7034c570d5dd33e21af97600c5c4b1e5
+cpp-interface d2f1182aa950d2672057598e6c0c9cf9

@@ -20,255 +20,144 @@ import calendar;
 
 namespace snk::std_calendar {
 
-void Marked::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::calendar::TextCalendar::trace_fields(t);
-}
+using py::ValueError, py::list, py::str;
 
-const snakehead::GcType Marked::gc_type{sizeof(Marked), &snakehead::trace_object<Marked>,
-                                        ::snk::calendar::TextCalendar::gc_type.finalize, false, 0,
-                                        &Marked::descriptor};
-const snakehead::Descriptor Marked::descriptor{"Marked", &::snk::calendar::TextCalendar::descriptor,
-                                               &Marked::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Marked"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Marked>, 2,
-                                               snakehead::ancestors<::snk::calendar::Calendar,
-                                               ::snk::calendar::TextCalendar>};
+constexpr const char* snk_file_ = "std_calendar.py";
 
 // L11: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_calendar.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 11, void);
+    SNK_ROOTS((str) month_1, (Int) snk_u_2, (Int) snk_u_3, (list<Int>) comp,
+            (::snk::calendar::TextCalendar*) sunday, (Int) timegm_1, (Int) timegm_2, (Int) snk_u_4,
+            (list<Int>) comp_2, (Int) d,
+            (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1, (str) value_1,
+            (str) value_2, (str) tmp_1, (Int) print_arg1);
+
     // L12: print(calendar.month(2024, 2), end="")
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, ::snk::calendar::TextCalendar*, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              ::snk::calendar::Calendar_iterweekdays*, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::Int);
-    snakehead::str month_1 = ::snk::calendar::month(2024, 2, 0, 0);
-    snakehead::shadow::root<0>(snk_roots_, month_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::print_with(" ", "", month_1);
-    snakehead::shadow::root<0>(snk_roots_, month_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    // L13: print(calendar.isleap(1900), calendar.isleap(2000), calendar.leapdays(1900, 2025), calendar.monthrange(2024, 2)[1])
+    str month_1 = ::snk::calendar::month(2024, 2, 0, 0);  SNK_KEEP(month_1); SNK_CHECK_GC(12);
+    py::print_with(" ", "", month_1);  SNK_KEEP(month_1); SNK_DROP(month_1); SNK_CHECK_GC(12);
+    // L13: print(calendar.isleap(1900), calendar.isleap(2000), calendar.leapdays(1900, 2025),
+    //         calendar.monthrange(2024, 2)[1])
     bool snk_u = ::snk::calendar::isleap(1900);
     bool snk_u_1 = ::snk::calendar::isleap(2000);
-    snakehead::Int snk_u_2 = ::snk::calendar::leapdays(1900, 2025);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_2);
-    std::pair<snakehead::Int, snakehead::Int> monthrange_1 = ::snk::calendar::monthrange(2024, 2);
-    SNK_CHECK(13);
-    snakehead::Int snk_u_3 = std::get<1>(monthrange_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_3);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_3);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    Int snk_u_2 = ::snk::calendar::leapdays(1900, 2025);  SNK_KEEP(snk_u_2);
+    std::pair<Int, Int> monthrange_1 = ::snk::calendar::monthrange(2024, 2);  SNK_CHECK(13);
+    Int snk_u_3 = std::get<1>(monthrange_1);  SNK_KEEP(snk_u_3); SNK_GC();
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2, snk_u_3); SNK_CHECK_GC(13);
     // L14: print([int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
-    snakehead::list<snakehead::Int> snk_h_comp_14_10;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_14_10);
-    for (std::int64_t snk_h_v_m_14_10 = 1; snk_h_v_m_14_10 < 13; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(14);
-        const std::int64_t snk_h_v_m_14_10_end_1 = snakehead::range_block_end(snk_h_v_m_14_10, 13,
-                                                                              1);
-        for (; snk_h_v_m_14_10 < snk_h_v_m_14_10_end_1; snk_h_v_m_14_10++) {
-            snakehead::shadow::safe_point();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t m = 1; m < 13; ) {  SNK_GC_POLL(14);
+        const std::int64_t m_end_1 = py::range_block_end(m, 13, 1);
+        for (; m < m_end_1; m++) {  SNK_GC();
             // L14: [int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
-            snakehead::Int weekday_1 = ::snk::calendar::weekday(2024,
-                                                                snakehead::small(snk_h_v_m_14_10),
-                                                                1);
-            SNK_CHECK(14);
-            snk_h_comp_14_10.append(weekday_1);
+            Int weekday_1 = ::snk::calendar::weekday(2024, py::small(m), 1);  SNK_CHECK(14);
+            comp.append(weekday_1);
         }
     }
-    snakehead::print(snk_h_comp_14_10);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_14_10);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    ::snk::calendar::TextCalendar* sunday = snakehead::init(snakehead::make<::snk::calendar::TextCalendar>(),
-                                                            ::snk::calendar::SUNDAY);
-    snakehead::shadow::root<4>(snk_roots_, sunday);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(14);
+    ::snk::calendar::TextCalendar* sunday =
+            py::init(py::make<::snk::calendar::TextCalendar>(), ::snk::calendar::SUNDAY);
+            SNK_KEEP(sunday);
     // L16: print(sunday.formatmonth(2025, 8, w=3, l=2), end="")
-    snakehead::str formatmonth_1 = sunday->formatmonth(2025, 8, 3, 2);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(16);
-    snakehead::print_with(" ", "", formatmonth_1);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
+    str formatmonth_1 = sunday->formatmonth(2025, 8, 3, 2);  SNK_DROP(sunday); SNK_CHECK(16);
+    py::print_with(" ", "", formatmonth_1);  SNK_CHECK_GC(16);
     // L17: print(calendar.calendar(2025, m=4))
-    snakehead::str calendar_1 = ::snk::calendar::calendar(2025, 2, 1, 6, 4);
-    SNK_CHECK(17);
-    snakehead::print(calendar_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    str calendar_1 = ::snk::calendar::calendar(2025, 2, 1, 6, 4);  SNK_CHECK(17);
+    py::print(calendar_1);  SNK_CHECK_GC(17);
     // L18: print(calendar.HTMLCalendar().formatmonth(2023, 10))
-    snakehead::str formatmonth_2 = snakehead::init(snakehead::make<::snk::calendar::HTMLCalendar>(),
-                                                   0)->formatmonth(2023, 10, true);
-    SNK_CHECK(18);
-    snakehead::print(formatmonth_2);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    // L19: print(calendar.timegm((2024, 5, 6, 7, 8, 9)), calendar.timegm((1969, 12, 31, 23, 59, 59)))
-    snakehead::Int timegm_1 = ::snk::calendar::timegm(snakehead::box(std::tuple<snakehead::Int,
-                                                                     snakehead::Int, snakehead::Int,
-                                                                     snakehead::Int, snakehead::Int,
-                                                                     snakehead::Int>{2024, 5, 6, 7, 8, 9}));
-    snakehead::shadow::root<5>(snk_roots_, timegm_1);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::Int timegm_2 = ::snk::calendar::timegm(snakehead::box(std::tuple<snakehead::Int,
-                                                                     snakehead::Int, snakehead::Int,
-                                                                     snakehead::Int, snakehead::Int,
-                                                                     snakehead::Int>{1969, 12, 31, 23, 59, 59}));
-    snakehead::shadow::root<6>(snk_roots_, timegm_2);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::print(timegm_1, timegm_2);
-    snakehead::shadow::root<5>(snk_roots_, timegm_1);
-    snakehead::shadow::root<6>(snk_roots_, timegm_2);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    // L20: print(len(calendar.monthcalendar(2024, 2)), [d for d in calendar.Calendar(3).iterweekdays()])
-    snakehead::list<snakehead::Any> monthcalendar_1 = ::snk::calendar::monthcalendar(2024, 2);
-    SNK_CHECK(20);
-    snakehead::Int snk_u_4 = snakehead::len(monthcalendar_1);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
-    snakehead::list<snakehead::Int> snk_h_comp_20_48;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_20_48);
-    snakehead::Int snk_h_v_d_20_48;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
-    ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(snakehead::init(snakehead::make<::snk::calendar::Calendar>(),
-                                                                                                                                              3));
-    snakehead::shadow::root<10>(snk_roots_, Calendar_iterweekdays_1);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_d_20_48)) {
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(20);
-                snk_h_comp_20_48.append(snk_h_v_d_20_48);
-            }
-            snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
-            SNK_CHECK(20);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(Calendar_iterweekdays_1);
-            snakehead::shadow::root<10>(snk_roots_, Calendar_iterweekdays_1);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_u_4, snk_h_comp_20_48);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_20_48);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::calendar::monthrange(2024, 13);
-            SNK_CHECK(22);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L24: print(e)
-            snakehead::str value_1;
-            snakehead::shadow::root<11>(snk_roots_, value_1);
-            if (snakehead::is<::snk::calendar::IllegalMonthError>(e)) {
-                SNK_REQUIRE((snakehead::narrowed_ok<::snk::calendar::IllegalMonthError, snakehead::ValueError>(e, nullptr)),
-                            24);
-                snakehead::str _str_1 = snakehead::narrowed_cast<::snk::calendar::IllegalMonthError, snakehead::ValueError>(e)->str_();
-                SNK_CHECK(24);
-                snakehead::shadow::root<11>(snk_roots_, value_1 = _str_1);
+    str formatmonth_2 = py::init(py::make<::snk::calendar::HTMLCalendar>(), 0)->formatmonth(2023,
+            10, true);  SNK_CHECK(18);
+    py::print(formatmonth_2);  SNK_CHECK_GC(18);
+    // L19: print(calendar.timegm((2024, 5, 6, 7, 8, 9)), calendar.timegm((1969, 12, 31, 23, 59,
+    //         59)))
+    Int timegm_1 = ::snk::calendar::timegm(
+            py::box(std::tuple<Int, Int, Int, Int, Int, Int>{2024, 5, 6, 7, 8, 9}));
+            SNK_KEEP(timegm_1); SNK_CHECK_GC(19);
+    Int timegm_2 = ::snk::calendar::timegm(
+            py::box(std::tuple<Int, Int, Int, Int, Int, Int>{1969, 12, 31, 23, 59, 59}));
+            SNK_KEEP(timegm_2); SNK_CHECK_GC(19);
+    py::print(timegm_1, timegm_2);  SNK_KEEP(timegm_1, timegm_2); SNK_CHECK_GC(19);
+    // L20: print(len(calendar.monthcalendar(2024, 2)), [d for d in
+    //         calendar.Calendar(3).iterweekdays()])
+    list<Any> monthcalendar_1 = ::snk::calendar::monthcalendar(2024, 2);  SNK_CHECK(20);
+    Int snk_u_4 = py::len(monthcalendar_1);  SNK_KEEP(snk_u_4);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    Int d;  SNK_KEEP(d);
+    ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
+            py::make<::snk::calendar::Calendar_iterweekdays>(
+            py::init(py::make<::snk::calendar::Calendar>(), 3));  SNK_KEEP(Calendar_iterweekdays_1);
+    SNK_TRY {
+        while (Calendar_iterweekdays_1->snk_h_next(d)) {  SNK_KEEP(d); SNK_GC_POLL(20);
+            comp_2.append(d);
+        }
+                SNK_KEEP(d); SNK_CHECK(20);
+    } SNK_FINALLY {
+        py::close_generator(Calendar_iterweekdays_1);  SNK_KEEP(Calendar_iterweekdays_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
+    py::print(snk_u_4, comp_2);  SNK_KEEP(comp_2, snk_u_4); SNK_DROP(comp_2); SNK_CHECK_GC(20);
+    SNK_TRY {
+        ::snk::calendar::monthrange(2024, 13);  SNK_CHECK(22);
+    } SNK_EXCEPT(ValueError, e) {
+        // L24: print(e)
+        str value_1;  SNK_KEEP(value_1);
+        if (py::is<::snk::calendar::IllegalMonthError>(e)) {
+            SNK_REQUIRE(
+                    (py::narrowed_ok<::snk::calendar::IllegalMonthError, ValueError>(e, nullptr)),
+                    24);
+            str _str_1 = py::narrowed_cast<::snk::calendar::IllegalMonthError, ValueError>(e)->str_(
+                    );  SNK_CHECK(24);
+            value_1 = _str_1;  SNK_KEEP(value_1);
+        } else {
+            str value_2;  SNK_KEEP(value_2);
+            if (py::is<::snk::calendar::IllegalWeekdayError>(e)) {
+                SNK_REQUIRE(
+                        (py::narrowed_ok<::snk::calendar::IllegalWeekdayError, ValueError>(e,
+                        nullptr)), 24);
+                str _str_2 = py::narrowed_cast<::snk::calendar::IllegalWeekdayError, ValueError>(
+                        e)->str_();  SNK_CHECK(24);
+                value_2 = _str_2;  SNK_KEEP(value_2);
             } else {
-                snakehead::str value_2;
-                snakehead::shadow::root<12>(snk_roots_, value_2);
-                if (snakehead::is<::snk::calendar::IllegalWeekdayError>(e)) {
-                    SNK_REQUIRE((snakehead::narrowed_ok<::snk::calendar::IllegalWeekdayError, snakehead::ValueError>(e, nullptr)),
-                                24);
-                    snakehead::str _str_2 = snakehead::narrowed_cast<::snk::calendar::IllegalWeekdayError, snakehead::ValueError>(e)->str_();
-                    SNK_CHECK(24);
-                    snakehead::shadow::root<12>(snk_roots_, value_2 = _str_2);
-                } else {
-                    snakehead::str tmp_1 = snakehead::exception_own_str(e);
-                    snakehead::shadow::root<13>(snk_roots_, tmp_1);
-                    SNK_CHECK(24);
-                    snakehead::shadow::safe_point();
-                    snakehead::shadow::root<12>(snk_roots_, value_2 = tmp_1);
-                    snakehead::shadow::unroot<13>(snk_roots_);
-                }
-                snakehead::shadow::root<11>(snk_roots_, value_1 = value_2);
-                snakehead::shadow::unroot<12>(snk_roots_);
+                str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+                value_2 = tmp_1;  SNK_KEEP(value_2); SNK_DROP(tmp_1);
             }
-            snakehead::print(value_1);
-            snakehead::shadow::root<11>(snk_roots_, value_1);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(24);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::calendar::setfirstweekday(9);
-            SNK_CHECK(26);
-        },
-        snakehead::except<::snk::calendar::IllegalWeekdayError>([&](::snk::calendar::IllegalWeekdayError* e) {
-            SNK_FRAME(void);
-            // L28: print(e, e.weekday)
-            snakehead::Int snk_h_print_arg1_28_8 = e->weekday;
-            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_28_8);
-            snakehead::str snk_h_print_text0_28_8 = e->str_();
-            SNK_CHECK(28);
-            snakehead::print(snk_h_print_text0_28_8, snk_h_print_arg1_28_8);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_28_8);
-            SNK_CHECK(28);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+        }
+        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(24);
+    } SNK_END_TRY
+    SNK_TRY {
+        ::snk::calendar::setfirstweekday(9);  SNK_CHECK(26);
+    } SNK_EXCEPT(::snk::calendar::IllegalWeekdayError, e) {
+        // L28: print(e, e.weekday)
+        Int print_arg1 = e->weekday;  SNK_KEEP(print_arg1);
+        str print_text0 = e->str_();  SNK_CHECK(28);
+        py::print(print_text0, print_arg1);  SNK_KEEP(print_arg1); SNK_CHECK_GC(28);
+    } SNK_END_TRY
     // L29: print(Marked(6).formatweekheader(2))
-    snakehead::str formatweekheader_1 = snakehead::init(snakehead::make<Marked>(),
-                                                        6)->formatweekheader(2);
-    SNK_CHECK(29);
-    snakehead::print(formatweekheader_1);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
+    str formatweekheader_1 = py::init(py::make<Marked>(), 6)->formatweekheader(2);  SNK_CHECK(29);
+    py::print(formatweekheader_1);  SNK_CHECK_GC(29);
 }
 
 // std_calendar.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_calendar.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::calendar::snk_h_init();
-    SNK_CHECK(4);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::calendar::snk_h_init();  SNK_CHECK_GC(4);
 }
 
-// The module's initialisation (std_calendar.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_calendar.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -276,10 +165,23 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_calendar::snk_h_init();
-    SNK_CHECK(11);
-    ::snk::std_calendar::main();
-    SNK_CHECK(33);
+
+    std_calendar::snk_h_init();  SNK_CHECK(11);
+    std_calendar::main();  SNK_CHECK(33);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Marked::trace_fields(py::Tracer& t) const
+{
+    ::snk::calendar::TextCalendar::trace_fields(t);
+}
+
+const py::GcType Marked::gc_type{sizeof(Marked), &py::trace_object<Marked>,
+        ::snk::calendar::TextCalendar::gc_type.finalize, false, 0, &Marked::descriptor};
+const py::Descriptor Marked::descriptor{"Marked", &::snk::calendar::TextCalendar::descriptor,
+        &Marked::gc_type, "__main__", py::type_id("__main__", "Marked"), py::Kind::Class, 0,
+        py::object_offset_of<Marked>, 2,
+        py::ancestors<::snk::calendar::Calendar, ::snk::calendar::TextCalendar>};
 
 }  // namespace snk::std_calendar

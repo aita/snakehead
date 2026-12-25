@@ -18,51 +18,44 @@ import launch.parts;
 
 namespace snk::launch::snk_u_main {
 
+using py::str;
+
+constexpr const char* snk_file_ = "launch/__main__.py";
+
 // L6: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "launch/__main__.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::launch::snk_h_init();
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    ::snk::launch::parts::snk_h_init();
-    SNK_CHECK(7);
-    ::snk::launch::snk_h_init();
-    SNK_CHECK(8);
+    SNK_DEF("main", 6, void);
+
+    ::snk::launch::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::launch::parts::snk_h_init();  SNK_CHECK(7);
+    ::snk::launch::snk_h_init();  SNK_CHECK(8);
     // L9: print(describe(2), launch.STEPS)
-    snakehead::str describe_1 = ::snk::launch::parts::describe(2);
-    SNK_CHECK(9);
-    snakehead::print(describe_1, ::snk::launch::STEPS);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
+    str describe_1 = ::snk::launch::parts::describe(2);  SNK_CHECK(9);
+    py::print(describe_1, ::snk::launch::STEPS);  SNK_CHECK_GC(9);
 }
 
 // launch/__main__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "launch/__main__.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::launch::snk_h_init();
-    SNK_CHECK(1);
-    snakehead::shadow::safe_point();
-    snakehead::print("launch.__main__: starts");
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::launch::snk_h_init();  SNK_CHECK_GC(1);
+    py::print("launch.__main__: starts");  SNK_GC();
 }
 
-// The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -70,10 +63,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::launch::snk_u_main::snk_h_init();
-    SNK_CHECK(6);
-    ::snk::launch::snk_u_main::main();
-    SNK_CHECK(13);
+
+    snk_u_main::snk_h_init();  SNK_CHECK(6);
+    snk_u_main::main();  SNK_CHECK(13);
 }
 
 }  // namespace snk::launch::snk_u_main

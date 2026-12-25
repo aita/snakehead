@@ -19,9 +19,9 @@ import snakehead;
 namespace snk::colors {
 
 // L15: def mix(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int mix(snakehead::Int a, snakehead::Int b)
+SNK_SMALL Int mix(Int a, Int b)
 {
-    return snakehead::own::add<1>(a * snakehead::Int(BASE_), b);
+    return py::own::add<1>(a * Int(BASE_), b);
 }
 
 }  // namespace snk::colors

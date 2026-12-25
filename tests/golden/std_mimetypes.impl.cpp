@@ -23,42 +23,40 @@ import snakehead_files;
 
 namespace snk::std_mimetypes {
 
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
+using py::operator*;
+
+constexpr const char* snk_file_ = "std_mimetypes.py";
+
 // L7: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_mimetypes.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::mimetypes::MimeTypes>,
-              snakehead::stack<::snk::mimetypes::MimeTypes>,
-              snakehead::stack<::snk::mimetypes::MimeTypes>, snakehead::list<snakehead::str>,
-              ::snk::mimetypes::MimeTypes*, snakehead::str, std::pair<std::variant<snakehead::str,
-              std::monostate>, std::variant<snakehead::str, std::monostate>>,
-              std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>>, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::list<snakehead::str>, std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>, std::pair<std::variant<snakehead::str,
-              std::monostate>, std::variant<snakehead::str, std::monostate>>,
-              std::variant<snakehead::str, std::monostate>, std::pair<std::variant<snakehead::str,
-              std::monostate>, std::variant<snakehead::str, std::monostate>>,
-              std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>>, snakehead::list<snakehead::str>, ::snk::io::TextIOWrapper*,
-              ::snk::io::TextIOWrapper*, ::snk::mimetypes::MimeTypes*,
-              std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>>, std::pair<std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>>, snakehead::list<snakehead::str>,
-              std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>,
-              snakehead::str, snakehead::str, std::variant<snakehead::dict<snakehead::str,
-              snakehead::str>, std::monostate>, ::snk::mimetypes::MimeTypes*, snakehead::str,
-              snakehead::str, snakehead::str);
-    snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj;
-    snakehead::shadow::root<0>(snk_roots_, mimetypes_obj);
-    snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, mimetypes_obj_1);
-    snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_2;
-    snakehead::shadow::root<2>(snk_roots_, mimetypes_obj_2);
-    snakehead::list<snakehead::str> urls = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    SNK_DEF("main", 7, void);
+    SNK_ROOTS((py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj,
+            (py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj_1,
+            (py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj_2, (list<str>) urls,
+            (::snk::mimetypes::MimeTypes*) types, (str) url,
+            (std::pair<Optional<str>, Optional<str>>) guess_type_1,
+            (std::pair<Optional<str>, Optional<str>>) guess_type_2, (py::shadow::ErasedWide) held,
+            (str) t, (list<str>) snk_u, (Optional<str>) guess_extension_1,
+            (Optional<str>) guess_extension_2,
+            (std::pair<Optional<str>, Optional<str>>) guess_type_3,
+            (Optional<str>) guess_extension_3,
+            (std::pair<Optional<str>, Optional<str>>) guess_type_4,
+            (std::pair<Optional<str>, Optional<str>>) guess_file_type_2,
+            (list<str>) guess_all_extensions_2, (::snk::io::TextIOWrapper*) tmp_1,
+            (::snk::io::TextIOWrapper*) f, (::snk::mimetypes::MimeTypes*) db,
+            (std::pair<Optional<str>, Optional<str>>) guess_type_6,
+            (std::pair<Optional<str>, Optional<str>>) guess_type_7,
+            (list<str>) guess_all_extensions_3, (Optional<dict<str, str>>) made, (str) item_1,
+            (str) item_2, (Optional<dict<str, str>>) read_mime_types_1,
+            (::snk::mimetypes::MimeTypes*) mimetypes_1, (str) item_3, (str) item_4, (str) item_5);
+
+    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj;  SNK_KEEP(mimetypes_obj);
+    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_1;  SNK_KEEP(mimetypes_obj_1);
+    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_2;  SNK_KEEP(mimetypes_obj_2);
+    list<str> urls = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "a.html",
             "a.HTML",
             "x.tar.gz",
@@ -85,294 +83,183 @@ void main()
             "a.json.br",
             "mailto:x@y.z",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-    }();
-    snakehead::shadow::root<3>(snk_roots_, urls);
-    ::snk::mimetypes::MimeTypes* types = snakehead::init_rooted(mimetypes_obj.make(),
-                                                                std::variant<snakehead::list<snakehead::str>,
-                                                                std::monostate>{std::in_place_index<1>},
-                                                                true);
-    snakehead::shadow::root<4>(snk_roots_, types);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    for (snakehead::str url : urls) {
-        snakehead::shadow::root<5>(snk_roots_, url);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(13);
-        // L14: print(url, types.guess_type(url), types.guess_type(url, False), types.guess_file_type(url))
-        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_1 = types->guess_type(url,
-                                                                                                                                               true);
-        snakehead::shadow::root<6>(snk_roots_, guess_type_1);
-        SNK_CHECK(14);
-        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_2 = types->guess_type(url,
-                                                                                                                                               false);
-        snakehead::shadow::root<7>(snk_roots_, guess_type_2);
-        SNK_CHECK(14);
-        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_file_type_1 = types->guess_file_type(url,
-                                                                                                                                                         true);
-        SNK_CHECK(14);
-        snakehead::print(url, guess_type_1, guess_type_2, guess_file_type_1);
-        snakehead::shadow::root<6>(snk_roots_, guess_type_1);
-        snakehead::shadow::root<7>(snk_roots_, guess_type_2);
-        snakehead::shadow::root<5>(snk_roots_, url);
-        snakehead::shadow::unroot<6>(snk_roots_);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(14);
+        return py::of_rows<list<str>>(snk_rows_);
+    }();  SNK_KEEP(urls);
+    ::snk::mimetypes::MimeTypes* types =
+            py::init_rooted(mimetypes_obj.make(), Optional<list<str>>{py::nothing}, true);
+            SNK_KEEP(types); SNK_CHECK_GC(12);
+    for (str url : urls) {  SNK_KEEP(url); SNK_GC_POLL(13);
+        // L14: print(url, types.guess_type(url), types.guess_type(url, False),
+        //         types.guess_file_type(url))
+        std::pair<Optional<str>, Optional<str>> guess_type_1 = types->guess_type(url, true);
+                SNK_KEEP(guess_type_1); SNK_CHECK(14);
+        std::pair<Optional<str>, Optional<str>> guess_type_2 = types->guess_type(url, false);
+                SNK_KEEP(guess_type_2); SNK_CHECK(14);
+        std::pair<Optional<str>, Optional<str>> guess_file_type_1 =
+                types->guess_file_type(url, true);  SNK_CHECK(14);
+        py::print(url, guess_type_1, guess_type_2, guess_file_type_1);
+                SNK_KEEP(guess_type_1, guess_type_2, url); SNK_DROP(guess_type_1, guess_type_2);
+                SNK_CHECK(14);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_DROP(urls);
     {
-        auto&& snk_held_49 = snakehead::list<snakehead::str>{"text/html", "TEXT/PLAIN", "image/jpg",
-                                                             "application/octet-stream",
-                                                             "nope/nope", "text/javascript"};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_49);
-        for (snakehead::str t : snk_held_49) {
-            snakehead::shadow::root<9>(snk_roots_, t);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(15);
-            // L16: print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t), types.guess_extension(t, False))
-            snakehead::list<snakehead::str> guess_all_extensions_1 = types->guess_all_extensions(t,
-                                                                                                 true);
-            SNK_CHECK(16);
-            snakehead::list<snakehead::str> snk_u = snakehead::sorted(guess_all_extensions_1,
-                                                                      false);
-            snakehead::shadow::root<10>(snk_roots_, snk_u);
-            std::variant<snakehead::str, std::monostate> guess_extension_1 = types->guess_extension(t,
-                                                                                                    true);
-            snakehead::shadow::root<11>(snk_roots_, guess_extension_1);
-            SNK_CHECK(16);
-            std::variant<snakehead::str, std::monostate> guess_extension_2 = types->guess_extension(t,
-                                                                                                    false);
-            snakehead::shadow::root<12>(snk_roots_, guess_extension_2);
-            SNK_CHECK(16);
-            snakehead::print(t, snk_u, ::snk::std_mimetypes::union_text_(guess_extension_1),
-                             ::snk::std_mimetypes::union_text_(guess_extension_2));
-            snakehead::shadow::root<10>(snk_roots_, snk_u);
-            snakehead::shadow::root<9>(snk_roots_, t);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(16);
+        auto&& held = list<str>{"text/html", "TEXT/PLAIN", "image/jpg", "application/octet-stream",
+                "nope/nope", "text/javascript"};  SNK_KEEP(held);
+        for (str t : held) {  SNK_KEEP(t); SNK_GC_POLL(15);
+            // L16: print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t),
+            //         types.guess_extension(t, False))
+            list<str> guess_all_extensions_1 = types->guess_all_extensions(t, true);  SNK_CHECK(16);
+            list<str> snk_u = py::sorted(guess_all_extensions_1, false);  SNK_KEEP(snk_u);
+            Optional<str> guess_extension_1 = types->guess_extension(t, true);
+                    SNK_KEEP(guess_extension_1); SNK_CHECK(16);
+            Optional<str> guess_extension_2 = types->guess_extension(t, false);
+                    SNK_KEEP(guess_extension_2); SNK_CHECK(16);
+            py::print(t, snk_u, std_mimetypes::union_text_(guess_extension_1),
+                    std_mimetypes::union_text_(guess_extension_2));
+                    SNK_KEEP(snk_u, t); SNK_DROP(guess_extension_1, guess_extension_2, snk_u);
+                    SNK_CHECK(16);
         }
     }
-    ::snk::mimetypes::add_type("application/x-mine", ".mine", true);
-    SNK_CHECK(17);
+    ::snk::mimetypes::add_type("application/x-mine", ".mine", true);  SNK_CHECK(17);
     // L18: print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
-    //            mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_3 = ::snk::mimetypes::guess_type("f.mine",
-                                                                                                                                                      true);
-    snakehead::shadow::root<13>(snk_roots_, guess_type_3);
-    SNK_CHECK(18);
-    std::variant<snakehead::str, std::monostate> guess_extension_3 = ::snk::mimetypes::guess_extension("application/x-mine",
-                                                                                                       true);
-    snakehead::shadow::root<14>(snk_roots_, guess_extension_3);
-    SNK_CHECK(18);
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_4 = ::snk::mimetypes::guess_type("f.mine",
-                                                                                                                                                      false);
-    snakehead::shadow::root<15>(snk_roots_, guess_type_4);
-    SNK_CHECK(19);
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_file_type_2 = ::snk::mimetypes::guess_file_type("a/f.mine",
-                                                                                                                                                                true);
-    snakehead::shadow::root<16>(snk_roots_, guess_file_type_2);
-    SNK_CHECK(19);
-    snakehead::list<snakehead::str> guess_all_extensions_2 = ::snk::mimetypes::guess_all_extensions("application/x-mine",
-                                                                                                    true);
-    snakehead::shadow::root<17>(snk_roots_, guess_all_extensions_2);
-    SNK_CHECK(19);
-    snakehead::print(guess_type_3, ::snk::std_mimetypes::union_text_(guess_extension_3),
-            snakehead::line_arg(guess_type_4), guess_file_type_2, guess_all_extensions_2);
-    snakehead::shadow::root<17>(snk_roots_, guess_all_extensions_2);
-    snakehead::shadow::root<16>(snk_roots_, guess_file_type_2);
-    snakehead::shadow::root<13>(snk_roots_, guess_type_3);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
-                        snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
-    SNK_CHECK(20);
+    //            mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"),
+    //         mimetypes.guess_all_extensions("application/x-mine"))
+    std::pair<Optional<str>, Optional<str>> guess_type_3 =
+            ::snk::mimetypes::guess_type("f.mine", true);  SNK_KEEP(guess_type_3); SNK_CHECK(18);
+    Optional<str> guess_extension_3 = ::snk::mimetypes::guess_extension("application/x-mine", true);
+            SNK_KEEP(guess_extension_3); SNK_CHECK(18);
+    std::pair<Optional<str>, Optional<str>> guess_type_4 =
+            ::snk::mimetypes::guess_type("f.mine", false);  SNK_KEEP(guess_type_4); SNK_CHECK(19);
+    std::pair<Optional<str>, Optional<str>> guess_file_type_2 =
+            ::snk::mimetypes::guess_file_type("a/f.mine", true);
+            SNK_KEEP(guess_file_type_2); SNK_CHECK(19);
+    list<str> guess_all_extensions_2 =
+            ::snk::mimetypes::guess_all_extensions("application/x-mine", true);
+            SNK_KEEP(guess_all_extensions_2); SNK_CHECK(19);
+    py::print(guess_type_3, std_mimetypes::union_text_(guess_extension_3),
+            py::line_arg(guess_type_4), guess_file_type_2, guess_all_extensions_2);
+            SNK_KEEP(guess_all_extensions_2, guess_file_type_2, guess_type_3);
+            SNK_DROP(guess_all_extensions_2, guess_extension_3, guess_file_type_2, guess_type_3);
+            SNK_DROP(guess_type_4); SNK_CHECK_GC(19);
+    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            "build"}, 511, true);  SNK_CHECK(20);
     // L21: with open("build/std_mimetypes.types", "w") as f:
     //          f.write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n")
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                                                                                                             snakehead::Int,
-                                                                                                                                                                             snakehead::str>{std::in_place_index<2>, "build/std_mimetypes.types"},
-                                                                                                                                                                             "w",
-                                                                                                                                                                             -1,
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             std::variant<snakehead::str,
-                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                                                                                                             true);
-    SNK_CHECK(21);
-    ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
-                                                                    "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<18>(snk_roots_, tmp_1);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 21, tmp_1, [&](::snk::io::TextIOWrapper* f) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<19>(snk_roots_, f);
-        f->write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n");
-        SNK_CHECK(22);
-    });
-    SNK_PASS
-    ::snk::mimetypes::MimeTypes* db = snakehead::init_rooted(mimetypes_obj_1.make(),
-                                                             std::variant<snakehead::list<snakehead::str>,
-                                                             std::monostate>{std::in_place_index<1>},
-                                                             true);
-    snakehead::shadow::root<20>(snk_roots_, db);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
+            ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, "build/std_mimetypes.types"}, "w", -1,
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            true);  SNK_CHECK(21);
+    ::snk::io::TextIOWrapper* tmp_1 =
+            py::overload_member<4>(open_1, "open", "TextIOWrapper",
+            "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    SNK_WITH(tmp_1, 21, ::snk::io::TextIOWrapper* f) {
+                SNK_KEEP(f);
+        f->write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n");  SNK_CHECK(22);
+    } SNK_END_WITH  SNK_PASS();
+    ::snk::mimetypes::MimeTypes* db =
+            py::init_rooted(mimetypes_obj_1.make(), Optional<list<str>>{py::nothing}, true);
+            SNK_KEEP(db); SNK_CHECK_GC(23);
     // L24: print(db.guess_type("a.foo"))
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_5 = db->guess_type("a.foo",
-                                                                                                                                        true);
-    SNK_CHECK(24);
-    snakehead::print(guess_type_5);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    db->read("build/std_mimetypes.types", true);
-    SNK_CHECK(25);
-    // L26: print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_6 = db->guess_type("a.foo",
-                                                                                                                                        true);
-    snakehead::shadow::root<21>(snk_roots_, guess_type_6);
-    SNK_CHECK(26);
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_7 = db->guess_type("a.bar",
-                                                                                                                                        true);
-    snakehead::shadow::root<22>(snk_roots_, guess_type_7);
-    SNK_CHECK(26);
-    snakehead::list<snakehead::str> guess_all_extensions_3 = db->guess_all_extensions("text/x-foo",
-                                                                                      true);
-    snakehead::shadow::root<23>(snk_roots_, guess_all_extensions_3);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::print(guess_type_6, guess_type_7, snakehead::sorted(guess_all_extensions_3, false));
-    snakehead::shadow::root<23>(snk_roots_, guess_all_extensions_3);
-    snakehead::shadow::root<21>(snk_roots_, guess_type_6);
-    snakehead::shadow::root<22>(snk_roots_, guess_type_7);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> made = ::snk::mimetypes::read_mime_types("build/std_mimetypes.types");
-    snakehead::shadow::root<24>(snk_roots_, made);
-    SNK_CHECK(27);
-    if (made.index() != 1) {
+    std::pair<Optional<str>, Optional<str>> guess_type_5 = db->guess_type("a.foo", true);
+            SNK_CHECK(24);
+    py::print(guess_type_5);  SNK_CHECK_GC(24);
+    db->read("build/std_mimetypes.types", true);  SNK_CHECK(25);
+    // L26: print(db.guess_type("a.foo"), db.guess_type("a.bar"),
+    //         sorted(db.guess_all_extensions("text/x-foo")))
+    std::pair<Optional<str>, Optional<str>> guess_type_6 = db->guess_type("a.foo", true);
+            SNK_KEEP(guess_type_6); SNK_CHECK(26);
+    std::pair<Optional<str>, Optional<str>> guess_type_7 = db->guess_type("a.bar", true);
+            SNK_KEEP(guess_type_7); SNK_CHECK(26);
+    list<str> guess_all_extensions_3 = db->guess_all_extensions("text/x-foo", true);
+            SNK_KEEP(guess_all_extensions_3); SNK_DROP(db); SNK_CHECK(26);
+    py::print(guess_type_6, guess_type_7, py::sorted(guess_all_extensions_3, false));
+            SNK_KEEP(guess_all_extensions_3, guess_type_6, guess_type_7);
+            SNK_DROP(guess_all_extensions_3, guess_type_6, guess_type_7); SNK_CHECK_GC(26);
+    Optional<dict<str, str>> made = ::snk::mimetypes::read_mime_types("build/std_mimetypes.types");
+            SNK_KEEP(made); SNK_CHECK(27);
+    if (made != none) {
         // L29: print(made[".foo"], made[".html"])
-        snakehead::str item_1{};
-        SNK_REQUIRE((*std::get_if<0>(&made)).item(".foo", item_1), 29);
-        snakehead::shadow::root<25>(snk_roots_, item_1);
-        snakehead::shadow::root<24>(snk_roots_, made);
-        snakehead::shadow::safe_point();
-        snakehead::str item_2{};
-        SNK_REQUIRE((*std::get_if<0>(&made)).item(".html", item_2), 29);
-        snakehead::shadow::root<26>(snk_roots_, item_2);
-        snakehead::shadow::root<24>(snk_roots_, made);
-        snakehead::shadow::safe_point();
-        snakehead::print(item_1, item_2);
-        snakehead::shadow::root<25>(snk_roots_, item_1);
-        snakehead::shadow::root<26>(snk_roots_, item_2);
-        snakehead::shadow::unroot<25>(snk_roots_);
-        snakehead::shadow::unroot<26>(snk_roots_);
-        SNK_CHECK(29);
-        snakehead::shadow::safe_point();
+        str item_1{};
+        SNK_REQUIRE((*made).item(".foo", item_1), 29);  SNK_KEEP(item_1, made); SNK_GC();
+        str item_2{};
+        SNK_REQUIRE((*made).item(".html", item_2), 29);  SNK_KEEP(item_2, made); SNK_GC();
+        py::print(item_1, item_2);
+                SNK_KEEP(item_1, item_2); SNK_DROP(item_1, item_2); SNK_CHECK_GC(29);
     }
-    snakehead::shadow::unroot<24>(snk_roots_);
+            SNK_DROP(made);
     // L30: print(mimetypes.read_mime_types("does-not-exist"))
-    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> read_mime_types_1 = ::snk::mimetypes::read_mime_types("does-not-exist");
-    snakehead::shadow::root<27>(snk_roots_, read_mime_types_1);
-    SNK_CHECK(30);
-    snakehead::print(::snk::std_mimetypes::union_text_(read_mime_types_1));
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    // L31: print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
-    ::snk::mimetypes::MimeTypes* mimetypes_1 = snakehead::init_rooted(mimetypes_obj_2.make(),
-                                                                      std::variant<snakehead::list<snakehead::str>,
-                                                                      std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::str>{"build/std_mimetypes.types"}},
-                                                                      false);
-    snakehead::shadow::root<28>(snk_roots_, mimetypes_1);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_8 = mimetypes_1->guess_type("a.bar",
-                                                                                                                                                 false);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    SNK_CHECK(31);
-    snakehead::print(guess_type_8);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    ::snk::mimetypes::init(std::variant<snakehead::list<snakehead::str>,
-                           std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(32);
-    // L33: print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
+    Optional<dict<str, str>> read_mime_types_1 =
+            ::snk::mimetypes::read_mime_types("does-not-exist");
+            SNK_KEEP(read_mime_types_1); SNK_CHECK(30);
+    py::print(std_mimetypes::union_text_(read_mime_types_1));
+            SNK_DROP(read_mime_types_1); SNK_CHECK_GC(30);
+    // L31: print(mimetypes.MimeTypes(["build/std_mimetypes.types"],
+    //         strict=False).guess_type("a.bar", strict=False))
+    ::snk::mimetypes::MimeTypes* mimetypes_1 =
+            py::init_rooted(mimetypes_obj_2.make(),
+            Optional<list<str>>{py::some, list<str>{"build/std_mimetypes.types"}}, false);
+            SNK_KEEP(mimetypes_1); SNK_CHECK_GC(31);
+    std::pair<Optional<str>, Optional<str>> guess_type_8 = mimetypes_1->guess_type("a.bar", false);
+            SNK_DROP(mimetypes_1); SNK_CHECK(31);
+    py::print(guess_type_8);  SNK_CHECK_GC(31);
+    ::snk::mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK(32);
+    // L33: print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"],
+    //         mimetypes.suffix_map[".tgz"],
     //            mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
     bool snk_u_1 = ::snk::mimetypes::inited;
-    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");
-    snakehead::shadow::safe_point();
-    snakehead::str item_3{};
-    SNK_REQUIRE(::snk::mimetypes::encodings_map.item(".gz", item_3), 33);
-    snakehead::shadow::root<29>(snk_roots_, item_3);
-    snakehead::str item_4{};
-    SNK_REQUIRE(::snk::mimetypes::suffix_map.item(".tgz", item_4), 33);
-    snakehead::shadow::root<30>(snk_roots_, item_4);
-    snakehead::str item_5{};
-    SNK_REQUIRE(::snk::mimetypes::common_types.item(".pic", item_5), 34);
-    snakehead::shadow::root<31>(snk_roots_, item_5);
-    snakehead::print(snk_u_1, snk_u_2, item_3, item_4,
-            snakehead::line_arg(item_5), snakehead::len(::snk::mimetypes::knownfiles));
-    snakehead::shadow::root<29>(snk_roots_, item_3);
-    snakehead::shadow::root<30>(snk_roots_, item_4);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
-                      snakehead::str>{std::in_place_index<1>, "build/std_mimetypes.types"});
-    SNK_CHECK(36);
+    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");  SNK_GC();
+    str item_3{};
+    SNK_REQUIRE(::snk::mimetypes::encodings_map.item(".gz", item_3), 33);  SNK_KEEP(item_3);
+    str item_4{};
+    SNK_REQUIRE(::snk::mimetypes::suffix_map.item(".tgz", item_4), 33);  SNK_KEEP(item_4);
+    str item_5{};
+    SNK_REQUIRE(::snk::mimetypes::common_types.item(".pic", item_5), 34);  SNK_KEEP(item_5);
+    py::print(snk_u_1, snk_u_2, item_3, item_4,
+            py::line_arg(item_5), py::len(::snk::mimetypes::knownfiles));
+            SNK_KEEP(item_3, item_4); SNK_DROP(item_3, item_4, item_5); SNK_CHECK_GC(34);
+
+    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            "build/std_mimetypes.types"});  SNK_CHECK(36);
 }
 
 // std_mimetypes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_mimetypes.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::io::snk_h_init();
-    ::snk::mimetypes::snk_h_init();
-    SNK_CHECK(3);
-    snakehead::shadow::safe_point();
-    ::snk::os::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::std_mimetypes::main();
-    SNK_CHECK(39);
+
+    ::snk::mimetypes::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::os::snk_h_init();  SNK_CHECK(4);
+
+    std_mimetypes::main();  SNK_CHECK(39);
 }
 
-// The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L1: """mimetypes: the guesses, both ways, and files of the mime.types form.""" import mimetypes import os def main() -> None:
+// L1: """mimetypes: the guesses, both ways, and files of the mime.types form.""" import mimetypes
+//         import os def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_mimetypes::snk_h_init();
-    SNK_CHECK(1);
+
+    std_mimetypes::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::std_mimetypes

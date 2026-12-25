@@ -21,127 +21,76 @@ import snakehead;
 
 namespace snk::tuple_values {
 
-// (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
-{
-    return x == snk_h_other.x && y == snk_h_other.y;
-}
+using py::list, py::str, py::tuple_of;
 
-void Point::trace_fields(snakehead::Tracer& t) const
+constexpr const char* snk_file_ = "tuple_values.py";
+
+// (the __eq__ @dataclass generates)
+bool Point::eq_(const Point& other) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    return x == other.x && y == other.y;
 }
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
 
 // L14: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "tuple_values.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{3, 1, 2};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>,
-              snakehead::tuple_of<snakehead::Int>, snakehead::tuple_of<snakehead::str>,
-              snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>>,
-              std::pair<snakehead::Int, snakehead::Int>, std::pair<bool, bool>, std::pair<Point,
-              Point>, std::pair<snakehead::str, snakehead::str>, std::pair<snakehead::Int,
-              snakehead::Int>, std::pair<snakehead::Int, snakehead::Int>, std::pair<double, double>,
-              std::pair<double, double>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::tuple_of<snakehead::Int> t = snakehead::to_tuple(xs);
-    snakehead::shadow::root<1>(snk_roots_, t);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::safe_point();
-    snakehead::print(t, snakehead::len(t), t[0], t[-1], t.contains(1), t.contains(4),
-                     !t.contains(4));
-    snakehead::shadow::root<1>(snk_roots_, t);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    xs.append(9);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(t, snakehead::len(t));
-    snakehead::shadow::root<1>(snk_roots_, t);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::tuple_of<snakehead::str> words = snakehead::to_tuple(snakehead::list<snakehead::str>{"a",
-                                                                                                    "b"});
-    snakehead::shadow::root<2>(snk_roots_, words);
-    snakehead::shadow::safe_point();
-    snakehead::print(words, words.contains("b"), words.contains("z"));
-    snakehead::shadow::root<2>(snk_roots_, words);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>> pairs = snakehead::to_tuple(snakehead::list<std::pair<snakehead::Int,
-                                                                                               snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{3, 4}});
-    snakehead::shadow::root<3>(snk_roots_, pairs);
-    snakehead::shadow::safe_point();
-    snakehead::print(pairs, pairs.contains(std::pair<snakehead::Int, snakehead::Int>{3, 4}),
-                     snakehead::len(pairs));
-    snakehead::shadow::root<3>(snk_roots_, pairs);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    std::pair<snakehead::Int, snakehead::Int> u = std::pair<snakehead::Int, snakehead::Int>{1, 2};
-    snakehead::shadow::root<4>(snk_roots_, u);
-    snakehead::print(u, snakehead::py_contains(u, 1),
-                     snakehead::py_eq(std::pair<snakehead::Int, snakehead::Int>{1, 2}, u),
-                     std::tuple<>{});
-    snakehead::shadow::root<4>(snk_roots_, u);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 14, void);
+
+    list<Int> xs{3, 1, 2};
+            SNK_ROOTS(xs, (tuple_of<Int>) t, (tuple_of<str>) words,
+                    (tuple_of<std::pair<Int, Int>>) pairs, (std::pair<Int, Int>) u,
+                    (std::pair<bool, bool>) flags, (std::pair<Point, Point>) points,
+                    (std::pair<str, str>) letters, (std::pair<Int, Int>) p, (std::pair<Int, Int>) q,
+                    (std::pair<double, double>) f, (std::pair<double, double>) g);
+    tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t, xs); SNK_GC();
+    py::print(t, py::len(t), t[0], t[-1], t.contains(1), t.contains(4), !t.contains(4));
+            SNK_KEEP(t); SNK_CHECK_GC(17);
+    xs.append(9);  SNK_DROP(xs);
+    py::print(t, py::len(t));  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(19);
+    tuple_of<str> words = py::to_tuple(list<str>{"a", "b"});  SNK_KEEP(words); SNK_GC();
+    py::print(words, words.contains("b"), words.contains("z"));
+            SNK_KEEP(words); SNK_DROP(words); SNK_CHECK_GC(21);
+    tuple_of<std::pair<Int, Int>> pairs =
+            py::to_tuple(list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
+            std::pair<Int, Int>{3, 4}});  SNK_KEEP(pairs); SNK_GC();
+    py::print(pairs, pairs.contains(std::pair<Int, Int>{3, 4}), py::len(pairs));
+            SNK_KEEP(pairs); SNK_DROP(pairs); SNK_CHECK_GC(23);
+    std::pair<Int, Int> u = std::pair<Int, Int>{1, 2};  SNK_KEEP(u);
+    py::print(u, py::py_contains(u, 1), py::py_eq(std::pair<Int, Int>{1, 2}, u), std::tuple<>{});
+            SNK_KEEP(u); SNK_DROP(u); SNK_CHECK_GC(26);
     std::int64_t one = 1;
-    std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};
-    snakehead::shadow::root<5>(snk_roots_, flags);
+    std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};  SNK_KEEP(flags);
     std::pair<Point, Point> points = std::pair<Point, Point>{Point{1, 1}, Point{2, 2}};
-    snakehead::shadow::root<6>(snk_roots_, points);
-    std::pair<snakehead::str, snakehead::str> letters = std::pair<snakehead::str, snakehead::str>{"a",
-                                                                                                  "b"};
-    snakehead::shadow::root<7>(snk_roots_, letters);
+            SNK_KEEP(points);
+    std::pair<str, str> letters = std::pair<str, str>{"a", "b"};  SNK_KEEP(letters);
     bool off = false;
-    snakehead::print(one == 1 || one == 1 || one == 1, snakehead::py_contains(letters, "x"),
-                     snakehead::py_contains(flags, true), snakehead::py_contains(flags, off),
-                     false);
-    snakehead::shadow::root<5>(snk_roots_, flags);
-    snakehead::shadow::root<7>(snk_roots_, letters);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::py_contains(points, Point{2, 2}),
-                     snakehead::py_contains(points, Point{3, 3}));
-    snakehead::shadow::root<6>(snk_roots_, points);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
-    std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{1, 2};
-    snakehead::shadow::root<8>(snk_roots_, p);
-    std::pair<snakehead::Int, snakehead::Int> q = std::pair<snakehead::Int, snakehead::Int>{1, 3};
-    snakehead::shadow::root<9>(snk_roots_, q);
-    snakehead::print(p < q, p <= q, q > p, q >= p, p < std::pair<snakehead::Int,
-                     snakehead::Int>{1, 2}, p <= std::pair<snakehead::Int, snakehead::Int>{1, 2});
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(std::pair<snakehead::str, bool>{"a", true} < std::pair<snakehead::str,
-                     bool>{"b", false}, std::pair<snakehead::Int, std::pair<snakehead::Int,
-                     snakehead::Int>>{1, std::pair<snakehead::Int, snakehead::Int>{2, 3}} < std::pair<snakehead::Int,
-                     std::pair<snakehead::Int,
-                     snakehead::Int>>{1, std::pair<snakehead::Int, snakehead::Int>{2, 4}},
-                     std::pair<snakehead::Int, snakehead::str>{1, "b"} > std::pair<snakehead::Int,
-                     snakehead::str>{1, "a"});
-    snakehead::shadow::safe_point();
-    std::pair<double, double> f = std::pair<double, double>{1.5, 2.5};
-    snakehead::shadow::root<10>(snk_roots_, f);
-    std::pair<double, double> g = std::pair<double, double>{1.5, 3.5};
-    snakehead::shadow::root<11>(snk_roots_, g);
-    snakehead::print(f < g, f <= f, g > f);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::safe_point();
+    py::print(one == 1 || one == 1 || one == 1, py::py_contains(letters, "x"),
+            py::py_contains(flags, true), py::py_contains(flags, off), false);
+            SNK_KEEP(flags, letters); SNK_DROP(flags, letters); SNK_GC();
+    py::print(py::py_contains(points, Point{2, 2}), py::py_contains(points, Point{3, 3}));
+            SNK_KEEP(points); SNK_DROP(points); SNK_GC();
+    std::pair<Int, Int> p = std::pair<Int, Int>{1, 2};  SNK_KEEP(p);
+    std::pair<Int, Int> q = std::pair<Int, Int>{1, 3};  SNK_KEEP(q);
+    py::print(p < q, p <= q, q > p, q >= p, p < std::pair<Int, Int>{1, 2},
+            p <= std::pair<Int, Int>{1, 2});  SNK_DROP(p, q); SNK_GC();
+    py::print(std::pair<str, bool>{"a", true} < std::pair<str, bool>{"b", false},
+            std::pair<Int, std::pair<Int, Int>>{1, std::pair<Int, Int>{2, 3}} <
+            std::pair<Int, std::pair<Int, Int>>{1, std::pair<Int, Int>{2, 4}},
+            std::pair<Int, str>{1, "b"} > std::pair<Int, str>{1, "a"});  SNK_GC();
+    std::pair<double, double> f = std::pair<double, double>{1.5, 2.5};  SNK_KEEP(f);
+    std::pair<double, double> g = std::pair<double, double>{1.5, 3.5};  SNK_KEEP(g);
+    py::print(f < g, f <= f, g > f);  SNK_DROP(f, g); SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Point::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+}
+
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
 }  // namespace snk::tuple_values

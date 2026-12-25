@@ -17,60 +17,56 @@ import cyclepkg;
 
 namespace snk::cyclepkg::units {
 
+constexpr const char* snk_file_ = "cyclepkg/units.py";
+
 // L7: def __init__(self, name: str) -> None:
-SNK_SMALL void Unit::init_(snakehead::str name)
+SNK_SMALL void Unit::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L10: def place(self, w: world.World) -> None:
 SNK_SMALL void Unit::place(::snk::cyclepkg::world::World* w)
 {
-    static constexpr snakehead::Function fn_{"place", "cyclepkg/units.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(w));
-    snakehead::shadow::root<0>(snk_roots_, w);
-    w->add(this);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("place", 10, void);  SNK_ROOTS(w);
 
-void Unit::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
+    w->add(this);  SNK_DROP(w); SNK_GC();
 }
-
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"cyclepkg.units.Unit", nullptr, &Unit::gc_type,
-                                             "cyclepkg.units",
-                                             snakehead::type_id("cyclepkg.units", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // cyclepkg/units.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "cyclepkg/units.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::cyclepkg::world::snk_h_init();
-    SNK_CHECK(3);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::cyclepkg::world::snk_h_init();  SNK_CHECK(3);
 }
 
-// The module's initialisation (cyclepkg/units.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (cyclepkg/units.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Unit::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+}
+
+const py::GcType Unit::gc_type{sizeof(Unit), &py::trace_object<Unit>, nullptr, false, 0,
+        &Unit::descriptor};
+const py::Descriptor Unit::descriptor{"cyclepkg.units.Unit", nullptr, &Unit::gc_type,
+        "cyclepkg.units", py::type_id("cyclepkg.units", "Unit"), py::Kind::Class, 0,
+        py::object_offset_of<Unit>};
 
 }  // namespace snk::cyclepkg::units

@@ -19,242 +19,175 @@ import snakehead;
 namespace snk::generic_hashed {
 
 // (the __repr__ @dataclass generates)
-snakehead::str Key::repr_() const
+str Key::repr_() const
 {
-    return snakehead::format("Key(n=", n, ")");
+    return py::format("Key(n=", n, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Key::eq_(const Key& snk_h_other) const
+bool Key::eq_(const Key& other) const
 {
-    return n == snk_h_other.n;
+    return n == other.n;
 }
-
-void Key::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-const snakehead::Descriptor Key::descriptor{"Key", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Key"),
-                                            snakehead::Kind::Value};
 
 // (the __init__ @dataclass generates)
-void Other::init_(snakehead::str s, const Key& k)
+void Other::init_(str s, const Key& k)
 {
-    this->s = snakehead::stored<snakehead::str>(this, s);
-    this->k = snakehead::stored<Key>(this, k);
+    this->s = py::stored<str>(this, s);
+    this->k = py::stored<Key>(this, k);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Other::repr_() const
+str Other::repr_() const
 {
-    const auto snk_h_text_k = k.repr_();
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Other(s=", snakehead::repr(s), ", k=", snk_h_text_k, ")");
+    const auto text_k = k.repr_();
+    if (py::raised())
+        return str();
+    return py::format("Other(s=", py::repr(s), ", k=", text_k, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Other::eq_(const Other* snk_h_other) const
+bool Other::eq_(const Other* other) const
 {
-    return this == snk_h_other || s == snk_h_other->s && k.eq_(snk_h_other->k);
+    return this == other || s == other->s && k.eq_(other->k);
 }
-
-void Other::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->k);
-}
-
-const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>, nullptr,
-                                       false, 0, &Other::descriptor};
-const snakehead::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Other"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Other>};
-
-void P::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
-const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "P"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<P>};
-
-void Q::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Q"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<Q>};
-
-void R::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
-const snakehead::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "R"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<R>};
-
-void Rows::trace_fields(snakehead::Tracer& t) const
-{
-    Mid<Q*>::trace_fields(t);
-}
-
-const snakehead::GcType Rows::gc_type{sizeof(Rows), &snakehead::trace_object<Rows>,
-                                      Mid<Q*>::gc_type.finalize, false, 0, &Rows::descriptor};
-const snakehead::Descriptor Rows::descriptor{"Rows", &Mid<Q*>::descriptor, &Rows::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Rows"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Rows>, 2,
-                                             snakehead::ancestors<Repo<Q*, snakehead::Int>,
-                                             Mid<Q*>>};
-
-void Keys::trace_fields(snakehead::Tracer& t) const
-{
-    Repo<Other*, snakehead::str>::trace_fields(t);
-}
-
-const snakehead::GcType Keys::gc_type{sizeof(Keys), &snakehead::trace_object<Keys>, Repo<Other*,
-                                      snakehead::str>::gc_type.finalize, false, 0,
-                                      &Keys::descriptor};
-const snakehead::Descriptor Keys::descriptor{"Keys", &Repo<Other*, snakehead::str>::descriptor,
-                                             &Keys::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Keys"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Keys>, 1,
-                                             snakehead::ancestors<Repo<Other*, snakehead::str>>};
 
 // generic_hashed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "generic_hashed.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L76: print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, Rows*,
-              snakehead::Int, snakehead::Int, Keys*, snakehead::Int, snakehead::Int, snakehead::Int,
-              Bag<P*>*, snakehead::Int);
-    snakehead::Int uniq_1 = ::snk::generic_hashed::uniq<Key>(snakehead::list<Key>{Key{1}, Key{1},
-                                                                                  Key{2}});
-    snakehead::shadow::root<0>(snk_roots_, uniq_1);
-    SNK_CHECK(76);
-    snakehead::shadow::safe_point();
-    snakehead::Int uniq_2 = ::snk::generic_hashed::uniq<P*>(snakehead::list<P*>{snakehead::make<P>(),
-                                                                                snakehead::make<P>()});
-    snakehead::shadow::root<1>(snk_roots_, uniq_2);
-    SNK_CHECK(76);
-    snakehead::Int outer_1 = ::snk::generic_hashed::outer<R*>(snakehead::make<R>(),
-                                                              snakehead::make<R>());
-    snakehead::shadow::root<2>(snk_roots_, outer_1);
-    SNK_CHECK(76);
-    snakehead::Int outer_2 = ::snk::generic_hashed::outer<Key>(Key{1}, Key{1});
-    SNK_CHECK(76);
-    snakehead::print(uniq_1, uniq_2, outer_1, outer_2);
-    snakehead::shadow::root<2>(snk_roots_, outer_1);
-    snakehead::shadow::root<0>(snk_roots_, uniq_1);
-    snakehead::shadow::root<1>(snk_roots_, uniq_2);
-    SNK_CHECK(76);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Int) uniq_1, (Int) uniq_2, (Int) outer_1, (Rows*) rows_1, (Int) put_1, (Int) put_2,
+            (Keys*) keys_1, (Int) put_4, (Int) put_5, (Int) put_6, (Bag<P*>*) bag_1, (Int) add_1);
+
+    // L76: print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1),
+    //         Key(1)))
+
+    Int uniq_1 = generic_hashed::uniq<Key>(list<Key>{Key{1}, Key{1}, Key{2}});
+            SNK_KEEP(uniq_1); SNK_CHECK_GC(76);
+    Int uniq_2 = generic_hashed::uniq<P*>(list<P*>{py::make<P>(), py::make<P>()});
+            SNK_KEEP(uniq_2); SNK_CHECK(76);
+    Int outer_1 = generic_hashed::outer<R*>(py::make<R>(), py::make<R>());
+            SNK_KEEP(outer_1); SNK_CHECK(76);
+    Int outer_2 = generic_hashed::outer<Key>(Key{1}, Key{1});  SNK_CHECK(76);
+    py::print(uniq_1, uniq_2, outer_1, outer_2);
+            SNK_KEEP(outer_1, uniq_1, uniq_2); SNK_CHECK_GC(76);
     // L77: rows = Rows()
-    Rows* rows_1 = snakehead::init_rooted(snakehead::make<Rows>());
-    snakehead::shadow::root<3>(snk_roots_, rows_1);
-    SNK_CHECK(77);
-    snakehead::shadow::safe_point();
-    ::snk::generic_hashed::rows = snakehead::stored_global<Rows*>(rows_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(77);
-    ::snk::generic_hashed::q = snakehead::stored_global<Q*>(snakehead::make<Q>());
+    Rows* rows_1 = py::init_rooted(py::make<Rows>());  SNK_KEEP(rows_1); SNK_CHECK_GC(77);
+    generic_hashed::rows = py::stored_global<Rows*>(rows_1);  SNK_DROP(rows_1); SNK_CHECK(77);
+    generic_hashed::q = py::stored_global<Q*>(py::make<Q>());
     // L79: print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
-    snakehead::Int put_1 = ::snk::generic_hashed::rows->put(::snk::generic_hashed::q, 1);
-    snakehead::shadow::root<4>(snk_roots_, put_1);
-    SNK_CHECK(79);
-    snakehead::Int put_2 = ::snk::generic_hashed::rows->put(::snk::generic_hashed::q, 2);
-    snakehead::shadow::root<5>(snk_roots_, put_2);
-    SNK_CHECK(79);
-    snakehead::Int put_3 = ::snk::generic_hashed::rows->put(snakehead::make<Q>(), 3);
-    SNK_CHECK(79);
-    snakehead::print(put_1, put_2, put_3);
-    snakehead::shadow::root<4>(snk_roots_, put_1);
-    snakehead::shadow::root<5>(snk_roots_, put_2);
-    SNK_CHECK(79);
-    snakehead::shadow::safe_point();
+    Int put_1 = generic_hashed::rows->put(generic_hashed::q, 1);  SNK_KEEP(put_1); SNK_CHECK(79);
+    Int put_2 = generic_hashed::rows->put(generic_hashed::q, 2);  SNK_KEEP(put_2); SNK_CHECK(79);
+    Int put_3 = generic_hashed::rows->put(py::make<Q>(), 3);  SNK_CHECK(79);
+    py::print(put_1, put_2, put_3);  SNK_KEEP(put_1, put_2); SNK_CHECK_GC(79);
     // L80: keys = Keys()
-    Keys* keys_1 = snakehead::init_rooted(snakehead::make<Keys>());
-    snakehead::shadow::root<6>(snk_roots_, keys_1);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
-    ::snk::generic_hashed::keys = snakehead::stored_global<Keys*>(keys_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(80);
-    // L81: print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
-    snakehead::Int put_4 = ::snk::generic_hashed::keys->put(snakehead::init_rooted(snakehead::make<Other>(), "a", Key{1}),
-                                                            "x");
-    snakehead::shadow::root<7>(snk_roots_, put_4);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    snakehead::Int put_5 = ::snk::generic_hashed::keys->put(snakehead::init_rooted(snakehead::make<Other>(), "a", Key{1}),
-                                                            "y");
-    snakehead::shadow::root<8>(snk_roots_, put_5);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    snakehead::Int put_6 = ::snk::generic_hashed::keys->put(snakehead::init_rooted(snakehead::make<Other>(), "a", Key{2}),
-                                                            "z");
-    snakehead::shadow::root<9>(snk_roots_, put_6);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    snakehead::print(put_4, put_5, put_6);
-    snakehead::shadow::root<7>(snk_roots_, put_4);
-    snakehead::shadow::root<8>(snk_roots_, put_5);
-    snakehead::shadow::root<9>(snk_roots_, put_6);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
+    Keys* keys_1 = py::init_rooted(py::make<Keys>());  SNK_KEEP(keys_1); SNK_CHECK_GC(80);
+    generic_hashed::keys = py::stored_global<Keys*>(keys_1);  SNK_DROP(keys_1); SNK_CHECK(80);
+    // L81: print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"),
+    //         keys.put(Other("a", Key(2)), "z"))
+    Int put_4 = generic_hashed::keys->put(py::init_rooted(py::make<Other>(), "a", Key{1}), "x");
+            SNK_KEEP(put_4); SNK_CHECK_GC(81);
+    Int put_5 = generic_hashed::keys->put(py::init_rooted(py::make<Other>(), "a", Key{1}), "y");
+            SNK_KEEP(put_5); SNK_CHECK_GC(81);
+    Int put_6 = generic_hashed::keys->put(py::init_rooted(py::make<Other>(), "a", Key{2}), "z");
+            SNK_KEEP(put_6); SNK_CHECK_GC(81);
+    py::print(put_4, put_5, put_6);  SNK_KEEP(put_4, put_5, put_6); SNK_CHECK_GC(81);
     // L82: bag: Bag[P] = Bag()
-    Bag<P*>* bag_1 = snakehead::init_rooted(snakehead::make<Bag<P*>>());
-    snakehead::shadow::root<10>(snk_roots_, bag_1);
-    SNK_CHECK(82);
-    snakehead::shadow::safe_point();
-    ::snk::generic_hashed::bag = snakehead::stored_global<Bag<P*>*>(bag_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(82);
+    Bag<P*>* bag_1 = py::init_rooted(py::make<Bag<P*>>());  SNK_KEEP(bag_1); SNK_CHECK_GC(82);
+    generic_hashed::bag = py::stored_global<Bag<P*>*>(bag_1);  SNK_DROP(bag_1); SNK_CHECK(82);
     // L83: print(bag.add(P()), bag.add(P()))
-    snakehead::Int add_1 = ::snk::generic_hashed::bag->add(snakehead::make<P>());
-    snakehead::shadow::root<11>(snk_roots_, add_1);
-    SNK_CHECK(83);
-    snakehead::Int add_2 = ::snk::generic_hashed::bag->add(snakehead::make<P>());
-    SNK_CHECK(83);
-    snakehead::print(add_1, add_2);
-    snakehead::shadow::root<11>(snk_roots_, add_1);
-    SNK_CHECK(83);
-    snakehead::shadow::safe_point();
+    Int add_1 = generic_hashed::bag->add(py::make<P>());  SNK_KEEP(add_1); SNK_CHECK(83);
+    Int add_2 = generic_hashed::bag->add(py::make<P>());  SNK_CHECK(83);
+    py::print(add_1, add_2);  SNK_KEEP(add_1); SNK_CHECK_GC(83);
 }
 
-// The module's initialisation (generic_hashed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (generic_hashed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L76: print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1))) rows = Rows() q = Q() print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3)) keys = Keys() print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z")) bag:
+// L76: print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1),
+//         Key(1))) rows = Rows() q = Q() print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
+//         keys = Keys() print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"),
+//         keys.put(Other("a", Key(2)), "z")) bag:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::generic_hashed::snk_h_init();
-    SNK_CHECK(76);
+
+    generic_hashed::snk_h_init();  SNK_CHECK(76);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Key::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::Descriptor Key::descriptor{"Key", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Value};
+
+void Other::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->s);
+    py::trace(t, this->k);
+}
+
+SNK_CLASS_TABLES(Other, "Other", "__main__");
+
+void P::trace_fields(py::Tracer&) const {}
+
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
+
+void Q::trace_fields(py::Tracer&) const {}
+
+const py::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>};
+
+void R::trace_fields(py::Tracer&) const {}
+
+const py::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
+const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>};
+
+void Rows::trace_fields(py::Tracer& t) const
+{
+    Mid<Q*>::trace_fields(t);
+}
+
+const py::GcType Rows::gc_type{sizeof(Rows), &py::trace_object<Rows>, Mid<Q*>::gc_type.finalize,
+        false, 0, &Rows::descriptor};
+const py::Descriptor Rows::descriptor{"Rows", &Mid<Q*>::descriptor, &Rows::gc_type, "__main__",
+        py::type_id("__main__", "Rows"), py::Kind::Class, 0, py::object_offset_of<Rows>, 2,
+        py::ancestors<Repo<Q*, Int>, Mid<Q*>>};
+
+void Keys::trace_fields(py::Tracer& t) const
+{
+    Repo<Other*, str>::trace_fields(t);
+}
+
+const py::GcType Keys::gc_type{sizeof(Keys), &py::trace_object<Keys>,
+        Repo<Other*, str>::gc_type.finalize, false, 0, &Keys::descriptor};
+const py::Descriptor Keys::descriptor{"Keys", &Repo<Other*, str>::descriptor, &Keys::gc_type,
+        "__main__", py::type_id("__main__", "Keys"), py::Kind::Class, 0, py::object_offset_of<Keys>,
+        1, py::ancestors<Repo<Other*, str>>};
 
 }  // namespace snk::generic_hashed

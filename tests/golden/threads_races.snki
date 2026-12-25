@@ -22,4 +22,4 @@ def counted() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError, UnicodeEncodeError; may allocate
-cpp-interface 43bab571fcae4dddcc95dbf455b006c2
+cpp-interface 142281c46f753ad9776c06ee857e34aa

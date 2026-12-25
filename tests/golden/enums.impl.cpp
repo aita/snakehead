@@ -7,7 +7,8 @@
 // Enums: members with int values, auto() or str values; .name and .value;
 // comparison by == and is; iteration in definition order; len(); dict keys and
 // set elements; fields of classes and dataclasses (a value one too); printing as CPython
-// does; IntEnum and StrEnum members as ints and strs; methods; State["NAME"]. The last line looks a member up by a value no member has (ValueError).
+// does; IntEnum and StrEnum members as ints and strs; methods; State["NAME"]. The last line looks a
+//         member up by a value no member has (ValueError).
 module;
 
 #include <array>
@@ -21,87 +22,55 @@ import snakehead;
 
 namespace snk::enums {
 
+using py::dict, py::list, py::set;
+
+constexpr const char* snk_file_ = "enums.py";
+
 // (the __init__ @dataclass generates)
-void Order::init_(snakehead::Int target, Mode mode)
+void Order::init_(Int target, Mode mode)
 {
-    this->target = snakehead::stored<snakehead::Int>(this, target);
+    this->target = py::stored<Int>(this, target);
     this->mode = mode;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Order::repr_() const
+str Order::repr_() const
 {
-    return snakehead::format("Order(target=", target, ", mode=", repr_text(mode), ")");
+    return py::format("Order(target=", target, ", mode=", repr_text(mode), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Order::str_()
+str Order::str_()
 {
     return repr_();
 }
 
-void Order::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->target);
-    snakehead::trace(t, this->mode);
-}
-
-const snakehead::GcType Order::gc_type{sizeof(Order), &snakehead::trace_object<Order>, nullptr,
-                                       false, 0, &Order::descriptor};
-const snakehead::Descriptor Order::descriptor{"Order", nullptr, &Order::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Order"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Order>};
-
-void Tile::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->kind);
-}
-const snakehead::Descriptor Tile::descriptor{"Tile", nullptr, nullptr, "__main__",
-                                             snakehead::type_id("__main__", "Tile"),
-                                             snakehead::Kind::Value};
-
 // L84: def __init__(self, name: str) -> None:
-SNK_SMALL void Unit::init_(snakehead::str name)
+SNK_SMALL void Unit::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    state_ = START;
-    hp = 3;
+    this->name = py::stored<str>(this, name);
+    this->state_ = START;
+    this->hp = 3;
 }
 
 // L89: def hit(self) -> None:
 SNK_SMALL void Unit::hit()
 {
-    if (state_ == State::DEAD) {
+    if (this->state_ == State::DEAD) {
         return;
     }
-    hp -= 1;
-    state_ = hp == 0 ? State::DEAD : State::ATTACKING;
+    this->hp -= 1;
+    this->state_ = this->hp == 0 ? State::DEAD : State::ATTACKING;
 }
-
-void Unit::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->state_);
-    snakehead::trace(t, this->hp);
-}
-
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // L60: def weight(n: int) -> int:
-SNK_SMALL snakehead::Int weight(snakehead::Int n)
+SNK_SMALL Int weight(Int n)
 {
     return n * 100;
 }
 
 // L64: def greet(s: str) -> str:
-SNK_SMALL snakehead::str greet(snakehead::str s)
+SNK_SMALL str greet(str s)
 {
     return "hi " + s;
 }
@@ -119,343 +88,196 @@ SNK_SMALL State next_state(State s)
 }
 
 // L104: def describe(s: State, m: Mode = Mode.SAFE) -> str:
-SNK_SMALL snakehead::str describe(State s, Mode m)
+SNK_SMALL str describe(State s, Mode m)
 {
-    static constexpr snakehead::Function fn_{"describe", "enums.py", 104};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("describe", 104, str);  SNK_ROOTS((str) value_1);
+
     // L105: return f"{s.name}={s.value} in {m.value} mode"
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str value_1 = snakehead::format(snakehead::str(enum_name_(s)), "=", enum_value_(s),
-                                               " in ", enum_value_(m), " mode");
-    snakehead::shadow::root<0>(snk_roots_, value_1);
-    SNK_CHECK(105);
-    snakehead::shadow::safe_point();
+    str value_1 = py::format(str(enum_name_(s)), "=", enum_value_(s), " in ", enum_value_(m),
+            " mode");  SNK_KEEP(value_1); SNK_CHECK_GC(105);
     return value_1;
 }
 
 // L108: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "enums.py", 108};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Unit>, snakehead::stack<Order>, State,
-              snakehead::shadow::ErasedWide, State, snakehead::str, Unit*, snakehead::dict<State,
-              snakehead::Int>, snakehead::shadow::ErasedWide, State, snakehead::set<Mode>, Order*,
-              Tile, snakehead::str, State, snakehead::Int, Level, snakehead::str, snakehead::str,
-              Dir, Dir, Dir, snakehead::str, snakehead::str, snakehead::str, Dir, Dir,
-              snakehead::Int, snakehead::str, snakehead::Int);
-    snakehead::stack<Unit> unit_obj;
-    snakehead::shadow::root<0>(snk_roots_, unit_obj);
-    snakehead::stack<Order> order_obj;
-    snakehead::shadow::root<1>(snk_roots_, order_obj);
-    State s = snakehead::unset<State>();
-    snakehead::shadow::root<2>(snk_roots_, s);
+    SNK_DEF("main", 108, void);
+    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Order>) order_obj, (State) s,
+            (py::shadow::ErasedWide) held, (State) s_item_1, (str) describe_1, (Unit*) u,
+            (dict<State, Int>) counts, (py::shadow::ErasedWide) held_2, (State) s_item_2,
+            (set<Mode>) seen, (Order*) o, (Tile) t, (str) snk_u, (State) snk_u_1,
+            (Int) Level_doubled_1, (Level) tmp_1, (str) tmp_2, (str) Color_shout_1, (Dir) d,
+            (Dir) Dir_turned_1, (Dir) Dir_opposite_1, (str) Dir_label_1, (str) Dir_label_2,
+            (str) name, (Dir) snk_u_2, (Dir) snk_u_3, (Int) snk_u_4, (str) value_1, (Int) value_2);
+
+    py::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
+    py::stack<Order> order_obj;  SNK_KEEP(order_obj);
+    State s = py::unset<State>();  SNK_KEEP(s);
     {
-        auto&& snk_held_1 = enum_members_(State{});
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (State s_item_1 : snk_held_1) {
-            snakehead::shadow::root<4>(snk_roots_, s_item_1);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, s = s_item_1);
-            SNK_SAFEPOINT(109);
-            snakehead::print(s, snakehead::str(repr_text(s)), snakehead::str(enum_name_(s)),
-                             enum_value_(s));
-            snakehead::shadow::root<2>(snk_roots_, s);
-            SNK_CHECK(110);
+        auto&& held = enum_members_(State{});  SNK_KEEP(held); SNK_GC();
+        for (State s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+            s = s_item_1;  SNK_KEEP(s); SNK_POLL(109);
+            py::print(s, str(repr_text(s)), str(enum_name_(s)), enum_value_(s));
+                    SNK_KEEP(s); SNK_CHECK(110);
         }
     }
-    snakehead::print(4, 2, enum_value_(State::DEAD));
-    SNK_CHECK(111);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::enums::next_state(State::IDLE),
-                     ::snk::enums::next_state(State::WALKING),
-                     ::snk::enums::next_state(State::DEAD));
-    snakehead::shadow::safe_point();
+    py::print(4, 2, enum_value_(State::DEAD));  SNK_CHECK_GC(111);
+    py::print(enums::next_state(State::IDLE), enums::next_state(State::WALKING),
+            enums::next_state(State::DEAD));  SNK_GC();
     // L113: print(describe(State.WALKING), describe(State.DEAD, Mode.FAST))
-    snakehead::str describe_1 = ::snk::enums::describe(State::WALKING, Mode::SAFE);
-    snakehead::shadow::root<5>(snk_roots_, describe_1);
-    SNK_CHECK(113);
-    snakehead::str describe_2 = ::snk::enums::describe(State::DEAD, Mode::FAST);
-    SNK_CHECK(113);
-    snakehead::print(describe_1, describe_2);
-    snakehead::shadow::root<5>(snk_roots_, describe_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(113);
-    snakehead::shadow::safe_point();
-    Unit* u = snakehead::init(unit_obj.make(), "orc");
-    snakehead::shadow::root<6>(snk_roots_, u);
-    snakehead::shadow::safe_point();
-    for (std::int64_t _ = 0; _ < 4; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(115);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
-        for (; _ < _end_1; _++) {
-            snakehead::shadow::safe_point();
+    str describe_1 = enums::describe(State::WALKING, Mode::SAFE);
+            SNK_KEEP(describe_1); SNK_CHECK(113);
+    str describe_2 = enums::describe(State::DEAD, Mode::FAST);  SNK_CHECK(113);
+    py::print(describe_1, describe_2);
+            SNK_KEEP(describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(113);
+    Unit* u = py::init(unit_obj.make(), "orc");  SNK_KEEP(u); SNK_GC();
+    for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(115);
+        const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
             u->hit();
-            snakehead::print(u->name, u->state_, u->hp);
-            SNK_CHECK(117);
+            py::print(u->name, u->state_, u->hp);  SNK_CHECK(117);
         }
     }
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::dict<State, snakehead::Int> counts;
-    snakehead::shadow::root<7>(snk_roots_, counts);
+            SNK_DROP(u);
+    dict<State, Int> counts;  SNK_KEEP(counts);
     {
-        auto&& snk_held_2 = snakehead::list<State>{State::IDLE, State::DEAD, State::IDLE,
-                                                   State::WALKING};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_2);
-        for (State s_item_2 : snk_held_2) {
-            snakehead::shadow::root<9>(snk_roots_, s_item_2);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, s = s_item_2);
-            SNK_SAFEPOINT(119);
-            counts.add_or(s, 0, 1);
-            snakehead::shadow::root<2>(snk_roots_, s);
+        auto&& held_2 = list<State>{State::IDLE, State::DEAD, State::IDLE, State::WALKING};
+                SNK_KEEP(held_2);
+        for (State s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+            s = s_item_2;  SNK_KEEP(s); SNK_POLL(119);
+            counts.add_or(s, 0, 1);  SNK_KEEP(s);
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::print(counts);
-    snakehead::shadow::root<7>(snk_roots_, counts);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(121);
-    snakehead::shadow::safe_point();
-    snakehead::set<Mode> seen = snakehead::set<Mode>{Mode::FAST};
-    snakehead::shadow::root<10>(snk_roots_, seen);
-    snakehead::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), snakehead::len(seen));
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::list<Mode>{Mode::SAFE, Mode::FAST},
-                     snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
-    SNK_CHECK(124);
-    snakehead::shadow::safe_point();
-    Order* o = snakehead::init_rooted(order_obj.make(), 7, Mode::FAST);
-    snakehead::shadow::root<11>(snk_roots_, o);
-    snakehead::shadow::safe_point();
+            SNK_DROP(s);
+    py::print(counts);  SNK_KEEP(counts); SNK_DROP(counts); SNK_CHECK_GC(121);
+    set<Mode> seen = set<Mode>{Mode::FAST};  SNK_KEEP(seen);
+    py::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), py::len(seen));
+            SNK_DROP(seen); SNK_GC();
+    py::print(list<Mode>{Mode::SAFE, Mode::FAST},
+            py::format(str(repr_text(Mode::FAST)), " ", Mode::SAFE));  SNK_CHECK_GC(124);
+    Order* o = py::init_rooted(order_obj.make(), 7, Mode::FAST);  SNK_KEEP(o); SNK_GC();
     // L126: print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
-    bool snk_h_print_arg1_126_4 = o->mode == Mode::FAST;
-    bool snk_h_print_arg2_126_4 = o->mode != Mode::SAFE;
-    snakehead::str snk_h_print_text0_126_4 = o->str_();
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(126);
-    snakehead::print(snk_h_print_text0_126_4, snk_h_print_arg1_126_4, snk_h_print_arg2_126_4);
-    SNK_CHECK(126);
-    snakehead::shadow::safe_point();
-    Tile t{2, Mode::SAFE};
-    snakehead::shadow::root<12>(snk_roots_, t);
-    snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(128);
-    snakehead::shadow::safe_point();
+    bool print_arg1 = o->mode == Mode::FAST;
+    bool print_arg2 = o->mode != Mode::SAFE;
+    str print_text0 = o->str_();  SNK_DROP(o); SNK_CHECK(126);
+    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(126);
+    Tile t{2, Mode::SAFE};  SNK_KEEP(t);
+    py::print(t.x, t.kind, t.kind == Mode::SAFE);  SNK_DROP(t); SNK_CHECK_GC(128);
     // L129: print(str(State.WALKING), State(10), Mode("safe"))
-    snakehead::str snk_u = snakehead::str(to_text(State::WALKING));
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    int member_1 = enum_index_(State{}, 10);
-    snakehead::shadow::safe_point();
+    str snk_u = str(to_text(State::WALKING));  SNK_KEEP(snk_u); SNK_GC();
+    int member_1 = enum_index_(State{}, 10);  SNK_GC();
     if (member_1 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10, 129));
-        SNK_CHECK(129);
-        snakehead::shadow::safe_point();
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(State{}, 10, 129));
+                SNK_CHECK_GC(129);
     }
-    State snk_u_1 = static_cast<State>(member_1);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
-    int member_2 = enum_index_(Mode{}, "safe");
-    snakehead::shadow::safe_point();
+    State snk_u_1 = static_cast<State>(member_1);  SNK_KEEP(snk_u_1);
+    int member_2 = enum_index_(Mode{}, "safe");  SNK_GC();
     if (member_2 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
-        SNK_CHECK(129);
-        snakehead::shadow::safe_point();
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
+                SNK_CHECK_GC(129);
     }
-    snakehead::print(snk_u, snk_u_1, static_cast<Mode>(member_2));
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(Level::MID, snakehead::str(repr_text(Level::MID)),
-                     enum_value_(Level::HIGH).value() + 1,
-                     enum_value_(Level::LOW) == snakehead::len("a"),
-                     enum_value_(Level::MID) < enum_value_(Level::HIGH),
-                     ::snk::enums::weight(enum_value_(Level::HIGH)));
-    SNK_CHECK(130);
-    snakehead::shadow::safe_point();
-    // L131: print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
-    snakehead::Int Level_doubled_1 = ::snk::enums::Level_doubled(Level::MID);
-    snakehead::shadow::root<15>(snk_roots_, Level_doubled_1);
-    SNK_CHECK(131);
-    bool Level_above_1 = ::snk::enums::Level_above(Level::HIGH, Level::LOW);
-    SNK_CHECK(131);
-    bool Level_above_2 = ::snk::enums::Level_above(Level::LOW, Level::MID);
-    SNK_CHECK(131);
-    Level tmp_1 = Level::HIGH;
-    snakehead::shadow::root<16>(snk_roots_, tmp_1);
-    snakehead::str tmp_2 = snakehead::format_int(enum_value_(Level::MID), "03d");
-    snakehead::shadow::root<17>(snk_roots_, tmp_2);
-    SNK_CHECK(131);
-    snakehead::shadow::safe_point();
-    snakehead::print(Level_doubled_1, Level_above_1, Level_above_2,
-                     snakehead::format(tmp_1, "-", tmp_2));
-    snakehead::shadow::root<15>(snk_roots_, Level_doubled_1);
-    snakehead::shadow::root<16>(snk_roots_, tmp_1);
-    snakehead::shadow::root<17>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(131);
-    snakehead::shadow::safe_point();
-    snakehead::print(Color::RED, snakehead::str(repr_text(Color::GREEN)), enum_value_(Color::RED),
-                     enum_value_(Color::GREEN) == snakehead::str("G").lower(),
-                     enum_value_(Color::RED) + "dish",
-                     ::snk::enums::greet(enum_value_(Color::GREEN)));
-    SNK_CHECK(132);
-    snakehead::shadow::safe_point();
+    py::print(snk_u, snk_u_1, static_cast<Mode>(member_2));
+            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_GC();
+    py::print(Level::MID, str(repr_text(Level::MID)), enum_value_(Level::HIGH).value() + 1,
+            enum_value_(Level::LOW) == py::len("a"),
+            enum_value_(Level::MID) < enum_value_(Level::HIGH),
+            enums::weight(enum_value_(Level::HIGH)));  SNK_CHECK_GC(130);
+    // L131: print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID),
+    //         f"{Level.HIGH}-{Level.MID:03d}")
+    Int Level_doubled_1 = enums::Level_doubled(Level::MID);
+            SNK_KEEP(Level_doubled_1); SNK_CHECK(131);
+    bool Level_above_1 = enums::Level_above(Level::HIGH, Level::LOW);  SNK_CHECK(131);
+    bool Level_above_2 = enums::Level_above(Level::LOW, Level::MID);  SNK_CHECK(131);
+    Level tmp_1 = Level::HIGH;  SNK_KEEP(tmp_1);
+    str tmp_2 = py::format_int(enum_value_(Level::MID), "03d");  SNK_KEEP(tmp_2); SNK_CHECK_GC(131);
+    py::print(Level_doubled_1, Level_above_1, Level_above_2, py::format(tmp_1, "-", tmp_2));
+            SNK_KEEP(Level_doubled_1, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(131);
+    py::print(Color::RED, str(repr_text(Color::GREEN)), enum_value_(Color::RED),
+            enum_value_(Color::GREEN) == str("G").lower(), enum_value_(Color::RED) + "dish",
+            enums::greet(enum_value_(Color::GREEN)));  SNK_CHECK_GC(132);
     // L133: print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
-    snakehead::str Color_shout_1 = ::snk::enums::Color_shout(Color::RED);
-    snakehead::shadow::root<18>(snk_roots_, Color_shout_1);
-    SNK_CHECK(133);
-    snakehead::print(Color_shout_1, enum_value_(Color::GREEN).upper(),
-                     snakehead::len(enum_value_(Color::RED)),
-                     snakehead::format("[", Color::RED, "]"));
-    snakehead::shadow::root<18>(snk_roots_, Color_shout_1);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    SNK_CHECK(133);
-    snakehead::shadow::safe_point();
-    Dir d = Dir::WEST;
-    snakehead::shadow::root<19>(snk_roots_, d);
-    // L135: print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
-    Dir Dir_turned_1 = ::snk::enums::Dir_turned(d);
-    snakehead::shadow::root<20>(snk_roots_, Dir_turned_1);
-    SNK_CHECK(135);
-    Dir Dir_opposite_1 = ::snk::enums::Dir_opposite(d);
-    snakehead::shadow::root<21>(snk_roots_, Dir_opposite_1);
-    SNK_CHECK(135);
-    snakehead::str Dir_label_1 = ::snk::enums::Dir_label(d, "to");
-    snakehead::shadow::root<22>(snk_roots_, Dir_label_1);
-    SNK_CHECK(135);
-    snakehead::str Dir_label_2 = ::snk::enums::Dir_label(Dir::NORTH, "go");
-    snakehead::shadow::root<23>(snk_roots_, Dir_label_2);
-    SNK_CHECK(135);
-    Dir Dir_turned_2 = ::snk::enums::Dir_turned(d);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    SNK_CHECK(135);
-    snakehead::str Dir_label_3 = ::snk::enums::Dir_label(Dir_turned_2, "back");
-    SNK_CHECK(135);
-    snakehead::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2, Dir_label_3);
-    snakehead::shadow::root<22>(snk_roots_, Dir_label_1);
-    snakehead::shadow::root<23>(snk_roots_, Dir_label_2);
-    snakehead::shadow::root<21>(snk_roots_, Dir_opposite_1);
-    snakehead::shadow::root<20>(snk_roots_, Dir_turned_1);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(135);
-    snakehead::shadow::safe_point();
-    snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
-    snakehead::shadow::root<24>(snk_roots_, name);
-    snakehead::shadow::safe_point();
-    // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-    Dir snk_u_2 = Dir::EAST;
-    snakehead::shadow::root<25>(snk_roots_, snk_u_2);
-    int member_3 = enum_name_index_(Dir{}, name);
-    snakehead::shadow::root<24>(snk_roots_, name);
-    snakehead::shadow::safe_point();
+    str Color_shout_1 = enums::Color_shout(Color::RED);  SNK_KEEP(Color_shout_1); SNK_CHECK(133);
+    py::print(Color_shout_1, enum_value_(Color::GREEN).upper(), py::len(enum_value_(Color::RED)),
+            py::format("[", Color::RED, "]"));
+            SNK_KEEP(Color_shout_1); SNK_DROP(Color_shout_1); SNK_CHECK_GC(133);
+    Dir d = Dir::WEST;  SNK_KEEP(d);
+    // L135: print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"),
+    //         d.turned().label(prefix="back"))
+    Dir Dir_turned_1 = enums::Dir_turned(d);  SNK_KEEP(Dir_turned_1); SNK_CHECK(135);
+    Dir Dir_opposite_1 = enums::Dir_opposite(d);  SNK_KEEP(Dir_opposite_1); SNK_CHECK(135);
+    str Dir_label_1 = enums::Dir_label(d, "to");  SNK_KEEP(Dir_label_1); SNK_CHECK(135);
+    str Dir_label_2 = enums::Dir_label(Dir::NORTH, "go");  SNK_KEEP(Dir_label_2); SNK_CHECK(135);
+    Dir Dir_turned_2 = enums::Dir_turned(d);  SNK_DROP(d); SNK_CHECK(135);
+    str Dir_label_3 = enums::Dir_label(Dir_turned_2, "back");  SNK_CHECK(135);
+    py::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2, Dir_label_3);
+            SNK_KEEP(Dir_label_1, Dir_label_2, Dir_opposite_1, Dir_turned_1);
+            SNK_DROP(Dir_label_1, Dir_label_2, Dir_opposite_1, Dir_turned_1); SNK_CHECK_GC(135);
+    str name = py::len(py::sys::argv) > 0 ? str("SOUTH") : str("NORTH");  SNK_KEEP(name); SNK_GC();
+    // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH",
+    //         "GREEN")])
+    Dir snk_u_2 = Dir::EAST;  SNK_KEEP(snk_u_2);
+    int member_3 = enum_name_index_(Dir{}, name);  SNK_KEEP(name); SNK_GC();
     if (member_3 < 0) {
-        snakehead::raise_key_error(snakehead::box(name));
-        snakehead::shadow::root<24>(snk_roots_, name);
-        SNK_CHECK(137);
-        snakehead::shadow::safe_point();
+        py::raise_key_error(py::box(name));  SNK_KEEP(name); SNK_CHECK_GC(137);
     }
-    Dir snk_u_3 = static_cast<Dir>(member_3);
-    snakehead::shadow::root<26>(snk_roots_, snk_u_3);
-    snakehead::Int snk_u_4 = enum_value_(Level::HIGH);
-    snakehead::shadow::root<27>(snk_roots_, snk_u_4);
-    snakehead::shadow::safe_point();
-    snakehead::str value_1 = name.replace("SOUTH", "GREEN");
-    snakehead::shadow::root<28>(snk_roots_, value_1);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::safe_point();
-    int member_4 = enum_name_index_(Color{}, value_1);
-    snakehead::shadow::root<28>(snk_roots_, value_1);
-    snakehead::shadow::safe_point();
+    Dir snk_u_3 = static_cast<Dir>(member_3);  SNK_KEEP(snk_u_3);
+    Int snk_u_4 = enum_value_(Level::HIGH);  SNK_KEEP(snk_u_4); SNK_GC();
+    str value_1 = name.replace("SOUTH", "GREEN");  SNK_KEEP(value_1); SNK_DROP(name); SNK_GC();
+    int member_4 = enum_name_index_(Color{}, value_1);  SNK_KEEP(value_1); SNK_GC();
     if (member_4 < 0) {
-        snakehead::raise_key_error(snakehead::box(value_1));
-        snakehead::shadow::root<28>(snk_roots_, value_1);
-        SNK_CHECK(137);
-        snakehead::shadow::safe_point();
+        py::raise_key_error(py::box(value_1));  SNK_KEEP(value_1); SNK_CHECK_GC(137);
     }
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4, static_cast<Color>(member_4));
-    snakehead::shadow::root<25>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<26>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<27>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_CHECK(137);
-    snakehead::shadow::safe_point();
-    snakehead::print(-enum_value_(Level::HIGH).value(), enum_value_(Level::MID),
-                     enum_value_(Level::LOW).value() ^ -1,
-                     snakehead::abs_int(enum_value_(Level::LOW)),
-                     -enum_value_(Level::MID).value() * 2);
-    SNK_CHECK(138);
-    snakehead::shadow::safe_point();
+            SNK_DROP(value_1);
+    py::print(snk_u_2, snk_u_3, snk_u_4, static_cast<Color>(member_4));
+            SNK_KEEP(snk_u_2, snk_u_3, snk_u_4); SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(137);
+    py::print(-enum_value_(Level::HIGH).value(), enum_value_(Level::MID),
+            enum_value_(Level::LOW).value() ^ -1, py::abs_int(enum_value_(Level::LOW)),
+            -enum_value_(Level::MID).value() * 2);  SNK_CHECK_GC(138);
     // L139: print(State(len(sys.argv) + 2))
-    snakehead::Int value_2 = snakehead::len(snakehead::sys::argv).value() + 2;
-    snakehead::shadow::root<29>(snk_roots_, value_2);
-    int member_5 = enum_index_(State{}, value_2);
-    snakehead::shadow::root<29>(snk_roots_, value_2);
-    snakehead::shadow::safe_point();
+    Int value_2 = py::len(py::sys::argv).value() + 2;  SNK_KEEP(value_2);
+    int member_5 = enum_index_(State{}, value_2);  SNK_KEEP(value_2); SNK_GC();
     if (member_5 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
-                              enum_missing_(State{}, value_2, 139));
-        snakehead::shadow::root<29>(snk_roots_, value_2);
-        SNK_CHECK(139);
-        snakehead::shadow::safe_point();
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(State{}, value_2, 139));
+                SNK_KEEP(value_2); SNK_CHECK_GC(139);
     }
-    snakehead::print(static_cast<State>(member_5));
-    snakehead::shadow::safe_point();
+    py::print(static_cast<State>(member_5));  SNK_GC();
 }
 
 // L29: def doubled(self) -> int:
-SNK_SMALL snakehead::Int Level_doubled(Level self)
+SNK_SMALL Int Level_doubled(Level self)
 {
-    static constexpr snakehead::Function fn_{"Level_doubled", "enums.py", 29};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("Level_doubled", 29, Int);
+
     return enum_value_(self) * 2;
 }
 
 // L32: def above(self, other: "Level") -> bool:
 SNK_SMALL bool Level_above(Level self, Level other)
 {
-    static constexpr snakehead::Function fn_{"Level_above", "enums.py", 32};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("Level_above", 32, bool);
+
     return enum_value_(self) > enum_value_(other);
 }
 
 // L40: def shout(self) -> str:
-SNK_SMALL snakehead::str Color_shout(Color self)
+SNK_SMALL str Color_shout(Color self)
 {
-    static constexpr snakehead::Function fn_{"Color_shout", "enums.py", 40};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("Color_shout", 40, str);
+
     return enum_value_(self).upper() + "!";
 }
 
 // L50: def turned(self) -> "Dir":
 SNK_SMALL Dir Dir_turned(Dir self)
 {
-    static constexpr snakehead::Function fn_{"Dir_turned", "enums.py", 50};
-    SNK_FRAME(Dir);
-    SNK_ENTER();
+    SNK_DEF("Dir_turned", 50, Dir);
+
     // L51: return Dir((self.value + 1) % 4)
-    snakehead::Int value_1 = static_cast<std::int64_t>(enum_value_(self).low_bits() + 1ULL & 3ULL);
+    Int value_1 = static_cast<std::int64_t>(enum_value_(self).low_bits() + 1ULL & 3ULL);
     int member_1 = enum_index_(Dir{}, value_1);
     if (member_1 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Dir{}, value_1, 51));
-        SNK_CHECK(51);
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Dir{}, value_1, 51));
+                SNK_CHECK(51);
     }
     return static_cast<Dir>(member_1);
 }
@@ -463,26 +285,48 @@ SNK_SMALL Dir Dir_turned(Dir self)
 // L53: def opposite(self) -> "Dir":
 SNK_SMALL Dir Dir_opposite(Dir self)
 {
-    static constexpr snakehead::Function fn_{"Dir_opposite", "enums.py", 53};
-    SNK_FRAME(Dir);
-    SNK_ENTER();
+    SNK_DEF("Dir_opposite", 53, Dir);
+
     // L54: return self.turned().turned()
-    Dir Dir_turned_1 = ::snk::enums::Dir_turned(self);
-    SNK_CHECK(54);
-    Dir Dir_turned_2 = ::snk::enums::Dir_turned(Dir_turned_1);
-    SNK_CHECK(54);
+    Dir Dir_turned_1 = enums::Dir_turned(self);  SNK_CHECK(54);
+    Dir Dir_turned_2 = enums::Dir_turned(Dir_turned_1);  SNK_CHECK(54);
     return Dir_turned_2;
 }
 
 // L56: def label(self, prefix: str = "to") -> str:
-SNK_SMALL snakehead::str Dir_label(Dir self, snakehead::str prefix)
+SNK_SMALL str Dir_label(Dir self, str prefix)
 {
-    static constexpr snakehead::Function fn_{"Dir_label", "enums.py", 56};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(prefix));
-    snakehead::shadow::root<0>(snk_roots_, prefix);
-    return snakehead::format(prefix, " ", snakehead::str(enum_name_(self)).lower());
+    SNK_DEF("Dir_label", 56, str);  SNK_ROOTS(prefix);
+
+    return py::format(prefix, " ", str(enum_name_(self)).lower());
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Order::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->target);
+    py::trace(t, this->mode);
+}
+
+SNK_CLASS_TABLES(Order, "Order", "__main__");
+
+void Tile::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->kind);
+}
+
+const py::Descriptor Tile::descriptor{"Tile", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Tile"), py::Kind::Value};
+
+void Unit::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->state_);
+    py::trace(t, this->hp);
+}
+
+SNK_CLASS_TABLES(Unit, "Unit", "__main__");
 
 }  // namespace snk::enums

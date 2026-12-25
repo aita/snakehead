@@ -1,64 +1,64 @@
 snakehead-sourcemap 1
 file isinstance_generic_below.cppm isinstance_generic_below.py
-19 6 class Base[T]:
-35 7 def __init__(self, t: T) -> None:
-37 8 self.v = t
-41 10 def look(self) -> int:
-43 11 return 7
-62 14 class Sub[T, U](Base[T]):
-75 15 def __init__(self, t: T, u: U) -> None:
-80 16 super().__init__(t)
-81 17 self.u = u
-f 76 82 15 __init__
-108 20 class Fixed[U](Base[int]):
-121 21 def __init__(self, u: U) -> None:
-126 22 super().__init__(1)
-127 23 self.u = u
-f 122 128 21 __init__
-150 26 class Lst[A](Base[list[A]]):
-162 27 def __init__(self, a: A) -> None:
-169 28 super().__init__([a])
-f 163 172 27 __init__
-193 31 class Fn[U](Base[Callable[[U], int]]):
-206 32 def __init__(self, f: Callable[[U], int], u: U) -> None:
-211 33 super().__init__(f)
-212 34 self.u = u
-f 207 213 32 __init__
-235 37 class Plain:
-243 41 class G[U](Plain):
-256 42 def __init__(self, u: U) -> None:
-258 43 self.u = u
+29 6 class Base[T]:
+45 7 def __init__(self, t: T) -> None:
+47 8 self.v = t
+51 10 def look(self) -> int:
+53 11 return 7
+68 14 class Sub[T, U](Base[T]):
+81 15 def __init__(self, t: T, u: U) -> None:
+85 16 super().__init__(t)
+86 17 self.u = u
+f 82 87 15 __init__
+102 20 class Fixed[U](Base[int]):
+115 21 def __init__(self, u: U) -> None:
+119 22 super().__init__(1)
+120 23 self.u = u
+f 116 121 21 __init__
+136 26 class Lst[A](Base[list[A]]):
+148 27 def __init__(self, a: A) -> None:
+152 28 super().__init__([a])
+f 149 153 27 __init__
+167 31 class Fn[U](Base[Callable[[U], int]]):
+180 32 def __init__(self, f: Callable[[U], int], u: U) -> None:
+184 33 super().__init__(f)
+185 34 self.u = u
+f 181 186 32 __init__
+201 37 class Plain:
+209 41 class G[U](Plain):
+222 42 def __init__(self, u: U) -> None:
+224 43 self.u = u
 file isinstance_generic_below.impl.cpp isinstance_generic_below.py
-28 46 def num(s: str) -> int:
-30 47 return len(s)
-34 50 def kind(b: Base[int] | None) -> str:
-41 51 if isinstance(b, Sub):
-44 52 return f"sub {b.look()}"
-53 53 if isinstance(b, (Fixed, Lst)):
-57 54 return f"fixed {b.look()}"
-67 55 return "none"
-f 35 68 50 kind
-71 58 def main() -> None:
-88 59 a: Base[int] = Sub(1, "x")
-92 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
-97 61 b: Base[int] = Fixed("x")
-100 62 print(isinstance(b, Sub), isinstance(b, Fixed))
-104 63 c: Base[list[int]] = Lst(3)
-108 64 print(isinstance(c, Lst))
-111 65 d: Base[Callable[[str], int]] = Fn(num, "a")
-117 66 print(isinstance(d, Fn))
-120 67 e: Plain = G(3)
-123 68 print(isinstance(e, G))
-126 69 if isinstance(a, Sub):
-128 70 print("sub")
-134 72 case Fixed():
-136 73 print("fixed")
-140 74 case Sub():
-142 75 print("match")
-146 77 print("none")
-152 78 f: Base[int] | None = b
-155 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
-174 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
-f 72 199 58 main
-202 83 main()
-f 203 210 1 <module>
+22 46 def num(s: str) -> int:
+24 47 return len(s)
+28 50 def kind(b: Base[int] | None) -> str:
+32 51 if isinstance(b, Sub):
+34 52 return f"sub {b.look()}"
+39 53 if isinstance(b, (Fixed, Lst)):
+42 54 return f"fixed {b.look()}"
+47 55 return "none"
+f 29 48 50 kind
+51 58 def main() -> None:
+62 59 a: Base[int] = Sub(1, "x")
+63 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
+66 61 b: Base[int] = Fixed("x")
+67 62 print(isinstance(b, Sub), isinstance(b, Fixed))
+69 63 c: Base[list[int]] = Lst(3)
+70 64 print(isinstance(c, Lst))
+71 65 d: Base[Callable[[str], int]] = Fn(num, "a")
+73 66 print(isinstance(d, Fn))
+74 67 e: Plain = G(3)
+75 68 print(isinstance(e, G))
+76 69 if isinstance(a, Sub):
+77 70 print("sub")
+81 72 case Fixed():
+82 73 print("fixed")
+84 74 case Sub():
+85 75 print("match")
+87 77 print("none")
+92 78 f: Base[int] | None = b
+94 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
+101 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
+f 52 111 58 main
+114 83 main()
+f 115 119 1 <module>

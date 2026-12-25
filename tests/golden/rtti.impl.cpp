@@ -22,10 +22,14 @@ import snakehead;
 
 namespace snk::rtti {
 
+using py::list, py::none;
+
+constexpr const char* snk_file_ = "rtti.py";
+
 // L12: def __init__(self, name: str) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L15: def area(self) -> float:
@@ -34,24 +38,11 @@ double Shape::area()
     return 0.0;
 }
 
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
-
 // L20: def __init__(self, r: float) -> None:
 SNK_SMALL void Circle::init_(double r)
 {
-    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 20, void);
+
     Shape::init_("circle");
     this->r = r;
 }
@@ -59,29 +50,14 @@ SNK_SMALL void Circle::init_(double r)
 // L24: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.0 * r * r;
+    return 3.0 * this->r * this->r;
 }
-
-void Circle::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->r);
-}
-
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L29: def __init__(self, side: float) -> None:
 SNK_SMALL void Square::init_(double side)
 {
-    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 29, void);
+
     Shape::init_("square");
     this->side = side;
 }
@@ -89,47 +65,17 @@ SNK_SMALL void Square::init_(double side)
 // L33: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
-
-void Square::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->side);
-}
-
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L38: def __init__(self, side: float, depth: int) -> None:
-SNK_SMALL void Cube::init_(double side, snakehead::Int depth)
+SNK_SMALL void Cube::init_(double side, Int depth)
 {
-    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    Square::init_(side);
-    SNK_CHECK(39);
-    this->depth = snakehead::stored<snakehead::Int>(this, depth);
-}
+    SNK_DEF("__init__", 38, void);
 
-void Cube::trace_fields(snakehead::Tracer& t) const
-{
-    Square::trace_fields(t);
-    snakehead::trace(t, this->depth);
+    Square::init_(side);  SNK_CHECK(39);
+    this->depth = py::stored<Int>(this, depth);
 }
-
-const snakehead::GcType Cube::gc_type{sizeof(Cube), &snakehead::trace_object<Cube>,
-                                      Square::gc_type.finalize, false, 0, &Cube::descriptor};
-const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Cube"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Cube>, 2,
-                                             snakehead::ancestors<Shape, Square>};
 
 // L44: def __init__(self, item: Shape | None) -> None:
 SNK_SMALL void Holder::init_(Shape* item)
@@ -137,287 +83,184 @@ SNK_SMALL void Holder::init_(Shape* item)
     this->item = item;
 }
 
-void Holder::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->item);
-}
-
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Holder"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Holder>};
-
-void Point::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
-
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<1> snk_h_keys, snakehead::str title)
-    : title(title),
-      keys_(snk_h_keys)
-{
-}
-
-void Movie::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->title);
-}
-
-const snakehead::GcType Movie::gc_type{sizeof(Movie), &snakehead::trace_object<Movie>, nullptr,
-                                       false, 0, &Movie::descriptor};
-const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Movie"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Movie>};
+Movie::Movie(py::KeyOrder<1> keys, str title) : title(title), keys_(keys) {}
 
 // (the __init__ @dataclass generates)
-void Unit::init_(snakehead::str name)
+void Unit::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Unit::repr_() const
+str Unit::repr_() const
 {
-    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name), ")");
+    return py::format(py::type_qual_name(type), "(name=", py::repr(name), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Unit::str_()
+str Unit::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Unit::eq_(const Unit* snk_h_other) const
+bool Unit::eq_(const Unit* other) const
 {
-    return this == snk_h_other || type == snk_h_other->type && name == snk_h_other->name;
+    return this == other || type == other->type && name == other->name;
 }
-
-void Unit::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Unit"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Unit>};
 
 // (the __init__ @dataclass generates)
-void Tank::init_(snakehead::str name, snakehead::Int armor)
+void Tank::init_(str name, Int armor)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->armor = snakehead::stored<snakehead::Int>(this, armor);
+    this->name = py::stored<str>(this, name);
+    this->armor = py::stored<Int>(this, armor);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Tank::repr_() const
+str Tank::repr_() const
 {
-    return snakehead::format("Tank(name=", snakehead::repr(name), ", armor=", armor, ")");
+    return py::format("Tank(name=", py::repr(name), ", armor=", armor, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Tank::eq_(const Unit* snk_h_other_) const
+bool Tank::eq_(const Unit* other_) const
 {
-    const Tank* snk_h_other = static_cast<const Tank*>(snk_h_other_);
+    const Tank* snk_h_other = static_cast<const Tank*>(other_);
     return this == snk_h_other || type == snk_h_other->type &&
-           (name == snk_h_other->name && armor == snk_h_other->armor);
+            (name == snk_h_other->name && armor == snk_h_other->armor);
 }
-
-void Tank::trace_fields(snakehead::Tracer& t) const
-{
-    Unit::trace_fields(t);
-    snakehead::trace(t, this->armor);
-}
-
-const snakehead::GcType Tank::gc_type{sizeof(Tank), &snakehead::trace_object<Tank>,
-                                      Unit::gc_type.finalize, false, 0, &Tank::descriptor};
-const snakehead::Descriptor Tank::descriptor{"Tank", &Unit::descriptor, &Tank::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Tank"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Tank>, 1,
-                                             snakehead::ancestors<Unit>};
 
 // L74: def structural() -> None:
 void structural()
 {
-    static constexpr snakehead::Function fn_{"structural", "rtti.py", 74};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Movie>, snakehead::stack<Tank>,
-              const snakehead::Descriptor*, snakehead::str, snakehead::str, snakehead::list<Unit*>,
-              Unit*, snakehead::str, snakehead::Int);
-    snakehead::stack<Movie> movie_obj;
-    snakehead::shadow::root<0>(snk_roots_, movie_obj);
-    snakehead::stack<Tank> tank_obj;
-    snakehead::shadow::root<1>(snk_roots_, tank_obj);
-    Movie* m = movie_obj.make(snakehead::KeyOrder<1>{0}, "Alien");
-    snakehead::shadow::safe_point();
-    snakehead::str mode = "fast";
+    SNK_DEF("structural", 74, void);
+    SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Tank>) tank_obj,
+            (const py::Descriptor*) print_arg2, (str) print_text0, (str) print_text2,
+            (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) value_1);
+
+    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
+    py::stack<Tank> tank_obj;  SNK_KEEP(tank_obj);
+    Movie* m = movie_obj.make(py::KeyOrder<1>{0}, "Alien");  SNK_GC();
+    str mode = "fast";
     // L77: print(type(m), type(m) is dict, type(mode), type(mode) is str)
-    const snakehead::Descriptor* snk_h_print_arg0_77_4 = &snakehead::dict_type;
-    bool snk_h_print_arg1_77_4 = &snakehead::dict_type == &snakehead::dict_type;
-    const snakehead::Descriptor* snk_h_print_arg2_77_4 = &snakehead::StrObject::descriptor;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_77_4);
-    bool snk_h_print_arg3_77_4 = &snakehead::StrObject::descriptor == &snakehead::StrObject::descriptor;
-    snakehead::str snk_h_print_text0_77_4 = snakehead::type_repr(snk_h_print_arg0_77_4);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_77_4);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text2_77_4 = snakehead::type_repr(snk_h_print_arg2_77_4);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_print_text2_77_4);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_77_4);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_print_text0_77_4, snk_h_print_arg1_77_4, snk_h_print_text2_77_4,
-                     snk_h_print_arg3_77_4);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_77_4);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_print_text2_77_4);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(77);
-    snakehead::shadow::safe_point();
-    snakehead::list<Unit*> units{snakehead::init_rooted(snakehead::make<Unit>(), "u"),
-                                 snakehead::init_rooted(snakehead::make<Tank>(), "t", 9)};
-    snakehead::shadow::root<5>(snk_roots_, units);
-    snakehead::shadow::safe_point();
-    for (Unit* u : units) {
-        snakehead::shadow::root<6>(snk_roots_, u);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(79);
-        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
-        snakehead::str snk_h_print_arg1_80_8 = snakehead::type_attr_name(snakehead::type_of(u));
-        snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_80_8);
-        bool snk_h_print_arg2_80_8 = u->eq_(snakehead::init_rooted(tank_obj.make(), "t", 9));
-        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
-        snakehead::Int value_1;
-        snakehead::shadow::root<8>(snk_roots_, value_1);
-        if (snakehead::is<Tank>(u)) {
-            SNK_REQUIRE((snakehead::attr_ok<Tank, Unit>(u, "armor")), 80);
-            snakehead::shadow::root<6>(snk_roots_, u);
-            snakehead::shadow::root<8>(snk_roots_, value_1 = snakehead::narrowed_cast<Tank,
-                                       Unit>(u)->armor);
+    const py::Descriptor* print_arg0 = &py::dict_type;
+    bool print_arg1 = &py::dict_type == &py::dict_type;
+    const py::Descriptor* print_arg2 = &py::StrObject::descriptor;  SNK_KEEP(print_arg2);
+    bool print_arg3 = &py::StrObject::descriptor == &py::StrObject::descriptor;
+    str print_text0 = py::type_repr(print_arg0);  SNK_KEEP(print_text0); SNK_GC();
+    str print_text2 = py::type_repr(print_arg2);
+            SNK_KEEP(print_text2, print_arg2); SNK_DROP(print_arg2); SNK_GC();
+    py::print(print_text0, print_arg1, print_text2, print_arg3);
+            SNK_KEEP(print_text0, print_text2); SNK_DROP(print_text0, print_text2);
+            SNK_CHECK_GC(77);
+    list<Unit*> units{py::init_rooted(py::make<Unit>(), "u"),
+            py::init_rooted(py::make<Tank>(), "t", 9)};  SNK_KEEP(units); SNK_GC();
+    for (Unit* u : units) {  SNK_KEEP(u); SNK_GC_POLL(79);
+        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u,
+        //         "LIMIT"), getattr(u, "armor", -1))
+        str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2);
+        bool print_arg2_2 = u->eq_(py::init_rooted(tank_obj.make(), "t", 9));
+        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u,
+        //         "LIMIT"), getattr(u, "armor", -1))
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::is<Tank>(u)) {
+            SNK_REQUIRE((py::attr_ok<Tank, Unit>(u, "armor")), 80);  SNK_KEEP(u);
+            value_1 = py::narrowed_cast<Tank, Unit>(u)->armor;  SNK_KEEP(value_1);
         } else {
-            snakehead::shadow::root<8>(snk_roots_, value_1 = snakehead::Int(-1));
+            value_1 = Int(-1);  SNK_KEEP(value_1);
         }
-        snakehead::Int snk_h_print_arg5_80_8 = value_1;
-        snakehead::str snk_h_print_text0_80_8 = u->str_();
-        SNK_CHECK(80);
-        snakehead::print(snk_h_print_text0_80_8, snk_h_print_arg1_80_8, snk_h_print_arg2_80_8, true,
-                         Unit::LIMIT, snk_h_print_arg5_80_8);
-        snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_80_8);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(80);
-        if (snakehead::type_of(u) == &Tank::descriptor) {
-            snakehead::print("armor", static_cast<Tank*>(u)->armor);
-            SNK_CHECK(82);
+        Int print_arg5 = value_1;
+        str print_text0_2 = u->str_();  SNK_CHECK(80);
+        py::print(print_text0_2, print_arg1_2, print_arg2_2, true, Unit::LIMIT, print_arg5);
+                SNK_KEEP(print_arg1_2); SNK_DROP(print_arg1_2); SNK_CHECK(80);
+        if (py::type_of(u) == &Tank::descriptor) {
+            py::print("armor", static_cast<Tank*>(u)->armor);  SNK_CHECK(82);
         }
     }
 }
 
 // L85: def describe(s: Shape) -> str:
-SNK_SMALL snakehead::str describe(Shape* s)
+SNK_SMALL str describe(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"describe", "rtti.py", 85};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    if (snakehead::is<Cube>(s)) {
+    SNK_DEF("describe", 85, str);  SNK_ROOTS(s, (str) value_1);
+
+    if (py::is<Cube>(s)) {
         // L88: return f"cube {s.side} x {s.depth}"
-        snakehead::str value_1 = snakehead::format("cube ", static_cast<Cube*>(s)->side, " x ",
-                                                   static_cast<Cube*>(s)->depth);
-        snakehead::shadow::root<1>(snk_roots_, value_1);
-        SNK_CHECK(88);
-        snakehead::shadow::safe_point();
+        str value_1 = py::format("cube ", static_cast<Cube*>(s)->side, " x ",
+                static_cast<Cube*>(s)->depth);  SNK_KEEP(value_1); SNK_CHECK_GC(88);
         return value_1;
     }
-    if (snakehead::is<Circle>(s)) {
-        return snakehead::format("circle of radius ", static_cast<Circle*>(s)->r);
+    if (py::is<Circle>(s)) {
+        return py::format("circle of radius ", static_cast<Circle*>(s)->r);
     }
-    if (snakehead::is<Square>(s)) {
-        return snakehead::format("square of side ", static_cast<Square*>(s)->side);
+    if (py::is<Square>(s)) {
+        return py::format("square of side ", static_cast<Square*>(s)->side);
     }
     return "some shape";
 }
 
 // L96: def exact(s: Shape) -> str:
-SNK_SMALL snakehead::str exact(Shape* s)
+SNK_SMALL str exact(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"exact", "rtti.py", 96};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    if (snakehead::type_of(s) == &Square::descriptor) {
-        return snakehead::format("exactly a square, side ", static_cast<Square*>(s)->side);
+    SNK_DEF("exact", 96, str);  SNK_ROOTS(s, (str) value_1);
+
+    if (py::type_of(s) == &Square::descriptor) {
+        return py::format("exactly a square, side ", static_cast<Square*>(s)->side);
     }
-    if (snakehead::type_of(s) == &Cube::descriptor) {
+    if (py::type_of(s) == &Cube::descriptor) {
         // L101: return "exactly a cube, depth " + str(s.depth)
-        snakehead::str value_1 = snakehead::format("exactly a cube, depth ",
-                                                   static_cast<Cube*>(s)->depth);
-        snakehead::shadow::root<1>(snk_roots_, value_1);
-        SNK_CHECK(101);
-        snakehead::shadow::safe_point();
+        str value_1 = py::format("exactly a cube, depth ", static_cast<Cube*>(s)->depth);
+                SNK_KEEP(value_1); SNK_CHECK_GC(101);
         return value_1;
     }
-    if (snakehead::type_of(s) != &Circle::descriptor) {
-        return "not a circle: " + snakehead::type_attr_name(snakehead::type_of(s));
+    if (py::type_of(s) != &Circle::descriptor) {
+        return "not a circle: " + py::type_attr_name(py::type_of(s));
     }
     return "a circle";
 }
 
 // L107: def either(s: Shape | None) -> str:
-SNK_SMALL snakehead::str either(Shape* s)
+SNK_SMALL str either(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"either", "rtti.py", 107};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    if (snakehead::is<Square>(s) || snakehead::is<Cube>(s)) {
-        return snakehead::format("a square or a cube of side ", static_cast<Square*>(s)->side);
+    SNK_DEF("either", 107, str);  SNK_ROOTS(s);
+
+    if (py::is<Square>(s) || py::is<Cube>(s)) {
+        return py::format("a square or a cube of side ", static_cast<Square*>(s)->side);
     }
-    if (s == nullptr) {
+    if (s == none) {
         return "nothing";
     }
-    if (!snakehead::is<Circle>(s)) {
+    if (!py::is<Circle>(s)) {
         return "another shape";
     }
-    return snakehead::format("a circle of radius ", static_cast<Circle*>(s)->r);
+    return py::format("a circle of radius ", static_cast<Circle*>(s)->r);
 }
 
 // L118: def held(h: Holder) -> float:
 SNK_SMALL double held(Holder* h)
 {
-    static constexpr snakehead::Function fn_{"held", "rtti.py", 118};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    if (snakehead::is<Square>(h->item)) {
+    SNK_DEF("held", 118, double);
+
+    if (py::is<Square>(h->item)) {
         // L121: return h.item.side
-        SNK_REQUIRE((snakehead::narrowed_ok<Square, Shape>(h->item, "field 'item' of 'Holder'", "side", false)),
-                    121);
-        return snakehead::narrowed_cast<Square, Shape>(h->item)->side;
+        SNK_REQUIRE(
+                (py::narrowed_ok<Square, Shape>(h->item, "field 'item' of 'Holder'", "side",
+                false)), 121);
+        return py::narrowed_cast<Square, Shape>(h->item)->side;
     }
     // L122: if isinstance(h.item, Circle) and h.item.r > 1.0:
     //           return h.item.r
-    if (snakehead::is<Circle>(h->item)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
-                    122);
-        if (snakehead::narrowed_cast<Circle, Shape>(h->item)->r > 1.0) {
+    if (py::is<Circle>(h->item)) {
+        SNK_REQUIRE(
+                (py::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                122);
+        if (py::narrowed_cast<Circle, Shape>(h->item)->r > 1.0) {
             // L123: return h.item.r
-            SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
-                        123);
-            return snakehead::narrowed_cast<Circle, Shape>(h->item)->r;
+            SNK_REQUIRE(
+                    (py::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
+                    false)), 123);
+            return py::narrowed_cast<Circle, Shape>(h->item)->r;
         }
     }
     return -1.0;
@@ -426,275 +269,237 @@ SNK_SMALL double held(Holder* h)
 // L127: def attributes(s: Shape) -> None:
 void attributes(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"attributes", "rtti.py", 127};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L129: print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
-    double snk_u = snakehead::bind_method(s, &Shape::area)();
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::safe_point();
+    SNK_DEF("attributes", 127, void);  SNK_ROOTS(s);
+
+    // L129: print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s,
+    //         "name"))
+    double snk_u = py::bind_method(s, &Shape::area)();  SNK_KEEP(s); SNK_GC();
     double value_1;
-    if (snakehead::is<Square>(s)) {
-        SNK_REQUIRE((snakehead::attr_ok<Square, Shape>(s, "side")), 129);
-        snakehead::shadow::root<0>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        value_1 = snakehead::narrowed_cast<Square, Shape>(s)->side;
+    if (py::is<Square>(s)) {
+        SNK_REQUIRE((py::attr_ok<Square, Shape>(s, "side")), 129);  SNK_KEEP(s); SNK_GC();
+        value_1 = py::narrowed_cast<Square, Shape>(s)->side;
     } else {
         value_1 = 0.0;
     }
-    snakehead::print(snk_u, snakehead::is<Circle>(s), value_1, s->name);
-    SNK_CHECK(129);
-    snakehead::shadow::safe_point();
-    if (snakehead::is<Cube>(s)) {
-        static_cast<Cube*>(s)->depth = snakehead::stored<snakehead::Int>(static_cast<Cube*>(s),
-                                                                         static_cast<Cube*>(s)->depth + 1);
-        snakehead::print("depth", static_cast<Cube*>(s)->depth);
-        SNK_CHECK(132);
-        snakehead::shadow::safe_point();
+    py::print(snk_u, py::is<Circle>(s), value_1, s->name);  SNK_CHECK_GC(129);
+    if (py::is<Cube>(s)) {
+        static_cast<Cube*>(s)->depth = py::stored<Int>(static_cast<Cube*>(s),
+                static_cast<Cube*>(s)->depth + 1);
+        py::print("depth", static_cast<Cube*>(s)->depth);  SNK_CHECK_GC(132);
     }
 }
 
 // L135: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "rtti.py", 135};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, snakehead::stack<Holder>,
-              snakehead::stack<Holder>, snakehead::stack<Holder>, snakehead::list<Shape*>, Shape*,
-              snakehead::str, snakehead::str, const snakehead::Descriptor*, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              const snakehead::Descriptor*, Square*, Circle*, Circle*, const snakehead::Descriptor*,
-              snakehead::str, const snakehead::Descriptor*, snakehead::str, snakehead::str,
-              snakehead::str, const snakehead::Descriptor*, const snakehead::Descriptor*,
-              const snakehead::Descriptor*, const snakehead::Descriptor*,
-              const snakehead::Descriptor*, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str);
-    snakehead::stack<Holder> holder_obj;
-    snakehead::shadow::root<0>(snk_roots_, holder_obj);
-    snakehead::stack<Holder> holder_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, holder_obj_1);
-    snakehead::stack<Holder> holder_obj_2;
-    snakehead::shadow::root<2>(snk_roots_, holder_obj_2);
-    snakehead::stack<Holder> holder_obj_3;
-    snakehead::shadow::root<3>(snk_roots_, holder_obj_3);
+    SNK_DEF("main", 135, void);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
+            (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3,
+            (list<Shape*>) shapes, (Shape*) s, (str) describe_1, (str) exact_1,
+            (const py::Descriptor*) print_arg0, (str) print_arg1, (str) print_arg2,
+            (str) print_arg3, (str) tmp_1, (str) either_2, (const py::Descriptor*) t,
+            (Square*) square_2, (Circle*) circle_2, (Circle*) circle_3,
+            (const py::Descriptor*) print_arg0_2, (str) print_arg1_2,
+            (const py::Descriptor*) print_arg3_2, (str) print_arg5, (str) print_text0_2,
+            (str) print_text3, (const py::Descriptor*) print_arg1_3,
+            (const py::Descriptor*) print_arg2_3, (const py::Descriptor*) print_arg3_3,
+            (const py::Descriptor*) print_arg4_2, (const py::Descriptor*) print_arg5_2,
+            (str) print_text0_3, (str) print_text1, (str) print_text2, (str) print_text3_2,
+            (str) print_text4, (str) print_text5);
+
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
+    py::stack<Holder> holder_obj_2;  SNK_KEEP(holder_obj_2);
+    py::stack<Holder> holder_obj_3;  SNK_KEEP(holder_obj_3);
     // L136: shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
-    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 2.0);
-    SNK_CHECK(136);
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 3.0);
-    SNK_CHECK(136);
-    Cube* cube_1 = snakehead::init(snakehead::make<Cube>(), 4.0, 5);
-    SNK_CHECK(136);
-    snakehead::list<Shape*> shapes{circle_1, square_1, cube_1,
-                                   snakehead::init(snakehead::make<Shape>(), "blob")};
-    snakehead::shadow::root<4>(snk_roots_, shapes);
-    for (Shape* s : shapes) {
-        snakehead::shadow::root<5>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(137);
+    Circle* circle_1 = py::init(py::make<Circle>(), 2.0);  SNK_CHECK(136);
+    Square* square_1 = py::init(py::make<Square>(), 3.0);  SNK_CHECK(136);
+    Cube* cube_1 = py::init(py::make<Cube>(), 4.0, 5);  SNK_CHECK(136);
+    list<Shape*> shapes{circle_1, square_1, cube_1, py::init(py::make<Shape>(), "blob")};
+            SNK_KEEP(shapes);
+    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(137);
         // L138: print(describe(s), "|", exact(s), "|", either(s))
-        snakehead::str describe_1 = ::snk::rtti::describe(s);
-        snakehead::shadow::root<6>(snk_roots_, describe_1);
-        SNK_CHECK(138);
-        snakehead::str exact_1 = ::snk::rtti::exact(s);
-        snakehead::shadow::root<7>(snk_roots_, exact_1);
-        SNK_CHECK(138);
-        snakehead::str either_1 = ::snk::rtti::either(s);
-        SNK_CHECK(138);
-        snakehead::print(describe_1, "|", exact_1, "|", either_1);
-        snakehead::shadow::root<6>(snk_roots_, describe_1);
-        snakehead::shadow::root<7>(snk_roots_, exact_1);
-        snakehead::shadow::unroot<6>(snk_roots_);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(138);
-        ::snk::rtti::attributes(s);
-        SNK_CHECK(139);
+        str describe_1 = rtti::describe(s);  SNK_KEEP(describe_1); SNK_CHECK(138);
+        str exact_1 = rtti::exact(s);  SNK_KEEP(exact_1); SNK_CHECK(138);
+        str either_1 = rtti::either(s);  SNK_CHECK(138);
+        py::print(describe_1, "|", exact_1, "|", either_1);
+                SNK_KEEP(describe_1, exact_1); SNK_DROP(describe_1, exact_1); SNK_CHECK(138);
+        rtti::attributes(s);  SNK_CHECK(139);
         // L140: print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
-        const snakehead::Descriptor* snk_h_print_arg0_140_8 = snakehead::type_of(s);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg0_140_8);
-        snakehead::str snk_h_print_arg1_140_8 = snakehead::type_attr_name(snakehead::type_of(s));
-        snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg1_140_8);
-        snakehead::str snk_h_print_arg2_140_8 = snakehead::type_attr_name(snakehead::type_of(s));
-        snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg2_140_8);
-        snakehead::str snk_h_print_arg3_140_8 = snakehead::type_attr_module(snakehead::type_of(s));
-        snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg3_140_8);
-        snakehead::str snk_h_print_text0_140_8 = snakehead::type_repr(snk_h_print_arg0_140_8);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg0_140_8);
-        snakehead::shadow::unroot<8>(snk_roots_);
-        snakehead::print(snk_h_print_text0_140_8, snk_h_print_arg1_140_8, snk_h_print_arg2_140_8,
-                         snk_h_print_arg3_140_8);
-        snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg1_140_8);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg2_140_8);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg3_140_8);
-        snakehead::shadow::unroot<9>(snk_roots_);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        SNK_CHECK(140);
+        const py::Descriptor* print_arg0 = py::type_of(s);  SNK_KEEP(print_arg0);
+        str print_arg1 = py::type_attr_name(py::type_of(s));  SNK_KEEP(print_arg1);
+        str print_arg2 = py::type_attr_name(py::type_of(s));  SNK_KEEP(print_arg2);
+        str print_arg3 = py::type_attr_module(py::type_of(s));  SNK_KEEP(print_arg3);
+        str print_text0 = py::type_repr(print_arg0);  SNK_KEEP(print_arg0); SNK_DROP(print_arg0);
+        py::print(print_text0, print_arg1, print_arg2, print_arg3);
+                SNK_KEEP(print_arg1, print_arg2, print_arg3);
+                SNK_DROP(print_arg1, print_arg2, print_arg3); SNK_CHECK(140);
         // L141: print(f"{type(s)} {s.area()}")
-        snakehead::str tmp_1 = snakehead::type_repr(snakehead::type_of(s));
-        snakehead::shadow::root<12>(snk_roots_, tmp_1);
+        str tmp_1 = py::type_repr(py::type_of(s));  SNK_KEEP(tmp_1);
         double area_1 = s->area();
-        snakehead::print(snakehead::format(tmp_1, " ", area_1));
-        snakehead::shadow::root<12>(snk_roots_, tmp_1);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        SNK_CHECK(141);
+        py::print(py::format(tmp_1, " ", area_1));
+                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK(141);
     }
     // L142: print(either(None))
-    snakehead::str either_2 = ::snk::rtti::either(nullptr);
-    snakehead::shadow::root<13>(snk_roots_, either_2);
-    SNK_CHECK(142);
-    snakehead::shadow::safe_point();
-    snakehead::print(either_2);
-    snakehead::shadow::root<13>(snk_roots_, either_2);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(142);
-    snakehead::shadow::safe_point();
-    const snakehead::Descriptor* t = snakehead::type_of(shapes.unchecked(1));
-    snakehead::shadow::root<14>(snk_roots_, t);
-    snakehead::print(t == &Square::descriptor, t == &Shape::descriptor,
-                     t == snakehead::type_of(shapes.unchecked(2)), snakehead::type_repr(t),
-                     snakehead::type_repr(t));
-    snakehead::shadow::root<14>(snk_roots_, t);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(144);
-    snakehead::shadow::safe_point();
-    // L145: print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
-    Square* square_2 = snakehead::init(snakehead::make<Square>(), 7.0);
-    snakehead::shadow::root<15>(snk_roots_, square_2);
-    SNK_CHECK(145);
-    double held_1 = ::snk::rtti::held(snakehead::init(holder_obj.make(), square_2));
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
-    Circle* circle_2 = snakehead::init(snakehead::make<Circle>(), 2.5);
-    snakehead::shadow::root<16>(snk_roots_, circle_2);
-    SNK_CHECK(145);
-    double held_2 = ::snk::rtti::held(snakehead::init(holder_obj_1.make(), circle_2));
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
-    Circle* circle_3 = snakehead::init(snakehead::make<Circle>(), 0.5);
-    snakehead::shadow::root<17>(snk_roots_, circle_3);
-    SNK_CHECK(145);
-    double held_3 = ::snk::rtti::held(snakehead::init(holder_obj_2.make(), circle_3));
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
-    double held_4 = ::snk::rtti::held(snakehead::init(holder_obj_3.make(), nullptr));
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
-    snakehead::print(held_1, held_2, held_3, held_4);
-    snakehead::shadow::safe_point();
-    snakehead::print(shapes.unchecked(2) != nullptr, snakehead::is<Square>(shapes.unchecked(2)));
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
+    str either_2 = rtti::either(nullptr);  SNK_KEEP(either_2); SNK_CHECK_GC(142);
+    py::print(either_2);  SNK_KEEP(either_2); SNK_DROP(either_2); SNK_CHECK_GC(142);
+    const py::Descriptor* t = py::type_of(shapes.unchecked(1));  SNK_KEEP(t);
+    py::print(t == &Square::descriptor, t == &Shape::descriptor,
+            t == py::type_of(shapes.unchecked(2)), py::type_repr(t), py::type_repr(t));
+            SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(144);
+    // L145: print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))),
+    //         held(Holder(None)))
+    Square* square_2 = py::init(py::make<Square>(), 7.0);  SNK_KEEP(square_2); SNK_CHECK(145);
+    double held_1 = rtti::held(py::init(holder_obj.make(), square_2));
+            SNK_DROP(square_2); SNK_CHECK_GC(145);
+    Circle* circle_2 = py::init(py::make<Circle>(), 2.5);  SNK_KEEP(circle_2); SNK_CHECK(145);
+    double held_2 = rtti::held(py::init(holder_obj_1.make(), circle_2));
+            SNK_DROP(circle_2); SNK_CHECK_GC(145);
+    Circle* circle_3 = py::init(py::make<Circle>(), 0.5);  SNK_KEEP(circle_3); SNK_CHECK(145);
+    double held_3 = rtti::held(py::init(holder_obj_2.make(), circle_3));
+            SNK_DROP(circle_3); SNK_CHECK_GC(145);
+    double held_4 = rtti::held(py::init(holder_obj_3.make(), nullptr));  SNK_CHECK_GC(145);
+    py::print(held_1, held_2, held_3, held_4);  SNK_GC();
+    py::print(shapes.unchecked(2) != none, py::is<Square>(shapes.unchecked(2)));
+            SNK_DROP(shapes); SNK_GC();
     Point p{1, 2};
     Color c = Color::GREEN;
     std::int64_t n = 3;
     double f = 2.5;
     bool b = true;
-    snakehead::str text = "x";
-    snakehead::list<snakehead::Int> xs{1, 2};
-    // L154: print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
-    const snakehead::Descriptor* snk_h_print_arg0_154_4 = &Point::descriptor;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg0_154_4);
-    snakehead::str snk_h_print_arg1_154_4 = snakehead::type_attr_name(&Point::descriptor);
-    snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg1_154_4);
-    snakehead::shadow::safe_point();
-    bool snk_h_print_arg2_154_4 = &Point::descriptor == &Point::descriptor;
-    const snakehead::Descriptor* snk_h_print_arg3_154_4 = &Color_type_;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_154_4);
-    bool snk_h_print_arg4_154_4 = &Color_type_ == &Color_type_;
-    snakehead::str snk_h_print_arg5_154_4 = snakehead::type_attr_name(&Color_type_);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg5_154_4);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text0_154_4 = snakehead::type_repr(snk_h_print_arg0_154_4);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_print_text0_154_4);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg0_154_4);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text3_154_4 = snakehead::type_repr(snk_h_print_arg3_154_4);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_print_text3_154_4);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_154_4);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_print_text0_154_4, snk_h_print_arg1_154_4, snk_h_print_arg2_154_4,
-                     snk_h_print_text3_154_4, snk_h_print_arg4_154_4, snk_h_print_arg5_154_4);
-    snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg1_154_4);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg5_154_4);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_print_text0_154_4);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_print_text3_154_4);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(154);
-    snakehead::shadow::safe_point();
-    // L155: print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
-    const snakehead::Descriptor* snk_h_print_arg0_155_4 = &snakehead::int_type;
-    const snakehead::Descriptor* snk_h_print_arg1_155_4 = &snakehead::float_type;
-    snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_155_4);
-    const snakehead::Descriptor* snk_h_print_arg2_155_4 = &snakehead::bool_type;
-    snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg2_155_4);
-    const snakehead::Descriptor* snk_h_print_arg3_155_4 = &snakehead::StrObject::descriptor;
-    snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg3_155_4);
-    const snakehead::Descriptor* snk_h_print_arg4_155_4 = &snakehead::list_type;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg4_155_4);
-    const snakehead::Descriptor* snk_h_print_arg5_155_4 = &snakehead::none_type;
-    snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg5_155_4);
-    bool snk_h_print_arg6_155_4 = &snakehead::bool_type == &snakehead::int_type;
-    bool snk_h_print_arg7_155_4 = &snakehead::int_type == &snakehead::int_type;
-    snakehead::str snk_h_print_text0_155_4 = snakehead::type_repr(snk_h_print_arg0_155_4);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_print_text0_155_4);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text1_155_4 = snakehead::type_repr(snk_h_print_arg1_155_4);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_print_text1_155_4);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_155_4);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text2_155_4 = snakehead::type_repr(snk_h_print_arg2_155_4);
-    snakehead::shadow::root<31>(snk_roots_, snk_h_print_text2_155_4);
-    snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg2_155_4);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text3_155_4 = snakehead::type_repr(snk_h_print_arg3_155_4);
-    snakehead::shadow::root<32>(snk_roots_, snk_h_print_text3_155_4);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg3_155_4);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text4_155_4 = snakehead::type_repr(snk_h_print_arg4_155_4);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_print_text4_155_4);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg4_155_4);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text5_155_4 = snakehead::type_repr(snk_h_print_arg5_155_4);
-    snakehead::shadow::root<34>(snk_roots_, snk_h_print_text5_155_4);
-    snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg5_155_4);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_print_text0_155_4, snk_h_print_text1_155_4, snk_h_print_text2_155_4,
-                     snk_h_print_text3_155_4, snk_h_print_text4_155_4, snk_h_print_text5_155_4,
-                     snk_h_print_arg6_155_4, snk_h_print_arg7_155_4);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_print_text0_155_4);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_print_text1_155_4);
-    snakehead::shadow::root<31>(snk_roots_, snk_h_print_text2_155_4);
-    snakehead::shadow::root<32>(snk_roots_, snk_h_print_text3_155_4);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_print_text4_155_4);
-    snakehead::shadow::root<34>(snk_roots_, snk_h_print_text5_155_4);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    SNK_CHECK(155);
-    snakehead::shadow::safe_point();
-    snakehead::print("Shape", "Cube", "__main__");
-    snakehead::shadow::safe_point();
-    ::snk::rtti::structural();
-    SNK_CHECK(157);
+    str text = "x";
+    list<Int> xs{1, 2};
+    // L154: print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color,
+    //         type(c).__name__)
+    const py::Descriptor* print_arg0_2 = &Point::descriptor;  SNK_KEEP(print_arg0_2);
+    str print_arg1_2 = py::type_attr_name(&Point::descriptor);  SNK_KEEP(print_arg1_2); SNK_GC();
+    bool print_arg2_2 = &Point::descriptor == &Point::descriptor;
+    const py::Descriptor* print_arg3_2 = &Color_type_;  SNK_KEEP(print_arg3_2);
+    bool print_arg4 = &Color_type_ == &Color_type_;
+    str print_arg5 = py::type_attr_name(&Color_type_);  SNK_KEEP(print_arg5); SNK_GC();
+    str print_text0_2 = py::type_repr(print_arg0_2);
+            SNK_KEEP(print_text0_2, print_arg0_2); SNK_DROP(print_arg0_2); SNK_GC();
+    str print_text3 = py::type_repr(print_arg3_2);
+            SNK_KEEP(print_text3, print_arg3_2); SNK_DROP(print_arg3_2); SNK_GC();
+    py::print(print_text0_2, print_arg1_2, print_arg2_2, print_text3, print_arg4, print_arg5);
+            SNK_KEEP(print_arg1_2, print_arg5, print_text0_2, print_text3);
+            SNK_DROP(print_arg1_2, print_arg5, print_text0_2, print_text3); SNK_CHECK_GC(154);
+    // L155: print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int,
+    //         type(n) is int)
+    const py::Descriptor* print_arg0_3 = &py::int_type;
+    const py::Descriptor* print_arg1_3 = &py::float_type;  SNK_KEEP(print_arg1_3);
+    const py::Descriptor* print_arg2_3 = &py::bool_type;  SNK_KEEP(print_arg2_3);
+    const py::Descriptor* print_arg3_3 = &py::StrObject::descriptor;  SNK_KEEP(print_arg3_3);
+    const py::Descriptor* print_arg4_2 = &py::list_type;  SNK_KEEP(print_arg4_2);
+    const py::Descriptor* print_arg5_2 = &py::none_type;  SNK_KEEP(print_arg5_2);
+    bool print_arg6 = &py::bool_type == &py::int_type;
+    bool print_arg7 = &py::int_type == &py::int_type;
+    str print_text0_3 = py::type_repr(print_arg0_3);  SNK_KEEP(print_text0_3); SNK_GC();
+    str print_text1 = py::type_repr(print_arg1_3);
+            SNK_KEEP(print_text1, print_arg1_3); SNK_DROP(print_arg1_3); SNK_GC();
+    str print_text2 = py::type_repr(print_arg2_3);
+            SNK_KEEP(print_text2, print_arg2_3); SNK_DROP(print_arg2_3); SNK_GC();
+    str print_text3_2 = py::type_repr(print_arg3_3);
+            SNK_KEEP(print_text3_2, print_arg3_3); SNK_DROP(print_arg3_3); SNK_GC();
+    str print_text4 = py::type_repr(print_arg4_2);
+            SNK_KEEP(print_text4, print_arg4_2); SNK_DROP(print_arg4_2); SNK_GC();
+    str print_text5 = py::type_repr(print_arg5_2);
+            SNK_KEEP(print_text5, print_arg5_2); SNK_DROP(print_arg5_2); SNK_GC();
+    py::print(print_text0_3, print_text1, print_text2, print_text3_2, print_text4, print_text5,
+            print_arg6, print_arg7);
+            SNK_KEEP(print_text0_3, print_text1, print_text2, print_text3_2, print_text4);
+            SNK_KEEP(print_text5);
+            SNK_DROP(print_text0_3, print_text1, print_text2, print_text3_2, print_text4);
+            SNK_DROP(print_text5); SNK_CHECK_GC(155);
+    py::print("Shape", "Cube", "__main__");  SNK_GC();
+    rtti::structural();  SNK_CHECK(157);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shape::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+}
+
+SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+
+void Circle::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->r);
+}
+
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
+        false, 0, &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
+
+void Square::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->side);
+}
+
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
+
+void Cube::trace_fields(py::Tracer& t) const
+{
+    Square::trace_fields(t);
+    py::trace(t, this->depth);
+}
+
+const py::GcType Cube::gc_type{sizeof(Cube), &py::trace_object<Cube>, Square::gc_type.finalize,
+        false, 0, &Cube::descriptor};
+const py::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube::gc_type, "__main__",
+        py::type_id("__main__", "Cube"), py::Kind::Class, 0, py::object_offset_of<Cube>, 2,
+        py::ancestors<Shape, Square>};
+
+void Holder::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->item);
+}
+
+SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+
+void Point::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+}
+
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
+
+void Movie::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->title);
+}
+
+SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+
+void Unit::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+}
+
+SNK_CLASS_TABLES(Unit, "Unit", "__main__");
+
+void Tank::trace_fields(py::Tracer& t) const
+{
+    Unit::trace_fields(t);
+    py::trace(t, this->armor);
+}
+
+const py::GcType Tank::gc_type{sizeof(Tank), &py::trace_object<Tank>, Unit::gc_type.finalize, false,
+        0, &Tank::descriptor};
+const py::Descriptor Tank::descriptor{"Tank", &Unit::descriptor, &Tank::gc_type, "__main__",
+        py::type_id("__main__", "Tank"), py::Kind::Class, 0, py::object_offset_of<Tank>, 1,
+        py::ancestors<Unit>};
 
 }  // namespace snk::rtti

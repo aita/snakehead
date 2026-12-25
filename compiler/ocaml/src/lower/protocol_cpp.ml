@@ -46,7 +46,7 @@ let lower_protocol src (p : cls) : C.decl list =
                   params = List.map (fun f -> field_ty f.fty ^ "& " ^ fname f) p.fields
                            @ List.map (fun f -> "snakehead::SetBit " ^ Semantic.Names.join (fname f) "set") checked; qual = "";
                   inits = List.map (fun f -> (fname f, C.Id (fname f))) p.fields
-                          @ List.map (fun f -> (Semantic.Names.join (fname f) "set_", C.Id (Semantic.Names.join (fname f) "set"))) checked; body = []; fsrc = None;
+                          @ List.map (fun f -> (Semantic.Names.join (fname f) "set_", C.Id (Semantic.Names.join (fname f) "set"))) checked; body = []; fields = []; fsrc = None;
                   prefix = (if List.length p.fields + List.length checked = 1 then "explicit " else "") } ]
       @ bit_fns in
   let virtuals = List.concat_map (fun (me : meth) ->
@@ -60,7 +60,7 @@ let lower_protocol src (p : cls) : C.decl list =
   let forward (me : meth) =
     let call = C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
     C.MFunc { comment = []; ret = ret_text me.msig.ret; name = Semantic.Names.cpp me.mname; params = params_text me; qual = " override"; inits = [];
-              body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fsrc = None; prefix = "" } in
+              body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fields = []; fsrc = None; prefix = "" } in
   let base_init =
     if p.fields = [] then []
     else [ (name, C.Id (String.concat ", " (List.map (fun f -> "obj->" ^ fname f) p.fields
@@ -79,12 +79,12 @@ let lower_protocol src (p : cls) : C.decl list =
   let wmembers =
     [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
       C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
-                body = []; fsrc = None; prefix = "explicit " } ]
+                body = []; fields = []; fsrc = None; prefix = "explicit " } ]
     @ List.concat_map (fun me -> [ C.MBlank; forward me ]) p.methods
     @ [ C.MBlank; C.MText "snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }" ]
     @ [ C.MBlank;
         C.MFunc { comment = []; ret = "void"; name = "trace_fields"; params = [ "snakehead::Tracer& t" ]; qual = " const"; inits = [];
-                  body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fsrc = None; prefix = "" } ] in
+                  body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fields = []; fsrc = None; prefix = "" } ] in
   let wrap = C.DStruct ([ Printf.sprintf "a T that conforms to %s, stored as a %s (type erasure): its functions call the object's" p.cname p.cname ],
                         "template <class T> " ^ wrapper ^ " final", Some name, wmembers, None) in
   let gc_type = C.DText (Printf.sprintf "template <class T> const snakehead::GcType %s<T>::gc_type{sizeof(%s<T>), &snakehead::trace_object<%s<T>>, nullptr, false, 0, &%s<T>::descriptor};"

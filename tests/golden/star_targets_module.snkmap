@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file star_targets_module.cppm star_targets_module.py
-34 17 def g(xs: list[list[int]]) -> Iterator[int]:
-70 30 def inner() -> int:
-85 46 def same[T](xs: list[T]) -> list[T]:
-90 47 head, *t = xs
-106 48 return t
-f 86 107 46 same
-113 64 def read() -> list[int]:
+44 17 def g(xs: list[list[int]]) -> Iterator[int]:
+81 30 def inner() -> int:
+96 46 def same[T](xs: list[T]) -> list[T]:
+100 47 head, *t = xs
+111 48 return t
+f 97 112 46 same
+118 64 def read() -> list[int]:
 file star_targets_module.impl.cpp star_targets_module.py
-36 18 for a, *b in xs:
-61 19 yield a
-71 20 yield sum(b)
-82 21 c, *d = xs
-99 22 yield len(d)
-111 23 for x in list(range(2)):
-129 24 yield x
-c 25 143 17 g
-195 30 def inner() -> int:
-197 31 return n + len(more)
-207 27 def outer(xs: list[int]) -> int:
-212 28 n, *more = xs
-230 30 def inner() -> int:
-233 33 return inner()
-f 208 234 27 outer
-237 36 def summed(*args: int) -> int:
-242 37 if not args:
-243 38 return 0
-245 39 x, *others = args
-269 40 return x + summed(*others)
-f 238 276 36 summed
-279 54 def rebound() -> int:
-284 56 n = len(rest)
-285 57 first, *rest = [n, 7, 8, 9]
-298 58 return n
-f 280 299 54 rebound
-301 64 def read() -> list[int]:
-303 65 return rest
-312 61 def shared() -> list[int]:
-318 62 a, *rest = [5, 6]
-334 64 def read() -> list[int]:
-336 67 a, *rest = [6, 7]
-350 68 return read()
-f 313 351 61 shared
-354 6 first, *rest = [1, 2, 3]
-378 7 print(first, rest)
-381 8 *lead, tail = "a", "b", "c"
-392 9 print(lead, tail)
-395 10 for a, *b in [[1, 2], [3]]:
-417 11 print(a, b)
-424 12 xs, i = [0, 1, 2], 0
-429 13 i, *xs[1:] = [7, 8, 9]
-452 14 print(xs, i)
-456 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
-487 51 print(same([1, 2]), same(["a", "b"]))
-500 71 print(rebound(), first, rest, shared(), rest)
-f 355 516 1 <module>
-519 6 first, *rest = [1, 2, 3]
+37 18 for a, *b in xs:
+55 19 yield a
+60 20 yield sum(b)
+66 21 c, *d = xs
+80 22 yield len(d)
+91 23 for x in list(range(2)):
+101 24 yield x
+c 28 110 17 g
+136 30 def inner() -> int:
+138 31 return n + len(more)
+142 27 def outer(xs: list[int]) -> int:
+146 28 n, *more = xs
+159 30 def inner() -> int:
+161 33 return inner()
+f 143 162 27 outer
+165 36 def summed(*args: int) -> int:
+169 37 if not args:
+170 38 return 0
+172 39 x, *others = args
+187 40 return x + summed(*others)
+f 166 190 36 summed
+193 54 def rebound() -> int:
+197 56 n = len(rest)
+198 57 first, *rest = [n, 7, 8, 9]
+209 58 return n
+f 194 210 54 rebound
+212 64 def read() -> list[int]:
+214 65 return rest
+218 61 def shared() -> list[int]:
+223 62 a, *rest = [5, 6]
+237 64 def read() -> list[int]:
+239 67 a, *rest = [6, 7]
+254 68 return read()
+f 219 255 61 shared
+258 6 first, *rest = [1, 2, 3]
+281 7 print(first, rest)
+282 8 *lead, tail = "a", "b", "c"
+289 9 print(lead, tail)
+290 10 for a, *b in [[1, 2], [3]]:
+307 11 print(a, b)
+313 12 xs, i = [0, 1, 2], 0
+317 13 i, *xs[1:] = [7, 8, 9]
+332 14 print(xs, i)
+335 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
+353 51 print(same([1, 2]), same(["a", "b"]))
+359 71 print(rebound(), first, rest, shared(), rest)
+f 259 365 1 <module>
+369 6 first, *rest = [1, 2, 3]

@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::default_ {
 
 // L1: def pick() -> str:
-SNK_SMALL snakehead::str pick()
+SNK_SMALL str pick()
 {
     return "default";
 }

@@ -16,164 +16,154 @@ export module opt_concat;
 
 import snakehead;
 
+namespace snk::opt_concat {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::opt_concat
+
 export namespace snk::opt_concat {
+
+inline constexpr const char* snk_file_ = "opt_concat.py";
 
 // L17: @dataclass
 // L18: class Name:
-struct Name : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str first{};
-    snakehead::str last{};
+struct Name : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str first{};
+    str last{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str first, snakehead::str last);
+    void init_(str first, str last);
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    SNK_SMALL snakehead::str tag(snakehead::Int n);
+    SNK_SMALL str tag(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str HEAD{};
+inline list<str> LOG = list<str>::of_object(nullptr);
+inline str HEAD{};
 
 // L97: def lines(n: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct lines final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct lines final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int k;
-    snakehead::str got;
-    snakehead::Int k_from_1;
-    snakehead::Int k_to_1;
-    snakehead::RangeLoop<true> k_range_1;
-    snakehead::Int tmp_1;
-    snakehead::str value_2;
-    snakehead::str value_1;
-    snakehead::str value_3;
+    Int n;
+    Int k;
+    str got;
+    Int k_from_1;
+    Int k_to_1;
+    py::RangeLoop<true> k_range_1;
+    Int tmp_1;
+    str value_2;
+    str value_1;
+    str value_3;
 
-    explicit lines(snakehead::Int n);
+    explicit lines(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def said(x: str) -> str:
-snakehead::str said(snakehead::str x);
+str said(str x);
 
 // L30: def texts(a: str, b: str, n: int, x: float, yes: bool) -> None:
-void texts(snakehead::str a, snakehead::str b, snakehead::Int n, double x, bool yes);
+void texts(str a, str b, Int n, double x, bool yes);
 
 // L37: def order(n: Name) -> None:
 void order(Name* n);
 
 // L54: def turn() -> str:
 struct turn_closure_0 {
-    snakehead::Cell<snakehead::str>* a;
-    snakehead::str operator()();
+    py::Cell<str>* a;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: def changed() -> str:
-snakehead::str changed();
+str changed();
 
 // L62: def grown(words: list[str]) -> str:
 // Locals that grow in place, beside chains that read them.
-snakehead::str grown(snakehead::list<snakehead::str> words);
+str grown(list<str> words);
 
 // L77: def long(a: str) -> str:
-snakehead::str long_(snakehead::str a);
+str long_(str a);
 
-template <class T> snakehead::str total(snakehead::list<T> xs);
+template <class T> str total(list<T> xs);
 
-template <> inline snakehead::str total<snakehead::Int>(snakehead::list<snakehead::Int> xs)
+template <> inline str total<Int>(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 103};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("total", 103, str);
+
     std::uint64_t out_room = 0;
     out_room = 0;
-    snakehead::str out_ = "of ";
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::str, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(105);
+    str out_ = "of ";  SNK_ROOTS(xs, out_, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
         // L106: out = out + str(x) + " "
-        snakehead::str tmp_1 = snakehead::to_str(x);
-        snakehead::shadow::root<2>(snk_roots_, x);
-        SNK_CHECK(106);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, tmp_1, " "));
-        snakehead::shadow::root<1>(snk_roots_, out_);
+        str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(106);
+        out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_, out_);
     }
-    return snakehead::format("(", out_, ")", snakehead::len(xs));
+    return py::format("(", out_, ")", py::len(xs));
 }
 
-template <> inline snakehead::str total<snakehead::str>(snakehead::list<snakehead::str> xs)
+template <> inline str total<str>(list<str> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 103};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("total", 103, str);
+
     std::uint64_t out_room = 0;
     out_room = 0;
-    snakehead::str out_ = "of ";
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (snakehead::str x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(105);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, x, " "));
-        snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::root<2>(snk_roots_, x);
+    str out_ = "of ";  SNK_ROOTS(xs, out_, (str) x);
+    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
+        out_ = py::own::append(out_, out_room, x, " ");  SNK_KEEP(out_, out_, x);
     }
-    return snakehead::format("(", out_, ")", snakehead::len(xs));
+    return py::format("(", out_, ")", py::len(xs));
 }
 
 // L110: def past(k: int, n: int) -> str:
 // An int's text past 4300 digits is an error where it stands: what is after it does not run.
-snakehead::str past(snakehead::Int k, snakehead::Int n);
+str past(Int k, Int n);
 
 // L129: def named(n: int) -> str:
 // Assignment expressions among the pieces.
-snakehead::str named(snakehead::Int n);
+str named(Int n);
 
 // L139: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
-    snakehead::trace(snk_h_tracer, HEAD);
+    py::trace(tracer, LOG);
+    py::trace(tracer, HEAD);
 }
 
 // opt_concat.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (opt_concat.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_concat.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L139: def main() -> None:

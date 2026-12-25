@@ -20,18 +20,25 @@ export module unicode;
 
 import snakehead;
 
+namespace snk::unicode {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::unicode
+
 export namespace snk::unicode {
 
 constexpr std::int64_t MODULUS = 1000000007;
 
 // L14: def mix(h: int, s: str) -> int:
-snakehead::Int mix(snakehead::Int h, snakehead::str s);
+Int mix(Int h, str s);
 
 // L20: def flags(s: str) -> int:
-snakehead::Int flags(snakehead::str s);
+Int flags(str s);
 
 // L29: def block(start: int, stop: int) -> int:
-snakehead::Int block(snakehead::Int start, snakehead::Int stop);
+Int block(Int start, Int stop);
 
 // L44: def main() -> None:
 void main();

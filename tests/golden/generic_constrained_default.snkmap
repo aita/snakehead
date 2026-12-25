@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file generic_constrained_default.cppm generic_constrained_default.py
-21 3 def dflt[T: (int, float)](a: T, b: T = 0) -> T:
-26 4 return a + b
-f 22 27 3 dflt
-30 7 def second[T: (int, str)](a: T, b: T | None = None) -> T:
-33 8 return a if b is None else b
+33 3 def dflt[T: (int, float)](a: T, b: T = 0) -> T:
+37 4 return a + b
+f 34 38 3 dflt
+41 7 def second[T: (int, str)](a: T, b: T | None = None) -> T:
+43 8 return a if b is None else b
 file generic_constrained_default.impl.cpp generic_constrained_default.py
-21 11 def run() -> None:
-27 12 print(dflt(1), dflt(1.5), dflt(2, 3), dflt(2.5, 0.5))
-37 13 print(second(1), second("a"), second(1, 2), second("a", "b"))
-f 22 42 11 run
-45 16 run()
-f 46 52 1 <module>
+25 11 def run() -> None:
+30 12 print(dflt(1), dflt(1.5), dflt(2, 3), dflt(2.5, 0.5))
+35 13 print(second(1), second("a"), second(1, 2), second("a", "b"))
+f 26 40 11 run
+43 16 run()
+f 44 48 1 <module>

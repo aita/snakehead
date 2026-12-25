@@ -14,6 +14,12 @@ export module geometry.vec;
 
 import snakehead;
 
+namespace snk::geometry::vec {
+
+namespace py = snakehead;
+
+}  // namespace snk::geometry::vec
+
 export namespace snk::geometry::vec {
 
 constexpr std::int64_t DIMENSIONS = 2;
@@ -31,7 +37,7 @@ export namespace snk::geometry::vec {
 // L9: @dataclass(frozen=True)
 // L10: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
     double y;
 
@@ -41,7 +47,7 @@ struct Vec {
     // L17: def scaled(self, k: float) -> "Vec":
     SNK_SMALL Vec scaled(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def dot(a: Vec, b: Vec) -> float:

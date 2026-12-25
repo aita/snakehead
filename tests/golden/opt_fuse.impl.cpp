@@ -19,140 +19,96 @@ import math;
 
 namespace snk::opt_fuse {
 
+using py::ValueError, py::dict, py::fn;
+
 // (the __init__ @dataclass generates)
-void Row::init_(snakehead::list<snakehead::Int> cells)
+void Row::init_(list<Int> cells)
 {
-    this->cells = snakehead::stored<snakehead::list<snakehead::Int>>(this, cells);
+    this->cells = py::stored<list<Int>>(this, cells);
 }
 
 // L109: def total(self) -> int:
-snakehead::Int Row::total()
+Int Row::total()
 {
-    static constexpr snakehead::Function fn_{"total", "opt_fuse.py", 109};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("total", 109, Int);
+
     // L110: return sum(c for c in self.cells)
-    snakehead::Int snk_h_sum_of_comp_110_18 = 0;
-    for (snakehead::Int snk_h_v_c_110_18 : cells) {
-        SNK_SAFEPOINT(110);
-        snk_h_sum_of_comp_110_18 += snk_h_v_c_110_18;
-        snakehead::shadow::safe_point_big_with(snk_h_sum_of_comp_110_18, this,
-                                               snk_h_sum_of_comp_110_18);
+    Int sum_of_comp = 0;
+    for (Int c : this->cells) {  SNK_POLL(110);
+        sum_of_comp += c;  SNK_GC_BIG_WITH(sum_of_comp, this, sum_of_comp);
     }
-    return snk_h_sum_of_comp_110_18;
+    return sum_of_comp;
 }
 
 // L112: def widest(self) -> int:
-snakehead::Int Row::widest()
+Int Row::widest()
 {
-    static constexpr snakehead::Function fn_{"widest", "opt_fuse.py", 112};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("widest", 112, Int);
+
     // L113: return max([len(str(c)) for c in self.cells], default=0)
-    std::int64_t snk_h_max_of_comp_113_19 = 0;
-    bool snk_h_seen_of_comp_113_19 = false;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    for (snakehead::Int snk_h_v_c_113_19 : cells) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_c_113_19);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(113);
+    std::int64_t max_of_comp = 0;
+    bool seen_of_comp = false;  SNK_ROOTS(this, (Int) c);
+    for (Int c : this->cells) {  SNK_KEEP(c); SNK_GC_POLL(113);
         // L113: len(str(c)) for c in self.cells], default=0)
-        snakehead::str tmp_1 = snakehead::to_str(snk_h_v_c_113_19);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_c_113_19);
-        SNK_CHECK(113);
-        std::int64_t snk_h_item_of_comp_113_19 = snakehead::len(tmp_1).value();
-        if (!snk_h_seen_of_comp_113_19) {
-            snk_h_max_of_comp_113_19 = snk_h_item_of_comp_113_19;
-            snk_h_seen_of_comp_113_19 = true;
-        } else if (snk_h_max_of_comp_113_19 < snk_h_item_of_comp_113_19) {
-            snk_h_max_of_comp_113_19 = snk_h_item_of_comp_113_19;
+        str tmp_1 = py::to_str(c);  SNK_KEEP(c); SNK_CHECK(113);
+        std::int64_t item_of_comp = py::len(tmp_1).value();
+        if (!seen_of_comp) {
+            max_of_comp = item_of_comp;
+            seen_of_comp = true;
+        } else if (max_of_comp < item_of_comp) {
+            max_of_comp = item_of_comp;
         }
     }
-    if (!snk_h_seen_of_comp_113_19) {
-        snk_h_max_of_comp_113_19 = 0;
+    if (!seen_of_comp) {
+        max_of_comp = 0;
     }
-    return snakehead::small(snk_h_max_of_comp_113_19);
+    return py::small(max_of_comp);
 }
 
-void Row::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->cells);
-}
-
-const snakehead::GcType Row::gc_type{sizeof(Row), &snakehead::trace_object<Row>, nullptr, false, 0,
-                                     &Row::descriptor};
-const snakehead::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Row"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Row>};
-
-running::running(snakehead::list<snakehead::Int> xs) : xs(xs) {}
+running::running(list<Int> xs) : xs(xs) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool running::snk_h_step(snakehead::Int& out)
+bool running::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"running", "opt_fuse.py", 124};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("running", 124);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L125: for k in range(len(xs)):
         //           yield sum([x for x in xs[: k + 1]])
         //           yield max(x for x in xs[: k + 1])
-        k_from_1 = snakehead::Int(0);
-        k_to_1 = snakehead::len(xs);
+        k_from_1 = Int(0);
+        k_to_1 = py::len(xs);
         k_a_1 = 0;
         k_b_1 = 0;
         k_cut_1 = false;
-        snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-        for (k = k_a_1; k < k_b_1 || snakehead::range_cut(k_cut_1); k++) {
-            snakehead::shadow::safe_point();
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+        for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {  SNK_GC(); SNK_LEAVE_POLL();
             // L126: yield sum([x for x in xs[: k + 1]])
             snk_h_sum_of_comp_126_18 = 0;
             snk_h_v_x_126_18_seq_1 = xs.slice(0, k + 1);
             snk_h_v_x_126_18_it_1 = snk_h_v_x_126_18_seq_1.begin();
-            while (snk_h_v_x_126_18_it_1 != snk_h_v_x_126_18_seq_1.end()) {
-                snakehead::shadow::safe_point();
+            while (snk_h_v_x_126_18_it_1 != snk_h_v_x_126_18_seq_1.end()) {  SNK_GC();
                 snk_h_v_x_126_18 = *snk_h_v_x_126_18_it_1;
-                ++snk_h_v_x_126_18_it_1;
-                if (!SNK_POLL()) {
-                    state = -1;
-                    return snakehead::raised_out(this);
-                }
+                ++snk_h_v_x_126_18_it_1;  SNK_LEAVE_POLL();
                 snk_h_sum_of_comp_126_18 += snk_h_v_x_126_18;
             }
-            snakehead::shadow::root<1>(snk_roots_, out = snk_h_sum_of_comp_126_18);
+            out = snk_h_sum_of_comp_126_18;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 126);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 1:;  SNK_LEAVE_CHECK(126);
             // L127: yield max(x for x in xs[: k + 1])
             snk_h_max_of_comp_127_17 = 0;
             snk_h_seen_of_comp_127_17 = false;
             snk_h_v_x_127_17_seq_1 = xs.slice(0, k + 1);
             snk_h_v_x_127_17_it_1 = snk_h_v_x_127_17_seq_1.begin();
-            while (snk_h_v_x_127_17_it_1 != snk_h_v_x_127_17_seq_1.end()) {
-                snakehead::shadow::safe_point();
+            while (snk_h_v_x_127_17_it_1 != snk_h_v_x_127_17_seq_1.end()) {  SNK_GC();
                 snk_h_v_x_127_17 = *snk_h_v_x_127_17_it_1;
-                ++snk_h_v_x_127_17_it_1;
-                if (!SNK_POLL()) {
-                    state = -1;
-                    return snakehead::raised_out(this);
-                }
+                ++snk_h_v_x_127_17_it_1;  SNK_LEAVE_POLL();
                 if (!snk_h_seen_of_comp_127_17) {
                     snk_h_max_of_comp_127_17 = snk_h_v_x_127_17;
                     snk_h_seen_of_comp_127_17 = true;
@@ -162,63 +118,45 @@ bool running::snk_h_step(snakehead::Int& out)
             }
             if (!snk_h_seen_of_comp_127_17) {
                 // L127: max(x for x in xs[: k + 1])
-                tmp_1 = snakehead::list_max(snakehead::list<snakehead::Int>());
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 127);
-                    state = -1;
-                    return snakehead::raised_out(this);
-                }
+                tmp_1 = py::list_max(list<Int>());  SNK_LEAVE_CHECK(127);
                 snk_h_max_of_comp_127_17 = tmp_1;
             }
-            snakehead::shadow::root<1>(snk_roots_, out = snk_h_max_of_comp_127_17);
+            out = snk_h_max_of_comp_127_17;  SNK_KEEP(out);
             state = 2;
             return true;
-        case 2:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 127);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 2:;  SNK_LEAVE_CHECK(127);
         }
-        snakehead::shadow::safe_point();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 125);
-            snakehead::shadow::safe_point();
+                SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 125);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L128: yield len([x for x in xs if x > 3]) if xs else 0
-        if (snakehead::len(xs) != 0) {
+        if (py::len(xs) != 0) {
             snk_h_len_of_comp_128_14 = 0;
             snk_h_v_x_128_14_seq_1 = xs;
-            snk_h_v_x_128_14_it_1 = snk_h_v_x_128_14_seq_1.begin();
-            snakehead::shadow::safe_point();
-            while (snk_h_v_x_128_14_it_1 != snk_h_v_x_128_14_seq_1.end()) {
-                snakehead::shadow::safe_point();
+            snk_h_v_x_128_14_it_1 = snk_h_v_x_128_14_seq_1.begin();  SNK_GC();
+            while (snk_h_v_x_128_14_it_1 != snk_h_v_x_128_14_seq_1.end()) {  SNK_GC();
                 snk_h_v_x_128_14 = *snk_h_v_x_128_14_it_1;
-                ++snk_h_v_x_128_14_it_1;
-                if (!SNK_POLL()) {
-                    state = -1;
-                    return snakehead::raised_out(this);
-                }
+                ++snk_h_v_x_128_14_it_1;  SNK_LEAVE_POLL();
                 if (snk_h_v_x_128_14 > 3) {
                     snk_h_len_of_comp_128_14 += 1;
                 }
             }
-            snakehead::shadow::safe_point();
-            value_1 = snakehead::Int(snk_h_len_of_comp_128_14);
+                    SNK_GC();
+            value_1 = Int(snk_h_len_of_comp_128_14);
         } else {
-            value_1 = snakehead::Int(0);
+            value_1 = Int(0);
         }
-        snakehead::shadow::root<1>(snk_roots_, out = value_1);
+        out = value_1;  SNK_KEEP(out);
         state = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 128);
-            snakehead::shadow::safe_point();
+        if (py::raised()) {
+            py::tb_here(&fn_, 128);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -226,604 +164,373 @@ bool running::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool running::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool running::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool running::next(snakehead::Int& out)
+bool running::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-void running::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->snk_h_v_x_126_18);
-    snakehead::trace(t, this->snk_h_v_x_127_17);
-    snakehead::trace(t, this->snk_h_v_x_128_14);
-    snakehead::trace(t, this->snk_h_sum_of_comp_126_18);
-    snakehead::trace(t, this->snk_h_max_of_comp_127_17);
-    snakehead::trace(t, this->snk_h_seen_of_comp_127_17);
-    snakehead::trace(t, this->snk_h_len_of_comp_128_14);
-    snakehead::trace(t, this->k_from_1);
-    snakehead::trace(t, this->k_to_1);
-    snakehead::trace(t, this->k_a_1);
-    snakehead::trace(t, this->k_b_1);
-    snakehead::trace(t, this->k_cut_1);
-    snakehead::trace(t, this->snk_h_v_x_126_18_seq_1);
-    snakehead::trace(t, this->snk_h_v_x_126_18_it_1);
-    snakehead::trace(t, this->snk_h_v_x_127_17_seq_1);
-    snakehead::trace(t, this->snk_h_v_x_127_17_it_1);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->value_1);
-    snakehead::trace(t, this->snk_h_v_x_128_14_seq_1);
-    snakehead::trace(t, this->snk_h_v_x_128_14_it_1);
-}
-
-const snakehead::GcType running::gc_type{sizeof(running), &snakehead::trace_object<running>,
-                                         nullptr, true, 0, &running::descriptor};
-const snakehead::Descriptor running::descriptor{"running", nullptr, &running::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<running>};
-
 // L11: def noted(x: int) -> int:
-snakehead::Int noted(snakehead::Int x)
+Int noted(Int x)
 {
-    static constexpr snakehead::Function fn_{"noted", "opt_fuse.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("noted", 11, Int);  SNK_ROOTS(x, (str) value_1);
+
     // L12: LOG.append(f"e{x}")
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::str value_1 = snakehead::format("e", x);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::LOG.append(value_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    str value_1 = py::format("e", x);  SNK_KEEP(value_1, x); SNK_CHECK_GC(12);
+    opt_fuse::LOG.append(value_1);  SNK_DROP(value_1);
     if (x == 13) {
         // L14: raise ValueError("thirteen")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("thirteen"))),
-                  14);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("thirteen"))), 14);
     }
     return x;
 }
 
 // L18: def shown(what: str) -> None:
-SNK_SMALL void shown(snakehead::str what)
+SNK_SMALL void shown(str what)
 {
-    static constexpr snakehead::Function fn_{"shown", "opt_fuse.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what));
-    snakehead::shadow::root<0>(snk_roots_, what);
-    snakehead::print(what, snakehead::str(" ").join(::snk::opt_fuse::LOG));
-    snakehead::shadow::root<0>(snk_roots_, what);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::LOG.clear();
-    snakehead::shadow::safe_point();
+    SNK_DEF("shown", 18, void);  SNK_ROOTS(what);
+
+    py::print(what, str(" ").join(opt_fuse::LOG));
+            SNK_KEEP(what); SNK_DROP(what); SNK_CHECK_GC(19);
+    opt_fuse::LOG.clear();  SNK_GC();
 }
 
-std::pair<snakehead::Int, snakehead::Int> lambda_closure_0::operator()(snakehead::Int x)
+std::pair<Int, Int> lambda_closure_0::operator()(Int x)
 {
     return {x % 3, -x};
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
-
 // L23: def ints(xs: list[int]) -> None:
-void ints(snakehead::list<snakehead::Int> xs)
+void ints(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"ints", "opt_fuse.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("ints", 23, void);
+
     std::int64_t start = 100;
-    // L25: print(sum(x * x for x in xs), sum([x for x in xs if x % 2 == 0]), sum([x for x in xs], 7), sum((x for x in xs), start=start))
-    snakehead::Int snk_h_sum_of_comp_25_13 = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_25_13);
-    for (snakehead::Int snk_h_v_x_25_13 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_25_13);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(25);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_sum_of_comp_25_13 += snk_h_v_x_25_13 * snk_h_v_x_25_13);
+    // L25: print(sum(x * x for x in xs), sum([x for x in xs if x % 2 == 0]), sum([x for x in xs],
+    //         7), sum((x for x in xs), start=start))
+    Int sum_of_comp = 0;
+            SNK_ROOTS(xs, sum_of_comp, (Int) x, (Int) sum_of_comp_2, (Int) x_2, (Int) sum_of_comp_3,
+                    (Int) x_3, (list<Int>) taken25_111, (Int) sum_of_comp_4, (Int) x_4,
+                    (Int) len_of_comp_3, (Int) x_7, (Int) y_from_1, (Int) y_to_1,
+                    (py::RangeLoop<true>) y_range_1, (Int) y_big_1, (list<Int>) comp, (Int) x_8,
+                    (list<Int>) comp_2, (Int) x_9, (list<Int>) comp_3, (Int) x_10,
+                    (Int) min_of_comp_2, (Int) x_13, (Int) item_of_comp_3, (Int) max_of_comp_2,
+                    (Int) x_14, (Int) item_of_comp_4);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(25);
+        sum_of_comp += x * x;  SNK_KEEP(sum_of_comp);
     }
-    snakehead::Int snk_h_sum_of_comp_25_38 = 0;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_25_38);
-    for (snakehead::Int snk_h_v_x_25_38 : xs) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_25_38);
-        SNK_SAFEPOINT(25);
-        if (static_cast<std::int64_t>(snk_h_v_x_25_38.low_bits() & 1ULL) == 0) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_25_38 += snk_h_v_x_25_38);
-            snakehead::shadow::safe_point_big(snk_h_sum_of_comp_25_38);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_25_38);
+    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
+    for (Int x_2 : xs) {  SNK_KEEP(x_2); SNK_POLL(25);
+        if (static_cast<std::int64_t>(x_2.low_bits() & 1ULL) == 0) {
+            sum_of_comp_2 += x_2;
+                    SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
         }
     }
-    snakehead::Int snk_h_sum_of_comp_25_74 = 7;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_25_74);
-    for (snakehead::Int snk_h_v_x_25_74 : xs) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_25_74);
-        SNK_SAFEPOINT(25);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_25_74 += snk_h_v_x_25_74);
-        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_25_74);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_25_74);
+    Int sum_of_comp_3 = 7;  SNK_KEEP(sum_of_comp_3);
+    for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_POLL(25);
+        sum_of_comp_3 += x_3;
+                SNK_KEEP(sum_of_comp_3); SNK_GC_BIG(sum_of_comp_3); SNK_KEEP(sum_of_comp_3);
     }
-    snakehead::list<snakehead::Int> snk_h_taken25_111 = xs;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_taken25_111);
+    list<Int> taken25_111 = xs;  SNK_KEEP(taken25_111);
     // L25: sum((x for x in xs), start=start))
-    snakehead::Int snk_h_sum_of_comp_25_99 = snakehead::small(start);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_25_99);
-    for (snakehead::Int snk_h_v_x_25_99 : snk_h_taken25_111) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_25_99);
-        SNK_SAFEPOINT(25);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_25_99 += snk_h_v_x_25_99);
-        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_25_99);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_25_99);
+    Int sum_of_comp_4 = py::small(start);  SNK_KEEP(sum_of_comp_4);
+    for (Int x_4 : taken25_111) {  SNK_KEEP(x_4); SNK_POLL(25);
+        sum_of_comp_4 += x_4;
+                SNK_KEEP(sum_of_comp_4); SNK_GC_BIG(sum_of_comp_4); SNK_KEEP(sum_of_comp_4);
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::Int snk_h_taken_items25_95 = snk_h_sum_of_comp_25_99;
-    snakehead::print(snk_h_sum_of_comp_25_13, snk_h_sum_of_comp_25_38, snk_h_sum_of_comp_25_74,
-                     snk_h_taken_items25_95);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_25_13);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_25_38);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_25_74);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    // L26: print(len([x for x in xs]), len([x for x in xs if x > 3]), len([(x, y) for x in xs for y in range(x) if y != 2]))
-    std::int64_t snk_h_len_of_comp_26_14 = 0;
-    for (snakehead::Int snk_h_v_x_26_14 : xs) {
-        SNK_SAFEPOINT(26);
-        snk_h_len_of_comp_26_14 += 1;
+            SNK_DROP(taken25_111);
+    Int taken_items25_95 = sum_of_comp_4;
+    py::print(sum_of_comp, sum_of_comp_2, sum_of_comp_3, taken_items25_95);
+            SNK_KEEP(sum_of_comp, sum_of_comp_2, sum_of_comp_3); SNK_CHECK_GC(25);
+    // L26: print(len([x for x in xs]), len([x for x in xs if x > 3]), len([(x, y) for x in xs for y
+    //         in range(x) if y != 2]))
+    std::int64_t len_of_comp = 0;
+    for (Int x_5 : xs) {  SNK_POLL(26);
+        len_of_comp += 1;
     }
-    std::int64_t snk_h_len_of_comp_26_36 = 0;
-    for (snakehead::Int snk_h_v_x_26_36 : xs) {
-        SNK_SAFEPOINT(26);
-        if (snk_h_v_x_26_36 > 3) {
-            snk_h_len_of_comp_26_36 += 1;
+    std::int64_t len_of_comp_2 = 0;
+    for (Int x_6 : xs) {  SNK_POLL(26);
+        if (x_6 > 3) {
+            len_of_comp_2 += 1;
         }
     }
-    snakehead::Int snk_h_len_of_comp_26_67 = 0;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_len_of_comp_26_67);
-    for (snakehead::Int snk_h_v_x_26_67 : xs) {
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_26_67);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(26);
+    Int len_of_comp_3 = 0;  SNK_KEEP(len_of_comp_3);
+    for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(26);
         // L26: [(x, y) for x in xs for y in range(x) if y != 2]))
-        snakehead::Int snk_h_v_y_26_67_from_1 = snakehead::Int(0);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_26_67_from_1);
-        snakehead::Int snk_h_v_y_26_67_to_1 = snk_h_v_x_26_67;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_y_26_67_to_1);
-        std::int64_t snk_h_v_y_26_67_a_1 = 0;
-        std::int64_t snk_h_v_y_26_67_b_1 = 0;
-        bool snk_h_v_y_26_67_cut_1 = false;
-        snakehead::range_bounds(snk_h_v_y_26_67_from_1, snk_h_v_y_26_67_to_1, 1,
-                                snk_h_v_y_26_67_a_1, snk_h_v_y_26_67_b_1, nullptr,
-                                &snk_h_v_y_26_67_cut_1);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_26_67_from_1);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_y_26_67_to_1);
-        if (snk_h_v_y_26_67_cut_1) {
-            snakehead::RangeLoop<true> snk_h_v_y_26_67_range_1 = snakehead::RangeLoop<true>(snk_h_v_y_26_67_from_1,
-                                                                                            snk_h_v_y_26_67_to_1,
-                                                                                            1);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_y_26_67_range_1);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_26_67_from_1);
-            snakehead::shadow::root<13>(snk_roots_, snk_h_v_y_26_67_to_1);
-            snakehead::Int snk_h_v_y_26_67_big_1;
-            snakehead::shadow::root<15>(snk_roots_, snk_h_v_y_26_67_big_1);
-            for (; snk_h_v_y_26_67_range_1.next(snk_h_v_y_26_67_big_1); ) {
-                snakehead::shadow::root<15>(snk_roots_, snk_h_v_y_26_67_big_1);
-                snakehead::shadow::root_moved<14>(snk_roots_, snk_h_v_y_26_67_range_1);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(26);
-                if (snk_h_v_y_26_67_big_1 != 2) {
-                    snakehead::shadow::root<10>(snk_roots_, snk_h_len_of_comp_26_67 += 1);
+        Int y_from_1 = Int(0);  SNK_KEEP(y_from_1);
+        Int y_to_1 = x_7;  SNK_KEEP(y_to_1);
+        std::int64_t y_a_1 = 0;
+        std::int64_t y_b_1 = 0;
+        bool y_cut_1 = false;
+        py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
+                SNK_KEEP(y_from_1, y_to_1);
+        if (y_cut_1) {
+            py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
+                    SNK_KEEP(y_range_1, y_from_1, y_to_1);
+            Int y_big_1;  SNK_KEEP(y_big_1);
+            for (; y_range_1.next(y_big_1); ) {
+                        SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(26);
+                if (y_big_1 != 2) {
+                    len_of_comp_3 += 1;  SNK_KEEP(len_of_comp_3);
                 }
             }
         } else {
-            for (std::int64_t snk_h_v_y_26_67 = snk_h_v_y_26_67_a_1; snk_h_v_y_26_67 < snk_h_v_y_26_67_b_1; ) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(26);
-                const std::int64_t snk_h_v_y_26_67_end_1 = snakehead::range_block_end(snk_h_v_y_26_67,
-                                                                                      snk_h_v_y_26_67_b_1,
-                                                                                      1);
-                for (; snk_h_v_y_26_67 < snk_h_v_y_26_67_end_1; snk_h_v_y_26_67++) {
-                    if (snk_h_v_y_26_67 != 2) {
-                        snakehead::shadow::root<10>(snk_roots_, snk_h_len_of_comp_26_67 += 1);
-                        snakehead::shadow::safe_point_big(snk_h_len_of_comp_26_67);
-                        snakehead::shadow::root<10>(snk_roots_, snk_h_len_of_comp_26_67);
+            for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_POLL(26);
+                const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
+                for (; y < y_end_1; y++) {
+                    if (y != 2) {
+                        len_of_comp_3 += 1;
+                                SNK_KEEP(len_of_comp_3); SNK_GC_BIG(len_of_comp_3);
+                                SNK_KEEP(len_of_comp_3);
                     }
                 }
             }
         }
     }
-    snakehead::print(snk_h_len_of_comp_26_14, snk_h_len_of_comp_26_36, snk_h_len_of_comp_26_67);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_len_of_comp_26_67);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    // L27: print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
-    snakehead::list<snakehead::Int> snk_h_comp_27_16;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_27_16);
-    for (snakehead::Int snk_h_v_x_27_16 : xs) {
-        snakehead::shadow::root<17>(snk_roots_, snk_h_v_x_27_16);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(27);
-        snk_h_comp_27_16.append(snakehead::own::mod<1>(snk_h_v_x_27_16 * 7, snakehead::Int(5)));
+    py::print(len_of_comp, len_of_comp_2, len_of_comp_3);
+            SNK_KEEP(len_of_comp_3); SNK_CHECK_GC(26);
+    // L27: print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True),
+    //         sorted([x for x in xs], key=lambda x: (x % 3, -x)))
+    list<Int> comp;  SNK_KEEP(comp);
+    for (Int x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(27);
+        comp.append(py::own::mod<1>(x_8 * 7, Int(5)));
     }
-    snk_h_comp_27_16.sort(false);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_27_48;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_27_48);
-    for (snakehead::Int snk_h_v_x_27_48 : xs) {
-        snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_27_48);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(27);
-        snk_h_comp_27_48.append(snk_h_v_x_27_48 % 3);
+    comp.sort(false);  SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (Int x_9 : xs) {  SNK_KEEP(x_9); SNK_GC_POLL(27);
+        comp_2.append(x_9 % 3);
     }
-    snk_h_comp_27_48.sort(true);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_27_91;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_comp_27_91);
-    for (snakehead::Int snk_h_v_x_27_91 : xs) {
-        snakehead::shadow::root<21>(snk_roots_, snk_h_v_x_27_91);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(27);
-        snk_h_comp_27_91.append(snk_h_v_x_27_91);
+    comp_2.sort(true);  SNK_GC();
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    for (Int x_10 : xs) {  SNK_KEEP(x_10); SNK_GC_POLL(27);
+        comp_3.append(x_10);
     }
-    snk_h_comp_27_91.sort_by(lambda_closure_0{}, false);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_comp_27_16, snk_h_comp_27_48, snk_h_comp_27_91);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_27_16);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_27_48);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_comp_27_91);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+    comp_3.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(27);
+    py::print(comp, comp_2, comp_3);
+            SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(27);
     // L28: print(max([x % 4 for x in xs], default=-1), min((x % 4 for x in xs), default=start))
-    std::int64_t snk_h_max_of_comp_28_14 = 0;
-    bool snk_h_seen_of_comp_28_14 = false;
-    for (snakehead::Int snk_h_v_x_28_14 : xs) {
-        SNK_SAFEPOINT(28);
-        std::int64_t snk_h_item_of_comp_28_14 = static_cast<std::int64_t>(snk_h_v_x_28_14.low_bits() & 3ULL);
-        if (!snk_h_seen_of_comp_28_14) {
-            snk_h_max_of_comp_28_14 = snk_h_item_of_comp_28_14;
-            snk_h_seen_of_comp_28_14 = true;
-        } else if (snk_h_max_of_comp_28_14 < snk_h_item_of_comp_28_14) {
-            snk_h_max_of_comp_28_14 = snk_h_item_of_comp_28_14;
+    std::int64_t max_of_comp = 0;
+    bool seen_of_comp = false;
+    for (Int x_11 : xs) {  SNK_POLL(28);
+        std::int64_t item_of_comp = static_cast<std::int64_t>(x_11.low_bits() & 3ULL);
+        if (!seen_of_comp) {
+            max_of_comp = item_of_comp;
+            seen_of_comp = true;
+        } else if (max_of_comp < item_of_comp) {
+            max_of_comp = item_of_comp;
         }
     }
-    if (!snk_h_seen_of_comp_28_14) {
-        snk_h_max_of_comp_28_14 = -1;
+    if (!seen_of_comp) {
+        max_of_comp = -1;
     }
-    snakehead::list<snakehead::Int> snk_h_taken28_68 = xs;
+    list<Int> taken28_68 = xs;
     // L28: min((x % 4 for x in xs), default=start))
-    std::int64_t snk_h_min_of_comp_28_52 = 0;
-    bool snk_h_seen_of_comp_28_52 = false;
-    for (snakehead::Int snk_h_v_x_28_52 : snk_h_taken28_68) {
-        SNK_SAFEPOINT(28);
-        std::int64_t snk_h_item_of_comp_28_52 = static_cast<std::int64_t>(snk_h_v_x_28_52.low_bits() & 3ULL);
-        if (!snk_h_seen_of_comp_28_52) {
-            snk_h_min_of_comp_28_52 = snk_h_item_of_comp_28_52;
-            snk_h_seen_of_comp_28_52 = true;
-        } else if (snk_h_item_of_comp_28_52 < snk_h_min_of_comp_28_52) {
-            snk_h_min_of_comp_28_52 = snk_h_item_of_comp_28_52;
+    std::int64_t min_of_comp = 0;
+    bool seen_of_comp_2 = false;
+    for (Int x_12 : taken28_68) {  SNK_POLL(28);
+        std::int64_t item_of_comp_2 = static_cast<std::int64_t>(x_12.low_bits() & 3ULL);
+        if (!seen_of_comp_2) {
+            min_of_comp = item_of_comp_2;
+            seen_of_comp_2 = true;
+        } else if (item_of_comp_2 < min_of_comp) {
+            min_of_comp = item_of_comp_2;
         }
     }
-    if (!snk_h_seen_of_comp_28_52) {
-        snk_h_min_of_comp_28_52 = start;
+    if (!seen_of_comp_2) {
+        min_of_comp = start;
     }
-    snakehead::Int snk_h_taken_items28_48 = snakehead::small(snk_h_min_of_comp_28_52);
-    snakehead::print(snk_h_max_of_comp_28_14, snk_h_taken_items28_48);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    if (snakehead::len(xs) != 0) {
+    Int taken_items28_48 = py::small(min_of_comp);
+    py::print(max_of_comp, taken_items28_48);  SNK_CHECK_GC(28);
+    if (py::len(xs) != 0) {
         // L30: print(min(x * 3 for x in xs), max([-x for x in xs]))
-        snakehead::Int snk_h_min_of_comp_30_17 = 0;
-        snakehead::shadow::root<22>(snk_roots_, snk_h_min_of_comp_30_17);
-        bool snk_h_seen_of_comp_30_17 = false;
-        for (snakehead::Int snk_h_v_x_30_17 : xs) {
-            snakehead::shadow::root<23>(snk_roots_, snk_h_v_x_30_17);
-            SNK_SAFEPOINT(30);
-            snakehead::Int snk_h_item_of_comp_30_17 = snk_h_v_x_30_17 * 3;
-            snakehead::shadow::root<24>(snk_roots_, snk_h_item_of_comp_30_17);
-            snakehead::shadow::safe_point_big(snk_h_item_of_comp_30_17);
-            snakehead::shadow::root<24>(snk_roots_, snk_h_item_of_comp_30_17);
-            if (!snk_h_seen_of_comp_30_17) {
-                snakehead::shadow::root<22>(snk_roots_,
-                                            snk_h_min_of_comp_30_17 = snk_h_item_of_comp_30_17);
-                snk_h_seen_of_comp_30_17 = true;
-            } else if (snk_h_item_of_comp_30_17 < snk_h_min_of_comp_30_17) {
-                snakehead::shadow::root<22>(snk_roots_,
-                                            snk_h_min_of_comp_30_17 = snk_h_item_of_comp_30_17);
+        Int min_of_comp_2 = 0;  SNK_KEEP(min_of_comp_2);
+        bool seen_of_comp_3 = false;
+        for (Int x_13 : xs) {  SNK_KEEP(x_13); SNK_POLL(30);
+            Int item_of_comp_3 = x_13 * 3;
+                    SNK_KEEP(item_of_comp_3); SNK_GC_BIG(item_of_comp_3); SNK_KEEP(item_of_comp_3);
+            if (!seen_of_comp_3) {
+                min_of_comp_2 = item_of_comp_3;  SNK_KEEP(min_of_comp_2);
+                seen_of_comp_3 = true;
+            } else if (item_of_comp_3 < min_of_comp_2) {
+                min_of_comp_2 = item_of_comp_3;  SNK_KEEP(min_of_comp_2);
             }
         }
-        if (!snk_h_seen_of_comp_30_17) {
-            snakehead::shadow::root<22>(snk_roots_,
-                                        snk_h_min_of_comp_30_17 = snakehead::list_min(snakehead::list<snakehead::Int>()));
-            SNK_CHECK(30);
-            snakehead::shadow::safe_point();
+        if (!seen_of_comp_3) {
+            min_of_comp_2 = py::list_min(list<Int>());  SNK_KEEP(min_of_comp_2); SNK_CHECK_GC(30);
         }
-        snakehead::Int snk_h_max_of_comp_30_42 = 0;
-        snakehead::shadow::root<25>(snk_roots_, snk_h_max_of_comp_30_42);
-        bool snk_h_seen_of_comp_30_42 = false;
-        for (snakehead::Int snk_h_v_x_30_42 : xs) {
-            snakehead::shadow::root<26>(snk_roots_, snk_h_v_x_30_42);
-            SNK_SAFEPOINT(30);
-            snakehead::Int snk_h_item_of_comp_30_42 = -snk_h_v_x_30_42;
-            snakehead::shadow::root<27>(snk_roots_, snk_h_item_of_comp_30_42);
-            snakehead::shadow::safe_point_big(snk_h_item_of_comp_30_42);
-            snakehead::shadow::root<27>(snk_roots_, snk_h_item_of_comp_30_42);
-            if (!snk_h_seen_of_comp_30_42) {
-                snakehead::shadow::root<25>(snk_roots_,
-                                            snk_h_max_of_comp_30_42 = snk_h_item_of_comp_30_42);
-                snk_h_seen_of_comp_30_42 = true;
-            } else if (snk_h_max_of_comp_30_42 < snk_h_item_of_comp_30_42) {
-                snakehead::shadow::root<25>(snk_roots_,
-                                            snk_h_max_of_comp_30_42 = snk_h_item_of_comp_30_42);
+        Int max_of_comp_2 = 0;  SNK_KEEP(max_of_comp_2);
+        bool seen_of_comp_4 = false;
+        for (Int x_14 : xs) {  SNK_KEEP(x_14); SNK_POLL(30);
+            Int item_of_comp_4 = -x_14;
+                    SNK_KEEP(item_of_comp_4); SNK_GC_BIG(item_of_comp_4); SNK_KEEP(item_of_comp_4);
+            if (!seen_of_comp_4) {
+                max_of_comp_2 = item_of_comp_4;  SNK_KEEP(max_of_comp_2);
+                seen_of_comp_4 = true;
+            } else if (max_of_comp_2 < item_of_comp_4) {
+                max_of_comp_2 = item_of_comp_4;  SNK_KEEP(max_of_comp_2);
             }
         }
-        if (!snk_h_seen_of_comp_30_42) {
-            snakehead::shadow::root<25>(snk_roots_,
-                                        snk_h_max_of_comp_30_42 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-            SNK_CHECK(30);
-            snakehead::shadow::safe_point();
+        if (!seen_of_comp_4) {
+            max_of_comp_2 = py::list_max(list<Int>());  SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(30);
         }
-        snakehead::print(snk_h_min_of_comp_30_17, snk_h_max_of_comp_30_42);
-        snakehead::shadow::root<25>(snk_roots_, snk_h_max_of_comp_30_42);
-        snakehead::shadow::root<22>(snk_roots_, snk_h_min_of_comp_30_17);
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
+        py::print(min_of_comp_2, max_of_comp_2);
+                SNK_KEEP(max_of_comp_2, min_of_comp_2); SNK_CHECK_GC(30);
     }
 }
 
 // L33: def big(n: int) -> None:
-void big(snakehead::Int n)
+void big(Int n)
 {
-    static constexpr snakehead::Function fn_{"big", "opt_fuse.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L34: print(sum([1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in range(n)]))
-    snakehead::Int snk_h_sum_of_comp_34_14 = 0;
+    SNK_DEF("big", 33, void);
+
+    // L34: print(sum([1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in
+    //         range(n)]))
+    Int sum_of_comp = 0;
     // L34: [1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in range(n)]))
-    snakehead::Int snk_h_v_k_34_14_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_k_34_14_to_1 = n;
-    std::int64_t snk_h_v_k_34_14_a_1 = 0;
-    std::int64_t snk_h_v_k_34_14_b_1 = 0;
-    bool snk_h_v_k_34_14_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_k_34_14_from_1, snk_h_v_k_34_14_to_1, 1, snk_h_v_k_34_14_a_1,
-                            snk_h_v_k_34_14_b_1, nullptr, &snk_h_v_k_34_14_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_34_14);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_34_14_from_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_34_14_to_1);
-    if (snk_h_v_k_34_14_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_k_34_14_range_1 = snakehead::RangeLoop<true>(snk_h_v_k_34_14_from_1,
-                                                                                        snk_h_v_k_34_14_to_1,
-                                                                                        1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_34_14_range_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_34_14_from_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_34_14_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_k_34_14_big_1;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_34_14_big_1);
-        for (; snk_h_v_k_34_14_range_1.next(snk_h_v_k_34_14_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_34_14_big_1);
-            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_k_34_14_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(34);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       snk_h_sum_of_comp_34_14 += snakehead::lshift(snakehead::Int(1), snk_h_v_k_34_14_big_1 * 20));
+    Int k_from_1 = Int(0);
+    Int k_to_1 = n;
+    std::int64_t k_a_1 = 0;
+    std::int64_t k_b_1 = 0;
+    bool k_cut_1 = false;
+    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+            SNK_ROOTS(n, sum_of_comp, k_from_1, k_to_1, (py::RangeLoop<true>) k_range_1,
+                    (Int) k_big_1, (Int) max_of_comp, (Int) k_from_1_2, (Int) k_to_1_2,
+                    (py::RangeLoop<true>) k_range_1_2, (Int) k_big_1_2, (Int) min_of_comp,
+                    (Int) k_from_1_3, (Int) k_to_1_3, (py::RangeLoop<true>) k_range_1_3,
+                    (Int) k_big_1_3);
+    if (k_cut_1) {
+        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+        Int k_big_1;  SNK_KEEP(k_big_1);
+        for (; k_range_1.next(k_big_1); ) {
+                    SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(34);
+            sum_of_comp += py::lshift(Int(1), k_big_1 * 20);  SNK_KEEP(sum_of_comp);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_k_34_14 = snk_h_v_k_34_14_a_1; snk_h_v_k_34_14 < snk_h_v_k_34_14_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(34);
-            const std::int64_t snk_h_v_k_34_14_end_1 = snakehead::range_block_end(snk_h_v_k_34_14,
-                                                                                  snk_h_v_k_34_14_b_1,
-                                                                                  1);
-            for (; snk_h_v_k_34_14 < snk_h_v_k_34_14_end_1; snk_h_v_k_34_14++) {
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_,
-                                           snk_h_sum_of_comp_34_14 += snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_34_14) * 20));
+        for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(34);
+            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
+            for (; k < k_end_1; k++) {  SNK_GC();
+                sum_of_comp += py::lshift(Int(1), Int(k) * 20);  SNK_KEEP(sum_of_comp);
             }
         }
     }
-    snakehead::Int snk_h_max_of_comp_34_54 = 0;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_max_of_comp_34_54);
-    bool snk_h_seen_of_comp_34_54 = false;
+    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+    bool seen_of_comp = false;
     // L34: [(1 << (k * 20)) % 1000003 for k in range(n)]))
-    snakehead::Int snk_h_v_k_34_54_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_v_k_34_54_from_1);
-    snakehead::Int snk_h_v_k_34_54_to_1 = n;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_v_k_34_54_to_1);
-    std::int64_t snk_h_v_k_34_54_a_1 = 0;
-    std::int64_t snk_h_v_k_34_54_b_1 = 0;
-    bool snk_h_v_k_34_54_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_k_34_54_from_1, snk_h_v_k_34_54_to_1, 1, snk_h_v_k_34_54_a_1,
-                            snk_h_v_k_34_54_b_1, nullptr, &snk_h_v_k_34_54_cut_1);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_v_k_34_54_from_1);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_v_k_34_54_to_1);
-    if (snk_h_v_k_34_54_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_k_34_54_range_1 = snakehead::RangeLoop<true>(snk_h_v_k_34_54_from_1,
-                                                                                        snk_h_v_k_34_54_to_1,
-                                                                                        1);
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_34_54_range_1);
-        snakehead::shadow::root<7>(snk_roots_, snk_h_v_k_34_54_from_1);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_v_k_34_54_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_k_34_54_big_1;
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_k_34_54_big_1);
-        for (; snk_h_v_k_34_54_range_1.next(snk_h_v_k_34_54_big_1); ) {
-            snakehead::shadow::root<10>(snk_roots_, snk_h_v_k_34_54_big_1);
-            snakehead::shadow::root_moved<9>(snk_roots_, snk_h_v_k_34_54_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(34);
-            std::int64_t snk_h_item_of_comp_34_54 = snakehead::own::mod<1>(snakehead::lshift(snakehead::Int(1), snk_h_v_k_34_54_big_1 * 20),
-                                                                           snakehead::Int(1000003)).value();
-            if (!snk_h_seen_of_comp_34_54) {
-                snakehead::shadow::root<6>(snk_roots_,
-                                           snk_h_max_of_comp_34_54 = snakehead::small(snk_h_item_of_comp_34_54));
-                snk_h_seen_of_comp_34_54 = true;
-            } else if (snk_h_max_of_comp_34_54 < snakehead::small(snk_h_item_of_comp_34_54)) {
-                snakehead::shadow::root<6>(snk_roots_,
-                                           snk_h_max_of_comp_34_54 = snakehead::small(snk_h_item_of_comp_34_54));
+    Int k_from_1_2 = Int(0);  SNK_KEEP(k_from_1_2);
+    Int k_to_1_2 = n;  SNK_KEEP(k_to_1_2);
+    std::int64_t k_a_1_2 = 0;
+    std::int64_t k_b_1_2 = 0;
+    bool k_cut_1_2 = false;
+    py::range_bounds(k_from_1_2, k_to_1_2, 1, k_a_1_2, k_b_1_2, nullptr, &k_cut_1_2);
+            SNK_KEEP(k_from_1_2, k_to_1_2);
+    if (k_cut_1_2) {
+        py::RangeLoop<true> k_range_1_2 = py::RangeLoop<true>(k_from_1_2, k_to_1_2, 1);
+                SNK_KEEP(k_range_1_2, k_from_1_2, k_to_1_2); SNK_GC();
+        Int k_big_1_2;  SNK_KEEP(k_big_1_2);
+        for (; k_range_1_2.next(k_big_1_2); ) {
+                    SNK_KEEP(k_big_1_2); SNK_KEEP_MOVED(k_range_1_2); SNK_GC_POLL(34);
+            std::int64_t item_of_comp = py::own::mod<1>(py::lshift(Int(1), k_big_1_2 * 20),
+                    Int(1000003)).value();
+            if (!seen_of_comp) {
+                max_of_comp = py::small(item_of_comp);  SNK_KEEP(max_of_comp);
+                seen_of_comp = true;
+            } else if (max_of_comp < py::small(item_of_comp)) {
+                max_of_comp = py::small(item_of_comp);  SNK_KEEP(max_of_comp);
             }
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_k_34_54 = snk_h_v_k_34_54_a_1; snk_h_v_k_34_54 < snk_h_v_k_34_54_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(34);
-            const std::int64_t snk_h_v_k_34_54_end_1 = snakehead::range_block_end(snk_h_v_k_34_54,
-                                                                                  snk_h_v_k_34_54_b_1,
-                                                                                  1);
-            for (; snk_h_v_k_34_54 < snk_h_v_k_34_54_end_1; snk_h_v_k_34_54++) {
-                snakehead::shadow::safe_point();
-                std::int64_t snk_h_item_of_comp_34_54 = snakehead::own::mod<1>(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_k_34_54) * 20),
-                                                                               snakehead::Int(1000003)).value();
-                if (!snk_h_seen_of_comp_34_54) {
-                    snakehead::shadow::root<6>(snk_roots_,
-                                               snk_h_max_of_comp_34_54 = snakehead::small(snk_h_item_of_comp_34_54));
-                    snk_h_seen_of_comp_34_54 = true;
-                } else if (snk_h_max_of_comp_34_54 < snakehead::small(snk_h_item_of_comp_34_54)) {
-                    snakehead::shadow::root<6>(snk_roots_,
-                                               snk_h_max_of_comp_34_54 = snakehead::small(snk_h_item_of_comp_34_54));
+        for (std::int64_t k_2 = k_a_1_2; k_2 < k_b_1_2; ) {  SNK_GC_POLL(34);
+            const std::int64_t k_end_1_2 = py::range_block_end(k_2, k_b_1_2, 1);
+            for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
+                std::int64_t item_of_comp = py::own::mod<1>(py::lshift(Int(1), Int(k_2) * 20),
+                        Int(1000003)).value();
+                if (!seen_of_comp) {
+                    max_of_comp = py::small(item_of_comp);  SNK_KEEP(max_of_comp);
+                    seen_of_comp = true;
+                } else if (max_of_comp < py::small(item_of_comp)) {
+                    max_of_comp = py::small(item_of_comp);  SNK_KEEP(max_of_comp);
                 }
             }
         }
     }
-    if (!snk_h_seen_of_comp_34_54) {
-        snakehead::shadow::root<6>(snk_roots_,
-                                   snk_h_max_of_comp_34_54 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(34);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(34);
     }
-    snakehead::print(snk_h_sum_of_comp_34_14, snk_h_max_of_comp_34_54);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_max_of_comp_34_54);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_34_14);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
+    py::print(sum_of_comp, max_of_comp);  SNK_KEEP(max_of_comp, sum_of_comp); SNK_CHECK_GC(34);
     // L35: print(min([-(1 << (k * 20)) for k in range(n)]))
-    snakehead::Int snk_h_min_of_comp_35_14 = 0;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_min_of_comp_35_14);
-    bool snk_h_seen_of_comp_35_14 = false;
+    Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+    bool seen_of_comp_2 = false;
     // L35: [-(1 << (k * 20)) for k in range(n)]))
-    snakehead::Int snk_h_v_k_35_14_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_35_14_from_1);
-    snakehead::Int snk_h_v_k_35_14_to_1 = n;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_v_k_35_14_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    std::int64_t snk_h_v_k_35_14_a_1 = 0;
-    std::int64_t snk_h_v_k_35_14_b_1 = 0;
-    bool snk_h_v_k_35_14_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_k_35_14_from_1, snk_h_v_k_35_14_to_1, 1, snk_h_v_k_35_14_a_1,
-                            snk_h_v_k_35_14_b_1, nullptr, &snk_h_v_k_35_14_cut_1);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_35_14_from_1);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_v_k_35_14_to_1);
-    if (snk_h_v_k_35_14_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_k_35_14_range_1 = snakehead::RangeLoop<true>(snk_h_v_k_35_14_from_1,
-                                                                                        snk_h_v_k_35_14_to_1,
-                                                                                        1);
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_k_35_14_range_1);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_35_14_from_1);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_k_35_14_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_k_35_14_big_1;
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_k_35_14_big_1);
-        for (; snk_h_v_k_35_14_range_1.next(snk_h_v_k_35_14_big_1); ) {
-            snakehead::shadow::root<15>(snk_roots_, snk_h_v_k_35_14_big_1);
-            snakehead::shadow::root_moved<14>(snk_roots_, snk_h_v_k_35_14_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(35);
-            snakehead::Int snk_h_item_of_comp_35_14 = snakehead::own::neg(snakehead::lshift(snakehead::Int(1),
-                                                                                            snk_h_v_k_35_14_big_1 * 20));
-            if (!snk_h_seen_of_comp_35_14) {
-                snakehead::shadow::root<11>(snk_roots_,
-                                            snk_h_min_of_comp_35_14 = snk_h_item_of_comp_35_14);
-                snk_h_seen_of_comp_35_14 = true;
-            } else if (snk_h_item_of_comp_35_14 < snk_h_min_of_comp_35_14) {
-                snakehead::shadow::root<11>(snk_roots_,
-                                            snk_h_min_of_comp_35_14 = snk_h_item_of_comp_35_14);
+    Int k_from_1_3 = Int(0);  SNK_KEEP(k_from_1_3);
+    Int k_to_1_3 = n;  SNK_KEEP(k_to_1_3); SNK_DROP(n);
+    std::int64_t k_a_1_3 = 0;
+    std::int64_t k_b_1_3 = 0;
+    bool k_cut_1_3 = false;
+    py::range_bounds(k_from_1_3, k_to_1_3, 1, k_a_1_3, k_b_1_3, nullptr, &k_cut_1_3);
+            SNK_KEEP(k_from_1_3, k_to_1_3);
+    if (k_cut_1_3) {
+        py::RangeLoop<true> k_range_1_3 = py::RangeLoop<true>(k_from_1_3, k_to_1_3, 1);
+                SNK_KEEP(k_range_1_3, k_from_1_3, k_to_1_3); SNK_GC();
+        Int k_big_1_3;  SNK_KEEP(k_big_1_3);
+        for (; k_range_1_3.next(k_big_1_3); ) {
+                    SNK_KEEP(k_big_1_3); SNK_KEEP_MOVED(k_range_1_3); SNK_GC_POLL(35);
+            Int item_of_comp_2 = py::own::neg(py::lshift(Int(1), k_big_1_3 * 20));
+            if (!seen_of_comp_2) {
+                min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
+                seen_of_comp_2 = true;
+            } else if (item_of_comp_2 < min_of_comp) {
+                min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
             }
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_k_35_14 = snk_h_v_k_35_14_a_1; snk_h_v_k_35_14 < snk_h_v_k_35_14_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(35);
-            const std::int64_t snk_h_v_k_35_14_end_1 = snakehead::range_block_end(snk_h_v_k_35_14,
-                                                                                  snk_h_v_k_35_14_b_1,
-                                                                                  1);
-            for (; snk_h_v_k_35_14 < snk_h_v_k_35_14_end_1; snk_h_v_k_35_14++) {
-                snakehead::shadow::safe_point();
-                snakehead::Int snk_h_item_of_comp_35_14 = snakehead::own::neg(snakehead::lshift(snakehead::Int(1),
-                                                                                                snakehead::Int(snk_h_v_k_35_14) * 20));
-                if (!snk_h_seen_of_comp_35_14) {
-                    snakehead::shadow::root<11>(snk_roots_,
-                                                snk_h_min_of_comp_35_14 = snk_h_item_of_comp_35_14);
-                    snk_h_seen_of_comp_35_14 = true;
-                } else if (snk_h_item_of_comp_35_14 < snk_h_min_of_comp_35_14) {
-                    snakehead::shadow::root<11>(snk_roots_,
-                                                snk_h_min_of_comp_35_14 = snk_h_item_of_comp_35_14);
+        for (std::int64_t k_3 = k_a_1_3; k_3 < k_b_1_3; ) {  SNK_GC_POLL(35);
+            const std::int64_t k_end_1_3 = py::range_block_end(k_3, k_b_1_3, 1);
+            for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
+                Int item_of_comp_2 = py::own::neg(py::lshift(Int(1), Int(k_3) * 20));
+                if (!seen_of_comp_2) {
+                    min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
+                    seen_of_comp_2 = true;
+                } else if (item_of_comp_2 < min_of_comp) {
+                    min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
                 }
             }
         }
     }
-    if (!snk_h_seen_of_comp_35_14) {
-        snakehead::shadow::root<11>(snk_roots_,
-                                    snk_h_min_of_comp_35_14 = snakehead::list_min(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(35);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp_2) {
+        min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(35);
     }
-    snakehead::print(snk_h_min_of_comp_35_14);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_min_of_comp_35_14);
-    SNK_CHECK(35);
-    snakehead::shadow::safe_point();
+    py::print(min_of_comp);  SNK_KEEP(min_of_comp); SNK_CHECK_GC(35);
 }
 
 // L38: def kept(n: int) -> None:
 // Large results that outlive the local the comprehension gives (which the next round assigns).
-void kept(snakehead::Int n)
+void kept(Int n)
 {
-    static constexpr snakehead::Function fn_{"kept", "opt_fuse.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> sums;
-    snakehead::Int last = 0;
+    SNK_DEF("kept", 38, void);
+
+    list<Int> sums;
+    Int last = 0;
     // L42: for k in range(1, n):
     //          total = sum([(1 << 80) + x for x in range(k)])
     //          sums.append(total)
@@ -831,1680 +538,1061 @@ void kept(snakehead::Int n)
     //          if k % 2 == 0:
     //              last = most
     //          sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
-    snakehead::Int k_from_1 = snakehead::Int(1);
-    snakehead::Int k_to_1 = n;
+    Int k_from_1 = Int(1);
+    Int k_to_1 = n;
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
-    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, sums);
-    snakehead::shadow::root<2>(snk_roots_, last);
-    snakehead::shadow::root<3>(snk_roots_, k_from_1);
-    snakehead::shadow::root<4>(snk_roots_, k_to_1);
+    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+            SNK_ROOTS(n, sums, last, k_from_1, k_to_1, (py::RangeLoop<true>) k_range_1,
+                    (Int) k_big_1, (Int) sum_of_comp, (Int) x_from_1, (Int) x_to_1,
+                    (py::RangeLoop<true>) x_range_1, (Int) x_big_1, (Int) total, (Int) max_of_comp,
+                    (Int) x_from_1_2, (Int) x_to_1_2, (py::RangeLoop<true>) x_range_1_2,
+                    (Int) x_big_1_2, (Int) sum_of_comp_2, (Int) x_from_1_3, (Int) x_to_1_3,
+                    (py::RangeLoop<true>) x_range_1_3, (Int) x_big_1_3, (Int) sum_of_comp_3,
+                    (Int) x_4, (Int) sum_of_comp_4, (Int) x_from_1_4, (Int) x_to_1_4,
+                    (py::RangeLoop<true>) x_range_1_4, (Int) x_big_1_4);
     if (k_cut_1) {
-        snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
-        snakehead::shadow::root<5>(snk_roots_, k_range_1);
-        snakehead::shadow::root<3>(snk_roots_, k_from_1);
-        snakehead::shadow::root<4>(snk_roots_, k_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int k_big_1;
-        snakehead::shadow::root<6>(snk_roots_, k_big_1);
+        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+        Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, k_big_1);
-            snakehead::shadow::root_moved<5>(snk_roots_, k_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(42);
+                    SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(42);
             // L43: total = sum([(1 << 80) + x for x in range(k)])
-            snakehead::Int snk_h_sum_of_comp_43_20 = 0;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_43_20);
+            Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             // L43: [(1 << 80) + x for x in range(k)])
-            snakehead::Int snk_h_v_x_43_20_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_x_43_20_from_1);
-            snakehead::Int snk_h_v_x_43_20_to_1 = k_big_1;
-            snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_43_20_to_1);
-            std::int64_t snk_h_v_x_43_20_a_1 = 0;
-            std::int64_t snk_h_v_x_43_20_b_1 = 0;
-            bool snk_h_v_x_43_20_cut_1 = false;
-            snakehead::range_bounds(snk_h_v_x_43_20_from_1, snk_h_v_x_43_20_to_1, 1,
-                                    snk_h_v_x_43_20_a_1, snk_h_v_x_43_20_b_1, nullptr,
-                                    &snk_h_v_x_43_20_cut_1);
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_x_43_20_from_1);
-            snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_43_20_to_1);
+            Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
+            Int x_to_1 = k_big_1;  SNK_KEEP(x_to_1);
+            std::int64_t x_a_1 = 0;
+            std::int64_t x_b_1 = 0;
+            bool x_cut_1 = false;
+            py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
+                    SNK_KEEP(x_from_1, x_to_1);
             {
-                snakehead::RangeLoop<true> snk_h_v_x_43_20_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_43_20_from_1,
-                                                                                                snk_h_v_x_43_20_to_1,
-                                                                                                1);
-                snakehead::shadow::root<10>(snk_roots_, snk_h_v_x_43_20_range_1);
-                snakehead::shadow::root<8>(snk_roots_, snk_h_v_x_43_20_from_1);
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_43_20_to_1);
-                snakehead::Int snk_h_v_x_43_20_big_1;
-                snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_43_20_big_1);
-                for (; snk_h_v_x_43_20_range_1.next(snk_h_v_x_43_20_big_1); ) {
-                    snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_43_20_big_1);
-                    snakehead::shadow::root_moved<10>(snk_roots_, snk_h_v_x_43_20_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(43);
-                    snakehead::shadow::root<7>(snk_roots_,
-                                               snk_h_sum_of_comp_43_20 += ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snk_h_v_x_43_20_big_1);
+                py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
+                        SNK_KEEP(x_range_1, x_from_1, x_to_1);
+                Int x_big_1;  SNK_KEEP(x_big_1);
+                for (; x_range_1.next(x_big_1); ) {
+                            SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(43);
+                    sum_of_comp += ([]() noexcept {
+                             static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type,
+                            3, 3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()) +
+                            x_big_1;  SNK_KEEP(sum_of_comp);
                 }
             }
-            snakehead::Int total = snk_h_sum_of_comp_43_20;
-            snakehead::shadow::root<12>(snk_roots_, total);
+            Int total = sum_of_comp;  SNK_KEEP(total);
             sums.append(total);
             // L45: most = max([(1 << 90) - x * k for x in range(k)])
-            snakehead::Int snk_h_max_of_comp_45_19 = 0;
-            snakehead::shadow::root<13>(snk_roots_, snk_h_max_of_comp_45_19);
-            bool snk_h_seen_of_comp_45_19 = false;
+            Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+            bool seen_of_comp = false;
             // L45: [(1 << 90) - x * k for x in range(k)])
-            snakehead::Int snk_h_v_x_45_19_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_45_19_from_1);
-            snakehead::Int snk_h_v_x_45_19_to_1 = k_big_1;
-            snakehead::shadow::root<15>(snk_roots_, snk_h_v_x_45_19_to_1);
-            std::int64_t snk_h_v_x_45_19_a_1 = 0;
-            std::int64_t snk_h_v_x_45_19_b_1 = 0;
-            bool snk_h_v_x_45_19_cut_1 = false;
-            snakehead::range_bounds(snk_h_v_x_45_19_from_1, snk_h_v_x_45_19_to_1, 1,
-                                    snk_h_v_x_45_19_a_1, snk_h_v_x_45_19_b_1, nullptr,
-                                    &snk_h_v_x_45_19_cut_1);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_45_19_from_1);
-            snakehead::shadow::root<15>(snk_roots_, snk_h_v_x_45_19_to_1);
+            Int x_from_1_2 = Int(0);  SNK_KEEP(x_from_1_2);
+            Int x_to_1_2 = k_big_1;  SNK_KEEP(x_to_1_2);
+            std::int64_t x_a_1_2 = 0;
+            std::int64_t x_b_1_2 = 0;
+            bool x_cut_1_2 = false;
+            py::range_bounds(x_from_1_2, x_to_1_2, 1, x_a_1_2, x_b_1_2, nullptr, &x_cut_1_2);
+                    SNK_KEEP(x_from_1_2, x_to_1_2);
             {
-                snakehead::RangeLoop<true> snk_h_v_x_45_19_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_45_19_from_1,
-                                                                                                snk_h_v_x_45_19_to_1,
-                                                                                                1);
-                snakehead::shadow::root<16>(snk_roots_, snk_h_v_x_45_19_range_1);
-                snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_45_19_from_1);
-                snakehead::shadow::root<15>(snk_roots_, snk_h_v_x_45_19_to_1);
-                snakehead::Int snk_h_v_x_45_19_big_1;
-                snakehead::shadow::root<17>(snk_roots_, snk_h_v_x_45_19_big_1);
-                for (; snk_h_v_x_45_19_range_1.next(snk_h_v_x_45_19_big_1); ) {
-                    snakehead::shadow::root<17>(snk_roots_, snk_h_v_x_45_19_big_1);
-                    snakehead::shadow::root_moved<16>(snk_roots_, snk_h_v_x_45_19_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(45);
-                    snakehead::Int snk_h_item_of_comp_45_19 = snakehead::own::sub<2>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()),
-                                                                                     snk_h_v_x_45_19_big_1 * k_big_1);
-                    if (!snk_h_seen_of_comp_45_19) {
-                        snakehead::shadow::root<13>(snk_roots_,
-                                                    snk_h_max_of_comp_45_19 = snk_h_item_of_comp_45_19);
-                        snk_h_seen_of_comp_45_19 = true;
-                    } else if (snk_h_max_of_comp_45_19 < snk_h_item_of_comp_45_19) {
-                        snakehead::shadow::root<13>(snk_roots_,
-                                                    snk_h_max_of_comp_45_19 = snk_h_item_of_comp_45_19);
+                py::RangeLoop<true> x_range_1_2 = py::RangeLoop<true>(x_from_1_2, x_to_1_2, 1);
+                        SNK_KEEP(x_range_1_2, x_from_1_2, x_to_1_2);
+                Int x_big_1_2;  SNK_KEEP(x_big_1_2);
+                for (; x_range_1_2.next(x_big_1_2); ) {
+                            SNK_KEEP(x_big_1_2); SNK_KEEP_MOVED(x_range_1_2); SNK_GC_POLL(45);
+                    Int item_of_comp = py::own::sub<2>(
+                            (
+                            []() noexcept { static constexpr py::bigint::Constant<4> k{
+                            &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+                            return py::bigint::constant_int(k); }()), x_big_1_2 * k_big_1);
+                    if (!seen_of_comp) {
+                        max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
+                        seen_of_comp = true;
+                    } else if (max_of_comp < item_of_comp) {
+                        max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
                     }
                 }
             }
-            if (!snk_h_seen_of_comp_45_19) {
-                snakehead::shadow::root<13>(snk_roots_,
-                                            snk_h_max_of_comp_45_19 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-                SNK_CHECK(45);
+            if (!seen_of_comp) {
+                max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(45);
             }
-            snakehead::Int most = snk_h_max_of_comp_45_19;
+            Int most = max_of_comp;
             if (static_cast<std::int64_t>(k_big_1.low_bits() & 1ULL) == 0) {
-                snakehead::shadow::root<2>(snk_roots_, last = most);
+                last = most;  SNK_KEEP(last);
             }
             // L48: sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
-            snakehead::Int snk_h_sum_of_comp_48_24 = total;
-            snakehead::shadow::root<18>(snk_roots_, snk_h_sum_of_comp_48_24);
+            Int sum_of_comp_2 = total;  SNK_KEEP(sum_of_comp_2);
             // L48: [(1 << 70) * x for x in range(k)], total) + 1)
-            snakehead::Int snk_h_v_x_48_24_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_24_from_1);
-            snakehead::Int snk_h_v_x_48_24_to_1 = k_big_1;
-            snakehead::shadow::root<20>(snk_roots_, snk_h_v_x_48_24_to_1);
-            std::int64_t snk_h_v_x_48_24_a_1 = 0;
-            std::int64_t snk_h_v_x_48_24_b_1 = 0;
-            bool snk_h_v_x_48_24_cut_1 = false;
-            snakehead::range_bounds(snk_h_v_x_48_24_from_1, snk_h_v_x_48_24_to_1, 1,
-                                    snk_h_v_x_48_24_a_1, snk_h_v_x_48_24_b_1, nullptr,
-                                    &snk_h_v_x_48_24_cut_1);
-            snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_24_from_1);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_v_x_48_24_to_1);
+            Int x_from_1_3 = Int(0);  SNK_KEEP(x_from_1_3);
+            Int x_to_1_3 = k_big_1;  SNK_KEEP(x_to_1_3);
+            std::int64_t x_a_1_3 = 0;
+            std::int64_t x_b_1_3 = 0;
+            bool x_cut_1_3 = false;
+            py::range_bounds(x_from_1_3, x_to_1_3, 1, x_a_1_3, x_b_1_3, nullptr, &x_cut_1_3);
+                    SNK_KEEP(x_from_1_3, x_to_1_3);
             {
-                snakehead::RangeLoop<true> snk_h_v_x_48_24_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_48_24_from_1,
-                                                                                                snk_h_v_x_48_24_to_1,
-                                                                                                1);
-                snakehead::shadow::root<21>(snk_roots_, snk_h_v_x_48_24_range_1);
-                snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_24_from_1);
-                snakehead::shadow::root<20>(snk_roots_, snk_h_v_x_48_24_to_1);
-                snakehead::Int snk_h_v_x_48_24_big_1;
-                snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_48_24_big_1);
-                for (; snk_h_v_x_48_24_range_1.next(snk_h_v_x_48_24_big_1); ) {
-                    snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_48_24_big_1);
-                    snakehead::shadow::root_moved<21>(snk_roots_, snk_h_v_x_48_24_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(48);
-                    snakehead::shadow::root<18>(snk_roots_,
-                                                snk_h_sum_of_comp_48_24 += ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) * snk_h_v_x_48_24_big_1);
+                py::RangeLoop<true> x_range_1_3 = py::RangeLoop<true>(x_from_1_3, x_to_1_3, 1);
+                        SNK_KEEP(x_range_1_3, x_from_1_3, x_to_1_3);
+                Int x_big_1_3;  SNK_KEEP(x_big_1_3);
+                for (; x_range_1_3.next(x_big_1_3); ) {
+                            SNK_KEEP(x_big_1_3); SNK_KEEP_MOVED(x_range_1_3); SNK_GC_POLL(48);
+                    sum_of_comp_2 += ([]() noexcept {
+                             static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type,
+                            3, 3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) *
+                            x_big_1_3;  SNK_KEEP(sum_of_comp_2);
                 }
             }
-            sums.append(snk_h_sum_of_comp_48_24 + 1);
+            sums.append(sum_of_comp_2 + 1);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t k = k_a_1; k < k_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(42);
-            const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
-            for (; k < k_end_1; k++) {
-                snakehead::shadow::safe_point();
+        for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(42);
+            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
+            for (; k < k_end_1; k++) {  SNK_GC();
                 // L43: total = sum([(1 << 80) + x for x in range(k)])
-                snakehead::Int snk_h_sum_of_comp_43_20 = 0;
-                snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_43_20);
-                for (std::int64_t snk_h_v_x_43_20 = 0; snk_h_v_x_43_20 < k; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(43);
-                    const std::int64_t snk_h_v_x_43_20_end_1 = snakehead::range_block_end(snk_h_v_x_43_20,
-                                                                                          k, 1);
-                    for (; snk_h_v_x_43_20 < snk_h_v_x_43_20_end_1; snk_h_v_x_43_20++) {
-                        snakehead::shadow::safe_point();
-                        snakehead::shadow::root<7>(snk_roots_,
-                                                   snk_h_sum_of_comp_43_20 += ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()) + snk_h_v_x_43_20);
+                Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+                for (std::int64_t x = 0; x < k; ) {  SNK_GC_POLL(43);
+                    const std::int64_t x_end_1 = py::range_block_end(x, k, 1);
+                    for (; x < x_end_1; x++) {  SNK_GC();
+                        sum_of_comp += ([]() noexcept {
+                                 static constexpr py::bigint::Constant<3> k{
+                                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
+                                return py::bigint::constant_int(k); }()) + x;
+                                SNK_KEEP(sum_of_comp);
                     }
                 }
-                snakehead::Int total = snk_h_sum_of_comp_43_20;
-                snakehead::shadow::root<12>(snk_roots_, total);
+                Int total = sum_of_comp;  SNK_KEEP(total);
                 sums.append(total);
                 // L45: most = max([(1 << 90) - x * k for x in range(k)])
-                snakehead::Int snk_h_max_of_comp_45_19 = 0;
-                snakehead::shadow::root<13>(snk_roots_, snk_h_max_of_comp_45_19);
-                bool snk_h_seen_of_comp_45_19 = false;
-                for (std::int64_t snk_h_v_x_45_19 = 0; snk_h_v_x_45_19 < k; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(45);
-                    const std::int64_t snk_h_v_x_45_19_end_1 = snakehead::range_block_end(snk_h_v_x_45_19,
-                                                                                          k, 1);
-                    for (; snk_h_v_x_45_19 < snk_h_v_x_45_19_end_1; snk_h_v_x_45_19++) {
-                        snakehead::shadow::safe_point();
-                        snakehead::Int snk_h_item_of_comp_45_19 = snakehead::own::sub<2>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()),
-                                                                                         snakehead::Int(snk_h_v_x_45_19) * snakehead::Int(k));
-                        if (!snk_h_seen_of_comp_45_19) {
-                            snakehead::shadow::root<13>(snk_roots_,
-                                                        snk_h_max_of_comp_45_19 = snk_h_item_of_comp_45_19);
-                            snk_h_seen_of_comp_45_19 = true;
-                        } else if (snk_h_max_of_comp_45_19 < snk_h_item_of_comp_45_19) {
-                            snakehead::shadow::root<13>(snk_roots_,
-                                                        snk_h_max_of_comp_45_19 = snk_h_item_of_comp_45_19);
+                Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+                bool seen_of_comp = false;
+                for (std::int64_t x_2 = 0; x_2 < k; ) {  SNK_GC_POLL(45);
+                    const std::int64_t x_end_1_2 = py::range_block_end(x_2, k, 1);
+                    for (; x_2 < x_end_1_2; x_2++) {  SNK_GC();
+                        Int item_of_comp = py::own::sub<2>(
+                                (
+                                []() noexcept { static constexpr py::bigint::Constant<4> k{
+                                &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+                                return py::bigint::constant_int(k); }()), Int(x_2) * Int(k));
+                        if (!seen_of_comp) {
+                            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
+                            seen_of_comp = true;
+                        } else if (max_of_comp < item_of_comp) {
+                            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
                         }
                     }
                 }
-                if (!snk_h_seen_of_comp_45_19) {
-                    snakehead::shadow::root<13>(snk_roots_,
-                                                snk_h_max_of_comp_45_19 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-                    SNK_CHECK(45);
+                if (!seen_of_comp) {
+                    max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(45);
                 }
-                snakehead::Int most = snk_h_max_of_comp_45_19;
+                Int most = max_of_comp;
                 if (static_cast<std::int64_t>(static_cast<std::uint64_t>(k) & 1ULL) == 0) {
-                    snakehead::shadow::root<2>(snk_roots_, last = most);
+                    last = most;  SNK_KEEP(last);
                 }
                 // L48: sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
-                snakehead::Int snk_h_sum_of_comp_48_24 = total;
-                snakehead::shadow::root<18>(snk_roots_, snk_h_sum_of_comp_48_24);
-                for (std::int64_t snk_h_v_x_48_24 = 0; snk_h_v_x_48_24 < k; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(48);
-                    const std::int64_t snk_h_v_x_48_24_end_1 = snakehead::range_block_end(snk_h_v_x_48_24,
-                                                                                          k, 1);
-                    for (; snk_h_v_x_48_24 < snk_h_v_x_48_24_end_1; snk_h_v_x_48_24++) {
-                        snakehead::shadow::safe_point();
-                        snakehead::shadow::root<18>(snk_roots_,
-                                                    snk_h_sum_of_comp_48_24 += ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) * snakehead::Int(snk_h_v_x_48_24));
+                Int sum_of_comp_2 = total;  SNK_KEEP(sum_of_comp_2);
+                for (std::int64_t x_3 = 0; x_3 < k; ) {  SNK_GC_POLL(48);
+                    const std::int64_t x_end_1_3 = py::range_block_end(x_3, k, 1);
+                    for (; x_3 < x_end_1_3; x_3++) {  SNK_GC();
+                        sum_of_comp_2 += ([]() noexcept {
+                                 static constexpr py::bigint::Constant<3> k{
+                                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                                return py::bigint::constant_int(k); }()) * Int(x_3);
+                                SNK_KEEP(sum_of_comp_2);
                     }
                 }
-                sums.append(snk_h_sum_of_comp_48_24 + 1);
+                sums.append(sum_of_comp_2 + 1);
             }
         }
     }
-    // L49: print(sums, last, sum([x // (1 << 60) for x in sums]) / 2, 1.5 + sum([x for x in range(n)]))
-    snakehead::Int snk_h_sum_of_comp_49_26 = 0;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_sum_of_comp_49_26);
-    for (snakehead::Int snk_h_v_x_49_26 : sums) {
-        snakehead::shadow::root<24>(snk_roots_, snk_h_v_x_49_26);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(49);
-        snakehead::shadow::root<23>(snk_roots_,
-                                    snk_h_sum_of_comp_49_26 = snakehead::own::add<3>(snk_h_sum_of_comp_49_26, snakehead::floordiv(snk_h_v_x_49_26, snakehead::Int(std::int64_t{1152921504606846976}))));
+    // L49: print(sums, last, sum([x // (1 << 60) for x in sums]) / 2, 1.5 + sum([x for x in
+    //         range(n)]))
+    Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
+    for (Int x_4 : sums) {  SNK_KEEP(x_4); SNK_GC_POLL(49);
+        sum_of_comp_3 = py::own::add<3>(sum_of_comp_3,
+                py::floordiv(x_4, Int(std::int64_t{1152921504606846976})));
+                SNK_KEEP(sum_of_comp_3);
     }
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(snk_h_sum_of_comp_49_26, 2, truediv_1), 49);
-    snakehead::Int snk_h_sum_of_comp_49_73 = 0;
-    snakehead::shadow::root<25>(snk_roots_, snk_h_sum_of_comp_49_73);
+    SNK_REQUIRE(py::truediv(sum_of_comp_3, 2, truediv_1), 49);
+    Int sum_of_comp_4 = 0;  SNK_KEEP(sum_of_comp_4);
     // L49: [x for x in range(n)]))
-    snakehead::Int snk_h_v_x_49_73_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_v_x_49_73_from_1);
-    snakehead::Int snk_h_v_x_49_73_to_1 = n;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_v_x_49_73_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    std::int64_t snk_h_v_x_49_73_a_1 = 0;
-    std::int64_t snk_h_v_x_49_73_b_1 = 0;
-    bool snk_h_v_x_49_73_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_x_49_73_from_1, snk_h_v_x_49_73_to_1, 1, snk_h_v_x_49_73_a_1,
-                            snk_h_v_x_49_73_b_1, nullptr, &snk_h_v_x_49_73_cut_1);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_v_x_49_73_from_1);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_v_x_49_73_to_1);
-    if (snk_h_v_x_49_73_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_x_49_73_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_49_73_from_1,
-                                                                                        snk_h_v_x_49_73_to_1,
-                                                                                        1);
-        snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_49_73_range_1);
-        snakehead::shadow::root<26>(snk_roots_, snk_h_v_x_49_73_from_1);
-        snakehead::shadow::root<27>(snk_roots_, snk_h_v_x_49_73_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_x_49_73_big_1;
-        snakehead::shadow::root<29>(snk_roots_, snk_h_v_x_49_73_big_1);
-        for (; snk_h_v_x_49_73_range_1.next(snk_h_v_x_49_73_big_1); ) {
-            snakehead::shadow::root<29>(snk_roots_, snk_h_v_x_49_73_big_1);
-            snakehead::shadow::root_moved<28>(snk_roots_, snk_h_v_x_49_73_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(49);
-            snakehead::shadow::root<25>(snk_roots_,
-                                        snk_h_sum_of_comp_49_73 += snk_h_v_x_49_73_big_1);
+    Int x_from_1_4 = Int(0);  SNK_KEEP(x_from_1_4);
+    Int x_to_1_4 = n;  SNK_KEEP(x_to_1_4); SNK_DROP(n);
+    std::int64_t x_a_1_4 = 0;
+    std::int64_t x_b_1_4 = 0;
+    bool x_cut_1_4 = false;
+    py::range_bounds(x_from_1_4, x_to_1_4, 1, x_a_1_4, x_b_1_4, nullptr, &x_cut_1_4);
+            SNK_KEEP(x_from_1_4, x_to_1_4);
+    if (x_cut_1_4) {
+        py::RangeLoop<true> x_range_1_4 = py::RangeLoop<true>(x_from_1_4, x_to_1_4, 1);
+                SNK_KEEP(x_range_1_4, x_from_1_4, x_to_1_4); SNK_GC();
+        Int x_big_1_4;  SNK_KEEP(x_big_1_4);
+        for (; x_range_1_4.next(x_big_1_4); ) {
+                    SNK_KEEP(x_big_1_4); SNK_KEEP_MOVED(x_range_1_4); SNK_GC_POLL(49);
+            sum_of_comp_4 += x_big_1_4;  SNK_KEEP(sum_of_comp_4);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_x_49_73 = snk_h_v_x_49_73_a_1; snk_h_v_x_49_73 < snk_h_v_x_49_73_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(49);
-            const std::int64_t snk_h_v_x_49_73_end_1 = snakehead::range_block_end(snk_h_v_x_49_73,
-                                                                                  snk_h_v_x_49_73_b_1,
-                                                                                  1);
-            for (; snk_h_v_x_49_73 < snk_h_v_x_49_73_end_1; snk_h_v_x_49_73++) {
-                snakehead::shadow::root<25>(snk_roots_, snk_h_sum_of_comp_49_73 += snk_h_v_x_49_73);
-                snakehead::shadow::safe_point_big(snk_h_sum_of_comp_49_73);
-                snakehead::shadow::root<25>(snk_roots_, snk_h_sum_of_comp_49_73);
+        for (std::int64_t x_5 = x_a_1_4; x_5 < x_b_1_4; ) {  SNK_GC_POLL(49);
+            const std::int64_t x_end_1_4 = py::range_block_end(x_5, x_b_1_4, 1);
+            for (; x_5 < x_end_1_4; x_5++) {
+                sum_of_comp_4 += x_5;
+                        SNK_KEEP(sum_of_comp_4); SNK_GC_BIG(sum_of_comp_4); SNK_KEEP(sum_of_comp_4);
             }
         }
     }
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(snk_h_sum_of_comp_49_73, value_1), 49);
-    snakehead::print(sums, last, truediv_1, 1.5 + value_1);
-    snakehead::shadow::root<2>(snk_roots_, last);
-    snakehead::shadow::root<1>(snk_roots_, sums);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::to_float(sum_of_comp_4, value_1), 49);
+    py::print(sums, last, truediv_1, 1.5 + value_1);
+            SNK_KEEP(last, sums); SNK_DROP(sums); SNK_CHECK_GC(49);
 }
 
 // L52: def floats(xs: list[float]) -> None:
-void floats(snakehead::list<double> xs)
+void floats(list<double> xs)
 {
-    static constexpr snakehead::Function fn_{"floats", "opt_fuse.py", 52};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L53: print(sum([x for x in xs], 0.0), sum((x * 0.1 for x in xs), 0.5), sum([x for x in xs], -0.0))
-    double snk_h_sum_of_comp_53_14 = 0.0;
-    double snk_h_low_of_comp_53_14 = 0.0;
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    for (double snk_h_v_x_53_14 : xs) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(53);
-        double snk_h_next_of_comp_53_14 = snk_h_sum_of_comp_53_14 + snk_h_v_x_53_14;
-        if (snakehead::abs(snk_h_sum_of_comp_53_14) >= snakehead::abs(snk_h_v_x_53_14)) {
-            snk_h_low_of_comp_53_14 += snk_h_sum_of_comp_53_14 - snk_h_next_of_comp_53_14 +
-            snk_h_v_x_53_14;
+    SNK_DEF("floats", 52, void);
+
+    // L53: print(sum([x for x in xs], 0.0), sum((x * 0.1 for x in xs), 0.5), sum([x for x in xs],
+    //         -0.0))
+    double sum_of_comp = 0.0;
+    double low_of_comp = 0.0;  SNK_ROOTS(xs);
+    for (double x : xs) {  SNK_GC_POLL(53);
+        double next_of_comp = sum_of_comp + x;
+        if (py::abs(sum_of_comp) >= py::abs(x)) {
+            low_of_comp += sum_of_comp - next_of_comp + x;
         } else {
-            snk_h_low_of_comp_53_14 += snk_h_v_x_53_14 - snk_h_next_of_comp_53_14 +
-            snk_h_sum_of_comp_53_14;
+            low_of_comp += x - next_of_comp + sum_of_comp;
         }
-        snk_h_sum_of_comp_53_14 = snk_h_next_of_comp_53_14;
+        sum_of_comp = next_of_comp;
     }
-    if (snk_h_low_of_comp_53_14 != 0.0 && snk_h_low_of_comp_53_14 - snk_h_low_of_comp_53_14 == 0.0) {
-        snk_h_sum_of_comp_53_14 += snk_h_low_of_comp_53_14;
+    if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
+        sum_of_comp += low_of_comp;
     }
-    double snk_h_sum_of_comp_53_41 = 0.5;
-    double snk_h_low_of_comp_53_41 = 0.0;
-    for (double snk_h_v_x_53_41 : xs) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(53);
-        double snk_h_item_of_comp_53_41 = snk_h_v_x_53_41 * 0.1;
-        double snk_h_next_of_comp_53_41 = snk_h_sum_of_comp_53_41 + snk_h_item_of_comp_53_41;
-        if (snakehead::abs(snk_h_sum_of_comp_53_41) >= snakehead::abs(snk_h_item_of_comp_53_41)) {
-            snk_h_low_of_comp_53_41 += snk_h_sum_of_comp_53_41 - snk_h_next_of_comp_53_41 +
-            snk_h_item_of_comp_53_41;
+    double sum_of_comp_2 = 0.5;
+    double low_of_comp_2 = 0.0;
+    for (double x_2 : xs) {  SNK_GC_POLL(53);
+        double item_of_comp = x_2 * 0.1;
+        double next_of_comp_2 = sum_of_comp_2 + item_of_comp;
+        if (py::abs(sum_of_comp_2) >= py::abs(item_of_comp)) {
+            low_of_comp_2 += sum_of_comp_2 - next_of_comp_2 + item_of_comp;
         } else {
-            snk_h_low_of_comp_53_41 += snk_h_item_of_comp_53_41 - snk_h_next_of_comp_53_41 +
-            snk_h_sum_of_comp_53_41;
+            low_of_comp_2 += item_of_comp - next_of_comp_2 + sum_of_comp_2;
         }
-        snk_h_sum_of_comp_53_41 = snk_h_next_of_comp_53_41;
+        sum_of_comp_2 = next_of_comp_2;
     }
-    if (snk_h_low_of_comp_53_41 != 0.0 && snk_h_low_of_comp_53_41 - snk_h_low_of_comp_53_41 == 0.0) {
-        snk_h_sum_of_comp_53_41 += snk_h_low_of_comp_53_41;
+    if (low_of_comp_2 != 0.0 && low_of_comp_2 - low_of_comp_2 == 0.0) {
+        sum_of_comp_2 += low_of_comp_2;
     }
-    double snk_h_sum_of_comp_53_74 = -0.0;
-    double snk_h_low_of_comp_53_74 = 0.0;
-    for (double snk_h_v_x_53_74 : xs) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(53);
-        double snk_h_next_of_comp_53_74 = snk_h_sum_of_comp_53_74 + snk_h_v_x_53_74;
-        if (snakehead::abs(snk_h_sum_of_comp_53_74) >= snakehead::abs(snk_h_v_x_53_74)) {
-            snk_h_low_of_comp_53_74 += snk_h_sum_of_comp_53_74 - snk_h_next_of_comp_53_74 +
-            snk_h_v_x_53_74;
+    double sum_of_comp_3 = -0.0;
+    double low_of_comp_3 = 0.0;
+    for (double x_3 : xs) {  SNK_GC_POLL(53);
+        double next_of_comp_3 = sum_of_comp_3 + x_3;
+        if (py::abs(sum_of_comp_3) >= py::abs(x_3)) {
+            low_of_comp_3 += sum_of_comp_3 - next_of_comp_3 + x_3;
         } else {
-            snk_h_low_of_comp_53_74 += snk_h_v_x_53_74 - snk_h_next_of_comp_53_74 +
-            snk_h_sum_of_comp_53_74;
+            low_of_comp_3 += x_3 - next_of_comp_3 + sum_of_comp_3;
         }
-        snk_h_sum_of_comp_53_74 = snk_h_next_of_comp_53_74;
+        sum_of_comp_3 = next_of_comp_3;
     }
-    if (snk_h_low_of_comp_53_74 != 0.0 && snk_h_low_of_comp_53_74 - snk_h_low_of_comp_53_74 == 0.0) {
-        snk_h_sum_of_comp_53_74 += snk_h_low_of_comp_53_74;
+    if (low_of_comp_3 != 0.0 && low_of_comp_3 - low_of_comp_3 == 0.0) {
+        sum_of_comp_3 += low_of_comp_3;
     }
-    snakehead::print(snk_h_sum_of_comp_53_14, snk_h_sum_of_comp_53_41, snk_h_sum_of_comp_53_74);
-    snakehead::shadow::safe_point();
-    if (snakehead::len(xs) != 0) {
+    py::print(sum_of_comp, sum_of_comp_2, sum_of_comp_3);  SNK_GC();
+    if (py::len(xs) != 0) {
         // L55: print(min(x for x in xs), max([x for x in xs]))
-        double snk_h_min_of_comp_55_17 = 0.0;
-        bool snk_h_seen_of_comp_55_17 = false;
-        for (double snk_h_v_x_55_17 : xs) {
-            SNK_SAFEPOINT(55);
-            if (!snk_h_seen_of_comp_55_17) {
-                snk_h_min_of_comp_55_17 = snk_h_v_x_55_17;
-                snk_h_seen_of_comp_55_17 = true;
-            } else if (snk_h_v_x_55_17 < snk_h_min_of_comp_55_17) {
-                snk_h_min_of_comp_55_17 = snk_h_v_x_55_17;
+        double min_of_comp = 0.0;
+        bool seen_of_comp = false;
+        for (double x_4 : xs) {  SNK_POLL(55);
+            if (!seen_of_comp) {
+                min_of_comp = x_4;
+                seen_of_comp = true;
+            } else if (x_4 < min_of_comp) {
+                min_of_comp = x_4;
             }
         }
-        if (!snk_h_seen_of_comp_55_17) {
-            snk_h_min_of_comp_55_17 = snakehead::list_min(snakehead::list<double>());
-            SNK_CHECK(55);
-            snakehead::shadow::safe_point();
+        if (!seen_of_comp) {
+            min_of_comp = py::list_min(list<double>());  SNK_CHECK_GC(55);
         }
-        double snk_h_max_of_comp_55_38 = 0.0;
-        bool snk_h_seen_of_comp_55_38 = false;
-        for (double snk_h_v_x_55_38 : xs) {
-            SNK_SAFEPOINT(55);
-            if (!snk_h_seen_of_comp_55_38) {
-                snk_h_max_of_comp_55_38 = snk_h_v_x_55_38;
-                snk_h_seen_of_comp_55_38 = true;
-            } else if (snk_h_max_of_comp_55_38 < snk_h_v_x_55_38) {
-                snk_h_max_of_comp_55_38 = snk_h_v_x_55_38;
+        double max_of_comp = 0.0;
+        bool seen_of_comp_2 = false;
+        for (double x_5 : xs) {  SNK_POLL(55);
+            if (!seen_of_comp_2) {
+                max_of_comp = x_5;
+                seen_of_comp_2 = true;
+            } else if (max_of_comp < x_5) {
+                max_of_comp = x_5;
             }
         }
-        if (!snk_h_seen_of_comp_55_38) {
-            snk_h_max_of_comp_55_38 = snakehead::list_max(snakehead::list<double>());
-            SNK_CHECK(55);
-            snakehead::shadow::safe_point();
+        if (!seen_of_comp_2) {
+            max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(55);
         }
-        snakehead::print(snk_h_min_of_comp_55_17, snk_h_max_of_comp_55_38);
-        snakehead::shadow::safe_point();
+        py::print(min_of_comp, max_of_comp);  SNK_GC();
     }
 }
 
 // L58: def strs(xs: list[str]) -> None:
-void strs(snakehead::list<snakehead::str> xs)
+void strs(list<str> xs)
 {
-    static constexpr snakehead::Function fn_{"strs", "opt_fuse.py", 58};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("strs", 58, void);
+
     // L59: print(min(x for x in xs), max([x.lower() for x in xs]), sorted([x.upper() for x in xs]))
-    snakehead::str snk_h_min_of_comp_59_13 = "";
-    bool snk_h_seen_of_comp_59_13 = false;
-    for (snakehead::str snk_h_v_x_59_13 : xs) {
-        SNK_SAFEPOINT(59);
-        if (!snk_h_seen_of_comp_59_13) {
-            snk_h_min_of_comp_59_13 = snk_h_v_x_59_13;
-            snk_h_seen_of_comp_59_13 = true;
-        } else if (snk_h_v_x_59_13 < snk_h_min_of_comp_59_13) {
-            snk_h_min_of_comp_59_13 = snk_h_v_x_59_13;
+    str min_of_comp = "";
+    bool seen_of_comp = false;
+    for (str x : xs) {  SNK_POLL(59);
+        if (!seen_of_comp) {
+            min_of_comp = x;
+            seen_of_comp = true;
+        } else if (x < min_of_comp) {
+            min_of_comp = x;
         }
     }
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str, std::pair<snakehead::Int,
-              snakehead::str>, snakehead::str, std::pair<snakehead::Int, snakehead::str>,
-              snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_min_of_comp_59_13);
-    if (!snk_h_seen_of_comp_59_13) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_min_of_comp_59_13 = snakehead::list_min(snakehead::list<snakehead::str>()));
-        SNK_CHECK(59);
-        snakehead::shadow::safe_point();
+            SNK_ROOTS(xs, min_of_comp, (str) max_of_comp, (str) x_2, (list<str>) comp, (str) x_3,
+                    (std::pair<Int, str>) min_of_comp_2, (str) x_4,
+                    (std::pair<Int, str>) max_of_comp_2, (str) x_5, (str) max_of_comp_3, (str) x_6);
+    if (!seen_of_comp) {
+        min_of_comp = py::list_min(list<str>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(59);
     }
-    snakehead::str snk_h_max_of_comp_59_34 = "";
-    snakehead::shadow::root<2>(snk_roots_, snk_h_max_of_comp_59_34);
-    bool snk_h_seen_of_comp_59_34 = false;
-    for (snakehead::str snk_h_v_x_59_34 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_59_34);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(59);
-        snakehead::str snk_h_item_of_comp_59_34 = snk_h_v_x_59_34.lower();
-        if (!snk_h_seen_of_comp_59_34) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_max_of_comp_59_34 = snk_h_item_of_comp_59_34);
-            snk_h_seen_of_comp_59_34 = true;
-        } else if (snk_h_max_of_comp_59_34 < snk_h_item_of_comp_59_34) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_max_of_comp_59_34 = snk_h_item_of_comp_59_34);
+    str max_of_comp = "";  SNK_KEEP(max_of_comp);
+    bool seen_of_comp_2 = false;
+    for (str x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(59);
+        str item_of_comp = x_2.lower();
+        if (!seen_of_comp_2) {
+            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
+            seen_of_comp_2 = true;
+        } else if (max_of_comp < item_of_comp) {
+            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
         }
     }
-    if (!snk_h_seen_of_comp_59_34) {
-        snakehead::shadow::root<2>(snk_roots_,
-                                   snk_h_max_of_comp_59_34 = snakehead::list_max(snakehead::list<snakehead::str>()));
-        SNK_CHECK(59);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp_2) {
+        max_of_comp = py::list_max(list<str>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(59);
     }
-    snakehead::list<snakehead::str> snk_h_comp_59_67;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_59_67);
-    for (snakehead::str snk_h_v_x_59_67 : xs) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_59_67);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(59);
-        snk_h_comp_59_67.append(snk_h_v_x_59_67.upper());
+    list<str> comp;  SNK_KEEP(comp);
+    for (str x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(59);
+        comp.append(x_3.upper());
     }
-    snk_h_comp_59_67.sort(false);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_min_of_comp_59_13, snk_h_max_of_comp_59_34, snk_h_comp_59_67);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_59_67);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_max_of_comp_59_34);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_min_of_comp_59_13);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
+    comp.sort(false);  SNK_GC();
+    py::print(min_of_comp, max_of_comp, comp);
+            SNK_KEEP(comp, max_of_comp, min_of_comp); SNK_DROP(comp, max_of_comp, min_of_comp);
+            SNK_CHECK_GC(59);
     // L60: print(min([(len(x), x) for x in xs]), max((len(x), x) for x in xs))
-    std::pair<snakehead::Int, snakehead::str> snk_h_min_of_comp_60_14 = std::pair<snakehead::Int, snakehead::str>{0,
-                                                                                                                  ""};
-    snakehead::shadow::root<6>(snk_roots_, snk_h_min_of_comp_60_14);
-    bool snk_h_seen_of_comp_60_14 = false;
-    for (snakehead::str snk_h_v_x_60_14 : xs) {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_v_x_60_14);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(60);
-        std::pair<snakehead::Int, snakehead::str> snk_h_item_of_comp_60_14 = std::pair<snakehead::Int, snakehead::str>{snakehead::len(snk_h_v_x_60_14),
-                                                                                                                       snk_h_v_x_60_14};
-        if (!snk_h_seen_of_comp_60_14) {
-            snakehead::shadow::root<6>(snk_roots_,
-                                       snk_h_min_of_comp_60_14 = snk_h_item_of_comp_60_14);
-            snk_h_seen_of_comp_60_14 = true;
-        } else if (snk_h_item_of_comp_60_14 < snk_h_min_of_comp_60_14) {
-            snakehead::shadow::root<6>(snk_roots_,
-                                       snk_h_min_of_comp_60_14 = snk_h_item_of_comp_60_14);
+    std::pair<Int, str> min_of_comp_2 = std::pair<Int, str>{0, ""};  SNK_KEEP(min_of_comp_2);
+    bool seen_of_comp_3 = false;
+    for (str x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(60);
+        std::pair<Int, str> item_of_comp_2 = std::pair<Int, str>{py::len(x_4), x_4};
+        if (!seen_of_comp_3) {
+            min_of_comp_2 = item_of_comp_2;  SNK_KEEP(min_of_comp_2);
+            seen_of_comp_3 = true;
+        } else if (item_of_comp_2 < min_of_comp_2) {
+            min_of_comp_2 = item_of_comp_2;  SNK_KEEP(min_of_comp_2);
         }
     }
-    if (!snk_h_seen_of_comp_60_14) {
-        snakehead::shadow::root<6>(snk_roots_,
-                                   snk_h_min_of_comp_60_14 = snakehead::list_min(snakehead::list<std::pair<snakehead::Int, snakehead::str>>()));
-        SNK_CHECK(60);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp_3) {
+        min_of_comp_2 = py::list_min(list<std::pair<Int, str>>());
+                SNK_KEEP(min_of_comp_2); SNK_CHECK_GC(60);
     }
-    std::pair<snakehead::Int, snakehead::str> snk_h_max_of_comp_60_45 = std::pair<snakehead::Int, snakehead::str>{0,
-                                                                                                                  ""};
-    snakehead::shadow::root<8>(snk_roots_, snk_h_max_of_comp_60_45);
-    bool snk_h_seen_of_comp_60_45 = false;
-    for (snakehead::str snk_h_v_x_60_45 : xs) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_60_45);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(60);
-        std::pair<snakehead::Int, snakehead::str> snk_h_item_of_comp_60_45 = std::pair<snakehead::Int, snakehead::str>{snakehead::len(snk_h_v_x_60_45),
-                                                                                                                       snk_h_v_x_60_45};
-        if (!snk_h_seen_of_comp_60_45) {
-            snakehead::shadow::root<8>(snk_roots_,
-                                       snk_h_max_of_comp_60_45 = snk_h_item_of_comp_60_45);
-            snk_h_seen_of_comp_60_45 = true;
-        } else if (snk_h_max_of_comp_60_45 < snk_h_item_of_comp_60_45) {
-            snakehead::shadow::root<8>(snk_roots_,
-                                       snk_h_max_of_comp_60_45 = snk_h_item_of_comp_60_45);
+    std::pair<Int, str> max_of_comp_2 = std::pair<Int, str>{0, ""};  SNK_KEEP(max_of_comp_2);
+    bool seen_of_comp_4 = false;
+    for (str x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(60);
+        std::pair<Int, str> item_of_comp_3 = std::pair<Int, str>{py::len(x_5), x_5};
+        if (!seen_of_comp_4) {
+            max_of_comp_2 = item_of_comp_3;  SNK_KEEP(max_of_comp_2);
+            seen_of_comp_4 = true;
+        } else if (max_of_comp_2 < item_of_comp_3) {
+            max_of_comp_2 = item_of_comp_3;  SNK_KEEP(max_of_comp_2);
         }
     }
-    if (!snk_h_seen_of_comp_60_45) {
-        snakehead::shadow::root<8>(snk_roots_,
-                                   snk_h_max_of_comp_60_45 = snakehead::list_max(snakehead::list<std::pair<snakehead::Int, snakehead::str>>()));
-        SNK_CHECK(60);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp_4) {
+        max_of_comp_2 = py::list_max(list<std::pair<Int, str>>());
+                SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(60);
     }
-    snakehead::print(snk_h_min_of_comp_60_14, snk_h_max_of_comp_60_45);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_max_of_comp_60_45);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_min_of_comp_60_14);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
+    py::print(min_of_comp_2, max_of_comp_2);
+            SNK_KEEP(max_of_comp_2, min_of_comp_2); SNK_DROP(max_of_comp_2, min_of_comp_2);
+            SNK_CHECK_GC(60);
     // L61: print(max([x + "!" for x in xs if x == "none"], default="nothing"))
-    snakehead::str snk_h_max_of_comp_61_14 = "";
-    snakehead::shadow::root<10>(snk_roots_, snk_h_max_of_comp_61_14);
-    bool snk_h_seen_of_comp_61_14 = false;
-    for (snakehead::str snk_h_v_x_61_14 : xs) {
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_x_61_14);
-        SNK_SAFEPOINT(61);
-        if (snk_h_v_x_61_14 == "none") {
-            snakehead::shadow::safe_point();
-            snakehead::str snk_h_item_of_comp_61_14 = snk_h_v_x_61_14 + "!";
-            if (!snk_h_seen_of_comp_61_14) {
-                snakehead::shadow::root<10>(snk_roots_,
-                                            snk_h_max_of_comp_61_14 = snk_h_item_of_comp_61_14);
-                snk_h_seen_of_comp_61_14 = true;
-            } else if (snk_h_max_of_comp_61_14 < snk_h_item_of_comp_61_14) {
-                snakehead::shadow::root<10>(snk_roots_,
-                                            snk_h_max_of_comp_61_14 = snk_h_item_of_comp_61_14);
+    str max_of_comp_3 = "";  SNK_KEEP(max_of_comp_3);
+    bool seen_of_comp_5 = false;
+    for (str x_6 : xs) {  SNK_KEEP(x_6); SNK_POLL(61);
+        if (x_6 == "none") {  SNK_GC();
+            str item_of_comp_4 = x_6 + "!";
+            if (!seen_of_comp_5) {
+                max_of_comp_3 = item_of_comp_4;  SNK_KEEP(max_of_comp_3);
+                seen_of_comp_5 = true;
+            } else if (max_of_comp_3 < item_of_comp_4) {
+                max_of_comp_3 = item_of_comp_4;  SNK_KEEP(max_of_comp_3);
             }
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    if (!snk_h_seen_of_comp_61_14) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_max_of_comp_61_14 = "nothing");
+            SNK_DROP(xs);
+    if (!seen_of_comp_5) {
+        max_of_comp_3 = "nothing";  SNK_KEEP(max_of_comp_3);
     }
-    snakehead::print(snk_h_max_of_comp_61_14);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_max_of_comp_61_14);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
+    py::print(max_of_comp_3);  SNK_KEEP(max_of_comp_3); SNK_DROP(max_of_comp_3); SNK_CHECK_GC(61);
 }
 
 // L64: def later() -> int:
-SNK_SMALL snakehead::Int later()
+SNK_SMALL Int later()
 {
-    ::snk::opt_fuse::LOG.append("later");
+    opt_fuse::LOG.append("later");
     return 5;
 }
 
 // L69: def effects() -> None:
 void effects()
 {
-    static constexpr snakehead::Function fn_{"effects", "opt_fuse.py", 69};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("effects", 69, void);
+
     // L70: shown(str(sum([noted(x) for x in [3, 1, 2]])))
-    snakehead::Int snk_h_sum_of_comp_70_18 = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::str, snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::list<snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_70_18);
+    Int sum_of_comp = 0;
+            SNK_ROOTS(sum_of_comp, (py::shadow::ErasedWide) held, (Int) x, (str) tmp_1,
+                    (Int) sum_of_comp_2, (py::shadow::ErasedWide) held_2, (Int) x_2, (Int) later_1,
+                    (str) tmp_2, (py::shadow::ErasedWide) held_3, (Int) x_3, (str) tmp_3,
+                    (Int) min_of_comp, (py::shadow::ErasedWide) held_4, (Int) x_4, (str) tmp_4,
+                    (list<Int>) comp, (py::shadow::ErasedWide) held_5, (Int) x_5, (Int) later_2,
+                    (str) tmp_5, (list<Int>) comp_2, (py::shadow::ErasedWide) held_6, (Int) x_6,
+                    (Int) later_3, (str) tmp_6, (list<Int>) xs, (Int) sum_of_comp_3, (Int) x_7,
+                    (Int) x_8, (Int) max_of_comp, (Int) x_9, (list<Int>) comp_3, (Int) x_10,
+                    (Int) x_11);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{3, 1, 2};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::Int snk_h_v_x_70_18 : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_70_18);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(70);
+        auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
+        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(70);
             // L70: noted(x) for x in [3, 1, 2]])))
-            snakehead::Int noted_1 = ::snk::opt_fuse::noted(snk_h_v_x_70_18);
-            SNK_CHECK(70);
-            snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_70_18 += noted_1);
+            Int noted_1 = opt_fuse::noted(x);  SNK_CHECK(70);
+            sum_of_comp += noted_1;  SNK_KEEP(sum_of_comp);
         }
     }
-    snakehead::str tmp_1 = snakehead::to_str(snk_h_sum_of_comp_70_18);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_70_18);
-    SNK_CHECK(70);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::shown(tmp_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(70);
+    str tmp_1 = py::to_str(sum_of_comp);  SNK_KEEP(tmp_1, sum_of_comp); SNK_CHECK_GC(70);
+    opt_fuse::shown(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(70);
     // L71: shown(str(sum([noted(x) for x in [3, 1, 2]], later())))
-    snakehead::Int snk_h_sum_of_comp_71_18 = 0;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_sum_of_comp_71_18);
+    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{3, 1, 2};
-        snakehead::shadow::root<5>(snk_roots_, snk_held_2);
-        for (snakehead::Int snk_h_v_x_71_18 : snk_held_2) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_71_18);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(71);
+        auto&& held_2 = list<Int>{3, 1, 2};  SNK_KEEP(held_2);
+        for (Int x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(71);
             // L71: noted(x) for x in [3, 1, 2]], later())))
-            snakehead::Int noted_2 = ::snk::opt_fuse::noted(snk_h_v_x_71_18);
-            SNK_CHECK(71);
-            snakehead::shadow::root<4>(snk_roots_,
-                                       snk_h_sum_of_comp_71_18 = snakehead::own::add<1>(snk_h_sum_of_comp_71_18, noted_2));
+            Int noted_2 = opt_fuse::noted(x_2);  SNK_CHECK(71);
+            sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, noted_2);  SNK_KEEP(sum_of_comp_2);
         }
     }
-    snakehead::Int later_1 = ::snk::opt_fuse::later();
-    snakehead::shadow::root<7>(snk_roots_, later_1);
-    snakehead::str tmp_2 = snakehead::to_str(snk_h_sum_of_comp_71_18 + later_1);
-    snakehead::shadow::root<8>(snk_roots_, tmp_2);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::shown(tmp_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(71);
+    Int later_1 = opt_fuse::later();  SNK_KEEP(later_1);
+    str tmp_2 = py::to_str(sum_of_comp_2 + later_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
+    opt_fuse::shown(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(71);
     // L72: shown(str(len([noted(x) for x in [4, 5]])))
-    std::int64_t snk_h_len_of_comp_72_18 = 0;
+    std::int64_t len_of_comp = 0;
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{4, 5};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_3);
-        for (snakehead::Int snk_h_v_x_72_18 : snk_held_3) {
-            snakehead::shadow::root<10>(snk_roots_, snk_h_v_x_72_18);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(72);
-            snakehead::Int snk_h_item_of_comp_72_18 = ::snk::opt_fuse::noted(snk_h_v_x_72_18);
-            SNK_CHECK(72);
-            snk_h_len_of_comp_72_18 += 1;
+        auto&& held_3 = list<Int>{4, 5};  SNK_KEEP(held_3);
+        for (Int x_3 : held_3) {  SNK_KEEP(x_3); SNK_GC_POLL(72);
+            Int item_of_comp = opt_fuse::noted(x_3);  SNK_CHECK(72);
+            len_of_comp += 1;
         }
     }
-    snakehead::str tmp_3 = snakehead::to_str(snakehead::Int(snk_h_len_of_comp_72_18));
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::shown(tmp_3);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(72);
+    str tmp_3 = py::to_str(Int(len_of_comp));  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
+    opt_fuse::shown(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(72);
     // L73: shown(str(min(noted(x) for x in [3, 1, 2])))
-    snakehead::Int snk_h_min_of_comp_73_17 = 0;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_min_of_comp_73_17);
-    bool snk_h_seen_of_comp_73_17 = false;
+    Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+    bool seen_of_comp = false;
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{3, 1, 2};
-        snakehead::shadow::root<13>(snk_roots_, snk_held_4);
-        for (snakehead::Int snk_h_v_x_73_17 : snk_held_4) {
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_73_17);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(73);
-            snakehead::Int snk_h_item_of_comp_73_17 = ::snk::opt_fuse::noted(snk_h_v_x_73_17);
-            SNK_CHECK(73);
-            if (!snk_h_seen_of_comp_73_17) {
-                snakehead::shadow::root<12>(snk_roots_,
-                                            snk_h_min_of_comp_73_17 = snk_h_item_of_comp_73_17);
-                snk_h_seen_of_comp_73_17 = true;
-            } else if (snk_h_item_of_comp_73_17 < snk_h_min_of_comp_73_17) {
-                snakehead::shadow::root<12>(snk_roots_,
-                                            snk_h_min_of_comp_73_17 = snk_h_item_of_comp_73_17);
+        auto&& held_4 = list<Int>{3, 1, 2};  SNK_KEEP(held_4);
+        for (Int x_4 : held_4) {  SNK_KEEP(x_4); SNK_GC_POLL(73);
+            Int item_of_comp_2 = opt_fuse::noted(x_4);  SNK_CHECK(73);
+            if (!seen_of_comp) {
+                min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
+                seen_of_comp = true;
+            } else if (item_of_comp_2 < min_of_comp) {
+                min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
             }
         }
     }
-    if (!snk_h_seen_of_comp_73_17) {
-        snakehead::shadow::root<12>(snk_roots_,
-                                    snk_h_min_of_comp_73_17 = snakehead::list_min(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(73);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp) {
+        min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(73);
     }
-    snakehead::str tmp_4 = snakehead::to_str(snk_h_min_of_comp_73_17);
-    snakehead::shadow::root<15>(snk_roots_, tmp_4);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_min_of_comp_73_17);
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::shown(tmp_4);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(73);
+    str tmp_4 = py::to_str(min_of_comp);  SNK_KEEP(tmp_4, min_of_comp); SNK_CHECK_GC(73);
+    opt_fuse::shown(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(73);
     // L74: shown(str(max([noted(x) for x in [3, 1, 2]], default=later())))
-    snakehead::list<snakehead::Int> snk_h_comp_74_18;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_74_18);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::Int>{3, 1, 2};
-        snakehead::shadow::root<17>(snk_roots_, snk_held_5);
-        for (snakehead::Int snk_h_v_x_74_18 : snk_held_5) {
-            snakehead::shadow::root<18>(snk_roots_, snk_h_v_x_74_18);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(74);
+        auto&& held_5 = list<Int>{3, 1, 2};  SNK_KEEP(held_5);
+        for (Int x_5 : held_5) {  SNK_KEEP(x_5); SNK_GC_POLL(74);
             // L74: [noted(x) for x in [3, 1, 2]], default=later())))
-            snakehead::Int noted_3 = ::snk::opt_fuse::noted(snk_h_v_x_74_18);
-            SNK_CHECK(74);
-            snk_h_comp_74_18.append(noted_3);
+            Int noted_3 = opt_fuse::noted(x_5);  SNK_CHECK(74);
+            comp.append(noted_3);
         }
     }
-    snakehead::Int later_2 = ::snk::opt_fuse::later();
-    snakehead::shadow::root<19>(snk_roots_, later_2);
-    snakehead::str tmp_5 = snakehead::to_str(snakehead::list_max_or(snk_h_comp_74_18, later_2));
-    snakehead::shadow::root<20>(snk_roots_, tmp_5);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_74_18);
-    snakehead::shadow::root<19>(snk_roots_, later_2);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::shown(tmp_5);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(74);
+    Int later_2 = opt_fuse::later();  SNK_KEEP(later_2);
+    str tmp_5 = py::to_str(py::list_max_or(comp, later_2));
+            SNK_KEEP(tmp_5, comp, later_2); SNK_DROP(comp); SNK_CHECK_GC(74);
+    opt_fuse::shown(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(74);
     // L75: shown(str(sorted([noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
-    snakehead::list<snakehead::Int> snk_h_comp_75_21;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_75_21);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::Int>{3, 1, 2};
-        snakehead::shadow::root<22>(snk_roots_, snk_held_6);
-        for (snakehead::Int snk_h_v_x_75_21 : snk_held_6) {
-            snakehead::shadow::root<23>(snk_roots_, snk_h_v_x_75_21);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(75);
+        auto&& held_6 = list<Int>{3, 1, 2};  SNK_KEEP(held_6);
+        for (Int x_6 : held_6) {  SNK_KEEP(x_6); SNK_GC_POLL(75);
             // L75: noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
-            snakehead::Int noted_4 = ::snk::opt_fuse::noted(snk_h_v_x_75_21);
-            SNK_CHECK(75);
-            snk_h_comp_75_21.append(noted_4);
+            Int noted_4 = opt_fuse::noted(x_6);  SNK_CHECK(75);
+            comp_2.append(noted_4);
         }
     }
     // L75: sorted([noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
-    snakehead::Int later_3 = ::snk::opt_fuse::later();
-    snakehead::shadow::root<24>(snk_roots_, later_3);
-    snk_h_comp_75_21.sort(later_3 > 9);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_6 = snakehead::str(repr_text(snk_h_comp_75_21));
-    snakehead::shadow::root<25>(snk_roots_, tmp_6);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_75_21);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::shown(tmp_6);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(75);
-    for (std::int64_t which = 0; which < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(76);
-        const std::int64_t which_end_1 = snakehead::range_block_end(which, 5, 1);
-        for (; which < which_end_1; which++) {
-            snakehead::shadow::safe_point();
-            snakehead::list<snakehead::Int> xs{1, 13, 2};
-            snakehead::shadow::root<26>(snk_roots_, xs);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    if (which == 0) {
-                        // L80: print(sum([noted(x) for x in xs]))
-                        snakehead::Int snk_h_sum_of_comp_80_26 = 0;
-                        snakehead::shadow::root<27>(snk_roots_, snk_h_sum_of_comp_80_26);
-                        for (snakehead::Int snk_h_v_x_80_26 : xs) {
-                            snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_80_26);
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(80);
-                            // L80: noted(x) for x in xs]))
-                            snakehead::Int noted_5 = ::snk::opt_fuse::noted(snk_h_v_x_80_26);
-                            SNK_CHECK(80);
-                            snakehead::shadow::root<27>(snk_roots_,
-                                                        snk_h_sum_of_comp_80_26 += noted_5);
-                        }
-                        snakehead::print(snk_h_sum_of_comp_80_26);
-                        snakehead::shadow::root<27>(snk_roots_, snk_h_sum_of_comp_80_26);
-                        SNK_CHECK(80);
-                    } else if (which == 1) {
-                        // L82: print(len([noted(x) for x in xs]))
-                        std::int64_t snk_h_len_of_comp_82_26 = 0;
-                        for (snakehead::Int snk_h_v_x_82_26 : xs) {
-                            snakehead::shadow::root<29>(snk_roots_, snk_h_v_x_82_26);
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(82);
-                            snakehead::Int snk_h_item_of_comp_82_26 = ::snk::opt_fuse::noted(snk_h_v_x_82_26);
-                            SNK_CHECK(82);
-                            snk_h_len_of_comp_82_26 += 1;
-                        }
-                        snakehead::print(snk_h_len_of_comp_82_26);
-                        SNK_CHECK(82);
-                    } else if (which == 2) {
-                        // L84: print(max([noted(x) for x in xs]))
-                        snakehead::Int snk_h_max_of_comp_84_26 = 0;
-                        snakehead::shadow::root<30>(snk_roots_, snk_h_max_of_comp_84_26);
-                        bool snk_h_seen_of_comp_84_26 = false;
-                        for (snakehead::Int snk_h_v_x_84_26 : xs) {
-                            snakehead::shadow::root<31>(snk_roots_, snk_h_v_x_84_26);
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(84);
-                            snakehead::Int snk_h_item_of_comp_84_26 = ::snk::opt_fuse::noted(snk_h_v_x_84_26);
-                            SNK_CHECK(84);
-                            if (!snk_h_seen_of_comp_84_26) {
-                                snakehead::shadow::root<30>(snk_roots_,
-                                                            snk_h_max_of_comp_84_26 = snk_h_item_of_comp_84_26);
-                                snk_h_seen_of_comp_84_26 = true;
-                            } else if (snk_h_max_of_comp_84_26 < snk_h_item_of_comp_84_26) {
-                                snakehead::shadow::root<30>(snk_roots_,
-                                                            snk_h_max_of_comp_84_26 = snk_h_item_of_comp_84_26);
-                            }
-                        }
-                        if (!snk_h_seen_of_comp_84_26) {
-                            // L84: max([noted(x) for x in xs]))
-                            snakehead::Int tmp_7 = snakehead::list_max(snakehead::list<snakehead::Int>());
-                            SNK_CHECK(84);
-                            snakehead::shadow::root<30>(snk_roots_,
-                                                        snk_h_max_of_comp_84_26 = tmp_7);
-                        }
-                        snakehead::print(snk_h_max_of_comp_84_26);
-                        snakehead::shadow::root<30>(snk_roots_, snk_h_max_of_comp_84_26);
-                        SNK_CHECK(84);
-                    } else if (which == 3) {
-                        // L86: print(sorted(noted(x) for x in xs))
-                        snakehead::list<snakehead::Int> snk_h_comp_86_28;
-                        snakehead::shadow::root<32>(snk_roots_, snk_h_comp_86_28);
-                        for (snakehead::Int snk_h_v_x_86_28 : xs) {
-                            snakehead::shadow::root<33>(snk_roots_, snk_h_v_x_86_28);
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(86);
-                            // L86: noted(x) for x in xs))
-                            snakehead::Int noted_6 = ::snk::opt_fuse::noted(snk_h_v_x_86_28);
-                            SNK_CHECK(86);
-                            snk_h_comp_86_28.append(noted_6);
-                        }
-                        snk_h_comp_86_28.sort(false);
-                        snakehead::print(snk_h_comp_86_28);
-                        snakehead::shadow::root<32>(snk_roots_, snk_h_comp_86_28);
-                        snakehead::shadow::unroot<32>(snk_roots_);
-                        SNK_CHECK(86);
-                    } else {
-                        // L88: print(sum([float(noted(x)) for x in xs], 0.0))
-                        double snk_h_sum_of_comp_88_26 = 0.0;
-                        double snk_h_low_of_comp_88_26 = 0.0;
-                        for (snakehead::Int snk_h_v_x_88_26 : xs) {
-                            snakehead::shadow::root<34>(snk_roots_, snk_h_v_x_88_26);
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(88);
-                            // L88: float(noted(x)) for x in xs], 0.0))
-                            snakehead::Int noted_7 = ::snk::opt_fuse::noted(snk_h_v_x_88_26);
-                            SNK_CHECK(88);
-                            double value_1{};
-                            SNK_REQUIRE(snakehead::to_float(noted_7, value_1), 88);
-                            double snk_h_item_of_comp_88_26 = value_1;
-                            double snk_h_next_of_comp_88_26 = snk_h_sum_of_comp_88_26 +
-                                                              snk_h_item_of_comp_88_26;
-                            if (snakehead::abs(snk_h_sum_of_comp_88_26) >= snakehead::abs(snk_h_item_of_comp_88_26)) {
-                                snk_h_low_of_comp_88_26 += snk_h_sum_of_comp_88_26 -
-                                snk_h_next_of_comp_88_26 +
-                                snk_h_item_of_comp_88_26;
-                            } else {
-                                snk_h_low_of_comp_88_26 += snk_h_item_of_comp_88_26 -
-                                snk_h_next_of_comp_88_26 +
-                                snk_h_sum_of_comp_88_26;
-                            }
-                            snk_h_sum_of_comp_88_26 = snk_h_next_of_comp_88_26;
-                        }
-                        if (snk_h_low_of_comp_88_26 != 0.0 && snk_h_low_of_comp_88_26 - snk_h_low_of_comp_88_26 == 0.0) {
-                            snk_h_sum_of_comp_88_26 += snk_h_low_of_comp_88_26;
-                        }
-                        snakehead::print(snk_h_sum_of_comp_88_26);
+    Int later_3 = opt_fuse::later();  SNK_KEEP(later_3);
+    comp_2.sort(later_3 > 9);  SNK_GC();
+    str tmp_6 = str(repr_text(comp_2));
+            SNK_KEEP(tmp_6, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(75);
+    opt_fuse::shown(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(75);
+    for (std::int64_t which = 0; which < 5; ) {  SNK_GC_POLL(76);
+        const std::int64_t which_end_1 = py::range_block_end(which, 5, 1);
+        for (; which < which_end_1; which++) {  SNK_GC();
+            list<Int> xs{1, 13, 2};  SNK_KEEP(xs);
+            SNK_TRY {
+                if (which == 0) {
+                    // L80: print(sum([noted(x) for x in xs]))
+                    Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
+                    for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(80);
+                        // L80: noted(x) for x in xs]))
+                        Int noted_5 = opt_fuse::noted(x_7);  SNK_CHECK(80);
+                        sum_of_comp_3 += noted_5;  SNK_KEEP(sum_of_comp_3);
                     }
-                },
-                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    SNK_FRAME(void);
-                    // L90: shown(str(e))
-                    snakehead::str tmp_8 = snakehead::exception_str(e);
-                    SNK_CHECK(90);
-                    ::snk::opt_fuse::shown(tmp_8);
-                    SNK_CHECK(90);
-                }));
-            snakehead::shadow::unroot<26>(snk_roots_);
-            SNK_PASS
+                    py::print(sum_of_comp_3);  SNK_KEEP(sum_of_comp_3); SNK_CHECK(80);
+                } else if (which == 1) {
+                    // L82: print(len([noted(x) for x in xs]))
+                    std::int64_t len_of_comp_2 = 0;
+                    for (Int x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(82);
+                        Int item_of_comp_3 = opt_fuse::noted(x_8);  SNK_CHECK(82);
+                        len_of_comp_2 += 1;
+                    }
+                    py::print(len_of_comp_2);  SNK_CHECK(82);
+                } else if (which == 2) {
+                    // L84: print(max([noted(x) for x in xs]))
+                    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+                    bool seen_of_comp_2 = false;
+                    for (Int x_9 : xs) {  SNK_KEEP(x_9); SNK_GC_POLL(84);
+                        Int item_of_comp_4 = opt_fuse::noted(x_9);  SNK_CHECK(84);
+                        if (!seen_of_comp_2) {
+                            max_of_comp = item_of_comp_4;  SNK_KEEP(max_of_comp);
+                            seen_of_comp_2 = true;
+                        } else if (max_of_comp < item_of_comp_4) {
+                            max_of_comp = item_of_comp_4;  SNK_KEEP(max_of_comp);
+                        }
+                    }
+                    if (!seen_of_comp_2) {
+                        // L84: max([noted(x) for x in xs]))
+                        Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(84);
+                        max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
+                    }
+                    py::print(max_of_comp);  SNK_KEEP(max_of_comp); SNK_CHECK(84);
+                } else if (which == 3) {
+                    // L86: print(sorted(noted(x) for x in xs))
+                    list<Int> comp_3;  SNK_KEEP(comp_3);
+                    for (Int x_10 : xs) {  SNK_KEEP(x_10); SNK_GC_POLL(86);
+                        // L86: noted(x) for x in xs))
+                        Int noted_6 = opt_fuse::noted(x_10);  SNK_CHECK(86);
+                        comp_3.append(noted_6);
+                    }
+                    comp_3.sort(false);
+                    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK(86);
+                } else {
+                    // L88: print(sum([float(noted(x)) for x in xs], 0.0))
+                    double sum_of_comp_4 = 0.0;
+                    double low_of_comp = 0.0;
+                    for (Int x_11 : xs) {  SNK_KEEP(x_11); SNK_GC_POLL(88);
+                        // L88: float(noted(x)) for x in xs], 0.0))
+                        Int noted_7 = opt_fuse::noted(x_11);  SNK_CHECK(88);
+                        double value_1{};
+                        SNK_REQUIRE(py::to_float(noted_7, value_1), 88);
+                        double item_of_comp_5 = value_1;
+                        double next_of_comp = sum_of_comp_4 + item_of_comp_5;
+                        if (py::abs(sum_of_comp_4) >= py::abs(item_of_comp_5)) {
+                            low_of_comp += sum_of_comp_4 - next_of_comp + item_of_comp_5;
+                        } else {
+                            low_of_comp += item_of_comp_5 - next_of_comp + sum_of_comp_4;
+                        }
+                        sum_of_comp_4 = next_of_comp;
+                    }
+                    if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
+                        sum_of_comp_4 += low_of_comp;
+                    }
+                    py::print(sum_of_comp_4);
+                }
+            } SNK_EXCEPT(ValueError, e) {
+                // L90: shown(str(e))
+                str tmp_8 = py::exception_str(e);  SNK_CHECK(90);
+                opt_fuse::shown(tmp_8);  SNK_CHECK(90);
+            } SNK_END_GUARD  SNK_DROP(xs); SNK_PASS();
         }
     }
 }
 
 // L93: def empty(xs: list[int]) -> None:
-void empty(snakehead::list<snakehead::Int> xs)
+void empty(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"empty", "opt_fuse.py", 93};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::str, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L95: print(min([x for x in xs]))
-            snakehead::Int snk_h_min_of_comp_95_18 = 0;
-            snakehead::shadow::root<1>(snk_roots_, snk_h_min_of_comp_95_18);
-            bool snk_h_seen_of_comp_95_18 = false;
-            for (snakehead::Int snk_h_v_x_95_18 : xs) {
-                SNK_SAFEPOINT(95);
-                if (!snk_h_seen_of_comp_95_18) {
-                    snakehead::shadow::root<1>(snk_roots_,
-                                               snk_h_min_of_comp_95_18 = snk_h_v_x_95_18);
-                    snk_h_seen_of_comp_95_18 = true;
-                } else if (snk_h_v_x_95_18 < snk_h_min_of_comp_95_18) {
-                    snakehead::shadow::root<1>(snk_roots_,
-                                               snk_h_min_of_comp_95_18 = snk_h_v_x_95_18);
-                }
+    SNK_DEF("empty", 93, void);
+    SNK_ROOTS(xs, (Int) min_of_comp, (Int) tmp_1, (str) tmp_2, (str) max_of_comp, (Int) x_2,
+            (str) tmp_3, (str) tmp_4, (Int) sum_of_comp, (Int) x_3, (Int) x_4, (list<Int>) comp,
+            (Int) x_6);
+
+    SNK_TRY {
+        // L95: print(min([x for x in xs]))
+        Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+        bool seen_of_comp = false;
+        for (Int x : xs) {  SNK_POLL(95);
+            if (!seen_of_comp) {
+                min_of_comp = x;  SNK_KEEP(min_of_comp);
+                seen_of_comp = true;
+            } else if (x < min_of_comp) {
+                min_of_comp = x;  SNK_KEEP(min_of_comp);
             }
-            if (!snk_h_seen_of_comp_95_18) {
-                // L95: min([x for x in xs]))
-                snakehead::Int tmp_1 = snakehead::list_min(snakehead::list<snakehead::Int>());
-                snakehead::shadow::root<2>(snk_roots_, tmp_1);
-                SNK_CHECK(95);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_, snk_h_min_of_comp_95_18 = tmp_1);
+        }
+        if (!seen_of_comp) {
+            // L95: min([x for x in xs]))
+            Int tmp_1 = py::list_min(list<Int>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
+            min_of_comp = tmp_1;  SNK_KEEP(min_of_comp);
+        }
+        py::print(min_of_comp);  SNK_KEEP(min_of_comp); SNK_CHECK_GC(95);
+    } SNK_EXCEPT(ValueError, e) {
+        // L97: print(e)
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(97);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(97);
+    } SNK_END_TRY
+    SNK_TRY {
+        // L99: print(max(str(x) for x in xs))
+        str max_of_comp = "";  SNK_KEEP(max_of_comp);
+        bool seen_of_comp_2 = false;
+        for (Int x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(99);
+            str item_of_comp = py::to_str(x_2);  SNK_KEEP(x_2); SNK_CHECK(99);
+            if (!seen_of_comp_2) {
+                max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
+                seen_of_comp_2 = true;
+            } else if (max_of_comp < item_of_comp) {
+                max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
             }
-            snakehead::print(snk_h_min_of_comp_95_18);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_min_of_comp_95_18);
-            SNK_CHECK(95);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L97: print(e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            SNK_CHECK(97);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_2);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(97);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L99: print(max(str(x) for x in xs))
-            snakehead::str snk_h_max_of_comp_99_17 = "";
-            snakehead::shadow::root<4>(snk_roots_, snk_h_max_of_comp_99_17);
-            bool snk_h_seen_of_comp_99_17 = false;
-            for (snakehead::Int snk_h_v_x_99_17 : xs) {
-                snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_99_17);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(99);
-                snakehead::str snk_h_item_of_comp_99_17 = snakehead::to_str(snk_h_v_x_99_17);
-                snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_99_17);
-                SNK_CHECK(99);
-                if (!snk_h_seen_of_comp_99_17) {
-                    snakehead::shadow::root<4>(snk_roots_,
-                                               snk_h_max_of_comp_99_17 = snk_h_item_of_comp_99_17);
-                    snk_h_seen_of_comp_99_17 = true;
-                } else if (snk_h_max_of_comp_99_17 < snk_h_item_of_comp_99_17) {
-                    snakehead::shadow::root<4>(snk_roots_,
-                                               snk_h_max_of_comp_99_17 = snk_h_item_of_comp_99_17);
-                }
-            }
-            if (!snk_h_seen_of_comp_99_17) {
-                // L99: max(str(x) for x in xs))
-                snakehead::str tmp_3 = snakehead::list_max(snakehead::list<snakehead::str>());
-                snakehead::shadow::root<6>(snk_roots_, tmp_3);
-                SNK_CHECK(99);
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<4>(snk_roots_, snk_h_max_of_comp_99_17 = tmp_3);
-                snakehead::shadow::unroot<6>(snk_roots_);
-            }
-            snakehead::print(snk_h_max_of_comp_99_17);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_max_of_comp_99_17);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(99);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L101: print(e)
-            snakehead::str tmp_4 = snakehead::exception_str(e);
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
-            SNK_CHECK(101);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_4);
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(101);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    // L102: print(sum([x for x in xs]), sum([float(x) for x in xs], 1.5), len([x for x in xs]), sorted([x for x in xs]))
-    snakehead::Int snk_h_sum_of_comp_102_14 = 0;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_102_14);
-    for (snakehead::Int snk_h_v_x_102_14 : xs) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_102_14);
-        SNK_SAFEPOINT(102);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_102_14 += snk_h_v_x_102_14);
-        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_102_14);
-        snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_102_14);
+        }
+        if (!seen_of_comp_2) {
+            // L99: max(str(x) for x in xs))
+            str tmp_3 = py::list_max(list<str>());  SNK_KEEP(tmp_3); SNK_CHECK_GC(99);
+            max_of_comp = tmp_3;  SNK_KEEP(max_of_comp); SNK_DROP(tmp_3);
+        }
+        py::print(max_of_comp);  SNK_KEEP(max_of_comp); SNK_DROP(max_of_comp); SNK_CHECK_GC(99);
+    } SNK_EXCEPT(ValueError, e) {
+        // L101: print(e)
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(101);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(101);
+    } SNK_END_TRY
+    // L102: print(sum([x for x in xs]), sum([float(x) for x in xs], 1.5), len([x for x in xs]),
+    //         sorted([x for x in xs]))
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_POLL(102);
+        sum_of_comp += x_3;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
     }
-    double snk_h_sum_of_comp_102_36 = 1.5;
-    double snk_h_low_of_comp_102_36 = 0.0;
-    for (snakehead::Int snk_h_v_x_102_36 : xs) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_x_102_36);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(102);
+    double sum_of_comp_2 = 1.5;
+    double low_of_comp = 0.0;
+    for (Int x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(102);
         // L102: float(x) for x in xs], 1.5), len([x for x in xs]), sorted([x for x in xs]))
         double value_1{};
-        SNK_REQUIRE(snakehead::to_float(snk_h_v_x_102_36, value_1), 102);
-        double snk_h_item_of_comp_102_36 = value_1;
-        double snk_h_next_of_comp_102_36 = snk_h_sum_of_comp_102_36 + snk_h_item_of_comp_102_36;
-        if (snakehead::abs(snk_h_sum_of_comp_102_36) >= snakehead::abs(snk_h_item_of_comp_102_36)) {
-            snk_h_low_of_comp_102_36 += snk_h_sum_of_comp_102_36 - snk_h_next_of_comp_102_36 +
-            snk_h_item_of_comp_102_36;
+        SNK_REQUIRE(py::to_float(x_4, value_1), 102);
+        double item_of_comp_2 = value_1;
+        double next_of_comp = sum_of_comp_2 + item_of_comp_2;
+        if (py::abs(sum_of_comp_2) >= py::abs(item_of_comp_2)) {
+            low_of_comp += sum_of_comp_2 - next_of_comp + item_of_comp_2;
         } else {
-            snk_h_low_of_comp_102_36 += snk_h_item_of_comp_102_36 - snk_h_next_of_comp_102_36 +
-            snk_h_sum_of_comp_102_36;
+            low_of_comp += item_of_comp_2 - next_of_comp + sum_of_comp_2;
         }
-        snk_h_sum_of_comp_102_36 = snk_h_next_of_comp_102_36;
+        sum_of_comp_2 = next_of_comp;
     }
-    if (snk_h_low_of_comp_102_36 != 0.0 && snk_h_low_of_comp_102_36 - snk_h_low_of_comp_102_36 == 0.0) {
-        snk_h_sum_of_comp_102_36 += snk_h_low_of_comp_102_36;
+    if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
+        sum_of_comp_2 += low_of_comp;
     }
-    std::int64_t snk_h_len_of_comp_102_70 = 0;
-    for (snakehead::Int snk_h_v_x_102_70 : xs) {
-        SNK_SAFEPOINT(102);
-        snk_h_len_of_comp_102_70 += 1;
+    std::int64_t len_of_comp = 0;
+    for (Int x_5 : xs) {  SNK_POLL(102);
+        len_of_comp += 1;
     }
-    snakehead::list<snakehead::Int> snk_h_comp_102_95;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_102_95);
-    for (snakehead::Int snk_h_v_x_102_95 : xs) {
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_x_102_95);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(102);
-        snk_h_comp_102_95.append(snk_h_v_x_102_95);
+    list<Int> comp;  SNK_KEEP(comp);
+    for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(102);
+        comp.append(x_6);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snk_h_comp_102_95.sort(false);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_sum_of_comp_102_14, snk_h_sum_of_comp_102_36, snk_h_len_of_comp_102_70,
-                     snk_h_comp_102_95);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_102_95);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_102_14);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(102);
-    snakehead::shadow::safe_point();
+            SNK_DROP(xs);
+    comp.sort(false);  SNK_GC();
+    py::print(sum_of_comp, sum_of_comp_2, len_of_comp, comp);
+            SNK_KEEP(comp, sum_of_comp); SNK_DROP(comp); SNK_CHECK_GC(102);
 }
 
 // L116: def nested(rows: list[Row]) -> None:
-void nested(snakehead::list<Row*> rows)
+void nested(list<Row*> rows)
 {
-    static constexpr snakehead::Function fn_{"nested", "opt_fuse.py", 116};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L117: print(sum([sum([c * 2 for c in r.cells]) for r in rows]), max(min(c for c in r.cells) for r in rows))
-    snakehead::Int snk_h_sum_of_comp_117_14 = 0;
-    SNK_ROOTS(depth_.context(), decltype(rows), snakehead::Int, Row*, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, Row*, snakehead::Int,
-              snakehead::list<snakehead::Int>, Row*, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::dict<snakehead::Int, snakehead::Int>, Row*, snakehead::Int,
-              snakehead::Int, snakehead::list<snakehead::Int>, Row*, snakehead::Int, Row*,
-              snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, rows);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_117_14);
-    for (Row* snk_h_v_r_117_14 : rows) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_r_117_14);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(117);
-        // L117: sum([c * 2 for c in r.cells]) for r in rows]), max(min(c for c in r.cells) for r in rows))
-        snakehead::Int snk_h_sum_of_comp_117_19 = 0;
-        snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_117_19);
+    SNK_DEF("nested", 116, void);
+
+    // L117: print(sum([sum([c * 2 for c in r.cells]) for r in rows]), max(min(c for c in r.cells)
+    //         for r in rows))
+    Int sum_of_comp = 0;
+            SNK_ROOTS(rows, sum_of_comp, (Row*) r, (Int) sum_of_comp_2,
+                    (py::shadow::ErasedWide) held, (Int) c, (Int) max_of_comp, (Row*) r_2,
+                    (Int) min_of_comp, (list<Int>) comp, (Row*) r_3, (Int) sum_of_comp_3,
+                    (py::shadow::ErasedWide) held_2, (Int) c_3, (dict<Int, Int>) comp_2, (Row*) r_4,
+                    (Int) len_of_comp, (Int) c_4, (list<Int>) comp_3, (Row*) r_5,
+                    (Int) sum_of_comp_4, (Row*) r_6, (Int) c_5, (Int) tmp_1, (Int) max_of_comp_2);
+    for (Row* r : rows) {  SNK_KEEP(r); SNK_GC_POLL(117);
+        // L117: sum([c * 2 for c in r.cells]) for r in rows]), max(min(c for c in r.cells) for r in
+        //         rows))
+        Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
         {
-            auto&& snk_held_7 = snk_h_v_r_117_14->cells;
-            snakehead::shadow::root<4>(snk_roots_, snk_held_7);
-            for (snakehead::Int snk_h_v_c_117_19 : snk_held_7) {
-                snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_117_19);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(117);
-                snakehead::shadow::root<3>(snk_roots_,
-                                           snk_h_sum_of_comp_117_19 = snakehead::own::add<3>(snk_h_sum_of_comp_117_19, snk_h_v_c_117_19 * 2));
+            auto&& held = r->cells;  SNK_KEEP(held);
+            for (Int c : held) {  SNK_KEEP(c); SNK_GC_POLL(117);
+                sum_of_comp_2 = py::own::add<3>(sum_of_comp_2, c * 2);  SNK_KEEP(sum_of_comp_2);
             }
         }
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_sum_of_comp_117_14 += snk_h_sum_of_comp_117_19);
+        sum_of_comp += sum_of_comp_2;  SNK_KEEP(sum_of_comp);
     }
-    snakehead::Int snk_h_max_of_comp_117_65 = 0;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_max_of_comp_117_65);
-    bool snk_h_seen_of_comp_117_65 = false;
-    for (Row* snk_h_v_r_117_65 : rows) {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_v_r_117_65);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(117);
+    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+    bool seen_of_comp = false;
+    for (Row* r_2 : rows) {  SNK_KEEP(r_2); SNK_GC_POLL(117);
         // L117: min(c for c in r.cells) for r in rows))
-        snakehead::Int snk_h_min_of_comp_117_69 = 0;
-        snakehead::shadow::root<8>(snk_roots_, snk_h_min_of_comp_117_69);
-        bool snk_h_seen_of_comp_117_69 = false;
-        for (snakehead::Int snk_h_v_c_117_69 : snk_h_v_r_117_65->cells) {
-            SNK_SAFEPOINT(117);
-            if (!snk_h_seen_of_comp_117_69) {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_min_of_comp_117_69 = snk_h_v_c_117_69);
-                snk_h_seen_of_comp_117_69 = true;
-            } else if (snk_h_v_c_117_69 < snk_h_min_of_comp_117_69) {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_min_of_comp_117_69 = snk_h_v_c_117_69);
+        Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+        bool seen_of_comp_2 = false;
+        for (Int c_2 : r_2->cells) {  SNK_POLL(117);
+            if (!seen_of_comp_2) {
+                min_of_comp = c_2;  SNK_KEEP(min_of_comp);
+                seen_of_comp_2 = true;
+            } else if (c_2 < min_of_comp) {
+                min_of_comp = c_2;  SNK_KEEP(min_of_comp);
             }
         }
-        if (!snk_h_seen_of_comp_117_69) {
-            snakehead::shadow::root<8>(snk_roots_,
-                                       snk_h_min_of_comp_117_69 = snakehead::list_min(snakehead::list<snakehead::Int>()));
-            SNK_CHECK(117);
+        if (!seen_of_comp_2) {
+            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK(117);
         }
-        snakehead::Int snk_h_item_of_comp_117_65 = snk_h_min_of_comp_117_69;
-        if (!snk_h_seen_of_comp_117_65) {
-            snakehead::shadow::root<6>(snk_roots_,
-                                       snk_h_max_of_comp_117_65 = snk_h_item_of_comp_117_65);
-            snk_h_seen_of_comp_117_65 = true;
-        } else if (snk_h_max_of_comp_117_65 < snk_h_item_of_comp_117_65) {
-            snakehead::shadow::root<6>(snk_roots_,
-                                       snk_h_max_of_comp_117_65 = snk_h_item_of_comp_117_65);
+        Int item_of_comp = min_of_comp;
+        if (!seen_of_comp) {
+            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
+            seen_of_comp = true;
+        } else if (max_of_comp < item_of_comp) {
+            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
         }
     }
-    if (!snk_h_seen_of_comp_117_65) {
-        snakehead::shadow::root<6>(snk_roots_,
-                                   snk_h_max_of_comp_117_65 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(117);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(117);
     }
-    snakehead::print(snk_h_sum_of_comp_117_14, snk_h_max_of_comp_117_65);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_max_of_comp_117_65);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_117_14);
-    SNK_CHECK(117);
-    snakehead::shadow::safe_point();
+    py::print(sum_of_comp, max_of_comp);  SNK_KEEP(max_of_comp, sum_of_comp); SNK_CHECK_GC(117);
     // L118: print([sum([c for c in r.cells if c > k]) for r in rows for k in range(2)])
-    snakehead::list<snakehead::Int> snk_h_comp_118_10;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_118_10);
-    for (Row* snk_h_v_r_118_10 : rows) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_r_118_10);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(118);
-        for (std::int64_t snk_h_v_k_118_10 = 0; snk_h_v_k_118_10 < 2; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(118);
-            const std::int64_t snk_h_v_k_118_10_end_1 = snakehead::range_block_end(snk_h_v_k_118_10,
-                                                                                   2, 1);
-            for (; snk_h_v_k_118_10 < snk_h_v_k_118_10_end_1; snk_h_v_k_118_10++) {
-                snakehead::shadow::safe_point();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (Row* r_3 : rows) {  SNK_KEEP(r_3); SNK_GC_POLL(118);
+        for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(118);
+            const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
+            for (; k < k_end_1; k++) {  SNK_GC();
                 // L118: [sum([c for c in r.cells if c > k]) for r in rows for k in range(2)])
-                snakehead::Int snk_h_sum_of_comp_118_15 = 0;
-                snakehead::shadow::root<11>(snk_roots_, snk_h_sum_of_comp_118_15);
+                Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
                 {
-                    auto&& snk_held_8 = snk_h_v_r_118_10->cells;
-                    snakehead::shadow::root<12>(snk_roots_, snk_held_8);
-                    for (snakehead::Int snk_h_v_c_118_15 : snk_held_8) {
-                        snakehead::shadow::root<13>(snk_roots_, snk_h_v_c_118_15);
-                        SNK_SAFEPOINT(118);
-                        if (snk_h_v_c_118_15 > snakehead::small(snk_h_v_k_118_10)) {
-                            snakehead::shadow::root<11>(snk_roots_,
-                                                        snk_h_sum_of_comp_118_15 += snk_h_v_c_118_15);
-                            snakehead::shadow::safe_point_big(snk_h_sum_of_comp_118_15);
-                            snakehead::shadow::root<11>(snk_roots_, snk_h_sum_of_comp_118_15);
+                    auto&& held_2 = r_3->cells;  SNK_KEEP(held_2);
+                    for (Int c_3 : held_2) {  SNK_KEEP(c_3); SNK_POLL(118);
+                        if (c_3 > py::small(k)) {
+                            sum_of_comp_3 += c_3;
+                                    SNK_KEEP(sum_of_comp_3); SNK_GC_BIG(sum_of_comp_3);
+                                    SNK_KEEP(sum_of_comp_3);
                         }
                     }
                 }
-                snk_h_comp_118_10.append(snk_h_sum_of_comp_118_15);
+                comp.append(sum_of_comp_3);
             }
         }
     }
-    snakehead::print(snk_h_comp_118_10);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_118_10);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(118);
-    snakehead::shadow::safe_point();
-    // L119: print({len([c for c in r.cells if c > 1]): r.widest() for r in rows}, [r.total() for r in rows])
-    snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_119_10;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_119_10);
-    for (Row* snk_h_v_r_119_10 : rows) {
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_r_119_10);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(119);
-        // L119: {len([c for c in r.cells if c > 1]): r.widest() for r in rows}, [r.total() for r in rows])
-        snakehead::Int snk_h_len_of_comp_119_15 = 0;
-        snakehead::shadow::root<16>(snk_roots_, snk_h_len_of_comp_119_15);
-        for (snakehead::Int snk_h_v_c_119_15 : snk_h_v_r_119_10->cells) {
-            snakehead::shadow::root<17>(snk_roots_, snk_h_v_c_119_15);
-            SNK_SAFEPOINT(119);
-            if (snk_h_v_c_119_15 > 1) {
-                snakehead::shadow::root<16>(snk_roots_, snk_h_len_of_comp_119_15 += 1);
-                snakehead::shadow::safe_point_big(snk_h_len_of_comp_119_15);
-                snakehead::shadow::root<16>(snk_roots_, snk_h_len_of_comp_119_15);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(118);
+    // L119: print({len([c for c in r.cells if c > 1]): r.widest() for r in rows}, [r.total() for r
+    //         in rows])
+    dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
+    for (Row* r_4 : rows) {  SNK_KEEP(r_4); SNK_GC_POLL(119);
+        // L119: {len([c for c in r.cells if c > 1]): r.widest() for r in rows}, [r.total() for r in
+        //         rows])
+        Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
+        for (Int c_4 : r_4->cells) {  SNK_KEEP(c_4); SNK_POLL(119);
+            if (c_4 > 1) {
+                len_of_comp += 1;
+                        SNK_KEEP(len_of_comp); SNK_GC_BIG(len_of_comp); SNK_KEEP(len_of_comp);
             }
         }
-        snakehead::Int widest_1 = snk_h_v_r_119_10->widest();
-        SNK_CHECK(119);
-        snk_h_comp_119_10.set(snk_h_len_of_comp_119_15, widest_1);
+        Int widest_1 = r_4->widest();  SNK_CHECK(119);
+        comp_2.set(len_of_comp, widest_1);
     }
-    snakehead::list<snakehead::Int> snk_h_comp_119_74;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_119_74);
-    for (Row* snk_h_v_r_119_74 : rows) {
-        snakehead::shadow::root<19>(snk_roots_, snk_h_v_r_119_74);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(119);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    for (Row* r_5 : rows) {  SNK_KEEP(r_5); SNK_GC_POLL(119);
         // L119: [r.total() for r in rows])
-        snakehead::Int total_1 = snk_h_v_r_119_74->total();
-        SNK_CHECK(119);
-        snk_h_comp_119_74.append(total_1);
+        Int total_1 = r_5->total();  SNK_CHECK(119);
+        comp_3.append(total_1);
     }
-    snakehead::print(snk_h_comp_119_10, snk_h_comp_119_74);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_119_10);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_119_74);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    SNK_CHECK(119);
-    snakehead::shadow::safe_point();
-    // L120: if 0 < sum([c for r in rows for c in r.cells]) <= max([c for r in rows for c in r.cells]) * 9 and len([r for r in rows]) == 3:
+    py::print(comp_2, comp_3);
+            SNK_KEEP(comp_2, comp_3); SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(119);
+    // L120: if 0 < sum([c for r in rows for c in r.cells]) <= max([c for r in rows for c in
+    //         r.cells]) * 9 and len([r for r in rows]) == 3:
     //           print("in a condition")
     bool chain_1 = false;
-    snakehead::Int snk_h_sum_of_comp_120_15 = 0;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_sum_of_comp_120_15);
-    for (Row* snk_h_v_r_120_15 : rows) {
-        snakehead::shadow::root<21>(snk_roots_, snk_h_v_r_120_15);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(120);
-        for (snakehead::Int snk_h_v_c_120_15 : snk_h_v_r_120_15->cells) {
-            snakehead::shadow::root<22>(snk_roots_, snk_h_v_c_120_15);
-            SNK_SAFEPOINT(120);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_sum_of_comp_120_15 += snk_h_v_c_120_15);
-            snakehead::shadow::safe_point_big(snk_h_sum_of_comp_120_15);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_sum_of_comp_120_15);
+    Int sum_of_comp_4 = 0;  SNK_KEEP(sum_of_comp_4);
+    for (Row* r_6 : rows) {  SNK_KEEP(r_6); SNK_GC_POLL(120);
+        for (Int c_5 : r_6->cells) {  SNK_KEEP(c_5); SNK_POLL(120);
+            sum_of_comp_4 += c_5;
+                    SNK_KEEP(sum_of_comp_4); SNK_GC_BIG(sum_of_comp_4); SNK_KEEP(sum_of_comp_4);
         }
     }
-    snakehead::Int tmp_1 = snk_h_sum_of_comp_120_15;
-    snakehead::shadow::root<23>(snk_roots_, tmp_1);
+    Int tmp_1 = sum_of_comp_4;  SNK_KEEP(tmp_1);
     chain_1 = 0 < tmp_1;
     if (chain_1) {
-        snakehead::Int snk_h_max_of_comp_120_58 = 0;
-        snakehead::shadow::root<24>(snk_roots_, snk_h_max_of_comp_120_58);
-        bool snk_h_seen_of_comp_120_58 = false;
-        for (Row* snk_h_v_r_120_58 : rows) {
-            SNK_SAFEPOINT(120);
-            for (snakehead::Int snk_h_v_c_120_58 : snk_h_v_r_120_58->cells) {
-                SNK_SAFEPOINT(120);
-                if (!snk_h_seen_of_comp_120_58) {
-                    snakehead::shadow::root<24>(snk_roots_,
-                                                snk_h_max_of_comp_120_58 = snk_h_v_c_120_58);
-                    snk_h_seen_of_comp_120_58 = true;
-                } else if (snk_h_max_of_comp_120_58 < snk_h_v_c_120_58) {
-                    snakehead::shadow::root<24>(snk_roots_,
-                                                snk_h_max_of_comp_120_58 = snk_h_v_c_120_58);
+        Int max_of_comp_2 = 0;  SNK_KEEP(max_of_comp_2);
+        bool seen_of_comp_3 = false;
+        for (Row* r_7 : rows) {  SNK_POLL(120);
+            for (Int c_6 : r_7->cells) {  SNK_POLL(120);
+                if (!seen_of_comp_3) {
+                    max_of_comp_2 = c_6;  SNK_KEEP(max_of_comp_2);
+                    seen_of_comp_3 = true;
+                } else if (max_of_comp_2 < c_6) {
+                    max_of_comp_2 = c_6;  SNK_KEEP(max_of_comp_2);
                 }
             }
         }
-        if (!snk_h_seen_of_comp_120_58) {
-            snakehead::shadow::root<24>(snk_roots_,
-                                        snk_h_max_of_comp_120_58 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-            SNK_CHECK(120);
-            snakehead::shadow::safe_point();
+        if (!seen_of_comp_3) {
+            max_of_comp_2 = py::list_max(list<Int>());  SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(120);
         }
-        chain_1 = tmp_1 <= snk_h_max_of_comp_120_58 * 9;
+        chain_1 = tmp_1 <= max_of_comp_2 * 9;
     }
     if (chain_1) {
-        std::int64_t snk_h_len_of_comp_120_106 = 0;
-        for (Row* snk_h_v_r_120_106 : rows) {
-            SNK_SAFEPOINT(120);
-            snk_h_len_of_comp_120_106 += 1;
+        std::int64_t len_of_comp_2 = 0;
+        for (Row* r_8 : rows) {  SNK_POLL(120);
+            len_of_comp_2 += 1;
         }
-        if (snk_h_len_of_comp_120_106 == 3) {
-            snakehead::print("in a condition");
-            snakehead::shadow::safe_point();
+        if (len_of_comp_2 == 3) {
+            py::print("in a condition");  SNK_GC();
         }
     }
 }
 
-snakehead::Int add_closure_1::operator()(snakehead::Int x)
+Int add_closure_1::operator()(Int x)
 {
     total->value += x;
     return total->value;
 }
 
-void add_closure_1::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->total);
-}
-
 // L131: def shared(xs: list[int]) -> int:
-snakehead::Int shared(snakehead::list<snakehead::Int> xs)
+Int shared(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"shared", "opt_fuse.py", 131};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    SNK_DEF("shared", 131, Int);
+
+    py::Cell<Int>* total = py::make<py::Cell<Int>>();
     total->value = 1;
-    snakehead::fn<snakehead::Int(snakehead::Int)> add = add_closure_1{total};
+
+    fn<Int(Int)> add = add_closure_1{total};
+
     // L139: return sum([add(x) for x in xs], total)
-    snakehead::Int snk_h_sum_of_comp_139_15 = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Cell<snakehead::Int>*,
-              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, total);
-    snakehead::shadow::root<2>(snk_roots_, add);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_139_15);
-    for (snakehead::Int snk_h_v_x_139_15 : xs) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_139_15);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(139);
-        snakehead::shadow::root<3>(snk_roots_,
-                                   snk_h_sum_of_comp_139_15 = snakehead::own::add<1>(snk_h_sum_of_comp_139_15, add(snk_h_v_x_139_15)));
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_139_15);
+    Int sum_of_comp = 0;  SNK_ROOTS(xs, total, add, sum_of_comp, (Int) x);
+
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(139);
+
+
+        sum_of_comp = py::own::add<1>(sum_of_comp, add(x));  SNK_KEEP(sum_of_comp, x);
     }
-    return snk_h_sum_of_comp_139_15 + total->value;
+
+    return sum_of_comp + total->value;
 }
 
 // L150: def named(xs: list[int]) -> None:
 // Assignment expressions: in the elements, and of the list itself.
-void named(snakehead::list<snakehead::Int> xs)
+void named(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"named", "opt_fuse.py", 150};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int y = -1;
+    SNK_DEF("named", 150, void);
+
+    Int y = -1;
     // L153: print(len([(y := x) for x in xs]), y, sum([(y := x * 2) for x in xs], y), y)
-    std::int64_t snk_h_len_of_comp_153_14 = 0;
-    for (snakehead::Int snk_h_v_x_153_14 : xs) {
-        SNK_SAFEPOINT(153);
+    std::int64_t len_of_comp = 0;
+    for (Int x : xs) {  SNK_POLL(153);
         // L153: y := x) for x in xs]), y, sum([(y := x * 2) for x in xs], y), y)
-        y = snk_h_v_x_153_14;
-        snakehead::Int snk_h_item_of_comp_153_14 = y;
-        snk_h_len_of_comp_153_14 += 1;
+        y = x;
+        Int item_of_comp = y;
+        len_of_comp += 1;
     }
-    snakehead::Int snk_h_held_read153_39 = y;
-    snakehead::Int snk_h_sum_of_comp_153_46 = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, y);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_held_read153_39);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_153_46);
-    for (snakehead::Int snk_h_v_x_153_46 : xs) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_153_46);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(153);
+    Int held_read153_39 = y;
+    Int sum_of_comp = 0;
+            SNK_ROOTS(xs, y, held_read153_39, sum_of_comp, (Int) x_2, (Int) max_of_comp, (Int) x_3,
+                    (Int) held_read154_40, (Int) sum_of_comp_2, (Int) x_4, (list<Int>) kept,
+                    (list<Int>) kept2, (list<Int>) kept3, (list<Int>) comp, (Int) x_5, (Int) snk_u,
+                    (list<Int>) comp_2, (Int) x_6, (list<Int>) snk_u_1, (list<Int>) comp_3,
+                    (Int) x_7, (Int) snk_u_2);
+    for (Int x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(153);
         // L153: y := x * 2) for x in xs], y), y)
-        snakehead::shadow::root<1>(snk_roots_, y = snk_h_v_x_153_46 * 2);
-        snakehead::shadow::root<3>(snk_roots_,
-                                   snk_h_sum_of_comp_153_46 = snakehead::own::add<1>(snk_h_sum_of_comp_153_46, y));
+        y = x_2 * 2;  SNK_KEEP(y);
+        sum_of_comp = py::own::add<1>(sum_of_comp, y);  SNK_KEEP(sum_of_comp);
     }
-    snakehead::print(snk_h_len_of_comp_153_14, snk_h_held_read153_39, snk_h_sum_of_comp_153_46 + y,
-                     y);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_held_read153_39);
-    snakehead::shadow::root<1>(snk_roots_, y);
-    SNK_CHECK(153);
-    snakehead::shadow::safe_point();
+    py::print(len_of_comp, held_read153_39, sum_of_comp + y, y);
+            SNK_KEEP(held_read153_39, y); SNK_CHECK_GC(153);
     // L154: print(max([(y := -x) for x in xs]), y, sum([x for x in xs if (y := x) > 1]) + y)
-    snakehead::Int snk_h_max_of_comp_154_14 = 0;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_max_of_comp_154_14);
-    bool snk_h_seen_of_comp_154_14 = false;
-    for (snakehead::Int snk_h_v_x_154_14 : xs) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_154_14);
-        SNK_SAFEPOINT(154);
+    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+    bool seen_of_comp = false;
+    for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_POLL(154);
         // L154: y := -x) for x in xs]), y, sum([x for x in xs if (y := x) > 1]) + y)
-        snakehead::shadow::root<1>(snk_roots_, y = -snk_h_v_x_154_14);
-        snakehead::shadow::safe_point_big(y);
-        snakehead::shadow::root<1>(snk_roots_, y);
-        snakehead::Int snk_h_item_of_comp_154_14 = y;
-        if (!snk_h_seen_of_comp_154_14) {
-            snakehead::shadow::root<5>(snk_roots_,
-                                       snk_h_max_of_comp_154_14 = snk_h_item_of_comp_154_14);
-            snk_h_seen_of_comp_154_14 = true;
-        } else if (snk_h_max_of_comp_154_14 < snk_h_item_of_comp_154_14) {
-            snakehead::shadow::root<5>(snk_roots_,
-                                       snk_h_max_of_comp_154_14 = snk_h_item_of_comp_154_14);
+        y = -x_3;  SNK_KEEP(y); SNK_GC_BIG(y); SNK_KEEP(y);
+        Int item_of_comp_2 = y;
+        if (!seen_of_comp) {
+            max_of_comp = item_of_comp_2;  SNK_KEEP(max_of_comp);
+            seen_of_comp = true;
+        } else if (max_of_comp < item_of_comp_2) {
+            max_of_comp = item_of_comp_2;  SNK_KEEP(max_of_comp);
         }
     }
-    if (!snk_h_seen_of_comp_154_14) {
-        snakehead::shadow::root<5>(snk_roots_,
-                                   snk_h_max_of_comp_154_14 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(154);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(154);
     }
-    snakehead::Int snk_h_held_read154_40 = y;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_held_read154_40);
-    snakehead::Int snk_h_sum_of_comp_154_47 = 0;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_154_47);
-    for (snakehead::Int snk_h_v_x_154_47 : xs) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_x_154_47);
-        SNK_SAFEPOINT(154);
+    Int held_read154_40 = y;  SNK_KEEP(held_read154_40);
+    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
+    for (Int x_4 : xs) {  SNK_KEEP(x_4); SNK_POLL(154);
         // L154: [x for x in xs if (y := x) > 1]) + y)
-        snakehead::shadow::root<1>(snk_roots_, y = snk_h_v_x_154_47);
-        if (y > 1) {
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<8>(snk_roots_,
-                                       snk_h_sum_of_comp_154_47 = snakehead::own::add<1>(snk_h_sum_of_comp_154_47, snk_h_v_x_154_47));
+        y = x_4;  SNK_KEEP(y);
+        if (y > 1) {  SNK_GC();
+            sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, x_4);  SNK_KEEP(sum_of_comp_2);
         }
     }
-    snakehead::print(snk_h_max_of_comp_154_14, snk_h_held_read154_40, snk_h_sum_of_comp_154_47 + y);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_held_read154_40);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_max_of_comp_154_14);
-    SNK_CHECK(154);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> kept = snakehead::unset<snakehead::list<snakehead::Int>>();
-    snakehead::shadow::root<10>(snk_roots_, kept);
-    snakehead::list<snakehead::Int> kept2 = snakehead::unset<snakehead::list<snakehead::Int>>();
-    snakehead::shadow::root<11>(snk_roots_, kept2);
-    snakehead::list<snakehead::Int> kept3 = snakehead::unset<snakehead::list<snakehead::Int>>();
-    snakehead::shadow::root<12>(snk_roots_, kept3);
-    // L155: print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
-    // L155: kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
-    snakehead::list<snakehead::Int> snk_h_comp_155_22;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_155_22);
-    for (snakehead::Int snk_h_v_x_155_22 : xs) {
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_155_22);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(155);
-        snk_h_comp_155_22.append(snk_h_v_x_155_22 + 1);
+    py::print(max_of_comp, held_read154_40, sum_of_comp_2 + y);
+            SNK_KEEP(held_read154_40, max_of_comp); SNK_CHECK_GC(154);
+    list<Int> kept = py::unset<list<Int>>();  SNK_KEEP(kept);
+    list<Int> kept2 = py::unset<list<Int>>();  SNK_KEEP(kept2);
+    list<Int> kept3 = py::unset<list<Int>>();  SNK_KEEP(kept3);
+    // L155: print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2,
+    //         sum(kept3 := [x for x in xs]), kept3)
+    // L155: kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3
+    //         := [x for x in xs]), kept3)
+    list<Int> comp;  SNK_KEEP(comp);
+    for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(155);
+        comp.append(x_5 + 1);
     }
-    snakehead::shadow::root<10>(snk_roots_, kept = snk_h_comp_155_22);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::Int snk_u = snakehead::len(kept);
-    snakehead::shadow::root<15>(snk_roots_, snk_u);
+    kept = comp;  SNK_KEEP(kept); SNK_DROP(comp);
+    Int snk_u = py::len(kept);  SNK_KEEP(snk_u);
     // L155: kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
-    snakehead::list<snakehead::Int> snk_h_comp_155_66;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_155_66);
-    for (snakehead::Int snk_h_v_x_155_66 : xs) {
-        snakehead::shadow::root<17>(snk_roots_, snk_h_v_x_155_66);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(155);
-        snk_h_comp_155_66.append(-snk_h_v_x_155_66);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(155);
+        comp_2.append(-x_6);
     }
-    snakehead::shadow::root<11>(snk_roots_, kept2 = snk_h_comp_155_66);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::list<snakehead::Int> snk_u_1 = snakehead::sorted(kept2, false);
-    snakehead::shadow::root<18>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<11>(snk_roots_, kept2);
-    snakehead::shadow::safe_point();
+    kept2 = comp_2;  SNK_KEEP(kept2); SNK_DROP(comp_2);
+    list<Int> snk_u_1 = py::sorted(kept2, false);  SNK_KEEP(snk_u_1, kept2); SNK_GC();
     // L155: kept3 := [x for x in xs]), kept3)
-    snakehead::list<snakehead::Int> snk_h_comp_155_105;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_comp_155_105);
-    for (snakehead::Int snk_h_v_x_155_105 : xs) {
-        snakehead::shadow::root<20>(snk_roots_, snk_h_v_x_155_105);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(155);
-        snk_h_comp_155_105.append(snk_h_v_x_155_105);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(155);
+        comp_3.append(x_7);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::root<12>(snk_roots_, kept3 = snk_h_comp_155_105);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::Int snk_u_2 = snakehead::list_sum(kept3);
-    snakehead::shadow::root<21>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<12>(snk_roots_, kept3);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, kept, snk_u_1, kept2, snk_u_2, kept3);
-    snakehead::shadow::root<10>(snk_roots_, kept);
-    snakehead::shadow::root<11>(snk_roots_, kept2);
-    snakehead::shadow::root<12>(snk_roots_, kept3);
-    snakehead::shadow::root<15>(snk_roots_, snk_u);
-    snakehead::shadow::root<18>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<21>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    SNK_CHECK(155);
-    snakehead::shadow::safe_point();
+            SNK_DROP(xs);
+    kept3 = comp_3;  SNK_KEEP(kept3); SNK_DROP(comp_3);
+    Int snk_u_2 = py::list_sum(kept3);  SNK_KEEP(snk_u_2, kept3); SNK_GC();
+    py::print(snk_u, kept, snk_u_1, kept2, snk_u_2, kept3);
+            SNK_KEEP(kept, kept2, kept3, snk_u, snk_u_1, snk_u_2);
+            SNK_DROP(kept, kept2, kept3, snk_u_1); SNK_CHECK_GC(155);
 }
 
 // L158: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "opt_fuse.py", 158};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::Int>>,
-              snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::list<double>>, snakehead::list<double>,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::opt_fuse::running*,
-              snakehead::Int, snakehead::str);
-    snakehead::print(::snk::opt_fuse::TOTAL, ::snk::opt_fuse::WORDS);
-    SNK_CHECK(159);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::list<snakehead::Int>> lists{snakehead::list<snakehead::Int>{5, 3, 8, 1, 3, 9, 2},
-                                                           snakehead::list<snakehead::Int>{4},
-                                                           snakehead::list<snakehead::Int>()};
-    snakehead::shadow::root<0>(snk_roots_, lists);
-    snakehead::shadow::safe_point();
-    for (snakehead::list<snakehead::Int> xs : lists) {
-        snakehead::shadow::root<1>(snk_roots_, xs);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(161);
-        ::snk::opt_fuse::ints(xs);
-        SNK_CHECK(162);
+    SNK_DEF("main", 158, void);
+    SNK_ROOTS((list<list<Int>>) lists, (list<Int>) xs, (py::shadow::ErasedWide) held,
+            (list<list<double>>) fss, (list<double>) fs, (list<Int>) comp, (Int) elt,
+            (opt_fuse::running*) running_1, (Int) largest_1, (str) min_of_comp);
+
+    py::print(opt_fuse::TOTAL, opt_fuse::WORDS);  SNK_CHECK_GC(159);
+    list<list<Int>> lists{list<Int>{5, 3, 8, 1, 3, 9, 2}, list<Int>{4}, list<Int>()};
+            SNK_KEEP(lists); SNK_GC();
+    for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(161);
+        opt_fuse::ints(xs);  SNK_CHECK(162);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    ::snk::opt_fuse::big(9);
-    SNK_CHECK(163);
-    ::snk::opt_fuse::kept(7);
-    SNK_CHECK(164);
-    auto snk_held_9 = std::pair<double, double>{::snk::math::nan, ::snk::math::inf};
-    snakehead::shadow::root<2>(snk_roots_, snk_held_9);
-    auto& [nan, inf] = snk_held_9;
-    snakehead::list<snakehead::list<double>> fss{snakehead::list<double>{0.1} * 10,
-                                                 snakehead::list<double>{1e100, 1.0, -1e100, 1.0},
-                                                 snakehead::list<double>{0.0, -0.0},
-                                                 snakehead::list<double>{-0.0, 0.0},
-                                                 snakehead::list<double>{-0.0},
-                                                 snakehead::list<double>(),
-                                                 snakehead::list<double>{inf, 1.0},
-                                                 snakehead::list<double>{inf, -inf},
-                                                 snakehead::list<double>{1e308, 1e308, -1e308},
-                                                 snakehead::list<double>{nan, 1.0, 2.0},
-                                                 snakehead::list<double>{1.0, nan, 0.5, 2.0},
-                                                 snakehead::list<double>{3.0, 1.0, nan}};
-    snakehead::shadow::root<3>(snk_roots_, fss);
-    snakehead::shadow::safe_point();
-    for (snakehead::list<double> fs : fss) {
-        snakehead::shadow::root<4>(snk_roots_, fs);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(168);
-        ::snk::opt_fuse::floats(fs);
-        SNK_CHECK(169);
+            SNK_DROP(lists);
+    opt_fuse::big(9);  SNK_CHECK(163);
+    opt_fuse::kept(7);  SNK_CHECK(164);
+    auto held = std::pair<double, double>{::snk::math::nan, ::snk::math::inf};  SNK_KEEP(held);
+    auto& [nan, inf] = held;
+    list<list<double>> fss{list<double>{0.1} * 10, list<double>{1e100, 1.0, -1e100, 1.0},
+            list<double>{0.0, -0.0}, list<double>{-0.0, 0.0}, list<double>{-0.0}, list<double>(),
+            list<double>{inf, 1.0}, list<double>{inf, -inf}, list<double>{1e308, 1e308, -1e308},
+            list<double>{nan, 1.0, 2.0}, list<double>{1.0, nan, 0.5, 2.0},
+            list<double>{3.0, 1.0, nan}};  SNK_KEEP(fss); SNK_GC();
+    for (list<double> fs : fss) {  SNK_KEEP(fs); SNK_GC_POLL(168);
+        opt_fuse::floats(fs);  SNK_CHECK(169);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    ::snk::opt_fuse::strs(snakehead::list<snakehead::str>{"pear", "Fig", "apple", "Kiwi", "fig"});
-    SNK_CHECK(170);
-    ::snk::opt_fuse::effects();
-    SNK_CHECK(171);
-    ::snk::opt_fuse::empty(snakehead::list<snakehead::Int>{1}.slice(1,
-                                                                    snakehead::int_constant<std::int64_t{9223372036854775807}>()));
-    SNK_CHECK(172);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::nested(snakehead::list<Row*>{snakehead::init_rooted(snakehead::make<Row>(), snakehead::list<snakehead::Int>{1, 2, 3}),
-                                                  snakehead::init_rooted(snakehead::make<Row>(), snakehead::list<snakehead::Int>{10, 0}),
-                                                  snakehead::init_rooted(snakehead::make<Row>(), snakehead::list<snakehead::Int>{7, 7, 7, 7})});
-    SNK_CHECK(173);
-    snakehead::shadow::safe_point();
+            SNK_DROP(fss);
+    opt_fuse::strs(list<str>{"pear", "Fig", "apple", "Kiwi", "fig"});  SNK_CHECK(170);
+    opt_fuse::effects();  SNK_CHECK(171);
+    opt_fuse::empty(list<Int>{1}.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
+            SNK_CHECK_GC(172);
+    opt_fuse::nested(list<Row*>{py::init_rooted(py::make<Row>(), list<Int>{1, 2, 3}),
+            py::init_rooted(py::make<Row>(), list<Int>{10, 0}),
+            py::init_rooted(py::make<Row>(), list<Int>{7, 7, 7, 7})});  SNK_CHECK_GC(173);
     // L174: print(list(running([2, 9, 4])))
-    snakehead::list<snakehead::Int> snk_h_comp_174_15;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_174_15);
-    snakehead::Int snk_h_elt_174_15;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_elt_174_15);
-    ::snk::opt_fuse::running* running_1 = snakehead::make<::snk::opt_fuse::running>(snakehead::list<snakehead::Int>{2,
-                                                                                                                    9,
-                                                                                                                    4});
-    snakehead::shadow::root<7>(snk_roots_, running_1);
-    while (running_1->snk_h_next(snk_h_elt_174_15)) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_elt_174_15);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(174);
-        snk_h_comp_174_15.append(snk_h_elt_174_15);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
+    opt_fuse::running* running_1 = py::make<opt_fuse::running>(list<Int>{2, 9, 4});
+            SNK_KEEP(running_1);
+    while (running_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(174);
+        comp.append(elt);
     }
-    snakehead::shadow::root<6>(snk_roots_, snk_h_elt_174_15);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(174);
-    snakehead::print(snk_h_comp_174_15);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_174_15);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(174);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(elt); SNK_DROP(running_1); SNK_CHECK(174);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(174);
     // L175: print(shared([1, 2, 3]))
-    snakehead::Int shared_1 = ::snk::opt_fuse::shared(snakehead::list<snakehead::Int>{1, 2, 3});
-    SNK_CHECK(175);
-    snakehead::print(shared_1);
-    SNK_CHECK(175);
-    snakehead::shadow::safe_point();
+    Int shared_1 = opt_fuse::shared(list<Int>{1, 2, 3});  SNK_CHECK(175);
+    py::print(shared_1);  SNK_CHECK_GC(175);
     // L176: print(largest([3, 9, 4]), largest(["a", "c", "b"]))
-    snakehead::Int largest_1 = ::snk::opt_fuse::largest<snakehead::Int>(snakehead::list<snakehead::Int>{3,
-                                                                                                        9,
-                                                                                                        4});
-    snakehead::shadow::root<8>(snk_roots_, largest_1);
-    SNK_CHECK(176);
-    snakehead::str largest_2 = ::snk::opt_fuse::largest<snakehead::str>(snakehead::list<snakehead::str>{"a",
-                                                                                                        "c",
-                                                                                                        "b"});
-    SNK_CHECK(176);
-    snakehead::print(largest_1, largest_2);
-    snakehead::shadow::root<8>(snk_roots_, largest_1);
-    SNK_CHECK(176);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::named(snakehead::list<snakehead::Int>{3, 1, 2});
-    SNK_CHECK(177);
-    ::snk::opt_fuse::LOG.clear();
-    snakehead::shadow::safe_point();
+    Int largest_1 = opt_fuse::largest<Int>(list<Int>{3, 9, 4});
+            SNK_KEEP(largest_1); SNK_CHECK(176);
+    str largest_2 = opt_fuse::largest<str>(list<str>{"a", "c", "b"});  SNK_CHECK(176);
+    py::print(largest_1, largest_2);  SNK_KEEP(largest_1); SNK_CHECK_GC(176);
+    opt_fuse::named(list<Int>{3, 1, 2});  SNK_CHECK(177);
+    opt_fuse::LOG.clear();  SNK_GC();
     // L179: print(min([x for x in LOG]))  # the report of the exception is the call's line
-    snakehead::str snk_h_min_of_comp_179_14 = "";
-    snakehead::shadow::root<9>(snk_roots_, snk_h_min_of_comp_179_14);
-    bool snk_h_seen_of_comp_179_14 = false;
-    for (snakehead::str snk_h_v_x_179_14 : ::snk::opt_fuse::LOG) {
-        SNK_SAFEPOINT(179);
-        if (!snk_h_seen_of_comp_179_14) {
-            snakehead::shadow::root<9>(snk_roots_, snk_h_min_of_comp_179_14 = snk_h_v_x_179_14);
-            snk_h_seen_of_comp_179_14 = true;
-        } else if (snk_h_v_x_179_14 < snk_h_min_of_comp_179_14) {
-            snakehead::shadow::root<9>(snk_roots_, snk_h_min_of_comp_179_14 = snk_h_v_x_179_14);
+    str min_of_comp = "";  SNK_KEEP(min_of_comp);
+    bool seen_of_comp = false;
+    for (str x : opt_fuse::LOG) {  SNK_POLL(179);
+        if (!seen_of_comp) {
+            min_of_comp = x;  SNK_KEEP(min_of_comp);
+            seen_of_comp = true;
+        } else if (x < min_of_comp) {
+            min_of_comp = x;  SNK_KEEP(min_of_comp);
         }
     }
-    if (!snk_h_seen_of_comp_179_14) {
-        snakehead::shadow::root<9>(snk_roots_,
-                                   snk_h_min_of_comp_179_14 = snakehead::list_min(snakehead::list<snakehead::str>()));
-        SNK_CHECK(179);
-        snakehead::shadow::safe_point();
+    if (!seen_of_comp) {
+        min_of_comp = py::list_min(list<str>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(179);
     }
-    snakehead::print(snk_h_min_of_comp_179_14);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_min_of_comp_179_14);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(179);
-    snakehead::shadow::safe_point();
+    py::print(min_of_comp);  SNK_KEEP(min_of_comp); SNK_DROP(min_of_comp); SNK_CHECK_GC(179);
 }
 
 // opt_fuse.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "opt_fuse.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::math::snk_h_init();
-    SNK_CHECK(4);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::str);
-    ::snk::opt_fuse::LOG = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(4);
+            SNK_ROOTS((list<str>) comp, (list<str>) tmp_1, (str) w);
+
+    opt_fuse::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+
     // L146: TOTAL = sum([x * x for x in range(10)])
-    std::int64_t snk_h_sum_of_comp_146_12 = 0;
-    for (std::int64_t snk_h_v_x_146_12 = 0; snk_h_v_x_146_12 < 10; snk_h_v_x_146_12++) {
-        snk_h_sum_of_comp_146_12 += snk_h_v_x_146_12 * snk_h_v_x_146_12;
+    std::int64_t sum_of_comp = 0;
+
+    for (std::int64_t x = 0; x < 10; x++) {
+        sum_of_comp += x * x;
     }
-    ::snk::opt_fuse::TOTAL = snakehead::stored_global<snakehead::Int>(snk_h_sum_of_comp_146_12);
+
+    opt_fuse::TOTAL = py::stored_global<Int>(sum_of_comp);
     // L147: WORDS = sorted([w.strip() for w in " b, a ,c".split(",")])
-    snakehead::list<snakehead::str> snk_h_comp_147_15;
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_147_15);
+    list<str> comp;  SNK_KEEP(comp);
     // L147: [w.strip() for w in " b, a ,c".split(",")])
-    snakehead::list<snakehead::str> tmp_1 = snakehead::str(" b, a ,c").split(",");
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_CHECK(147);
-    snakehead::shadow::safe_point();
-    for (snakehead::str snk_h_v_w_147_15 : tmp_1) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_w_147_15);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(147);
-        snk_h_comp_147_15.append(snk_h_v_w_147_15.strip());
+    list<str> tmp_1 = str(" b, a ,c").split(",");  SNK_KEEP(tmp_1); SNK_CHECK_GC(147);
+    for (str w : tmp_1) {  SNK_KEEP(w); SNK_GC_POLL(147);
+        comp.append(w.strip());
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snk_h_comp_147_15.sort(false);
-    snakehead::shadow::safe_point();
-    ::snk::opt_fuse::WORDS = snakehead::stored_global<snakehead::list<snakehead::str>>(snk_h_comp_147_15);
+            SNK_DROP(tmp_1);
+    comp.sort(false);  SNK_GC();
+    opt_fuse::WORDS = py::stored_global<list<str>>(comp);
 }
 
-// The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -2512,10 +1600,54 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::opt_fuse::snk_h_init();
-    SNK_CHECK(158);
-    ::snk::opt_fuse::main();
-    SNK_CHECK(183);
+
+    opt_fuse::snk_h_init();  SNK_CHECK(158);
+    opt_fuse::main();  SNK_CHECK(183);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Row::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->cells);
+}
+
+SNK_CLASS_TABLES(Row, "Row", "__main__");
+
+void running::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->xs);
+    py::trace(t, this->k);
+    py::trace(t, this->snk_h_v_x_126_18);
+    py::trace(t, this->snk_h_v_x_127_17);
+    py::trace(t, this->snk_h_v_x_128_14);
+    py::trace(t, this->snk_h_sum_of_comp_126_18);
+    py::trace(t, this->snk_h_max_of_comp_127_17);
+    py::trace(t, this->snk_h_seen_of_comp_127_17);
+    py::trace(t, this->snk_h_len_of_comp_128_14);
+    py::trace(t, this->k_from_1);
+    py::trace(t, this->k_to_1);
+    py::trace(t, this->k_a_1);
+    py::trace(t, this->k_b_1);
+    py::trace(t, this->k_cut_1);
+    py::trace(t, this->snk_h_v_x_126_18_seq_1);
+    py::trace(t, this->snk_h_v_x_126_18_it_1);
+    py::trace(t, this->snk_h_v_x_127_17_seq_1);
+    py::trace(t, this->snk_h_v_x_127_17_it_1);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->value_1);
+    py::trace(t, this->snk_h_v_x_128_14_seq_1);
+    py::trace(t, this->snk_h_v_x_128_14_it_1);
+}
+
+SNK_GENERATOR_TABLES(running, "running");
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void add_closure_1::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->total);
 }
 
 }  // namespace snk::opt_fuse

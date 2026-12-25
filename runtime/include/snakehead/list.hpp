@@ -1013,7 +1013,7 @@ public:
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
         // the program's safe points in the key function may collect: this list, the key function and
         // the scratch are kept in a frame
-        SNK_ROOTS(ctx(), list, F, detail::SortScratch<T, K>*);
+        SNK_ROOT_SLOTS(ctx(), list, F, detail::SortScratch<T, K>*);
         shadow::root<0>(snk_roots_, *this);
         shadow::root<1>(snk_roots_, key);
         auto* scratch = make<detail::SortScratch<T, K>>();
@@ -1644,7 +1644,7 @@ T list_min_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
 {
     using K = std::decay_t<decltype(key(std::declval<T&>()))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, xs);
     shadow::root<1>(snk_roots_, key);
     shadow::root<2>(snk_roots_, best);
@@ -1672,7 +1672,7 @@ T list_max_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
 {
     using K = std::decay_t<decltype(key(std::declval<T&>()))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, xs);
     shadow::root<1>(snk_roots_, key);
     shadow::root<2>(snk_roots_, best);
@@ -1751,7 +1751,7 @@ T min_by(F key, T first, Ts... rest)
 {
     using K = std::decay_t<decltype(key(first))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, key);
     shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
@@ -1777,7 +1777,7 @@ T max_by(F key, T first, Ts... rest)
 {
     using K = std::decay_t<decltype(key(first))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    SNK_ROOT_SLOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, key);
     shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;

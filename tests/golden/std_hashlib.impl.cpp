@@ -18,45 +18,48 @@ import random;
 
 namespace snk::std_hashlib {
 
+using py::Exception, py::Int, py::Optional, py::OverflowError, py::ValueError, py::bytes, py::list,
+        py::str;
+
+constexpr const char* snk_file_ = "std_hashlib.py";
+
 // L7: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_hashlib.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::random::Random*, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::bytes>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::bytes>,
-              snakehead::str, snakehead::str, ::snk::hashlib::Hash_*, snakehead::bytes,
-              ::snk::hashlib::Hash_*, ::snk::hashlib::Hash_*, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytes,
-              ::snk::hashlib::Hash_*, snakehead::bytes, ::snk::hashlib::Hash_*, snakehead::bytes,
-              ::snk::hashlib::Hash_*, ::snk::hashlib::Hash_*, ::snk::hashlib::Hash_*,
-              snakehead::shadow::ErasedWide, ::snk::hashlib::Hash_*, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::bytes, snakehead::str, snakehead::Int, snakehead::str,
-              ::snk::hashlib::Hash_*, snakehead::str, ::snk::hashlib::Hash_*, snakehead::str,
-              ::snk::hashlib::Hash_*, snakehead::str, snakehead::str, ::snk::hashlib::Hash_*,
-              snakehead::str, snakehead::str, ::snk::hashlib::Hash_*, snakehead::str,
-              snakehead::str, ::snk::hashlib::Hash_*, snakehead::str, snakehead::str,
-              ::snk::hashlib::Hash_*, snakehead::str, snakehead::str, ::snk::hashlib::Hash_*,
-              snakehead::str, snakehead::str, ::snk::hashlib::Hash_*, snakehead::str,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::list<bool>,
-              snakehead::str, snakehead::bytes, ::snk::hashlib::Hash_*, snakehead::str,
-              ::snk::hashlib::Hash_*, snakehead::str, ::snk::hashlib::Hash_*, snakehead::str,
-              snakehead::Int, snakehead::str, ::snk::hashlib::Hash_*, ::snk::hashlib::Hash_*,
-              snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
-              ::snk::hashlib::Hash_*, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::bytes, snakehead::bytes,
-              snakehead::str, snakehead::bytes);
-    ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-                                                        std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<0>, 3});
-    snakehead::shadow::root<0>(snk_roots_, rng);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> names = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    SNK_DEF("main", 7, void);
+    SNK_ROOTS_GROUPS(((::snk::random::Random*) rng, (list<str>) names, (list<bytes>) comp,
+            (py::shadow::ErasedWide) held, (Int) size_2, (list<Int>) comp_2, (Int) ZuZu10_19_from_1,
+            (Int) ZuZu10_19_to_1, (py::RangeLoop<true>) ZuZu10_19_range_1, (Int) ZuZu10_19_big_1,
+            (list<bytes>) texts, (str) name, (str) name_item_1, (::snk::hashlib::Hash_*) whole,
+            (bytes) text, (::snk::hashlib::Hash_*) new_1, (::snk::hashlib::Hash_*) before,
+            (str) hexdigest_2, (str) snk_u, (str) hexdigest_3, (str) snk_u_1, (bytes) digest_1,
+            (bytes) digest_2, (::snk::hashlib::Hash_*) new_2, (bytes) digest_3,
+            (::snk::hashlib::Hash_*) sha256_1, (bytes) digest_4, (::snk::hashlib::Hash_*) sha256_2,
+            (::snk::hashlib::Hash_*) shake_128_1, (::snk::hashlib::Hash_*) shake_256_1,
+            (py::shadow::ErasedWide) held_2, (::snk::hashlib::Hash_*) shake, (str) snk_u_2,
+            (Int) snk_u_3, (Int) snk_u_4, (bytes) digest_5, (str) hexdigest_4, (Int) snk_u_5,
+            (str) hexdigest_5, (::snk::hashlib::Hash_*) md5_1, (str) hexdigest_6,
+            (::snk::hashlib::Hash_*) sha1_1, (str) hexdigest_7, (::snk::hashlib::Hash_*) sha224_1,
+            (str) hexdigest_8, (str) snk_u_7, (::snk::hashlib::Hash_*) sha384_1, (str) hexdigest_9,
+            (str) snk_u_8, (::snk::hashlib::Hash_*) sha512_1, (str) hexdigest_10, (str) snk_u_9,
+            (::snk::hashlib::Hash_*) sha3_224_1, (str) hexdigest_11, (str) snk_u_10,
+            (::snk::hashlib::Hash_*) sha3_256_1, (str) hexdigest_12, (str) snk_u_11,
+            (::snk::hashlib::Hash_*) sha3_384_1, (str) hexdigest_13, (str) snk_u_12,
+            (::snk::hashlib::Hash_*) sha3_512_1, (str) hexdigest_14, (str) snk_u_13),
+            ((list<str>) snk_u_14, (list<bool>) comp_4, (str) n, (bytes) big,
+            (::snk::hashlib::Hash_*) sha256_3, (str) hexdigest_15,
+            (::snk::hashlib::Hash_*) blake2b_1, (str) hexdigest_16, (::snk::hashlib::Hash_*) b,
+            (str) snk_u_15, (Int) snk_u_16, (str) hexdigest_17, (::snk::hashlib::Hash_*) copy_1,
+            (::snk::hashlib::Hash_*) s, (str) snk_u_17, (Int) snk_u_18,
+            (py::shadow::ErasedWide) held_3, (Int) size, (::snk::hashlib::Hash_*) blake2b_2,
+            (py::shadow::ErasedWide) held_4, (str) name_item_2, (py::shadow::ErasedWide) held_5,
+            (Int) rounds, (bytes) password, (bytes) pbkdf2_hmac_1, (str) snk_u_19,
+            (bytes) pbkdf2_hmac_2));
+
+    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
+            Optional<Int>{py::some, 3});  SNK_KEEP(rng); SNK_CHECK_GC(8);
+    list<str> names = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "md5",
             "sha1",
             "sha224",
@@ -70,13 +73,11 @@ void main()
             "blake2b",
             "blake2s",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-    }();
-    snakehead::shadow::root<1>(snk_roots_, names);
-    snakehead::list<snakehead::bytes> snk_h_comp_10_12;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_10_12);
+        return py::of_rows<list<str>>(snk_rows_);
+    }();  SNK_KEEP(names);
+    list<bytes> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_5 = [] {
+        auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 0,
                 1,
@@ -93,572 +94,294 @@ void main()
                 1000,
                 5000,
             };
-            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-        }();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_5);
-        for (snakehead::Int snk_h_v_size_10_12 : snk_held_5) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_size_10_12);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(10);
-            // L10: [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-            snakehead::list<snakehead::Int> snk_h_comp_10_19;
-            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_10_19);
-            // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-            snakehead::Int snk_h_v_ZuZu10_19_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu10_19_from_1);
-            snakehead::Int snk_h_v_ZuZu10_19_to_1 = snk_h_v_size_10_12;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu10_19_to_1);
-            std::int64_t snk_h_v_ZuZu10_19_a_1 = 0;
-            std::int64_t snk_h_v_ZuZu10_19_b_1 = 0;
-            bool snk_h_v_ZuZu10_19_cut_1 = false;
-            snakehead::range_bounds(snk_h_v_ZuZu10_19_from_1, snk_h_v_ZuZu10_19_to_1, 1,
-                                    snk_h_v_ZuZu10_19_a_1, snk_h_v_ZuZu10_19_b_1, nullptr,
-                                    &snk_h_v_ZuZu10_19_cut_1);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu10_19_from_1);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu10_19_to_1);
-            if (snk_h_v_ZuZu10_19_cut_1) {
-                snakehead::RangeLoop<true> snk_h_v_ZuZu10_19_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu10_19_from_1,
-                                                                                                  snk_h_v_ZuZu10_19_to_1,
-                                                                                                  1);
-                snakehead::shadow::root<8>(snk_roots_, snk_h_v_ZuZu10_19_range_1);
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu10_19_from_1);
-                snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu10_19_to_1);
-                snakehead::Int snk_h_v_ZuZu10_19_big_1;
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu10_19_big_1);
-                for (; snk_h_v_ZuZu10_19_range_1.next(snk_h_v_ZuZu10_19_big_1); ) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu10_19_big_1);
-                    snakehead::shadow::root_moved<8>(snk_roots_, snk_h_v_ZuZu10_19_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(10);
-                    // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-                    snakehead::Int randrange_1 = rng->randrange(256, std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<1>},
-                                                                1);
-                    SNK_CHECK(10);
-                    snk_h_comp_10_19.append(randrange_1);
+            return py::of_rows<list<Int>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (Int size_2 : held) {  SNK_KEEP(size_2); SNK_GC_POLL(10);
+            // L10: [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63,
+            //         64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
+            list<Int> comp_2;  SNK_KEEP(comp_2);
+            // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64,
+            //         65, 111, 112, 127, 128, 129, 1000, 5000)]
+            Int ZuZu10_19_from_1 = Int(0);  SNK_KEEP(ZuZu10_19_from_1);
+            Int ZuZu10_19_to_1 = size_2;  SNK_KEEP(ZuZu10_19_to_1);
+            std::int64_t ZuZu10_19_a_1 = 0;
+            std::int64_t ZuZu10_19_b_1 = 0;
+            bool ZuZu10_19_cut_1 = false;
+            py::range_bounds(ZuZu10_19_from_1, ZuZu10_19_to_1, 1, ZuZu10_19_a_1, ZuZu10_19_b_1,
+                    nullptr, &ZuZu10_19_cut_1);  SNK_KEEP(ZuZu10_19_from_1, ZuZu10_19_to_1);
+            if (ZuZu10_19_cut_1) {
+                py::RangeLoop<true> ZuZu10_19_range_1 =
+                        py::RangeLoop<true>(ZuZu10_19_from_1, ZuZu10_19_to_1, 1);
+                        SNK_KEEP(ZuZu10_19_range_1, ZuZu10_19_from_1, ZuZu10_19_to_1);
+                Int ZuZu10_19_big_1;  SNK_KEEP(ZuZu10_19_big_1);
+                for (; ZuZu10_19_range_1.next(ZuZu10_19_big_1); ) {
+                            SNK_KEEP(ZuZu10_19_big_1); SNK_KEEP_MOVED(ZuZu10_19_range_1);
+                            SNK_GC_POLL(10);
+                    // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56,
+                    //         63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
+                    Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);
+                            SNK_CHECK(10);
+                    comp_2.append(randrange_1);
                 }
             } else {
-                for (std::int64_t snk_h_v_ZuZu10_19 = snk_h_v_ZuZu10_19_a_1; snk_h_v_ZuZu10_19 < snk_h_v_ZuZu10_19_b_1; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(10);
-                    const std::int64_t snk_h_v_ZuZu10_19_end_1 = snakehead::range_block_end(snk_h_v_ZuZu10_19,
-                                                                                            snk_h_v_ZuZu10_19_b_1,
-                                                                                            1);
-                    for (; snk_h_v_ZuZu10_19 < snk_h_v_ZuZu10_19_end_1; snk_h_v_ZuZu10_19++) {
-                        snakehead::shadow::safe_point();
-                        // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-                        snakehead::Int randrange_2 = rng->randrange(256,
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<1>},
-                                                                    1);
-                        SNK_CHECK(10);
-                        snk_h_comp_10_19.append(randrange_2);
+                for (std::int64_t ZuZu10_19 = ZuZu10_19_a_1; ZuZu10_19 < ZuZu10_19_b_1; ) {
+                            SNK_GC_POLL(10);
+                    const std::int64_t ZuZu10_19_end_1 =
+                            py::range_block_end(ZuZu10_19, ZuZu10_19_b_1, 1);
+                    for (; ZuZu10_19 < ZuZu10_19_end_1; ZuZu10_19++) {  SNK_GC();
+                        // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55,
+                        //         56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
+                        Int randrange_2 = rng->randrange(256, Optional<Int>{py::nothing}, 1);
+                                SNK_CHECK(10);
+                        comp_2.append(randrange_2);
                     }
                 }
             }
-            snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snk_h_comp_10_19);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_10_19);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            SNK_CHECK(10);
-            snk_h_comp_10_12.append(tmp_1);
+            bytes tmp_1 = bytes::of_ints(comp_2);
+                    SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK(10);
+            comp.append(tmp_1);
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::list<snakehead::bytes> texts = snk_h_comp_10_12;
-    snakehead::shadow::root<10>(snk_roots_, texts);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::str name;
-    snakehead::shadow::root<11>(snk_roots_, name);
-    for (snakehead::str name_item_1 : names) {
-        snakehead::shadow::root<12>(snk_roots_, name_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<11>(snk_roots_, name = name_item_1);
-        SNK_SAFEPOINT(11);
-        ::snk::hashlib::Hash_* whole = ::snk::hashlib::new_(name, snakehead::bytes_literal<"">(),
-                                                            true);
-        snakehead::shadow::root<13>(snk_roots_, whole);
-        SNK_CHECK(12);
-        snakehead::print(name, whole->name, whole->digest_size, whole->block_size);
-        snakehead::shadow::root<11>(snk_roots_, name);
-        SNK_CHECK(13);
-        for (snakehead::bytes text : texts) {
-            snakehead::shadow::root<14>(snk_roots_, text);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(14);
+            SNK_DROP(rng);
+    list<bytes> texts = comp;  SNK_KEEP(texts); SNK_DROP(comp);
+    str name;  SNK_KEEP(name);
+    for (str name_item_1 : names) {  SNK_KEEP(name_item_1); SNK_GC();
+        name = name_item_1;  SNK_KEEP(name); SNK_POLL(11);
+        ::snk::hashlib::Hash_* whole = ::snk::hashlib::new_(name, py::bytes_literal<"">(), true);
+                SNK_KEEP(whole); SNK_CHECK(12);
+        py::print(name, whole->name, whole->digest_size, whole->block_size);
+                SNK_KEEP(name); SNK_CHECK(13);
+        for (bytes text : texts) {  SNK_KEEP(text); SNK_GC_POLL(14);
             // L15: print(hashlib.new(name, text).hexdigest())
             ::snk::hashlib::Hash_* new_1 = ::snk::hashlib::new_(name, text, true);
-            snakehead::shadow::root<15>(snk_roots_, new_1);
-            SNK_CHECK(15);
-            snakehead::str hexdigest_1 = new_1->hexdigest(std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::unroot<15>(snk_roots_);
-            SNK_CHECK(15);
-            snakehead::print(hexdigest_1);
-            SNK_CHECK(15);
-            whole->update(text);
-            SNK_CHECK(16);
-            ::snk::hashlib::Hash_* before = whole->copy();
-            snakehead::shadow::root<16>(snk_roots_, before);
-            SNK_CHECK(17);
-            whole->update(snakehead::bytes_literal<"more">());
-            SNK_CHECK(18);
-            // L19: print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
-            snakehead::str hexdigest_2 = before->hexdigest(std::variant<snakehead::Int,
-                                                           std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::root<17>(snk_roots_, hexdigest_2);
-            SNK_CHECK(19);
-            snakehead::str snk_u = hexdigest_2.slice(0, 20);
-            snakehead::shadow::root<18>(snk_roots_, snk_u);
-            snakehead::shadow::unroot<17>(snk_roots_);
-            snakehead::str hexdigest_3 = whole->hexdigest(std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::root<19>(snk_roots_, hexdigest_3);
-            SNK_CHECK(19);
-            snakehead::str snk_u_1 = hexdigest_3.slice(0, 20);
-            snakehead::shadow::root<20>(snk_roots_, snk_u_1);
-            snakehead::shadow::unroot<19>(snk_roots_);
-            snakehead::bytes digest_1 = before->digest(std::variant<snakehead::Int,
-                                                       std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::root<21>(snk_roots_, digest_1);
-            snakehead::shadow::unroot<16>(snk_roots_);
-            SNK_CHECK(19);
-            snakehead::bytes digest_2 = whole->digest(std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::root<22>(snk_roots_, digest_2);
-            SNK_CHECK(19);
-            snakehead::print(snk_u, snk_u_1, digest_1 == digest_2);
-            snakehead::shadow::root<18>(snk_roots_, snk_u);
-            snakehead::shadow::root<20>(snk_roots_, snk_u_1);
-            snakehead::shadow::unroot<21>(snk_roots_);
-            snakehead::shadow::unroot<22>(snk_roots_);
-            snakehead::shadow::unroot<18>(snk_roots_);
-            snakehead::shadow::unroot<20>(snk_roots_);
-            SNK_CHECK(19);
+                    SNK_KEEP(new_1); SNK_CHECK(15);
+            str hexdigest_1 = new_1->hexdigest(Optional<Int>{py::nothing});
+                    SNK_DROP(new_1); SNK_CHECK(15);
+            py::print(hexdigest_1);  SNK_CHECK(15);
+            whole->update(text);  SNK_CHECK(16);
+            ::snk::hashlib::Hash_* before = whole->copy();  SNK_KEEP(before); SNK_CHECK(17);
+            whole->update(py::bytes_literal<"more">());  SNK_CHECK(18);
+            // L19: print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() ==
+            //         whole.digest())
+            str hexdigest_2 = before->hexdigest(Optional<Int>{py::nothing});
+                    SNK_KEEP(hexdigest_2); SNK_CHECK(19);
+            str snk_u = hexdigest_2.slice(0, 20);  SNK_KEEP(snk_u); SNK_DROP(hexdigest_2);
+            str hexdigest_3 = whole->hexdigest(Optional<Int>{py::nothing});
+                    SNK_KEEP(hexdigest_3); SNK_CHECK(19);
+            str snk_u_1 = hexdigest_3.slice(0, 20);  SNK_KEEP(snk_u_1); SNK_DROP(hexdigest_3);
+            bytes digest_1 = before->digest(Optional<Int>{py::nothing});
+                    SNK_KEEP(digest_1); SNK_DROP(before); SNK_CHECK(19);
+            bytes digest_2 = whole->digest(Optional<Int>{py::nothing});
+                    SNK_KEEP(digest_2); SNK_CHECK(19);
+            py::print(snk_u, snk_u_1, digest_1 == digest_2);
+                    SNK_KEEP(snk_u, snk_u_1); SNK_DROP(digest_1, digest_2, snk_u, snk_u_1);
+                    SNK_CHECK(19);
         }
-        snakehead::shadow::unroot<13>(snk_roots_);
+                SNK_DROP(whole);
     }
-    snakehead::shadow::unroot<10>(snk_roots_);
-    // L20: print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
-    ::snk::hashlib::Hash_* new_2 = ::snk::hashlib::new_("SHA256", snakehead::bytes_literal<"abc">(),
-                                                        true);
-    snakehead::shadow::root<23>(snk_roots_, new_2);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::bytes digest_3 = new_2->digest(std::variant<snakehead::Int,
-                                              std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<24>(snk_roots_, digest_3);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(20);
-    ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(snakehead::bytes_literal<"abc">(),
-                                                             true);
-    snakehead::shadow::root<25>(snk_roots_, sha256_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::bytes digest_4 = sha256_1->digest(std::variant<snakehead::Int,
-                                                 std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<26>(snk_roots_, digest_4);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(20);
-    ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(snakehead::bytes_literal<"">(), false);
-    snakehead::shadow::root<27>(snk_roots_, sha256_2);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::print(digest_3 == digest_4, sha256_2->name);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+            SNK_DROP(texts);
+    // L20: print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(),
+    //         hashlib.sha256(usedforsecurity=False).name)
+    ::snk::hashlib::Hash_* new_2 = ::snk::hashlib::new_("SHA256", py::bytes_literal<"abc">(), true);
+            SNK_KEEP(new_2); SNK_CHECK_GC(20);
+    bytes digest_3 = new_2->digest(Optional<Int>{py::nothing});
+            SNK_KEEP(digest_3); SNK_DROP(new_2); SNK_CHECK(20);
+    ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(py::bytes_literal<"abc">(), true);
+            SNK_KEEP(sha256_1); SNK_CHECK_GC(20);
+    bytes digest_4 = sha256_1->digest(Optional<Int>{py::nothing});
+            SNK_KEEP(digest_4); SNK_DROP(sha256_1); SNK_CHECK(20);
+    ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(py::bytes_literal<"">(), false);
+            SNK_KEEP(sha256_2); SNK_CHECK_GC(20);
+    py::print(digest_3 == digest_4, sha256_2->name);
+            SNK_DROP(digest_3, digest_4, sha256_2); SNK_CHECK_GC(20);
     // L21: for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
-    //          print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
-    ::snk::hashlib::Hash_* shake_128_1 = ::snk::hashlib::shake_128(snakehead::bytes_literal<"abc">(),
-                                                                   true);
-    snakehead::shadow::root<28>(snk_roots_, shake_128_1);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* shake_256_1 = ::snk::hashlib::shake_256(snakehead::bytes_literal<"abc">(),
-                                                                   true);
-    snakehead::shadow::root<29>(snk_roots_, shake_256_1);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
+    //          print(shake.name, shake.digest_size, shake.block_size, shake.digest(0),
+    //         shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
+    ::snk::hashlib::Hash_* shake_128_1 =
+            ::snk::hashlib::shake_128(py::bytes_literal<"abc">(), true);
+            SNK_KEEP(shake_128_1); SNK_CHECK_GC(21);
+    ::snk::hashlib::Hash_* shake_256_1 =
+            ::snk::hashlib::shake_256(py::bytes_literal<"abc">(), true);
+            SNK_KEEP(shake_256_1); SNK_CHECK_GC(21);
     {
-        auto&& snk_held_6 = snakehead::list<::snk::hashlib::Hash_*>{shake_128_1, shake_256_1};
-        snakehead::shadow::root<30>(snk_roots_, snk_held_6);
-        for (::snk::hashlib::Hash_* shake : snk_held_6) {
-            snakehead::shadow::root<31>(snk_roots_, shake);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(21);
-            // L22: print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
-            snakehead::str snk_u_2 = shake->name;
-            snakehead::shadow::root<32>(snk_roots_, snk_u_2);
-            snakehead::Int snk_u_3 = shake->digest_size;
-            snakehead::shadow::root<33>(snk_roots_, snk_u_3);
-            snakehead::Int snk_u_4 = shake->block_size;
-            snakehead::shadow::root<34>(snk_roots_, snk_u_4);
-            snakehead::bytes digest_5 = shake->digest(std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<0>, 0});
-            snakehead::shadow::root<35>(snk_roots_, digest_5);
-            SNK_CHECK(22);
-            snakehead::str hexdigest_4 = shake->hexdigest(std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<0>, 10});
-            snakehead::shadow::root<36>(snk_roots_, hexdigest_4);
-            SNK_CHECK(22);
-            snakehead::bytes digest_6 = shake->digest(std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<0>, 5000});
-            SNK_CHECK(22);
-            snakehead::Int snk_u_5 = snakehead::len(digest_6);
-            snakehead::shadow::root<37>(snk_roots_, snk_u_5);
-            snakehead::str hexdigest_5 = shake->hexdigest(std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<0>, 400});
-            snakehead::shadow::root<38>(snk_roots_, hexdigest_5);
-            SNK_CHECK(22);
-            snakehead::str snk_u_6 = hexdigest_5.slice(-20,
-                                                       snakehead::int_constant<std::int64_t{9223372036854775807}>());
-            snakehead::shadow::unroot<38>(snk_roots_);
-            snakehead::print(snk_u_2, snk_u_3, snk_u_4, digest_5, hexdigest_4, snk_u_5, snk_u_6);
-            snakehead::shadow::root<35>(snk_roots_, digest_5);
-            snakehead::shadow::root<36>(snk_roots_, hexdigest_4);
-            snakehead::shadow::root<32>(snk_roots_, snk_u_2);
-            snakehead::shadow::root<33>(snk_roots_, snk_u_3);
-            snakehead::shadow::root<34>(snk_roots_, snk_u_4);
-            snakehead::shadow::root<37>(snk_roots_, snk_u_5);
-            snakehead::shadow::unroot<35>(snk_roots_);
-            snakehead::shadow::unroot<36>(snk_roots_);
-            snakehead::shadow::unroot<32>(snk_roots_);
-            SNK_CHECK(22);
+        auto&& held_2 = list<::snk::hashlib::Hash_*>{shake_128_1, shake_256_1};  SNK_KEEP(held_2);
+        for (::snk::hashlib::Hash_* shake : held_2) {  SNK_KEEP(shake); SNK_GC_POLL(21);
+            // L22: print(shake.name, shake.digest_size, shake.block_size, shake.digest(0),
+            //         shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
+            str snk_u_2 = shake->name;  SNK_KEEP(snk_u_2);
+            Int snk_u_3 = shake->digest_size;  SNK_KEEP(snk_u_3);
+            Int snk_u_4 = shake->block_size;  SNK_KEEP(snk_u_4);
+            bytes digest_5 = shake->digest(Optional<Int>{py::some, 0});
+                    SNK_KEEP(digest_5); SNK_CHECK(22);
+            str hexdigest_4 = shake->hexdigest(Optional<Int>{py::some, 10});
+                    SNK_KEEP(hexdigest_4); SNK_CHECK(22);
+            bytes digest_6 = shake->digest(Optional<Int>{py::some, 5000});  SNK_CHECK(22);
+            Int snk_u_5 = py::len(digest_6);  SNK_KEEP(snk_u_5);
+            str hexdigest_5 = shake->hexdigest(Optional<Int>{py::some, 400});
+                    SNK_KEEP(hexdigest_5); SNK_CHECK(22);
+            str snk_u_6 = hexdigest_5.slice(-20,
+                    py::int_constant<std::int64_t{9223372036854775807}>());  SNK_DROP(hexdigest_5);
+            py::print(snk_u_2, snk_u_3, snk_u_4, digest_5, hexdigest_4, snk_u_5, snk_u_6);
+                    SNK_KEEP(digest_5, hexdigest_4, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
+                    SNK_DROP(digest_5, hexdigest_4, snk_u_2); SNK_CHECK(22);
         }
     }
-    // L23: print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
-    ::snk::hashlib::Hash_* md5_1 = ::snk::hashlib::md5(snakehead::bytes_literal<"a">(), true);
-    snakehead::shadow::root<39>(snk_roots_, md5_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_6 = md5_1->hexdigest(std::variant<snakehead::Int,
-                                                  std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<40>(snk_roots_, hexdigest_6);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    SNK_CHECK(23);
-    ::snk::hashlib::Hash_* sha1_1 = ::snk::hashlib::sha1(snakehead::bytes_literal<"a">(), true);
-    snakehead::shadow::root<41>(snk_roots_, sha1_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_7 = sha1_1->hexdigest(std::variant<snakehead::Int,
-                                                   std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<42>(snk_roots_, hexdigest_7);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    SNK_CHECK(23);
-    ::snk::hashlib::Hash_* sha224_1 = ::snk::hashlib::sha224(snakehead::bytes_literal<"a">(), true);
-    snakehead::shadow::root<43>(snk_roots_, sha224_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_8 = sha224_1->hexdigest(std::variant<snakehead::Int,
-                                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<44>(snk_roots_, hexdigest_8);
-    snakehead::shadow::unroot<43>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::str snk_u_7 = hexdigest_8.slice(0, 9);
-    snakehead::shadow::root<45>(snk_roots_, snk_u_7);
-    snakehead::shadow::unroot<44>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha384_1 = ::snk::hashlib::sha384(snakehead::bytes_literal<"a">(), true);
-    snakehead::shadow::root<46>(snk_roots_, sha384_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_9 = sha384_1->hexdigest(std::variant<snakehead::Int,
-                                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<47>(snk_roots_, hexdigest_9);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::str snk_u_8 = hexdigest_9.slice(0, 9);
-    snakehead::shadow::root<48>(snk_roots_, snk_u_8);
-    snakehead::shadow::unroot<47>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8);
-    snakehead::shadow::root<40>(snk_roots_, hexdigest_6);
-    snakehead::shadow::root<42>(snk_roots_, hexdigest_7);
-    snakehead::shadow::root<45>(snk_roots_, snk_u_7);
-    snakehead::shadow::root<48>(snk_roots_, snk_u_8);
-    snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<42>(snk_roots_);
-    snakehead::shadow::unroot<45>(snk_roots_);
-    snakehead::shadow::unroot<48>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    // L24: print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
-    ::snk::hashlib::Hash_* sha512_1 = ::snk::hashlib::sha512(snakehead::bytes_literal<"a">(), true);
-    snakehead::shadow::root<49>(snk_roots_, sha512_1);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_10 = sha512_1->hexdigest(std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<50>(snk_roots_, hexdigest_10);
-    snakehead::shadow::unroot<49>(snk_roots_);
-    SNK_CHECK(24);
-    snakehead::str snk_u_9 = hexdigest_10.slice(0, 9);
-    snakehead::shadow::root<51>(snk_roots_, snk_u_9);
-    snakehead::shadow::unroot<50>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha3_224_1 = ::snk::hashlib::sha3_224(snakehead::bytes_literal<"a">(),
-                                                                 true);
-    snakehead::shadow::root<52>(snk_roots_, sha3_224_1);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_11 = sha3_224_1->hexdigest(std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<53>(snk_roots_, hexdigest_11);
-    snakehead::shadow::unroot<52>(snk_roots_);
-    SNK_CHECK(24);
-    snakehead::str snk_u_10 = hexdigest_11.slice(0, 9);
-    snakehead::shadow::root<54>(snk_roots_, snk_u_10);
-    snakehead::shadow::unroot<53>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha3_256_1 = ::snk::hashlib::sha3_256(snakehead::bytes_literal<"a">(),
-                                                                 true);
-    snakehead::shadow::root<55>(snk_roots_, sha3_256_1);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_12 = sha3_256_1->hexdigest(std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<56>(snk_roots_, hexdigest_12);
-    snakehead::shadow::unroot<55>(snk_roots_);
-    SNK_CHECK(24);
-    snakehead::str snk_u_11 = hexdigest_12.slice(0, 9);
-    snakehead::shadow::root<57>(snk_roots_, snk_u_11);
-    snakehead::shadow::unroot<56>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_9, snk_u_10, snk_u_11);
-    snakehead::shadow::root<54>(snk_roots_, snk_u_10);
-    snakehead::shadow::root<57>(snk_roots_, snk_u_11);
-    snakehead::shadow::root<51>(snk_roots_, snk_u_9);
-    snakehead::shadow::unroot<54>(snk_roots_);
-    snakehead::shadow::unroot<57>(snk_roots_);
-    snakehead::shadow::unroot<51>(snk_roots_);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
+    // L23: print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(),
+    //         hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
+    ::snk::hashlib::Hash_* md5_1 = ::snk::hashlib::md5(py::bytes_literal<"a">(), true);
+            SNK_KEEP(md5_1); SNK_CHECK_GC(23);
+    str hexdigest_6 = md5_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_6); SNK_DROP(md5_1); SNK_CHECK(23);
+    ::snk::hashlib::Hash_* sha1_1 = ::snk::hashlib::sha1(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha1_1); SNK_CHECK_GC(23);
+    str hexdigest_7 = sha1_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_7); SNK_DROP(sha1_1); SNK_CHECK(23);
+    ::snk::hashlib::Hash_* sha224_1 = ::snk::hashlib::sha224(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha224_1); SNK_CHECK_GC(23);
+    str hexdigest_8 = sha224_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_8); SNK_DROP(sha224_1); SNK_CHECK(23);
+    str snk_u_7 = hexdigest_8.slice(0, 9);  SNK_KEEP(snk_u_7); SNK_DROP(hexdigest_8); SNK_GC();
+    ::snk::hashlib::Hash_* sha384_1 = ::snk::hashlib::sha384(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha384_1); SNK_CHECK_GC(23);
+    str hexdigest_9 = sha384_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_9); SNK_DROP(sha384_1); SNK_CHECK(23);
+    str snk_u_8 = hexdigest_9.slice(0, 9);  SNK_KEEP(snk_u_8); SNK_DROP(hexdigest_9); SNK_GC();
+    py::print(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8);
+            SNK_KEEP(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8);
+            SNK_DROP(hexdigest_6, hexdigest_7, snk_u_7, snk_u_8); SNK_CHECK_GC(23);
+    // L24: print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9],
+    //         hashlib.sha3_256(b"a").hexdigest()[:9])
+    ::snk::hashlib::Hash_* sha512_1 = ::snk::hashlib::sha512(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha512_1); SNK_CHECK_GC(24);
+    str hexdigest_10 = sha512_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_10); SNK_DROP(sha512_1); SNK_CHECK(24);
+    str snk_u_9 = hexdigest_10.slice(0, 9);  SNK_KEEP(snk_u_9); SNK_DROP(hexdigest_10); SNK_GC();
+    ::snk::hashlib::Hash_* sha3_224_1 = ::snk::hashlib::sha3_224(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha3_224_1); SNK_CHECK_GC(24);
+    str hexdigest_11 = sha3_224_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_11); SNK_DROP(sha3_224_1); SNK_CHECK(24);
+    str snk_u_10 = hexdigest_11.slice(0, 9);  SNK_KEEP(snk_u_10); SNK_DROP(hexdigest_11); SNK_GC();
+    ::snk::hashlib::Hash_* sha3_256_1 = ::snk::hashlib::sha3_256(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha3_256_1); SNK_CHECK_GC(24);
+    str hexdigest_12 = sha3_256_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_12); SNK_DROP(sha3_256_1); SNK_CHECK(24);
+    str snk_u_11 = hexdigest_12.slice(0, 9);  SNK_KEEP(snk_u_11); SNK_DROP(hexdigest_12); SNK_GC();
+    py::print(snk_u_9, snk_u_10, snk_u_11);
+            SNK_KEEP(snk_u_10, snk_u_11, snk_u_9); SNK_DROP(snk_u_10, snk_u_11, snk_u_9);
+            SNK_CHECK_GC(24);
     // L25: print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
-    ::snk::hashlib::Hash_* sha3_384_1 = ::snk::hashlib::sha3_384(snakehead::bytes_literal<"a">(),
-                                                                 true);
-    snakehead::shadow::root<58>(snk_roots_, sha3_384_1);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_13 = sha3_384_1->hexdigest(std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<59>(snk_roots_, hexdigest_13);
-    snakehead::shadow::unroot<58>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::str snk_u_12 = hexdigest_13.slice(0, 9);
-    snakehead::shadow::root<60>(snk_roots_, snk_u_12);
-    snakehead::shadow::unroot<59>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* sha3_512_1 = ::snk::hashlib::sha3_512(snakehead::bytes_literal<"a">(),
-                                                                 true);
-    snakehead::shadow::root<61>(snk_roots_, sha3_512_1);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_14 = sha3_512_1->hexdigest(std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<62>(snk_roots_, hexdigest_14);
-    snakehead::shadow::unroot<61>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::str snk_u_13 = hexdigest_14.slice(0, 9);
-    snakehead::shadow::root<63>(snk_roots_, snk_u_13);
-    snakehead::shadow::unroot<62>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_12, snk_u_13);
-    snakehead::shadow::root<60>(snk_roots_, snk_u_12);
-    snakehead::shadow::root<63>(snk_roots_, snk_u_13);
-    snakehead::shadow::unroot<60>(snk_roots_);
-    snakehead::shadow::unroot<63>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    // L26: print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
-    snakehead::list<snakehead::str> snk_u_14 = ::snk::hashlib::algorithms_guaranteed.sorted();
-    snakehead::shadow::root<64>(snk_roots_, snk_u_14);
-    snakehead::shadow::safe_point();
-    bool snk_h_comp_26_49 = true;
+    ::snk::hashlib::Hash_* sha3_384_1 = ::snk::hashlib::sha3_384(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha3_384_1); SNK_CHECK_GC(25);
+    str hexdigest_13 = sha3_384_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_13); SNK_DROP(sha3_384_1); SNK_CHECK(25);
+    str snk_u_12 = hexdigest_13.slice(0, 9);  SNK_KEEP(snk_u_12); SNK_DROP(hexdigest_13); SNK_GC();
+    ::snk::hashlib::Hash_* sha3_512_1 = ::snk::hashlib::sha3_512(py::bytes_literal<"a">(), true);
+            SNK_KEEP(sha3_512_1); SNK_CHECK_GC(25);
+    str hexdigest_14 = sha3_512_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_14); SNK_DROP(sha3_512_1); SNK_CHECK(25);
+    str snk_u_13 = hexdigest_14.slice(0, 9);  SNK_KEEP(snk_u_13); SNK_DROP(hexdigest_14); SNK_GC();
+    py::print(snk_u_12, snk_u_13);
+            SNK_KEEP(snk_u_12, snk_u_13); SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(25);
+    // L26: print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for
+    //         n in names]))
+    list<str> snk_u_14 = ::snk::hashlib::algorithms_guaranteed.sorted();
+            SNK_KEEP(snk_u_14); SNK_GC();
+    bool comp_3 = true;
     // L26: all([n in hashlib.algorithms_available for n in names]))
-    snakehead::list<bool> snk_h_comp_26_53;
-    snakehead::shadow::root<65>(snk_roots_, snk_h_comp_26_53);
-    for (snakehead::str snk_h_v_n_26_53 : names) {
-        snakehead::shadow::root<66>(snk_roots_, snk_h_v_n_26_53);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(26);
-        snk_h_comp_26_53.append(::snk::hashlib::algorithms_available.contains(snk_h_v_n_26_53));
-        snakehead::shadow::root<66>(snk_roots_, snk_h_v_n_26_53);
+    list<bool> comp_4;  SNK_KEEP(comp_4);
+    for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(26);
+        comp_4.append(::snk::hashlib::algorithms_available.contains(n));  SNK_KEEP(n);
     }
-    for (bool snk_h_elt_26_49 : snk_h_comp_26_53) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(26);
-        if (!snk_h_elt_26_49) {
-            snk_h_comp_26_49 = false;
+    for (bool elt : comp_4) {  SNK_GC_POLL(26);
+        if (!elt) {
+            comp_3 = false;
             break;
         }
     }
-    snakehead::shadow::unroot<65>(snk_roots_);
-    snakehead::print(snk_u_14, snk_h_comp_26_49);
-    snakehead::shadow::root<64>(snk_roots_, snk_u_14);
-    snakehead::shadow::unroot<64>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::bytes big = snakehead::bytes_literal<"0123456789abcdef">() * 70000;
-    snakehead::shadow::root<67>(snk_roots_, big);
-    snakehead::shadow::safe_point();
+            SNK_DROP(comp_4);
+    py::print(snk_u_14, comp_3);  SNK_KEEP(snk_u_14); SNK_DROP(snk_u_14); SNK_CHECK_GC(26);
+    bytes big = py::bytes_literal<"0123456789abcdef">() * 70000;  SNK_KEEP(big); SNK_GC();
     // L28: print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
     ::snk::hashlib::Hash_* sha256_3 = ::snk::hashlib::sha256(big, true);
-    snakehead::shadow::root<68>(snk_roots_, sha256_3);
-    SNK_CHECK(28);
-    snakehead::str hexdigest_15 = sha256_3->hexdigest(std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<69>(snk_roots_, hexdigest_15);
-    snakehead::shadow::unroot<68>(snk_roots_);
-    SNK_CHECK(28);
-    ::snk::hashlib::Hash_* blake2b_1 = ::snk::hashlib::blake2b(big, 64,
-                                                               snakehead::bytes_literal<"">(),
-                                                               snakehead::bytes_literal<"">(),
-                                                               snakehead::bytes_literal<"">(), 1, 1,
-                                                               0, 0, 0, 0, false, true);
-    snakehead::shadow::root<70>(snk_roots_, blake2b_1);
-    snakehead::shadow::unroot<67>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    snakehead::str hexdigest_16 = blake2b_1->hexdigest(std::variant<snakehead::Int,
-                                                       std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<71>(snk_roots_, hexdigest_16);
-    snakehead::shadow::unroot<70>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::print(hexdigest_15, hexdigest_16.slice(0, 16));
-    snakehead::shadow::root<69>(snk_roots_, hexdigest_15);
-    snakehead::shadow::unroot<69>(snk_roots_);
-    snakehead::shadow::unroot<71>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* b = ::snk::hashlib::blake2b(snakehead::bytes_literal<"text">(), 20,
-                                                       snakehead::bytes_literal<"a key">(),
-                                                       snakehead::bytes_literal<"salt">(),
-                                                       snakehead::bytes_literal<"person">(), 2, 3,
-                                                       std::int64_t{4294967295},
-                                                       ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
-                                                       4, 64, true, true);
-    snakehead::shadow::root<72>(snk_roots_, b);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(sha256_3); SNK_CHECK(28);
+    str hexdigest_15 = sha256_3->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_15); SNK_DROP(sha256_3); SNK_CHECK(28);
+    ::snk::hashlib::Hash_* blake2b_1 =
+            ::snk::hashlib::blake2b(big, 64, py::bytes_literal<"">(), py::bytes_literal<"">(),
+            py::bytes_literal<"">(), 1, 1, 0, 0, 0, 0, false, true);
+            SNK_KEEP(blake2b_1); SNK_DROP(big); SNK_CHECK_GC(28);
+    str hexdigest_16 = blake2b_1->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_16); SNK_DROP(blake2b_1); SNK_CHECK(28);
+    py::print(hexdigest_15, hexdigest_16.slice(0, 16));
+            SNK_KEEP(hexdigest_15); SNK_DROP(hexdigest_15, hexdigest_16); SNK_CHECK_GC(28);
+
+    ::snk::hashlib::Hash_* b = ::snk::hashlib::blake2b(py::bytes_literal<"text">(), 20,
+            py::bytes_literal<"a key">(), py::bytes_literal<"salt">(),
+            py::bytes_literal<"person">(), 2, 3, std::int64_t{4294967295},
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {5u, 0u, 8u}}; return py::bigint::constant_int(k); }()), 4, 64, true, true);
+            SNK_KEEP(b); SNK_CHECK_GC(30);
     // L32: print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
-    snakehead::str snk_u_15 = b->name;
-    snakehead::shadow::root<73>(snk_roots_, snk_u_15);
-    snakehead::Int snk_u_16 = b->digest_size;
-    snakehead::shadow::root<74>(snk_roots_, snk_u_16);
-    snakehead::str hexdigest_17 = b->hexdigest(std::variant<snakehead::Int,
-                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<75>(snk_roots_, hexdigest_17);
-    SNK_CHECK(32);
-    ::snk::hashlib::Hash_* copy_1 = b->copy();
-    snakehead::shadow::root<76>(snk_roots_, copy_1);
-    snakehead::shadow::unroot<72>(snk_roots_);
-    SNK_CHECK(32);
-    snakehead::print(snk_u_15, snk_u_16, hexdigest_17, copy_1->digest_size);
-    snakehead::shadow::root<75>(snk_roots_, hexdigest_17);
-    snakehead::shadow::root<73>(snk_roots_, snk_u_15);
-    snakehead::shadow::root<74>(snk_roots_, snk_u_16);
-    snakehead::shadow::unroot<76>(snk_roots_);
-    snakehead::shadow::unroot<75>(snk_roots_);
-    snakehead::shadow::unroot<73>(snk_roots_);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    ::snk::hashlib::Hash_* s = ::snk::hashlib::blake2s(snakehead::bytes_literal<"text">(), 7,
-                                                       snakehead::bytes_literal<"k">() * 32,
-                                                       snakehead::bytes_literal<"8 octets">(),
-                                                       snakehead::bytes_literal<"p">(), 0, 255, 1,
-                                                       std::int64_t{281474976710655}, 255, 32,
-                                                       false, true);
-    snakehead::shadow::root<77>(snk_roots_, s);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
+    str snk_u_15 = b->name;  SNK_KEEP(snk_u_15);
+    Int snk_u_16 = b->digest_size;  SNK_KEEP(snk_u_16);
+    str hexdigest_17 = b->hexdigest(Optional<Int>{py::nothing});
+            SNK_KEEP(hexdigest_17); SNK_CHECK(32);
+    ::snk::hashlib::Hash_* copy_1 = b->copy();  SNK_KEEP(copy_1); SNK_DROP(b); SNK_CHECK(32);
+    py::print(snk_u_15, snk_u_16, hexdigest_17, copy_1->digest_size);
+            SNK_KEEP(hexdigest_17, snk_u_15, snk_u_16); SNK_DROP(copy_1, hexdigest_17, snk_u_15);
+            SNK_CHECK_GC(32);
+    ::snk::hashlib::Hash_* s = ::snk::hashlib::blake2s(py::bytes_literal<"text">(), 7,
+            py::bytes_literal<"k">() * 32, py::bytes_literal<"8 octets">(),
+            py::bytes_literal<"p">(), 0, 255, 1, std::int64_t{281474976710655}, 255, 32, false,
+            true);  SNK_KEEP(s); SNK_CHECK_GC(33);
     // L35: print(s.name, s.digest_size, s.hexdigest())
-    snakehead::str snk_u_17 = s->name;
-    snakehead::shadow::root<78>(snk_roots_, snk_u_17);
-    snakehead::Int snk_u_18 = s->digest_size;
-    snakehead::shadow::root<79>(snk_roots_, snk_u_18);
-    snakehead::str hexdigest_18 = s->hexdigest(std::variant<snakehead::Int,
-                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<77>(snk_roots_);
-    SNK_CHECK(35);
-    snakehead::print(snk_u_17, snk_u_18, hexdigest_18);
-    snakehead::shadow::root<78>(snk_roots_, snk_u_17);
-    snakehead::shadow::root<79>(snk_roots_, snk_u_18);
-    snakehead::shadow::unroot<78>(snk_roots_);
-    SNK_CHECK(35);
-    snakehead::shadow::safe_point();
+    str snk_u_17 = s->name;  SNK_KEEP(snk_u_17);
+    Int snk_u_18 = s->digest_size;  SNK_KEEP(snk_u_18);
+    str hexdigest_18 = s->hexdigest(Optional<Int>{py::nothing});  SNK_DROP(s); SNK_CHECK(35);
+    py::print(snk_u_17, snk_u_18, hexdigest_18);
+            SNK_KEEP(snk_u_17, snk_u_18); SNK_DROP(snk_u_17); SNK_CHECK_GC(35);
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Int>{1, 32, 64};
-        snakehead::shadow::root<80>(snk_roots_, snk_held_7);
-        for (snakehead::Int size : snk_held_7) {
-            snakehead::shadow::root<81>(snk_roots_, size);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(36);
+        auto&& held_3 = list<Int>{1, 32, 64};  SNK_KEEP(held_3);
+        for (Int size : held_3) {  SNK_KEEP(size); SNK_GC_POLL(36);
             // L37: print(hashlib.blake2b(digest_size=size).hexdigest())
-            ::snk::hashlib::Hash_* blake2b_2 = ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(),
-                                                                       size,
-                                                                       snakehead::bytes_literal<"">(),
-                                                                       snakehead::bytes_literal<"">(),
-                                                                       snakehead::bytes_literal<"">(),
-                                                                       1, 1, 0, 0, 0, 0, false,
-                                                                       true);
-            snakehead::shadow::root<82>(snk_roots_, blake2b_2);
-            SNK_CHECK(37);
-            snakehead::str hexdigest_19 = blake2b_2->hexdigest(std::variant<snakehead::Int,
-                                                               std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::unroot<82>(snk_roots_);
-            SNK_CHECK(37);
-            snakehead::print(hexdigest_19);
-            SNK_CHECK(37);
+            ::snk::hashlib::Hash_* blake2b_2 =
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), size, py::bytes_literal<"">(),
+                    py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, 0, 0, 0, false,
+                    true);  SNK_KEEP(blake2b_2); SNK_CHECK(37);
+            str hexdigest_19 = blake2b_2->hexdigest(Optional<Int>{py::nothing});
+                    SNK_DROP(blake2b_2); SNK_CHECK(37);
+            py::print(hexdigest_19);  SNK_CHECK(37);
         }
     }
+
     {
-        auto&& snk_held_8 = names.slice(0, 10);
-        snakehead::shadow::root<83>(snk_roots_, snk_held_8);
-        snakehead::shadow::safe_point();
-        for (snakehead::str name_item_2 : snk_held_8) {
-            snakehead::shadow::root<84>(snk_roots_, name_item_2);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<11>(snk_roots_, name = name_item_2);
-            SNK_SAFEPOINT(39);
+        auto&& held_4 = names.slice(0, 10);  SNK_KEEP(held_4); SNK_GC();
+
+        for (str name_item_2 : held_4) {  SNK_KEEP(name_item_2); SNK_GC();
+            name = name_item_2;  SNK_KEEP(name); SNK_POLL(39);
+
             {
-                auto&& snk_held_9 = snakehead::list<snakehead::Int>{1, 2, 50};
-                snakehead::shadow::root<85>(snk_roots_, snk_held_9);
-                for (snakehead::Int rounds : snk_held_9) {
-                    snakehead::shadow::root<86>(snk_roots_, rounds);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(40);
-                    // L41: print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
-                    snakehead::bytes password = snakehead::bytes_literal<"password">();
-                    snakehead::shadow::root<87>(snk_roots_, password);
-                    snakehead::bytes value_1 = snakehead::bytes_literal<"salt">() * rounds;
-                    SNK_CHECK(41);
-                    snakehead::bytes pbkdf2_hmac_1 = ::snk::hashlib::pbkdf2_hmac(name, password,
-                                                                                 value_1, rounds,
-                                                                                 std::variant<snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<1>});
-                    snakehead::shadow::root<88>(snk_roots_, pbkdf2_hmac_1);
-                    snakehead::shadow::unroot<87>(snk_roots_);
-                    SNK_CHECK(41);
-                    snakehead::str snk_u_19 = pbkdf2_hmac_1.hex().slice(0, 32);
-                    snakehead::shadow::root<89>(snk_roots_, snk_u_19);
-                    snakehead::shadow::unroot<88>(snk_roots_);
-                    snakehead::bytes pbkdf2_hmac_2 = ::snk::hashlib::pbkdf2_hmac(name,
-                                                                                 snakehead::bytes_literal<"p">() * 200,
-                                                                                 snakehead::bytes_literal<"">(),
-                                                                                 rounds,
-                                                                                 std::variant<snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<0>, 150});
-                    snakehead::shadow::root<90>(snk_roots_, pbkdf2_hmac_2);
-                    SNK_CHECK(41);
-                    snakehead::str snk_u_20 = pbkdf2_hmac_2.hex().slice(-16,
-                                                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                    snakehead::shadow::unroot<90>(snk_roots_);
-                    snakehead::print(snk_u_19, snk_u_20);
-                    snakehead::shadow::root<89>(snk_roots_, snk_u_19);
-                    snakehead::shadow::unroot<89>(snk_roots_);
-                    SNK_CHECK(41);
+                auto&& held_5 = list<Int>{1, 2, 50};  SNK_KEEP(held_5);
+                for (Int rounds : held_5) {  SNK_KEEP(rounds); SNK_GC_POLL(40);
+                    // L41: print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds,
+                    //         rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"",
+                    //         rounds, 150).hex()[-16:])
+                    bytes password = py::bytes_literal<"password">();  SNK_KEEP(password);
+                    bytes value_1 = py::bytes_literal<"salt">() * rounds;  SNK_CHECK(41);
+                    bytes pbkdf2_hmac_1 = ::snk::hashlib::pbkdf2_hmac(name, password, value_1,
+                            rounds, Optional<Int>{py::nothing});
+                            SNK_KEEP(pbkdf2_hmac_1); SNK_DROP(password); SNK_CHECK(41);
+                    str snk_u_19 = pbkdf2_hmac_1.hex().slice(0, 32);
+                            SNK_KEEP(snk_u_19); SNK_DROP(pbkdf2_hmac_1);
+                    bytes pbkdf2_hmac_2 = ::snk::hashlib::pbkdf2_hmac(name,
+                            py::bytes_literal<"p">() * 200, py::bytes_literal<"">(), rounds,
+                            Optional<Int>{py::some, 150});  SNK_KEEP(pbkdf2_hmac_2); SNK_CHECK(41);
+                    str snk_u_20 = pbkdf2_hmac_2.hex().slice(-16,
+                            py::int_constant<std::int64_t{9223372036854775807}>());
+                            SNK_DROP(pbkdf2_hmac_2);
+                    py::print(snk_u_19, snk_u_20);
+                            SNK_KEEP(snk_u_19); SNK_DROP(snk_u_19); SNK_CHECK(41);
                 }
             }
         }
@@ -668,180 +391,110 @@ void main()
 // L44: def errors() -> None:
 void errors()
 {
-    static constexpr snakehead::Function fn_{"errors", "std_hashlib.py", 44};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    for (std::int64_t turn = 0; turn < 21; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(45);
-        const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 21, 1);
-        for (; turn < turn_end_1; turn++) {
-            snakehead::shadow::safe_point();
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    if (turn == 0) {
-                        ::snk::hashlib::new_("nope", snakehead::bytes_literal<"">(), true);
-                        SNK_CHECK(48);
-                    } else if (turn == 1) {
-                        ::snk::hashlib::new_("Sha3_256", snakehead::bytes_literal<"">(), true);
-                        SNK_CHECK(50);
-                    } else if (turn == 2) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 0,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(52);
-                    } else if (turn == 3) {
-                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 33,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(54);
-                    } else if (turn == 4) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"x">() * 65,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(56);
-                    } else if (turn == 5) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"x">() * 17,
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(58);
-                    } else if (turn == 6) {
-                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"x">() * 9, 1, 1, 0, 0, 0,
-                                                0, false, true);
-                        SNK_CHECK(60);
-                    } else if (turn == 7) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 256, 1, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(62);
-                    } else if (turn == 8) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 0, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(64);
-                    } else if (turn == 9) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1,
-                                                std::int64_t{4294967296}, 0, 0, 0, false, true);
-                        SNK_CHECK(66);
-                    } else if (turn == 10) {
-                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0,
-                                                std::int64_t{281474976710656}, 0, 0, false, true);
-                        SNK_CHECK(68);
-                    } else if (turn == 11) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 256, 0,
-                                                false, true);
-                        SNK_CHECK(70);
-                    } else if (turn == 12) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 65,
-                                                false, true);
-                        SNK_CHECK(72);
-                    } else if (turn == 13) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, -1, 0, 0,
-                                                false, true);
-                        SNK_CHECK(74);
-                    } else if (turn == 14) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
-                                                    snakehead::bytes_literal<"">(), 0,
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(76);
-                    } else if (turn == 15) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
-                                                    snakehead::bytes_literal<"">(), 1,
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<0>, 0});
-                        SNK_CHECK(78);
-                    } else if (turn == 16) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
-                                                    snakehead::bytes_literal<"">(), 1,
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<0>, std::int64_t{2147483648}});
-                        SNK_CHECK(80);
-                    } else if (turn == 17) {
-                        ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
-                                                    snakehead::bytes_literal<"">(),
-                                                    ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
-                                                    std::variant<snakehead::Int,
-                                                    std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(82);
-                    } else if (turn == 18) {
-                        ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, -1, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(84);
-                    } else if (turn == 19) {
-                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
-                                                snakehead::bytes_literal<"x">() * 33,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
-                                                false, true);
-                        SNK_CHECK(86);
-                    } else {
-                        ::snk::hashlib::blake2s(snakehead::bytes_literal<"">(), 32,
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(),
-                                                snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, -1,
-                                                false, true);
-                        SNK_CHECK(88);
-                    }
-                    snakehead::print(turn, "no error");
-                },
-                snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                    SNK_FRAME(void);
-                    // L92: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
-                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<0>(snk_roots_, snk_u);
-                    snakehead::str value_1;
-                    snakehead::shadow::root<1>(snk_roots_, value_1);
-                    if (snakehead::is<snakehead::OverflowError>(e)) {
-                        snakehead::shadow::root<1>(snk_roots_, value_1 = "");
-                    } else {
-                        snakehead::str tmp_1 = snakehead::exception_str(e);
-                        SNK_CHECK(92);
-                        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_1);
-                    }
-                    snakehead::print(turn, snk_u, value_1);
-                    snakehead::shadow::root<0>(snk_roots_, snk_u);
-                    snakehead::shadow::root<1>(snk_roots_, value_1);
-                    snakehead::shadow::unroot<0>(snk_roots_);
-                    snakehead::shadow::unroot<1>(snk_roots_);
-                    SNK_CHECK(92);
-                }));
-            SNK_PASS
+    SNK_DEF("errors", 44, void);  SNK_ROOTS((str) snk_u, (str) value_1);
+
+    for (std::int64_t turn = 0; turn < 21; ) {  SNK_GC_POLL(45);
+        const std::int64_t turn_end_1 = py::range_block_end(turn, 21, 1);
+        for (; turn < turn_end_1; turn++) {  SNK_GC();
+            SNK_TRY {
+                if (turn == 0) {
+                    ::snk::hashlib::new_("nope", py::bytes_literal<"">(), true);  SNK_CHECK(48);
+                } else if (turn == 1) {
+                    ::snk::hashlib::new_("Sha3_256", py::bytes_literal<"">(), true);  SNK_CHECK(50);
+                } else if (turn == 2) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 0, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                            false, true);  SNK_CHECK(52);
+                } else if (turn == 3) {
+                    ::snk::hashlib::blake2s(py::bytes_literal<"">(), 33, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, 0, 0, 0,
+                            false, true);  SNK_CHECK(54);
+                } else if (turn == 4) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64,
+                            py::bytes_literal<"x">() * 65, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), 1, 1, 0, 0, 0, 0, false, true);  SNK_CHECK(56);
+                } else if (turn == 5) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"x">() * 17, py::bytes_literal<"">(), 1, 1, 0, 0, 0,
+                            0, false, true);  SNK_CHECK(58);
+                } else if (turn == 6) {
+                    ::snk::hashlib::blake2s(py::bytes_literal<"">(), 32, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"x">() * 9, 1, 1, 0, 0, 0, 0,
+                            false, true);  SNK_CHECK(60);
+                } else if (turn == 7) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 256, 1, 0, 0, 0, 0,
+                            false, true);  SNK_CHECK(62);
+                } else if (turn == 8) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 0, 0, 0, 0, 0,
+                            false, true);  SNK_CHECK(64);
+                } else if (turn == 9) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1,
+                            std::int64_t{4294967296}, 0, 0, 0, false, true);  SNK_CHECK(66);
+                } else if (turn == 10) {
+                    ::snk::hashlib::blake2s(py::bytes_literal<"">(), 32, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0,
+                            std::int64_t{281474976710656}, 0, 0, false, true);  SNK_CHECK(68);
+                } else if (turn == 11) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, 0, 256, 0,
+                            false, true);  SNK_CHECK(70);
+                } else if (turn == 12) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, 0, 0, 65,
+                            false, true);  SNK_CHECK(72);
+                } else if (turn == 13) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, -1, 0, 0,
+                            false, true);  SNK_CHECK(74);
+                } else if (turn == 14) {
+                    ::snk::hashlib::pbkdf2_hmac("sha1", py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), 0, Optional<Int>{py::nothing});  SNK_CHECK(76);
+                } else if (turn == 15) {
+                    ::snk::hashlib::pbkdf2_hmac("sha1", py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), 1, Optional<Int>{py::some, 0});  SNK_CHECK(78);
+                } else if (turn == 16) {
+                    ::snk::hashlib::pbkdf2_hmac("sha1", py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), 1,
+                            Optional<Int>{py::some, std::int64_t{2147483648}});  SNK_CHECK(80);
+                } else if (turn == 17) {
+                    ::snk::hashlib::pbkdf2_hmac("sha1", py::bytes_literal<"">(),
+                            py::bytes_literal<"">(),
+                            (
+                            []() noexcept { static constexpr py::bigint::Constant<3> k{
+                            &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
+                            return py::bigint::constant_int(k); }()), Optional<Int>{py::nothing});
+                            SNK_CHECK(82);
+                } else if (turn == 18) {
+                    ::snk::hashlib::blake2b(py::bytes_literal<"">(), 64, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, -1, 0, 0, 0,
+                            false, true);  SNK_CHECK(84);
+                } else if (turn == 19) {
+                    ::snk::hashlib::blake2s(py::bytes_literal<"">(), 32,
+                            py::bytes_literal<"x">() * 33, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), 1, 1, 0, 0, 0, 0, false, true);  SNK_CHECK(86);
+                } else {
+                    ::snk::hashlib::blake2s(py::bytes_literal<"">(), 32, py::bytes_literal<"">(),
+                            py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0, 0, 0, -1,
+                            false, true);  SNK_CHECK(88);
+                }
+                py::print(turn, "no error");
+            } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
+                // L92: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else
+                //         str(e))
+                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                str value_1;  SNK_KEEP(value_1);
+                if (py::is<OverflowError>(e)) {
+                    value_1 = "";  SNK_KEEP(value_1);
+                } else {
+                    str tmp_1 = py::exception_str(e);  SNK_CHECK(92);
+                    value_1 = tmp_1;  SNK_KEEP(value_1);
+                }
+                py::print(turn, snk_u, value_1);
+                        SNK_KEEP(snk_u, value_1); SNK_DROP(snk_u, value_1); SNK_CHECK(92);
+            } SNK_END_TRY
         }
     }
 }
@@ -849,31 +502,27 @@ void errors()
 // std_hashlib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_hashlib.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::hashlib::snk_h_init();
-    SNK_CHECK(3);
-    snakehead::shadow::safe_point();
-    ::snk::random::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::std_hashlib::main();
-    SNK_CHECK(95);
-    ::snk::std_hashlib::errors();
-    SNK_CHECK(96);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::hashlib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::random::snk_h_init();  SNK_CHECK(4);
+
+    std_hashlib::main();  SNK_CHECK(95);
+    std_hashlib::errors();  SNK_CHECK(96);
 }
 
-// The module's initialisation (std_hashlib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_hashlib.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -881,8 +530,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_hashlib::snk_h_init();
-    SNK_CHECK(3);
+
+    std_hashlib::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::std_hashlib

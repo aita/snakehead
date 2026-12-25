@@ -4,4 +4,4 @@ imports binascii
 def show(data: bytes) -> None: may raise IndexError, ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, NameError, IndexError, binascii.Error, TypeError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, NameError, IndexError, binascii.Error, TypeError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface afb8526c6365b13a0fefe1d33300d147
+cpp-interface 01fb2b7a18fe32131f35ee810b2e6f92

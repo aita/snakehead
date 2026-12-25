@@ -1,55 +1,51 @@
 snakehead-sourcemap 1
 file id_identity.cppm id_identity.py
-21 5 class Node:
+28 5 class Node:
 file id_identity.impl.cpp id_identity.py
-22 6 def __init__(self, n: int) -> None:
-24 7 self.n = n
-40 10 def fill(into: list[Node], n: int) -> None:
-47 11 for j in range(n):
-60 12 into.append(Node(j))
-66 11 for j in range(n):
-70 12 into.append(Node(j))
-f 41 74 10 fill
-77 15 def main() -> None:
-95 16 a = Node(1)
-98 17 b = a
-100 18 c = Node(1)
-103 19 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
-110 20 xs = [1]
-112 21 ys = xs
-114 22 zs = [1]
-116 23 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
-125 24 d: dict[str, int] = {}
-127 25 s = {1, 2}
-129 26 ba = bytearray(b"x")
-132 27 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
-142 28 seen = {id(a): "a", id(c): "c"}
-151 29 print(seen[id(b)], len(seen))
-164 30 try:
-168 31 raise ValueError("v")
-l 165 170
-172 33 err = e
-l 171 173
-174 30 try:
-176 34 print(id(err) == id(err))
-180 38 below: list[Node] = []
-182 39 fill(below, 300)
-184 40 keep: list[Node] = []
-186 41 fill(keep, 50)
-188 42 ids = [id(x) for x in keep]
-200 43 below.clear()
-202 44 total = 0
-203 45 for i in range(300):
-209 46 junk = [Node(j) for j in range(i % 40)]
-225 47 total += len(junk)
-228 48 same = True
-232 49 for k in range(len(keep)):
-257 50 if id(keep[k]) != ids[k]:
-263 51 same = False
-270 49 for k in range(len(keep)):
-276 50 if id(keep[k]) != ids[k]:
-282 51 same = False
-289 52 print(same, total, len(set(ids)), len(below))
-f 78 299 15 main
-302 55 main()
-f 303 310 1 <module>
+26 6 def __init__(self, n: int) -> None:
+28 7 self.n = n
+32 10 def fill(into: list[Node], n: int) -> None:
+38 11 for j in range(n):
+49 12 into.append(Node(j))
+f 33 60 10 fill
+63 15 def main() -> None:
+75 16 a = Node(1)
+76 17 b = a
+77 18 c = Node(1)
+78 19 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
+80 20 xs = [1]
+81 21 ys = xs
+82 22 zs = [1]
+83 23 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
+85 24 d: dict[str, int] = {}
+86 25 s = {1, 2}
+87 26 ba = bytearray(b"x")
+88 27 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
+90 28 seen = {id(a): "a", id(c): "c"}
+93 29 print(seen[id(b)], len(seen))
+97 30 try:
+99 31 raise ValueError("v")
+l 98 100
+101 33 err = e
+l 101 102
+103 34 print(id(err) == id(err))
+104 38 below: list[Node] = []
+105 39 fill(below, 300)
+106 40 keep: list[Node] = []
+107 41 fill(keep, 50)
+108 42 ids = [id(x) for x in keep]
+113 43 below.clear()
+114 44 total = 0
+115 45 for i in range(300):
+118 46 junk = [Node(j) for j in range(i % 40)]
+126 47 total += len(junk)
+129 48 same = True
+133 49 for k in range(len(keep)):
+148 50 if id(keep[k]) != ids[k]:
+154 51 same = False
+164 50 if id(keep[k]) != ids[k]:
+170 51 same = False
+177 52 print(same, total, len(set(ids)), len(below))
+f 64 179 15 main
+182 55 main()
+f 183 187 1 <module>

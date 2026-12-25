@@ -16,37 +16,25 @@ import snakehead;
 
 namespace snk::claims_generic {
 
+using py::str;
+
 // L30: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "claims_generic.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 30, void);
+
     // L31: print(smaller("a", "b"), smaller(2, 1), squared(1.5), halved(3), halved(2.5))
-    bool smaller_1 = ::snk::claims_generic::smaller<snakehead::str>("a", "b");
-    SNK_CHECK(31);
-    bool smaller_2 = ::snk::claims_generic::smaller<snakehead::Int>(2, 1);
-    SNK_CHECK(31);
-    double snk_u = ::snk::claims_generic::squared<double>(1.5);
-    double halved_1 = ::snk::claims_generic::halved<snakehead::Int>(3);
-    SNK_CHECK(31);
-    double halved_2 = ::snk::claims_generic::halved<double>(2.5);
-    SNK_CHECK(31);
-    snakehead::print(smaller_1, smaller_2, snk_u, halved_1, halved_2);
-    snakehead::shadow::safe_point();
+    bool smaller_1 = claims_generic::smaller<str>("a", "b");  SNK_CHECK(31);
+    bool smaller_2 = claims_generic::smaller<Int>(2, 1);  SNK_CHECK(31);
+    double snk_u = claims_generic::squared<double>(1.5);
+    double halved_1 = claims_generic::halved<Int>(3);  SNK_CHECK(31);
+    double halved_2 = claims_generic::halved<double>(2.5);  SNK_CHECK(31);
+    py::print(smaller_1, smaller_2, snk_u, halved_1, halved_2);  SNK_GC();
     // L32: print(largest([1, 3, 2]), largest(["b", "a"]), largest([0.5, 0.25]))
-    snakehead::Int largest_1 = ::snk::claims_generic::largest<snakehead::Int>(snakehead::list<snakehead::Int>{1,
-                                                                                                              3,
-                                                                                                              2});
-    SNK_CHECK(32);
-    snakehead::str largest_2 = ::snk::claims_generic::largest<snakehead::str>(snakehead::list<snakehead::str>{"b",
-                                                                                                              "a"});
-    SNK_CHECK(32);
-    double largest_3 = ::snk::claims_generic::largest<double>(snakehead::list<double>{0.5, 0.25});
-    SNK_CHECK(32);
-    snakehead::print(largest_1, largest_2, largest_3);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
+    Int largest_1 = claims_generic::largest<Int>(list<Int>{1, 3, 2});  SNK_CHECK(32);
+    str largest_2 = claims_generic::largest<str>(list<str>{"b", "a"});  SNK_CHECK(32);
+    double largest_3 = claims_generic::largest<double>(list<double>{0.5, 0.25});  SNK_CHECK(32);
+    py::print(largest_1, largest_2, largest_3);  SNK_CHECK_GC(32);
 }
 
 }  // namespace snk::claims_generic

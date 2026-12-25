@@ -1,125 +1,121 @@
 snakehead-sourcemap 1
 file errors.cppm errors.py
 0 111 main()
-20 6 class Oops(Exception):
-32 12 class Worse(Oops):
-40 16 class Scope:
+27 6 class Oops(Exception):
+39 12 class Worse(Oops):
+47 16 class Scope:
 file errors.impl.cpp errors.py
 0 111 main()
-21 7 def __init__(self, code: int) -> None:
-26 8 super().__init__()
-27 9 self.code = code
-f 22 28 7 __init__
-60 17 def __init__(self, name: str) -> None:
-62 18 self.name = name
-63 19 self.depth = 0
-67 21 def __enter__(self) -> "Scope":
-72 22 print("enter", self.name)
-74 23 self.depth += 1
-75 24 return self
-f 68 76 21 __enter__
-79 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-84 28 print("exit", self.name, exc is not None)
-f 80 87 26 __exit__
-103 31 def check(n: int) -> int:
-108 32 if n % 3 == 0:
-110 33 raise Oops(n)
-114 34 if n % 5 == 0:
-116 35 raise Worse(n)
-120 36 return n * 2
-f 104 121 31 check
-124 39 def total(limit: int) -> int:
-129 40 s = 0
-144 41 for i in range(limit):
-170 42 try:
-174 43 s += check(i)
-l 171 177
-180 45 print("worse", e.code)
-182 46 if e.code > 10:
-183 47 break
-186 48 continue
-l 178 187
-190 50 print("oops", e.code)
-l 188 192
-195 52 print("fine", i)
-l 193 198
-200 54 s += 1
-l 199 201
-202 42 try:
-214 41 for i in range(limit):
-215 42 try:
-219 43 s += check(i)
-l 216 222
-225 45 print("worse", e.code)
-227 46 if e.code > 10:
-228 47 break
-231 48 continue
-l 223 232
-235 50 print("oops", e.code)
-l 233 237
-239 52 print("fine", i)
-l 238 240
-242 54 s += 1
-l 241 243
-244 42 try:
-251 55 return s
-f 125 252 39 total
-255 58 def first_big(xs: list[int], bound: int) -> int:
-267 59 with Scope("search") as sc:
-273 60 for x in xs:
-276 61 if x > bound:
-277 62 return x * sc.depth
-l 270 284
-286 59 with Scope("search") as sc:
-289 63 return -1
-f 256 290 58 first_big
-293 66 def relay(n: int) -> int:
-302 67 try:
-306 68 return check(n) + check(n + 1)
-l 303 311
-314 70 print("relay caught", e.code)
-318 71 raise
-l 312 321
-322 67 try:
-f 294 324 66 relay
-327 74 def outer(n: int) -> int:
-336 75 try:
-340 76 return relay(n)
-l 337 345
-347 78 return -2
-l 346 348
-350 80 return -1
-l 349 351
-352 75 try:
-f 328 354 74 outer
-357 83 def count_down(n: int) -> int:
-362 84 steps = 0
-366 85 while n > 0:
-369 86 try:
-373 87 n = n - check(n) // 2 - 1
-l 370 377
-379 89 n -= 1
-l 378 380
-381 86 try:
-382 90 steps += 1
-385 91 return steps
-f 358 386 83 count_down
-389 94 def main() -> None:
-397 95 print("total", total(20))
-406 96 print("first_big", first_big([1, 5, 9, 12], 8))
-413 97 print("first_big", first_big([1, 2], 8))
-418 98 for n in [1, 2, 4, 6, 9]:
-426 99 print("outer", n, outer(n))
-434 100 print("count_down", count_down(17))
-439 101 try:
-442 102 with Scope("fails"):
-447 103 check(3)
-449 104 print("not reached")
-l 445 451
-453 102 with Scope("fails"):
-l 440 454
-457 106 print("after with", e.code)
-l 455 460
-461 101 try:
-462 107 print("done")
-f 390 464 94 main
+25 7 def __init__(self, code: int) -> None:
+29 8 super().__init__()
+30 9 self.code = code
+f 26 31 7 __init__
+34 17 def __init__(self, name: str) -> None:
+36 18 self.name = name
+37 19 self.depth = 0
+41 21 def __enter__(self) -> "Scope":
+45 22 print("enter", self.name)
+46 23 self.depth += 1
+47 24 return self
+f 42 48 21 __enter__
+52 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+56 28 print("exit", self.name, exc is not None)
+f 53 58 26 __exit__
+61 31 def check(n: int) -> int:
+65 32 if n % 3 == 0:
+67 33 raise Oops(n)
+70 34 if n % 5 == 0:
+72 35 raise Worse(n)
+75 36 return n * 2
+f 62 76 31 check
+79 39 def total(limit: int) -> int:
+83 40 s = 0
+98 41 for i in range(limit):
+112 42 try:
+114 43 s += check(i)
+l 113 116
+117 45 print("worse", e.code)
+118 46 if e.code > 10:
+119 47 break
+122 48 continue
+l 117 123
+124 50 print("oops", e.code)
+l 124 125
+126 52 print("fine", i)
+l 126 127
+128 54 s += 1
+l 128 129
+130 42 try:
+142 43 s += check(i)
+l 141 144
+145 45 print("worse", e.code)
+146 46 if e.code > 10:
+147 47 break
+150 48 continue
+l 145 151
+152 50 print("oops", e.code)
+l 152 153
+154 52 print("fine", i)
+l 154 155
+156 54 s += 1
+l 156 157
+158 42 try:
+164 55 return s
+f 80 165 39 total
+168 58 def first_big(xs: list[int], bound: int) -> int:
+175 59 with Scope("search") as sc:
+179 60 for x in xs:
+180 61 if x > bound:
+181 62 return x * sc.depth
+l 177 186
+188 59 with Scope("search") as sc:
+191 63 return -1
+f 169 192 58 first_big
+195 66 def relay(n: int) -> int:
+200 67 try:
+202 68 return check(n) + check(n + 1)
+l 201 205
+206 70 print("relay caught", e.code)
+208 71 raise
+l 206 209
+210 67 try:
+f 196 211 66 relay
+214 74 def outer(n: int) -> int:
+219 75 try:
+221 76 return relay(n)
+l 220 223
+224 78 return -2
+l 224 225
+226 80 return -1
+l 226 227
+228 75 try:
+f 215 229 74 outer
+232 83 def count_down(n: int) -> int:
+236 84 steps = 0
+237 85 while n > 0:
+238 86 try:
+240 87 n = n - check(n) // 2 - 1
+l 239 243
+244 89 n -= 1
+l 244 245
+246 90 steps += 1
+248 91 return steps
+f 233 249 83 count_down
+252 94 def main() -> None:
+259 95 print("total", total(20))
+262 96 print("first_big", first_big([1, 5, 9, 12], 8))
+265 97 print("first_big", first_big([1, 2], 8))
+267 98 for n in [1, 2, 4, 6, 9]:
+271 99 print("outer", n, outer(n))
+276 100 print("count_down", count_down(17))
+278 101 try:
+279 102 with Scope("fails"):
+282 103 check(3)
+283 104 print("not reached")
+l 281 284
+286 102 with Scope("fails"):
+l 279 287
+288 106 print("after with", e.code)
+l 288 289
+290 107 print("done")
+f 253 291 94 main

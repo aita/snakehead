@@ -16,500 +16,267 @@ import snakehead;
 
 namespace snk::exit_super {
 
+using py::Any, py::Int, py::KeyError, py::ValueError, py::none;
+
+constexpr const char* snk_file_ = "exit_super.py";
+
 // L8: def __enter__(self) -> None:
 SNK_SMALL void A::enter_() {}
 
 // L11: def __exit__(self, a: object, b: object, c: object) -> bool:
-bool A::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-              snakehead::Traceback* c_given)
+bool A::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceback* c_given)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 11};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::Any a = snakehead::box(a_given);
-    snakehead::Any b = snakehead::box(static_cast<const snakehead::Object*>(b_given));
-    snakehead::Any c = snakehead::box(static_cast<const snakehead::Object*>(c_given));
-    snakehead::print("A", a.is_none(), snakehead::any_is_object<snakehead::ValueError>(b),
-                     c.is_none());
-    return snakehead::any_is_object<snakehead::KeyError>(b);
+    SNK_DEF("__exit__", 11, bool);
+
+    Any a = py::box(a_given);
+    Any b = py::box(static_cast<const Object*>(b_given));
+    Any c = py::box(static_cast<const Object*>(c_given));
+    py::print("A", a.is_none(), py::any_is_object<ValueError>(b), c.is_none());
+    return py::any_is_object<KeyError>(b);
 }
-
-void A::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "A"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<A>};
 
 // L17: def __exit__(self, a: object, b: object, c: object) -> bool:
-SNK_SMALL bool B::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-                        snakehead::Traceback* c_given)
+SNK_SMALL bool B::exit_(const py::Descriptor* a_given, BaseException* b_given,
+        py::Traceback* c_given)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 17};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::Any a = snakehead::box(a_given);
-    snakehead::Any b = snakehead::box(static_cast<const snakehead::Object*>(b_given));
-    snakehead::Any c = snakehead::box(static_cast<const snakehead::Object*>(c_given));
-    snakehead::print("B", b.is_none());
+    SNK_DEF("__exit__", 17, bool);
+
+    Any a = py::box(a_given);
+    Any b = py::box(static_cast<const Object*>(b_given));
+    Any c = py::box(static_cast<const Object*>(c_given));
+    py::print("B", b.is_none());
     // L19: return super().__exit__(a, b, c)
-    bool _exit_1 = A::exit_(a_given, b_given, c_given);
-    SNK_CHECK(19);
+    bool _exit_1 = A::exit_(a_given, b_given, c_given);  SNK_CHECK(19);
     return _exit_1;
 }
-
-void B::trace_fields(snakehead::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-                                   &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "B"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
-                                          1, snakehead::ancestors<A>};
 
 // L23: def __enter__(self) -> None:
 SNK_SMALL void C::enter_() {}
 
-// L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
-bool C::exit_(const snakehead::Descriptor*, snakehead::BaseException* b, snakehead::Traceback*)
+// L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType
+//         | None,) -> bool:
+bool C::exit_(const py::Descriptor*, BaseException* b, py::Traceback*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 26};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
+    SNK_DEF("__exit__", 26, bool);
+
+    py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
     // L32: print("C", b)
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str tmp_1 = snakehead::exception_str_or_none(b);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    snakehead::print("C", tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    return snakehead::is<snakehead::KeyError>(b);
+    str tmp_1 = py::exception_str_or_none(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+    py::print("C", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    return py::is<KeyError>(b);
 }
 
-void C::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "C"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<C>};
-
-// L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
-SNK_SMALL bool F::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-                        snakehead::Traceback* c)
+// L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType
+//         | None,) -> bool:
+SNK_SMALL bool F::exit_(const py::Descriptor* a, BaseException* b, py::Traceback* c)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 37};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    C::exit_(nullptr, nullptr, nullptr);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
-    snakehead::print("F", a == nullptr, c == nullptr);
-    snakehead::shadow::safe_point();
+    SNK_DEF("__exit__", 37, bool);
+
+    py::Unrooted unrooted_;
+    C::exit_(nullptr, nullptr, nullptr);  SNK_CHECK_GC(43);
+    py::print("F", a == none, c == none);  SNK_GC();
     // L45: return super().__exit__(a, b, c)
-    bool _exit_1 = C::exit_(a, b, c);
-    SNK_CHECK(45);
+    bool _exit_1 = C::exit_(a, b, c);  SNK_CHECK(45);
     return _exit_1;
 }
 
-void F::trace_fields(snakehead::Tracer& t) const
-{
-    C::trace_fields(t);
-}
-
-const snakehead::GcType F::gc_type{sizeof(F), nullptr, C::gc_type.finalize, false, 0,
-                                   &F::descriptor};
-const snakehead::Descriptor F::descriptor{"F", &C::descriptor, &F::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "F"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<F>,
-                                          1, snakehead::ancestors<C>};
-
 // L49: def __exit__(self, a: object, b: object, c: object) -> bool:
-bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-              snakehead::Traceback* c_given)
+bool D::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceback* c_given)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 49};
-    SNK_FRAME(bool);
-    SNK_ENTER_POLL();
-    snakehead::Unrooted unrooted_;
-    snakehead::Any a = snakehead::box(a_given);
-    snakehead::Any b = snakehead::box(static_cast<const snakehead::Object*>(b_given));
-    snakehead::Any c = snakehead::box(static_cast<const snakehead::Object*>(c_given));
-    SNK_ROOTS(depth_.context(), decltype(b), snakehead::stack<A>, snakehead::ValueError*,
-              snakehead::str, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::stack<A> a_obj;
-    snakehead::shadow::root<1>(snk_roots_, a_obj);
-    if (snakehead::any_is_object<snakehead::ValueError>(b)) {
-        snakehead::shadow::root<0>(snk_roots_, b);
+    SNK_DEF_RECURSIVE("__exit__", 49, bool);
+
+    py::Unrooted unrooted_;
+    Any a = py::box(a_given);
+    Any b = py::box(static_cast<const Object*>(b_given));
+    Any c = py::box(static_cast<const Object*>(c_given));
+            SNK_ROOTS(b, (py::stack<A>) a_obj, (ValueError*) tmp_1, (str) tmp_2,
+                    (py::shadow::ErasedWide) held);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    if (py::any_is_object<ValueError>(b)) {  SNK_KEEP(b);
         // L51: print("D", b)
-        snakehead::ValueError* tmp_1 = snakehead::unbox_object<snakehead::ValueError>(b, nullptr);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, b);
-        SNK_CHECK(51);
-        snakehead::shadow::safe_point();
-        snakehead::str tmp_2 = snakehead::exception_str(tmp_1);
-        snakehead::shadow::root<3>(snk_roots_, tmp_2);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(51);
-        snakehead::shadow::safe_point();
-        snakehead::print("D", tmp_2);
-        snakehead::shadow::root<3>(snk_roots_, tmp_2);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(51);
-        snakehead::shadow::safe_point();
-        A::exit_(a_given, b_given, c_given);
-        SNK_CHECK(52);
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, b);
+        ValueError* tmp_1 = py::unbox_object<ValueError>(b, nullptr);
+                SNK_KEEP(tmp_1, b); SNK_CHECK_GC(51);
+        str tmp_2 = py::exception_str(tmp_1);
+                SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+        py::print("D", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(51);
+        A::exit_(a_given, b_given, c_given);  SNK_CHECK(52);
+    } else {  SNK_KEEP(b);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-    bool r = A::exit_(a_given,
-                      snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(1))),
-                      c_given);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
+            SNK_DROP(b); SNK_GC();
+    bool r = A::exit_(a_given, py::exception_with<KeyError>(py::box(Int(1))), c_given);
+            SNK_CHECK_GC(53);
     {
-        auto&& snk_held_1 = a_obj.make();
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 54, snk_held_1, [&](void) {
-            SNK_FRAME(void);
+        auto&& held = a_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 54, void) {
             // L55: r = super().__exit__(None, None, c) or r
-            bool _exit_1 = A::exit_(nullptr, nullptr, c_given);
-            SNK_CHECK(55);
+            bool _exit_1 = A::exit_(none, none, c_given);  SNK_CHECK(55);
             r = _exit_1 || r;
-        });
+        } SNK_END_WITH
     }
-    SNK_PASS
+            SNK_PASS();
     return r;
 }
 
-void D::trace_fields(snakehead::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const snakehead::GcType D::gc_type{sizeof(D), nullptr, A::gc_type.finalize, false, 0,
-                                   &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", &A::descriptor, &D::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "D"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<D>,
-                                          1, snakehead::ancestors<A>};
-
 // L60: def __exit__(self, a: object, b: object, c: object) -> bool:
-SNK_SMALL bool E::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-                        snakehead::Traceback*)
+SNK_SMALL bool E::exit_(const py::Descriptor*, BaseException*, py::Traceback*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 60};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::print("E");
+    SNK_DEF("__exit__", 60, bool);
+
+    py::print("E");
     return true;
 }
-
-void E::trace_fields(snakehead::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const snakehead::GcType E::gc_type{sizeof(E), nullptr, A::gc_type.finalize, false, 0,
-                                   &E::descriptor};
-const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "E"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<E>,
-                                          1, snakehead::ancestors<A>};
 
 // L66: def __enter__(self) -> None:
 SNK_SMALL void Typed::enter_() {}
 
-// L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:
-SNK_SMALL bool Typed::exit_(snakehead::BaseException* b)
+// L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType
+//         | None,) -> None:
+SNK_SMALL bool Typed::exit_(BaseException* b)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 69};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
+    SNK_DEF("__exit__", 69, bool);
+
+    py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
     // L75: print("Typed", b)
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str tmp_1 = snakehead::exception_str_or_none(b);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
-    snakehead::print("Typed", tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
+    str tmp_1 = py::exception_str_or_none(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    py::print("Typed", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     return false;
 }
-
-void Typed::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Typed::gc_type{sizeof(Typed), nullptr, nullptr, false, 0,
-                                       &Typed::descriptor};
-const snakehead::Descriptor Typed::descriptor{"Typed", nullptr, &Typed::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Typed"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Typed>};
 
 // L86: def close(self) -> None:
 void Closing::close()
 {
-    static constexpr snakehead::Function fn_{"close", "exit_super.py", 86};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::ValueError*);
-    Typed::exit_(nullptr);
-    SNK_CHECK(87);
-    snakehead::shadow::safe_point();
+    SNK_DEF("close", 86, void);  SNK_ROOTS((ValueError*) b);
+
+    Typed::exit_(nullptr);  SNK_CHECK_GC(87);
     // L88: super().__exit__(ValueError, ValueError(5), made("tb"))
-    snakehead::ValueError* b = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(5)));
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::Traceback* made_1 = ::snk::exit_super::made("tb");
-    SNK_CHECK(88);
-    Typed::exit_((static_cast<void>(made_1) , b));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
+    ValueError* b = py::exception_with<ValueError>(py::box(Int(5)));  SNK_KEEP(b); SNK_GC();
+    py::Traceback* made_1 = exit_super::made("tb");  SNK_CHECK(88);
+    Typed::exit_((static_cast<void>(made_1) , b));  SNK_DROP(b); SNK_CHECK_GC(88);
 }
-
-void Closing::trace_fields(snakehead::Tracer& t) const
-{
-    Typed::trace_fields(t);
-}
-
-const snakehead::GcType Closing::gc_type{sizeof(Closing), nullptr, Typed::gc_type.finalize, false,
-                                         0, &Closing::descriptor};
-const snakehead::Descriptor Closing::descriptor{"Closing", &Typed::descriptor, &Closing::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Closing"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Closing>, 1,
-                                                snakehead::ancestors<Typed>};
 
 // L92: def close(self) -> bool:
 bool ClosingObjects::close()
 {
-    static constexpr snakehead::Function fn_{"close", "exit_super.py", 92};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    A::exit_(nullptr, nullptr, nullptr);
-    SNK_CHECK(93);
-    snakehead::shadow::safe_point();
+    SNK_DEF("close", 92, bool);
+
+    A::exit_(none, none, none);  SNK_CHECK_GC(93);
     // L94: return super().__exit__(KeyError, KeyError(6), None)
-    bool _exit_1 = A::exit_(&snakehead::KeyError::descriptor,
-                            snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(6))),
-                            nullptr);
-    SNK_CHECK(94);
-    snakehead::shadow::safe_point();
+    bool _exit_1 = A::exit_(&KeyError::descriptor, py::exception_with<KeyError>(py::box(Int(6))),
+            none);  SNK_CHECK_GC(94);
     return _exit_1;
 }
 
-void ClosingObjects::trace_fields(snakehead::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const snakehead::GcType ClosingObjects::gc_type{sizeof(ClosingObjects), nullptr,
-                                                A::gc_type.finalize, false, 0,
-                                                &ClosingObjects::descriptor};
-const snakehead::Descriptor ClosingObjects::descriptor{"ClosingObjects", &A::descriptor,
-                                                       &ClosingObjects::gc_type, "__main__",
-                                                       snakehead::type_id("__main__", "ClosingObjects"),
-                                                       snakehead::Kind::Class, 0,
-                                                       snakehead::object_offset_of<ClosingObjects>,
-                                                       1, snakehead::ancestors<A>};
-
 // L78: def made(text: str) -> TracebackType | None:
-SNK_SMALL snakehead::Traceback* made(snakehead::str text)
+SNK_SMALL py::Traceback* made(str text)
 {
-    static constexpr snakehead::Function fn_{"made", "exit_super.py", 78};
-    SNK_FRAME(snakehead::Traceback*);
-    SNK_ENTER();
-    snakehead::print("made", text);
-    SNK_CHECK(79);
+    SNK_DEF("made", 78, py::Traceback*);
+
+    py::print("made", text);  SNK_CHECK(79);
     return nullptr;
 }
 
 // L97: def f(m: A, e: Exception | None) -> None:
-void f(A* m, snakehead::Exception* e)
+void f(A* m, Exception* e)
 {
-    static constexpr snakehead::Function fn_{"f", "exit_super.py", 97};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(m), decltype(e), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::shadow::root<1>(snk_roots_, e);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::with_(snk_fn_, 99, m, [&](void) {
-                SNK_FRAME(void);
-                if (e != nullptr) {
-                    // L101: raise e
-                    SNK_RAISE(e, 101);
-                }
-            });
-            SNK_PASS
-        },
-        snakehead::except<snakehead::Exception>([&](snakehead::Exception* x) {
-            SNK_FRAME(void);
-            // L103: print("out", x)
-            snakehead::str tmp_1 = snakehead::exception_str(x);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            SNK_CHECK(103);
-            snakehead::shadow::safe_point();
-            snakehead::print("out", tmp_1);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(103);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_DEF("f", 97, void);  SNK_ROOTS(m, e, (str) tmp_1);
+
+    SNK_TRY {
+        SNK_WITH(m, 99, void) {
+            if (e != none) {
+                // L101: raise e
+                SNK_RAISE(e, 101);
+            }
+        } SNK_END_WITH  SNK_PASS();
+    } SNK_EXCEPT(Exception, x) {
+        // L103: print("out", x)
+        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+        py::print("out", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(103);
+    } SNK_END_TRY
 }
 
 // L106: def g(m: C) -> None:
 void g(C* m)
 {
-    static constexpr snakehead::Function fn_{"g", "exit_super.py", 106};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(m), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::with_(snk_fn_, 108, m, [&](void) {
-                SNK_FRAME(void);
-                // L109: raise ValueError(3)
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(3))),
-                          109);
-            });
-            SNK_PASS
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* x) {
-            SNK_FRAME(void);
-            // L111: print("out", x)
-            snakehead::str tmp_1 = snakehead::exception_str(x);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
-            SNK_CHECK(111);
-            snakehead::shadow::safe_point();
-            snakehead::print("out", tmp_1);
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(111);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_DEF("g", 106, void);  SNK_ROOTS(m, (str) tmp_1);
+
+    SNK_TRY {
+        SNK_WITH(m, 108, void) {
+            // L109: raise ValueError(3)
+            SNK_RAISE(py::exception_with<ValueError>(py::box(Int(3))), 109);
+        } SNK_END_WITH  SNK_PASS();
+    } SNK_EXCEPT(ValueError, x) {
+        // L111: print("out", x)
+        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(111);
+        py::print("out", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(111);
+    } SNK_END_TRY
 }
 
 // exit_super.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "exit_super.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<C>, snakehead::stack<F>, snakehead::stack<Closing>,
-              snakehead::stack<ClosingObjects>, snakehead::stack<Closing>,
-              snakehead::shadow::ErasedWide, A*, A*, A*, snakehead::shadow::ErasedWide);
-    snakehead::stack<C> c_obj;
-    snakehead::shadow::root<0>(snk_roots_, c_obj);
-    snakehead::stack<F> f_obj;
-    snakehead::shadow::root<1>(snk_roots_, f_obj);
-    snakehead::stack<Closing> closing_obj;
-    snakehead::shadow::root<2>(snk_roots_, closing_obj);
-    snakehead::stack<ClosingObjects> closingobjects_obj;
-    snakehead::shadow::root<3>(snk_roots_, closingobjects_obj);
-    snakehead::stack<Closing> closing_obj_1;
-    snakehead::shadow::root<4>(snk_roots_, closing_obj_1);
-    ::snk::exit_super::g(c_obj.make());
-    SNK_CHECK(114);
-    snakehead::shadow::safe_point();
-    ::snk::exit_super::g(f_obj.make());
-    SNK_CHECK(115);
-    snakehead::shadow::safe_point();
-    ::snk::exit_super::ms = snakehead::stored_global<snakehead::list<A*>>(snakehead::list<A*>{snakehead::make<A>(),
-                                                                                              snakehead::make<B>(),
-                                                                                              snakehead::make<D>(),
-                                                                                              snakehead::make<E>()});
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<C>) c_obj, (py::stack<F>) f_obj, (py::stack<Closing>) closing_obj,
+            (py::stack<ClosingObjects>) closingobjects_obj, (py::stack<Closing>) closing_obj_1,
+            (py::shadow::ErasedWide) held, (A*) m_item_1, (A*) m_2, (A*) m_3,
+            (py::shadow::ErasedWide) held_2);
+
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<F> f_obj;  SNK_KEEP(f_obj);
+    py::stack<Closing> closing_obj;  SNK_KEEP(closing_obj);
+    py::stack<ClosingObjects> closingobjects_obj;  SNK_KEEP(closingobjects_obj);
+    py::stack<Closing> closing_obj_1;  SNK_KEEP(closing_obj_1);
+
+    exit_super::g(c_obj.make());  SNK_CHECK_GC(114);
+    exit_super::g(f_obj.make());  SNK_CHECK_GC(115);
+    exit_super::ms = py::stored_global<list<A*>>(
+            list<A*>{py::make<A>(), py::make<B>(), py::make<D>(), py::make<E>()});
     {
-        auto&& snk_held_2 = ::snk::exit_super::ms;
-        snakehead::shadow::root<5>(snk_roots_, snk_held_2);
-        for (A* m_item_1 : snk_held_2) {
-            snakehead::shadow::root<6>(snk_roots_, m_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::exit_super::m = m_item_1;
-            SNK_SAFEPOINT(117);
-            ::snk::exit_super::snk_h_set_m = true;
+        auto&& held = exit_super::ms;  SNK_KEEP(held);
+        for (A* m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();
+            exit_super::m = m_item_1;  SNK_POLL(117);
+            exit_super::snk_h_set_m = true;
             // L118: f(m, None)
-            A* m_1 = ::snk::exit_super::m;
-            ::snk::exit_super::f(m_1, nullptr);
-            SNK_CHECK(118);
+            A* m_1 = exit_super::m;
+            exit_super::f(m_1, nullptr);  SNK_CHECK(118);
             // L119: f(m, ValueError(1))
-            A* m_2 = ::snk::exit_super::m;
-            snakehead::shadow::root<7>(snk_roots_, m_2);
-            ::snk::exit_super::f(m_2,
-                                 snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(1))));
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(119);
+            A* m_2 = exit_super::m;  SNK_KEEP(m_2);
+            exit_super::f(m_2, py::exception_with<ValueError>(py::box(Int(1))));
+                    SNK_DROP(m_2); SNK_CHECK(119);
             // L120: f(m, KeyError(2))
-            A* m_3 = ::snk::exit_super::m;
-            snakehead::shadow::root<8>(snk_roots_, m_3);
-            ::snk::exit_super::f(m_3,
-                                 snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(2))));
-            snakehead::shadow::unroot<8>(snk_roots_);
-            SNK_CHECK(120);
+            A* m_3 = exit_super::m;  SNK_KEEP(m_3);
+            exit_super::f(m_3, py::exception_with<KeyError>(py::box(Int(2))));
+                    SNK_DROP(m_3); SNK_CHECK(120);
         }
     }
-    closing_obj.make()->close();
-    SNK_CHECK(121);
-    snakehead::shadow::safe_point();
+    closing_obj.make()->close();  SNK_CHECK_GC(121);
     // L122: print(ClosingObjects().close())
-    bool close_1 = closingobjects_obj.make()->close();
-    SNK_CHECK(122);
-    snakehead::shadow::safe_point();
-    snakehead::print(close_1);
-    snakehead::shadow::safe_point();
+    bool close_1 = closingobjects_obj.make()->close();  SNK_CHECK_GC(122);
+    py::print(close_1);  SNK_GC();
     {
-        auto&& snk_held_3 = closing_obj_1.make();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_3);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 123, snk_held_3, [&](void) {
-        });
+        auto&& held_2 = closing_obj_1.make();  SNK_KEEP(held_2); SNK_GC();
+        SNK_WITH(held_2, 123, void) {
+        } SNK_END_WITH
     }
-    SNK_PASS
+            SNK_PASS();
 }
 
-// The module's initialisation (exit_super.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exit_super.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -517,8 +284,90 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::exit_super::snk_h_init();
-    SNK_CHECK(114);
+
+    exit_super::snk_h_init();  SNK_CHECK(114);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void A::trace_fields(py::Tracer&) const {}
+
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
+
+void B::trace_fields(py::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
+
+void C::trace_fields(py::Tracer&) const {}
+
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
+
+void F::trace_fields(py::Tracer& t) const
+{
+    C::trace_fields(t);
+}
+
+const py::GcType F::gc_type{sizeof(F), nullptr, C::gc_type.finalize, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", &C::descriptor, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>, 1,
+        py::ancestors<C>};
+
+void D::trace_fields(py::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const py::GcType D::gc_type{sizeof(D), nullptr, A::gc_type.finalize, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", &A::descriptor, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 1,
+        py::ancestors<A>};
+
+void E::trace_fields(py::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const py::GcType E::gc_type{sizeof(E), nullptr, A::gc_type.finalize, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
+        py::ancestors<A>};
+
+void Typed::trace_fields(py::Tracer&) const {}
+
+const py::GcType Typed::gc_type{sizeof(Typed), nullptr, nullptr, false, 0, &Typed::descriptor};
+const py::Descriptor Typed::descriptor{"Typed", nullptr, &Typed::gc_type, "__main__",
+        py::type_id("__main__", "Typed"), py::Kind::Class, 0, py::object_offset_of<Typed>};
+
+void Closing::trace_fields(py::Tracer& t) const
+{
+    Typed::trace_fields(t);
+}
+
+const py::GcType Closing::gc_type{sizeof(Closing), nullptr, Typed::gc_type.finalize, false, 0,
+        &Closing::descriptor};
+const py::Descriptor Closing::descriptor{"Closing", &Typed::descriptor, &Closing::gc_type,
+        "__main__", py::type_id("__main__", "Closing"), py::Kind::Class, 0,
+        py::object_offset_of<Closing>, 1, py::ancestors<Typed>};
+
+void ClosingObjects::trace_fields(py::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const py::GcType ClosingObjects::gc_type{sizeof(ClosingObjects), nullptr, A::gc_type.finalize,
+        false, 0, &ClosingObjects::descriptor};
+const py::Descriptor ClosingObjects::descriptor{"ClosingObjects", &A::descriptor,
+        &ClosingObjects::gc_type, "__main__", py::type_id("__main__", "ClosingObjects"),
+        py::Kind::Class, 0, py::object_offset_of<ClosingObjects>, 1, py::ancestors<A>};
 
 }  // namespace snk::exit_super

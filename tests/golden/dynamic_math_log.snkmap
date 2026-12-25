@@ -1,76 +1,75 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-44 87 def _log(x: float, /) -> float: ...
-56 90 def _ln(x: int | float) -> float:
-59 93 if isinstance(x, int):
-61 94 return _log_int(x, 0)
-66 95 return _log(x)
-72 99 def _log2(x: float, /) -> float: ...
-82 103 def _log10(x: float, /) -> float: ...
-93 106 def _log_by(x: float, which: int) -> float:
-97 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+47 87 def _log(x: float, /) -> float: ...
+59 90 def _ln(x: int | float) -> float:
+63 93 if isinstance(x, int):
+65 94 return _log_int(x, 0)
+69 95 return _log(x)
+74 99 def _log2(x: float, /) -> float: ...
+84 103 def _log10(x: float, /) -> float: ...
+95 106 def _log_by(x: float, which: int) -> float:
+100 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
 121 111 def _log_int(x: int, which: int) -> float:
-124 114 if x <= 0:
-126 115 raise ValueError("expected a positive input")
+125 114 if x <= 0:
+127 115 raise ValueError("expected a positive input")
 129 116 e = _bit_length(x)
 130 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-133 118 return _log_by(float(x), which)
-139 119 m = x >> (e - 64)
-140 120 if m << (e - 64) != x:
-141 121 m |= 1   # (what is cut off, for the rounding of float(m))
-144 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-168 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-172 144 if base is None:
-174 145 return _ln(x)
-179 146 return _ln(x) / _ln(base)
-191 153 def log2(x: int | float, /) -> float:
-194 155 if isinstance(x, int):
-196 156 return _log_int(x, 1)
-201 157 return _log2(x)
-208 164 def log10(x: int | float, /) -> float:
-211 166 if isinstance(x, int):
-213 167 return _log_int(x, 2)
-218 168 return _log10(x)
-229 712 def _bit_length(n: int) -> int:
-231 714 return n.bit_length()
-239 46 inf: Final = float("inf")
-248 47 nan: Final = float("nan")
-255 46 inf: Final = float("inf")
+132 118 return _log_by(float(x), which)
+137 119 m = x >> (e - 64)
+138 120 if m << (e - 64) != x:
+139 121 m |= 1   # (what is cut off, for the rounding of float(m))
+142 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+164 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+168 144 if base is None:
+170 145 return _ln(x)
+174 146 return _ln(x) / _ln(base)
+183 153 def log2(x: int | float, /) -> float:
+187 155 if isinstance(x, int):
+189 156 return _log_int(x, 1)
+193 157 return _log2(x)
+199 164 def log10(x: int | float, /) -> float:
+203 166 if isinstance(x, int):
+205 167 return _log_int(x, 2)
+209 168 return _log10(x)
+219 712 def _bit_length(n: int) -> int:
+221 714 return n.bit_length()
+229 46 inf: Final = float("inf")
+237 47 nan: Final = float("nan")
+243 46 inf: Final = float("inf")
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
-22 7 def show(f, *a):
-35 8 try:
-39 9 print(a, f(*a))
-l 36 60
-63 11 print(a, type(e).__name__)
-l 61 67
-68 8 try:
-f 23 69 7 show
-72 14 def main():
+27 7 def show(f, *a):
+32 8 try:
+34 9 print(a, f(*a))
+l 33 39
+40 11 print(a, type(e).__name__)
+l 40 41
+f 28 42 7 show
+45 14 def main():
+50 15 h, two, ten = [math.log, math.log2, math.log10]
+g 66
+67 15 h, two, ten = [math.log, math.log2, math.log10]
+g 77
 78 15 h, two, ten = [math.log, math.log2, math.log10]
-g 93
-94 15 h, two, ten = [math.log, math.log2, math.log10]
-g 99
-100 15 h, two, ten = [math.log, math.log2, math.log10]
-g 105
-106 15 h, two, ten = [math.log, math.log2, math.log10]
-126 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
-152 18 show(h, *args)
-g 153
-154 18 show(h, *args)
-170 19 show(two, 8)
-174 20 show(two, 8.0)
-177 21 show(ten, 10**30)
-181 22 show(ten, "1")
-186 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-g 199
-200 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-224 24 a, b = [9, 3.0]
-231 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
-f 73 496 14 main
-503 15 h, two, ten = [math.log, math.log2, math.log10]
-702 4 import math
-709 28 main()
-f 703 712 1 <module>
-715 4 import math
+g 85
+86 15 h, two, ten = [math.log, math.log2, math.log10]
+95 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
+119 18 show(h, *args)
+g 126
+127 18 show(h, *args)
+137 19 show(two, 8)
+138 20 show(two, 8.0)
+139 21 show(ten, 10**30)
+146 22 show(ten, "1")
+148 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+g 160
+161 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+172 24 a, b = [9, 3.0]
+177 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
+f 46 368 14 main
+375 15 h, two, ten = [math.log, math.log2, math.log10]
+529 4 import math
+535 28 main()
+f 530 536 1 <module>
+540 4 import math

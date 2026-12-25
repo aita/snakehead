@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file global_aug_order.cppm global_aug_order.py
-20 5 class C:
+28 5 class C:
 file global_aug_order.impl.cpp global_aug_order.py
-20 6 def __init__(self, v: int) -> None:
-22 7 self.v = v
-38 13 def bump() -> int:
-40 15 gx = 100
-41 16 return 1
-45 25 def rebind() -> int:
-50 27 gv = C(100)
-52 28 return 1
-f 46 53 25 rebind
-56 37 def rebind_list() -> int:
-61 39 gl = [100]
-62 40 return 1
-f 57 63 37 rebind_list
-66 10 gx: int = 10
-73 19 gx += bump()
-79 20 print(gx)
-82 22 gv: C = C(10)
-85 31 gv.v += rebind()
-93 32 print(gv.v)
-96 34 gl: list[int] = [10]
-98 43 gl[0] += rebind_list()
-107 44 print(gl[0])
-f 67 112 1 <module>
-115 10 gx: int = 10
+23 6 def __init__(self, v: int) -> None:
+25 7 self.v = v
+29 13 def bump() -> int:
+31 15 gx = 100
+32 16 return 1
+36 25 def rebind() -> int:
+40 27 gv = C(100)
+41 28 return 1
+f 37 42 25 rebind
+45 37 def rebind_list() -> int:
+49 39 gl = [100]
+50 40 return 1
+f 46 51 37 rebind_list
+54 10 gx: int = 10
+61 19 gx += bump()
+66 20 print(gx)
+68 22 gv: C = C(10)
+71 31 gv.v += rebind()
+75 32 print(gv.v)
+77 34 gl: list[int] = [10]
+80 43 gl[0] += rebind_list()
+85 44 print(gl[0])
+f 55 88 1 <module>
+92 10 gx: int = 10

@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file union_equal_nested.cppm union_equal_nested.py
-23 6 class R:
+31 6 class R:
 file union_equal_nested.impl.cpp union_equal_nested.py
-g 31
-51 11 ts: list[tuple[int | float, str]] = [(1, "a"), (2.0, "b")]
-59 12 q: tuple[int | float, str] = (2, "b")
-65 13 print(q in ts, ts.index(q), ts.count((1.0, "a")))
-78 14 ds: dict[str, int | float] = {"a": 1, "b": 2.5}
-81 15 es: dict[str, int | float] = {"a": 1.0, "b": 2.5}
-84 16 k: tuple[str, int | float] = ("a", 1.0)
-87 17 v: int | float = 1.0
-90 18 print(ds == es, v in ds.values(), k in ds.items(), R(1, [2]) == R(1.0, [2.0]), R(None, [2]) == R(0, [2]), R(1, ["x"]) in [R(1.0, ["x"])])
-102 19 tt: tuple[int | float, ...] = (1, 2.0)
-105 20 print(v in tt, tt.count(2), tt.index(2))
-122 21 n: int | float | None = None
-125 22 o: int | float | None = 0.0
-128 23 print(n == o, o == 0, n in [o], [1, 2.0] == [1.0, 2], [ds] == [es])
-134 24 a: int | float = 3
-136 25 b: int | float = 3.0
-138 26 print(a == b, a != b, a == 3.0, b == 3)
-143 27 xb: list[bytes | bytearray] = [bytearray(b"a"), b"b"]
-146 28 print(b"a" in xb, xb.count(bytearray(b"b")), xb == [b"a", bytearray(b"b")], b"c" in xb)
-152 29 xf: list[bool | float] = [1.0, False]
-155 30 print(True in xf, xf.count(0.0), xf == [True, 0.0], 0.5 in xf, xf.index(False))
-f 52 179 1 <module>
-182 11 ts: list[tuple[int | float, str]] = [(1, "a"), (2.0, "b")]
+g 32
+38 11 ts: list[tuple[int | float, str]] = [(1, "a"), (2.0, "b")]
+48 12 q: tuple[int | float, str] = (2, "b")
+53 13 print(q in ts, ts.index(q), ts.count((1.0, "a")))
+60 14 ds: dict[str, int | float] = {"a": 1, "b": 2.5}
+64 15 es: dict[str, int | float] = {"a": 1.0, "b": 2.5}
+68 16 k: tuple[str, int | float] = ("a", 1.0)
+71 17 v: int | float = 1.0
+75 18 print(ds == es, v in ds.values(), k in ds.items(), R(1, [2]) == R(1.0, [2.0]), R(None, [2]) == R(0, [2]), R(1, ["x"]) in [R(1.0, ["x"])])
+105 19 tt: tuple[int | float, ...] = (1, 2.0)
+110 20 print(v in tt, tt.count(2), tt.index(2))
+117 21 n: int | float | None = None
+119 22 o: int | float | None = 0.0
+121 23 print(n == o, o == 0, n in [o], [1, 2.0] == [1.0, 2], [ds] == [es])
+128 24 a: int | float = 3
+130 25 b: int | float = 3.0
+132 26 print(a == b, a != b, a == 3.0, b == 3)
+138 27 xb: list[bytes | bytearray] = [bytearray(b"a"), b"b"]
+144 28 print(b"a" in xb, xb.count(bytearray(b"b")), xb == [b"a", bytearray(b"b")], b"c" in xb)
+157 29 xf: list[bool | float] = [1.0, False]
+162 30 print(True in xf, xf.count(0.0), xf == [True, 0.0], 0.5 in xf, xf.index(False))
+f 39 177 1 <module>
+181 11 ts: list[tuple[int | float, str]] = [(1, "a"), (2.0, "b")]

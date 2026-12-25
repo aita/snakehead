@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-65 26 class CacheInfo(NamedTuple):
+70 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
-g 47
+g 48
 file functools_cache_full.cppm functools_cache_full.py
 file functools_cache_full.impl.cpp functools_cache_full.py
-23 6 @lru_cache(maxsize=10000)
-25 8 return x
-33 6 @lru_cache(maxsize=10000)
-f 86 97 6 f
+28 6 @lru_cache(maxsize=10000)
+30 8 return x
+38 6 @lru_cache(maxsize=10000)
+f 90 98 6 f
 119 17 def queue() -> None:
-124 18 d = {i: i for i in range(50000)}
-141 19 k = -1
-143 20 while len(d) > 10:
-146 21 for k in d:
-149 22 break
-151 23 del d[k]
-155 24 d[k] = -1
-156 25 print(k, d)
-161 26 del d[49995]
-164 27 del d[49990]
-167 28 d.popitem()
-170 29 for k in d:
-175 30 print(k, end=" ")
-179 31 d.clear()
-181 32 d[1] = 2
-182 33 print(d)
-f 120 187 17 queue
-190 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
-196 6 @lru_cache(maxsize=10000)
-202 11 s = 0
-203 12 for i in range(80000):
-212 13 s += f(i)
-219 14 print(s, f.cache_info())
-223 15 print(f(79999), f(70000), f(69999), f.cache_info())
-239 36 queue()
-f 191 241 1 <module>
-244 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
+123 18 d = {i: i for i in range(50000)}
+131 19 k = -1
+132 20 while len(d) > 10:
+133 21 for k in d:
+135 22 break
+137 23 del d[k]
+139 24 d[k] = -1
+140 25 print(k, d)
+141 26 del d[49995]
+142 27 del d[49990]
+143 28 d.popitem()
+144 29 for k in d:
+146 30 print(k, end=" ")
+148 31 d.clear()
+149 32 d[1] = 2
+150 33 print(d)
+f 120 151 17 queue
+154 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
+158 6 @lru_cache(maxsize=10000)
+166 11 s = 0
+167 12 for i in range(80000):
+173 13 s += f(i)
+179 14 print(s, f.cache_info())
+181 15 print(f(79999), f(70000), f(69999), f.cache_info())
+190 36 queue()
+f 155 191 1 <module>
+195 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""

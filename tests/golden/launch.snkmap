@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file launch.cppm launch/__init__.py
 file launch.impl.cpp launch/__init__.py
-21 4 print("launch: __init__ runs first")
+23 4 print("launch: __init__ runs first")
 28 5 STEPS: list[str] = ["init"]
-f 22 29 1 <module>
-32 4 print("launch: __init__ runs first")
+f 24 29 1 <module>
+33 4 print("launch: __init__ runs first")
 file launch.parts.cppm launch/parts.py
 file launch.parts.impl.cpp launch/parts.py
-19 5 def describe(n: int) -> str:
+21 5 def describe(n: int) -> str:
 26 6 return "part " + str(n)
-f 20 31 5 describe
-34 2 print("launch.parts: loaded")
-f 35 40 1 <module>
+f 22 28 5 describe
+31 2 print("launch.parts: loaded")
+f 32 36 1 <module>
 file launch.snk_u_main.cppm launch/__main__.py
 0 13 main()
 file launch.snk_u_main.impl.cpp launch/__main__.py
 0 13 main()
-22 6 def main() -> None:
-27 7 from launch.parts import describe
+26 6 def main() -> None:
+30 7 from launch.parts import describe
 32 8 import launch
-35 9 print(describe(2), launch.STEPS)
-f 23 40 6 main
-43 1 """The program's first module (python -m launch): the package's __init__.py has run before
-51 3 print("launch.__main__: starts")
-f 44 53 1 <module>
-56 1 """The program's first module (python -m launch): the package's __init__.py has run before
-70 6 def main() -> None:
-75 13 main()
+34 9 print(describe(2), launch.STEPS)
+f 27 36 6 main
+39 1 """The program's first module (python -m launch): the package's __init__.py has run before
+44 3 print("launch.__main__: starts")
+f 40 45 1 <module>
+49 1 """The program's first module (python -m launch): the package's __init__.py has run before
+63 6 def main() -> None:
+68 13 main()

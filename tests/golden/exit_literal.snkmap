@@ -1,46 +1,45 @@
 snakehead-sourcemap 1
 file exit_literal.cppm exit_literal.py
-21 6 class Quiet:
-35 14 class Loud:
+28 6 class Quiet:
+42 14 class Loud:
 file exit_literal.impl.cpp exit_literal.py
-21 7 def __enter__(self) -> None:
-24 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-26 11 return True
-39 15 def __enter__(self) -> None:
-42 18 def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-47 19 print("out")
-48 20 return False
-f 43 49 18 __exit__
-60 23 def after() -> int:
-72 24 y = 1
-74 25 with Quiet():
-81 26 y = int("a")
-86 27 return 5
-l 78 88
-92 25 with Quiet():
-95 28 return y + 1
-f 61 96 23 after
-99 31 def narrowed() -> str:
-109 32 x: int | None = None
-111 33 with Quiet():
-118 34 print(int("b"))
-126 35 x = 1
-l 115 128
-130 33 with Quiet():
-132 36 return "none" if x is None else str(x + 1)
-f 100 145 31 narrowed
-148 39 def loud(text: str) -> int:
-160 40 with Loud():
-167 41 return int(text)
-l 164 173
-175 40 with Loud():
-f 149 177 39 loud
-180 44 print(after(), narrowed(), loud("3"))
-202 45 try:
-205 46 loud("c")
-l 203 207
-211 48 print(e)
-l 208 220
-221 45 try:
-f 181 222 1 <module>
-225 44 print(after(), narrowed(), loud("3"))
+26 7 def __enter__(self) -> None:
+29 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
+31 11 return True
+35 15 def __enter__(self) -> None:
+38 18 def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
+42 19 print("out")
+43 20 return False
+f 39 44 18 __exit__
+47 23 def after() -> int:
+56 24 y = 1
+57 25 with Quiet():
+61 26 y = int("a")
+63 27 return 5
+l 59 65
+69 25 with Quiet():
+72 28 return y + 1
+f 48 73 23 after
+76 31 def narrowed() -> str:
+83 32 x: int | None = None
+84 33 with Quiet():
+88 34 print(int("b"))
+90 35 x = 1
+l 86 91
+93 33 with Quiet():
+95 36 return "none" if x is None else str(x + 1)
+f 77 103 31 narrowed
+106 39 def loud(text: str) -> int:
+114 40 with Loud():
+118 41 return int(text)
+l 116 120
+122 40 with Loud():
+f 107 124 39 loud
+127 44 print(after(), narrowed(), loud("3"))
+138 45 try:
+139 46 loud("c")
+l 139 140
+142 48 print(e)
+l 141 144
+f 128 145 1 <module>
+149 44 print(after(), narrowed(), loud("3"))

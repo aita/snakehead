@@ -1,57 +1,57 @@
 snakehead-sourcemap 1
 file score.cppm score.py
-19 37 class Board:
-35 21 def ticker(n: int) -> Iterator[int]:
-67 29 def bump() -> None:
+26 37 class Board:
+42 21 def ticker(n: int) -> Iterator[int]:
+75 29 def bump() -> None:
 file score.impl.cpp score.py
-29 38 def reset(self) -> None:
-34 40 SCORE = 0
-35 41 HISTORY = [0]
-f 30 36 38 reset
-53 23 for _ in range(n):
-63 24 TICKS += 1
-66 25 yield TICKS
-c 42 80 21 ticker
-123 10 def add(n: int) -> None:
-125 12 SCORE += n
-127 13 HISTORY.append(SCORE)
-131 16 def rename(s: str) -> None:
-133 18 NAME = s
-136 29 def bump() -> None:
-138 31 TICKS += 10
-145 28 def counter() -> int:
-150 29 def bump() -> None:
-153 33 bump()
-156 34 return TICKS
-f 146 157 28 counter
-160 4 SCORE = 0
-166 5 HISTORY: list[int] = []
-168 6 NAME = "none"
-169 7 TICKS = 0
-f 161 170 1 <module>
-173 4 SCORE = 0
+24 38 def reset(self) -> None:
+28 40 SCORE = 0
+29 41 HISTORY = [0]
+f 25 30 38 reset
+45 23 for _ in range(n):
+49 24 TICKS += 1
+52 25 yield TICKS
+c 36 61 21 ticker
+88 10 def add(n: int) -> None:
+90 12 SCORE += n
+92 13 HISTORY.append(SCORE)
+96 16 def rename(s: str) -> None:
+98 18 NAME = s
+101 29 def bump() -> None:
+103 31 TICKS += 10
+108 28 def counter() -> int:
+112 29 def bump() -> None:
+114 33 bump()
+115 34 return TICKS
+f 109 116 28 counter
+119 4 SCORE = 0
+124 5 HISTORY: list[int] = []
+125 6 NAME = "none"
+126 7 TICKS = 0
+f 120 127 1 <module>
+131 4 SCORE = 0
 file globals.cppm globals.py
 0 28 main()
 file globals.impl.cpp globals.py
 0 28 main()
-21 9 def double() -> None:
-23 11 LOCAL = LOCAL * 2
-27 14 def main() -> None:
-37 15 add(3)
-39 16 add(4)
-40 17 score.rename("hero")
-41 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
-45 19 score.Board().reset()
-48 20 print(score.SCORE, score.HISTORY, HISTORY)
-52 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-77 22 double()
-78 23 double()
-79 24 print(LOCAL)
-f 28 82 14 main
-85 3 import score
-93 4 from score import HISTORY, NAME, SCORE, add, ticker
-96 6 LOCAL = 1
-f 86 97 1 <module>
-100 3 import score
-119 14 def main() -> None:
-124 28 main()
+23 9 def double() -> None:
+25 11 LOCAL = LOCAL * 2
+29 14 def main() -> None:
+36 15 add(3)
+37 16 add(4)
+38 17 score.rename("hero")
+39 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
+41 19 score.Board().reset()
+42 20 print(score.SCORE, score.HISTORY, HISTORY)
+44 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
+55 22 double()
+56 23 double()
+57 24 print(LOCAL)
+f 30 58 14 main
+61 3 import score
+66 4 from score import HISTORY, NAME, SCORE, add, ticker
+70 6 LOCAL = 1
+f 62 71 1 <module>
+75 3 import score
+94 14 def main() -> None:
+99 28 main()

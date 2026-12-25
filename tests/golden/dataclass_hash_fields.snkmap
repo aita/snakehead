@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file dataclass_hash_fields.cppm dataclass_hash_fields.py
-82 11 class K:
-100 30 class P:
+89 11 class K:
+107 30 class P:
 133 39 class T:
 156 45 class N:
-176 50 class S:
+178 50 class S:
 file dataclass_hash_fields.impl.cpp dataclass_hash_fields.py
-g 45
+g 37
+g 51
+g 63
 g 75
-g 100
-g 124
-142 12 def __init__(self, x: int) -> None:
-144 13 self.x = x
-148 15 def __hash__(self) -> int:
-151 16 LOG.append(1000 + self.x)
-152 17 return self.x % 2
-156 19 def __eq__(self, o: object) -> bool:
-159 21 LOG.append(self.x * 100 + o.x)
-160 22 return self.x == o.x
-164 54 def main() -> None:
-169 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
-188 56 print(LOG)
-191 57 LOG.clear()
-194 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
-203 59 LOG.clear()
-205 60 t = {T(i, K(i % 3)): i for i in range(12)}
-220 61 print(len(t), LOG)
-224 62 LOG.clear()
-226 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
-241 64 print(len(n), LOG)
-245 65 LOG.clear()
-247 66 s = {S(p) for p in d}
-260 67 print(len(s), LOG)
-264 68 LOG.clear()
-f 165 266 54 main
-269 26 LOG: list[int] = []
-276 71 main()
-f 270 278 1 <module>
-281 26 LOG: list[int] = []
+81 12 def __init__(self, x: int) -> None:
+83 13 self.x = x
+87 15 def __hash__(self) -> int:
+90 16 LOG.append(1000 + self.x)
+91 17 return self.x % 2
+95 19 def __eq__(self, o: object) -> bool:
+98 21 LOG.append(self.x * 100 + o.x)
+99 22 return self.x == o.x
+103 54 def main() -> None:
+107 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
+119 56 print(LOG)
+120 57 LOG.clear()
+122 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
+127 59 LOG.clear()
+128 60 t = {T(i, K(i % 3)): i for i in range(12)}
+137 61 print(len(t), LOG)
+138 62 LOG.clear()
+139 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
+149 64 print(len(n), LOG)
+150 65 LOG.clear()
+151 66 s = {S(p) for p in d}
+157 67 print(len(s), LOG)
+158 68 LOG.clear()
+f 104 159 54 main
+162 26 LOG: list[int] = []
+168 71 main()
+f 163 169 1 <module>
+173 26 LOG: list[int] = []

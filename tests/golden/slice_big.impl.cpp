@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is its IndexError.
+// A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is its
+//         IndexError.
 module;
 
 #include <cstdint>
@@ -18,464 +19,259 @@ import snakehead;
 
 namespace snk::slice_big {
 
+using py::Exception, py::IndexError, py::OverflowError, py::bytearray, py::bytes, py::list, py::str,
+        py::tuple_of;
+
+constexpr const char* snk_file_ = "slice_big.py";
+
 // L4: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "slice_big.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                            3, 3,
-                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::list<snakehead::Int> xs{1, 2, 3, 4, 5};
-    snakehead::str s = "héllo";
-    snakehead::str a = "hello";
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::str, snakehead::bytes, snakehead::bytearray,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::str, snakehead::bytes, snakehead::bytearray);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::shadow::root<2>(snk_roots_, s);
-    snakehead::shadow::root<3>(snk_roots_, a);
-    snakehead::bytes b = snakehead::bytes_literal<"hello">();
-    snakehead::shadow::root<4>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::print(xs.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     xs.slice(0, big),
-                     xs.slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     xs.slice(0, -big), xs.slice(-big, big));
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::print(s.slice(big, snakehead::len(s)), s.slice(0, big),
-                     s.slice(-big, snakehead::len(s)), s.slice(0, -big), a.slice(-big, big),
-                     a.slice(big, snakehead::len(a)));
-    snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::print(b.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     b.slice(0, big),
-                     b.slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     b.slice(0, -big));
-    snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray ba = snakehead::bytearray::of_view(b);
-    snakehead::shadow::root<5>(snk_roots_, ba);
-    snakehead::shadow::root<4>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::print(ba.slice(big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     ba.slice(0, big),
-                     ba.slice(-big, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                     ba.slice(0, -big));
-    snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 4, void);
+
+    Int big =
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
+    list<Int> xs{1, 2, 3, 4, 5};
+    str s = "héllo";
+    str a = "hello";
+            SNK_ROOTS(big, xs, s, a, (bytes) b, (bytearray) ba, (list<Int>) tmp_1,
+                    (list<Int>) tmp_2, (str) tmp_3, (str) tmp_4, (bytes) tmp_5, (bytearray) tmp_6);
+    bytes b = py::bytes_literal<"hello">();  SNK_KEEP(b); SNK_GC();
+    py::print(xs.slice(big, py::int_constant<std::int64_t{9223372036854775807}>()),
+            xs.slice(0, big), xs.slice(-big, py::int_constant<std::int64_t{9223372036854775807}>()),
+            xs.slice(0, -big), xs.slice(-big, big));  SNK_KEEP(big); SNK_CHECK_GC(10);
+    py::print(s.slice(big, py::len(s)), s.slice(0, big), s.slice(-big, py::len(s)),
+            s.slice(0, -big), a.slice(-big, big), a.slice(big, py::len(a)));
+            SNK_KEEP(big); SNK_DROP(a); SNK_CHECK_GC(11);
+    py::print(b.slice(big, py::int_constant<std::int64_t{9223372036854775807}>()), b.slice(0, big),
+            b.slice(-big, py::int_constant<std::int64_t{9223372036854775807}>()), b.slice(0, -big));
+            SNK_KEEP(big); SNK_GC();
+    bytearray ba = bytearray::of_view(b);  SNK_KEEP(ba, b); SNK_GC();
+    py::print(ba.slice(big, py::int_constant<std::int64_t{9223372036854775807}>()),
+            ba.slice(0, big), ba.slice(-big, py::int_constant<std::int64_t{9223372036854775807}>()),
+            ba.slice(0, -big));  SNK_KEEP(big); SNK_GC();
     // L15: print(xs[::big], xs[::-big], s[::big], s[::-big], b[::big], ba[::-big])
-    snakehead::list<snakehead::Int> tmp_1 = xs.slice(nullptr, nullptr, big);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> tmp_2 = xs.slice(nullptr, nullptr, -big);
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_3 = s.slice(nullptr, nullptr, big);
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_4 = s.slice(nullptr, nullptr, -big);
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = b.slice(nullptr, nullptr, big);
-    snakehead::shadow::root<10>(snk_roots_, tmp_5);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray tmp_6 = ba.slice(nullptr, nullptr, -big);
-    snakehead::shadow::root<11>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
-    snakehead::shadow::root<10>(snk_roots_, tmp_5);
-    snakehead::shadow::root<11>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    xs.erase_slice(big, nullptr);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    xs.set_slice(big, nullptr, snakehead::list<snakehead::Int>{6});
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    xs.set_slice(-big, 0, snakehead::list<snakehead::Int>{0});
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(xs);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    list<Int> tmp_1 = xs.slice(nullptr, nullptr, big);  SNK_KEEP(tmp_1, big); SNK_CHECK_GC(15);
+    list<Int> tmp_2 = xs.slice(nullptr, nullptr, -big);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    str tmp_3 = s.slice(nullptr, nullptr, big);  SNK_KEEP(tmp_3, big); SNK_CHECK_GC(15);
+    str tmp_4 = s.slice(nullptr, nullptr, -big);  SNK_KEEP(tmp_4); SNK_DROP(s); SNK_CHECK_GC(15);
+    bytes tmp_5 = b.slice(nullptr, nullptr, big);
+            SNK_KEEP(tmp_5, big); SNK_DROP(b); SNK_CHECK_GC(15);
+    bytearray tmp_6 = ba.slice(nullptr, nullptr, -big);
+            SNK_KEEP(tmp_6); SNK_DROP(ba); SNK_CHECK_GC(15);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(15);
+    xs.erase_slice(big, nullptr);  SNK_KEEP(big); SNK_CHECK_GC(16);
+    xs.set_slice(big, nullptr, list<Int>{6});  SNK_KEEP(big); SNK_CHECK_GC(17);
+    xs.set_slice(-big, 0, list<Int>{0});  SNK_CHECK_GC(18);
+    py::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(19);
 }
 
 // L22: def more() -> None:
 void more()
 {
-    static constexpr snakehead::Function fn_{"more", "slice_big.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                            3, 3,
-                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::bytearray, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::bytearray, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<2>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
+    SNK_DEF("more", 22, void);
+
+    Int big =
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
+    list<Int> xs{1, 2, 3};
+            SNK_ROOTS(big, xs, (bytearray) ba, (list<Int>) tmp_1, (list<Int>) tmp_2,
+                    (list<Int>) tmp_3, (str) tmp_4, (bytearray) tmp_5, (str) snk_u);
+    bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::int64_t top = std::int64_t{9223372036854775807};
     // L27: print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
-    snakehead::list<snakehead::Int> tmp_1 = xs.slice(2, nullptr, top);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> tmp_2 = xs.slice(0, nullptr, -top);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> tmp_3 = xs.slice(2, nullptr, big);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_4 = snakehead::str("abc").slice(1, nullptr, big);
-    snakehead::shadow::root<6>(snk_roots_, tmp_4);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray tmp_5 = ba.slice(2, nullptr, top);
-    snakehead::shadow::root<7>(snk_roots_, tmp_5);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    snakehead::shadow::root<6>(snk_roots_, tmp_4);
-    snakehead::shadow::root<7>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ba.set_slice(1, nullptr, big, snakehead::bytes_literal<"z">());
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    xs.set_slice(1, nullptr, big, snakehead::list<snakehead::Int>{9});
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::print(xs, ba);
-    snakehead::shadow::root<2>(snk_roots_, ba);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    xs.erase_slice(0, nullptr, big);
-    snakehead::shadow::root<0>(snk_roots_, big);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    ba.erase_slice(0, nullptr, -big);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    snakehead::print(xs, ba);
-    snakehead::shadow::root<2>(snk_roots_, ba);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    for (std::int64_t k = 0; k < 10; k++) {
-        snakehead::shadow::safe_point();
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                if (k == 0) {
-                    xs.insert(big, 1);
-                    snakehead::shadow::root<0>(snk_roots_, big);
-                    SNK_CHECK(37);
-                } else if (k == 1) {
-                    xs.pop(big);
-                    snakehead::shadow::root<0>(snk_roots_, big);
-                    SNK_CHECK(39);
-                } else if (k == 2) {
-                    SNK_REQUIRE(xs.put(big, 1), 41);
-                } else if (k == 3) {
-                    // L43: print(xs[-big])
-                    snakehead::Int item_1{};
-                    SNK_REQUIRE(xs.item(-big, item_1), 43);
-                    snakehead::print(item_1);
-                    SNK_CHECK(43);
-                } else if (k == 4) {
-                    ba.insert(big, 1);
-                    snakehead::shadow::root<0>(snk_roots_, big);
-                    SNK_CHECK(45);
-                } else if (k == 5) {
-                    ba.pop(-big);
-                    SNK_CHECK(47);
-                } else if (k == 6) {
-                    SNK_REQUIRE(ba.put(big, 1), 49);
-                } else if (k == 7) {
-                    // L51: print(ba[big])
-                    snakehead::Int item_2{};
-                    SNK_REQUIRE(ba.item(big, item_2), 51);
-                    snakehead::print(item_2);
-                    SNK_CHECK(51);
-                } else if (k == 8) {
-                    xs.erase(big);
-                    snakehead::shadow::root<0>(snk_roots_, big);
-                    SNK_CHECK(53);
-                } else {
-                    ba.erase(big);
-                    snakehead::shadow::root<0>(snk_roots_, big);
-                    SNK_CHECK(55);
-                }
-            },
-            snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::IndexError>([&](snakehead::Exception* e) {
-                SNK_FRAME(void);
-                // L57: print(k, type(e).__name__, e)
-                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                snakehead::shadow::root<8>(snk_roots_, snk_u);
-                snakehead::str tmp_6 = snakehead::exception_str(e);
-                SNK_CHECK(57);
-                snakehead::print(k, snk_u, tmp_6);
-                snakehead::shadow::root<8>(snk_roots_, snk_u);
-                snakehead::shadow::unroot<8>(snk_roots_);
-                SNK_CHECK(57);
-            }));
-        SNK_PASS
-        xs.append(snakehead::small(k));
-        ba.append(snakehead::small(k));
-        SNK_CHECK(59);
+    list<Int> tmp_1 = xs.slice(2, nullptr, top);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    list<Int> tmp_2 = xs.slice(0, nullptr, -top);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+    list<Int> tmp_3 = xs.slice(2, nullptr, big);  SNK_KEEP(tmp_3, big); SNK_CHECK_GC(27);
+    str tmp_4 = str("abc").slice(1, nullptr, big);  SNK_KEEP(tmp_4, big); SNK_CHECK_GC(27);
+    bytearray tmp_5 = ba.slice(2, nullptr, top);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(27);
+    ba.set_slice(1, nullptr, big, py::bytes_literal<"z">());  SNK_KEEP(big); SNK_CHECK_GC(28);
+    xs.set_slice(1, nullptr, big, list<Int>{9});  SNK_KEEP(big); SNK_CHECK_GC(29);
+    py::print(xs, ba);  SNK_KEEP(ba, xs); SNK_CHECK_GC(30);
+    xs.erase_slice(0, nullptr, big);  SNK_KEEP(big); SNK_CHECK_GC(31);
+    ba.erase_slice(0, nullptr, -big);  SNK_CHECK_GC(32);
+    py::print(xs, ba);  SNK_KEEP(ba, xs); SNK_CHECK_GC(33);
+    for (std::int64_t k = 0; k < 10; k++) {  SNK_GC();
+        SNK_TRY {
+            if (k == 0) {
+                xs.insert(big, 1);  SNK_KEEP(big); SNK_CHECK(37);
+            } else if (k == 1) {
+                xs.pop(big);  SNK_KEEP(big); SNK_CHECK(39);
+            } else if (k == 2) {
+                SNK_REQUIRE(xs.put(big, 1), 41);
+            } else if (k == 3) {
+                // L43: print(xs[-big])
+                Int item_1{};
+                SNK_REQUIRE(xs.item(-big, item_1), 43);
+                py::print(item_1);  SNK_CHECK(43);
+            } else if (k == 4) {
+                ba.insert(big, 1);  SNK_KEEP(big); SNK_CHECK(45);
+            } else if (k == 5) {
+                ba.pop(-big);  SNK_CHECK(47);
+            } else if (k == 6) {
+                SNK_REQUIRE(ba.put(big, 1), 49);
+            } else if (k == 7) {
+                // L51: print(ba[big])
+                Int item_2{};
+                SNK_REQUIRE(ba.item(big, item_2), 51);
+                py::print(item_2);  SNK_CHECK(51);
+            } else if (k == 8) {
+                xs.erase(big);  SNK_KEEP(big); SNK_CHECK(53);
+            } else {
+                ba.erase(big);  SNK_KEEP(big); SNK_CHECK(55);
+            }
+        } SNK_EXCEPT_OF(Exception, (OverflowError, IndexError), e) {
+            // L57: print(k, type(e).__name__, e)
+            str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+            str tmp_6 = py::exception_str(e);  SNK_CHECK(57);
+            py::print(k, snk_u, tmp_6);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(57);
+        } SNK_END_TRY
+        xs.append(py::small(k));
+        ba.append(py::small(k));  SNK_CHECK(59);
     }
-    snakehead::print(xs, ba);
-    snakehead::shadow::root<2>(snk_roots_, ba);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
+    py::print(xs, ba);  SNK_KEEP(ba, xs); SNK_DROP(ba, xs); SNK_CHECK_GC(60);
 }
 
 // L63: def index(k: int) -> None:
-void index(snakehead::Int k)
+void index(Int k)
 {
-    static constexpr snakehead::Function fn_{"index", "slice_big.py", 63};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                            3, 3,
-                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::str s = "abc";
-    snakehead::str u = "héé";
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytearray,
-              snakehead::tuple_of<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
-              char32_t, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, big);
-    snakehead::shadow::root<2>(snk_roots_, xs);
-    snakehead::shadow::root<3>(snk_roots_, s);
-    snakehead::shadow::root<4>(snk_roots_, u);
-    snakehead::bytes b = snakehead::bytes_literal<"abc">();
-    snakehead::shadow::root<5>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
-    snakehead::shadow::root<6>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> t = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1,
-                                                                                                                              2,
-                                                                                                                              3};
-    snakehead::tuple_of<snakehead::Int> vt = snakehead::tuple_of<snakehead::Int>{1, 2, 3};
-    snakehead::shadow::root<7>(snk_roots_, vt);
-    snakehead::list<snakehead::Int> ns{big, -big};
-    snakehead::shadow::root<8>(snk_roots_, ns);
-    for (snakehead::Int i : ns) {
-        snakehead::shadow::root<9>(snk_roots_, i);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(73);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                if (k == 0) {
-                    // L76: print(xs[i])
-                    snakehead::Int item_1{};
-                    SNK_REQUIRE(xs.item(i, item_1), 76);
-                    snakehead::print(item_1);
-                    SNK_CHECK(76);
-                } else if (k == 1) {
-                    SNK_REQUIRE(xs.put(i, 1), 78);
-                } else if (k == 2) {
-                    xs.erase(i);
-                    snakehead::shadow::root<9>(snk_roots_, i);
-                    SNK_CHECK(80);
-                } else if (k == 3) {
-                    // L82: print(s[i])
-                    snakehead::str item_2{};
-                    SNK_REQUIRE(s.item(i, item_2), 82);
-                    snakehead::print(item_2);
-                    SNK_CHECK(82);
-                } else if (k == 4) {
-                    // L84: print(u[i])
-                    snakehead::str item_3{};
-                    SNK_REQUIRE(u.item(i, item_3), 84);
-                    snakehead::print(item_3);
-                    SNK_CHECK(84);
-                } else if (k == 5) {
-                    // L86: print(b[i])
-                    snakehead::Int item_4{};
-                    SNK_REQUIRE(b.item(i, item_4), 86);
-                    snakehead::print(item_4);
-                    SNK_CHECK(86);
-                } else if (k == 6) {
-                    // L88: print(ba[i])
-                    snakehead::Int item_5{};
-                    SNK_REQUIRE(ba.item(i, item_5), 88);
-                    snakehead::print(item_5);
-                    SNK_CHECK(88);
-                } else if (k == 7) {
-                    SNK_REQUIRE(ba.put(i, 1), 90);
-                } else if (k == 8) {
-                    ba.erase(i);
-                    snakehead::shadow::root<9>(snk_roots_, i);
-                    SNK_CHECK(92);
-                } else if (k == 9) {
-                    // L94: print(vt[i])
-                    snakehead::Int item_6{};
-                    SNK_REQUIRE(vt.item(i, item_6), 94);
-                    snakehead::print(item_6);
-                    SNK_CHECK(94);
-                } else if (k == 10) {
-                    // L96: xs[i] += 1
-                    snakehead::Int item_7{};
-                    SNK_REQUIRE(xs.item(i, item_7), 96);
-                    SNK_REQUIRE(xs.put(i, item_7 + 1), 96);
-                } else if (k == 11) {
-                    snakehead::print(-1);
-                } else if (k == 12) {
-                    xs.pop(i);
-                    snakehead::shadow::root<9>(snk_roots_, i);
-                    SNK_CHECK(100);
-                } else if (k == 13) {
-                    xs.insert(i, 1);
-                    snakehead::shadow::root<9>(snk_roots_, i);
-                    SNK_CHECK(102);
-                } else if (k == 14) {
-                    ba.pop(i);
-                    snakehead::shadow::root<9>(snk_roots_, i);
-                    SNK_CHECK(104);
-                } else if (k == 15) {
-                    ba.insert(i, 1);
-                    snakehead::shadow::root<9>(snk_roots_, i);
-                    SNK_CHECK(106);
-                } else if (k == 16) {
-                    // L108: ba[i] += 1
-                    snakehead::Int item_8{};
-                    SNK_REQUIRE(ba.item(i, item_8), 108);
-                    SNK_REQUIRE(ba.put(i, item_8 + 1), 108);
-                } else if (k == 17) {
-                    // L110: print(s[i] == "a")
-                    char32_t code_1{};
-                    snakehead::shadow::root<10>(snk_roots_, code_1);
-                    SNK_REQUIRE(s.code(i, code_1), 110);
-                    snakehead::print(code_1 == U'a');
-                    snakehead::shadow::unroot<10>(snk_roots_);
-                } else {
-                    snakehead::print(3);
-                }
-            },
-            snakehead::except_as<snakehead::Exception, snakehead::IndexError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                SNK_FRAME(void);
-                // L114: print(k, type(e).__name__, e)
-                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                snakehead::shadow::root<11>(snk_roots_, snk_u);
-                snakehead::str tmp_1 = snakehead::exception_str(e);
-                SNK_CHECK(114);
-                snakehead::print(k, snk_u, tmp_1);
-                snakehead::shadow::root<0>(snk_roots_, k);
-                snakehead::shadow::root<11>(snk_roots_, snk_u);
-                snakehead::shadow::unroot<11>(snk_roots_);
-                SNK_CHECK(114);
-            }));
-        SNK_PASS
+    SNK_DEF("index", 63, void);
+
+    Int big =
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
+    list<Int> xs{1, 2, 3};
+    str s = "abc";
+    str u = "héé";
+            SNK_ROOTS(k, big, xs, s, u, (bytes) b, (bytearray) ba, (tuple_of<Int>) vt,
+                    (list<Int>) ns, (Int) i, (char32_t) code_1, (str) snk_u);
+    bytes b = py::bytes_literal<"abc">();  SNK_KEEP(b); SNK_GC();
+    bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
+    std::tuple<Int, Int, Int> t = std::tuple<Int, Int, Int>{1, 2, 3};
+    tuple_of<Int> vt = tuple_of<Int>{1, 2, 3};  SNK_KEEP(vt);
+    list<Int> ns{big, -big};  SNK_KEEP(ns);
+    for (Int i : ns) {  SNK_KEEP(i); SNK_GC_POLL(73);
+        SNK_TRY {
+            if (k == 0) {
+                // L76: print(xs[i])
+                Int item_1{};
+                SNK_REQUIRE(xs.item(i, item_1), 76);
+                py::print(item_1);  SNK_CHECK(76);
+            } else if (k == 1) {
+                SNK_REQUIRE(xs.put(i, 1), 78);
+            } else if (k == 2) {
+                xs.erase(i);  SNK_KEEP(i); SNK_CHECK(80);
+            } else if (k == 3) {
+                // L82: print(s[i])
+                str item_2{};
+                SNK_REQUIRE(s.item(i, item_2), 82);
+                py::print(item_2);  SNK_CHECK(82);
+            } else if (k == 4) {
+                // L84: print(u[i])
+                str item_3{};
+                SNK_REQUIRE(u.item(i, item_3), 84);
+                py::print(item_3);  SNK_CHECK(84);
+            } else if (k == 5) {
+                // L86: print(b[i])
+                Int item_4{};
+                SNK_REQUIRE(b.item(i, item_4), 86);
+                py::print(item_4);  SNK_CHECK(86);
+            } else if (k == 6) {
+                // L88: print(ba[i])
+                Int item_5{};
+                SNK_REQUIRE(ba.item(i, item_5), 88);
+                py::print(item_5);  SNK_CHECK(88);
+            } else if (k == 7) {
+                SNK_REQUIRE(ba.put(i, 1), 90);
+            } else if (k == 8) {
+                ba.erase(i);  SNK_KEEP(i); SNK_CHECK(92);
+            } else if (k == 9) {
+                // L94: print(vt[i])
+                Int item_6{};
+                SNK_REQUIRE(vt.item(i, item_6), 94);
+                py::print(item_6);  SNK_CHECK(94);
+            } else if (k == 10) {
+                // L96: xs[i] += 1
+                Int item_7{};
+                SNK_REQUIRE(xs.item(i, item_7), 96);
+                SNK_REQUIRE(xs.put(i, item_7 + 1), 96);
+            } else if (k == 11) {
+                py::print(-1);
+            } else if (k == 12) {
+                xs.pop(i);  SNK_KEEP(i); SNK_CHECK(100);
+            } else if (k == 13) {
+                xs.insert(i, 1);  SNK_KEEP(i); SNK_CHECK(102);
+            } else if (k == 14) {
+                ba.pop(i);  SNK_KEEP(i); SNK_CHECK(104);
+            } else if (k == 15) {
+                ba.insert(i, 1);  SNK_KEEP(i); SNK_CHECK(106);
+            } else if (k == 16) {
+                // L108: ba[i] += 1
+                Int item_8{};
+                SNK_REQUIRE(ba.item(i, item_8), 108);
+                SNK_REQUIRE(ba.put(i, item_8 + 1), 108);
+            } else if (k == 17) {
+                // L110: print(s[i] == "a")
+                char32_t code_1{};  SNK_KEEP(code_1);
+                SNK_REQUIRE(s.code(i, code_1), 110);
+                py::print(code_1 == U'a');  SNK_DROP(code_1);
+            } else {
+                py::print(3);
+            }
+        } SNK_EXCEPT_OF(Exception, (IndexError, OverflowError), e) {
+            // L114: print(k, type(e).__name__, e)
+            str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+            str tmp_1 = py::exception_str(e);  SNK_CHECK(114);
+            py::print(k, snk_u, tmp_1);  SNK_KEEP(k, snk_u); SNK_DROP(snk_u); SNK_CHECK(114);
+        } SNK_END_TRY
     }
 }
 
 // slice_big.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "slice_big.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::slice_big::main();
-    SNK_CHECK(118);
-    snakehead::shadow::safe_point();
-    ::snk::slice_big::more();
-    SNK_CHECK(119);
-    for (std::int64_t k_i_1 = 0; k_i_1 < 19; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(120);
-        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 19, 1);
-        for (; k_i_1 < k_i_1_end_1; k_i_1++) {
-            snakehead::shadow::safe_point();
-            ::snk::slice_big::k = k_i_1;
-            ::snk::slice_big::snk_h_set_k = true;
+    SNK_DEF("<module>", 1, void);
+
+    slice_big::main();  SNK_CHECK_GC(118);
+    slice_big::more();  SNK_CHECK(119);
+    for (std::int64_t k_i_1 = 0; k_i_1 < 19; ) {  SNK_GC_POLL(120);
+        const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 19, 1);
+        for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
+            slice_big::k = k_i_1;
+            slice_big::snk_h_set_k = true;
             // L121: index(k)
-            snakehead::Int k_1 = ::snk::slice_big::k;
-            ::snk::slice_big::index(k_1);
-            SNK_CHECK(121);
+            Int k_1 = slice_big::k;
+            slice_big::index(k_1);  SNK_CHECK(121);
         }
     }
 }
 
-// The module's initialisation (slice_big.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (slice_big.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -483,8 +279,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::slice_big::snk_h_init();
-    SNK_CHECK(118);
+
+    slice_big::snk_h_init();  SNK_CHECK(118);
 }
 
 }  // namespace snk::slice_big

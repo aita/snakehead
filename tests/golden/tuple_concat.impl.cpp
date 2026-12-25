@@ -21,73 +21,38 @@ import snakehead;
 
 namespace snk::tuple_concat {
 
+using py::Int, py::str;
+
+constexpr const char* snk_file_ = "tuple_concat.py";
+
 // L8: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "tuple_concat.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{1, 2};
-    std::pair<snakehead::Int, snakehead::Int> q = std::pair<snakehead::Int, snakehead::Int>{3, 4};
-    SNK_ROOTS(depth_.context(), std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Int,
-              snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int>, std::pair<snakehead::str, snakehead::str>, std::tuple<snakehead::Int,
-              snakehead::Int, snakehead::Int>, std::pair<bool, snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, q);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> r = snakehead::tuple_concat(p,
-                                                                                                           q);
-    snakehead::shadow::root<2>(snk_roots_, r);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, q);
-    snakehead::shadow::safe_point();
-    snakehead::print(r, std::get<0>(r), std::get<3>(r));
-    snakehead::shadow::root<2>(snk_roots_, r);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::pair<snakehead::Int, snakehead::Int>{2, 3}),
-                     snakehead::tuple_concat(std::tuple<>{}, std::tuple<snakehead::Int>{5}),
-                     snakehead::tuple_concat(std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::tuple<>{}),
-                     snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
-                     snakehead::tuple_concat(std::tuple<>{}, std::tuple<>{}));
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    std::pair<snakehead::str, snakehead::str> names = std::pair<snakehead::str, snakehead::str>{"a",
-                                                                                                "b"};
-    snakehead::shadow::root<3>(snk_roots_, names);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> nums = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{10,
-                                                                                                                                 20,
-                                                                                                                                 30};
-    snakehead::shadow::root<4>(snk_roots_, nums);
-    snakehead::print(snakehead::tuple_concat(names, nums),
-                     std::get<2>(snakehead::tuple_concat(names, nums)),
-                     std::get<3>(snakehead::tuple_concat(names, nums)));
-    snakehead::shadow::root<3>(snk_roots_, names);
-    snakehead::shadow::root<4>(snk_roots_, nums);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::tuple_concat(snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
-                                             std::pair<snakehead::Int, snakehead::Int>{3, 4}));
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::print(std::get<1>(snakehead::tuple_concat(p, q)),
-                     std::get<2>(snakehead::tuple_concat(p, q)));
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, q);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    std::pair<bool, snakehead::str> t = std::pair<bool, snakehead::str>{true, "x"};
-    snakehead::shadow::root<5>(snk_roots_, t);
-    snakehead::print(snakehead::tuple_concat(t, std::tuple<double>{1.5}), t);
-    snakehead::shadow::root<5>(snk_roots_, t);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 8, void);
+
+    std::pair<Int, Int> p = std::pair<Int, Int>{1, 2};
+    std::pair<Int, Int> q = std::pair<Int, Int>{3, 4};
+            SNK_ROOTS(p, q, (std::tuple<Int, Int, Int, Int>) r, (std::pair<str, str>) names,
+                    (std::tuple<Int, Int, Int>) nums, (std::pair<bool, str>) t);
+    std::tuple<Int, Int, Int, Int> r = py::tuple_concat(p, q);  SNK_KEEP(r, p, q); SNK_GC();
+    py::print(r, std::get<0>(r), std::get<3>(r));  SNK_KEEP(r); SNK_DROP(r); SNK_CHECK_GC(12);
+    py::print(py::tuple_concat(std::tuple<Int>{1}, std::pair<Int, Int>{2, 3}),
+            py::tuple_concat(std::tuple<>{}, std::tuple<Int>{5}),
+            py::tuple_concat(std::pair<Int, Int>{1, 2}, std::tuple<>{}),
+            py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}),
+            py::tuple_concat(std::tuple<>{}, std::tuple<>{}));  SNK_CHECK_GC(14);
+    std::pair<str, str> names = std::pair<str, str>{"a", "b"};  SNK_KEEP(names);
+    std::tuple<Int, Int, Int> nums = std::tuple<Int, Int, Int>{10, 20, 30};  SNK_KEEP(nums);
+    py::print(py::tuple_concat(names, nums), std::get<2>(py::tuple_concat(names, nums)),
+            std::get<3>(py::tuple_concat(names, nums)));
+            SNK_KEEP(names, nums); SNK_DROP(names, nums); SNK_CHECK_GC(18);
+    py::print(py::tuple_concat(py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}),
+            std::pair<Int, Int>{3, 4}));  SNK_CHECK_GC(20);
+    py::print(std::get<1>(py::tuple_concat(p, q)), std::get<2>(py::tuple_concat(p, q)));
+            SNK_KEEP(p, q); SNK_DROP(p, q); SNK_CHECK_GC(21);
+    std::pair<bool, str> t = std::pair<bool, str>{true, "x"};  SNK_KEEP(t);
+    py::print(py::tuple_concat(t, std::tuple<double>{1.5}), t);
+            SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(23);
 }
 
 }  // namespace snk::tuple_concat

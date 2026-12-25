@@ -16,54 +16,59 @@ export module boxes;
 
 import snakehead;
 
+namespace snk::boxes {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::boxes
+
 export namespace snk::boxes {
+
+inline constexpr const char* snk_file_ = "boxes.py";
 
 // L8: class Box[T: (int, float)]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     void init_(T x);
 
     T twice();
 
-    template <class U> snakehead::Int snk_h_bump_mono(snakehead::type_args<snakehead::Int>, U u);
-    template <class U> double snk_h_bump_mono(snakehead::type_args<double>, U u);
-    template <class U> T bump(U u) { return snk_h_bump_mono(snakehead::type_args<T>{}, u); }
+    template <class U> Int snk_h_bump_mono(py::type_args<Int>, U u);
+    template <class U> double snk_h_bump_mono(py::type_args<double>, U u);
+    template <class U> T bump(U u) { return snk_h_bump_mono(py::type_args<T>{}, u); }
 
     // L20: def label(self) -> str:
-    snakehead::str label();
+    str label();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def label(self) -> str:
-template <class T> snakehead::str Box<T>::label()
+template <class T> str Box<T>::label()
 {
     return "box";
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-                                                           &snakehead::trace_object<Box<T>>,
-                                                           nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"boxes.Box", nullptr,
-                                                                  &Box<T>::gc_type, "boxes",
-                                                                  snakehead::type_id("boxes", "Box"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"boxes.Box", nullptr, &Box<T>::gc_type,
+        "boxes", py::type_id("boxes", "Box"), py::Kind::Class, 0, py::object_offset_of<Box<T>>};
 
 // L24: class Grid[T: (int, float), U: (int, float)]:
 template <class T, class U>
-struct Grid : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Grid : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
     U y{};
 
@@ -71,219 +76,158 @@ struct Grid : snakehead::Object {
 
     double total();
 
-    template <class V> snakehead::Int snk_h_scale_mono(snakehead::type_args<snakehead::Int,
-                                                       snakehead::Int>, V v);
-    template <class V> snakehead::Int snk_h_scale_mono(snakehead::type_args<snakehead::Int, double>,
-                                                       V v);
-    template <class V> double snk_h_scale_mono(snakehead::type_args<double, snakehead::Int>, V v);
-    template <class V> double snk_h_scale_mono(snakehead::type_args<double, double>, V v);
-    template <class V> T scale(V v) { return snk_h_scale_mono(snakehead::type_args<T, U>{}, v); }
+    template <class V> Int snk_h_scale_mono(py::type_args<Int, Int>, V v);
+    template <class V> Int snk_h_scale_mono(py::type_args<Int, double>, V v);
+    template <class V> double snk_h_scale_mono(py::type_args<double, Int>, V v);
+    template <class V> double snk_h_scale_mono(py::type_args<double, double>, V v);
+    template <class V> T scale(V v) { return snk_h_scale_mono(py::type_args<T, U>{}, v); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T, class U> void Grid<T, U>::trace_fields(snakehead::Tracer& t) const
+template <class T, class U> void Grid<T, U>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-template <class T, class U> const snakehead::GcType Grid<T, U>::gc_type{sizeof(Grid<T, U>),
-                                                                        &snakehead::trace_object<Grid<T,
-                                                                        U>>, nullptr, false, 0,
-                                                                        &Grid<T, U>::descriptor};
-template <class T, class U> const snakehead::Descriptor Grid<T, U>::descriptor{"boxes.Grid",
-                                                                               nullptr, &Grid<T,
-                                                                               U>::gc_type, "boxes",
-                                                                               snakehead::type_id("boxes", "Grid"),
-                                                                               snakehead::Kind::Class,
-                                                                               0,
-                                                                               snakehead::object_offset_of<Grid<T,
-                                                                               U>>};
+template <class T, class U> const py::GcType Grid<T, U>::gc_type{sizeof(Grid<T, U>),
+        &py::trace_object<Grid<T, U>>, nullptr, false, 0, &Grid<T, U>::descriptor};
+template <class T, class U> const py::Descriptor Grid<T, U>::descriptor{"boxes.Grid", nullptr,
+        &Grid<T, U>::gc_type, "boxes", py::type_id("boxes", "Grid"), py::Kind::Class, 0,
+        py::object_offset_of<Grid<T, U>>};
 
 // L37: @dataclass(frozen=True)
 // L38: class Point[T: (int, float)]:
 template <class T>
 struct Point {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    static const py::Descriptor descriptor;
+    Int n;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     T scaled(T x) const;
 
-    template <class V> snakehead::Int snk_h_tagged_mono(snakehead::type_args<snakehead::Int>, V v,
-                                                        snakehead::Int x) const;
-    template <class V> double snk_h_tagged_mono(snakehead::type_args<double>, V v, double x) const;
+    template <class V> Int snk_h_tagged_mono(py::type_args<Int>, V v, Int x) const;
+    template <class V> double snk_h_tagged_mono(py::type_args<double>, V v, double x) const;
     template <class V> T tagged(V v,
-                                T x) const { return snk_h_tagged_mono(snakehead::type_args<T>{}, v, x); }
+            T x) const { return snk_h_tagged_mono(py::type_args<T>{}, v, x); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (the __repr__ @dataclass generates)
-template <class T> snakehead::str Point<T>::repr_() const
+template <class T> str Point<T>::repr_() const
 {
-    return snakehead::format("Point(n=", n, ")");
+    return py::format("Point(n=", n, ")");
 }
 
-template <class T> void Point<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Point<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-template <class T> const snakehead::Descriptor Point<T>::descriptor{"boxes.Point", nullptr, nullptr,
-                                                                    "boxes",
-                                                                    snakehead::type_id("boxes", "Point"),
-                                                                    snakehead::Kind::Value};
+template <class T> const py::Descriptor Point<T>::descriptor{"boxes.Point", nullptr, nullptr,
+        "boxes", py::type_id("boxes", "Point"), py::Kind::Value};
 // L9: def __init__(self, x: T) -> None:
-template <> void Box<snakehead::Int>::init_(snakehead::Int x);
+template <> void Box<Int>::init_(Int x);
 // L9: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x);
 // L12: def twice(self) -> T:
-template <> snakehead::Int Box<snakehead::Int>::twice();
+template <> Int Box<Int>::twice();
 // L12: def twice(self) -> T:
 template <> double Box<double>::twice();
-template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_mono(snakehead::type_args<snakehead::Int>,
-                                                                                    U u)
+template <class T> template <class U> inline Int Box<T>::snk_h_bump_mono(py::type_args<Int>, U u)
 {
-    static constexpr snakehead::Function fn_{"bump", "boxes.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    x = snakehead::stored<snakehead::Int>(this, x + 1);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(u));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, u);
-    snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return x * 3;
+    SNK_DEF("bump", 15, Int);
+
+    this->x = py::stored<Int>(this, this->x + 1);  SNK_ROOTS(this, u);
+    py::print(py::len(list<U>{u, u}));  SNK_DROP(u); SNK_GC();
+    return this->x * 3;
 }
-template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snakehead::type_args<double>,
-                                                                            U u)
+template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(py::type_args<double>,
+        U u)
 {
-    static constexpr snakehead::Function fn_{"bump", "boxes.py", 15};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    x = snakehead::stored<double>(this, x + 1.0);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(u));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, u);
-    snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return x * 3.0;
+    SNK_DEF("bump", 15, double);
+
+    this->x = py::stored<double>(this, this->x + 1.0);  SNK_ROOTS(this, u);
+    py::print(py::len(list<U>{u, u}));  SNK_DROP(u); SNK_GC();
+    return this->x * 3.0;
 }
 // L25: def __init__(self, x: T, y: U) -> None:
-template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, snakehead::Int y);
+template <> void Grid<Int, Int>::init_(Int x, Int y);
 // L25: def __init__(self, x: T, y: U) -> None:
-template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y);
+template <> void Grid<Int, double>::init_(Int x, double y);
 // L25: def __init__(self, x: T, y: U) -> None:
-template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y);
+template <> void Grid<double, Int>::init_(double x, Int y);
 // L25: def __init__(self, x: T, y: U) -> None:
 template <> void Grid<double, double>::init_(double x, double y);
 // L29: def total(self) -> float:
-template <> double Grid<snakehead::Int, snakehead::Int>::total();
+template <> double Grid<Int, Int>::total();
 // L29: def total(self) -> float:
-template <> double Grid<snakehead::Int, double>::total();
+template <> double Grid<Int, double>::total();
 // L29: def total(self) -> float:
-template <> double Grid<double, snakehead::Int>::total();
+template <> double Grid<double, Int>::total();
 // L29: def total(self) -> float:
 template <> double Grid<double, double>::total();
-template <class T, class U> template <class V> inline snakehead::Int Grid<T, U>::snk_h_scale_mono(snakehead::type_args<snakehead::Int,
-                                                                                                  snakehead::Int>,
-                                                                                                  V v)
+template <class T,
+        class U> template <class V> inline Int Grid<T, U>::snk_h_scale_mono(py::type_args<Int, Int>,
+        V v)
 {
-    static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return x * 2;
+    SNK_DEF("scale", 32, Int);  SNK_ROOTS(this, v);
+
+    py::print(py::len(list<V>{v}));  SNK_DROP(v); SNK_GC();
+    return this->x * 2;
 }
-template <class T, class U> template <class V> inline snakehead::Int Grid<T, U>::snk_h_scale_mono(snakehead::type_args<snakehead::Int,
-                                                                                                  double>,
-                                                                                                  V v)
+template <class T,
+        class U> template <class V> inline Int Grid<T, U>::snk_h_scale_mono(
+        py::type_args<Int, double>, V v)
 {
-    static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return x * 2;
+    SNK_DEF("scale", 32, Int);  SNK_ROOTS(this, v);
+
+    py::print(py::len(list<V>{v}));  SNK_DROP(v); SNK_GC();
+    return this->x * 2;
 }
-template <class T, class U> template <class V> inline double Grid<T, U>::snk_h_scale_mono(snakehead::type_args<double,
-                                                                                          snakehead::Int>,
-                                                                                          V v)
+template <class T,
+        class U> template <class V> inline double Grid<T, U>::snk_h_scale_mono(
+        py::type_args<double, Int>, V v)
 {
-    static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return x * 2.0;
+    SNK_DEF("scale", 32, double);  SNK_ROOTS(this, v);
+
+    py::print(py::len(list<V>{v}));  SNK_DROP(v); SNK_GC();
+    return this->x * 2.0;
 }
-template <class T, class U> template <class V> inline double Grid<T, U>::snk_h_scale_mono(snakehead::type_args<double,
-                                                                                          double>,
-                                                                                          V v)
+template <class T,
+        class U> template <class V> inline double Grid<T, U>::snk_h_scale_mono(
+        py::type_args<double, double>, V v)
 {
-    static constexpr snakehead::Function fn_{"scale", "boxes.py", 32};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::print(snakehead::len(snakehead::list<V>{v}));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return x * 2.0;
+    SNK_DEF("scale", 32, double);  SNK_ROOTS(this, v);
+
+    py::print(py::len(list<V>{v}));  SNK_DROP(v); SNK_GC();
+    return this->x * 2.0;
 }
 // L41: def scaled(self, x: T) -> T:
-template <> snakehead::Int Point<snakehead::Int>::scaled(snakehead::Int x) const;
+template <> Int Point<Int>::scaled(Int x) const;
 // L41: def scaled(self, x: T) -> T:
 template <> double Point<double>::scaled(double x) const;
-template <class T> template <class V> inline snakehead::Int Point<T>::snk_h_tagged_mono(snakehead::type_args<snakehead::Int>,
-                                                                                        V v,
-                                                                                        snakehead::Int x) const
+template <class T> template <class V> inline Int Point<T>::snk_h_tagged_mono(py::type_args<Int>,
+        V v, Int x) const
 {
-    static constexpr snakehead::Function fn_{"tagged", "boxes.py", 44};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(x * 3, n);
+    SNK_DEF("tagged", 44, Int);  SNK_ROOTS(v, x);
+
+    py::print(py::len(list<V>{v, v, v}));  SNK_DROP(v); SNK_GC();
+    return py::own::add<1>(x * 3, this->n);
 }
-template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(snakehead::type_args<double>,
-                                                                                V v, double x) const
+template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(
+        py::type_args<double>, V v, double x) const
 {
-    static constexpr snakehead::Function fn_{"tagged", "boxes.py", 44};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_DEF("tagged", 44, double);  SNK_ROOTS(v);
+
+    py::print(py::len(list<V>{v, v, v}));  SNK_DROP(v); SNK_GC();
     // L46: return x * 3 + self.n
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 46);
+    SNK_REQUIRE(py::to_float(this->n, value_1), 46);
     return x * 3.0 + value_1;
 }
 
