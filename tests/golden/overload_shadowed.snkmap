@@ -21,9 +21,9 @@ f 46 113 11 count
 178 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
 f 132 200 11 count
 file overload_shadowed.impl.cpp overload_shadowed.py
-21 23 def main() -> None:
-26 24 print(count([1, 2], 3))
-30 25 print(count({"a": 1}, 4))
-f 22 33 23 main
-36 28 main()
-f 37 41 1 <module>
+24 23 def main() -> None:
+29 24 print(count([1, 2], 3))
+33 25 print(count({"a": 1}, 4))
+f 25 36 23 main
+39 28 main()
+f 40 44 1 <module>

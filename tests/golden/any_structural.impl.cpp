@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::any_structural {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "any_structural.py";
 

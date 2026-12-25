@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::tuple_of_ops {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::tuple_of;
 
 constexpr const char* snk_file_ = "tuple_of_ops.py";
 

@@ -21,6 +21,7 @@ import pc.b;
 
 namespace snk::pkgcycle {
 
+namespace py = snakehead;
 using py::Int;
 
 constexpr const char* snk_file_ = "pkgcycle.py";

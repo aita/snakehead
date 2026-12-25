@@ -19,7 +19,9 @@ import json.decoder;
 
 namespace snk::json_scanstring {
 
-using py::Exception, py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "json_scanstring.py";
 

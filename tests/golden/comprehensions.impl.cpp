@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::comprehensions {
 
-using py::BaseException, py::dict, py::fn, py::set, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::dict, py::fn, py::list, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "comprehensions.py";
 
@@ -313,7 +315,6 @@ void main()
     // L51: print(any(noisy(x) > 3 for x in xs))
     bool comp_8 = false;
     for (Int x_12 : xs) {  SNK_POLL(51);
-        // L51: any(noisy(x) > 3 for x in xs))
         Int noisy_1 = comprehensions::noisy(x_12);  SNK_CHECK(51);
         if (noisy_1 > 3) {
             comp_8 = true;
@@ -324,7 +325,6 @@ void main()
     // L52: print(all(noisy(x) < 4 for x in xs))
     bool comp_9 = true;
     for (Int x_13 : xs) {  SNK_POLL(52);
-        // L52: all(noisy(x) < 4 for x in xs))
         Int noisy_2 = comprehensions::noisy(x_13);  SNK_CHECK(52);
         if (!(noisy_2 < 4)) {
             comp_9 = false;
@@ -360,7 +360,6 @@ void main()
         {
             auto&& held_3 = list<Int>{5, 9};  SNK_KEEP(held_3);
             for (Int y : held_3) {  SNK_KEEP(y); SNK_GC_POLL(54);
-                // L54: any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
                 Int noisy_3 = comprehensions::noisy(x_14);  SNK_CHECK(54);
                 if (noisy_3 > 0) {
                     if (x_14 == y) {
@@ -378,7 +377,6 @@ void main()
     // L55: print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
     list<str> comp_13;  SNK_KEEP(comp_13);
     for (Int x_15 : xs) {  SNK_KEEP(x_15); SNK_GC_POLL(55);
-        // L55: (str(x) for x in xs), list(x + 1 for x in xs), list(xs))
         str tmp_1 = py::to_str(x_15);  SNK_CHECK(55);
         comp_13.append(tmp_1);
     }
@@ -440,7 +438,6 @@ void main()
     } else {
         list<Int> comp_19;  SNK_KEEP(comp_19);
         for (Int x_19 : xs) {  SNK_KEEP(x_19); SNK_GC_POLL(62);
-            // L62: [noisy(x) for x in xs]
             Int noisy_4 = comprehensions::noisy(x_19);  SNK_CHECK(62);
             comp_19.append(noisy_4);
         }
@@ -521,7 +518,6 @@ void main()
         // L76: print(any(check(x) > 3 for x in ws))
         bool comp_24 = false;
         for (Int x_24 : ws) {  SNK_POLL(76);
-            // L76: any(check(x) > 3 for x in ws))
             Int check_1 = comprehensions::check(x_24);  SNK_CHECK(76);
             if (check_1 > 3) {
                 comp_24 = true;
@@ -548,7 +544,6 @@ void main()
     list<Int> big_1 = b->big();  SNK_KEEP(big_1); SNK_CHECK(82);
     Int count_1 = b->count(2);  SNK_KEEP(count_1); SNK_DROP(b); SNK_CHECK(82);
     list<Int> comp_26;  SNK_KEEP(comp_26);
-    // L82: [p.x for p in [P(x) for x in ws]])
     list<P*> comp_27;  SNK_KEEP(comp_27);
     for (Int x_25 : ws) {  SNK_KEEP(x_25); SNK_GC_POLL(82);
         comp_27.append(py::init_rooted(py::make<P>(), x_25));

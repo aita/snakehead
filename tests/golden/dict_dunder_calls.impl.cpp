@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::dict_dunder_calls {
 
-using py::Exception, py::KeyError, py::Optional, py::ValueError;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dict_dunder_calls.py";
 

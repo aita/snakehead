@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::class_level_methods {
 
-using py::BaseException, py::TypeError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
+        py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "class_level_methods.py";
 
@@ -43,7 +45,6 @@ str Temperature::names(Int n, str sep)
 
     // L19: return sep.join(["t" + str(i) for i in range(n)])
     list<str> comp;
-    // L19: ["t" + str(i) for i in range(n)])
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -57,7 +58,6 @@ str Temperature::names(Int n, str sep)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
-            // L19: ["t" + str(i) for i in range(n)])
             str value_1 = py::format("t", i_big_1);  SNK_CHECK(19);
             comp.append(value_1);
         }
@@ -732,7 +732,7 @@ Temperature* lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 197, Temperature*);  SNK_ROOTS((Temperature*) from_fahrenheit_1);
 
-    // L197: Strict.from_fahrenheit(1.0))
+    // L197: Strict.from_fahrenheit(1.0)
     Temperature* from_fahrenheit_1 = py::class_object<Strict>()->from_fahrenheit(1.0);
             SNK_KEEP(from_fahrenheit_1); SNK_CHECK_GC(197);
     return from_fahrenheit_1;
@@ -742,7 +742,7 @@ Temperature* lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 198, Temperature*);  SNK_ROOTS((Temperature*) from_fahrenheit_1);
 
-    // L198: NoKeyword.from_fahrenheit(1.0))
+    // L198: NoKeyword.from_fahrenheit(1.0)
     Temperature* from_fahrenheit_1 = py::class_object<NoKeyword>()->from_fahrenheit(1.0);
             SNK_KEEP(from_fahrenheit_1); SNK_CHECK_GC(198);
     return from_fahrenheit_1;
@@ -814,7 +814,6 @@ void main()
     }
     // L195: print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
     list<str> comp;  SNK_KEEP(comp);
-    // L195: [m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
     list<Temperature*> many_1 = py::class_object<Temperature>()->many(3);
             SNK_KEEP(many_1); SNK_CHECK_GC(195);
     for (Temperature* m : many_1) {  SNK_KEEP(m); SNK_GC_POLL(195);
@@ -822,11 +821,9 @@ void main()
     }
             SNK_DROP(many_1);
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L195: [m.show() for m in Reading.many(2)])
     list<Temperature*> many_2 = py::class_object<Reading>()->many(2);
             SNK_KEEP(many_2); SNK_CHECK_GC(195);
     for (Temperature* m_2 : many_2) {  SNK_KEEP(m_2); SNK_GC_POLL(195);
-        // L195: [m.show() for m in Reading.many(2)])
         str show_4 = m_2->show();  SNK_CHECK(195);
         comp_2.append(show_4);
     }
@@ -929,7 +926,6 @@ void main()
             SNK_KEEP(v); SNK_DROP(Counter_upto_1); SNK_CHECK(212);
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int v_2;  SNK_KEEP(v_2);
-    // L212: [v for v in Sub(1).upto(3)])
     Sub* sub_3 = py::init_rooted(sub_obj_2.make(), 1);  SNK_KEEP(sub_3); SNK_CHECK_GC(212);
     Iterator<Int>* upto_1 = sub_3->upto(3);  SNK_DROP(sub_3); SNK_CHECK(212);
     Iterator<Int>* generator_1 = upto_1;  SNK_KEEP(generator_1);

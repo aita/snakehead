@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_entries_move {
 
-using py::RuntimeError, py::list;
+namespace py = snakehead;
+using py::Int, py::RuntimeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_entries_move.py";
 
@@ -57,6 +58,7 @@ void again(dict<str, Int> d, Int times)
                     (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
                     (str) tmp_3);
     SNK_TRY {
+        // L22: for k, v in d.items():
         {
             auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
             for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -125,7 +127,6 @@ void snk_h_top()
             dict_entries_move::snk_h_set_size = true;
             // L35: churn({i: i for i in range(size)}, 100)
             dict<Int, Int> comp;  SNK_KEEP(comp);
-            // L35: {i: i for i in range(size)}, 100)
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int size_1 = dict_entries_move::size;
             Int i_to_1 = size_1;  SNK_KEEP(i_to_1);

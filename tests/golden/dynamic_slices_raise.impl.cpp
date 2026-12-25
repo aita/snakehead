@@ -16,8 +16,9 @@ import snakehead;
 
 namespace snk::dynamic_slices_raise {
 
-using py::Exception, py::Iterator, py::KeyError, py::ValueError, py::ZeroDivisionError, py::fn,
-        py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::KeyError, py::ValueError,
+        py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_slices_raise.py";
 
@@ -217,7 +218,6 @@ void snk_h_top()
 
             dynamic_slices_raise::snk_h_set_Zudyn_f_53_0 = true;
 
-            // L53: f in (s1, s2, s3, s4):
             Any _dyn_f_53_0_1 = dynamic_slices_raise::_dyn_f_53_0;  SNK_KEEP(_dyn_f_53_0_1);
             dynamic_slices_raise::f = py::stored_global<Any>(_dyn_f_53_0_1);
             // L54: for v in (g, Bad, Bad2):
@@ -235,7 +235,6 @@ void snk_h_top()
                 for (Any _dyn_v_54_4_item_1 : held_2) {  SNK_KEEP(_dyn_v_54_4_item_1); SNK_GC();
                     dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;  SNK_POLL(54);
                     dynamic_slices_raise::snk_h_set_Zudyn_v_54_4 = true;
-                    // L54: v in (g, Bad, Bad2):
                     Any _dyn_v_54_4_1 = dynamic_slices_raise::_dyn_v_54_4;
                     dynamic_slices_raise::v = py::stored_global<Any>(_dyn_v_54_4_1);
                     // L55: tries(f, [1, 2, 3, 4], v())

@@ -32,7 +32,9 @@ import snakehead;
 
 namespace snk::re::_constants {
 
-using py::BaseException, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::bytes, py::list, py::none,
+        py::str;
 using py::operator*;
 
 // L39: def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None) ->

@@ -29,7 +29,8 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-using py::Int;
+namespace py = snakehead;
+using py::Int, py::Optional, py::str, py::tuple_of;
 
 // L44: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.

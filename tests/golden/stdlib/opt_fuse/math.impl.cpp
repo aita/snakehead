@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::math {
 
+namespace py = snakehead;
+
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()
 {

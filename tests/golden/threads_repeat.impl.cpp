@@ -18,7 +18,8 @@ import threading;
 
 namespace snk::threads_repeat {
 
-using py::Optional, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_repeat.py";
 
@@ -81,7 +82,6 @@ void main()
     for (std::int64_t ZuZu25_10 = 0; ZuZu25_10 < 2; ) {  SNK_GC_POLL(25);
         const std::int64_t ZuZu25_10_end_1 = py::range_block_end(ZuZu25_10, 2, 1);
         for (; ZuZu25_10 < ZuZu25_10_end_1; ZuZu25_10++) {  SNK_GC();
-            // L25: [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
             fn<void()> _call3_2 =
                     ::snk::threading::_call3<::snk::threading::Event*, bytearray, list<Int>>(
                     threads_repeat::repeat, start, ba, xs);  SNK_KEEP(_call3_2);

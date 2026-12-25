@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::int_eager_jobs {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "int_eager_jobs.py";
 

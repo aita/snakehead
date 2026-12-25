@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::dict_views {
 
-using py::Iterator, py::RuntimeError, py::dict, py::fn, py::list, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::RuntimeError, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dict_views.py";
 
@@ -204,7 +206,6 @@ void main()
     // L36: print(list(reversed(ks)), list(map(len, ks)))
     list<str> comp_4;  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
-    // L36: reversed(ks)), list(map(len, ks)))
     Iterator<str>* generator_2 = py::reversed_view(ks);  SNK_KEEP(generator_2); SNK_GC();
     SNK_TRY {
         while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
@@ -216,7 +217,6 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_2, elt); SNK_CHECK(36);
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L36: map(len, ks)))
     fn<Int(str)> snk_u_19 = lambda_closure_0{};  SNK_KEEP(snk_u_19);
     Iterator<Int>* generator_3 = py::map_iter(snk_u_19, py::iter_view(ks));
             SNK_KEEP(generator_3); SNK_DROP(snk_u_19); SNK_GC();
@@ -237,7 +237,6 @@ void main()
     Int tmp_23 = py::next_or_stop(it);  SNK_KEEP(tmp_23); SNK_CHECK_GC(40);
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L40: it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
     Iterator<Int>* generator_4 = it;  SNK_KEEP(generator_4); SNK_DROP(it);
     while (generator_4->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(40);
         comp_6.append(elt_3);
@@ -254,7 +253,6 @@ void main()
             SNK_DROP(its);
     list<str> comp_8;  SNK_KEEP(comp_8);
     str elt_5;  SNK_KEEP(elt_5);
-    // L40: filter(lambda k: k > "b", ks)))
     fn<bool(str)> snk_u_20 = lambda_closure_1{};  SNK_KEEP(snk_u_20);
     Iterator<str>* generator_5 = py::filter_iter(snk_u_20, py::iter_view(ks));
             SNK_KEEP(generator_5); SNK_DROP(snk_u_20); SNK_GC();

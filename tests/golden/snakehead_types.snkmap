@@ -50,29 +50,29 @@ file snakehead_types.cppm snakehead_types.py
 56 25 return best
 f 44 57 20 largest
 file snakehead_types.impl.cpp snakehead_types.py
-22 13 def __enter__(self) -> i32:
-26 14 return i32(7)
-f 23 27 13 __enter__
-31 16 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
-33 17 return value is not None and tb is not None
-37 28 def same(x: i32) -> i32:
-39 29 return x
-43 32 def pick(n: int) -> int | str:
-45 33 return "text" if n else 4
-50 36 def main() -> None:
-58 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-64 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
-70 39 with Quiet() as n:
-73 40 print(n)
-75 41 raise ValueError("kept")
-l 72 76
-78 39 with Quiet() as n:
-80 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
-84 43 heap = [i32(3), i32(1)]
-86 44 heapq.heapify(heap)
-88 45 print(heapq.heappop(heap))
-f 51 91 36 main
-94 4 import heapq
-98 48 main()
-f 95 99 1 <module>
-103 4 import heapq
+23 13 def __enter__(self) -> i32:
+27 14 return i32(7)
+f 24 28 13 __enter__
+32 16 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+34 17 return value is not None and tb is not None
+38 28 def same(x: i32) -> i32:
+40 29 return x
+44 32 def pick(n: int) -> int | str:
+46 33 return "text" if n else 4
+51 36 def main() -> None:
+59 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
+65 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
+71 39 with Quiet() as n:
+74 40 print(n)
+76 41 raise ValueError("kept")
+l 73 77
+79 39 with Quiet() as n:
+81 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
+85 43 heap = [i32(3), i32(1)]
+87 44 heapq.heapify(heap)
+89 45 print(heapq.heappop(heap))
+f 52 92 36 main
+95 4 import heapq
+99 48 main()
+f 96 100 1 <module>
+104 4 import heapq

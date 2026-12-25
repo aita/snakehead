@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::items_contains {
 
-using py::dict, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "items_contains.py";
 

@@ -18,7 +18,9 @@ import time;
 
 namespace snk::threads_objects {
 
-using py::RuntimeError, py::ValueError, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::RuntimeError, py::ValueError, py::dict, py::fn, py::list, py::none,
+        py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "threads_objects.py";

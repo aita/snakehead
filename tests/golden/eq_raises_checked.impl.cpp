@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::eq_raises_checked {
 
-using py::KeyError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "eq_raises_checked.py";
 

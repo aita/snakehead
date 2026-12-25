@@ -159,6 +159,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
+  Semantic.Loading.refuse_compiled p;
   check_cycle_reads ();
   ignore (Opt.run p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;

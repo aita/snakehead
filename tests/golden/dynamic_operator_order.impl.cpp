@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dynamic_operator_order {
 
-using py::Int, py::Iterator, py::TypeError, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_operator_order.py";
 
@@ -116,7 +117,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L57: a + b)
+    // L57: a + b
     Any tmp_1 = py::dyn::add(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
     return tmp_1;
 }
@@ -125,7 +126,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L58: a - b)
+    // L58: a - b
     Any tmp_1 = py::dyn::sub(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     return tmp_1;
 }

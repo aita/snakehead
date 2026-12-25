@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::opt_simplify {
 
-using py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Generator, py::Int, py::OverflowError, py::ValueError, py::fn, py::list, py::str;
 
 nothing::nothing() {}
 

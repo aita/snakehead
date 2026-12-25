@@ -20,7 +20,8 @@ import functools;
 
 namespace snk::decorators_expanded {
 
-using py::Iterator, py::list;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "decorators_expanded.py";
 
@@ -346,7 +347,6 @@ void main()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(92);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L92: [g(i) for i in range(3)], list(map(inc, [5, 6])))
             Int result_1 = g(Int(i));  SNK_CHECK(92);
             comp.append(result_1);
         }
@@ -354,7 +354,6 @@ void main()
             SNK_DROP(g);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    // L92: map(inc, [5, 6])))
     Iterator<Int>* tmp_1 = py::map_iter(decorators_expanded::inc, py::iter_list(list<Int>{5, 6}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
     Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);

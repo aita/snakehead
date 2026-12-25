@@ -1,72 +1,72 @@
 snakehead-sourcemap 1
 file union_containers_typed.cppm union_containers_typed.py
 file union_containers_typed.impl.cpp union_containers_typed.py
-32 22 def a(n: int) -> list[tuple[int, str]] | None:
-36 23 return [(n, "a")] if n else None
-f 33 39 22 a
-42 26 def b(n: int) -> list[E] | None:
-46 27 return [E.B] if n else None
-f 43 47 26 b
-50 30 def c(n: int) -> dict[str, E] | None:
-54 31 return {"k": E.B} if n else None
-f 51 56 30 c
-59 34 def d(n: int) -> dict[E, int] | int:
-63 35 return {E.B: 3} if n else 4
-f 60 65 34 d
-68 38 def e(n: int) -> dict[str, tuple[int, float]] | None:
-72 39 return {"k": (1, 2.5)} if n else None
-f 69 75 38 e
-78 42 def g(n: int) -> list[list[tuple[E, int]]] | str:
-82 43 return [[(E.A, 1)]] if n else "s"
-f 79 85 42 g
-88 46 def h(n: int) -> list[I] | None:
-92 47 return [I.Y] if n else None
-f 89 93 46 h
-96 50 def i(n: int) -> list[S] | None:
-100 51 return [S.Q] if n else None
-f 97 101 50 i
-104 54 def j(n: int) -> set[E] | None:
-108 55 return {E.A} if n else None
-f 105 109 54 j
-112 58 def k(n: int) -> list[E | None] | None:
-116 59 return [E.A, None] if n else None
-f 113 119 58 k
-122 62 def m(n: int) -> list[bool] | None:
-126 63 return [True] if n else None
-f 123 128 62 m
-131 66 def o(n: int) -> tuple[list[E], bool] | None:
-135 67 return ([E.A], True) if n else None
-f 132 138 66 o
-141 70 print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
-194 72 b(1),
-195 73 b(0),
-196 74 b(1) == b(1),
-197 71 print(
-199 74 b(1) == b(1),
-200 75 b(1) == [E.A],
-201 71 print(
-202 75 b(1) == [E.A],
-204 76 c(1),
-205 77 c(1) == c(1),
-206 71 print(
-208 77 c(1) == c(1),
-209 78 d(1),
-211 79 d(1) == d(1),
-213 71 print(
-215 79 d(1) == d(1),
-216 80 d(1) == d(0),
-218 71 print(
-221 72 b(1),
-222 73 b(0),
-223 76 c(1),
-224 78 d(1),
-225 80 d(1) == d(0),
-227 82 print(e(1), e(1) == e(1), g(1), g(1) == g(1), h(1), i(1), i(1) == i(1))
-249 83 print(j(1) == j(1), k(1), k(1) == k(1), m(1), o(1), o(1) == o(1))
-266 84 for x in [(3, "a")]:
-272 85 print(x[0] + 1, x[1])
-279 86 bb = b(1)
-281 87 if bb is not None:
-283 88 print(bb[0], bb[0] is E.B)
-f 142 288 1 <module>
-292 70 print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
+33 22 def a(n: int) -> list[tuple[int, str]] | None:
+37 23 return [(n, "a")] if n else None
+f 34 40 22 a
+43 26 def b(n: int) -> list[E] | None:
+47 27 return [E.B] if n else None
+f 44 48 26 b
+51 30 def c(n: int) -> dict[str, E] | None:
+55 31 return {"k": E.B} if n else None
+f 52 57 30 c
+60 34 def d(n: int) -> dict[E, int] | int:
+64 35 return {E.B: 3} if n else 4
+f 61 66 34 d
+69 38 def e(n: int) -> dict[str, tuple[int, float]] | None:
+73 39 return {"k": (1, 2.5)} if n else None
+f 70 76 38 e
+79 42 def g(n: int) -> list[list[tuple[E, int]]] | str:
+83 43 return [[(E.A, 1)]] if n else "s"
+f 80 86 42 g
+89 46 def h(n: int) -> list[I] | None:
+93 47 return [I.Y] if n else None
+f 90 94 46 h
+97 50 def i(n: int) -> list[S] | None:
+101 51 return [S.Q] if n else None
+f 98 102 50 i
+105 54 def j(n: int) -> set[E] | None:
+109 55 return {E.A} if n else None
+f 106 110 54 j
+113 58 def k(n: int) -> list[E | None] | None:
+117 59 return [E.A, None] if n else None
+f 114 120 58 k
+123 62 def m(n: int) -> list[bool] | None:
+127 63 return [True] if n else None
+f 124 129 62 m
+132 66 def o(n: int) -> tuple[list[E], bool] | None:
+136 67 return ([E.A], True) if n else None
+f 133 139 66 o
+142 70 print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
+195 72 b(1),
+196 73 b(0),
+197 74 b(1) == b(1),
+198 71 print(
+200 74 b(1) == b(1),
+201 75 b(1) == [E.A],
+202 71 print(
+203 75 b(1) == [E.A],
+205 76 c(1),
+206 77 c(1) == c(1),
+207 71 print(
+209 77 c(1) == c(1),
+210 78 d(1),
+212 79 d(1) == d(1),
+214 71 print(
+216 79 d(1) == d(1),
+217 80 d(1) == d(0),
+219 71 print(
+222 72 b(1),
+223 73 b(0),
+224 76 c(1),
+225 78 d(1),
+226 80 d(1) == d(0),
+228 82 print(e(1), e(1) == e(1), g(1), g(1) == g(1), h(1), i(1), i(1) == i(1))
+250 83 print(j(1) == j(1), k(1), k(1) == k(1), m(1), o(1), o(1) == o(1))
+267 84 for x in [(3, "a")]:
+273 85 print(x[0] + 1, x[1])
+280 86 bb = b(1)
+282 87 if bb is not None:
+284 88 print(bb[0], bb[0] is E.B)
+f 143 289 1 <module>
+293 70 print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])

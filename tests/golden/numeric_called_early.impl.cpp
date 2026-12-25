@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::numeric_called_early {
 
+namespace py = snakehead;
+using py::Int;
+
 // L19: def plain(self) -> float:
 double K::plain()
 {

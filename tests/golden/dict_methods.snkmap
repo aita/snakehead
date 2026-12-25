@@ -6,63 +6,63 @@ file dict_methods.cppm dict_methods.py
 84 22 def gen(n: int) -> Iterator[int]:
 file dict_methods.impl.cpp dict_methods.py
 0 91 main()
-g 32
-38 18 def __init__(self, n: int) -> None:
-40 19 self.n = n
-56 23 i = 0
-57 24 while i < n:
-59 25 yield i
-63 26 i += 1
-c 47 68 22 gen
-95 29 def main() -> None:
-99 30 counts: dict[str, int] = {"a": 1, "b": 2}
-109 31 print(counts.get("a"), counts.get("z"))
-111 33 print(list(counts.keys()), list(counts.values()))
-112 34 missing = counts.get("z")
-113 35 if missing is None:
-114 36 print("missing")
-117 37 found = counts.get("b")
-118 38 if found is not None:
-119 39 print("found", found + 10)
-122 41 boxes: dict[str, Box] = {"b": Box(3)}
-123 42 box = boxes.get("b")
-124 43 if box is not None:
-125 44 print(box.n)
-128 45 print(boxes.get("q") is None)
-129 47 names: dict[str, str] = {"a": "x"}
-130 48 a = names.get("a")
-131 49 if a is not None:
-132 50 print(a.upper())
-134 51 print(names.get("z") is None)
-135 52 points: dict[str, Point] = {"p": Point(1, 2)}
-136 53 p = points.get("p")
-137 54 if p is not None:
-138 55 print(p)
-141 56 print(points.get("q") is None)
-142 57 lists: dict[str, list[int]] = {"l": [1, 2]}
-143 58 l = lists.get("l")
-144 59 if l is not None:
-145 60 print(l, len(l))
-148 61 print(lists.get("m") is None)
-149 63 d: dict[str, int] = {"a": 1, "b": 2}
-150 64 d.update({"b": 20, "c": 3})
-151 65 print(d)
-152 67 e = d.copy()
-153 68 e["a"] = 100
-154 69 e["z"] = 9
-155 70 print(d, e)
-156 72 xs = [3, 1, 2, 1]
-157 73 s = set(xs)
-158 74 print(sorted(s), len(s))
-159 75 xs.append(9)
-161 76 print(sorted(s), sorted(set(xs)))
-165 77 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
-174 78 print(sorted(set(gen(4))))
-182 80 empty: set[int] = set()
-183 81 ed: dict[str, int] = dict()
-184 82 print(sorted(empty), len(empty), ed, len(ed))
-186 84 base: dict[str, int] = {"a": 1}
-187 85 other = dict(base)
-188 86 other["b"] = 2
-189 87 print(base, other)
-f 96 190 29 main
+g 34
+40 18 def __init__(self, n: int) -> None:
+42 19 self.n = n
+58 23 i = 0
+59 24 while i < n:
+61 25 yield i
+65 26 i += 1
+c 49 70 22 gen
+97 29 def main() -> None:
+101 30 counts: dict[str, int] = {"a": 1, "b": 2}
+111 31 print(counts.get("a"), counts.get("z"))
+113 33 print(list(counts.keys()), list(counts.values()))
+114 34 missing = counts.get("z")
+115 35 if missing is None:
+116 36 print("missing")
+119 37 found = counts.get("b")
+120 38 if found is not None:
+121 39 print("found", found + 10)
+124 41 boxes: dict[str, Box] = {"b": Box(3)}
+125 42 box = boxes.get("b")
+126 43 if box is not None:
+127 44 print(box.n)
+130 45 print(boxes.get("q") is None)
+131 47 names: dict[str, str] = {"a": "x"}
+132 48 a = names.get("a")
+133 49 if a is not None:
+134 50 print(a.upper())
+136 51 print(names.get("z") is None)
+137 52 points: dict[str, Point] = {"p": Point(1, 2)}
+138 53 p = points.get("p")
+139 54 if p is not None:
+140 55 print(p)
+143 56 print(points.get("q") is None)
+144 57 lists: dict[str, list[int]] = {"l": [1, 2]}
+145 58 l = lists.get("l")
+146 59 if l is not None:
+147 60 print(l, len(l))
+150 61 print(lists.get("m") is None)
+151 63 d: dict[str, int] = {"a": 1, "b": 2}
+152 64 d.update({"b": 20, "c": 3})
+153 65 print(d)
+154 67 e = d.copy()
+155 68 e["a"] = 100
+156 69 e["z"] = 9
+157 70 print(d, e)
+158 72 xs = [3, 1, 2, 1]
+159 73 s = set(xs)
+160 74 print(sorted(s), len(s))
+161 75 xs.append(9)
+163 76 print(sorted(s), sorted(set(xs)))
+167 77 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
+176 78 print(sorted(set(gen(4))))
+184 80 empty: set[int] = set()
+185 81 ed: dict[str, int] = dict()
+186 82 print(sorted(empty), len(empty), ed, len(ed))
+188 84 base: dict[str, int] = {"a": 1}
+189 85 other = dict(base)
+190 86 other["b"] = 2
+191 87 print(base, other)
+f 98 192 29 main

@@ -18,7 +18,9 @@ import _snakehead_log;
 
 namespace snk::log_colors {
 
-using py::Any, py::KeyError, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::fn, py::list,
+        py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_colors.py";

@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::union_containers_equal {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "union_containers_equal.py";
 

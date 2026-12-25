@@ -24,7 +24,8 @@ import string;
 
 namespace snk::type_checking_annotations {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none;
 
 constexpr const char* snk_file_ = "type_checking_annotations.py";
 

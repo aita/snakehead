@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::launch {
 
+namespace py = snakehead;
+using py::list, py::str;
+
 constexpr const char* snk_file_ = "launch/__init__.py";
 
 // launch/__init__.py's top, which the initialisation runs.

@@ -28,8 +28,9 @@ import tempfile;
 
 namespace snk::std_subprocess {
 
+namespace py = snakehead;
 using py::Int, py::OSError, py::Optional, py::ValueError, py::bytes, py::dict, py::list, py::none,
-        py::tuple_of;
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_subprocess.py";
 

@@ -17,6 +17,7 @@ import functools;
 
 namespace snk::cachemain {
 
+namespace py = snakehead;
 using py::Int, py::fn, py::list, py::none;
 
 constexpr const char* snk_file_ = "cachemain.py";
@@ -61,7 +62,6 @@ void snk_h_top()
         auto&& held = list<fn<Int(Int)>>{::snk::cachelib::through, ::snk::cachelib::through};
                 SNK_KEEP(held);
         for (fn<Int(Int)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(11);
-            // L11: [f(4) for f in [through, through]])
             Int result_1 = f(Int(4));  SNK_CHECK(11);
             comp.append(result_1);
         }

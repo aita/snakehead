@@ -25,7 +25,8 @@ import snakehead;
 
 namespace snk::match_statements {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "match_statements.py";
@@ -319,7 +320,7 @@ str command(list<str> words)
         return "going " + direction;
     } else if (py::len(words) == 3 && words.unchecked(0) == "take" && words.unchecked(1) == "the" ||
             py::len(words) == 2 && words.unchecked(0) == "take") {
-        // L140: ["take", "the", item] | ["take", item]:
+        // L140: ["take", "the", item] | ["take", item]
         str value_1;  SNK_KEEP(value_1);
         if (py::len(words) == 3 && words.unchecked(0) == "take" && words.unchecked(1) == "the") {
             value_1 = words.unchecked(2);  SNK_KEEP(value_1);
@@ -483,15 +484,16 @@ str settings(dict<str, Int> d)
                     (py::shadow::ErasedWide) held_2, (dict<str, Int>) others, (str) value_1,
                     (str) value_2);
     if (d.contains("width") && d.contains("height")) {
-        // L192: w, "height": h, **others}:
+        // L192: w
         Int item_1{};
         SNK_REQUIRE(d.item("width", item_1), 192);
         w = item_1;  SNK_KEEP(w);
-        // L192: h, **others}:
+        // L192: h
         Int item_2{};
         SNK_REQUIRE(d.item("height", item_2), 192);
         Int h = item_2;  SNK_KEEP(h);
         dict<str, Int> comp;  SNK_KEEP(comp);
+        // L192: {"width": w, "height": h, **others}
         {
             auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -508,7 +510,7 @@ str settings(dict<str, Int> d)
                 SNK_KEEP(value_1); SNK_DROP(others); SNK_CHECK_GC(193);
         return value_1;
     } else {
-        // L194: {"width": 0}:
+        // L194: {"width": 0}
         bool and_1 = d.contains("width");  SNK_GC();
         if (and_1) {
             Int item_3{};
@@ -518,7 +520,7 @@ str settings(dict<str, Int> d)
         if (and_1) {
             return "no width";
         } else if (d.contains("width")) {
-            // L196: w}:
+            // L196: w
             Int item_4{};
             SNK_REQUIRE(d.item("width", item_4), 196);
             w = item_4;  SNK_KEEP(w);
@@ -548,6 +550,7 @@ list<str> rows(list<std::pair<str, Int>> table)
     SNK_DEF("rows", 210, list<str>);
 
     list<str> out_;  SNK_ROOTS(table, out_, (py::shadow::ErasedWide) held, (str) name, (Int) count);
+    // L212: for row in table:
     for (auto held : table) {  SNK_KEEP(held);
         auto& [subject0, subject1] = held;  SNK_POLL(212);
         bool matched = false;
@@ -699,6 +702,7 @@ void main()
     // L249: print(nested([]))
     str nested_4 = match_statements::nested(list<Point*>());  SNK_KEEP(nested_4); SNK_CHECK_GC(249);
     py::print(nested_4);  SNK_DROP(nested_4); SNK_CHECK_GC(249);
+    // L250: for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
     {
         auto&& held_5 = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 0},
                 std::pair<Int, Int>{0, 2}, std::pair<Int, Int>{2, 0}, std::pair<Int, Int>{3, 3},

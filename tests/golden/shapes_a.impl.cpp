@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::shapes_a {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "shapes_a.py";
 
 // L7: def area(self) -> int:

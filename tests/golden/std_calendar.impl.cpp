@@ -20,7 +20,8 @@ import calendar;
 
 namespace snk::std_calendar {
 
-using py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_calendar.py";
 
@@ -50,7 +51,6 @@ void main()
     for (std::int64_t m = 1; m < 13; ) {  SNK_GC_POLL(14);
         const std::int64_t m_end_1 = py::range_block_end(m, 13, 1);
         for (; m < m_end_1; m++) {  SNK_GC();
-            // L14: [int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
             Int weekday_1 = ::snk::calendar::weekday(2024, py::small(m), 1);  SNK_CHECK(14);
             comp.append(weekday_1);
         }

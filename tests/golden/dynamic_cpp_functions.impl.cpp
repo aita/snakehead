@@ -20,7 +20,9 @@ import _dyn_builtins;
 
 namespace snk::dynamic_cpp_functions {
 
-using py::Iterator, py::TypeError, py::ValueError, py::fn, py::str;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::TypeError, py::ValueError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_cpp_functions.py";
 
@@ -192,7 +194,7 @@ Any lambda_closure_2::operator()(Any v)
 {
     SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L48: -v}
+    // L48: -v
     Any tmp_1 = py::dyn::neg(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
     return tmp_1;
 }
@@ -201,7 +203,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L52: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+    // L52: p()
     Any tmp_1 = py::dyn::call(p->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     return tmp_1;
 }
@@ -210,7 +212,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L52: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+    // L52: p(1, 2, 3)
     Any tmp_1 = py::dyn::call(p->value, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     return tmp_1;
@@ -220,7 +222,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L52: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+    // L52: p(1, sides=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/sides",
             {p->value, py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     return tmp_1;
@@ -230,7 +232,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L52: p(2, base=1), lambda: inc()):
+    // L52: p(2, base=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/base",
             {p->value, py::box(Int(2)), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     return tmp_1;
@@ -240,7 +242,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L52: inc()):
+    // L52: inc()
     Any tmp_1 = py::dyn::call(inc->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     return tmp_1;
 }
@@ -415,7 +417,7 @@ Any lambda_closure_8::operator()(Any w)
 {
     SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS(w, (Any) tmp_1);
 
-    // L61: w[-1], reverse=True))
+    // L61: w[-1]
     Any tmp_1 = py::dyn::getitem(w, py::box(Int(-1)));
             SNK_KEEP(tmp_1); SNK_DROP(w); SNK_CHECK_GC(61);
     return tmp_1;
@@ -425,7 +427,7 @@ Any lambda_closure_9::operator()(Any w)
 {
     SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS(w, (Int) tmp_1);
 
-    // L62: (len(w), w)))
+    // L62: (len(w), w)
     Int tmp_1 = py::dyn::len(w);  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     return py::box(std::pair<Any, Any>{py::box(tmp_1), w});
 }
@@ -434,7 +436,7 @@ Any lambda_closure_10::operator()(Any v)
 {
     SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L66: -v, reverse=True)
+    // L66: -v
     Any tmp_1 = py::dyn::neg(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
     return tmp_1;
 }

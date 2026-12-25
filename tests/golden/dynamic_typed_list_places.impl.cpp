@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_places {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_places.py";
 

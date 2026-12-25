@@ -831,6 +831,7 @@ template <class AnyStr> dict<str, Optional<AnyStr>> Match<AnyStr>::groupdict(
     dict<str, Optional<AnyStr>> out_;
             SNK_ROOTS_IN(py::ctx(), this, default_, out_, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
+    // L308: for name, i in self.re._names.items():
     {
         auto&& held = this->re->_names.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -969,7 +970,6 @@ template <class AnyStr> tuple_of<std::pair<Int, Int>> Match<AnyStr>::regs()
 
     // L345: return tuple([self.span(i) for i in range(self.re.groups + 1)])
     list<std::pair<Int, Int>> comp;
-    // L345: [self.span(i) for i in range(self.re.groups + 1)])
     Int i_from_1 = Int(0);
     Int i_to_1 = this->re->groups + 1;
     std::int64_t i_a_1 = 0;
@@ -983,14 +983,12 @@ template <class AnyStr> tuple_of<std::pair<Int, Int>> Match<AnyStr>::regs()
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L345: [self.span(i) for i in range(self.re.groups + 1)])
             std::pair<Int, Int> span_1 = span(
                     std::variant<Int, str>{std::in_place_index<0>, i_big_1});  SNK_CHECK(345);
             comp.append(span_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L345: [self.span(i) for i in range(self.re.groups + 1)])
             std::pair<Int, Int> span_2 = span(std::variant<Int, str>{std::in_place_index<0>, i});
                     SNK_CHECK(345);
             comp.append(span_2);
@@ -1005,6 +1003,7 @@ template <class AnyStr> Optional<str> Match<AnyStr>::lastgroup()
 {
     Optional<Int> last = this->lastindex;
     if (last != none) {
+        // L352: for name, i in self.re._names.items():
         for (auto [name, i] : this->re->_names.items()) {
             if (i == *last) {
                 return Optional<str>{py::some, name};
@@ -1522,7 +1521,6 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     // L564: t = _Template([_encoded(repl, x) for x in literals], groups)
     list<AnyStr> comp;  SNK_KEEP(comp);
     for (str x : literals) {  SNK_KEEP(x);
-        // L564: [_encoded(repl, x) for x in literals], groups)
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(564);
         comp.append(_encoded_1);
     }

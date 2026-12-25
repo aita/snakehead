@@ -29,7 +29,9 @@ import snakehead;
 
 namespace snk::ipaddress {
 
-using py::BaseException, py::Exception, py::NotImplementedError, py::TypeError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::NotImplementedError, py::Optional,
+        py::TypeError, py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // (object.__format__: str(self), for an empty spec)
@@ -633,7 +635,6 @@ str IPv6Address::reverse_pointer()
             SNK_DROP(mapped);
     // L466: return ".".join([c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
     list<str> comp;  SNK_KEEP(comp);
-    // L466: [c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
     str tmp_2 = text.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK(466);
     {
         auto&& held = tmp_2.chars();  SNK_KEEP(held);
@@ -832,6 +833,7 @@ bool _inside(Int ip, list<std::pair<Int, Int>> networks, Int bits)
 {
     SNK_LIB_FRAME(bool);
 
+    // L94: for base, prefix in networks:
     for (auto [base, prefix] : networks) {
         // L95: if ip >> (bits - prefix) == base >> (bits - prefix):
         //          return True

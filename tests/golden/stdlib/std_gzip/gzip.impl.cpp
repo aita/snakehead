@@ -41,6 +41,8 @@ import zlib;
 
 namespace snk::gzip {
 
+namespace py = snakehead;
+
 // ../../stdlib/gzip.py's top, which the initialisation runs.
 void snk_h_top()
 {

@@ -23,7 +23,9 @@ import snakehead;
 
 namespace snk::assignment_expr_uses {
 
-using py::Any, py::IndexError, py::bytes, py::dict, py::fn, py::none, py::set;
+namespace py = snakehead;
+using py::Any, py::Generator, py::IndexError, py::Int, py::bytes, py::dict, py::fn, py::list,
+        py::none, py::set, py::str;
 
 // (the __repr__ @dataclass generates)
 str V::repr_() const
@@ -124,7 +126,7 @@ str matcher(Int v)
     SNK_DEF("matcher", 71, str);
 
     Int w;
-    // L73: 1 if (w := v + 10) > 5:
+    // L73: 1
     bool and_1 = v == 1;
     if (and_1) {
         w = py::small(v.value() + 10);
@@ -136,7 +138,7 @@ str matcher(Int v)
         str value_1 = py::format("one ", w);  SNK_KEEP(value_1); SNK_CHECK_GC(74);
         return value_1;
     } else {
-        // L75: _ if (w := v) > 3:
+        // L75: _
         w = v;  SNK_KEEP(w);
         if (w > 3) {
             // L76: return f"big {w}"

@@ -3,34 +3,34 @@ file next_default_order.cppm next_default_order.py
 28 8 def gen(n: int) -> Iterator[int]:
 62 31 elif k == 4: print(max(xs, key=lambda x: -x))
 file next_default_order.impl.cpp next_default_order.py
-35 9 for i in range(n):
-40 10 LOG.append(f"y{i}")
-43 11 yield i
-c 26 52 8 gen
-79 14 def d(n: int) -> int:
-84 15 LOG.append(f"d{n}")
-86 16 return n
-f 80 87 14 d
-90 19 def bad() -> int:
-94 20 LOG.append("bad")
-96 21 raise ValueError("bad")
-f 91 97 19 bad
-99 31 elif k == 4: print(max(xs, key=lambda x: -x))
-105 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
-110 25 for k in range(8):
-113 26 try:
-114 27 if k == 0: print(max(xs))
-118 28 elif k == 1: print(min(xs))
-122 29 elif k == 2: print(max(fs), min(fs))
-127 30 elif k == 3: print(min(ss))
-131 31 elif k == 4: print(max(xs, key=lambda x: -x))
-135 32 elif k == 5: print(max([x for x in xs if x > 100]))
-155 33 elif k == 6: print(max(xs, default=7))
-159 34 else: print(max(max(xs) for _ in range(1)))
-l 114 177
+37 9 for i in range(n):
+42 10 LOG.append(f"y{i}")
+45 11 yield i
+c 28 54 8 gen
+81 14 def d(n: int) -> int:
+86 15 LOG.append(f"d{n}")
+88 16 return n
+f 82 89 14 d
+92 19 def bad() -> int:
+96 20 LOG.append("bad")
+98 21 raise ValueError("bad")
+f 93 99 19 bad
+101 31 elif k == 4: print(max(xs, key=lambda x: -x))
+107 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
+112 25 for k in range(8):
+115 26 try:
+116 27 if k == 0: print(max(xs))
+120 28 elif k == 1: print(min(xs))
+124 29 elif k == 2: print(max(fs), min(fs))
+129 30 elif k == 3: print(min(ss))
+133 31 elif k == 4: print(max(xs, key=lambda x: -x))
+137 32 elif k == 5: print(max([x for x in xs if x > 100]))
+156 33 elif k == 6: print(max(xs, default=7))
+160 34 else: print(max(max(xs) for _ in range(1)))
+l 116 177
 179 36 print(k, type(e).__name__, e)
 l 178 182
-f 106 185 24 mx
+f 108 185 24 mx
 188 39 def main() -> None:
 192 40 g = gen(1)
 197 41 print(next(g, d(3)), next(g, d(4)), LOG)

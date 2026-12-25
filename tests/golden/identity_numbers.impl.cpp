@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::identity_numbers {
 
-using py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "identity_numbers.py";
 
@@ -87,7 +88,6 @@ void main()
             Int snk_u = py::len(d);  SNK_KEEP(snk_u);
             bool comp_6 = true;
             for (P* p_5 : ps) {  SNK_KEEP(p_5); SNK_GC_POLL(19);
-                // L19: all(d[p] == p.n for p in ps))
                 Int item_2{};
                 SNK_REQUIRE(d.item(p_5, item_2), 19);  SNK_KEEP(item_2);
                 if (!(item_2 == p_5->n)) {

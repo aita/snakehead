@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::trace_pair_value_structs {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "trace_pair_value_structs.py";

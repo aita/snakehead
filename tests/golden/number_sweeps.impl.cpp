@@ -22,6 +22,9 @@ import snakehead;
 
 namespace snk::number_sweeps {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "number_sweeps.py";
 
 // L17: def quotient(a: int, b: int) -> None:

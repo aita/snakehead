@@ -6,48 +6,48 @@ file union_operations.cppm union_operations.py
 154 25 class Counter:
 file union_operations.impl.cpp union_operations.py
 0 90 main()
-g 38
-44 20 def __init__(self, name: str, next: "Node | None") -> None:
-46 21 self.name = name
-47 22 self.next = next
-51 26 def __init__(self) -> None:
-53 27 self.count: int | None = None
-54 28 self.label: int | str = 0
-56 29 self.head: Node | None = None
-60 31 def bump(self) -> None:
-64 32 if self.count is None:
-65 33 self.count = 0
-68 34 self.count += 1
-72 35 self.count *= 2
-f 61 75 31 bump
-78 37 def relabel(self) -> None:
-82 38 if isinstance(self.label, str):
-84 39 self.label += "!"
-91 41 self.label += 10
-f 79 96 37 relabel
-99 43 def drop_first(self) -> str:
-103 44 if self.head is not None:
-105 45 name = self.head.name
-108 46 self.head = self.head.next
-110 47 return name
-112 48 return "-"
-f 100 113 43 drop_first
-116 51 def same(a: int | str, b: int | str) -> bool:
-120 52 return a == b
-f 117 121 51 same
-124 55 def describe(k: int | str | None) -> str:
-128 56 if k == None:   # noqa: E711
-129 57 return "none"
-131 58 if k == 0 or k == "zero":
-133 59 return "zero"
-135 60 if k != 1:
-136 61 return "other"
-138 62 return "one"
-f 125 139 55 describe
-142 65 def main() -> None:
-147 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-161 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-169 68 print([describe(k) for k in keys])
+g 39
+45 20 def __init__(self, name: str, next: "Node | None") -> None:
+47 21 self.name = name
+48 22 self.next = next
+52 26 def __init__(self) -> None:
+54 27 self.count: int | None = None
+55 28 self.label: int | str = 0
+57 29 self.head: Node | None = None
+61 31 def bump(self) -> None:
+65 32 if self.count is None:
+66 33 self.count = 0
+69 34 self.count += 1
+73 35 self.count *= 2
+f 62 76 31 bump
+79 37 def relabel(self) -> None:
+83 38 if isinstance(self.label, str):
+85 39 self.label += "!"
+92 41 self.label += 10
+f 80 97 37 relabel
+100 43 def drop_first(self) -> str:
+104 44 if self.head is not None:
+106 45 name = self.head.name
+109 46 self.head = self.head.next
+111 47 return name
+113 48 return "-"
+f 101 114 43 drop_first
+117 51 def same(a: int | str, b: int | str) -> bool:
+121 52 return a == b
+f 118 122 51 same
+125 55 def describe(k: int | str | None) -> str:
+129 56 if k == None:   # noqa: E711
+130 57 return "none"
+132 58 if k == 0 or k == "zero":
+134 59 return "zero"
+136 60 if k != 1:
+137 61 return "other"
+139 62 return "one"
+f 126 140 55 describe
+143 65 def main() -> None:
+148 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+162 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+170 68 print([describe(k) for k in keys])
 177 69 shade: Color | int = Color.RED
 179 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
 183 71 flag: bool | str = True
@@ -66,4 +66,4 @@ f 125 139 55 describe
 204 84 print(c.drop_first(), c.drop_first(), c.drop_first())
 208 85 a = Tagged(1, [1, "x"])
 212 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 143 228 65 main
+f 144 228 65 main

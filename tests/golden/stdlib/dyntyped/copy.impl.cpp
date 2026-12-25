@@ -75,7 +75,9 @@ import snakehead;
 
 namespace snk::copy {
 
-using py::BaseException, py::Int, py::Iterator, py::KeyError, py::TypeError, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Iterator, py::KeyError, py::TypeError,
+        py::dict, py::fn, py::list, py::str;
 
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x)
@@ -454,13 +456,11 @@ Any _deepcopy(Any x, Any memo)
                     // L140: y = set([_deepcopy(a, memo) for a in x])
                     list<Any> comp;  SNK_KEEP(comp);
                     Any a_2;  SNK_KEEP(a_2);
-                    // L140: [_deepcopy(a, memo) for a in x])
                     Iterator<Any>* tmp_19 = py::dyn::iterate(
                             py::dyn::run(py::dyn::Op(43), "", {x}));
                             SNK_KEEP(tmp_19); SNK_CHECK_GC(140);
                     Iterator<Any>* generator_1 = tmp_19;  SNK_KEEP(generator_1);
                     while (generator_1->next(a_2)) {  SNK_KEEP(a_2); SNK_GC_POLL(140);
-                        // L140: [_deepcopy(a, memo) for a in x])
                         Any _deepcopy_1 = copy::_deepcopy(a_2, memo);  SNK_CHECK(140);
                         comp.append(_deepcopy_1);  SNK_CHECK(140);
                     }
@@ -493,13 +493,11 @@ Any _deepcopy(Any x, Any memo)
                         // L142: y = frozenset([_deepcopy(a, memo) for a in x])
                         list<Any> comp_2;  SNK_KEEP(comp_2);
                         Any a_3;  SNK_KEEP(a_3);
-                        // L142: [_deepcopy(a, memo) for a in x])
                         Iterator<Any>* tmp_22 = py::dyn::iterate(
                                 py::dyn::run(py::dyn::Op(43), "", {x}));
                                 SNK_KEEP(tmp_22); SNK_CHECK_GC(142);
                         Iterator<Any>* generator_2 = tmp_22;  SNK_KEEP(generator_2);
                         while (generator_2->next(a_3)) {  SNK_KEEP(a_3); SNK_GC_POLL(142);
-                            // L142: [_deepcopy(a, memo) for a in x])
                             Any _deepcopy_2 = copy::_deepcopy(a_3, memo);  SNK_CHECK(142);
                             comp_2.append(_deepcopy_2);  SNK_CHECK(142);
                         }
@@ -851,13 +849,11 @@ Any _deepcopy_object(Any x, Any memo)
                     // L208: __fill__(y, name, [_deepcopy(value, memo) for value in held])
                     list<Any> comp;  SNK_KEEP(comp);
                     Any value;  SNK_KEEP(value);
-                    // L208: [_deepcopy(value, memo) for value in held])
                     Iterator<Any>* tmp_11 = py::dyn::iterate(
                             py::dyn::run(py::dyn::Op(43), "", {held}));
                             SNK_KEEP(tmp_11); SNK_CHECK(208);
                     Iterator<Any>* generator_2 = tmp_11;  SNK_KEEP(generator_2);
                     while (generator_2->next(value)) {  SNK_KEEP(value); SNK_GC_POLL(208);
-                        // L208: [_deepcopy(value, memo) for value in held])
                         Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_CHECK(208);
                         comp.append(_deepcopy_1);  SNK_CHECK(208);
                     }
@@ -954,12 +950,10 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
         if (tmp_2) {
             list<Any> comp;  SNK_KEEP(comp);
             Any arg;  SNK_KEEP(arg);
-            // L237: [_deepcopy(arg, memo) for arg in args]
             Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
                     SNK_KEEP(tmp_3); SNK_CHECK_GC(237);
             Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
             while (generator_1->next(arg)) {  SNK_KEEP(arg); SNK_GC_POLL(237);
-                // L237: [_deepcopy(arg, memo) for arg in args]
                 Any _deepcopy_1 = copy::_deepcopy(arg, memo);  SNK_CHECK(237);
                 comp.append(_deepcopy_1);  SNK_CHECK(237);
             }

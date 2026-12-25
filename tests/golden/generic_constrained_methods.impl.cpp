@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generic_constrained_methods {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // L28: def __init__(self, n: int) -> None:
 SNK_SMALL void Counter::init_(Int n)
 {

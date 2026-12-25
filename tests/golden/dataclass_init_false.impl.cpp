@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::dataclass_init_false {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "dataclass_init_false.py";
 

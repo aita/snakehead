@@ -17,7 +17,9 @@ import _snakehead_log;
 
 namespace snk::log_pipe {
 
-using py::Any, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_pipe.py";
@@ -275,7 +277,6 @@ void main()
     }
             SNK_PASS();
     // L57: r = cap.records[0].with_values(b=3, c=4)
-    // L57: cap.records[0].with_values(b=3, c=4)
     ::snk::_snakehead_log::Record* item_1 = nullptr;
     SNK_REQUIRE(cap->records.item(0, item_1), 57);
     ::snk::_snakehead_log::Record* logger_57_44_ = item_1;  SNK_KEEP(logger_57_44_);

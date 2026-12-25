@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::next_genexp_order {
 
-using py::Iterator, py::RuntimeError, py::StopIteration, py::dict, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "next_genexp_order.py";
 
@@ -319,7 +321,6 @@ void main()
     Int part_iterable_3 = next_genexp_order::total;
     Int part_default_3 = next_genexp_order::total;  SNK_KEEP(part_default_3);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L82: next((x for x in range(total) if x > 100), total),
     Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
     Int x_to_1 = part_iterable_3;  SNK_KEEP(x_to_1);
     std::int64_t x_a_1 = 0;
@@ -454,7 +455,6 @@ void main()
     Int part_default_8 = next_genexp_order::total;  SNK_KEEP(part_default_8);
     list<Int> comp_9;  SNK_KEEP(comp_9);
     std::pair<Int, Int> item94_22;  SNK_KEEP(item94_22);
-    // L94: next((a for a, c in zip(b.xs, items()) if a == c), total))
     Iterator<std::pair<Int, Int>>* generator_1 =
             py::zip_iter(py::iter_list(part_iterable_8), py::iter_list(part_iterable_9));
             SNK_KEEP(generator_1); SNK_DROP(part_iterable_8, part_iterable_9); SNK_GC();
@@ -484,7 +484,6 @@ void main()
                     {
                         auto&& held_6 = list<Int>{1, 2, 3};  SNK_KEEP(held_6);
                         for (Int x_6 : held_6) {  SNK_KEEP(x_6); SNK_GC_POLL(97);
-                            // L97: next(x for x in [1, 2, 3] if fail(x) > n))
                             Int fail_1 = next_genexp_order::fail(x_6);  SNK_CHECK(97);
                             if (fail_1 > py::small(n)) {
                                 comp_10.append(x_6);
@@ -493,13 +492,11 @@ void main()
                         }
                     }
                 } SNK_EXCEPT(StopIteration, part_stop) {
-                    // L97: next(x for x in [1, 2, 3] if fail(x) > n))
                     SNK_RAISE(
                             py::with_cause(py::exception_with<RuntimeError>(
                             py::box(str("generator raised StopIteration"))), part_stop), 97);
                 } SNK_END_TRY
                 if (!(py::len(comp_10) > 0)) {
-                    // L97: next(x for x in [1, 2, 3] if fail(x) > n))
                     SNK_RAISE(py::exception_with<StopIteration>(), 97);
                 }
                 Int part_next_10 = comp_10.unchecked(0);  SNK_DROP(comp_10);
@@ -528,12 +525,10 @@ void main()
                 list<Int> comp_11;  SNK_KEEP(comp_11);
                 bool part_running = false;
                 SNK_TRY {
-                    // L106: next((fail(x) for x in fail_list(n)), 9))
                     list<Int> fail_list_1 = next_genexp_order::fail_list(py::small(n));
                             SNK_KEEP(fail_list_1); SNK_CHECK(106);
                     for (Int x_7 : fail_list_1) {  SNK_KEEP(x_7); SNK_GC_POLL(106);
                         part_running = true;
-                        // L106: next((fail(x) for x in fail_list(n)), 9))
                         Int fail_2 = next_genexp_order::fail(x_7);  SNK_CHECK(106);
                         comp_11.append(fail_2);
                         break;
@@ -541,10 +536,8 @@ void main()
                             SNK_DROP(fail_list_1);
                 } SNK_EXCEPT(StopIteration, part_stop_2) {
                     if (!part_running) {
-                        // L106: next((fail(x) for x in fail_list(n)), 9))
                         py::raise(part_stop_2);  SNK_PASS();
                     }
-                    // L106: next((fail(x) for x in fail_list(n)), 9))
                     SNK_RAISE(
                             py::with_cause(py::exception_with<RuntimeError>(
                             py::box(str("generator raised StopIteration"))), part_stop_2), 106);
@@ -597,7 +590,6 @@ void main()
             {
                 auto&& held_8 = list<Int>{5, 6};  SNK_KEEP(held_8);
                 for (Int x_9 : held_8) {  SNK_KEEP(x_9); SNK_GC_POLL(113);
-                    // L113: next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
                     list<Int> fail_list_2 = next_genexp_order::fail_list(1);
                             SNK_KEEP(fail_list_2); SNK_CHECK(113);
                     for (Int y_2 : fail_list_2) {  SNK_KEEP(y_2); SNK_GC_POLL(113);
@@ -613,7 +605,6 @@ void main()
                 }
             }
         } SNK_EXCEPT(StopIteration, part_stop_3) {
-            // L113: next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
             SNK_RAISE(
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_3), 113);

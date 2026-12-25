@@ -29,8 +29,9 @@ import tempfile;
 
 namespace snk::log_file {
 
+namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::dict, py::fn,
-        py::list, py::none, py::tuple_of;
+        py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_file.py";
@@ -96,7 +97,7 @@ void shown(str path)
 {
     SNK_DEF("<lambda>", 31, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r, (dict<str, Any>) tmp_1);
 
-    // L31: r.with_values(more=[1])))
+    // L31: r.with_values(more=[1])
     dict<str, Any> tmp_1 = py::log::converted("more", list<Any>{py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(tmp_1);  SNK_CHECK(31);
@@ -278,7 +279,6 @@ void sizes(str d)
             SNK_GC();
     // L44: print(sorted(n for n in os.listdir(d) if n.startswith("r.log")))
     list<str> comp;  SNK_KEEP(comp);
-    // L44: (n for n in os.listdir(d) if n.startswith("r.log")))
     list<str> listdir_1 = ::snk::os::listdir(
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, d});  SNK_KEEP(listdir_1); SNK_CHECK(44);
@@ -321,8 +321,6 @@ void sizes(str d)
                         py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);
                         SNK_KEEP(TextIOWrapper_iter_1);
                 while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(47);
-                    // L47: [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in line else
-                    //         line.index(',"file"')] for line in f])
                     Int tmp_2 = line.index("\"msg\"");  SNK_KEEP(tmp_2); SNK_CHECK(47);
                     Int value_1;  SNK_KEEP(value_1);
                     if (line.contains("\"pad\"")) {

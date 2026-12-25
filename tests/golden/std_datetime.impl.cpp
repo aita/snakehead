@@ -20,7 +20,9 @@ import datetime;
 
 namespace snk::std_datetime {
 
-using py::Exception, py::OverflowError, py::TypeError, py::ValueError, py::dict, py::fn, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError, py::ValueError,
+        py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_datetime.py";
 
@@ -90,7 +92,7 @@ double lambda_closure_0::operator()(::snk::datetime::timedelta* d)
 {
     SNK_DEF("<lambda>", 43, double);
 
-    // L43: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
+    // L43: d.total_seconds()
     double total_seconds_1 = d->total_seconds();  SNK_CHECK(43);
     return total_seconds_1;
 }
@@ -99,7 +101,7 @@ double lambda_closure_1::operator()(::snk::datetime::timedelta* d)
 {
     SNK_DEF("<lambda>", 43, double);
 
-    // L43: d.total_seconds())[-1])
+    // L43: d.total_seconds()
     double total_seconds_1 = d->total_seconds();  SNK_CHECK(43);
     return total_seconds_1;
 }
@@ -489,7 +491,7 @@ Int lambda_closure_2::operator()(::snk::datetime::snk_h_type_date* x)
 {
     SNK_DEF("<lambda>", 68, Int);
 
-    // L68: x.toordinal()))
+    // L68: x.toordinal()
     Int toordinal_1 = x->toordinal();  SNK_CHECK(68);
     return toordinal_1;
 }
@@ -724,6 +726,7 @@ void dates()
     list<::snk::datetime::snk_h_type_date*> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(68);
+    // L69: for y, m, day in [(0, 1, 1), (10000, 1, 1), (2023, 13, 1), (2023, 2, 29), (2023, 4, 0)]:
     {
         auto&& held_2 = list<std::tuple<Int, Int, Int>>{std::tuple<Int, Int, Int>{0, 1, 1},
                 std::tuple<Int, Int, Int>{10000, 1, 1}, std::tuple<Int, Int, Int>{2023, 13, 1},

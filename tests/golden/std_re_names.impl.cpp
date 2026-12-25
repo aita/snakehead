@@ -19,7 +19,8 @@ import re;
 
 namespace snk::std_re_names {
 
-using py::Int, py::Optional, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_re_names.py";
 
@@ -32,7 +33,6 @@ str shown(list<Any> xs)
     //         xs)
     list<str> comp;  SNK_ROOTS(xs, comp, (Any) x, (str) value_1);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
-        // L10: (x if isinstance(x, str) else "None" if x is None else "tuple" for x in xs)
         str value_1;  SNK_KEEP(value_1);
         if (py::any_is_str(x)) {
             str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(10);
@@ -125,7 +125,6 @@ void comp(str s)
     {
         auto&& held = list<str>{"a", "(a)(b)"};  SNK_KEEP(held); SNK_GC();
         for (str P_2 : held) {  SNK_KEEP(P_2); SNK_GC_POLL(37);
-            // L37: [len(re.findall(P, s)) for P in ["a", "(a)(b)"]])
             list<Any> findall_2 = ::snk::re::findall<str>(
                     std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, P_2}, s, 0);
                     SNK_CHECK(37);
@@ -138,7 +137,6 @@ void comp(str s)
     {
         auto&& held_2 = list<str>{"a", "(a)(b)"};  SNK_KEEP(held_2); SNK_GC();
         for (str Q : held_2) {  SNK_KEEP(Q); SNK_GC_POLL(38);
-            // L38: [len(re.findall(Q, s)) for Q in ["a", "(a)(b)"]])
             list<Any> findall_3 = ::snk::re::findall<str>(
                     std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, Q}, s, 0);
                     SNK_CHECK(38);
@@ -151,7 +149,6 @@ void comp(str s)
     {
         auto&& held_3 = list<str>{"a", "(a)(b)"};  SNK_KEEP(held_3); SNK_GC();
         for (str P_3 : held_3) {  SNK_KEEP(P_3); SNK_GC_POLL(39);
-            // L39: {P: len(re.split(P, s)) for P in ["a", "(a)(b)"]}, shown(re.findall(P, s)))
             list<Optional<str>> split_1 = ::snk::re::split<str>(
                     std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, P_3}, s, 0,
                     0);  SNK_CHECK(39);

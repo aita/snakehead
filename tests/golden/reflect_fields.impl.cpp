@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::reflect_fields {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "reflect_fields.py";
@@ -171,6 +172,7 @@ void load(Drone* obj, dict<str, Any> saved)
     SNK_DEF("load", 84, void);
     SNK_ROOTS(obj, saved, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
+    // L85: for k, v in saved.items():
     {
         auto&& held = saved.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -307,7 +309,6 @@ void main()
             static_cast<std::int32_t>(5), list<Any>(), 2.5, d);  SNK_KEEP(s); SNK_GC();
     // L129: print([f.name for f in fields(s)])
     list<str> comp;  SNK_KEEP(comp);
-    // L129: [f.name for f in fields(s)])
     list<py::reflect::DcField*> tmp_7 = py::reflect::dc_fields(s);
             SNK_KEEP(tmp_7); SNK_CHECK_GC(129);
     for (py::reflect::DcField* f_2 : tmp_7) {  SNK_KEEP(f_2); SNK_GC_POLL(129);
@@ -348,7 +349,6 @@ void main()
     {
         auto&& held_2 = list<str>{"range_km", "fuel"};  SNK_KEEP(held_2);
         for (str n_2 : held_2) {  SNK_KEEP(n_2); SNK_GC_POLL(142);
-            // L142: [hasattr(base, n) for n in ["range_km", "fuel"]])
             bool tmp_13 = py::reflect::hasattr(base, n_2);  SNK_CHECK(142);
             comp_2.append(tmp_13);
         }
@@ -375,7 +375,6 @@ void main()
     {
         auto&& held_3 = list<str>{"_Secret__pin", "__pin", "_hint", "pin"};  SNK_KEEP(held_3);
         for (str n_3 : held_3) {  SNK_KEEP(n_3); SNK_GC_POLL(154);
-            // L154: [hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
             bool tmp_15 = py::reflect::hasattr(sc, n_3);  SNK_CHECK(154);
             comp_3.append(tmp_15);
         }

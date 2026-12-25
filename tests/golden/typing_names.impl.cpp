@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::typing_names {
 
-using py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::TypeError, py::ValueError, py::dict, py::frozenset,
+        py::list, py::none, py::set, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "typing_names.py";
@@ -181,7 +183,6 @@ list<str> old(list<Int> a, dict<str, Int> b, tuple_of<Int> c, set<Int> d, const 
     if (tcall_type == &Parser::descriptor) {
         tcall_value = py::init(parser_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L40: e("1").text, h]
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(

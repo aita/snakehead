@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::launch::parts {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "launch/parts.py";
 
 // L5: def describe(n: int) -> str:

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::unpack_same_name {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "unpack_same_name.py";
 
@@ -155,6 +156,7 @@ void loops()
         }
     }
     py::print(sum_of_comp);  SNK_CHECK_GC(45);
+    // L46: for w, w in {"a": "b", "c": "d"}.items():
     {
         auto&& held_10 = dict<str, str>{{"a", "b"}, {"c", "d"}}.items();
                 SNK_KEEP(held_10); SNK_GC();

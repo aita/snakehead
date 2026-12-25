@@ -2274,7 +2274,7 @@ def _p_action_23(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> 
 
 def _p_action_24(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # small_stmt -> TYPE NAME "=" test
-    return V_Stmt(AnnAssign(Name(_p_get_str(__v[1]), __l[1]), Name("type statement", __loc), _p_get_Expr(__v[3]), True, __loc))
+    return V_Stmt(AnnAssign(Name(_p_get_str(__v[1]), __l[1]), _p_get_Expr(__v[0]), _p_get_Expr(__v[3]), True, __loc))
 
 
 def _p_action_25(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:

@@ -24,7 +24,8 @@ import snakehead_files;
 
 namespace snk::io_pieces {
 
-using py::Optional, py::UnicodeDecodeError, py::bytearray, py::bytes, py::list;
+namespace py = snakehead;
+using py::Int, py::Optional, py::UnicodeDecodeError, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "io_pieces.py";
 

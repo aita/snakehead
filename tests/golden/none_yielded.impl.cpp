@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::none_yielded {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "none_yielded.py";

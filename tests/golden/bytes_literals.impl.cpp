@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::bytes_literals {
 
-using py::bytearray, py::list;
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_literals.py";
 
@@ -210,7 +211,6 @@ void main()
         // L54: print([j.result() for j in jobs])
         list<str> comp_5;  SNK_KEEP(comp_5);
         for (py::Future<str>* j : jobs) {  SNK_KEEP(j); SNK_GC_POLL(54);
-            // L54: [j.result() for j in jobs])
             str tmp_2 = j->result();  SNK_CHECK(54);
             comp_5.append(tmp_2);
         }

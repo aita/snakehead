@@ -51,7 +51,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "verify.hpp"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
@@ -121,6 +121,8 @@ def main() -> int:
                     help="the JIT (docs/design/jit.md; x86-64 Linux, the desktop profile), which is built in where it can be unless "
                     "--no-jit is given; --jit: an error where it cannot; SNAKEHEAD_VM_JIT=off turns it off in a run")
     ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH)")
+    ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
+                    "the import and the check of what it loads")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead vm writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
@@ -167,6 +169,8 @@ def main() -> int:
         return 1
     if stencils is not None:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
+    if a.loading:
+        flags.append("-DSNAKEHEAD_VM_LOADING=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
@@ -274,6 +278,8 @@ def main() -> int:
                        max([f.stat().st_mtime for f in jit_files] + [objects[0].stat().st_mtime if objects else 0.0]), vm_dir)
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results.append(vm.result())
+        if a.loading:   # (the check ends by an exception: verify.cpp)
+            results.append(compile_one(HERE / "verify.cpp", [f"-I{HERE}", "-fexceptions"]))
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
         # vtable of a module's class, strongly, in every unit that constructs one, beside the
         # module's own, and the link fails with two definitions; clang 19 emits it in the

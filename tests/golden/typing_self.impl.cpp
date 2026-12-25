@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::typing_self {
 
-using py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "typing_self.py";
 
@@ -278,7 +279,7 @@ bool File_lines::body_1(str& out)
 
     switch (tstate_1) {
     case 0:
-        // L94: inner:
+        // L94: inner
         tmp_1 = py::narrow_object<File, Resource>(snk_h_self_result_94_23);
         if (py::raised()) {
             py::tb_here(&fn_, 94);
@@ -611,7 +612,6 @@ void main()
     File* file_1 = py::init_rooted(py::make<File>());  SNK_KEEP(file_1); SNK_CHECK_GC(151);
     SNK_WITH(file_1, 151, Resource* self_result_3) {
                 SNK_KEEP(self_result_3);
-        // L151: f:
         File* tmp_6 = py::narrow_object<File, Resource>(self_result_3);
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(151);
         f = tmp_6;  SNK_KEEP(f); SNK_DROP(tmp_6);
@@ -628,7 +628,6 @@ void main()
     File* file_2 = py::init_rooted(py::make<File>());  SNK_KEEP(file_2); SNK_CHECK_GC(154);
     SNK_WITH(file_2, 154, Resource* self_result_4) {
                 SNK_KEEP(self_result_4);
-        // L154: g, Resource() as h:
         File* tmp_7 = py::narrow_object<File, Resource>(self_result_4);
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(154);
         g = tmp_7;  SNK_KEEP(g); SNK_DROP(tmp_7);

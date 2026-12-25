@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::jobs_snakehead_futures {
 
-using py::BaseException, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "jobs_snakehead_futures.py";
 
@@ -42,7 +43,6 @@ Tally* tally(str name, Int n)
     }
     // L23: return Tally(name, sum(range(n)))
     Int sum_of_comp = 0;
-    // L23: range(n)))
     Int elt_from_1 = Int(0);
     Int elt_to_1 = n;
     std::int64_t elt_a_1 = 0;

@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::or_and_values {
 
-using py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "or_and_values.py";
@@ -179,7 +180,6 @@ void main()
     list<Int> part_chosen = py::len(part_operand) != 0 ? part_operand : list<Int>{8};
             SNK_KEEP(part_chosen); SNK_DROP(part_operand);
     list<Int> part_operand_2 = or_and_values::get(list<Int>{4});  SNK_KEEP(part_operand_2);
-    // L75: get([4]) or get([5]), calls)
     list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
     if (py::len(part_operand_2) != 0) {
         value_1 = part_operand_2;  SNK_KEEP(value_1);

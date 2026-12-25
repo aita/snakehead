@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file dynamic_except_as_global.cppm dynamic_except_as_global.py
 file dynamic_except_as_global.impl.cpp dynamic_except_as_global.py
-24 7 def set_e(x):
-26 9 e = x
-31 22 def show():
-35 23 try:
-37 24 print("still", e)
-l 36 40
-42 26 print("gone", n)
-l 41 44
-f 32 45 22 show
-48 0 
-56 4 e = None
-60 12 try:
-62 13 raise ValueError(1)
-l 61 63
-64 14 except ValueError as e:
-68 15 print(repr(e))
-72 16 set_e("w")
-74 17 print(repr(e))
-79 18 set_e([e])
-82 19 print(e)
-l 65 84
-85 14 except ValueError as e:
-l 85 86
-l 64 87
-89 29 show()
-90 30 set_e(3)
-91 31 show()
-f 49 92 1 <module>
-96 0 
+25 7 def set_e(x):
+27 9 e = x
+32 22 def show():
+36 23 try:
+38 24 print("still", e)
+l 37 41
+43 26 print("gone", n)
+l 42 45
+f 33 46 22 show
+49 0 
+57 4 e = None
+61 12 try:
+63 13 raise ValueError(1)
+l 62 64
+65 14 except ValueError as e:
+69 15 print(repr(e))
+73 16 set_e("w")
+75 17 print(repr(e))
+80 18 set_e([e])
+83 19 print(e)
+l 66 85
+86 14 except ValueError as e:
+l 86 87
+l 65 88
+90 29 show()
+91 30 set_e(3)
+92 31 show()
+f 50 93 1 <module>
+97 0 

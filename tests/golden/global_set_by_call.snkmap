@@ -3,18 +3,18 @@ file global_set_by_call.cppm global_set_by_call.py
 0 25 main()
 file global_set_by_call.impl.cpp global_set_by_call.py
 0 25 main()
-24 6 def setx() -> None:
-26 8 X = 5
-31 11 def show() -> None:
-36 12 print("X is", X)
-f 32 39 11 show
-42 20 def main() -> None:
-46 21 show()
-f 43 47 20 main
-50 15 setx()
-55 16 show()
-56 17 X: int = 1
-f 51 58 1 <module>
-62 15 setx()
-81 20 def main() -> None:
-86 25 main()
+26 6 def setx() -> None:
+28 8 X = 5
+33 11 def show() -> None:
+38 12 print("X is", X)
+f 34 41 11 show
+44 20 def main() -> None:
+48 21 show()
+f 45 49 20 main
+52 15 setx()
+57 16 show()
+58 17 X: int = 1
+f 53 60 1 <module>
+64 15 setx()
+83 20 def main() -> None:
+88 25 main()

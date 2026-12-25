@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::wrap_i64_big {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "wrap_i64_big.py";
 

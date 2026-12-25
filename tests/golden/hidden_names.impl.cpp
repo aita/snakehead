@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::hidden_names {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "hidden_names.py";
 
 // (the __init__ @dataclass generates)
@@ -272,6 +275,7 @@ void unpacked_item()
     Int total = 0;
             SNK_ROOTS(_item37_8, total, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
+    // L40: for a, b in [(1, 2), (3, 4)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
                 std::pair<Int, Int>{3, 4}};  SNK_KEEP(held);
@@ -430,7 +434,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
         b = subject1;  SNK_KEEP(b);
         py::print("pair", a, b);  SNK_CHECK_GC(100);
     }
-    // L102: {"a": 1, **rest}:
+    // L102: {"a": 1, **rest}
     bool and_1 = d.contains("a");  SNK_GC();
     if (and_1) {
         Int item_1{};
@@ -439,6 +443,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
     }
     if (and_1) {
         dict<str, Int> comp;  SNK_KEEP(comp);
+        // L102: {"a": 1, **rest}
         {
             auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -528,7 +533,6 @@ void suspend_result()
     // L150: print(list(g))
     list<Int> comp;
     Int elt;
-    // L150: g))
     Generator<Int, py::NoneType, str>* generator_1 = g;  SNK_ROOTS(comp, elt, generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(150);
         comp.append(elt);

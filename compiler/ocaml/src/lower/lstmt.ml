@@ -599,8 +599,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       need_parts v.vty;
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
       let names = "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]" in
-      split pre (C.s (
-        if wide_parts v.vty then
+      let wide = wide_parts v.vty in
+      (* (each value held beside the names: lines that do not read like the Python's) *)
+      (if pre = [] && (wide || Shadow.enabled () && Shadow.holds_value body) then [ C.s (C.Comment [ List.hd (stmt_comment fx.src s.sloc) ]) ] else [])
+      @ split pre (C.s (
+        if wide then
           let t = Shadow.fresh_held () in
           C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
         else C.ForEach ("auto", names, cl, body)) :: after)

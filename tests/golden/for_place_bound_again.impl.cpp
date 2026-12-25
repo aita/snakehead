@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::for_place_bound_again {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 // L6: def __init__(self, v: int) -> None:
 SNK_SMALL void Node::init_(Int v)
@@ -210,7 +211,6 @@ void main()
     // L83: print(Pile([str(i) * 3 for i in range(9)]).walk())
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 9; i++) {  SNK_GC();
-        // L83: [str(i) * 3 for i in range(9)]).walk())
         str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(83);
         comp.append(value_1);
     }

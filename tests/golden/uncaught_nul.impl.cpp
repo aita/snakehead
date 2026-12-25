@@ -14,6 +14,7 @@ import snakehead;
 
 namespace snk::uncaught_nul {
 
+namespace py = snakehead;
 using py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "uncaught_nul.py";

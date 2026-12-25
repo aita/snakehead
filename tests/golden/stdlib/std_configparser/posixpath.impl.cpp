@@ -27,6 +27,9 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
+namespace py = snakehead;
+using py::Optional, py::str;
+
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
 void snk_h_top()
 {

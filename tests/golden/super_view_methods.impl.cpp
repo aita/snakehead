@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::super_view_methods {
 
-using py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "super_view_methods.py";
 
@@ -354,6 +355,7 @@ void main()
     list<double> halves_1 = b->halves();  SNK_DROP(b); SNK_CHECK(42);
     py::print(total_1, tens, names_1, halves_1);  SNK_DROP(names_1, tens); SNK_CHECK_GC(42);
     dict<str, Int> d = dict<str, Int>{{"x", 1}};  SNK_KEEP(d);
+    // L44: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

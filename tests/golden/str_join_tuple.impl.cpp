@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::str_join_tuple {
 
-using py::list;
+namespace py = snakehead;
+using py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "str_join_tuple.py";
 
@@ -32,7 +33,6 @@ str listed(str first, tuple_of<str> rest)
     str tmp_2 = str("").join(list<str>{"<", first, ">"});  SNK_KEEP(tmp_2); SNK_GC();
     str tmp_3 = str("-").join(list<str>{first});  SNK_KEEP(tmp_3); SNK_DROP(first); SNK_GC();
     list<str> part_display;  SNK_KEEP(part_display);
-    // L5: (*rest, "z"))
     list<str> comp;  SNK_KEEP(comp);
     for (str elt : rest) {  SNK_KEEP(elt); SNK_GC_POLL(5);
         comp.append(elt);

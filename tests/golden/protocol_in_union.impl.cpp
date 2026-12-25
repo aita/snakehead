@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::protocol_in_union {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 // L11: def name(self) -> str:
 SNK_SMALL str A::name()

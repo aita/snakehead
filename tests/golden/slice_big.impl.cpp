@@ -19,8 +19,9 @@ import snakehead;
 
 namespace snk::slice_big {
 
-using py::Exception, py::IndexError, py::OverflowError, py::bytearray, py::bytes, py::list, py::str,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::OverflowError, py::bytearray, py::bytes, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "slice_big.py";
 

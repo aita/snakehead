@@ -15,35 +15,35 @@ f 95 100 17 register
 122 51 return cls
 f 118 123 49 named
 file decorators_classes.impl.cpp decorators_classes.py
-24 9 def hi(self) -> str:
-26 10 return "base"
-30 40 def hi(self) -> str:
-32 41 return "a"
-g 42
-g 48
-53 25 def deco(cls: type[Base]) -> type[Base]:
-57 26 order.append(tag + " " + cls.__name__)
-58 27 return cls
-f 54 59 25 deco
-62 22 def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
-66 23 order.append("make " + tag)
-68 25 def deco(cls: type[Base]) -> type[Base]:
-70 29 return deco
-f 63 71 22 tagged
-74 32 def plain(cls: type[Base]) -> type[Base]:
-78 33 order.append("plain " + cls.__name__)
-79 34 return cls
-f 75 80 32 plain
-83 13 registry: dict[str, type[Base]] = {}
-104 14 order: list[str] = []
-105 38 @plain
-107 37 @register
-109 44 @register
-111 54 @named
-114 60 @tagged("t")
-120 61 @tagged("u")
-127 60 @tagged("t")
-130 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
-174 67 print(A().hi(), P(2), P().x)
-f 84 179 1 <module>
-183 13 registry: dict[str, type[Base]] = {}
+25 9 def hi(self) -> str:
+27 10 return "base"
+31 40 def hi(self) -> str:
+33 41 return "a"
+g 43
+g 49
+54 25 def deco(cls: type[Base]) -> type[Base]:
+58 26 order.append(tag + " " + cls.__name__)
+59 27 return cls
+f 55 60 25 deco
+63 22 def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
+67 23 order.append("make " + tag)
+69 25 def deco(cls: type[Base]) -> type[Base]:
+71 29 return deco
+f 64 72 22 tagged
+75 32 def plain(cls: type[Base]) -> type[Base]:
+79 33 order.append("plain " + cls.__name__)
+80 34 return cls
+f 76 81 32 plain
+84 13 registry: dict[str, type[Base]] = {}
+105 14 order: list[str] = []
+106 38 @plain
+108 37 @register
+110 44 @register
+112 54 @named
+115 60 @tagged("t")
+121 61 @tagged("u")
+128 60 @tagged("t")
+131 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
+172 67 print(A().hi(), P(2), P().x)
+f 85 177 1 <module>
+181 13 registry: dict[str, type[Base]] = {}

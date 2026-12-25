@@ -19,6 +19,7 @@ import snakehead;
 
 namespace snk::unicode_error_attributes {
 
+namespace py = snakehead;
 using py::Int, py::UnicodeDecodeError, py::UnicodeEncodeError, py::UnicodeError, py::bytes, py::str;
 
 constexpr const char* snk_file_ = "unicode_error_attributes.py";

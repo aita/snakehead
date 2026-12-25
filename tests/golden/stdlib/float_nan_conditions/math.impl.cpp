@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::math {
 
+namespace py = snakehead;
+
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x)

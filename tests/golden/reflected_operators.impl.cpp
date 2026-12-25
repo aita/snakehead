@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::reflected_operators {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "reflected_operators.py";
 
 // L5: def __init__(self, cents: int) -> None:

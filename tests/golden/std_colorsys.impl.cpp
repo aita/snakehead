@@ -15,6 +15,9 @@ import colorsys;
 
 namespace snk::std_colorsys {
 
+namespace py = snakehead;
+using py::list;
+
 constexpr const char* snk_file_ = "std_colorsys.py";
 
 // std_colorsys.py's top, which the initialisation runs.

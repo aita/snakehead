@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::class_constants_values {
 
-using py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "class_constants_values.py";
 
@@ -82,7 +83,6 @@ Int Calls::make()
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L65: self.kind(3).n
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -185,7 +185,6 @@ void snk_h_top()
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L70: Calls.kind(5).n)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(

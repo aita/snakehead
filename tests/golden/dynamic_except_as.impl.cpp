@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::dynamic_except_as {
 
-using py::Int, py::KeyError, py::UnboundLocalError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::UnboundLocalError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "dynamic_except_as.py";
 

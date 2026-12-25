@@ -19,7 +19,8 @@ import _snakehead_log;
 
 namespace snk::log_bind {
 
-using py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_bind.py";
@@ -400,7 +401,6 @@ void places()
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L64: [calls(i) for i in range(2)])
             Int calls_1 = log_bind::calls(py::small(i));  SNK_CHECK(64);
             comp.append(calls_1);
         }

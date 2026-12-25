@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::placelib {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError;
 
 constexpr const char* snk_file_ = "placelib.py";
 

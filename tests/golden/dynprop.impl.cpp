@@ -19,7 +19,9 @@ import box;
 
 namespace snk::dynprop {
 
-using py::AttributeError, py::IndexError, py::Optional, py::ValueError, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::IndexError, py::Int, py::Optional, py::ValueError, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynprop.py";
 

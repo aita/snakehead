@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::_dyn_builtins {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
+
 // L9: def abs_(x, /):
 SNK_SMALL Any abs_(Any x)
 {

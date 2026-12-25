@@ -20,7 +20,8 @@ import itertools;
 
 namespace snk::std_itertools_inline {
 
-using py::Iterator, py::Optional, py::fn, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_itertools_inline.py";
 
@@ -74,7 +75,6 @@ void main()
                     (Int) elt_11, (::snk::itertools::starmap<Int, Int, Int>*) starmap_3,
                     (fn<Int(Int, Int)>) function, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2,
                     (Int) tmp_3);
-    // L17: itertools.islice([1, 2, 3, 4], 2)))
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(py::iter_list(list<Int>{1, 2, 3, 4}),
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
             SNK_KEEP(islice_1); SNK_CHECK_GC(17);
@@ -91,7 +91,6 @@ void main()
     // L18: print(list(itertools.combinations([1, 2, 3], 2)))
     list<tuple_of<Int>> comp_2;  SNK_KEEP(comp_2);
     tuple_of<Int> elt_2 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_2);
-    // L18: itertools.combinations([1, 2, 3], 2)))
     Iterator<tuple_of<Int>>* combinations_1 =
             ::snk::itertools::combinations<Int>(py::iter_list(list<Int>{1, 2, 3}), 2);
             SNK_KEEP(combinations_1); SNK_CHECK_GC(18);
@@ -109,7 +108,6 @@ void main()
     // L19: print(list(itertools.permutations([1, 2, 3], 2)))
     list<tuple_of<Int>> comp_3;  SNK_KEEP(comp_3);
     tuple_of<Int> elt_3 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_3);
-    // L19: itertools.permutations([1, 2, 3], 2)))
     Iterator<tuple_of<Int>>* permutations_1 =
             ::snk::itertools::permutations<Int>(py::iter_list(list<Int>{1, 2, 3}),
             Optional<Int>{py::some, 2});  SNK_KEEP(permutations_1); SNK_CHECK_GC(19);
@@ -127,7 +125,6 @@ void main()
     // L20: print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
     list<tuple_of<Int>> comp_4;  SNK_KEEP(comp_4);
     tuple_of<Int> elt_4 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_4);
-    // L20: itertools.batched([1, 2, 3, 4, 5], 2)))
     Iterator<tuple_of<Int>>* batched_1 =
             ::snk::itertools::batched<Int>(py::iter_list(list<Int>{1, 2, 3, 4, 5}), 2, false);
             SNK_KEEP(batched_1); SNK_CHECK_GC(20);
@@ -144,7 +141,6 @@ void main()
     // L21: print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_5;  SNK_KEEP(elt_5);
-    // L21: islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
     Iterator<str>* islice_2 = ::snk::itertools::islice<str>(py::iter_list(str("abcdef").chars()),
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::some, 5},
             Optional<Int>{py::some, 2}});  SNK_KEEP(islice_2); SNK_CHECK_GC(21);
@@ -159,7 +155,6 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_5, elt_5); SNK_CHECK(21);
     list<tuple_of<str>> comp_6;  SNK_KEEP(comp_6);
     tuple_of<str> elt_6 = py::unset<tuple_of<str>>();  SNK_KEEP(elt_6);
-    // L21: batched("abcde", 3)))
     Iterator<tuple_of<str>>* batched_2 =
             ::snk::itertools::batched<str>(py::iter_list(str("abcde").chars()), 3, false);
             SNK_KEEP(batched_2); SNK_CHECK_GC(21);
@@ -176,7 +171,6 @@ void main()
     // L22: print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
     list<tuple_of<Int>> comp_7;  SNK_KEEP(comp_7);
     tuple_of<Int> elt_7 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_7);
-    // L22: itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
     Iterator<tuple_of<Int>>* permutations_2 =
             ::snk::itertools::permutations<Int>(py::iter_list(list<Int>{3, 1}),
             Optional<Int>{py::some, 2});  SNK_KEEP(permutations_2); SNK_CHECK_GC(22);
@@ -193,7 +187,6 @@ void main()
     comp_7.sort(false);  SNK_GC();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt_8;  SNK_KEEP(elt_8);
-    // L22: itertools.islice([5, 6, 7], 2)))
     Iterator<Int>* islice_3 = ::snk::itertools::islice<Int>(py::iter_list(list<Int>{5, 6, 7}),
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
             SNK_KEEP(islice_3); SNK_CHECK_GC(22);

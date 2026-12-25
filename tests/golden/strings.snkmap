@@ -4,29 +4,29 @@ file strings.cppm strings.py
 29 7 class Named:
 file strings.impl.cpp strings.py
 0 37 main()
-g 33
-g 39
-g 45
-51 12 def main() -> None:
-63 13 s = "héllo, world"
-65 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-72 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
-74 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
-76 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
-78 18 parts = "a,b,,c".split(",")
-79 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
-83 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-92 21 print(f"{s!r} {s!s} {Named('box', 3)}")
-97 22 t = ""
-98 23 if not t:
-99 24 print("empty")
-102 25 acc = ""
-104 26 for part in ["a", "b", "c"]:
-107 27 acc += part
-110 28 acc *= 2
-113 29 tags = {"k": "x"}
-114 30 tags["k"] += "y"
-115 31 print(acc, tags)
-118 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-127 33 print("x".split(""))
-f 52 129 12 main
+g 34
+g 40
+g 46
+52 12 def main() -> None:
+64 13 s = "héllo, world"
+66 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
+73 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
+75 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
+77 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
+79 18 parts = "a,b,,c".split(",")
+80 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
+84 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+93 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+98 22 t = ""
+99 23 if not t:
+100 24 print("empty")
+103 25 acc = ""
+105 26 for part in ["a", "b", "c"]:
+108 27 acc += part
+111 28 acc *= 2
+114 29 tags = {"k": "x"}
+115 30 tags["k"] += "y"
+116 31 print(acc, tags)
+119 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+128 33 print("x".split(""))
+f 53 130 12 main

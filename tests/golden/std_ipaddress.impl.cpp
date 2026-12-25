@@ -19,7 +19,9 @@ import ipaddress;
 
 namespace snk::std_ipaddress {
 
-using py::Optional, py::ValueError, py::bytes, py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytes, py::dict, py::list, py::none, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "std_ipaddress.py";
 
@@ -263,7 +265,6 @@ void snk_h_top()
                     std::variant<bytes, Int, str>{std::in_place_index<0>, packed_1});
                     SNK_DROP(packed_1); SNK_CHECK(19);
             bool eq_1 = four_9->eq_(ipv4address_2);  SNK_DROP(four_9); SNK_CHECK(19);
-            // L19: four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
             ::snk::ipaddress::IPv4Address* four_11 = std_ipaddress::four;
             ::snk::ipaddress::IPv4Address* part_ordered = four_11;  SNK_KEEP(part_ordered);
             ::snk::ipaddress::IPv4Address* part_ordered_with =
@@ -272,7 +273,6 @@ void snk_h_top()
                     SNK_CHECK(19);
             bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
                     SNK_DROP(part_ordered); SNK_CHECK(19);
-            // L19: four >= IPv4Address("8.8.8.8"))
             ::snk::ipaddress::IPv4Address* four_12 = std_ipaddress::four;
             ::snk::ipaddress::IPv4Address* part_ordered_2 = four_12;  SNK_KEEP(part_ordered_2);
             ::snk::ipaddress::IPv4Address* part_ordered_with_2 =

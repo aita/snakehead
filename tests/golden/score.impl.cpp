@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::score {
 
-using py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "score.py";
 

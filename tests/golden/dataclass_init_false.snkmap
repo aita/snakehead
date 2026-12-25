@@ -5,36 +5,36 @@ file dataclass_init_false.cppm dataclass_init_false.py
 55 19 class Range:
 file dataclass_init_false.impl.cpp dataclass_init_false.py
 0 50 main()
-g 26
-g 32
-g 38
-44 11 def __init__(self, celsius: float) -> None:
-46 12 self.celsius = celsius
-50 14 def fahrenheit(self) -> float:
-52 15 return self.celsius * 9.0 / 5.0 + 32.0
-g 56
-g 62
-g 68
-74 23 def __init__(self, high: int) -> None:
-78 24 if high < 0:
-80 25 raise ValueError("negative")
-82 26 self.low = 0
-83 27 self.high = high
-f 75 84 23 __init__
-87 29 def size(self) -> int:
-89 30 return self.high - self.low
-93 33 def main() -> None:
-109 34 t = Temp(100.0)
-111 35 print(t, t.fahrenheit())
-114 36 print(t == Temp(100.0), t == Temp(0.0))
-116 37 r = Range(5)
-118 38 print(r, r.size())
-121 39 try:
-122 40 Range(-1)
-l 122 123
-125 42 print("caught", e)
-l 124 127
-128 44 x = Range(3)
-129 45 y = Range(3)
-131 46 print(x, y, x == y, x == r)
-f 94 136 33 main
+g 27
+g 33
+g 39
+45 11 def __init__(self, celsius: float) -> None:
+47 12 self.celsius = celsius
+51 14 def fahrenheit(self) -> float:
+53 15 return self.celsius * 9.0 / 5.0 + 32.0
+g 57
+g 63
+g 69
+75 23 def __init__(self, high: int) -> None:
+79 24 if high < 0:
+81 25 raise ValueError("negative")
+83 26 self.low = 0
+84 27 self.high = high
+f 76 85 23 __init__
+88 29 def size(self) -> int:
+90 30 return self.high - self.low
+94 33 def main() -> None:
+110 34 t = Temp(100.0)
+112 35 print(t, t.fahrenheit())
+115 36 print(t == Temp(100.0), t == Temp(0.0))
+117 37 r = Range(5)
+119 38 print(r, r.size())
+122 39 try:
+123 40 Range(-1)
+l 123 124
+126 42 print("caught", e)
+l 125 128
+129 44 x = Range(3)
+130 45 y = Range(3)
+132 46 print(x, y, x == y, x == r)
+f 95 137 33 main

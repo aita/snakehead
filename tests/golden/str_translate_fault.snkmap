@@ -3,10 +3,10 @@ file str_translate_fault.cppm str_translate_fault.py
 0 15 main()
 file str_translate_fault.impl.cpp str_translate_fault.py
 0 15 main()
-25 5 def table(n: int) -> dict[int, int]:
-30 6 return {ord("a"): ord("b"), ord("z"): n}
-f 26 34 5 table
-37 9 def main() -> None:
-42 10 print("abc".translate(table(0x110000)))
-48 11 print("xyz".translate(table(0x110000)))
-f 38 51 9 main
+26 5 def table(n: int) -> dict[int, int]:
+31 6 return {ord("a"): ord("b"), ord("z"): n}
+f 27 35 5 table
+38 9 def main() -> None:
+43 10 print("abc".translate(table(0x110000)))
+49 11 print("xyz".translate(table(0x110000)))
+f 39 52 9 main

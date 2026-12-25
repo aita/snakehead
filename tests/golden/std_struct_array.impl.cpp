@@ -20,6 +20,7 @@ import struct_;
 
 namespace snk::std_struct_array {
 
+namespace py = snakehead;
 using py::Int, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_struct_array.py";
@@ -67,15 +68,11 @@ void main()
     if (0 <= 3 && 0 <= py::own::sub<1>(py::structs::byte_length(part_struct_buffer) - 6, Int(3))) {
         part_struct_at = 3;
     } else {
-        // L11: struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7),
-        //         HEADER.unpack_from(a, 2))
         Int _start_1 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer), 3, 6);
                 SNK_KEEP(_start_1); SNK_CHECK_GC(11);
         part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
     }
             SNK_GC();
-    // L11: struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a,
-    //         2))
     Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
     Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 4, true);
             SNK_DROP(part_struct_buffer);
@@ -90,13 +87,11 @@ void main()
             py::small(part_struct_offset))) {
         part_struct_at_2 = part_struct_offset;
     } else {
-        // L11: struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a, 2))
         Int _start_2 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_2),
                 py::small(part_struct_offset), 6);  SNK_KEEP(_start_2); SNK_CHECK_GC(11);
         part_struct_at_2 = static_cast<std::int64_t>(_start_2.low_bits() & 281474976710655ULL);
     }
             SNK_GC();
-    // L11: struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a, 2))
     Int tmp_3 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 2, false);
     Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 2, 4, false);
             SNK_DROP(part_struct_buffer_2);
@@ -109,13 +104,11 @@ void main()
             Int(2))) {
         part_struct_at_3 = 2;
     } else {
-        // L11: HEADER.unpack_from(a, 2))
         Int _start_3 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_3), 2,
                 10);  SNK_KEEP(_start_3); SNK_CHECK_GC(11);
         part_struct_at_3 = static_cast<std::int64_t>(_start_3.low_bits() & 281474976710655ULL);
     }
             SNK_GC();
-    // L11: HEADER.unpack_from(a, 2))
     bytes tmp_5 = py::structs::read_bytes(part_struct_buffer_3, part_struct_at_3, 4);
             SNK_KEEP(tmp_5); SNK_GC();
     Int tmp_6 = py::structs::read_uint(part_struct_buffer_3, part_struct_at_3 + 4, 2, true);
@@ -132,7 +125,6 @@ void main()
             SNK_KEEP(part_struct_buffer_4); SNK_GC();
     Int part_struct_at_4 = ::snk::struct_::_exact(py::structs::byte_length(part_struct_buffer_4),
             8);  SNK_KEEP(part_struct_at_4); SNK_CHECK_GC(13);
-    // L13: struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
     Int tmp_8 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 2, true);
     Int tmp_9 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 2, 2, true);
     Int tmp_10 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 4, 2, true);
@@ -148,7 +140,6 @@ void main()
             Int(4))) {
         part_struct_at_5 = 4;
     } else {
-        // L13: struct.unpack_from("<i", h, 4), len(h))
         Int _start_4 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_5), 4, 4);
                 SNK_KEEP(_start_4); SNK_CHECK_GC(13);
         part_struct_at_5 = static_cast<std::int64_t>(_start_4.low_bits() & 281474976710655ULL);
@@ -166,7 +157,6 @@ void main()
             SNK_KEEP(part_struct_buffer_6); SNK_GC();
     Int part_struct_at_6 = ::snk::struct_::_exact(py::structs::byte_length(part_struct_buffer_6),
             16);  SNK_KEEP(part_struct_at_6); SNK_CHECK_GC(15);
-    // L15: struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
     double tmp_12 = py::structs::read_float(part_struct_buffer_6, part_struct_at_6, 8, true);
     double tmp_13 = py::structs::read_float(part_struct_buffer_6, part_struct_at_6 + 8, 8, true);
             SNK_DROP(part_struct_buffer_6);
@@ -179,7 +169,6 @@ void main()
             Int(8))) {
         part_struct_at_7 = 8;
     } else {
-        // L15: struct.unpack_from("<d", d, 8))
         Int _start_5 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_7), 8, 8);
                 SNK_KEEP(_start_5); SNK_CHECK_GC(15);
         part_struct_at_7 = static_cast<std::int64_t>(_start_5.low_bits() & 281474976710655ULL);
@@ -357,7 +346,6 @@ void main()
                             8, Int(1))) {
                         part_struct_at_15 = 1;
                     } else {
-                        // L30: struct.unpack_from("<q", h, 1))
                         Int _start_6 = ::snk::struct_::_start(
                                 py::structs::byte_length(part_struct_buffer_15), 1, 8);
                                 SNK_CHECK(30);
@@ -424,7 +412,6 @@ void main()
                             SNK_KEEP(part_struct_buffer_18);
                     Int part_struct_at_18 = ::snk::struct_::_exact(
                             py::structs::byte_length(part_struct_buffer_18), 6);  SNK_CHECK(36);
-                    // L36: struct.unpack("<3h", h))
                     Int tmp_14 = py::structs::read_int(part_struct_buffer_18, part_struct_at_18, 2,
                             true);
                     Int tmp_15 = py::structs::read_int(part_struct_buffer_18, part_struct_at_18 + 2,
@@ -512,7 +499,6 @@ void main()
             SNK_KEEP(part_struct_buffer_20); SNK_GC();
     Int part_struct_at_20 = ::snk::struct_::_exact(py::structs::byte_length(part_struct_buffer_20),
             16);  SNK_KEEP(part_struct_at_20); SNK_CHECK_GC(42);
-    // L42: struct.unpack("<16B", pixels))
     Int tmp_19 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20, 1, true);
     Int tmp_20 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 1, 1, true);
     Int tmp_21 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 2, 1, true);

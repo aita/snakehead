@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::format_spec_checks {
 
-using py::OverflowError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "format_spec_checks.py";
 
@@ -78,7 +79,6 @@ Int mix(Int h, str r)
             auto held_2 = std::pair<Int, str>{count20_55, counted20_55};  SNK_KEEP(held_2);
             auto& [j, c] = held_2;
             count20_55 += 1;
-            // L20: ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
             Int tmp_1 = py::ord(c);  SNK_CHECK(20);
             sum_of_comp = py::own::add<3>(sum_of_comp, tmp_1 * py::small(j.value() + 1));
                     SNK_KEEP(sum_of_comp);
@@ -124,7 +124,6 @@ void main()
             for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(25);
                 const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
                 for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
-                    // L25: [one(k, spec) for k in range(4)])
                     str one_1 = format_spec_checks::one(py::small(k_2), spec);  SNK_CHECK(25);
                     comp.append(one_1);
                 }

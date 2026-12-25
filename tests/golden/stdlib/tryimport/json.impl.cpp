@@ -123,7 +123,8 @@ import json.encoder;
 
 namespace snk::json {
 
-using py::Iterator, py::fn;
+namespace py = snakehead;
+using py::Any, py::Iterator, py::dict, py::fn, py::str;
 
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True,
 //         check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None,

@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_kept_functions {
 
-using py::Any, py::Optional, py::dict, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "threads_kept_functions.py";

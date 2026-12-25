@@ -28,7 +28,8 @@ import tempfile;
 
 namespace snk::io_held {
 
-using py::UnicodeDecodeError, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::UnicodeDecodeError, py::bytes, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "io_held.py";
 

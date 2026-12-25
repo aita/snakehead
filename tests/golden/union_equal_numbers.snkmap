@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file union_equal_numbers.cppm union_equal_numbers.py
 file union_equal_numbers.impl.cpp union_equal_numbers.py
-29 13 def where(v: int | float | str) -> int:
-34 14 try:
-36 15 return xs.index(v)
-l 35 38
-39 17 return -1
-l 39 40
-41 14 try:
-f 30 42 13 where
-45 3 xs: list[int | float | str] = [1, 2.0, "3", 4]
-55 4 two: int | float | str = 2
-57 5 tf: int | float | str = 2.0
-61 6 print(2 in xs, 1.0 in xs, "3" in xs, two in xs, tf in xs, 2 not in xs, 5 in xs)
-73 7 print(xs.count(2), xs.count(1.0), xs.count(two), xs.count(tf))
-79 8 print(two == tf, two == 2.0, tf == 2, two != tf, tf == "2", two == 2)
-89 9 ys: list[int | float | str] = [1.0, 2, "3", 4.0]
-95 10 print(xs == ys, xs != ys, xs[:2] == ys[:2], (two, 1) == (tf, 1), [two] == [tf])
-104 20 print(where(2), where(1.0), where(4), where("3"), where(4.0), where(9))
-122 21 zs = list(xs)
-124 22 try:
-125 23 zs.remove(2)
-127 24 zs.remove(1.0)
-l 125 129
-131 26 print(e)
-l 130 133
-134 27 print(zs)
-135 28 o: int | float | None = 2
-137 29 p: int | float | None = 2.0
-139 30 print(o == p, [o] == [p])
-142 31 big: int | float = 2**53 + 1
-145 32 fl: int | float = 2.0**53
-149 33 print(big == fl, [big].count(fl), [fl].count(big))
-155 34 nan = float("nan")
-157 35 ns: list[int | float | str] = [nan, 1]
-161 36 print(ns.count(1.0))
-f 46 163 1 <module>
-167 3 xs: list[int | float | str] = [1, 2.0, "3", 4]
+30 13 def where(v: int | float | str) -> int:
+35 14 try:
+37 15 return xs.index(v)
+l 36 39
+40 17 return -1
+l 40 41
+42 14 try:
+f 31 43 13 where
+46 3 xs: list[int | float | str] = [1, 2.0, "3", 4]
+56 4 two: int | float | str = 2
+58 5 tf: int | float | str = 2.0
+62 6 print(2 in xs, 1.0 in xs, "3" in xs, two in xs, tf in xs, 2 not in xs, 5 in xs)
+74 7 print(xs.count(2), xs.count(1.0), xs.count(two), xs.count(tf))
+80 8 print(two == tf, two == 2.0, tf == 2, two != tf, tf == "2", two == 2)
+90 9 ys: list[int | float | str] = [1.0, 2, "3", 4.0]
+96 10 print(xs == ys, xs != ys, xs[:2] == ys[:2], (two, 1) == (tf, 1), [two] == [tf])
+105 20 print(where(2), where(1.0), where(4), where("3"), where(4.0), where(9))
+123 21 zs = list(xs)
+125 22 try:
+126 23 zs.remove(2)
+128 24 zs.remove(1.0)
+l 126 130
+132 26 print(e)
+l 131 134
+135 27 print(zs)
+136 28 o: int | float | None = 2
+138 29 p: int | float | None = 2.0
+140 30 print(o == p, [o] == [p])
+143 31 big: int | float = 2**53 + 1
+146 32 fl: int | float = 2.0**53
+150 33 print(big == fl, [big].count(fl), [fl].count(big))
+156 34 nan = float("nan")
+158 35 ns: list[int | float | str] = [nan, 1]
+162 36 print(ns.count(1.0))
+f 47 164 1 <module>
+168 3 xs: list[int | float | str] = [1, 2.0, "3", 4]

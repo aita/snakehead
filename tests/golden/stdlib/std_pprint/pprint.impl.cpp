@@ -52,7 +52,9 @@ import snakehead;
 
 namespace snk::pprint {
 
-using py::Iterator, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::TypeError,
+        py::ValueError, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L48: def write(self, text):
@@ -296,10 +298,8 @@ bool PrettyPrinter::isreadable(Any object)
     recursive = std::get<2>(values_1);  SNK_KEEP(recursive); SNK_DROP(values_1);
     // L206: return readable and not recursive
     Any boolop = readable;  SNK_KEEP(boolop); SNK_DROP(readable);
-    // L206: readable and not recursive
     bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(206);
     if (tmp_2) {
-        // L206: not recursive
         bool tmp_3 = py::dyn::truth(recursive);  SNK_CHECK(206);
         boolop = py::box(!tmp_3);  SNK_KEEP(boolop);
     }
@@ -1476,11 +1476,9 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
             py::dyn::call(append, {tmp_21});  SNK_CHECK(425);
             // L426: readable = readable and kreadable and vreadable
             Any boolop = readable;  SNK_KEEP(boolop);
-            // L426: readable and kreadable and vreadable
             bool tmp_22 = py::dyn::truth(boolop);  SNK_CHECK(426);
             if (tmp_22) {
                 boolop = kreadable;  SNK_KEEP(boolop);
-                // L426: readable and kreadable and vreadable
                 bool tmp_23 = py::dyn::truth(boolop);  SNK_CHECK(426);
                 if (tmp_23) {
                     boolop = vreadable;  SNK_KEEP(boolop);

@@ -16,6 +16,7 @@ import math;
 
 namespace snk::float_nan_conditions {
 
+namespace py = snakehead;
 using py::Int, py::list;
 
 constexpr const char* snk_file_ = "float_nan_conditions.py";
@@ -142,7 +143,6 @@ void u1()
     // L54: print([f1 for f1 in l2 if float('inf') == f1])
     list<double> comp;  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(54);
-        // L54: [f1 for f1 in l2 if float('inf') == f1])
         double tmp_5 = py::parse_float("inf");  SNK_CHECK(54);
         if (tmp_5 == f1_2) {
             comp.append(f1_2);
@@ -374,7 +374,6 @@ void u3()
     // L143: print([f9 for f9 in l10 if f9 != float('inf') or f9 <= f12])
     list<double> comp_3;  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(143);
-        // L143: [f9 for f9 in l10 if f9 != float('inf') or f9 <= f12])
         double tmp_9 = py::parse_float("inf");  SNK_CHECK(143);
         if (f9_2 != tmp_9 || f9_2 <= f12) {
             comp_3.append(f9_2);
@@ -694,7 +693,6 @@ void u6()
     // L249: print([f9 for f9 in l10 if f9 != float('inf') or f9 * 0.0 > f9 - f9])
     list<double> comp_3;  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(249);
-        // L249: [f9 for f9 in l10 if f9 != float('inf') or f9 * 0.0 > f9 - f9])
         double tmp_10 = py::parse_float("inf");  SNK_CHECK(249);
         if (f9_2 != tmp_10 || f9_2 * 0.0 > f9_2 - f9_2) {
             comp_3.append(f9_2);
@@ -770,7 +768,6 @@ void u7()
     // L279: print([f5 for f5 in l6 if float('inf') == f5])
     list<double> comp_2;  SNK_KEEP(comp_2);
     for (double f5_2 : l6) {  SNK_GC_POLL(279);
-        // L279: [f5 for f5 in l6 if float('inf') == f5])
         double tmp_6 = py::parse_float("inf");  SNK_CHECK(279);
         if (tmp_6 == f5_2) {
             comp_2.append(f5_2);
@@ -810,7 +807,6 @@ void u7()
     // L294: print([f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
     list<double> comp_3;  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_POLL(294);
-        // L294: [f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
         if (f11 <= f9_2 && f9_2 < f12) {  SNK_GC();
             double tmp_11 = py::parse_float("inf");  SNK_CHECK(294);
             if (f9_2 >= tmp_11) {
@@ -989,7 +985,6 @@ void u9()
     // L356: print([f5 for f5 in l6 if math.isfinite(f5) or not f5 <= float('inf')])
     list<double> comp_2;  SNK_KEEP(comp_2);
     for (double f5_2 : l6) {  SNK_GC_POLL(356);
-        // L356: [f5 for f5 in l6 if math.isfinite(f5) or not f5 <= float('inf')])
         bool or_1 = py::math::isfinite(f5_2);
         if (!or_1) {
             double tmp_6 = py::parse_float("inf");  SNK_CHECK(356);
@@ -1026,7 +1021,6 @@ void u9()
     // L364: print([f9 for f9 in l10 if f9 == float('inf')])
     list<double> comp_3;  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(364);
-        // L364: [f9 for f9 in l10 if f9 == float('inf')])
         double tmp_10 = py::parse_float("inf");  SNK_CHECK(364);
         if (f9_2 == tmp_10) {
             comp_3.append(f9_2);
@@ -1455,7 +1449,6 @@ void u14()
     // L528: print([f1 for f1 in l2 if f3 < f1 <= f4 or f1 > float('inf')])
     list<double> comp;  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(528);
-        // L528: [f1 for f1 in l2 if f3 < f1 <= f4 or f1 > float('inf')])
         bool or_1 = f3 < f1_2 && f1_2 <= f4;
         if (!or_1) {
             double tmp_4 = py::parse_float("inf");  SNK_CHECK(528);
@@ -1651,7 +1644,6 @@ void u16()
     // L602: print([f1 for f1 in l2 if float('inf') <= f1 or f1 >= f4])
     list<double> comp;  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(602);
-        // L602: [f1 for f1 in l2 if float('inf') <= f1 or f1 >= f4])
         double tmp_4 = py::parse_float("inf");  SNK_CHECK(602);
         if (tmp_4 <= f1_2 || f1_2 >= f4) {
             comp.append(f1_2);
@@ -1952,7 +1944,6 @@ void u19()
     // L717: print([f1 for f1 in l2 if not f1 == float('inf')])
     list<double> comp;  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(717);
-        // L717: [f1 for f1 in l2 if not f1 == float('inf')])
         double tmp_3 = py::parse_float("inf");  SNK_CHECK(717);
         if (!(f1_2 == tmp_3)) {
             comp.append(f1_2);

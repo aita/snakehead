@@ -2,41 +2,41 @@ snakehead-sourcemap 1
 file local_declared.cppm local_declared.py
 62 46 def add(k: int) -> None:
 file local_declared.impl.cpp local_declared.py
-27 4 def pick(n: int) -> str:
-32 6 if n > 2:
-33 7 out = "big"
-34 8 elif n < 0:
-36 9 raise ValueError(n)
-38 11 out = "small"
-40 12 return out
-f 28 41 4 pick
-44 15 def first(xs: list[int]) -> int | None:
-48 17 found = None
-49 18 for x in xs:
-51 20 if x % 2 == 0:
-52 21 y = x // 2
-54 23 y = x * 3
-56 24 if y > 10:
-57 25 found = y
-58 26 break
-61 27 return found
-f 45 62 15 first
-65 30 def words() -> list[str]:
-69 32 got = []
-70 33 seen: dict[str, int] = {}
-71 34 for w in ["a", "b", "a"]:
-74 36 n = seen.get(w, 0)
-75 37 seen[w] = n + 1
-77 38 got.append(f"{w}{n}")
-81 39 return got
-f 66 82 30 words
-84 46 def add(k: int) -> None:
-86 48 total += k
-90 42 def closure() -> int:
-95 44 total = 1
-97 46 def add(k: int) -> None:
-99 50 add(4)
-100 51 return total
-f 91 101 42 closure
-104 54 print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())
-f 105 121 1 <module>
+28 4 def pick(n: int) -> str:
+33 6 if n > 2:
+34 7 out = "big"
+35 8 elif n < 0:
+37 9 raise ValueError(n)
+39 11 out = "small"
+41 12 return out
+f 29 42 4 pick
+45 15 def first(xs: list[int]) -> int | None:
+49 17 found = None
+50 18 for x in xs:
+52 20 if x % 2 == 0:
+53 21 y = x // 2
+55 23 y = x * 3
+57 24 if y > 10:
+58 25 found = y
+59 26 break
+62 27 return found
+f 46 63 15 first
+66 30 def words() -> list[str]:
+70 32 got = []
+71 33 seen: dict[str, int] = {}
+72 34 for w in ["a", "b", "a"]:
+75 36 n = seen.get(w, 0)
+76 37 seen[w] = n + 1
+78 38 got.append(f"{w}{n}")
+82 39 return got
+f 67 83 30 words
+85 46 def add(k: int) -> None:
+87 48 total += k
+91 42 def closure() -> int:
+96 44 total = 1
+98 46 def add(k: int) -> None:
+100 50 add(4)
+101 51 return total
+f 92 102 42 closure
+105 54 print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())
+f 106 122 1 <module>

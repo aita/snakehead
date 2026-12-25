@@ -23,7 +23,9 @@ import snakehead;
 
 namespace snk::generator_values {
 
-using py::StopIteration;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::GeneratorExit, py::Int, py::Iterator,
+        py::StopIteration, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_values.py";
 
@@ -1550,7 +1552,6 @@ void main()
     // L219: print([next(fb) for _ in range(10)])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu219_10 = 0; ZuZu219_10 < 10; ZuZu219_10++) {  SNK_GC();
-        // L219: [next(fb) for _ in range(10)])
         Int tmp_18 = py::next_or_stop(fb);  SNK_CHECK(219);
         comp.append(tmp_18);
     }

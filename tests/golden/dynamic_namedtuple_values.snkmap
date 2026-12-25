@@ -23,61 +23,61 @@ g 216
 g 219
 220 71 tryit(lambda: isinstance(mk(1), tuple))
 file dynamic_namedtuple_values.impl.cpp dynamic_namedtuple_values.py
-32 8 class P(NamedTuple):
-f 33 47 8 _make
-f 51 64 8 __repr__
-74 18 def __iadd__(self, o):
-78 19 self.items += o
-81 20 return self
-f 75 82 18 __iadd__
-85 22 def __contains__(self, x):
-90 23 return x in self.items
-f 86 93 22 __contains__
-96 25 def __getitem__(self, i):
-101 26 return self.items[i]
-f 97 103 25 __getitem__
-106 28 def __len__(self):
-111 29 return len(self.items)
-f 107 113 28 __len__
-116 32 def tryit(f, *a, **k):
-126 33 try:
-128 34 r = f(*a, **k)
-l 127 135
-137 36 r = (type(e).__name__, str(e))
-l 136 141
-142 37 print(r)
-143 38 return r
-f 117 144 32 tryit
-146 59 tryit(lambda: mk(1)[2])
-f 147 155 59 <lambda>
-157 60 tryit(lambda: mk(1).c)
-f 158 166 60 <lambda>
-168 61 tryit(lambda: mk(1) + [1])
-f 169 177 61 <lambda>
-179 62 tryit(lambda: mk(1) < 3)
-f 180 187 62 <lambda>
-189 63 tryit(lambda: q["a"])
-f 190 196 63 <lambda>
-198 64 tryit(lambda: mq(1, []) < mk(1))
-f 199 208 64 <lambda>
-210 65 tryit(lambda: hash(q))
-f 211 218 65 <lambda>
-220 71 tryit(lambda: isinstance(mk(1), tuple))
-f 221 230 71 <lambda>
-233 41 def main():
-253 42 mk, mq = [P, Q]
-297 43 MK = mk
-299 44 q = mq(1, [])
-303 45 q += [1, 2]
-308 46 q += (3,)
-313 47 print(q, 3 in q, q[-1], len(q), bool(mq(2, [])), list(q), max(mq(1, []), mq(3, []), mq(2, [])))
-333 48 d = {"p": mk(1, [q]), "q": q}
-337 49 a, (b,) = d["p"]
-345 50 b += "xy"
-347 51 print(a, b, d["p"].b[0] is d["q"], d["q"].items)
-361 52 print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)], mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
-392 53 print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}), len(mk(1)), 1 in mk(1))
-419 54 print("%s %s" % mk(1, 2), "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
+33 8 class P(NamedTuple):
+f 34 48 8 _make
+f 52 65 8 __repr__
+75 18 def __iadd__(self, o):
+79 19 self.items += o
+82 20 return self
+f 76 83 18 __iadd__
+86 22 def __contains__(self, x):
+91 23 return x in self.items
+f 87 94 22 __contains__
+97 25 def __getitem__(self, i):
+102 26 return self.items[i]
+f 98 104 25 __getitem__
+107 28 def __len__(self):
+112 29 return len(self.items)
+f 108 114 28 __len__
+117 32 def tryit(f, *a, **k):
+127 33 try:
+129 34 r = f(*a, **k)
+l 128 136
+138 36 r = (type(e).__name__, str(e))
+l 137 142
+143 37 print(r)
+144 38 return r
+f 118 145 32 tryit
+147 59 tryit(lambda: mk(1)[2])
+f 148 156 59 <lambda>
+158 60 tryit(lambda: mk(1).c)
+f 159 167 60 <lambda>
+169 61 tryit(lambda: mk(1) + [1])
+f 170 178 61 <lambda>
+180 62 tryit(lambda: mk(1) < 3)
+f 181 188 62 <lambda>
+190 63 tryit(lambda: q["a"])
+f 191 197 63 <lambda>
+199 64 tryit(lambda: mq(1, []) < mk(1))
+f 200 209 64 <lambda>
+211 65 tryit(lambda: hash(q))
+f 212 219 65 <lambda>
+221 71 tryit(lambda: isinstance(mk(1), tuple))
+f 222 231 71 <lambda>
+234 41 def main():
+254 42 mk, mq = [P, Q]
+298 43 MK = mk
+300 44 q = mq(1, [])
+304 45 q += [1, 2]
+309 46 q += (3,)
+314 47 print(q, 3 in q, q[-1], len(q), bool(mq(2, [])), list(q), max(mq(1, []), mq(3, []), mq(2, [])))
+334 48 d = {"p": mk(1, [q]), "q": q}
+338 49 a, (b,) = d["p"]
+346 50 b += "xy"
+348 51 print(a, b, d["p"].b[0] is d["q"], d["q"].items)
+362 52 print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)], mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
+393 53 print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}), len(mk(1)), 1 in mk(1))
+420 54 print("%s %s" % mk(1, 2), "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
 437 55 tryit(MK)
 438 56 tryit(MK, 1, 2, 3)
 441 57 tryit(MK, 1, a=2)
@@ -117,7 +117,7 @@ g 533
 613 75 x, y = mk(7, 8)
 618 76 for i, (m, n) in enumerate([mk(1, 2), mk(3, 4)]):
 634 77 print(i, m, n, x, y)
-f 234 637 41 main
+f 235 637 41 main
 640 0 
 647 8 class P(NamedTuple):
 651 80 main()

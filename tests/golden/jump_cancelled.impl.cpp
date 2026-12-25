@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::jump_cancelled {
 
-using py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::none;
 
 constexpr const char* snk_file_ = "jump_cancelled.py";
 

@@ -15,7 +15,9 @@ import traceback;
 
 namespace snk::exception_in_args_text {
 
-using py::Any, py::BaseException, py::KeyError, py::RuntimeError, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::RuntimeError,
+        py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "exception_in_args_text.py";
 

@@ -21,7 +21,8 @@ import io;
 
 namespace snk::types_closable {
 
-using py::Optional, py::bytes;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::list, py::str;
 
 // L10: def __init__(self, name: str) -> None:
 SNK_SMALL void Door::init_(str name)

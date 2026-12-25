@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::vars_assignment_order_mixed {
 
-using py::Any, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)

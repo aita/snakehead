@@ -234,7 +234,6 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     // L370: pool = list(population)
     list<T> comp;
     T elt = py::unset<T>();
-    // L370: population)
     Iterator<T>* generator_1 = population;
             SNK_ROOTS_IN(py::ctx(), this, k, comp, elt, generator_1, (list<T>) pool,
                     (list<T>) comp_2);
@@ -275,7 +274,6 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     } else {
         list<double> comp;  SNK_KEEP(comp);
         double elt;
-        // L376: weights)
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
             comp.append(elt);
@@ -292,7 +290,6 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     } else {
         list<double> comp_2;  SNK_KEEP(comp_2);
         double elt_2;
-        // L377: cum_weights)
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
             comp_2.append(elt_2);
@@ -395,7 +392,6 @@ template <class T> list<T> sample(Iterator<T>* population, Int k)
     // L647: pool = list(population)
     list<T> comp;
     T elt = py::unset<T>();
-    // L647: population)
     Iterator<T>* generator_1 = population;
             SNK_ROOTS_IN(py::ctx(), k, comp, elt, generator_1, (list<T>) pool, (list<T>) comp_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
@@ -435,7 +431,6 @@ template <class T> list<T> choices(list<T> population, Iterator<double>* weights
     } else {
         list<double> comp;  SNK_KEEP(comp);
         double elt;
-        // L654: weights)
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
             comp.append(elt);
@@ -452,7 +447,6 @@ template <class T> list<T> choices(list<T> population, Iterator<double>* weights
     } else {
         list<double> comp_2;  SNK_KEEP(comp_2);
         double elt_2;
-        // L655: cum_weights)
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
             comp_2.append(elt_2);

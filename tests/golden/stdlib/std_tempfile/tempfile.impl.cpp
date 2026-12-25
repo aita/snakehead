@@ -43,8 +43,10 @@ import snakehead_osbase;
 
 namespace snk::tempfile {
 
-using py::Exception, py::FileExistsError, py::FileNotFoundError, py::LookupError, py::OSError,
-        py::PermissionError, py::ValueError, py::tuple_of;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::FileExistsError, py::FileNotFoundError, py::Int,
+        py::LookupError, py::OSError, py::Optional, py::PermissionError, py::ValueError, py::bytes,
+        py::fn, py::list, py::str, py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
@@ -1888,10 +1890,8 @@ str _random_name()
     str characters = "abcdefghijklmnopqrstuvwxyz0123456789_";
     // L49: return "".join([characters[b % 37] for b in os.urandom(8)])
     list<str> comp;  SNK_ROOTS_IN(py::ctx(), characters, comp);
-    // L49: [characters[b % 37] for b in os.urandom(8)])
     bytes urandom_1 = ::snk::os::urandom(8);  SNK_CHECK(49);
     for (Int b : urandom_1) {
-        // L49: [characters[b % 37] for b in os.urandom(8)])
         str item_1{};
         SNK_REQUIRE(characters.item(py::mod64(b.value(), 37), item_1), 49);
         comp.append(item_1);

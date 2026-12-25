@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::callable_objects {
 
-using py::Iterator, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "callable_objects.py";
 
@@ -163,7 +164,6 @@ void main()
     // L53: print([f("Mixed") for f in hs])
     list<str> comp;  SNK_KEEP(comp);
     for (fn<str(str)> f : hs) {  SNK_KEEP(f); SNK_GC_POLL(53);
-        // L53: [f("Mixed") for f in hs])
         str result_2 = f("Mixed");  SNK_CHECK(53);
         comp.append(result_2);
     }
@@ -172,7 +172,6 @@ void main()
     // L54: print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    // L54: map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
     fn<fn<Int(Int)>(Add*)> tmp_1 = lambda_closure_3{};  SNK_KEEP(tmp_1);
     fn<Int(Int)> result_3 = tmp_1(h->a);  SNK_KEEP(result_3); SNK_DROP(h, tmp_1); SNK_CHECK_GC(54);
     Iterator<Int>* tmp_2 = py::map_iter(result_3, py::iter_list(list<Int>{1, 2}));
@@ -189,7 +188,6 @@ void main()
     // L55: print(list(filter(lambda x: x > 1, [1, 2, 3])))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L55: filter(lambda x: x > 1, [1, 2, 3])))
     fn<bool(Int)> snk_u = lambda_closure_4{};  SNK_KEEP(snk_u);
     Iterator<Int>* generator_2 = py::filter_iter(snk_u, py::iter_list(list<Int>{1, 2, 3}));
             SNK_KEEP(generator_2); SNK_DROP(snk_u); SNK_GC();

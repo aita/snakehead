@@ -17,6 +17,9 @@ import geometry.vec;
 
 namespace snk::geometry::shapes {
 
+namespace py = snakehead;
+using py::list, py::str;
+
 constexpr const char* snk_file_ = "geometry/shapes.py";
 
 // L6: def __init__(self, name: str, at: Vec) -> None:

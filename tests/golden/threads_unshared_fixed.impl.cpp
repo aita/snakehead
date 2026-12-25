@@ -18,7 +18,8 @@ import threading;
 
 namespace snk::threads_unshared_fixed {
 
-using py::Optional, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::str;
 
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void C::init_(Int n)

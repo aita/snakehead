@@ -20,6 +20,7 @@ import snakehead;
 
 namespace snk::item_aug_values {
 
+namespace py = snakehead;
 using py::IndexError, py::Int, py::KeyError, py::ValueError, py::ZeroDivisionError, py::bytearray,
         py::dict, py::list, py::set, py::str;
 

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::tally {
 
-using py::OverflowError, py::str;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::str;
 
 constexpr const char* snk_file_ = "tally.py";
 

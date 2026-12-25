@@ -8,31 +8,31 @@ file abstract_class_methods.cppm abstract_class_methods.py
 28 6 class A(ABC):
 45 20 class B(A):
 file abstract_class_methods.impl.cpp abstract_class_methods.py
-25 9 def make(cls) -> "A": ...
-f 26 31 9 make
-34 13 def p(self) -> int: ...
-f 35 40 13 p
-43 17 def s(x: int) -> int: ...
-f 44 49 17 s
-52 21 def __init__(self) -> None:
-54 22 self.v = 1
-58 25 def make(cls) -> "A":
-63 26 return cls()
-f 59 65 25 make
-68 29 def p(self) -> int:
-70 30 return self.v
-74 33 def s(x: int) -> int:
-76 34 return x + 1
-80 25 def make(cls) -> "A":
-88 37 def use(a: A) -> None:
-93 38 print(a.p, a.s(3))
-f 89 96 37 use
-99 41 def main() -> None:
-107 42 use(B.make())
-109 43 use(B())
-111 44 print(B().make().p, B.s(5))
-f 100 114 41 main
-117 3 from abc import ABC, abstractmethod
-121 47 main()
-f 118 122 1 <module>
-126 3 from abc import ABC, abstractmethod
+26 9 def make(cls) -> "A": ...
+f 27 32 9 make
+35 13 def p(self) -> int: ...
+f 36 41 13 p
+44 17 def s(x: int) -> int: ...
+f 45 50 17 s
+53 21 def __init__(self) -> None:
+55 22 self.v = 1
+59 25 def make(cls) -> "A":
+64 26 return cls()
+f 60 66 25 make
+69 29 def p(self) -> int:
+71 30 return self.v
+75 33 def s(x: int) -> int:
+77 34 return x + 1
+81 25 def make(cls) -> "A":
+89 37 def use(a: A) -> None:
+94 38 print(a.p, a.s(3))
+f 90 97 37 use
+100 41 def main() -> None:
+108 42 use(B.make())
+110 43 use(B())
+112 44 print(B().make().p, B.s(5))
+f 101 115 41 main
+118 3 from abc import ABC, abstractmethod
+122 47 main()
+f 119 123 1 <module>
+127 3 from abc import ABC, abstractmethod

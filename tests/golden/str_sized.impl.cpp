@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::str_sized {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "str_sized.py";
 
 // L5: def show(xs: list[str]) -> None:

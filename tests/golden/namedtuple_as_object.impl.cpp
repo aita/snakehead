@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::namedtuple_as_object {
 
-using py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "namedtuple_as_object.py";
 

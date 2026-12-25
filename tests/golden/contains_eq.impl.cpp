@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::contains_eq {
 
-using py::Int;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "contains_eq.py";
 

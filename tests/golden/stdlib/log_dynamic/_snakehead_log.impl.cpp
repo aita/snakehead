@@ -30,7 +30,9 @@ import snakehead;
 
 namespace snk::_snakehead_log {
 
-using py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // (the __init__ @dataclass generates)
@@ -279,6 +281,7 @@ Logger* Logger::_bind(dict<str, Any> values)
     SNK_ROOTS_IN(py::ctx(), this, values, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
+    // L509: for k, v in self._values.items():
     {
         auto&& held = this->_values.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -594,7 +597,6 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
             auto&& held_3 = (*levels).items();  SNK_KEEP(held_3);
             for (auto held_4 : held_3) {  SNK_KEEP(held_4);
                 auto& [name, n] = held_4;
-                // L366: [f"{_level(n)}={name}\0" for name, n in levels.items()]))
                 str value_1 = py::format(_snakehead_log::_level(n), "=", name, "\000");
                         SNK_CHECK(366);
                 comp_2.append(value_1);

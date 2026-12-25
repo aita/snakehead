@@ -16,6 +16,9 @@ import tcheck_shapes;
 
 namespace snk::tcheck_b {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "tcheck_b.py";
 
 // L9: def __init__(self, n: int) -> None:

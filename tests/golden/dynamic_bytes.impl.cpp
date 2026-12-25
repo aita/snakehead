@@ -19,7 +19,9 @@ import copy;
 
 namespace snk::dynamic_bytes {
 
-using py::Exception, py::Iterator, py::KeyError, py::ValueError, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::Optional, py::ValueError,
+        py::bytearray, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_bytes.py";
@@ -694,14 +696,10 @@ void run(Any b)
     Any snk_u_7 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_7); SNK_GC();
     list<Any> comp;  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
-    // L155: [bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not
-    //         b)
     Iterator<Any>* tmp_77 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {b}));
             SNK_KEEP(tmp_77); SNK_CHECK_GC(155);
     Iterator<Any>* generator_2 = tmp_77;  SNK_KEEP(generator_2);
     while (generator_2->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(155);
-        // L155: [bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1,
-        //         not b)
         Any tmp_78 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{i})});
                 SNK_CHECK(155);
         comp.append(tmp_78);  SNK_CHECK(155);
@@ -720,7 +718,6 @@ void run(Any b)
             SNK_KEEP(tmp_83); SNK_CHECK_GC(155);
     Any tmp_84 = py::dyn::run(py::dyn::Op(49), "sum", {b});  SNK_KEEP(tmp_84); SNK_CHECK_GC(155);
     Any boolop = b;  SNK_KEEP(boolop);
-    // L155: b or 1, not b)
     bool tmp_85 = py::dyn::truth(boolop);  SNK_CHECK(155);
     if (!tmp_85) {
         boolop = py::box(Int(1));  SNK_KEEP(boolop); SNK_GC();
@@ -737,7 +734,6 @@ void run(Any b)
     Any tmp_90 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {py::box(bytearray()), py::box(str("append"))});  SNK_KEEP(tmp_90); SNK_CHECK_GC(156);
     list<Any> comp_2;  SNK_KEEP(comp_2);
-    // L156: [m(b) for m in (len, max, bytes, bytearray)])
     Any tmp_91 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,
@@ -765,7 +761,6 @@ void run(Any b)
     {
         auto&& held_2 = list<Any>{tmp_91, tmp_92, tmp_93, tmp_94};  SNK_KEEP(held_2);
         for (Any m : held_2) {  SNK_KEEP(m); SNK_GC_POLL(156);
-            // L156: [m(b) for m in (len, max, bytes, bytearray)])
             Any tmp_95 = py::dyn::call(m, {b});  SNK_CHECK(156);
             comp_2.append(tmp_95);  SNK_CHECK(156);
         }

@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file layout_and_literals.cppm layout_and_literals.py
 file layout_and_literals.impl.cpp layout_and_literals.py
-26 5 def tabs(x: bool) -> None:
-30 6 if x:
-31 7 print("tab")
-33 8 if x:
-34 9 print("tab, then spaces")
-f 27 36 5 tabs
-39 12 tabs(True)
-44 13 d = {"}": 1, "#": 2, "a": 3}
-47 14 print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
-56 15 print(0x_ff, 0b_1_0, 0o17, 1_000.5_0e1_0, 1e-0_3, .5, 5., 0_0)
-58 16 print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
-f 40 62 1 <module>
-66 12 tabs(True)
+27 5 def tabs(x: bool) -> None:
+31 6 if x:
+32 7 print("tab")
+34 8 if x:
+35 9 print("tab, then spaces")
+f 28 37 5 tabs
+40 12 tabs(True)
+45 13 d = {"}": 1, "#": 2, "a": 3}
+48 14 print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
+57 15 print(0x_ff, 0b_1_0, 0o17, 1_000.5_0e1_0, 1e-0_3, .5, 5., 0_0)
+59 16 print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
+f 41 63 1 <module>
+67 12 tabs(True)

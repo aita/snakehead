@@ -17,7 +17,8 @@ import abc;
 
 namespace snk::abstract_class_methods {
 
-using py::NotImplementedError;
+namespace py = snakehead;
+using py::Int, py::NotImplementedError;
 
 constexpr const char* snk_file_ = "abstract_class_methods.py";
 

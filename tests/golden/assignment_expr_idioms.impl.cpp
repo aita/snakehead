@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::assignment_expr_idioms {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "assignment_expr_idioms.py";
@@ -138,7 +139,6 @@ Int find(dict<str, Int> d, str k)
     // L24: if k in d and (w := d[k]) > 3:
     //          return w
     if (d.contains(k)) {
-        // L24: w := d[k]) > 3:
         Int item_1{};
         SNK_REQUIRE(d.item(k, item_1), 24);
         w = item_1;  SNK_KEEP(w);
@@ -206,7 +206,6 @@ void main()
         const std::int64_t x_end_1 = py::range_block_end(x, 5, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
             P* z;
-            // L65: [z.v for x in range(5) if (z := mk(x)) is not None])
             z = assignment_expr_idioms::mk(py::small(x));  SNK_KEEP(z); SNK_CHECK(65);
             if (z != none) {
                 comp.append(z->v);
@@ -221,7 +220,6 @@ void main()
         const std::int64_t x_end_1_2 = py::range_block_end(x_2, 5, 1);
         for (; x_2 < x_end_1_2; x_2++) {
             std::int64_t y;
-            // L66: {x: y for x in range(5) if (y := x * x) % 2 == 0})
             y = x_2 * x_2;
             if (static_cast<std::int64_t>(static_cast<std::uint64_t>(y) & 1ULL) == 0) {  SNK_GC();
                 comp_2.set(x_2, y);
@@ -261,11 +259,9 @@ void main()
     str text = "a,b;c";  SNK_KEEP(text);
     // L77: print([p for part in text.split(";") if len(p := part.strip()) > 1])
     list<str> comp_3;  SNK_KEEP(comp_3);
-    // L77: [p for part in text.split(";") if len(p := part.strip()) > 1])
     list<str> tmp_2 = text.split(";");  SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK_GC(77);
     for (str part : tmp_2) {  SNK_KEEP(part); SNK_GC_POLL(77);
         str p;  SNK_KEEP(p);
-        // L77: [p for part in text.split(";") if len(p := part.strip()) > 1])
         p = part.strip();  SNK_KEEP(p);
         if (py::len(p) > 1) {
             comp_3.append(p);

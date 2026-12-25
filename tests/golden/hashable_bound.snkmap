@@ -44,32 +44,32 @@ f 370 377 83 same_hash
 391 89 return list(known.values())
 f 381 394 87 names
 file hashable_bound.impl.cpp hashable_bound.py
-25 24 def __init__(self, n: int) -> None:
-29 25 self.n = n
-31 26 self.name = f"v{n}"
-f 26 33 24 __init__
-36 28 def __eq__(self, other: object) -> bool:
-38 29 return isinstance(other, V) and self.n == other.n
-42 31 def __hash__(self) -> int:
-44 32 return self.n - 1
-48 34 def __lt__(self, other: "V") -> bool:
-50 35 return self.n < other.n
-54 37 def __le__(self, other: "V") -> bool:
-56 38 return self.n <= other.n
-60 40 def __gt__(self, other: "V") -> bool:
-62 41 return self.n > other.n
-66 43 def __ge__(self, other: "V") -> bool:
-68 44 return self.n >= other.n
-72 48 def __hash__(self) -> int:
-77 49 raise ValueError("no hash")
-f 73 78 48 __hash__
-g 88
-g 94
-100 101 print(
-122 102 unique([1, 2, 1]),
-124 103 unique(["a", "b", "a"]),
-126 104 [v.n for v in unique([V(1), V(2), V(1)])],
-142 105 unique([(1, "a"), (1, "a")]),
+26 24 def __init__(self, n: int) -> None:
+30 25 self.n = n
+32 26 self.name = f"v{n}"
+f 27 34 24 __init__
+37 28 def __eq__(self, other: object) -> bool:
+39 29 return isinstance(other, V) and self.n == other.n
+43 31 def __hash__(self) -> int:
+45 32 return self.n - 1
+49 34 def __lt__(self, other: "V") -> bool:
+51 35 return self.n < other.n
+55 37 def __le__(self, other: "V") -> bool:
+57 38 return self.n <= other.n
+61 40 def __gt__(self, other: "V") -> bool:
+63 41 return self.n > other.n
+67 43 def __ge__(self, other: "V") -> bool:
+69 44 return self.n >= other.n
+73 48 def __hash__(self) -> int:
+78 49 raise ValueError("no hash")
+f 74 79 48 __hash__
+g 89
+g 95
+101 101 print(
+123 102 unique([1, 2, 1]),
+125 103 unique(["a", "b", "a"]),
+127 104 [v.n for v in unique([V(1), V(2), V(1)])],
+141 105 unique([(1, "a"), (1, "a")]),
 146 101 print(
 147 102 unique([1, 2, 1]),
 148 103 unique(["a", "b", "a"]),
@@ -77,37 +77,37 @@ g 94
 156 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
 159 109 ranks(["b", "a"]),
 161 110 {v.n: r for v, r in ranks([V(5), V(3)]).items()},
-178 107 print(
-179 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
-180 109 ranks(["b", "a"]),
-182 112 print(top([3, 1, 2]), top([V(1), V(9)]).n)
-196 114 buckets([1, 2, 3, 8], 4),
-198 115 buckets([V(0), V(1), V(6)], 3),
-207 116 buckets([True, False], 2),
-209 117 buckets([1.5, 2.0], 5),
-211 113 print(
-212 114 buckets([1, 2, 3, 8], 4),
-213 115 buckets([V(0), V(1), V(6)], 3),
-214 116 buckets([True, False], 2),
-215 117 buckets([1.5, 2.0], 5),
-224 120 same_hash(1, 1),
-225 121 same_hash("ab", "ab"),
-226 122 same_hash((1, 2.5), (1, 2.5)),
-228 123 same_hash(V(0), V(0)),
-234 124 hash(V(0)),
-235 119 print(
-236 120 same_hash(1, 1),
-237 121 same_hash("ab", "ab"),
-238 122 same_hash((1, 2.5), (1, 2.5)),
-239 123 same_hash(V(0), V(0)),
-240 124 hash(V(0)),
-242 126 print(names([V(2), V(1), V(2)]))
-252 127 m = Memo[tuple[int, str], int]()
-258 128 print(m.put((1, "a"), 5), m.known)
-260 129 try:
-262 130 print(same_hash(Strict(), Strict()))
-l 261 265
-267 132 print(e)
-l 266 269
-f 101 270 1 <module>
-274 101 print(
+177 107 print(
+178 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
+179 109 ranks(["b", "a"]),
+181 112 print(top([3, 1, 2]), top([V(1), V(9)]).n)
+195 114 buckets([1, 2, 3, 8], 4),
+197 115 buckets([V(0), V(1), V(6)], 3),
+206 116 buckets([True, False], 2),
+208 117 buckets([1.5, 2.0], 5),
+210 113 print(
+211 114 buckets([1, 2, 3, 8], 4),
+212 115 buckets([V(0), V(1), V(6)], 3),
+213 116 buckets([True, False], 2),
+214 117 buckets([1.5, 2.0], 5),
+223 120 same_hash(1, 1),
+224 121 same_hash("ab", "ab"),
+225 122 same_hash((1, 2.5), (1, 2.5)),
+227 123 same_hash(V(0), V(0)),
+233 124 hash(V(0)),
+234 119 print(
+235 120 same_hash(1, 1),
+236 121 same_hash("ab", "ab"),
+237 122 same_hash((1, 2.5), (1, 2.5)),
+238 123 same_hash(V(0), V(0)),
+239 124 hash(V(0)),
+241 126 print(names([V(2), V(1), V(2)]))
+251 127 m = Memo[tuple[int, str], int]()
+257 128 print(m.put((1, "a"), 5), m.known)
+259 129 try:
+261 130 print(same_hash(Strict(), Strict()))
+l 260 264
+266 132 print(e)
+l 265 268
+f 102 269 1 <module>
+273 101 print(

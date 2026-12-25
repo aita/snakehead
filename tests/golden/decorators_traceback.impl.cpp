@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::decorators_traceback {
 
-using py::Exception, py::KeyError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_traceback.py";
 

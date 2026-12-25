@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::fault_class_method {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "fault_class_method.py";
 

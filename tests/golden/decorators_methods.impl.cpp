@@ -19,7 +19,8 @@ import abc;
 
 namespace snk::decorators_methods {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "decorators_methods.py";

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::big_int_owners {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::fn, py::list;
 
 constexpr const char* snk_file_ = "big_int_owners.py";
 

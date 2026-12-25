@@ -30,6 +30,8 @@ import snakehead;
 
 namespace snk::abc {
 
+namespace py = snakehead;
+
 // ---- The classes' tables: for the collector and for reflection ----
 
 void ABC::trace_fields(py::Tracer&) const {}

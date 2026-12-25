@@ -22,7 +22,9 @@ import threading;
 
 namespace snk::threads_key_errors {
 
-using py::Exception, py::KeyError, py::Optional, py::ValueError, py::fn;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_key_errors.py";
 

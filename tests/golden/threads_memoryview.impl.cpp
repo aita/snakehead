@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_memoryview {
 
-using py::Optional, py::bytearray, py::bytes, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_memoryview.py";
 
@@ -87,7 +88,6 @@ void total(::snk::snakehead_memoryview::memoryview* v, list<Int> out_, Int at)
     // L15: out[at] = t + sum(v[1:-1])
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
-    // L15: v[1:-1])
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::some, -1});
             SNK_DROP(v); SNK_CHECK(15);
@@ -224,7 +224,6 @@ void main()
     for (std::int64_t k_5 = 0; k_5 < 4; ) {  SNK_GC_POLL(35);
         const std::int64_t k_end_1_5 = py::range_block_end(k_5, 4, 1);
         for (; k_5 < k_end_1_5; k_5++) {  SNK_GC();
-            // L35: [parts[k] == want[k] for k in range(4)], out, len(data), data == b"".join(want))
             ::snk::snakehead_memoryview::memoryview* item_3 = nullptr;
             SNK_REQUIRE(parts.item(k_5, item_3), 35);
             ::snk::snakehead_memoryview::memoryview* self_1 = item_3;  SNK_KEEP(self_1);

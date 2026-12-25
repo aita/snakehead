@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::new_types {
 
-using py::bytes, py::none, py::set;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::dict, py::fn, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 // (the __init__ @dataclass generates)

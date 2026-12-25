@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::constant_raises {
 
+namespace py = snakehead;
 using py::Int, py::ValueError, py::ZeroDivisionError, py::str;
 
 constexpr const char* snk_file_ = "constant_raises.py";

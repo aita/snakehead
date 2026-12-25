@@ -22,7 +22,9 @@ import threading;
 
 namespace snk::threads_whole_reads {
 
-using py::Optional, py::bytearray, py::fn, py::frozenset;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::dict, py::fn, py::frozenset, py::list,
+        py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_whole_reads.py";
 
@@ -217,6 +219,7 @@ void look(::snk::threading::Event* done, list<str> torn)
                 SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_24, tmp_3, tmp_4, tmp_5, tmp_6);
                 SNK_DROP(tmp_7, tmp_8, tmp_9);
         const bool sizes_own_1 = sizes.unshared();
+        // L69: for name, n in sizes:
         for (auto held : sizes.each_asked(sizes_own_1)) {  SNK_KEEP(held); SNK_GC();
             auto& [name, n] = held;  SNK_POLL(69);
             if (name == "repr") {
@@ -249,8 +252,6 @@ void main()
     for (std::int64_t ZuZu79_9 = 0; ZuZu79_9 < 2; ) {  SNK_GC_POLL(79);
         const std::int64_t ZuZu79_9_end_1 = py::range_block_end(ZuZu79_9, 2, 1);
         for (; ZuZu79_9 < ZuZu79_9_end_1; ZuZu79_9++) {  SNK_GC();
-            // L79: [Thread(target=look, args=(done, torn)) for _ in range(2)] +
-            //         [Thread(target=change, args=(done,))]
             fn<void()> _call2_1 = ::snk::threading::_call2<::snk::threading::Event*, list<str>>(
                     threads_whole_reads::look, done, torn);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =

@@ -17,7 +17,8 @@ import copy;
 
 namespace snk::dynamic_copy_frozen {
 
-using py::AttributeError;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_copy_frozen.py";
 
@@ -40,7 +41,7 @@ SNK_SMALL Any P::_make(Any iterable)
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
-    // L9: NamedTuple):
+    // L9: NamedTuple
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
@@ -56,7 +57,7 @@ SNK_SMALL str P::repr_()
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1);
-    // L9: NamedTuple):
+    // L9: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);

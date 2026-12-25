@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::overload_keyword_only {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
+
 constexpr const char* snk_file_ = "overload_keyword_only.py";
 
 // L18: def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:

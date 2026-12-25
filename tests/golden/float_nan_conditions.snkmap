@@ -1,57 +1,57 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-44 552 def isnan(x: float, /) -> bool:
-51 558 def isinf(x: float, /) -> bool:
-58 564 def isfinite(x: float, /) -> bool:
-64 46 inf: Final = float("inf")
-72 47 nan: Final = float("nan")
-78 46 inf: Final = float("inf")
+46 552 def isnan(x: float, /) -> bool:
+53 558 def isinf(x: float, /) -> bool:
+60 564 def isfinite(x: float, /) -> bool:
+66 46 inf: Final = float("inf")
+74 47 nan: Final = float("nan")
+80 46 inf: Final = float("inf")
 file float_nan_conditions.cppm float_nan_conditions.py
 file float_nan_conditions.impl.cpp float_nan_conditions.py
-24 7 def u0() -> None:
-28 8 f3, f4 = 1e300, 3.5
-35 9 l2 = [1e22, float('nan'), f3, f4, -float('nan'), float('inf')]
-39 10 for f1 in l2:
-40 11 if f1 < f4:
-41 12 print('a', f1, 1 if f1 > 0.0 else 2)
-42 13 elif f3 < f1 < f4:
-43 14 print('b0', f1, f3 < f1 < f4)
-44 15 elif not f1 >= 1e308 or f1 <= f4:
-45 16 print('b1', f1, f3 == f1)
-47 18 print('c', f1)
-49 19 while 1e308 < f1:
-50 20 print('d', f1)
-51 21 break
-55 22 print([f1 for f1 in l2 if f4 < f1])
-63 23 f7, f8 = -0.0, 1e15
-66 24 l6 = [123456789.125, float('nan'), f7, f8, -float('nan'), -1e308]
-69 25 for f5 in l6:
-70 26 if f8 <= f5:
-71 27 print('a', f5, 1 if f7 <= f5 <= f8 else 2)
-73 29 print('c', f5)
-77 30 print([f5 for f5 in l6 if f5 == f5])
-86 31 f11, f12 = float('inf'), 1.0
-90 32 l10 = [1e300, float('nan'), f11, f12, -float('nan'), 0.0]
-93 33 for f9 in l10:
-94 34 if f9 != f9:
-95 35 print('a', f9, 1 if f9 != f9 else 2)
-96 36 elif not f9 <= f12:
-97 37 print('b0', f9, math.isnan(f9))
-99 39 print('c', f9)
-101 40 while f11 < f9 <= f12:
-102 41 print('d', f9)
-103 42 break
-107 43 print([f9 for f9 in l10 if not f9 <= f12])
-f 25 115 7 u0
-118 46 def u1() -> None:
-126 47 f3, f4 = 0.0001, float('-inf')
-130 48 l2 = [0.0001, float('nan'), f3, f4, -float('nan'), 1e22]
-133 49 for f1 in l2:
-134 50 if not f1 != 1e308:
-136 51 print('a', f1, 1 if f1 < float('inf') or f3 < f1 <= f4 else 2)
-139 53 print('c', f1)
-143 54 print([f1 for f1 in l2 if float('inf') == f1])
+25 7 def u0() -> None:
+29 8 f3, f4 = 1e300, 3.5
+36 9 l2 = [1e22, float('nan'), f3, f4, -float('nan'), float('inf')]
+40 10 for f1 in l2:
+41 11 if f1 < f4:
+42 12 print('a', f1, 1 if f1 > 0.0 else 2)
+43 13 elif f3 < f1 < f4:
+44 14 print('b0', f1, f3 < f1 < f4)
+45 15 elif not f1 >= 1e308 or f1 <= f4:
+46 16 print('b1', f1, f3 == f1)
+48 18 print('c', f1)
+50 19 while 1e308 < f1:
+51 20 print('d', f1)
+52 21 break
+56 22 print([f1 for f1 in l2 if f4 < f1])
+64 23 f7, f8 = -0.0, 1e15
+67 24 l6 = [123456789.125, float('nan'), f7, f8, -float('nan'), -1e308]
+70 25 for f5 in l6:
+71 26 if f8 <= f5:
+72 27 print('a', f5, 1 if f7 <= f5 <= f8 else 2)
+74 29 print('c', f5)
+78 30 print([f5 for f5 in l6 if f5 == f5])
+87 31 f11, f12 = float('inf'), 1.0
+91 32 l10 = [1e300, float('nan'), f11, f12, -float('nan'), 0.0]
+94 33 for f9 in l10:
+95 34 if f9 != f9:
+96 35 print('a', f9, 1 if f9 != f9 else 2)
+97 36 elif not f9 <= f12:
+98 37 print('b0', f9, math.isnan(f9))
+100 39 print('c', f9)
+102 40 while f11 < f9 <= f12:
+103 41 print('d', f9)
+104 42 break
+108 43 print([f9 for f9 in l10 if not f9 <= f12])
+f 26 116 7 u0
+119 46 def u1() -> None:
+127 47 f3, f4 = 0.0001, float('-inf')
+131 48 l2 = [0.0001, float('nan'), f3, f4, -float('nan'), 1e22]
+134 49 for f1 in l2:
+135 50 if not f1 != 1e308:
+137 51 print('a', f1, 1 if f1 < float('inf') or f3 < f1 <= f4 else 2)
+140 53 print('c', f1)
+144 54 print([f1 for f1 in l2 if float('inf') == f1])
 153 55 f7, f8 = 5e-324, -0.0
 156 56 l6 = [-0.0, float('nan'), f7, f8, -float('nan'), 1e15]
 159 57 for f5 in l6:
@@ -73,7 +73,7 @@ f 25 115 7 u0
 195 75 print('d', f9)
 196 76 break
 200 77 print([f9 for f9 in l10 if f9 != f9])
-f 119 208 46 u1
+f 120 208 46 u1
 211 80 def u2() -> None:
 215 81 f3, f4 = 0.0001, 0.0
 222 82 l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 0.0]
@@ -131,560 +131,560 @@ f 212 295 80 u2
 368 140 print('a', f9, 1 if f11 < f9 < f12 and f11 <= f9 <= f12 else 2)
 371 142 print('c', f9)
 375 143 print([f9 for f9 in l10 if f9 != float('inf') or f9 <= f12])
-f 299 385 114 u3
-388 146 def u4() -> None:
-396 147 f3, f4 = 0.0001, float('nan')
-400 148 l2 = [3.5, float('nan'), f3, f4, -float('nan'), 2.675]
-403 149 for f1 in l2:
-404 150 if f1 == f1 or f1 * 0.0 != f1 - f1:
-405 151 print('a', f1, 1 if f1 < f3 and f1 != -1.5 else 2)
-407 153 print('c', f1)
-411 154 print([f1 for f1 in l2 if f3 <= f1 <= f4])
-419 155 f7, f8 = 9007199254740993.0, 5e-324
-422 156 l6 = [0.0001, float('nan'), f7, f8, -float('nan'), float('nan')]
-426 157 for f5 in l6:
-427 158 if f5 == f7:
-428 159 print('a', f5, 1 if f5 >= 1e308 else 2)
-436 160 elif f7 != f5 and f5 != float('inf'):
-442 161 print('b0', f5, not f5 != 0.0)
-443 162 elif f7 <= f5 < f8:
-444 163 print('b1', f5, not f5 != 0.0)
-446 165 print('c', f5)
-451 166 print([f5 for f5 in l6 if f5 * 0.0 <= f5 - f5])
-459 167 f11, f12 = 1e15, 0.5
-462 168 l10 = [0.1, float('nan'), f11, f12, -float('nan'), 123456789.125]
-465 169 for f9 in l10:
-466 170 if not f9 != 1e308:
-467 171 print('a', f9, 1 if f9 == f9 else 2)
-473 172 elif f9 < float('inf') or not f9 == -1.5:
-475 173 print('b0', f9, f11 < f9 < f12 or f12 >= f9)
-477 175 print('c', f9)
-482 176 print([f9 for f9 in l10 if f12 != f9 or math.isfinite(f9)])
-f 389 490 146 u4
-493 179 def u5() -> None:
-497 180 f3, f4 = 0.5, 9007199254740993.0
-504 181 l2 = [float('nan'), float('nan'), f3, f4, -float('nan'), float('inf')]
-509 182 for f1 in l2:
-510 183 if f3 < f1 < f4:
-511 184 print('a', f1, 1 if f1 < f4 or f3 < f1 < f4 else 2)
-517 185 elif f1 == f1 and f1 != float('inf'):
-524 186 print('b0', f1, f1 == float('inf') and f1 != f1)
-527 188 print('c', f1)
-532 189 print([f1 for f1 in l2 if f1 == f1])
-540 190 f7, f8 = 1e-5, 0.5
-543 191 l6 = [float('nan'), float('nan'), f7, f8, -float('nan'), 123456789.125]
-547 192 for f5 in l6:
-548 193 if -1.5 < f5 or f5 > 1e308:
-549 194 print('a', f5, 1 if math.isfinite(f5) else 2)
-551 196 print('c', f5)
-556 197 while not f5 == float('inf') and f7 <= f5 <= f8:
-560 198 print('d', f5)
-561 199 break
-565 200 print([f5 for f5 in l6 if f5 == f5])
-574 201 f11, f12 = 1e15, float('inf')
-578 202 l10 = [3.5, float('nan'), f11, f12, -float('nan'), float('inf')]
-582 203 for f9 in l10:
-583 204 if f9 != f9:
-584 205 print('a', f9, 1 if f11 <= f9 <= f12 else 2)
-585 206 elif f9 != f9:
-586 207 print('b0', f9, f9 != f9)
-587 208 elif f9 == f9 or f9 != f9:
-588 209 print('b1', f9, f9 * 0.0 >= f9 - f9)
-590 211 print('c', f9)
-592 212 while math.isfinite(f9) and 0.0 >= f9:
-593 213 print('d', f9)
-594 214 break
-598 215 print([f9 for f9 in l10 if f9 * 0.0 > f9 - f9 or f11 <= f9 < f12])
-f 494 606 179 u5
-609 218 def u6() -> None:
-613 219 f3, f4 = 5e-324, 0.5
-620 220 l2 = [2.675, float('nan'), f3, f4, -float('nan'), 3.5]
-623 221 for f1 in l2:
-624 222 if not f1 <= -1.5:
-625 223 print('a', f1, 1 if not f1 != f3 and f3 < f1 < f4 else 2)
-627 224 elif f1 <= 0.0:
-628 225 print('b0', f1, math.isfinite(f1))
-630 227 print('c', f1)
-634 228 print([f1 for f1 in l2 if f1 * 0.0 != f1 - f1 and not f1 <= -1.5])
-642 229 f7, f8 = 0.5, 1e22
-645 230 l6 = [0.5, float('nan'), f7, f8, -float('nan'), 1e300]
-648 231 for f5 in l6:
-649 232 if not f5 == -1.5:
-651 233 print('a', f5, 1 if f5 <= float('inf') and f5 <= f7 else 2)
-654 235 print('c', f5)
-656 236 while f5 <= 0.0:
-657 237 print('d', f5)
-658 238 break
-662 239 print([f5 for f5 in l6 if f7 <= f5 < f8])
-670 240 f11, f12 = 123456789.125, 1.0
-673 241 l10 = [float('inf'), float('nan'), f11, f12, -float('nan'), 0.0]
-677 242 for f9 in l10:
-684 243 if f9 >= float('inf'):
-686 244 print('a', f9, 1 if not f9 != 0.0 and f11 < f9 < f12 else 2)
-688 245 elif 0.0 <= f9:
-689 246 print('b0', f9, not f9 != f12)
-691 248 print('c', f9)
-695 249 print([f9 for f9 in l10 if f9 != float('inf') or f9 * 0.0 > f9 - f9])
-f 610 705 218 u6
-708 252 def u7() -> None:
-712 253 f3, f4 = 9007199254740993.0, 2.5
-719 254 l2 = [1e-5, float('nan'), f3, f4, -float('nan'), 1e15]
-722 255 for f1 in l2:
-723 256 if f1 >= 0.0 or not f1 != -1.5:
-724 257 print('a', f1, 1 if 0.0 < f1 or f1 > f4 else 2)
-725 258 elif f1 == 0.0 and f1 < -1.5:
-726 259 print('b0', f1, -1.5 == f1)
-732 260 elif f1 != float('inf'):
-734 261 print('b1', f1, f1 != f1)
-736 263 print('c', f1)
-739 264 while f1 <= f4 and -1.5 == f1:
-740 265 print('d', f1)
-741 266 break
-745 267 print([f1 for f1 in l2 if math.isfinite(f1) or f1 < -1.5])
-753 268 f7, f8 = 0.1, 0.0
-756 269 l6 = [1e300, float('nan'), f7, f8, -float('nan'), 1e15]
-759 270 for f5 in l6:
-760 271 if f5 == f5 and f5 == f5:
-761 272 print('a', f5, 1 if f5 == -1.5 else 2)
-762 273 elif not f5 > 0.0:
-763 274 print('b0', f5, f5 * 0.0 < f5 - f5)
-764 275 elif f5 > -1.5:
-765 276 print('b1', f5, f5 != f5)
-767 278 print('c', f5)
-771 279 print([f5 for f5 in l6 if float('inf') == f5])
-781 280 f11, f12 = 1e15, -0.0
-784 281 l10 = [0.1, float('nan'), f11, f12, -float('nan'), 0.0]
-787 282 for f9 in l10:
-788 283 if not f9 == 1e308:
-790 284 print('a', f9, 1 if not f9 > float('inf') else 2)
-792 285 elif f9 * 0.0 > f9 - f9 or f9 == f9:
-793 286 print('b0', f9, f11 <= f9 <= f12 or f11 <= f9)
-794 287 elif not f9 <= -1.5:
-795 288 print('b1', f9, -1.5 != f9)
-797 290 print('c', f9)
-802 291 while float('inf') < f9:
-806 292 print('d', f9)
-807 293 break
-811 294 print([f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
-f 709 823 252 u7
-826 297 def u8() -> None:
-834 298 f3, f4 = float('nan'), 9.223372036854775e18
-838 299 l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), 1e16]
-842 300 for f1 in l2:
-843 301 if f1 != f1 and f3 < f1 < f4:
-844 302 print('a', f1, 1 if f3 <= f1 <= f4 else 2)
-845 303 elif 0.0 >= f1 or f1 != f1:
-846 304 print('b0', f1, f3 < f1 < f4 or f1 != f1)
-847 305 elif f3 <= f1 <= f4:
-848 306 print('b1', f1, f3 < f1 <= f4 or not f1 >= 1e308)
-850 308 print('c', f1)
-854 309 print([f1 for f1 in l2 if 1e308 != f1 and math.isfinite(f1)])
-862 310 f7, f8 = 2.675, -1e308
-865 311 l6 = [1e16, float('nan'), f7, f8, -float('nan'), 9007199254740993.0]
-868 312 for f5 in l6:
-869 313 if f5 == f5 and math.isinf(f5):
-870 314 print('a', f5, 1 if f5 != f5 and f5 <= f7 else 2)
-876 315 elif float('inf') != f5:
-878 316 print('b0', f5, not f5 == f8 and f7 <= f5 <= f8)
-880 318 print('c', f5)
-885 319 print([f5 for f5 in l6 if f7 < f5 <= f8])
-894 320 f11, f12 = float('nan'), 1e16
-898 321 l10 = [0.0, float('nan'), f11, f12, -float('nan'), float('-inf')]
-902 322 for f9 in l10:
-903 323 if f11 < f9 <= f12:
-904 324 print('a', f9, 1 if math.isinf(f9) else 2)
-906 326 print('c', f9)
-911 327 while f11 < f9 <= f12 and f9 > float('inf'):
-919 328 print('d', f9)
-920 329 break
-924 330 print([f9 for f9 in l10 if f9 >= f11])
-f 827 932 297 u8
-935 333 def u9() -> None:
-939 334 f3, f4 = 2.5, 2.5
-946 335 l2 = [-0.0, float('nan'), f3, f4, -float('nan'), 1e16]
-949 336 for f1 in l2:
-950 337 if f1 == f1 and math.isfinite(f1):
-951 338 print('a', f1, 1 if f1 < 0.0 and f3 <= f1 <= f4 else 2)
-954 340 print('c', f1)
-956 341 while f3 < f1 <= f4:
-957 342 print('d', f1)
-958 343 break
-962 344 print([f1 for f1 in l2 if f3 < f1 < f4 and f3 < f1 <= f4])
-970 345 f7, f8 = -1.5, 0.1
-973 346 l6 = [1e16, float('nan'), f7, f8, -float('nan'), 3.5]
-976 347 for f5 in l6:
-977 348 if f5 == f5 and f5 != f5:
-978 349 print('a', f5, 1 if f5 != f5 else 2)
-979 350 elif f5 != f5:
-981 351 print('b0', f5, not f5 != float('inf') or math.isfinite(f5))
-983 352 elif f5 != 1e308 and f7 <= f5 <= f8:
-984 353 print('b1', f5, f5 >= 0.0)
-986 355 print('c', f5)
-990 356 print([f5 for f5 in l6 if math.isfinite(f5) or not f5 <= float('inf')])
-1004 357 f11, f12 = 1e-5, 2.5
-1007 358 l10 = [1e15, float('nan'), f11, f12, -float('nan'), 3.5]
-1010 359 for f9 in l10:
-1015 360 if f9 != f9 and not f9 <= float('inf'):
-1021 361 print('a', f9, 1 if f11 < f9 < f12 else 2)
-1023 363 print('c', f9)
-1027 364 print([f9 for f9 in l10 if f9 == float('inf')])
-f 936 1037 333 u9
-1040 367 def u10() -> None:
-1044 368 f3, f4 = 5e-324, 1e-5
-1051 369 l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), -1.5]
-1055 370 for f1 in l2:
-1056 371 if f3 <= f1 < f4:
-1057 372 print('a', f1, 1 if f1 > f3 else 2)
-1058 373 elif f1 * 0.0 <= f1 - f1 or f3 <= f1 <= f4:
-1059 374 print('b0', f1, not f1 != -1.5 and f3 != f1)
-1060 375 elif f1 != f1:
-1061 376 print('b1', f1, f3 < f1 <= f4)
-1063 378 print('c', f1)
-1067 379 print([f1 for f1 in l2 if f1 != f1])
-1075 380 f7, f8 = 1e16, 1e16
-1078 381 l6 = [-0.0, float('nan'), f7, f8, -float('nan'), 1e300]
-1081 382 for f5 in l6:
-1082 383 if f5 != f5 or f5 * 0.0 != f5 - f5:
-1083 384 print('a', f5, 1 if f5 <= f7 else 2)
-1085 386 print('c', f5)
-1089 387 print([f5 for f5 in l6 if f5 > 1e308 and f7 < f5 < f8])
-1097 388 f11, f12 = 9.223372036854775e18, 1e300
-1100 389 l10 = [-1e308, float('nan'), f11, f12, -float('nan'), float('-inf')]
-1104 390 for f9 in l10:
-1113 391 if float('inf') < f9 or f11 != f9:
-1115 392 print('a', f9, 1 if f11 <= f9 < f12 else 2)
-1116 393 elif f11 <= f9 <= f12 and f9 != f9:
-1117 394 print('b0', f9, f9 <= f12)
-1118 395 elif f11 <= f9 <= f12:
-1119 396 print('b1', f9, f11 <= f9 <= f12 and f12 == f9)
-1121 398 print('c', f9)
-1125 399 print([f9 for f9 in l10 if not f9 >= 0.0])
-f 1041 1133 367 u10
-1136 402 def u11() -> None:
-1140 403 f3, f4 = 2.5, 1.0
-1147 404 l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 2.5]
-1150 405 for f1 in l2:
-1151 406 if f1 != f1 or f3 > f1:
-1152 407 print('a', f1, 1 if not f1 <= f3 or math.isnan(f1) else 2)
-1154 408 elif f1 != 1e308 and f3 <= f1 < f4:
-1155 409 print('b0', f1, f1 == f1)
-1157 411 print('c', f1)
-1161 412 print([f1 for f1 in l2 if f1 >= f3])
-1170 413 f7, f8 = float('-inf'), 9007199254740993.0
-1174 414 l6 = [-1e308, float('nan'), f7, f8, -float('nan'), 9.223372036854775e18]
-1177 415 for f5 in l6:
-1178 416 if math.isnan(f5):
-1179 417 print('a', f5, 1 if f7 < f5 < f8 else 2)
-1180 418 elif f5 <= -1.5:
-1181 419 print('b0', f5, not f5 <= 1e308)
-1182 420 elif f7 < f5 <= f8:
-1183 421 print('b1', f5, f5 > -1.5 or f7 != f5)
-1185 423 print('c', f5)
-1189 424 print([f5 for f5 in l6 if 0.0 >= f5])
-1197 425 f11, f12 = 0.5, -1e308
-1200 426 l10 = [0.0001, float('nan'), f11, f12, -float('nan'), 0.0]
-1203 427 for f9 in l10:
-1204 428 if f9 != f9:
-1205 429 print('a', f9, 1 if f9 * 0.0 >= f9 - f9 and not f9 <= 0.0 else 2)
-1208 431 print('c', f9)
-1213 432 while f9 <= float('inf'):
-1217 433 print('d', f9)
-1218 434 break
-1222 435 print([f9 for f9 in l10 if f11 < f9 <= f12 or not f9 != -1.5])
-f 1137 1230 402 u11
-1233 438 def u12() -> None:
-1237 439 f3, f4 = 1e16, 1e16
-1244 440 l2 = [0.0, float('nan'), f3, f4, -float('nan'), 0.0001]
-1247 441 for f1 in l2:
-1248 442 if f3 <= f1 < f4:
-1249 443 print('a', f1, 1 if f1 != -1.5 or math.isinf(f1) else 2)
-1251 444 elif f4 < f1:
-1252 445 print('b0', f1, 0.0 < f1 or f1 >= f4)
-1254 447 print('c', f1)
-1256 448 while math.isfinite(f1):
-1257 449 print('d', f1)
-1258 450 break
-1262 451 print([f1 for f1 in l2 if math.isfinite(f1) or f1 != f1])
-1270 452 f7, f8 = -1e308, 9007199254740993.0
-1273 453 l6 = [9007199254740993.0, float('nan'), f7, f8, -float('nan'), 2.675]
-1276 454 for f5 in l6:
-1277 455 if f7 <= f5 < f8:
-1278 456 print('a', f5, 1 if f5 != f5 else 2)
-1284 457 elif not f5 > float('inf'):
-1286 458 print('b0', f5, f5 >= -1.5)
-1288 460 print('c', f5)
-1293 461 print([f5 for f5 in l6 if f5 == -1.5 or f7 <= f5 <= f8])
-1301 462 f11, f12 = 0.0001, 9007199254740993.0
-1304 463 l10 = [1e15, float('nan'), f11, f12, -float('nan'), 3.5]
-1307 464 for f9 in l10:
-1308 465 if f12 <= f9:
-1309 466 print('a', f9, 1 if f9 * 0.0 == f9 - f9 or f11 < f9 < f12 else 2)
-1312 468 print('c', f9)
-1316 469 print([f9 for f9 in l10 if f9 < 1e308])
-f 1234 1324 438 u12
-1327 472 def u13() -> None:
-1331 473 f3, f4 = 123456789.125, 1e300
-1338 474 l2 = [-0.0, float('nan'), f3, f4, -float('nan'), 123456789.125]
-1341 475 for f1 in l2:
-1342 476 if not f1 >= 0.0:
-1343 477 print('a', f1, 1 if f1 == f1 else 2)
-1344 478 elif f1 < f3:
-1345 479 print('b0', f1, f1 * 0.0 < f1 - f1)
-1346 480 elif not f1 == f4:
-1347 481 print('b1', f1, math.isinf(f1) and f1 * 0.0 == f1 - f1)
-1349 483 print('c', f1)
-1353 484 print([f1 for f1 in l2 if f1 * 0.0 > f1 - f1])
-1361 485 f7, f8 = 1e16, -1e308
-1364 486 l6 = [123456789.125, float('nan'), f7, f8, -float('nan'), 1e-5]
-1367 487 for f5 in l6:
-1368 488 if f5 * 0.0 <= f5 - f5 or math.isnan(f5):
-1369 489 print('a', f5, 1 if f5 == f5 or f5 != f5 else 2)
-1370 490 elif not f5 <= 0.0 and f5 == f5:
-1371 491 print('b0', f5, f5 != f5)
-1372 492 elif math.isfinite(f5) and f5 != f5:
-1373 493 print('b1', f5, f7 <= f5 < f8)
-1375 495 print('c', f5)
-1377 496 while f5 == f5 and f5 == f5:
-1378 497 print('d', f5)
-1379 498 break
-1383 499 print([f5 for f5 in l6 if f7 > f5])
-1391 500 f11, f12 = -1.5, 0.0
-1394 501 l10 = [float('nan'), float('nan'), f11, f12, -float('nan'), float('inf')]
-1399 502 for f9 in l10:
-1400 503 if f9 == f9 and -1.5 <= f9:
-1402 504 print('a', f9, 1 if not f9 > float('inf') or 0.0 < f9 else 2)
-1405 506 print('c', f9)
-1407 507 while f9 == f9 or f12 >= f9:
-1408 508 print('d', f9)
-1409 509 break
-1413 510 print([f9 for f9 in l10 if f11 < f9 < f12])
-f 1328 1421 472 u13
-1424 513 def u14() -> None:
-1428 514 f3, f4 = 1e15, 0.1
-1435 515 l2 = [3.5, float('nan'), f3, f4, -float('nan'), 1e-5]
-1438 516 for f1 in l2:
-1439 517 if f4 != f1:
-1440 518 print('a', f1, 1 if f1 == f3 and f1 != f3 else 2)
-1441 519 elif f1 != f1:
-1443 520 print('b0', f1, f1 < float('inf') or f1 <= 1e308)
-1445 521 elif f1 * 0.0 > f1 - f1:
-1446 522 print('b1', f1, f1 != f1)
-1448 524 print('c', f1)
-1450 525 while f1 <= 0.0:
-1451 526 print('d', f1)
-1452 527 break
-1456 528 print([f1 for f1 in l2 if f3 < f1 <= f4 or f1 > float('inf')])
-1470 529 f7, f8 = 0.0, 2.5
-1473 530 l6 = [0.1, float('nan'), f7, f8, -float('nan'), -1e308]
-1476 531 for f5 in l6:
-1477 532 if f5 * 0.0 >= f5 - f5:
-1478 533 print('a', f5, 1 if not f5 > f7 else 2)
-1479 534 elif f7 > f5:
-1480 535 print('b0', f5, f5 != f5)
-1481 536 elif math.isinf(f5) or f7 < f5 < f8:
-1482 537 print('b1', f5, f5 > 0.0 or f7 < f5 <= f8)
-1484 539 print('c', f5)
-1486 540 while f7 <= f5 <= f8:
-1487 541 print('d', f5)
-1488 542 break
-1492 543 print([f5 for f5 in l6 if f5 < 1e308 or f7 <= f5 < f8])
-1501 544 f11, f12 = float('nan'), -0.0
-1505 545 l10 = [1e16, float('nan'), f11, f12, -float('nan'), 0.1]
-1508 546 for f9 in l10:
-1513 547 if f9 == float('inf'):
-1515 548 print('a', f9, 1 if f11 <= f9 and f9 != f9 else 2)
-1517 550 print('c', f9)
-1521 551 print([f9 for f9 in l10 if math.isfinite(f9)])
-f 1425 1529 513 u14
-1532 554 def u15() -> None:
-1536 555 f3, f4 = -1e308, 1e300
-1543 556 l2 = [9007199254740993.0, float('nan'), f3, f4, -float('nan'), float('nan')]
-1547 557 for f1 in l2:
-1548 558 if f1 * 0.0 <= f1 - f1 or f1 <= f3:
-1549 559 print('a', f1, 1 if 0.0 > f1 else 2)
-1550 560 elif f3 <= f1 <= f4 and math.isfinite(f1):
-1551 561 print('b0', f1, f1 == f1 and f1 >= 0.0)
-1553 563 print('c', f1)
-1555 564 while f1 != f1:
-1556 565 print('d', f1)
-1557 566 break
-1561 567 print([f1 for f1 in l2 if f3 < f1 <= f4])
-1569 568 f7, f8 = 2.5, 9007199254740993.0
-1572 569 l6 = [2.5, float('nan'), f7, f8, -float('nan'), 2.5]
-1575 570 for f5 in l6:
-1576 571 if f5 != f8 or not f5 == -1.5:
-1578 572 print('a', f5, 1 if float('inf') != f5 or f5 >= -1.5 else 2)
-1580 573 elif math.isfinite(f5):
-1581 574 print('b0', f5, f5 * 0.0 == f5 - f5)
-1583 576 print('c', f5)
-1585 577 while f5 != f5:
-1586 578 print('d', f5)
-1587 579 break
-1591 580 print([f5 for f5 in l6 if not f5 != -1.5])
-1599 581 f11, f12 = 5e-324, 2.5
-1602 582 l10 = [9.223372036854775e18, float('nan'), f11, f12, -float('nan'), 0.5]
-1605 583 for f9 in l10:
-1606 584 if f9 == f9:
-1607 585 print('a', f9, 1 if 0.0 == f9 else 2)
-1609 587 print('c', f9)
-1613 588 print([f9 for f9 in l10 if f9 < 1e308 or f9 >= 1e308])
-f 1533 1621 554 u15
-1624 591 def u16() -> None:
-1628 592 f3, f4 = 1e15, -0.0
-1635 593 l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), 5e-324]
-1639 594 for f1 in l2:
-1640 595 if f3 < f1 < f4:
-1641 596 print('a', f1, 1 if f1 != f1 and f3 < f1 <= f4 else 2)
-1644 598 print('c', f1)
-1646 599 while f1 * 0.0 >= f1 - f1:
-1647 600 print('d', f1)
-1648 601 break
-1652 602 print([f1 for f1 in l2 if float('inf') <= f1 or f1 >= f4])
-1662 603 f7, f8 = 1.0, -0.0
-1665 604 l6 = [1e-5, float('nan'), f7, f8, -float('nan'), float('nan')]
-1669 605 for f5 in l6:
-1670 606 if f7 < f5 <= f8 and -1.5 != f5:
-1671 607 print('a', f5, 1 if f5 == 0.0 or f7 < f5 <= f8 else 2)
-1672 608 elif f7 <= f5 <= f8:
-1673 609 print('b0', f5, 1e308 != f5)
-1675 611 print('c', f5)
-1680 612 while not f5 < float('inf') or f7 <= f5 < f8:
-1684 613 print('d', f5)
-1685 614 break
-1689 615 print([f5 for f5 in l6 if f8 <= f5 or f8 == f5])
-1698 616 f11, f12 = 9.223372036854775e18, float('nan')
-1702 617 l10 = [2.5, float('nan'), f11, f12, -float('nan'), 1e-5]
-1705 618 for f9 in l10:
-1706 619 if f11 < f9:
-1707 620 print('a', f9, 1 if f9 <= f11 else 2)
-1708 621 elif f9 != -1.5 or f11 < f9 < f12:
-1709 622 print('b0', f9, -1.5 > f9 or f11 < f9 <= f12)
-1711 624 print('c', f9)
-1715 625 print([f9 for f9 in l10 if not f9 < 1e308 and not f9 < 0.0])
-f 1625 1723 591 u16
-1726 628 def u17() -> None:
-1734 629 f3, f4 = float('inf'), 2.5
-1738 630 l2 = [1e-5, float('nan'), f3, f4, -float('nan'), 1e22]
-1741 631 for f1 in l2:
-1742 632 if f3 <= f1 <= f4 or f1 <= 1e308:
-1743 633 print('a', f1, 1 if f1 == f1 else 2)
-1744 634 elif f1 != f1 and f1 != f1:
-1745 635 print('b0', f1, -1.5 <= f1 or math.isfinite(f1))
-1747 637 print('c', f1)
-1749 638 while math.isnan(f1):
-1750 639 print('d', f1)
-1751 640 break
-1755 641 print([f1 for f1 in l2 if f1 > 0.0 and f1 <= 1e308])
-1763 642 f7, f8 = 0.5, 1e16
-1766 643 l6 = [0.0, float('nan'), f7, f8, -float('nan'), -1e308]
-1769 644 for f5 in l6:
-1770 645 if f5 != f7 or f5 != f5:
-1771 646 print('a', f5, 1 if f5 == f5 else 2)
-1773 648 print('c', f5)
-1775 649 while f5 <= f8:
-1776 650 print('d', f5)
-1777 651 break
-1781 652 print([f5 for f5 in l6 if f5 != f5])
-1790 653 f11, f12 = 0.0, float('-inf')
-1794 654 l10 = [1e22, float('nan'), f11, f12, -float('nan'), 9.223372036854775e18]
-1797 655 for f9 in l10:
-1798 656 if not f9 != -1.5:
-1800 657 print('a', f9, 1 if f11 != f9 or float('inf') != f9 else 2)
-1806 658 elif f9 > f12:
-1808 659 print('b0', f9, f9 == f12 and float('inf') != f9)
-1814 660 elif f9 * 0.0 <= f9 - f9:
-1815 661 print('b1', f9, 1e308 <= f9)
-1817 663 print('c', f9)
-1819 664 while not f9 == f12 or f12 == f9:
-1820 665 print('d', f9)
-1821 666 break
-1825 667 print([f9 for f9 in l10 if not f9 >= f12 or f9 != f9])
-f 1727 1833 628 u17
-1836 670 def u18() -> None:
-1844 671 f3, f4 = 1e-5, float('inf')
-1848 672 l2 = [1e15, float('nan'), f3, f4, -float('nan'), 3.5]
-1851 673 for f1 in l2:
-1852 674 if f3 <= f1 < f4 or f1 >= 0.0:
-1853 675 print('a', f1, 1 if not f1 == f3 else 2)
-1855 677 print('c', f1)
-1859 678 print([f1 for f1 in l2 if not f1 != f3])
-1868 679 f7, f8 = 0.1, float('inf')
-1872 680 l6 = [1e22, float('nan'), f7, f8, -float('nan'), float('-inf')]
-1876 681 for f5 in l6:
-1877 682 if f5 != f5:
-1878 683 print('a', f5, 1 if f5 == -1.5 else 2)
-1879 684 elif f5 != f5:
-1880 685 print('b0', f5, math.isinf(f5))
-1882 687 print('c', f5)
-1884 688 while f5 * 0.0 < f5 - f5:
-1885 689 print('d', f5)
-1886 690 break
-1890 691 print([f5 for f5 in l6 if not f5 != f7])
-1898 692 f11, f12 = 3.5, 0.0001
-1901 693 l10 = [1.0, float('nan'), f11, f12, -float('nan'), 0.0]
-1904 694 for f9 in l10:
-1905 695 if f11 < f9 < f12 and f9 <= f12:
-1906 696 print('a', f9, 1 if f9 == f9 else 2)
-1908 698 print('c', f9)
-1912 699 print([f9 for f9 in l10 if f9 >= 1e308 or -1.5 <= f9])
-f 1837 1920 670 u18
-1923 702 def u19() -> None:
-1927 703 f3, f4 = -0.0, 123456789.125
-1934 704 l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 0.5]
-1937 705 for f1 in l2:
-1938 706 if f1 >= 0.0 and f3 > f1:
-1939 707 print('a', f1, 1 if f1 * 0.0 != f1 - f1 else 2)
-1940 708 elif f1 != f1:
-1941 709 print('b0', f1, f3 < f1 <= f4)
-1942 710 elif f1 > 1e308:
-1943 711 print('b1', f1, f3 <= f1 <= f4 and f1 == f1)
-1945 713 print('c', f1)
-1947 714 while f3 < f1 < f4:
-1948 715 print('d', f1)
-1949 716 break
-1953 717 print([f1 for f1 in l2 if not f1 == float('inf')])
-1963 718 f7, f8 = 0.5, 0.5
-1966 719 l6 = [2.675, float('nan'), f7, f8, -float('nan'), 123456789.125]
-1969 720 for f5 in l6:
-1970 721 if -1.5 != f5:
-1971 722 print('a', f5, 1 if f5 != f5 or f5 == f5 else 2)
-1972 723 elif f5 == f5 or not f5 != 1e308:
-1973 724 print('b0', f5, f7 > f5 or math.isnan(f5))
-1975 726 print('c', f5)
-1977 727 while 0.0 <= f5 or not f5 != f7:
-1978 728 print('d', f5)
-1979 729 break
-1983 730 print([f5 for f5 in l6 if f5 == 0.0])
-1991 731 f11, f12 = 0.0001, 0.5
-1994 732 l10 = [1e22, float('nan'), f11, f12, -float('nan'), 9007199254740993.0]
-1997 733 for f9 in l10:
-1998 734 if not f9 <= f11:
-1999 735 print('a', f9, 1 if f9 != f9 and f11 < f9 < f12 else 2)
-2001 736 elif f11 < f9 <= f12:
-2002 737 print('b0', f9, not f9 != 0.0 or f11 < f9 <= f12)
-2004 739 print('c', f9)
-2008 740 print([f9 for f9 in l10 if 0.0 != f9 or not f9 > 0.0])
-f 1924 2016 702 u19
-2019 4 import math
-2025 743 u0()
-2026 744 u1()
-2027 745 u2()
-2028 746 u3()
-2029 747 u4()
-2030 748 u5()
-2031 749 u6()
-2032 750 u7()
-2033 751 u8()
-2034 752 u9()
-2035 753 u10()
-2036 754 u11()
-2037 755 u12()
-2038 756 u13()
-2039 757 u14()
-2040 758 u15()
-2041 759 u16()
-2042 760 u17()
-2043 761 u18()
-2044 762 u19()
-f 2020 2045 1 <module>
-2049 4 import math
+f 299 384 114 u3
+387 146 def u4() -> None:
+395 147 f3, f4 = 0.0001, float('nan')
+399 148 l2 = [3.5, float('nan'), f3, f4, -float('nan'), 2.675]
+402 149 for f1 in l2:
+403 150 if f1 == f1 or f1 * 0.0 != f1 - f1:
+404 151 print('a', f1, 1 if f1 < f3 and f1 != -1.5 else 2)
+406 153 print('c', f1)
+410 154 print([f1 for f1 in l2 if f3 <= f1 <= f4])
+418 155 f7, f8 = 9007199254740993.0, 5e-324
+421 156 l6 = [0.0001, float('nan'), f7, f8, -float('nan'), float('nan')]
+425 157 for f5 in l6:
+426 158 if f5 == f7:
+427 159 print('a', f5, 1 if f5 >= 1e308 else 2)
+435 160 elif f7 != f5 and f5 != float('inf'):
+441 161 print('b0', f5, not f5 != 0.0)
+442 162 elif f7 <= f5 < f8:
+443 163 print('b1', f5, not f5 != 0.0)
+445 165 print('c', f5)
+450 166 print([f5 for f5 in l6 if f5 * 0.0 <= f5 - f5])
+458 167 f11, f12 = 1e15, 0.5
+461 168 l10 = [0.1, float('nan'), f11, f12, -float('nan'), 123456789.125]
+464 169 for f9 in l10:
+465 170 if not f9 != 1e308:
+466 171 print('a', f9, 1 if f9 == f9 else 2)
+472 172 elif f9 < float('inf') or not f9 == -1.5:
+474 173 print('b0', f9, f11 < f9 < f12 or f12 >= f9)
+476 175 print('c', f9)
+481 176 print([f9 for f9 in l10 if f12 != f9 or math.isfinite(f9)])
+f 388 489 146 u4
+492 179 def u5() -> None:
+496 180 f3, f4 = 0.5, 9007199254740993.0
+503 181 l2 = [float('nan'), float('nan'), f3, f4, -float('nan'), float('inf')]
+508 182 for f1 in l2:
+509 183 if f3 < f1 < f4:
+510 184 print('a', f1, 1 if f1 < f4 or f3 < f1 < f4 else 2)
+516 185 elif f1 == f1 and f1 != float('inf'):
+523 186 print('b0', f1, f1 == float('inf') and f1 != f1)
+526 188 print('c', f1)
+531 189 print([f1 for f1 in l2 if f1 == f1])
+539 190 f7, f8 = 1e-5, 0.5
+542 191 l6 = [float('nan'), float('nan'), f7, f8, -float('nan'), 123456789.125]
+546 192 for f5 in l6:
+547 193 if -1.5 < f5 or f5 > 1e308:
+548 194 print('a', f5, 1 if math.isfinite(f5) else 2)
+550 196 print('c', f5)
+555 197 while not f5 == float('inf') and f7 <= f5 <= f8:
+559 198 print('d', f5)
+560 199 break
+564 200 print([f5 for f5 in l6 if f5 == f5])
+573 201 f11, f12 = 1e15, float('inf')
+577 202 l10 = [3.5, float('nan'), f11, f12, -float('nan'), float('inf')]
+581 203 for f9 in l10:
+582 204 if f9 != f9:
+583 205 print('a', f9, 1 if f11 <= f9 <= f12 else 2)
+584 206 elif f9 != f9:
+585 207 print('b0', f9, f9 != f9)
+586 208 elif f9 == f9 or f9 != f9:
+587 209 print('b1', f9, f9 * 0.0 >= f9 - f9)
+589 211 print('c', f9)
+591 212 while math.isfinite(f9) and 0.0 >= f9:
+592 213 print('d', f9)
+593 214 break
+597 215 print([f9 for f9 in l10 if f9 * 0.0 > f9 - f9 or f11 <= f9 < f12])
+f 493 605 179 u5
+608 218 def u6() -> None:
+612 219 f3, f4 = 5e-324, 0.5
+619 220 l2 = [2.675, float('nan'), f3, f4, -float('nan'), 3.5]
+622 221 for f1 in l2:
+623 222 if not f1 <= -1.5:
+624 223 print('a', f1, 1 if not f1 != f3 and f3 < f1 < f4 else 2)
+626 224 elif f1 <= 0.0:
+627 225 print('b0', f1, math.isfinite(f1))
+629 227 print('c', f1)
+633 228 print([f1 for f1 in l2 if f1 * 0.0 != f1 - f1 and not f1 <= -1.5])
+641 229 f7, f8 = 0.5, 1e22
+644 230 l6 = [0.5, float('nan'), f7, f8, -float('nan'), 1e300]
+647 231 for f5 in l6:
+648 232 if not f5 == -1.5:
+650 233 print('a', f5, 1 if f5 <= float('inf') and f5 <= f7 else 2)
+653 235 print('c', f5)
+655 236 while f5 <= 0.0:
+656 237 print('d', f5)
+657 238 break
+661 239 print([f5 for f5 in l6 if f7 <= f5 < f8])
+669 240 f11, f12 = 123456789.125, 1.0
+672 241 l10 = [float('inf'), float('nan'), f11, f12, -float('nan'), 0.0]
+676 242 for f9 in l10:
+683 243 if f9 >= float('inf'):
+685 244 print('a', f9, 1 if not f9 != 0.0 and f11 < f9 < f12 else 2)
+687 245 elif 0.0 <= f9:
+688 246 print('b0', f9, not f9 != f12)
+690 248 print('c', f9)
+694 249 print([f9 for f9 in l10 if f9 != float('inf') or f9 * 0.0 > f9 - f9])
+f 609 703 218 u6
+706 252 def u7() -> None:
+710 253 f3, f4 = 9007199254740993.0, 2.5
+717 254 l2 = [1e-5, float('nan'), f3, f4, -float('nan'), 1e15]
+720 255 for f1 in l2:
+721 256 if f1 >= 0.0 or not f1 != -1.5:
+722 257 print('a', f1, 1 if 0.0 < f1 or f1 > f4 else 2)
+723 258 elif f1 == 0.0 and f1 < -1.5:
+724 259 print('b0', f1, -1.5 == f1)
+730 260 elif f1 != float('inf'):
+732 261 print('b1', f1, f1 != f1)
+734 263 print('c', f1)
+737 264 while f1 <= f4 and -1.5 == f1:
+738 265 print('d', f1)
+739 266 break
+743 267 print([f1 for f1 in l2 if math.isfinite(f1) or f1 < -1.5])
+751 268 f7, f8 = 0.1, 0.0
+754 269 l6 = [1e300, float('nan'), f7, f8, -float('nan'), 1e15]
+757 270 for f5 in l6:
+758 271 if f5 == f5 and f5 == f5:
+759 272 print('a', f5, 1 if f5 == -1.5 else 2)
+760 273 elif not f5 > 0.0:
+761 274 print('b0', f5, f5 * 0.0 < f5 - f5)
+762 275 elif f5 > -1.5:
+763 276 print('b1', f5, f5 != f5)
+765 278 print('c', f5)
+769 279 print([f5 for f5 in l6 if float('inf') == f5])
+778 280 f11, f12 = 1e15, -0.0
+781 281 l10 = [0.1, float('nan'), f11, f12, -float('nan'), 0.0]
+784 282 for f9 in l10:
+785 283 if not f9 == 1e308:
+787 284 print('a', f9, 1 if not f9 > float('inf') else 2)
+789 285 elif f9 * 0.0 > f9 - f9 or f9 == f9:
+790 286 print('b0', f9, f11 <= f9 <= f12 or f11 <= f9)
+791 287 elif not f9 <= -1.5:
+792 288 print('b1', f9, -1.5 != f9)
+794 290 print('c', f9)
+799 291 while float('inf') < f9:
+803 292 print('d', f9)
+804 293 break
+808 294 print([f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
+f 707 819 252 u7
+822 297 def u8() -> None:
+830 298 f3, f4 = float('nan'), 9.223372036854775e18
+834 299 l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), 1e16]
+838 300 for f1 in l2:
+839 301 if f1 != f1 and f3 < f1 < f4:
+840 302 print('a', f1, 1 if f3 <= f1 <= f4 else 2)
+841 303 elif 0.0 >= f1 or f1 != f1:
+842 304 print('b0', f1, f3 < f1 < f4 or f1 != f1)
+843 305 elif f3 <= f1 <= f4:
+844 306 print('b1', f1, f3 < f1 <= f4 or not f1 >= 1e308)
+846 308 print('c', f1)
+850 309 print([f1 for f1 in l2 if 1e308 != f1 and math.isfinite(f1)])
+858 310 f7, f8 = 2.675, -1e308
+861 311 l6 = [1e16, float('nan'), f7, f8, -float('nan'), 9007199254740993.0]
+864 312 for f5 in l6:
+865 313 if f5 == f5 and math.isinf(f5):
+866 314 print('a', f5, 1 if f5 != f5 and f5 <= f7 else 2)
+872 315 elif float('inf') != f5:
+874 316 print('b0', f5, not f5 == f8 and f7 <= f5 <= f8)
+876 318 print('c', f5)
+881 319 print([f5 for f5 in l6 if f7 < f5 <= f8])
+890 320 f11, f12 = float('nan'), 1e16
+894 321 l10 = [0.0, float('nan'), f11, f12, -float('nan'), float('-inf')]
+898 322 for f9 in l10:
+899 323 if f11 < f9 <= f12:
+900 324 print('a', f9, 1 if math.isinf(f9) else 2)
+902 326 print('c', f9)
+907 327 while f11 < f9 <= f12 and f9 > float('inf'):
+915 328 print('d', f9)
+916 329 break
+920 330 print([f9 for f9 in l10 if f9 >= f11])
+f 823 928 297 u8
+931 333 def u9() -> None:
+935 334 f3, f4 = 2.5, 2.5
+942 335 l2 = [-0.0, float('nan'), f3, f4, -float('nan'), 1e16]
+945 336 for f1 in l2:
+946 337 if f1 == f1 and math.isfinite(f1):
+947 338 print('a', f1, 1 if f1 < 0.0 and f3 <= f1 <= f4 else 2)
+950 340 print('c', f1)
+952 341 while f3 < f1 <= f4:
+953 342 print('d', f1)
+954 343 break
+958 344 print([f1 for f1 in l2 if f3 < f1 < f4 and f3 < f1 <= f4])
+966 345 f7, f8 = -1.5, 0.1
+969 346 l6 = [1e16, float('nan'), f7, f8, -float('nan'), 3.5]
+972 347 for f5 in l6:
+973 348 if f5 == f5 and f5 != f5:
+974 349 print('a', f5, 1 if f5 != f5 else 2)
+975 350 elif f5 != f5:
+977 351 print('b0', f5, not f5 != float('inf') or math.isfinite(f5))
+979 352 elif f5 != 1e308 and f7 <= f5 <= f8:
+980 353 print('b1', f5, f5 >= 0.0)
+982 355 print('c', f5)
+986 356 print([f5 for f5 in l6 if math.isfinite(f5) or not f5 <= float('inf')])
+999 357 f11, f12 = 1e-5, 2.5
+1002 358 l10 = [1e15, float('nan'), f11, f12, -float('nan'), 3.5]
+1005 359 for f9 in l10:
+1010 360 if f9 != f9 and not f9 <= float('inf'):
+1016 361 print('a', f9, 1 if f11 < f9 < f12 else 2)
+1018 363 print('c', f9)
+1022 364 print([f9 for f9 in l10 if f9 == float('inf')])
+f 932 1031 333 u9
+1034 367 def u10() -> None:
+1038 368 f3, f4 = 5e-324, 1e-5
+1045 369 l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), -1.5]
+1049 370 for f1 in l2:
+1050 371 if f3 <= f1 < f4:
+1051 372 print('a', f1, 1 if f1 > f3 else 2)
+1052 373 elif f1 * 0.0 <= f1 - f1 or f3 <= f1 <= f4:
+1053 374 print('b0', f1, not f1 != -1.5 and f3 != f1)
+1054 375 elif f1 != f1:
+1055 376 print('b1', f1, f3 < f1 <= f4)
+1057 378 print('c', f1)
+1061 379 print([f1 for f1 in l2 if f1 != f1])
+1069 380 f7, f8 = 1e16, 1e16
+1072 381 l6 = [-0.0, float('nan'), f7, f8, -float('nan'), 1e300]
+1075 382 for f5 in l6:
+1076 383 if f5 != f5 or f5 * 0.0 != f5 - f5:
+1077 384 print('a', f5, 1 if f5 <= f7 else 2)
+1079 386 print('c', f5)
+1083 387 print([f5 for f5 in l6 if f5 > 1e308 and f7 < f5 < f8])
+1091 388 f11, f12 = 9.223372036854775e18, 1e300
+1094 389 l10 = [-1e308, float('nan'), f11, f12, -float('nan'), float('-inf')]
+1098 390 for f9 in l10:
+1107 391 if float('inf') < f9 or f11 != f9:
+1109 392 print('a', f9, 1 if f11 <= f9 < f12 else 2)
+1110 393 elif f11 <= f9 <= f12 and f9 != f9:
+1111 394 print('b0', f9, f9 <= f12)
+1112 395 elif f11 <= f9 <= f12:
+1113 396 print('b1', f9, f11 <= f9 <= f12 and f12 == f9)
+1115 398 print('c', f9)
+1119 399 print([f9 for f9 in l10 if not f9 >= 0.0])
+f 1035 1127 367 u10
+1130 402 def u11() -> None:
+1134 403 f3, f4 = 2.5, 1.0
+1141 404 l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 2.5]
+1144 405 for f1 in l2:
+1145 406 if f1 != f1 or f3 > f1:
+1146 407 print('a', f1, 1 if not f1 <= f3 or math.isnan(f1) else 2)
+1148 408 elif f1 != 1e308 and f3 <= f1 < f4:
+1149 409 print('b0', f1, f1 == f1)
+1151 411 print('c', f1)
+1155 412 print([f1 for f1 in l2 if f1 >= f3])
+1164 413 f7, f8 = float('-inf'), 9007199254740993.0
+1168 414 l6 = [-1e308, float('nan'), f7, f8, -float('nan'), 9.223372036854775e18]
+1171 415 for f5 in l6:
+1172 416 if math.isnan(f5):
+1173 417 print('a', f5, 1 if f7 < f5 < f8 else 2)
+1174 418 elif f5 <= -1.5:
+1175 419 print('b0', f5, not f5 <= 1e308)
+1176 420 elif f7 < f5 <= f8:
+1177 421 print('b1', f5, f5 > -1.5 or f7 != f5)
+1179 423 print('c', f5)
+1183 424 print([f5 for f5 in l6 if 0.0 >= f5])
+1191 425 f11, f12 = 0.5, -1e308
+1194 426 l10 = [0.0001, float('nan'), f11, f12, -float('nan'), 0.0]
+1197 427 for f9 in l10:
+1198 428 if f9 != f9:
+1199 429 print('a', f9, 1 if f9 * 0.0 >= f9 - f9 and not f9 <= 0.0 else 2)
+1202 431 print('c', f9)
+1207 432 while f9 <= float('inf'):
+1211 433 print('d', f9)
+1212 434 break
+1216 435 print([f9 for f9 in l10 if f11 < f9 <= f12 or not f9 != -1.5])
+f 1131 1224 402 u11
+1227 438 def u12() -> None:
+1231 439 f3, f4 = 1e16, 1e16
+1238 440 l2 = [0.0, float('nan'), f3, f4, -float('nan'), 0.0001]
+1241 441 for f1 in l2:
+1242 442 if f3 <= f1 < f4:
+1243 443 print('a', f1, 1 if f1 != -1.5 or math.isinf(f1) else 2)
+1245 444 elif f4 < f1:
+1246 445 print('b0', f1, 0.0 < f1 or f1 >= f4)
+1248 447 print('c', f1)
+1250 448 while math.isfinite(f1):
+1251 449 print('d', f1)
+1252 450 break
+1256 451 print([f1 for f1 in l2 if math.isfinite(f1) or f1 != f1])
+1264 452 f7, f8 = -1e308, 9007199254740993.0
+1267 453 l6 = [9007199254740993.0, float('nan'), f7, f8, -float('nan'), 2.675]
+1270 454 for f5 in l6:
+1271 455 if f7 <= f5 < f8:
+1272 456 print('a', f5, 1 if f5 != f5 else 2)
+1278 457 elif not f5 > float('inf'):
+1280 458 print('b0', f5, f5 >= -1.5)
+1282 460 print('c', f5)
+1287 461 print([f5 for f5 in l6 if f5 == -1.5 or f7 <= f5 <= f8])
+1295 462 f11, f12 = 0.0001, 9007199254740993.0
+1298 463 l10 = [1e15, float('nan'), f11, f12, -float('nan'), 3.5]
+1301 464 for f9 in l10:
+1302 465 if f12 <= f9:
+1303 466 print('a', f9, 1 if f9 * 0.0 == f9 - f9 or f11 < f9 < f12 else 2)
+1306 468 print('c', f9)
+1310 469 print([f9 for f9 in l10 if f9 < 1e308])
+f 1228 1318 438 u12
+1321 472 def u13() -> None:
+1325 473 f3, f4 = 123456789.125, 1e300
+1332 474 l2 = [-0.0, float('nan'), f3, f4, -float('nan'), 123456789.125]
+1335 475 for f1 in l2:
+1336 476 if not f1 >= 0.0:
+1337 477 print('a', f1, 1 if f1 == f1 else 2)
+1338 478 elif f1 < f3:
+1339 479 print('b0', f1, f1 * 0.0 < f1 - f1)
+1340 480 elif not f1 == f4:
+1341 481 print('b1', f1, math.isinf(f1) and f1 * 0.0 == f1 - f1)
+1343 483 print('c', f1)
+1347 484 print([f1 for f1 in l2 if f1 * 0.0 > f1 - f1])
+1355 485 f7, f8 = 1e16, -1e308
+1358 486 l6 = [123456789.125, float('nan'), f7, f8, -float('nan'), 1e-5]
+1361 487 for f5 in l6:
+1362 488 if f5 * 0.0 <= f5 - f5 or math.isnan(f5):
+1363 489 print('a', f5, 1 if f5 == f5 or f5 != f5 else 2)
+1364 490 elif not f5 <= 0.0 and f5 == f5:
+1365 491 print('b0', f5, f5 != f5)
+1366 492 elif math.isfinite(f5) and f5 != f5:
+1367 493 print('b1', f5, f7 <= f5 < f8)
+1369 495 print('c', f5)
+1371 496 while f5 == f5 and f5 == f5:
+1372 497 print('d', f5)
+1373 498 break
+1377 499 print([f5 for f5 in l6 if f7 > f5])
+1385 500 f11, f12 = -1.5, 0.0
+1388 501 l10 = [float('nan'), float('nan'), f11, f12, -float('nan'), float('inf')]
+1393 502 for f9 in l10:
+1394 503 if f9 == f9 and -1.5 <= f9:
+1396 504 print('a', f9, 1 if not f9 > float('inf') or 0.0 < f9 else 2)
+1399 506 print('c', f9)
+1401 507 while f9 == f9 or f12 >= f9:
+1402 508 print('d', f9)
+1403 509 break
+1407 510 print([f9 for f9 in l10 if f11 < f9 < f12])
+f 1322 1415 472 u13
+1418 513 def u14() -> None:
+1422 514 f3, f4 = 1e15, 0.1
+1429 515 l2 = [3.5, float('nan'), f3, f4, -float('nan'), 1e-5]
+1432 516 for f1 in l2:
+1433 517 if f4 != f1:
+1434 518 print('a', f1, 1 if f1 == f3 and f1 != f3 else 2)
+1435 519 elif f1 != f1:
+1437 520 print('b0', f1, f1 < float('inf') or f1 <= 1e308)
+1439 521 elif f1 * 0.0 > f1 - f1:
+1440 522 print('b1', f1, f1 != f1)
+1442 524 print('c', f1)
+1444 525 while f1 <= 0.0:
+1445 526 print('d', f1)
+1446 527 break
+1450 528 print([f1 for f1 in l2 if f3 < f1 <= f4 or f1 > float('inf')])
+1463 529 f7, f8 = 0.0, 2.5
+1466 530 l6 = [0.1, float('nan'), f7, f8, -float('nan'), -1e308]
+1469 531 for f5 in l6:
+1470 532 if f5 * 0.0 >= f5 - f5:
+1471 533 print('a', f5, 1 if not f5 > f7 else 2)
+1472 534 elif f7 > f5:
+1473 535 print('b0', f5, f5 != f5)
+1474 536 elif math.isinf(f5) or f7 < f5 < f8:
+1475 537 print('b1', f5, f5 > 0.0 or f7 < f5 <= f8)
+1477 539 print('c', f5)
+1479 540 while f7 <= f5 <= f8:
+1480 541 print('d', f5)
+1481 542 break
+1485 543 print([f5 for f5 in l6 if f5 < 1e308 or f7 <= f5 < f8])
+1494 544 f11, f12 = float('nan'), -0.0
+1498 545 l10 = [1e16, float('nan'), f11, f12, -float('nan'), 0.1]
+1501 546 for f9 in l10:
+1506 547 if f9 == float('inf'):
+1508 548 print('a', f9, 1 if f11 <= f9 and f9 != f9 else 2)
+1510 550 print('c', f9)
+1514 551 print([f9 for f9 in l10 if math.isfinite(f9)])
+f 1419 1522 513 u14
+1525 554 def u15() -> None:
+1529 555 f3, f4 = -1e308, 1e300
+1536 556 l2 = [9007199254740993.0, float('nan'), f3, f4, -float('nan'), float('nan')]
+1540 557 for f1 in l2:
+1541 558 if f1 * 0.0 <= f1 - f1 or f1 <= f3:
+1542 559 print('a', f1, 1 if 0.0 > f1 else 2)
+1543 560 elif f3 <= f1 <= f4 and math.isfinite(f1):
+1544 561 print('b0', f1, f1 == f1 and f1 >= 0.0)
+1546 563 print('c', f1)
+1548 564 while f1 != f1:
+1549 565 print('d', f1)
+1550 566 break
+1554 567 print([f1 for f1 in l2 if f3 < f1 <= f4])
+1562 568 f7, f8 = 2.5, 9007199254740993.0
+1565 569 l6 = [2.5, float('nan'), f7, f8, -float('nan'), 2.5]
+1568 570 for f5 in l6:
+1569 571 if f5 != f8 or not f5 == -1.5:
+1571 572 print('a', f5, 1 if float('inf') != f5 or f5 >= -1.5 else 2)
+1573 573 elif math.isfinite(f5):
+1574 574 print('b0', f5, f5 * 0.0 == f5 - f5)
+1576 576 print('c', f5)
+1578 577 while f5 != f5:
+1579 578 print('d', f5)
+1580 579 break
+1584 580 print([f5 for f5 in l6 if not f5 != -1.5])
+1592 581 f11, f12 = 5e-324, 2.5
+1595 582 l10 = [9.223372036854775e18, float('nan'), f11, f12, -float('nan'), 0.5]
+1598 583 for f9 in l10:
+1599 584 if f9 == f9:
+1600 585 print('a', f9, 1 if 0.0 == f9 else 2)
+1602 587 print('c', f9)
+1606 588 print([f9 for f9 in l10 if f9 < 1e308 or f9 >= 1e308])
+f 1526 1614 554 u15
+1617 591 def u16() -> None:
+1621 592 f3, f4 = 1e15, -0.0
+1628 593 l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), 5e-324]
+1632 594 for f1 in l2:
+1633 595 if f3 < f1 < f4:
+1634 596 print('a', f1, 1 if f1 != f1 and f3 < f1 <= f4 else 2)
+1637 598 print('c', f1)
+1639 599 while f1 * 0.0 >= f1 - f1:
+1640 600 print('d', f1)
+1641 601 break
+1645 602 print([f1 for f1 in l2 if float('inf') <= f1 or f1 >= f4])
+1654 603 f7, f8 = 1.0, -0.0
+1657 604 l6 = [1e-5, float('nan'), f7, f8, -float('nan'), float('nan')]
+1661 605 for f5 in l6:
+1662 606 if f7 < f5 <= f8 and -1.5 != f5:
+1663 607 print('a', f5, 1 if f5 == 0.0 or f7 < f5 <= f8 else 2)
+1664 608 elif f7 <= f5 <= f8:
+1665 609 print('b0', f5, 1e308 != f5)
+1667 611 print('c', f5)
+1672 612 while not f5 < float('inf') or f7 <= f5 < f8:
+1676 613 print('d', f5)
+1677 614 break
+1681 615 print([f5 for f5 in l6 if f8 <= f5 or f8 == f5])
+1690 616 f11, f12 = 9.223372036854775e18, float('nan')
+1694 617 l10 = [2.5, float('nan'), f11, f12, -float('nan'), 1e-5]
+1697 618 for f9 in l10:
+1698 619 if f11 < f9:
+1699 620 print('a', f9, 1 if f9 <= f11 else 2)
+1700 621 elif f9 != -1.5 or f11 < f9 < f12:
+1701 622 print('b0', f9, -1.5 > f9 or f11 < f9 <= f12)
+1703 624 print('c', f9)
+1707 625 print([f9 for f9 in l10 if not f9 < 1e308 and not f9 < 0.0])
+f 1618 1715 591 u16
+1718 628 def u17() -> None:
+1726 629 f3, f4 = float('inf'), 2.5
+1730 630 l2 = [1e-5, float('nan'), f3, f4, -float('nan'), 1e22]
+1733 631 for f1 in l2:
+1734 632 if f3 <= f1 <= f4 or f1 <= 1e308:
+1735 633 print('a', f1, 1 if f1 == f1 else 2)
+1736 634 elif f1 != f1 and f1 != f1:
+1737 635 print('b0', f1, -1.5 <= f1 or math.isfinite(f1))
+1739 637 print('c', f1)
+1741 638 while math.isnan(f1):
+1742 639 print('d', f1)
+1743 640 break
+1747 641 print([f1 for f1 in l2 if f1 > 0.0 and f1 <= 1e308])
+1755 642 f7, f8 = 0.5, 1e16
+1758 643 l6 = [0.0, float('nan'), f7, f8, -float('nan'), -1e308]
+1761 644 for f5 in l6:
+1762 645 if f5 != f7 or f5 != f5:
+1763 646 print('a', f5, 1 if f5 == f5 else 2)
+1765 648 print('c', f5)
+1767 649 while f5 <= f8:
+1768 650 print('d', f5)
+1769 651 break
+1773 652 print([f5 for f5 in l6 if f5 != f5])
+1782 653 f11, f12 = 0.0, float('-inf')
+1786 654 l10 = [1e22, float('nan'), f11, f12, -float('nan'), 9.223372036854775e18]
+1789 655 for f9 in l10:
+1790 656 if not f9 != -1.5:
+1792 657 print('a', f9, 1 if f11 != f9 or float('inf') != f9 else 2)
+1798 658 elif f9 > f12:
+1800 659 print('b0', f9, f9 == f12 and float('inf') != f9)
+1806 660 elif f9 * 0.0 <= f9 - f9:
+1807 661 print('b1', f9, 1e308 <= f9)
+1809 663 print('c', f9)
+1811 664 while not f9 == f12 or f12 == f9:
+1812 665 print('d', f9)
+1813 666 break
+1817 667 print([f9 for f9 in l10 if not f9 >= f12 or f9 != f9])
+f 1719 1825 628 u17
+1828 670 def u18() -> None:
+1836 671 f3, f4 = 1e-5, float('inf')
+1840 672 l2 = [1e15, float('nan'), f3, f4, -float('nan'), 3.5]
+1843 673 for f1 in l2:
+1844 674 if f3 <= f1 < f4 or f1 >= 0.0:
+1845 675 print('a', f1, 1 if not f1 == f3 else 2)
+1847 677 print('c', f1)
+1851 678 print([f1 for f1 in l2 if not f1 != f3])
+1860 679 f7, f8 = 0.1, float('inf')
+1864 680 l6 = [1e22, float('nan'), f7, f8, -float('nan'), float('-inf')]
+1868 681 for f5 in l6:
+1869 682 if f5 != f5:
+1870 683 print('a', f5, 1 if f5 == -1.5 else 2)
+1871 684 elif f5 != f5:
+1872 685 print('b0', f5, math.isinf(f5))
+1874 687 print('c', f5)
+1876 688 while f5 * 0.0 < f5 - f5:
+1877 689 print('d', f5)
+1878 690 break
+1882 691 print([f5 for f5 in l6 if not f5 != f7])
+1890 692 f11, f12 = 3.5, 0.0001
+1893 693 l10 = [1.0, float('nan'), f11, f12, -float('nan'), 0.0]
+1896 694 for f9 in l10:
+1897 695 if f11 < f9 < f12 and f9 <= f12:
+1898 696 print('a', f9, 1 if f9 == f9 else 2)
+1900 698 print('c', f9)
+1904 699 print([f9 for f9 in l10 if f9 >= 1e308 or -1.5 <= f9])
+f 1829 1912 670 u18
+1915 702 def u19() -> None:
+1919 703 f3, f4 = -0.0, 123456789.125
+1926 704 l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 0.5]
+1929 705 for f1 in l2:
+1930 706 if f1 >= 0.0 and f3 > f1:
+1931 707 print('a', f1, 1 if f1 * 0.0 != f1 - f1 else 2)
+1932 708 elif f1 != f1:
+1933 709 print('b0', f1, f3 < f1 <= f4)
+1934 710 elif f1 > 1e308:
+1935 711 print('b1', f1, f3 <= f1 <= f4 and f1 == f1)
+1937 713 print('c', f1)
+1939 714 while f3 < f1 < f4:
+1940 715 print('d', f1)
+1941 716 break
+1945 717 print([f1 for f1 in l2 if not f1 == float('inf')])
+1954 718 f7, f8 = 0.5, 0.5
+1957 719 l6 = [2.675, float('nan'), f7, f8, -float('nan'), 123456789.125]
+1960 720 for f5 in l6:
+1961 721 if -1.5 != f5:
+1962 722 print('a', f5, 1 if f5 != f5 or f5 == f5 else 2)
+1963 723 elif f5 == f5 or not f5 != 1e308:
+1964 724 print('b0', f5, f7 > f5 or math.isnan(f5))
+1966 726 print('c', f5)
+1968 727 while 0.0 <= f5 or not f5 != f7:
+1969 728 print('d', f5)
+1970 729 break
+1974 730 print([f5 for f5 in l6 if f5 == 0.0])
+1982 731 f11, f12 = 0.0001, 0.5
+1985 732 l10 = [1e22, float('nan'), f11, f12, -float('nan'), 9007199254740993.0]
+1988 733 for f9 in l10:
+1989 734 if not f9 <= f11:
+1990 735 print('a', f9, 1 if f9 != f9 and f11 < f9 < f12 else 2)
+1992 736 elif f11 < f9 <= f12:
+1993 737 print('b0', f9, not f9 != 0.0 or f11 < f9 <= f12)
+1995 739 print('c', f9)
+1999 740 print([f9 for f9 in l10 if 0.0 != f9 or not f9 > 0.0])
+f 1916 2007 702 u19
+2010 4 import math
+2016 743 u0()
+2017 744 u1()
+2018 745 u2()
+2019 746 u3()
+2020 747 u4()
+2021 748 u5()
+2022 749 u6()
+2023 750 u7()
+2024 751 u8()
+2025 752 u9()
+2026 753 u10()
+2027 754 u11()
+2028 755 u12()
+2029 756 u13()
+2030 757 u14()
+2031 758 u15()
+2032 759 u16()
+2033 760 u17()
+2034 761 u18()
+2035 762 u19()
+f 2011 2036 1 <module>
+2040 4 import math

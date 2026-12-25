@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::decorators_paramspec_state {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "decorators_paramspec_state.py";
@@ -424,7 +425,6 @@ void main()
     {
         auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(151);
-            // L151: [half(x) for x in (1.0, 2.0, 3.0)])
             double half_1 = decorators_paramspec_state::half(x);  SNK_CHECK(151);
             comp.append(half_1);
         }

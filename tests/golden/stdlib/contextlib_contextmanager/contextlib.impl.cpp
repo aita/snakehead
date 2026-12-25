@@ -42,6 +42,9 @@ import snakehead;
 
 namespace snk::contextlib {
 
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::RuntimeError, py::StopIteration, py::none, py::str;
+
 // L108: def __init__(self, gen: Generator[None, None, None]) -> None:
 SNK_SMALL void GeneratorContextManagerNone_::init_(
         Generator<py::NoneType, py::NoneType, py::NoneType>* gen)

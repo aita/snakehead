@@ -15,6 +15,7 @@ import snakehead;
 
 namespace snk::bytearray_loop_changes {
 
+namespace py = snakehead;
 using py::Int, py::bytearray, py::list;
 
 constexpr const char* snk_file_ = "bytearray_loop_changes.py";

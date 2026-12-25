@@ -29,8 +29,9 @@ import zlib;
 
 namespace snk::io_memoryview {
 
-using py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes, py::fn,
-        py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytearray, py::bytes,
+        py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "io_memoryview.py";
 
@@ -393,7 +394,6 @@ void read(str path, bytearray a)
         // L48: while n := f.readinto(whole[at : at + 7_000]):
         //          at += n
         while (true) {  SNK_GC();
-            // L48: n := f.readinto(whole[at : at + 7_000]):
             fn<Int(bytearray)> readinto_6 =
                     py::bind_method(f, &::snk::io::BufferedReader::readinto);  SNK_KEEP(readinto_6);
             ::snk::snakehead_memoryview::memoryview* _part_5 =

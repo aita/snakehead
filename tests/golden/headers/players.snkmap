@@ -11,225 +11,225 @@ file players.cpp players.py
 24 44 self.name = name
 28 46 def ids(self) -> list[int]:
 32 47 return [p.id for p in self]
-f 29 79 46 ids
-82 53 def last(self) -> int:
-87 54 return self[-1].id
-f 83 91 53 last
-94 60 def len(self) -> str:
-96 61 return "squad"
-100 63 def at(self, i: int) -> int:
-102 64 return -i
-106 66 def eq(self, other: Squad) -> bool:
-108 67 return True
-112 69 def hash(self) -> int:
-114 70 return 1
-118 74 def __init__(self) -> None:
-123 75 self.pads = ports(3)
-f 119 125 74 __init__
-129 77 def swap(self) -> int:
-133 79 total = 0
-134 80 for pad in self.pads:
-164 81 self.pads = Pads()
-166 82 total += garbage(20) + pad.id
-174 80 for pad in self.pads:
-182 81 self.pads = Pads()
-184 82 total += garbage(20) + pad.id
-188 83 return total
-f 130 189 77 swap
-192 13 def index(pads: Pads, i: int) -> str:
-199 14 try:
-201 15 return f"{i}: {pads[i].id}"
-l 200 209
-211 17 return f"{i}: IndexError: {e}"
-l 210 216
-217 14 try:
-f 193 218 13 index
-222 21 def sum_x(pads: Pads) -> float:
-226 22 total = 0.0
-227 23 for pad in pads:
-251 24 total += pad.x
-255 23 for pad in pads:
-265 24 total += pad.x
-268 25 return total
-f 223 269 21 sum_x
-272 28 def garbage(n: int) -> int:
-277 29 return len([str(i) for i in range(n)])
-f 273 307 28 garbage
-310 32 def ports(n: int) -> Pads:
-314 33 pads = Pads()
-317 34 for i in range(n):
-332 35 pads.plug(Pad(i + 1, i * 1.5))
-355 36 return pads
-f 311 356 32 ports
-359 86 def basics() -> None:
-382 87 pads = ports(3)
-385 88 print(len(pads), len(Pads()), bool(pads), bool(Pads()), "some" if pads else "none", not pads)
-406 89 print([index(pads, i) for i in (0, 2, 3, -1, -3, -4)])
-417 90 print(index(pads, 2**70), index(pads, -(2**70)))
-429 91 p2 = pads[1] if len(pads) > 1 else Pad()
-446 92 print(p2.id, p2.x, pads[1].id, pads[-2].id)
-458 93 pads[0].x = 10.0
-463 94 print(sum_x(pads))
-465 95 for pad in pads:
-496 96 if pad.id == 2:
-497 97 continue
-499 98 print(pad.id, pad.x)
-500 99 if pad.id == 3:
-501 100 break
-510 95 for pad in pads:
-518 96 if pad.id == 2:
-519 97 continue
-521 98 print(pad.id, pad.x)
-522 99 if pad.id == 3:
-523 100 break
-529 101 print(p2 in pads, Pad(2) in pads, p2 not in pads, p2 in Pads())
-f 360 753 86 basics
-756 104 def changing() -> None:
-773 105 pads = ports(4)
-774 106 seen: list[int] = []
-775 107 for pad in pads:   # shorter as the loop goes: it ends early
-806 108 seen.append(pad.id)
-807 109 pads.unplug()
-815 107 for pad in pads:   # shorter as the loop goes: it ends early
-823 108 seen.append(pad.id)
-824 109 pads.unplug()
-829 110 print(seen, len(pads))
-833 111 for pad in pads:   # longer: it goes on
-866 112 if len(pads) < 6:
-871 113 pads.plug(Pad(pad.id * 10))
-877 114 seen.append(pad.id)
-884 111 for pad in pads:   # longer: it goes on
-894 112 if len(pads) < 6:
-899 113 pads.plug(Pad(pad.id * 10))
-905 114 seen.append(pad.id)
-908 115 print(seen)
-909 116 for a in pads:   # one loop in another over the same container
-939 117 for b in pads:
-972 118 if a.id > b.id > 1:
-975 119 print(a.id, b.id, end=" ")
-987 116 for a in pads:   # one loop in another over the same container
-995 117 for b in pads:
-1028 118 if a.id > b.id > 1:
-1031 119 print(a.id, b.id, end=" ")
-1039 117 for b in pads:
-1050 118 if a.id > b.id > 1:
-1053 119 print(a.id, b.id, end=" ")
-1062 120 print()
-f 757 1063 104 changing
-1066 123 def as_iterable() -> None:
-1100 124 pads = ports(3)
-1102 125 print([p.id * 2 for p in pads if p.id != 2], {p.id: p.x for p in pads})
-1200 126 print([p.id for p in list(pads)], sum(p.id for p in pads), max(p.x for p in pads))
-l 1254 1298
-l 1299 1303
-l 1308 1364
-l 1365 1369
-1375 127 print(any(p.id == 3 for p in pads), all(p.id < 3 for p in pads))
-l 1378 1428
-l 1429 1433
-l 1437 1487
-l 1488 1492
-1494 128 for i, p in enumerate(pads):
-1532 129 print(i, p.id, end=" ")
-1539 128 for i, p in enumerate(pads):
-1554 129 print(i, p.id, end=" ")
-1557 130 for i, p in enumerate(pads, start=5):
-1593 131 print(i, p.id, end=" ")
-1600 130 for i, p in enumerate(pads, start=5):
-1615 131 print(i, p.id, end=" ")
-1618 132 print()
-1620 133 print(sorted(Axes(), reverse=True), sum(Axes(), 0.0), min(Names()), ",".join(Names()))
-f 1067 1853 123 as_iterable
-1857 136 def made_as_asked() -> None:
-1879 138 slots = Slots(6)
-1882 139 total = 0.0
-1883 140 for s in slots:
-1913 141 n = garbage(30)
-1915 142 total += s.x * n
-1925 140 for s in slots:
-1933 141 n = garbage(30)
-1935 142 total += s.x * n
-1942 143 print(total, slots[4].x, slots[-1].id, slots[0] in slots)
-2010 144 print([garbage(s.id) + s.id for s in slots], [s.x for s in list(slots)])
-2116 145 for s in slots:
-2145 146 for t in Slots(s.id):
-2178 147 total += garbage(3) + t.x + s.x
-2192 145 for s in slots:
-2200 146 for t in Slots(s.id):
-2233 147 total += garbage(3) + t.x + s.x
-2243 146 for t in Slots(s.id):
-2253 147 total += garbage(3) + t.x + s.x
-2266 148 print(total)
-f 1858 2267 136 made_as_asked
-2270 151 def others() -> None:
-2274 152 names = Names()
-2275 153 for name in names:
-2338 154 print(name + "!", end=" ")
-2345 153 for name in names:
-2356 154 print(name + "!", end=" ")
-2360 155 print(names[0], names[-1], "right" in names, "up" in names)
-2493 156 axes = Axes()
-2495 157 print([a for a in axes], 0.5 in axes, 1 in axes)
-2650 158 axes.break_at(2)
-2652 159 got: list[float] = []
-2653 160 try:
-2654 161 for a in axes:
-2682 162 got.append(a)
-2689 161 for a in axes:
-2697 162 got.append(a)
-l 2654 2701
-2703 164 print("ValueError:", e, got)
-l 2702 2705
-2706 165 try:
-2708 166 print(axes[2])
-l 2707 2712
-2714 168 print("ValueError:", e)
-l 2713 2716
-2717 169 seats = Seats()
-2719 170 seats.sit(Pad(9))
-2724 171 print([s.id if s is not None else None for s in seats], None in seats)
-2826 172 first = seats[0]
-2830 173 if first is not None:
-2832 174 print(first.id, first in seats)
-2890 175 try:
-2892 176 print(len(Odd()))
-l 2891 2896
-2898 178 print("ValueError:", e)
-l 2897 2900
-2901 179 plain = Plain()
-2903 180 print(plain.len(), plain.at(3))
-f 2271 2912 151 others
-2916 183 def claimed() -> None:
-2920 185 names, seats = Names(), Seats()
-2929 186 for i in (2, 3, -4):
-2932 187 try:
-2934 188 print(names[i], end=" ")
-2943 189 print(seats[i] is None)
-l 2933 2949
-2951 191 print("IndexError:", e)
-l 2950 2953
-2957 192 print([n for n in names], len(seats))
-f 2917 3014 183 claimed
-3017 195 def squads() -> None:
-3021 196 a, b = Squad(), Squad()
-3030 197 a.plug(Pad(1))
-3035 198 print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
-3099 199 print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
-f 3018 3106 195 squads
-3109 202 def main() -> None:
-3119 203 basics()
-3120 204 changing()
-3121 205 as_iterable()
-3122 206 made_as_asked()
-3123 207 others()
-3124 208 team = Team("red")
-3126 209 print(len(team), bool(team))
-3134 210 team.plug(Pad(4))
-3139 211 team.plug(Pad(5))
-3144 212 print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
-3157 213 claimed()
-3158 214 squads()
-3160 215 print(Room().swap(), garbage(5))
-3165 216 print([Deck(n).last() for n in range(1, 4)], len(Deck()))
-3183 217 print(ports(2)[2].id)   # IndexError, uncaught
-f 3110 3191 202 main
+f 29 77 46 ids
+80 53 def last(self) -> int:
+85 54 return self[-1].id
+f 81 89 53 last
+92 60 def len(self) -> str:
+94 61 return "squad"
+98 63 def at(self, i: int) -> int:
+100 64 return -i
+104 66 def eq(self, other: Squad) -> bool:
+106 67 return True
+110 69 def hash(self) -> int:
+112 70 return 1
+116 74 def __init__(self) -> None:
+121 75 self.pads = ports(3)
+f 117 123 74 __init__
+127 77 def swap(self) -> int:
+131 79 total = 0
+132 80 for pad in self.pads:
+161 81 self.pads = Pads()
+163 82 total += garbage(20) + pad.id
+171 80 for pad in self.pads:
+179 81 self.pads = Pads()
+181 82 total += garbage(20) + pad.id
+185 83 return total
+f 128 186 77 swap
+189 13 def index(pads: Pads, i: int) -> str:
+196 14 try:
+198 15 return f"{i}: {pads[i].id}"
+l 197 206
+208 17 return f"{i}: IndexError: {e}"
+l 207 213
+214 14 try:
+f 190 215 13 index
+219 21 def sum_x(pads: Pads) -> float:
+223 22 total = 0.0
+224 23 for pad in pads:
+247 24 total += pad.x
+251 23 for pad in pads:
+260 24 total += pad.x
+263 25 return total
+f 220 264 21 sum_x
+267 28 def garbage(n: int) -> int:
+272 29 return len([str(i) for i in range(n)])
+f 268 301 28 garbage
+304 32 def ports(n: int) -> Pads:
+308 33 pads = Pads()
+311 34 for i in range(n):
+326 35 pads.plug(Pad(i + 1, i * 1.5))
+349 36 return pads
+f 305 350 32 ports
+353 86 def basics() -> None:
+376 87 pads = ports(3)
+379 88 print(len(pads), len(Pads()), bool(pads), bool(Pads()), "some" if pads else "none", not pads)
+400 89 print([index(pads, i) for i in (0, 2, 3, -1, -3, -4)])
+410 90 print(index(pads, 2**70), index(pads, -(2**70)))
+422 91 p2 = pads[1] if len(pads) > 1 else Pad()
+439 92 print(p2.id, p2.x, pads[1].id, pads[-2].id)
+451 93 pads[0].x = 10.0
+456 94 print(sum_x(pads))
+458 95 for pad in pads:
+488 96 if pad.id == 2:
+489 97 continue
+491 98 print(pad.id, pad.x)
+492 99 if pad.id == 3:
+493 100 break
+501 95 for pad in pads:
+509 96 if pad.id == 2:
+510 97 continue
+512 98 print(pad.id, pad.x)
+513 99 if pad.id == 3:
+514 100 break
+520 101 print(p2 in pads, Pad(2) in pads, p2 not in pads, p2 in Pads())
+f 354 732 86 basics
+735 104 def changing() -> None:
+752 105 pads = ports(4)
+753 106 seen: list[int] = []
+754 107 for pad in pads:   # shorter as the loop goes: it ends early
+784 108 seen.append(pad.id)
+785 109 pads.unplug()
+792 107 for pad in pads:   # shorter as the loop goes: it ends early
+800 108 seen.append(pad.id)
+801 109 pads.unplug()
+806 110 print(seen, len(pads))
+810 111 for pad in pads:   # longer: it goes on
+842 112 if len(pads) < 6:
+847 113 pads.plug(Pad(pad.id * 10))
+853 114 seen.append(pad.id)
+860 111 for pad in pads:   # longer: it goes on
+870 112 if len(pads) < 6:
+875 113 pads.plug(Pad(pad.id * 10))
+881 114 seen.append(pad.id)
+884 115 print(seen)
+885 116 for a in pads:   # one loop in another over the same container
+914 117 for b in pads:
+946 118 if a.id > b.id > 1:
+949 119 print(a.id, b.id, end=" ")
+961 116 for a in pads:   # one loop in another over the same container
+969 117 for b in pads:
+1001 118 if a.id > b.id > 1:
+1004 119 print(a.id, b.id, end=" ")
+1012 117 for b in pads:
+1023 118 if a.id > b.id > 1:
+1026 119 print(a.id, b.id, end=" ")
+1035 120 print()
+f 736 1036 104 changing
+1039 123 def as_iterable() -> None:
+1073 124 pads = ports(3)
+1075 125 print([p.id * 2 for p in pads if p.id != 2], {p.id: p.x for p in pads})
+1167 126 print([p.id for p in list(pads)], sum(p.id for p in pads), max(p.x for p in pads))
+l 1217 1258
+l 1259 1262
+l 1267 1320
+l 1321 1324
+1330 127 print(any(p.id == 3 for p in pads), all(p.id < 3 for p in pads))
+l 1333 1380
+l 1381 1384
+l 1388 1435
+l 1436 1439
+1441 128 for i, p in enumerate(pads):
+1478 129 print(i, p.id, end=" ")
+1484 128 for i, p in enumerate(pads):
+1499 129 print(i, p.id, end=" ")
+1502 130 for i, p in enumerate(pads, start=5):
+1537 131 print(i, p.id, end=" ")
+1543 130 for i, p in enumerate(pads, start=5):
+1558 131 print(i, p.id, end=" ")
+1561 132 print()
+1563 133 print(sorted(Axes(), reverse=True), sum(Axes(), 0.0), min(Names()), ",".join(Names()))
+f 1040 1784 123 as_iterable
+1788 136 def made_as_asked() -> None:
+1810 138 slots = Slots(6)
+1813 139 total = 0.0
+1814 140 for s in slots:
+1843 141 n = garbage(30)
+1845 142 total += s.x * n
+1855 140 for s in slots:
+1863 141 n = garbage(30)
+1865 142 total += s.x * n
+1872 143 print(total, slots[4].x, slots[-1].id, slots[0] in slots)
+1937 144 print([garbage(s.id) + s.id for s in slots], [s.x for s in list(slots)])
+2034 145 for s in slots:
+2062 146 for t in Slots(s.id):
+2094 147 total += garbage(3) + t.x + s.x
+2108 145 for s in slots:
+2116 146 for t in Slots(s.id):
+2148 147 total += garbage(3) + t.x + s.x
+2158 146 for t in Slots(s.id):
+2168 147 total += garbage(3) + t.x + s.x
+2181 148 print(total)
+f 1789 2182 136 made_as_asked
+2185 151 def others() -> None:
+2189 152 names = Names()
+2190 153 for name in names:
+2252 154 print(name + "!", end=" ")
+2258 153 for name in names:
+2269 154 print(name + "!", end=" ")
+2273 155 print(names[0], names[-1], "right" in names, "up" in names)
+2400 156 axes = Axes()
+2402 157 print([a for a in axes], 0.5 in axes, 1 in axes)
+2548 158 axes.break_at(2)
+2550 159 got: list[float] = []
+2551 160 try:
+2552 161 for a in axes:
+2579 162 got.append(a)
+2585 161 for a in axes:
+2593 162 got.append(a)
+l 2552 2597
+2599 164 print("ValueError:", e, got)
+l 2598 2601
+2602 165 try:
+2604 166 print(axes[2])
+l 2603 2608
+2610 168 print("ValueError:", e)
+l 2609 2612
+2613 169 seats = Seats()
+2615 170 seats.sit(Pad(9))
+2620 171 print([s.id if s is not None else None for s in seats], None in seats)
+2720 172 first = seats[0]
+2724 173 if first is not None:
+2726 174 print(first.id, first in seats)
+2783 175 try:
+2785 176 print(len(Odd()))
+l 2784 2789
+2791 178 print("ValueError:", e)
+l 2790 2793
+2794 179 plain = Plain()
+2796 180 print(plain.len(), plain.at(3))
+f 2186 2805 151 others
+2809 183 def claimed() -> None:
+2813 185 names, seats = Names(), Seats()
+2822 186 for i in (2, 3, -4):
+2825 187 try:
+2827 188 print(names[i], end=" ")
+2836 189 print(seats[i] is None)
+l 2826 2842
+2844 191 print("IndexError:", e)
+l 2843 2846
+2850 192 print([n for n in names], len(seats))
+f 2810 2904 183 claimed
+2907 195 def squads() -> None:
+2911 196 a, b = Squad(), Squad()
+2920 197 a.plug(Pad(1))
+2925 198 print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
+2986 199 print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
+f 2908 2993 195 squads
+2996 202 def main() -> None:
+3006 203 basics()
+3007 204 changing()
+3008 205 as_iterable()
+3009 206 made_as_asked()
+3010 207 others()
+3011 208 team = Team("red")
+3013 209 print(len(team), bool(team))
+3021 210 team.plug(Pad(4))
+3026 211 team.plug(Pad(5))
+3031 212 print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
+3044 213 claimed()
+3045 214 squads()
+3047 215 print(Room().swap(), garbage(5))
+3052 216 print([Deck(n).last() for n in range(1, 4)], len(Deck()))
+3069 217 print(ports(2)[2].id)   # IndexError, uncaught
+f 2997 3077 202 main

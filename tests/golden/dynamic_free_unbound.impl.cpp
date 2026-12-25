@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dynamic_free_unbound {
 
-using py::NameError, py::ValueError, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::NameError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_free_unbound.py";
 
@@ -32,7 +33,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF_LEAF("<lambda>", 17, Any);
 
-    // L17: e)())
+    // L17: e
     Any tmp_1 = py::dyn::free(e->value, "e");  SNK_CHECK(17);
     return tmp_1;
 }
@@ -139,7 +140,6 @@ void g()
         // L42: print([e for _ in range(2)])
         list<Any> comp;  SNK_KEEP(comp);
         for (std::int64_t ZuZu42_14 = 0; ZuZu42_14 < 2; ZuZu42_14++) {  SNK_GC();
-            // L42: [e for _ in range(2)])
             Any tmp_4 = py::dyn::bound(e->value, "e");  SNK_CHECK(42);
             comp.append(tmp_4);  SNK_CHECK(42);
         }

@@ -41,6 +41,13 @@ let in_dir path =
     let d = norm d ^ "/" and p = norm path in
     String.length p > String.length d && String.sub p 0 (String.length d) = d
 
+(* Whether the name [m] is a module's of the standard library, imported or not *)
+let has m =
+  List.mem m [ "types"; "concurrent"; "typing"; "sys"; "dataclasses"; "collections"; "enum"; "array" ]
+  || List.exists (fun d ->
+      let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
+      Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
+
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 

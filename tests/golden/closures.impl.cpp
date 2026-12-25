@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::closures {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "closures.py";
 
 // (the __init__ @dataclass generates)

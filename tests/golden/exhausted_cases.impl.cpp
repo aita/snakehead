@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::exhausted_cases {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "exhausted_cases.py";
@@ -326,7 +327,6 @@ void main()
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<Circle*, Rect*, std::monostate> s : subjects) {
                 SNK_KEEP(s); SNK_GC_POLL(193);
-        // L193: [nested(s) for s in subjects])
         str nested_1 = exhausted_cases::nested(s);  SNK_CHECK(193);
         comp.append(nested_1);
     }

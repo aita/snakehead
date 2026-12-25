@@ -53,7 +53,9 @@ import time;
 
 namespace snk::datetime {
 
-using py::NotImplementedError, py::OverflowError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::NotImplementedError, py::Object, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 // L906: def __repr__(self) -> str:
@@ -88,6 +90,7 @@ void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> 
                     weeks, total, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
                     (str) value_5);
+    // L734: for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
     {
         auto&& held = list<std::pair<std::variant<double, Int>, Int>>{
                 std::pair<std::variant<double, Int>, Int>{microseconds, 1},

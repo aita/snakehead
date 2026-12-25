@@ -243,6 +243,7 @@ template <> inline str urlencode<str>(dict<str, str> query, bool doseq, str safe
             SNK_ROOTS_IN(py::ctx(), query, safe, encoding, errors, out_,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (str) quote_plus_1, (str) quote_plus_2);
+    // L195: for k, v in query.items():
     {
         auto&& held = query.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -272,6 +273,7 @@ template <> inline str urlencode<Int>(dict<str, Int> query, bool doseq, str safe
             SNK_ROOTS_IN(py::ctx(), query, safe, encoding, errors, out_,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (str) quote_plus_1, (str) tmp_1, (str) quote_plus_2);
+    // L195: for k, v in query.items():
     {
         auto&& held = query.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -302,6 +304,7 @@ template <> inline str urlencode<double>(dict<str, double> query, bool doseq, st
             SNK_ROOTS_IN(py::ctx(), query, safe, encoding, errors, out_,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (str) quote_plus_1, (str) quote_plus_2);
+    // L195: for k, v in query.items():
     {
         auto&& held = query.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -331,6 +334,7 @@ template <> inline str urlencode<bool>(dict<str, bool> query, bool doseq, str sa
             SNK_ROOTS_IN(py::ctx(), query, safe, encoding, errors, out_,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (str) quote_plus_1, (str) quote_plus_2);
+    // L195: for k, v in query.items():
     {
         auto&& held = query.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);

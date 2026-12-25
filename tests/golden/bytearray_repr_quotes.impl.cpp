@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::bytearray_repr_quotes {
 
-using py::bytearray, py::list, py::str;
+namespace py = snakehead;
+using py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytearray_repr_quotes.py";
 

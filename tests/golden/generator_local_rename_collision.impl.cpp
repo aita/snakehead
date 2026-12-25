@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generator_local_rename_collision {
 
-using py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::KeyError, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_local_rename_collision.py";
 

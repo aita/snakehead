@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::any_bytes_tuples {
 
-using py::Optional, py::TypeError, py::bytearray, py::bytes, py::dict, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::TypeError, py::bytearray, py::bytes, py::dict, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "any_bytes_tuples.py";
 
@@ -79,10 +81,8 @@ str kind(Any x)
         list<Any> tmp_5 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
         list<str> comp;  SNK_KEEP(comp);
-        // L14: [kind(y) for y in x])
         list<Any> tmp_7 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
         for (Any y : tmp_7) {  SNK_KEEP(y); SNK_GC_POLL(14);
-            // L14: [kind(y) for y in x])
             str kind_1 = any_bytes_tuples::kind(y);  SNK_CHECK(14);
             comp.append(kind_1);
         }

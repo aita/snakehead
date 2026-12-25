@@ -384,6 +384,8 @@ let rec stmt_allocates (x : C.stmt) = own_allocates x || List.exists stmt_alloca
 let rec stmt_collects (x : C.stmt) =
   List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
   || (match x.st with C.Test (C.TSafepoint _) -> !Syntax.Threads.on | _ -> false)
+(* A loop over tuples unpacked, whose body is [a]: does it hold each tuple in a local of its own beside the names? *)
+let holds_value (a : C.stmt list) = List.exists (fun x -> stmt_collects x || stmt_allocates x) a
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
@@ -527,7 +529,7 @@ let hoist (x : C.stmt) : C.stmt list =
   (* a loop whose step is unpacked (for (auto [k, v] : d)): the same of each step's value, where a
      collection may run in the body, which may have let go of it (d[k] = ...) *)
   let parts (x : C.stmt) = match x.st with
-    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && List.exists (fun x -> stmt_collects x || stmt_allocates x) a ->
+    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && holds_value a ->
       let v = fresh_held () in
       { x with st = C.ForEach ("auto", v, r, C.s (C.Decl ("auto&", n, C.Eq (C.Id v))) :: a) }
     | _ -> x in

@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::dict_key_own_hash {
 
-using py::KeyError, py::set;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dict_key_own_hash.py";
 

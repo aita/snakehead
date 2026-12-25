@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_optional {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_optional.py";
@@ -56,7 +57,6 @@ bool Holder::same(Holder* other)
     // L35: return self.t == other.t
     T* part_compared_0 = this->t;
     T* part_compared_1 = other->t;
-    // L35: self.t == other.t
     bool value_1;  SNK_ROOTS(this, other, part_compared_0, part_compared_1);
     if (part_compared_0 == none || part_compared_1 == none) {
         value_1 = part_compared_0 == none == (part_compared_1 == none);
@@ -98,7 +98,6 @@ void compare(T* x, T* y, U* u)
     // L46: print(x == T(), T() == x, x != T(1), x == y, x != y)
     T* part_compared_0 = x;  SNK_KEEP(part_compared_0);
     T* part_compared_1 = py::init(t_obj.make(), 0);  SNK_KEEP(part_compared_1); SNK_GC();
-    // L46: x == T(), T() == x, x != T(1), x == y, x != y)
     bool value_1;
     if (part_compared_0 == none) {
         value_1 = part_compared_0 == none == false;
@@ -110,7 +109,6 @@ void compare(T* x, T* y, U* u)
     bool part_compared_2 = value_1;
     T* part_compared_0_2 = py::init(t_obj_1.make(), 0);  SNK_KEEP(part_compared_0_2); SNK_GC();
     T* part_compared_1_2 = x;  SNK_KEEP(part_compared_1_2);
-    // L46: T() == x, x != T(1), x == y, x != y)
     bool value_2;
     if (part_compared_1_2 == none) {
         value_2 = false == (part_compared_1_2 == none);
@@ -122,7 +120,6 @@ void compare(T* x, T* y, U* u)
     bool part_compared_2_2 = value_2;
     T* part_compared_0_3 = x;  SNK_KEEP(part_compared_0_3);
     T* part_compared_1_3 = py::init(t_obj_2.make(), 1);  SNK_KEEP(part_compared_1_3); SNK_GC();
-    // L46: x != T(1), x == y, x != y)
     bool value_3;
     if (part_compared_0_3 == none) {
         value_3 = part_compared_0_3 == none != false;
@@ -134,7 +131,6 @@ void compare(T* x, T* y, U* u)
     bool part_compared_2_3 = value_3;
     T* part_compared_0_4 = x;  SNK_KEEP(part_compared_0_4);
     T* part_compared_1_4 = y;  SNK_KEEP(part_compared_1_4);
-    // L46: x == y, x != y)
     bool value_4;
     if (part_compared_0_4 == none || part_compared_1_4 == none) {
         value_4 = part_compared_0_4 == none == (part_compared_1_4 == none);
@@ -146,7 +142,6 @@ void compare(T* x, T* y, U* u)
     bool part_compared_2_4 = value_4;
     T* part_compared_0_5 = x;  SNK_KEEP(part_compared_0_5);
     T* part_compared_1_5 = y;  SNK_KEEP(part_compared_1_5);
-    // L46: x != y)
     bool value_5;
     if (part_compared_0_5 == none || part_compared_1_5 == none) {
         value_5 = part_compared_0_5 == none != (part_compared_1_5 == none);
@@ -161,7 +156,6 @@ void compare(T* x, T* y, U* u)
     // L47: print(x == u, u == y)
     T* part_compared_0_6 = x;  SNK_KEEP(part_compared_0_6);
     U* part_compared_1_6 = u;  SNK_KEEP(part_compared_1_6);
-    // L47: x == u, u == y)
     bool value_6;
     if (part_compared_0_6 == none || part_compared_1_6 == none) {
         value_6 = part_compared_0_6 == none == (part_compared_1_6 == none);
@@ -173,7 +167,6 @@ void compare(T* x, T* y, U* u)
     bool part_compared_2_6 = value_6;
     U* part_compared_0_7 = u;  SNK_KEEP(part_compared_0_7);
     T* part_compared_1_7 = y;  SNK_KEEP(part_compared_1_7);
-    // L47: u == y)
     bool value_7;
     if (part_compared_0_7 == none || part_compared_1_7 == none) {
         value_7 = part_compared_0_7 == none == (part_compared_1_7 == none);
@@ -263,7 +256,6 @@ void snk_h_top()
     // L56: print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
     T* part_compared_0 = eq_optional::make(1);  SNK_KEEP(part_compared_0); SNK_CHECK(56);
     T* part_compared_1 = eq_optional::make(1);  SNK_KEEP(part_compared_1); SNK_CHECK(56);
-    // L56: make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
     bool value_1;
     if (part_compared_0 == none || part_compared_1 == none) {
         value_1 = part_compared_0 == none == (part_compared_1 == none);
@@ -275,7 +267,6 @@ void snk_h_top()
     bool part_compared_2 = value_1;
     T* part_compared_0_2 = eq_optional::make(-1);  SNK_KEEP(part_compared_0_2); SNK_CHECK(56);
     T* part_compared_1_2 = eq_optional::make(2);  SNK_KEEP(part_compared_1_2); SNK_CHECK(56);
-    // L56: make(-1) != make(2), make(-1) == make(-1))
     bool value_2;
     if (part_compared_0_2 == none || part_compared_1_2 == none) {
         value_2 = part_compared_0_2 == none != (part_compared_1_2 == none);
@@ -287,7 +278,6 @@ void snk_h_top()
     bool part_compared_2_2 = value_2;
     T* part_compared_0_3 = eq_optional::make(-1);  SNK_KEEP(part_compared_0_3); SNK_CHECK(56);
     T* part_compared_1_3 = eq_optional::make(-1);  SNK_KEEP(part_compared_1_3); SNK_CHECK(56);
-    // L56: make(-1) == make(-1))
     bool value_3;
     if (part_compared_0_3 == none || part_compared_1_3 == none) {
         value_3 = part_compared_0_3 == none == (part_compared_1_3 == none);
@@ -323,7 +313,6 @@ void snk_h_top()
     //          print("done")
     T* part_compared_0_4 = eq_optional::make(5);  SNK_KEEP(part_compared_0_4); SNK_CHECK(71);
     T* part_compared_1_4 = py::init(t_obj_7.make(), 5);  SNK_KEEP(part_compared_1_4); SNK_GC();
-    // L71: make(5) == T(5) and make(-1) == None:
     bool value_4;
     if (part_compared_0_4 == none) {
         value_4 = part_compared_0_4 == none == false;

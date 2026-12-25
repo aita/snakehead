@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dataclass_eq_inherited {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "dataclass_eq_inherited.py";
 

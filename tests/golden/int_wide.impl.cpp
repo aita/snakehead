@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::int_wide {
 
-using py::OverflowError, py::str;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_wide.py";
 

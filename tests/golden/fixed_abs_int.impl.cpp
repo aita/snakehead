@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::fixed_abs_int {
 
+namespace py = snakehead;
 using py::Int, py::OverflowError, py::str;
 
 constexpr const char* snk_file_ = "fixed_abs_int.py";

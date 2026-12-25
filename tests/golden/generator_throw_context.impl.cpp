@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::generator_throw_context {
 
-using py::IndexError, py::KeyError, py::str;
+namespace py = snakehead;
+using py::Generator, py::IndexError, py::Int, py::KeyError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "generator_throw_context.py";
 

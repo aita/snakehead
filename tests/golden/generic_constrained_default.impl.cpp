@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generic_constrained_default {
 
-using py::Int, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
 
 // L11: def run() -> None:
 void run()

@@ -20,7 +20,9 @@ import _snakehead_log;
 
 namespace snk::log_inject {
 
-using py::Any, py::Optional, py::ValueError, py::dict, py::fn, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_inject.py";
@@ -248,7 +250,6 @@ str ascii_only(str s)
     {
         auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
-            // L58: [c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
             str value_1;  SNK_KEEP(value_1);
             if (" " <= c && c <= "~") {
                 value_1 = c;  SNK_KEEP(value_1);

@@ -3,19 +3,19 @@ file class_constants_body.cppm class_constants_body.py
 28 4 class A:
 43 18 class B(A):
 file class_constants_body.impl.cpp class_constants_body.py
-23 4 class A:
-35 18 class B(A):
-47 7 c = [a, b]
-52 8 d = {"k": c}
-55 9 e = len(c) + a
-60 10 f = f"{a}{c}"
-63 11 h = -a if a > 0 else a
-65 14 u = s * 2
-66 15 v = [x + 1 for x in c]
-74 19 c = A.c + [9]
-78 23 for o in [A(), B()]:
-87 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
-99 25 A.c.append(5)
-101 26 print(A.d["k"], B.c, B.d)
-f 48 105 1 <module>
-109 7 c = [a, b]
+26 4 class A:
+38 18 class B(A):
+50 7 c = [a, b]
+55 8 d = {"k": c}
+58 9 e = len(c) + a
+63 10 f = f"{a}{c}"
+66 11 h = -a if a > 0 else a
+68 14 u = s * 2
+69 15 v = [x + 1 for x in c]
+77 19 c = A.c + [9]
+81 23 for o in [A(), B()]:
+90 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
+102 25 A.c.append(5)
+104 26 print(A.d["k"], B.c, B.d)
+f 51 108 1 <module>
+112 7 c = [a, b]

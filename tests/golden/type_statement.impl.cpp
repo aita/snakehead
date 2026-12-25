@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::type_statement {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "type_statement.py";
 

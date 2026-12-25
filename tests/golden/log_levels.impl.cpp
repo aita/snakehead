@@ -18,7 +18,8 @@ import _snakehead_log;
 
 namespace snk::log_levels {
 
-using py::Any, py::Optional, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_levels.py";

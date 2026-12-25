@@ -25,6 +25,7 @@ import snakehead;
 
 namespace snk::reflect_late_field_vars {
 
+namespace py = snakehead;
 using py::Any, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "reflect_late_field_vars.py";

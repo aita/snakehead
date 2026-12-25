@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::relations_claims {
 
-using py::IndexError, py::str;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "relations_claims.py";
 
@@ -308,7 +309,6 @@ void main()
     for (std::int64_t x = 0; x < 11; ) {  SNK_GC_POLL(112);
         const std::int64_t x_end_1 = py::range_block_end(x, 11, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
-            // L112: [bisect(xs, x) for x in range(11)], bisect([], 3))
             Int bisect_1 = relations_claims::bisect(xs, py::small(x));  SNK_CHECK(112);
             comp.append(bisect_1);
         }

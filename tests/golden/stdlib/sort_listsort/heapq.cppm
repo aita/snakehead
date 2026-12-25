@@ -332,7 +332,7 @@ template <class T> std::pair<T, Int> lambda_closure_0<T>::operator()(Int e)
 {
     SNK_LIB_FRAME(std::pair<T, Int>);
 
-    // L167: (values[e], orders[e]))
+    // L167: (values[e], orders[e])
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(values.item(e, item_1), 167);
     Int item_2{};
@@ -359,7 +359,7 @@ template <class T> double lambda_closure_1<T>::operator()(Int e)
 {
     SNK_LIB_FRAME(double);
 
-    // L172: rank[e], reverse=reverse)
+    // L172: rank[e]
     double item_1{};
     SNK_REQUIRE(rank.item(e, item_1), 172);
     return item_1;
@@ -386,7 +386,6 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
     //         orders[e]))
     list<Int> comp;
     for (Int e : h) {
-        // L167: [e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(values.item(e, item_1), 167);
         if (item_1 == values[e]) {

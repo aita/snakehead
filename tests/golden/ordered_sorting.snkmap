@@ -63,67 +63,67 @@ f 460 464 63 down
 471 68 return sorted(xs, reverse=True)
 f 468 472 67 only_ints
 file ordered_sorting.impl.cpp ordered_sorting.py
-20 9 def __init__(self, n: int, tag: str = "") -> None:
-22 10 self.n = n
-23 11 self.tag = tag
-27 13 def __lt__(self, other: "V") -> bool:
-29 14 return self.n < other.n
-33 16 def __le__(self, other: "V") -> bool:
-35 17 return self.n <= other.n
-39 19 def __gt__(self, other: "V") -> bool:
-41 20 return self.n > other.n
-45 22 def __ge__(self, other: "V") -> bool:
-47 23 return self.n >= other.n
-51 27 def __gt__(self, other: V) -> bool:
-55 28 print("Loud.gt", self.tag, other.tag)
-56 29 return self.n > other.n
-f 52 57 27 __gt__
-60 33 def __lt__(self, other: V) -> bool:
-65 34 raise ValueError(f"bad {self.n}")
-f 61 67 33 __lt__
-g 77
-g 83
-g 89
-g 95
-g 110
-g 125
-g 140
-155 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
-176 93 outer([3, 1, 2]),
-178 94 outer(vs).tag,
-179 92 print(
-180 94 outer(vs).tag,
-181 95 outer(["b", "a"]),
-183 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-187 92 print(
-188 93 outer([3, 1, 2]),
-189 95 outer(["b", "a"]),
-190 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-192 98 lo, hi = ends(vs)
-203 99 print(
-204 100 lo.tag,
-205 99 print(
-206 101 hi.tag,
-207 102 ends([2.5, 1.5]),
-209 103 larger(V(1, "p"), V(1, "q")).tag,
-211 99 print(
-212 103 larger(V(1, "p"), V(1, "q")).tag,
-213 104 larger(4, 5),
-214 105 larger("a", "b"),
-215 99 print(
-216 102 ends([2.5, 1.5]),
-217 104 larger(4, 5),
-218 105 larger("a", "b"),
-221 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
-231 108 down(vs)
-233 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
-247 110 ns = [1, 5, 3]
-248 111 down(ns)
-249 112 print(ns)
-251 113 b = SubBag[V]()
-255 114 for v in vs:
-261 115 b.add(v)
-266 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
+21 9 def __init__(self, n: int, tag: str = "") -> None:
+23 10 self.n = n
+24 11 self.tag = tag
+28 13 def __lt__(self, other: "V") -> bool:
+30 14 return self.n < other.n
+34 16 def __le__(self, other: "V") -> bool:
+36 17 return self.n <= other.n
+40 19 def __gt__(self, other: "V") -> bool:
+42 20 return self.n > other.n
+46 22 def __ge__(self, other: "V") -> bool:
+48 23 return self.n >= other.n
+52 27 def __gt__(self, other: V) -> bool:
+56 28 print("Loud.gt", self.tag, other.tag)
+57 29 return self.n > other.n
+f 53 58 27 __gt__
+61 33 def __lt__(self, other: V) -> bool:
+66 34 raise ValueError(f"bad {self.n}")
+f 62 68 33 __lt__
+g 78
+g 84
+g 90
+g 96
+g 111
+g 126
+g 141
+156 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+177 93 outer([3, 1, 2]),
+179 94 outer(vs).tag,
+180 92 print(
+181 94 outer(vs).tag,
+182 95 outer(["b", "a"]),
+184 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
+188 92 print(
+189 93 outer([3, 1, 2]),
+190 95 outer(["b", "a"]),
+191 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
+193 98 lo, hi = ends(vs)
+204 99 print(
+205 100 lo.tag,
+206 99 print(
+207 101 hi.tag,
+208 102 ends([2.5, 1.5]),
+210 103 larger(V(1, "p"), V(1, "q")).tag,
+212 99 print(
+213 103 larger(V(1, "p"), V(1, "q")).tag,
+214 104 larger(4, 5),
+215 105 larger("a", "b"),
+216 99 print(
+217 102 ends([2.5, 1.5]),
+218 104 larger(4, 5),
+219 105 larger("a", "b"),
+222 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
+232 108 down(vs)
+234 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
+248 110 ns = [1, 5, 3]
+249 111 down(ns)
+250 112 print(ns)
+252 113 b = SubBag[V]()
+256 114 for v in vs:
+262 115 b.add(v)
+267 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
 278 117 try:
 279 118 middle([V(1), Bad(2), Bad(3)])
 l 279 282
@@ -135,5 +135,5 @@ l 283 286
 l 288 293
 295 125 print("ValueError", e)
 l 294 297
-f 156 298 1 <module>
+f 157 298 1 <module>
 302 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]

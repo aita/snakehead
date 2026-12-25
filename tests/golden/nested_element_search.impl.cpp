@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::nested_element_search {
 
+namespace py = snakehead;
 using py::Int, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "nested_element_search.py";

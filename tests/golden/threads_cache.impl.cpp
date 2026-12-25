@@ -24,7 +24,8 @@ import threading;
 
 namespace snk::threads_cache {
 
-using py::KeyError, py::Optional, py::fn;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_cache.py";
 

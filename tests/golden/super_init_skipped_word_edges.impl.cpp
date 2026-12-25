@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::super_init_skipped_word_edges {
 
-using py::Any, py::dict, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "super_init_skipped_word_edges.py";
 

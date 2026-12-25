@@ -3,14 +3,14 @@ file isinstance_evaluated.cppm isinstance_evaluated.py
 27 4 class Node:
 39 9 class Leaf(Node):
 file isinstance_evaluated.impl.cpp isinstance_evaluated.py
-24 5 def __init__(self, n: int) -> None:
-26 6 self.n = n
-30 13 def made(n: int) -> Node:
-34 14 print("made", n)
-35 15 return Leaf(n) if n > 1 else Node(n)
-f 31 37 13 made
-40 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
-55 19 if not isinstance(made(3), Node):
-57 20 print("never")
-f 41 59 1 <module>
-63 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+25 5 def __init__(self, n: int) -> None:
+27 6 self.n = n
+31 13 def made(n: int) -> Node:
+35 14 print("made", n)
+36 15 return Leaf(n) if n > 1 else Node(n)
+f 32 38 13 made
+41 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+56 19 if not isinstance(made(3), Node):
+58 20 print("never")
+f 42 60 1 <module>
+64 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))

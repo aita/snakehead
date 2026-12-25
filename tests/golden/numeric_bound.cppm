@@ -151,7 +151,6 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
     std::pair<Int, Int> item18_28;
             SNK_ROOTS(a, b, zero, comp, item18_28, (Iterator<std::pair<Int, Int>>*) generator_1,
                     (py::shadow::ErasedWide) held);
-    // L18: [x * y for x, y in zip(a, b)], zero)
     Iterator<std::pair<Int, Int>>* generator_1 = py::zip_iter(py::iter_list(a), py::iter_list(b));
             SNK_KEEP(generator_1); SNK_DROP(a, b); SNK_GC();
     while (generator_1->next(item18_28)) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
@@ -175,7 +174,6 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
             SNK_ROOTS(a, b, comp, item18_28,
                     (Iterator<std::pair<std::int8_t, std::int8_t>>*) generator_1,
                     (py::shadow::ErasedWide) held);
-    // L18: [x * y for x, y in zip(a, b)], zero)
     Iterator<std::pair<std::int8_t, std::int8_t>>* generator_1 =
             py::zip_iter(py::iter_list(a), py::iter_list(b));
             SNK_KEEP(generator_1); SNK_DROP(a, b); SNK_GC();

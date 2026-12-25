@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::identity_containers {
 
-using py::bytearray, py::none, py::set;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::dict, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "identity_containers.py";

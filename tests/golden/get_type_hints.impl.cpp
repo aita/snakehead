@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::get_type_hints {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "get_type_hints.py";
 
 // (the __init__ @dataclass generates)
@@ -76,6 +79,7 @@ void main()
             (const py::Descriptor*) item_1, (list<py::reflect::FieldInfo*>) tmp_1,
             (py::reflect::FieldInfo*) f);
 
+    // L53: for k, v in get_type_hints(Point).items():
     {
         auto&& held = dict<str, const py::Descriptor*>{{"x", &py::float_type},
                 {"y", &py::float_type}, {"label", py::type_form("str | None")},

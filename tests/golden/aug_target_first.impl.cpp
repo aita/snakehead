@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::aug_target_first {
 
-using py::Exception, py::IndexError, py::KeyError, py::ValueError, py::dict, py::str;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::KeyError, py::ValueError, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "aug_target_first.py";
 

@@ -16,7 +16,8 @@ import math;
 
 namespace snk::math_log_bigint {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "math_log_bigint.py";
 
@@ -24,7 +25,7 @@ double lambda_closure_0::operator()(double snk_u_ZuZusnakehead_a0)
 {
     SNK_DEF("<lambda>", 23, double);
 
-    // L23: math.log2, log10]
+    // L23: math.log2
     double log2_1 = ::snk::math::log2(
             std::variant<double, Int>{std::in_place_index<0>, snk_u_ZuZusnakehead_a0});
             SNK_CHECK(23);
@@ -35,7 +36,7 @@ double lambda_closure_1::operator()(double snk_u_ZuZusnakehead_a0)
 {
     SNK_DEF("<lambda>", 23, double);
 
-    // L23: log10]
+    // L23: log10
     double log10_1 = ::snk::math::log10(
             std::variant<double, Int>{std::in_place_index<0>, snk_u_ZuZusnakehead_a0});
             SNK_CHECK(23);

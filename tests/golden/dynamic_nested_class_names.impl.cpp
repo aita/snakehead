@@ -15,7 +15,8 @@ import _enum;
 
 namespace snk::dynamic_nested_class_names {
 
-using py::BaseException, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_nested_class_names.py";
 
@@ -63,7 +64,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L46: Outer.Color(5))
+    // L46: Outer.Color(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpColor::descriptor), {py::box(Int(5))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     return tmp_1;
@@ -73,7 +74,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L47: color("a"))
+    // L47: color("a")
     Any tmp_1 = py::dyn::call(color->value, {py::box(str("a"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     return tmp_1;
@@ -83,7 +84,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L48: Outer.Num(5))
+    // L48: Outer.Num(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpNum::descriptor), {py::box(Int(5))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
     return tmp_1;

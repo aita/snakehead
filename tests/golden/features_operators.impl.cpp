@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::features_operators {
 
-using py::dict, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "features_operators.py";
 
@@ -190,7 +191,6 @@ void builtins()
     py::print(tmp_11, tmp_12, tmp_13);  SNK_DROP(tmp_11, tmp_12, tmp_13); SNK_CHECK_GC(61);
     // L62: print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
     dict<str, str> arg0 = dict<str, str>{{"name", "x"}};
-    // L62: "%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
     str item_1{};
     SNK_REQUIRE(arg0.item("name", item_1), 62);
     str formatted = py::format(item_1);  SNK_KEEP(formatted); SNK_GC();
@@ -199,7 +199,6 @@ void builtins()
     // L63: print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
     list<Int> arg0_2{10, 20};
     dict<str, Int> arg1 = dict<str, Int>{{"x", 99}};
-    // L63: "{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
     Int tmp_14 = arg0_2.unchecked(1);
     Int tmp_15 = arg0_2.unchecked(0);
     Int item_2{};

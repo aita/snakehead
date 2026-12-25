@@ -33,17 +33,17 @@ file std_bisect.cppm std_bisect.py
 0 37 main()
 file std_bisect.impl.cpp std_bisect.py
 0 37 main()
-27 7 def grade(score: int) -> str:
-31 9 i = bisect.bisect([60, 70, 80, 90], score)
-34 10 return "FDCBA"[i]
-f 28 37 7 grade
-40 13 def main() -> None:
-44 14 xs = [1, 2, 2, 2, 3, 5, 8]
-52 15 for x in [0, 1, 2, 4, 8, 9]:
-56 16 print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
-67 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
-77 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
-83 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
+28 7 def grade(score: int) -> str:
+32 9 i = bisect.bisect([60, 70, 80, 90], score)
+35 10 return "FDCBA"[i]
+f 29 38 7 grade
+41 13 def main() -> None:
+45 14 xs = [1, 2, 2, 2, 3, 5, 8]
+53 15 for x in [0, 1, 2, 4, 8, 9]:
+57 16 print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
+68 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
+78 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
+84 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
 93 20 ys: list[int] = []
 94 21 for v in [5, 1, 4, 1, 5, 9, 2, 6]:
 109 22 insort(ys, v)
@@ -58,4 +58,4 @@ f 28 37 7 grade
 127 31 print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
 132 32 pairs = [(1, "a"), (2, "b"), (2, "d")]
 135 33 print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))
-f 41 142 13 main
+f 42 142 13 main

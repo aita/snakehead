@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dict_key_hashes {
 
-using py::Optional, py::ValueError, py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dict_key_hashes.py";
 

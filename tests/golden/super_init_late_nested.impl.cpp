@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::super_init_late_nested {
 
-using py::AttributeError;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "super_init_late_nested.py";
 

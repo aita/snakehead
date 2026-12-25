@@ -27,7 +27,8 @@ import threading;
 
 namespace snk::threads_files {
 
-using py::Optional, py::fn, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_files.py";
 
@@ -155,7 +156,6 @@ void Own::run()
                         py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);
                         SNK_KEEP(TextIOWrapper_iter_1);
                 while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(49);
-                    // L49: int(line) for line in f)
                     Int tmp_3 = py::parse_int(line);  SNK_CHECK(49);
                     sum_of_comp += tmp_3;  SNK_KEEP(sum_of_comp);
                 }
@@ -330,7 +330,6 @@ void main()
         const std::int64_t w_end_1_2 = py::range_block_end(w_3, 4, 1);
         for (; w_3 < w_end_1_2; w_3++) {  SNK_GC();
             for (std::int64_t i_2 = 0; i_2 < 500; i_2++) {  SNK_GC();
-                // L75: f"{w} {i} {'x' * (i % 90)}" for w in range(4) for i in range(500)))
                 std::int64_t tmp_3 = w_3;
                 std::int64_t tmp_4 = i_2;
                 str value_1 = str("x") * py::mod64(i_2, 90);  SNK_CHECK(75);
@@ -370,7 +369,6 @@ void main()
     list<Int> comp_3;  SNK_KEEP(comp_3);
     const bool comp_own_1_2 = comp_3.unshared();
     for (std::int64_t w_4 = 0; w_4 < 4; w_4++) {  SNK_GC();
-        // L78: [data.count(bytes([w])) for w in range(4)])
         bytes tmp_6 = bytes::of_ints(list<Int>{w_4});  SNK_KEEP(tmp_6); SNK_CHECK(78);
         comp_3.append(data.count(tmp_6), py::Asked{comp_own_1_2});  SNK_DROP(tmp_6);
     }

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_reads {
 
-using py::IndexError, py::Iterator, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::IndexError, py::Int, py::Iterator, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_reads.py";
 
@@ -114,12 +115,10 @@ void use(Any l, Int n)
     //      )
     list<Any> comp;  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
-    // L29: [len(str(x)) for x in l]),
     Iterator<Any>* tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {l}));
             SNK_KEEP(tmp_12); SNK_CHECK_GC(29);
     Iterator<Any>* generator_1 = tmp_12;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(29);
-        // L29: [len(str(x)) for x in l]),
         str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
                 SNK_KEEP(tmp_13); SNK_CHECK(29);
         comp.append(py::box(py::len(tmp_13)));  SNK_DROP(tmp_13); SNK_CHECK(29);
@@ -168,12 +167,10 @@ void use(Any l, Int n)
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "tuple", {l});  SNK_KEEP(tmp_29); SNK_CHECK_GC(42);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any x_2;  SNK_KEEP(x_2);
-    // L43: {str(x): x for x in l},
     Iterator<Any>* tmp_30 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {l}));
             SNK_KEEP(tmp_30); SNK_CHECK_GC(43);
     Iterator<Any>* generator_2 = tmp_30;  SNK_KEEP(generator_2);
     while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(43);
-        // L43: {str(x): x for x in l},
         str tmp_31 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x_2}));
                 SNK_KEEP(tmp_31); SNK_CHECK(43);
         comp_2.append(py::box(std::pair<Any, Any>{py::box(tmp_31), x_2}));

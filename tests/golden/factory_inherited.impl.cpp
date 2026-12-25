@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::factory_inherited {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "factory_inherited.py";
 
 // (the __init__ @dataclass generates)

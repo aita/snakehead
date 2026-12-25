@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::protocol_name_hidden {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // (the attributes: references to the object's own fields)
 snk_h_type_Named::snk_h_type_Named(str& Named) : Named(Named) {}
 
@@ -44,7 +47,6 @@ Int tot(list<snk_h_type_Shape*> xs)
     // L27: return sum(x.area() for x in xs)
     Int sum_of_comp = 0;
     for (snk_h_type_Shape* x : xs) {  SNK_GC_WITH(xs, sum_of_comp, x); SNK_POLL(27);
-        // L27: x.area() for x in xs)
         Int area_1 = x->area();  SNK_CHECK(27);
         sum_of_comp += area_1;
     }

@@ -34,7 +34,9 @@ import re._parser;
 
 namespace snk::re::_compiler {
 
-using py::ValueError, py::bytes, py::dict, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::dict, py::list, py::none,
+        py::set, py::str, py::tuple_of;
 using py::operator*;
 
 // L521: def __init__(self) -> None:
@@ -414,7 +416,6 @@ void Dis_::dis(Int start, Int end)
                     const bool prefix_own_1 = prefix.unshared();
                     const bool comp_own_1 = comp.unshared();
                     for (Int x : prefix.each_asked(prefix_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(802);
-                        // L802: [chr(x) for x in prefix])
                         str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14, py::Asked{comp_own_1});
                     }

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::match_subclass_patterns {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none, py::str;
 
 constexpr const char* snk_file_ = "match_subclass_patterns.py";
 
@@ -101,7 +102,7 @@ SNK_SMALL str m(std::variant<A*, Int> v)
 {
     SNK_DEF("m", 38, str);  SNK_ROOTS(v, (A*) value_1, (A*) value_2, (str) value_3);
 
-    // L40: B(k=3):
+    // L40: B(k=3)
     bool and_1 = v.index() == 0 && py::is<B>(*std::get_if<0>(&v));  SNK_GC();
     if (and_1) {
         A* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
@@ -131,11 +132,11 @@ SNK_SMALL str q(std::variant<P*, str> v)
 
     Int x;  SNK_ROOTS(v, x, (P*) value_1, (P*) value_2, (str) value_3, (str) value_4);
     if (v.index() == 0 && py::is<Q>(*std::get_if<0>(&v))) {
-        // L52: x, y):
+        // L52: x
         P* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
         SNK_REQUIRE((py::narrowed_ok<Q, P>(value_1, nullptr, "x", false)), 52);  SNK_GC();
         x = py::narrowed_cast<Q, P>(value_1)->x;  SNK_KEEP(x); SNK_DROP(value_1);
-        // L52: y):
+        // L52: y
         P* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2);
         SNK_REQUIRE((py::narrowed_ok<Q, P>(value_2, nullptr, "y", false)), 52);  SNK_GC();
         Int y = py::narrowed_cast<Q, P>(value_2)->y;  SNK_DROP(value_2);

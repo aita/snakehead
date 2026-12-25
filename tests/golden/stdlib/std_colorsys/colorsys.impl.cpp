@@ -39,6 +39,7 @@ import snakehead;
 
 namespace snk::colorsys {
 
+namespace py = snakehead;
 using py::AssertionError, py::Int;
 
 // L45: def rgb_to_yiq(r: float, g: float, b: float) -> tuple[float, float, float]:

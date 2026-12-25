@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_unshared {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_unshared.py";
 
@@ -355,7 +356,6 @@ void main()
     for (std::int64_t ZuZu195_15 = 0; ZuZu195_15 < 2; ) {  SNK_GC_POLL(195);
         const std::int64_t ZuZu195_15_end_1 = py::range_block_end(ZuZu195_15, 2, 1);
         for (; ZuZu195_15 < ZuZu195_15_end_1; ZuZu195_15++) {  SNK_GC();
-            // L195: [Thread(target=bound.go) for _ in range(2)]
             fn<void()> _call0_2 = ::snk::threading::_call0<bool>(py::bind_method(bound, &Bound::go),
                     false);  SNK_KEEP(_call0_2);
             ::snk::threading::Thread* thread_2 =
@@ -378,7 +378,6 @@ void main()
     for (std::int64_t ZuZu198_15 = 0; ZuZu198_15 < 3; ) {  SNK_GC_POLL(198);
         const std::int64_t ZuZu198_15_end_1 = py::range_block_end(ZuZu198_15, 3, 1);
         for (; ZuZu198_15 < ZuZu198_15_end_1; ZuZu198_15++) {  SNK_GC();
-            // L198: [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
             fn<void()> _call6_1 =
                     ::snk::threading::_call6<Given*, Holds*, Base*, Box<InBox*>*, Later*,
                     list<Int>>(threads_unshared::work, g, h, b, box, later, out_);

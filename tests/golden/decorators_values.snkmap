@@ -13,53 +13,53 @@ f 103 110 54 wrapper
 124 58 return wrapper
 f 119 125 53 log
 file decorators_values.impl.cpp decorators_values.py
-22 11 def wrapper(x: int) -> int:
-27 12 return f(f(x))
-f 23 30 11 wrapper
-33 8 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-37 9 print("twice")
-39 11 def wrapper(x: int) -> int:
-41 14 return wrapper
-f 34 42 8 twice
-44 21 def wrapper(x: int) -> int:
-50 22 for _ in range(n):
-64 23 x = f(x)
-78 24 return x
-f 45 79 21 wrapper
-81 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-85 21 def wrapper(x: int) -> int:
-87 26 return wrapper
-f 82 88 20 deco
-91 17 def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-95 18 print("repeat", n)
-97 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-99 28 return deco
-f 92 100 17 repeat
-102 34 def wrapper(n: int) -> int:
-106 35 if n not in cache:
-108 36 cache[n] = f(n)
-113 37 return cache[n]
-f 103 116 34 wrapper
-119 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
-123 32 cache: dict[int, int] = {}
-125 34 def wrapper(n: int) -> int:
-127 39 return wrapper
-f 120 128 31 memo
-135 42 @twice
-137 45 return x + 1
-141 48 @memo
-146 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 142 155 48 fib
-162 61 @log
-167 63 return str(x) * 2
-f 163 170 61 s
-177 66 def main() -> None:
-182 67 print(inc(1), fib(40), s(4))
-f 178 186 66 main
-189 43 @repeat(3)
-206 42 @twice
-211 48 @memo
-216 61 @log
-221 70 main()
-f 190 222 1 <module>
-226 43 @repeat(3)
+25 11 def wrapper(x: int) -> int:
+30 12 return f(f(x))
+f 26 33 11 wrapper
+36 8 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
+40 9 print("twice")
+42 11 def wrapper(x: int) -> int:
+44 14 return wrapper
+f 37 45 8 twice
+47 21 def wrapper(x: int) -> int:
+53 22 for _ in range(n):
+67 23 x = f(x)
+81 24 return x
+f 48 82 21 wrapper
+84 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+88 21 def wrapper(x: int) -> int:
+90 26 return wrapper
+f 85 91 20 deco
+94 17 def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+98 18 print("repeat", n)
+100 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+102 28 return deco
+f 95 103 17 repeat
+105 34 def wrapper(n: int) -> int:
+109 35 if n not in cache:
+111 36 cache[n] = f(n)
+116 37 return cache[n]
+f 106 119 34 wrapper
+122 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
+126 32 cache: dict[int, int] = {}
+128 34 def wrapper(n: int) -> int:
+130 39 return wrapper
+f 123 131 31 memo
+138 42 @twice
+140 45 return x + 1
+144 48 @memo
+149 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 145 158 48 fib
+165 61 @log
+170 63 return str(x) * 2
+f 166 173 61 s
+180 66 def main() -> None:
+185 67 print(inc(1), fib(40), s(4))
+f 181 189 66 main
+192 43 @repeat(3)
+209 42 @twice
+214 48 @memo
+219 61 @log
+224 70 main()
+f 193 225 1 <module>
+229 43 @repeat(3)

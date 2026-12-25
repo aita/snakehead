@@ -46,8 +46,10 @@ import snakehead_files;
 
 namespace snk::io {
 
-using py::AttributeError, py::Exception, py::MemoryError, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+        py::MemoryError, py::OSError, py::Optional, py::RuntimeError, py::StopIteration,
+        py::TypeError, py::ValueError, py::bytearray, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
@@ -5818,6 +5820,7 @@ Optional<str> _shown_line_ends(Int seen)
 
     list<str> comp;
     const bool comp_own_1 = comp.unshared();
+    // L1802: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
     {
         auto held = list<std::pair<Int, str>>{std::pair<Int, str>{CR_, "\r"},
                 std::pair<Int, str>{LF_, "\n"}, std::pair<Int, str>{CRLF_, "\r\n"}};

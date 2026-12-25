@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::frame_reuse_shapes {
 
-using py::ValueError, py::dict, py::fn, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::ValueError, py::dict, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "frame_reuse_shapes.py";
 

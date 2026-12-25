@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::nan_elements_dynamic {
 
-using py::Int, py::KeyError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "nan_elements_dynamic.py";
 
@@ -116,7 +117,7 @@ void snk_h_top()
         for (Any _dyn_x_6_0_item_1 : held) {  SNK_KEEP(_dyn_x_6_0_item_1); SNK_GC();
             nan_elements_dynamic::_dyn_x_6_0 = _dyn_x_6_0_item_1;  SNK_POLL(6);
             nan_elements_dynamic::snk_h_set_Zudyn_x_6_0 = true;
-            // L6: x in [n, (1, n), 2.5]:
+            // L6: x
             Any _dyn_x_6_0_1 = nan_elements_dynamic::_dyn_x_6_0;  SNK_KEEP(_dyn_x_6_0_1);
             nan_elements_dynamic::x = py::stored_global<Any>(_dyn_x_6_0_1);
             // L7: d = {1.0: "one"}

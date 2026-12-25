@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::recursion_caught {
 
-using py::RecursionError, py::RuntimeError, py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::RecursionError, py::RuntimeError, py::dict, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "recursion_caught.py";
 
@@ -327,7 +329,7 @@ Int lambda_closure_0::operator()(Int n)
 {
     SNK_DEF_RECURSIVE("<lambda>", 64, Int);  SNK_ROOTS((Int) via_1);
 
-    // L64: via(n), 0)
+    // L64: via(n)
     Int via_1 = recursion_caught::via(n);  SNK_KEEP(via_1); SNK_CHECK_GC(64);
     return via_1;
 }

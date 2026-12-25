@@ -16,7 +16,8 @@ import random;
 
 namespace snk::slices_replaced {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list;
 
 constexpr const char* snk_file_ = "slices_replaced.py";
 

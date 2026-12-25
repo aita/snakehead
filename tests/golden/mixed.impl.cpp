@@ -21,7 +21,8 @@ import random;
 
 namespace snk::mixed {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "mixed.py";
 

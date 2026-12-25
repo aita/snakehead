@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::except_as_paths {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::ValueError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "except_as_paths.py";
 

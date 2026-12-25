@@ -19,7 +19,8 @@ import loose;
 
 namespace snk::dyntyped {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyntyped.py";
 
