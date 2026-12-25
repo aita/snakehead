@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::text {
 
+inline constexpr const char* snk_file_ = "text.py";
+
 // L8: def main() -> None:
 void main();
 

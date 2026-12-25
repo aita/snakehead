@@ -10,4 +10,4 @@ def pick(n: int) -> int | str: noalloc
 def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError; may allocate
 def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError; may allocate
 def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError; may allocate
-cpp-interface f88302bbf80cd524a3584dfcaa89e99c
+cpp-interface 0554b0682058498bf9a49a44e3a610ca

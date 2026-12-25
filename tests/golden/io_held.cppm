@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Bytes a text file holds back: the "\r" at the end of a piece and a character cut in two, where they are no text
+// Bytes a text file holds back: the "\r" at the end of a piece and a character cut in two, where
+//         they are no text
 // at the end, what is read after such an error, and readline(0), which reads ahead.
 module;
 
@@ -18,6 +19,12 @@ module;
 export module io_held;
 
 import snakehead;
+
+export namespace snk::io_held {
+
+inline constexpr const char* snk_file_ = "io_held.py";
+
+}  // namespace snk::io_held
 
 namespace snk::io_held {
 
@@ -49,11 +56,12 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::io_held {
 
-// L8: def show(path: str, data: bytes, sizes: list[int], encoding: str = "utf-8", newline: str | None = None) -> None:
+// L8: def show(path: str, data: bytes, sizes: list[int], encoding: str = "utf-8", newline: str |
+//         None = None) -> None:
 void show(snakehead::str path, snakehead::bytes data, snakehead::list<snakehead::Int> sizes,
-          snakehead::str encoding = "utf-8", std::variant<snakehead::str,
-          std::monostate> newline = std::variant<snakehead::str,
-          std::monostate>{std::in_place_index<1>});
+        snakehead::str encoding = "utf-8",
+        std::variant<snakehead::str, std::monostate> newline =
+        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
 
 // L21: def main() -> None:
 void main();
@@ -61,10 +69,14 @@ void main();
 // io_held.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_held.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_held.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """Bytes a text file holds back: the "\\r" at the end of a piece and a character cut in two, where they are no text at the end, what is read after such an error, and readline(0), which reads ahead.""" import os import tempfile def show(path: str, data: bytes, sizes: list[int], encoding: str = "utf-8", newline: str | None = None) -> None:
+// L1: """Bytes a text file holds back: the "\\r" at the end of a piece and a character cut in two,
+//         where they are no text at the end, what is read after such an error, and readline(0),
+//         which reads ahead.""" import os import tempfile def show(path: str, data: bytes, sizes:
+//         list[int], encoding: str = "utf-8", newline: str | None = None) -> None:
 void snk_h_start();
 
 }  // namespace snk::io_held

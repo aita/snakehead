@@ -21,6 +21,8 @@ import snakehead;
 
 export namespace snk::shift_constants {
 
+inline constexpr const char* snk_file_ = "shift_constants.py";
+
 constexpr std::int64_t M = std::int64_t{4611686018427387903};
 constexpr std::int64_t MASK32 = std::int64_t{4294967295};
 constexpr std::int64_t HIGH = std::int64_t{1099511627776};

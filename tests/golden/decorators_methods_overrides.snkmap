@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-35 22 class ABC:
-60 30 def abstractmethod[F](funcobj: F, /) -> F:
-62 49 return funcobj
+36 22 class ABC:
+61 30 def abstractmethod[F](funcobj: F, /) -> F:
+63 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file decorators_methods_overrides.cppm decorators_methods_overrides.py
-20 14 class Base(ABC):
-37 25 class Impl(Base):
-54 44 class A:
-68 50 class B(A):
-79 55 class C(A):
-93 38 def w(a: "A", x: int) -> int:
-105 45 @plus
+23 14 class Base(ABC):
+40 25 class Impl(Base):
+57 44 class A:
+71 50 class B(A):
+82 55 class C(A):
+96 38 def w(a: "A", x: int) -> int:
+108 45 @plus
 file decorators_methods_overrides.impl.cpp decorators_methods_overrides.py
-20 15 @abstractmethod
-f 21 29 15 m
+21 15 @abstractmethod
+f 22 29 15 m
 32 19 @abstractmethod
-38 22 raise NotImplementedError
-f 33 39 19 n
-42 20 @loud
-48 9 return f(*args, **kwargs) + "!"
-f 43 51 20 w
-67 26 def m(self, x: int) -> str:
-74 27 return str(x)
-f 68 79 26 m
-82 29 @loud
-84 31 return "n"
-88 29 @loud
-93 9 return f(*args, **kwargs) + "!"
-f 89 94 29 w
-110 45 @plus
-112 47 return x
-116 45 @plus
-121 39 return f(a, x) + 1
-f 117 122 45 w
-133 51 def m(self, x: int, /) -> int:
-139 52 return super().m(x) * 10
-f 134 142 51 m
-157 56 def m(self, x: int) -> int:
-159 57 return x * 100
-174 38 def w(a: "A", x: int) -> int:
-181 39 return f(a, x) + 1
-f 175 186 38 w
-194 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
-200 38 def w(a: "A", x: int) -> int:
-201 41 return w
-f 196 202 37 plus
-204 45 @plus
-f 205 210 45 <lambda>
-215 3 from abc import ABC, abstractmethod
-227 34 print(Impl().m(1), Impl().n())
-242 60 for a in [A(), B(), C()]:
-253 61 print(a.m(2))
-f 216 260 1 <module>
-263 3 from abc import ABC, abstractmethod
+37 22 raise NotImplementedError
+f 33 38 19 n
+41 20 @loud
+46 9 return f(*args, **kwargs) + "!"
+f 42 49 20 w
+52 26 def m(self, x: int) -> str:
+57 27 return str(x)
+f 53 59 26 m
+62 29 @loud
+64 31 return "n"
+68 29 @loud
+72 9 return f(*args, **kwargs) + "!"
+f 69 73 29 w
+76 45 @plus
+78 47 return x
+82 45 @plus
+86 39 return f(a, x) + 1
+f 83 87 45 w
+90 51 def m(self, x: int, /) -> int:
+95 52 return super().m(x) * 10
+f 91 97 51 m
+100 56 def m(self, x: int) -> int:
+102 57 return x * 100
+105 38 def w(a: "A", x: int) -> int:
+110 39 return f(a, x) + 1
+f 106 112 38 w
+115 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
+120 38 def w(a: "A", x: int) -> int:
+122 41 return w
+f 117 123 37 plus
+125 45 @plus
+f 126 130 45 <lambda>
+133 3 from abc import ABC, abstractmethod
+144 34 print(Impl().m(1), Impl().n())
+148 60 for a in [A(), B(), C()]:
+158 61 print(a.m(2))
+f 134 163 1 <module>
+167 3 from abc import ABC, abstractmethod

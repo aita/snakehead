@@ -15,13 +15,16 @@ import snakehead;
 
 export namespace snk::int_bit_count {
 
+inline constexpr const char* snk_file_ = "int_bit_count.py";
+
 // L2: def main() -> None:
 void main();
 
 // int_bit_count.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L9: main()

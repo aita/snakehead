@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file dynamic_typed_place_keeps.cppm dynamic_typed_place_keeps.py
-17 8 class N:
-31 22 class Box:
-g 85
-86 22 class Box:
-g 96
-97 22 class Box:
+20 8 class N:
+34 22 class Box:
+g 94
+95 22 class Box:
+g 123
+124 22 class Box:
 file dynamic_typed_place_keeps.impl.cpp dynamic_typed_place_keeps.py
-18 9 def __init__(self, n):
-20 10 self.n = n
-56 25 def __post_init__(self):
-58 26 KEPT.append(self.o)
-62 16 def keep(o: N) -> int:
-64 17 KEPT.append(o)
-65 18 return 1
-69 29 def handed(k):
-74 30 b = N(k + 1)
-75 31 return keep(b)
-f 70 76 29 handed
-79 34 def boxed(k):
-87 35 b = N(k + 20)
-89 36 return Box(b).o.n
-f 80 90 34 boxed
-93 39 def back(k):
-98 40 b = N(k + 50)
-99 41 c: N = b
-100 42 return c
-f 94 101 39 back
-104 45 def fill(k):
-111 46 a: N = N(k * 7)
-112 47 b: N = N(k * 11)
-113 48 return a.n + b.n
-f 105 114 45 fill
-117 51 def main():
-122 52 got = []
-123 53 total = 0
-129 54 for i in range(4):
-136 55 total += handed(i) + boxed(i)
-143 56 got.append(back(i))
-147 57 total += fill(i + 100)
-153 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 118 194 51 main
-197 13 KEPT = []
-204 61 main()
-f 198 206 1 <module>
-209 13 KEPT = []
+19 9 def __init__(self, n):
+21 10 self.n = n
+32 25 def __post_init__(self):
+34 26 KEPT.append(self.o)
+38 16 def keep(o: N) -> int:
+40 17 KEPT.append(o)
+41 18 return 1
+45 29 def handed(k):
+49 30 b = N(k + 1)
+50 31 return keep(b)
+f 46 51 29 handed
+54 34 def boxed(k):
+59 35 b = N(k + 20)
+60 36 return Box(b).o.n
+f 55 61 34 boxed
+64 39 def back(k):
+68 40 b = N(k + 50)
+69 41 c: N = b
+70 42 return c
+f 65 71 39 back
+74 45 def fill(k):
+80 46 a: N = N(k * 7)
+81 47 b: N = N(k * 11)
+82 48 return a.n + b.n
+f 75 83 45 fill
+86 51 def main():
+90 52 got = []
+91 53 total = 0
+97 54 for i in range(4):
+101 55 total += handed(i) + boxed(i)
+107 56 got.append(back(i))
+110 57 total += fill(i + 100)
+116 58 print(total, [o.n for o in KEPT], [o.n for o in got])
+f 87 134 51 main
+137 13 KEPT = []
+144 61 main()
+f 138 145 1 <module>
+149 13 KEPT = []

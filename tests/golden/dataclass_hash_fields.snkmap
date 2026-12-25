@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file dataclass_hash_fields.cppm dataclass_hash_fields.py
-82 11 class K:
-100 30 class P:
-133 39 class T:
-156 45 class N:
-176 50 class S:
+85 11 class K:
+103 30 class P:
+131 39 class T:
+155 45 class N:
+178 50 class S:
 file dataclass_hash_fields.impl.cpp dataclass_hash_fields.py
-g 45
-g 75
-g 100
-g 124
-142 12 def __init__(self, x: int) -> None:
-144 13 self.x = x
-148 15 def __hash__(self) -> int:
-151 16 LOG.append(1000 + self.x)
-152 17 return self.x % 2
-156 19 def __eq__(self, o: object) -> bool:
-159 21 LOG.append(self.x * 100 + o.x)
-160 22 return self.x == o.x
-164 54 def main() -> None:
-169 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
-188 56 print(LOG)
-191 57 LOG.clear()
-194 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
-203 59 LOG.clear()
-205 60 t = {T(i, K(i % 3)): i for i in range(12)}
-220 61 print(len(t), LOG)
-224 62 LOG.clear()
-226 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
-241 64 print(len(n), LOG)
-245 65 LOG.clear()
-247 66 s = {S(p) for p in d}
-260 67 print(len(s), LOG)
-264 68 LOG.clear()
-f 165 266 54 main
-269 26 LOG: list[int] = []
-276 71 main()
-f 270 278 1 <module>
-281 26 LOG: list[int] = []
+g 34
+g 48
+g 60
+g 72
+78 12 def __init__(self, x: int) -> None:
+80 13 self.x = x
+84 15 def __hash__(self) -> int:
+87 16 LOG.append(1000 + self.x)
+88 17 return self.x % 2
+92 19 def __eq__(self, o: object) -> bool:
+95 21 LOG.append(self.x * 100 + o.x)
+96 22 return self.x == o.x
+100 54 def main() -> None:
+104 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
+124 56 print(LOG)
+125 57 LOG.clear()
+127 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
+135 59 LOG.clear()
+136 60 t = {T(i, K(i % 3)): i for i in range(12)}
+148 61 print(len(t), LOG)
+150 62 LOG.clear()
+151 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
+163 64 print(len(n), LOG)
+165 65 LOG.clear()
+166 66 s = {S(p) for p in d}
+172 67 print(len(s), LOG)
+174 68 LOG.clear()
+f 101 175 54 main
+178 26 LOG: list[int] = []
+186 71 main()
+f 179 187 1 <module>
+191 26 LOG: list[int] = []

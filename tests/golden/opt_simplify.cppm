@@ -16,11 +16,14 @@ import snakehead;
 
 export namespace snk::opt_simplify {
 
+inline constexpr const char* snk_file_ = "opt_simplify.py";
+
 inline bool DEBUG{};
 
 // L56: def nothing() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct nothing final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct nothing final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -31,7 +34,8 @@ struct nothing final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -53,7 +57,8 @@ struct one final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -90,8 +95,8 @@ template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snake
 
 template <> inline double scaled<double>(double x, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"scaled", "opt_simplify.py", 77};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("scaled", 77, double);
+
     // L80: return x * 2 + n
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(n, value_1), 80);
@@ -101,9 +106,8 @@ template <> inline double scaled<double>(double x, snakehead::Int n)
 // L84: def filled[T: (int, float)](x: T, n: int) -> T:
 template <class T> T filled(T x, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"filled", "opt_simplify.py", 84};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("filled", 84, T);
+
     T y = x;
     // L86: for i in range(n):
     //          while not False:
@@ -116,46 +120,28 @@ template <class T> T filled(T x, snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(x), T, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+            SNK_ROOTS(x, y, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
+                    (snakehead::Int) i_big_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(86);
-            while (true) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(87);
-                snakehead::shadow::root<1>(snk_roots_, y = y + x);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(86);
+            while (true) {  SNK_GC_POLL(87);
+                y = y + x;  SNK_KEEP(y);
                 if (i_big_1 >= 0) {
                     break;
                 }
             }
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(86);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(86);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
-                while (true) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(87);
-                    snakehead::shadow::root<1>(snk_roots_, y = y + x);
+            for (; i < i_end_1; i++) {  SNK_GC();
+                while (true) {  SNK_GC_POLL(87);
+                    y = y + x;  SNK_KEEP(y);
                     if (i >= 0) {
                         break;
                     }
@@ -175,7 +161,8 @@ void main();
 // opt_simplify.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (opt_simplify.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_simplify.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L103: def main() -> None:

@@ -23,11 +23,12 @@ import snakehead;
 
 export namespace snk::hunt_accepts {
 
+inline constexpr const char* snk_file_ = "hunt_accepts.py";
+
 // L44: class Color(Enum):
 enum class Color { RED, GREEN };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -80,7 +81,8 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L11: class Shape:
@@ -116,7 +118,8 @@ struct Circle : Shape {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::fn<snakehead::Int()>> late = snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
+inline snakehead::list<snakehead::fn<snakehead::Int()>> late =
+        snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
 inline snakehead::Int n{};
 inline bool snk_h_set_n{};
 inline snakehead::list<Shape*> shapes = snakehead::list<Shape*>::of_object(nullptr);
@@ -136,8 +139,8 @@ SNK_SMALL snakehead::Int scaled(snakehead::Int k = 3);
 SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b = 10);
 
 // L38: def bump(x: int | None) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(std::variant<snakehead::Int,
-                                                            std::monostate> x);
+SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(
+        std::variant<snakehead::Int, std::monostate> x);
 
 // L49: def parse(s: str) -> int:
 snakehead::Int parse(snakehead::str s);
@@ -176,7 +179,11 @@ struct lambda_closure_1 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L81: add print(g(), h(1), [f() for f in makers()]) print([f() for f in late]) print(" ".join("abc"), "-".join("xyz"[1:])) c = len(sys.argv) > 5 x = 1.5 if c else 2 y = 2 if not c else 1.5 print(x + 0.5, y + 0.5) bump(None) print(bump(3)) print(parse("3"), parse("x")) print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
+// L81: add print(g(), h(1), [f() for f in makers()]) print([f() for f in late]) print("
+//         ".join("abc"), "-".join("xyz"[1:])) c = len(sys.argv) > 5 x = 1.5 if c else 2 y = 2 if
+//         not c else 1.5 print(x + 0.5, y + 0.5) bump(None) print(bump(3)) print(parse("3"),
+//         parse("x")) print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED !=
+//         Color.RED)
 struct lambda_closure_2 {
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> snk_h_shorter_fn_81_26;
     snakehead::Int operator()(snakehead::Int snk_h_shorter_arg0);
@@ -200,7 +207,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // hunt_accepts.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (hunt_accepts.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hunt_accepts.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L68: late:

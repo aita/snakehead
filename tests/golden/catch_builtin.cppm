@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::catch_builtin {
 
+inline constexpr const char* snk_file_ = "catch_builtin.py";
+
 // L8: class Codes(ValueError):
 struct Codes : snakehead::ValueError {
     static const snakehead::GcType gc_type;
@@ -39,7 +41,8 @@ struct Manager : snakehead::Object {
     // L17: def __enter__(self) -> "Manager":
     SNK_SMALL Manager* enter_();
 
-    // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> bool:
     SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -59,7 +62,7 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b);
 
 // L54: def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
 snakehead::Int either(snakehead::dict<snakehead::str, snakehead::Int> d,
-                      snakehead::list<snakehead::Int> xs, snakehead::str k, snakehead::Int i);
+        snakehead::list<snakehead::Int> xs, snakehead::str k, snakehead::Int i);
 
 // L62: def anything(xs: list[int]) -> str:
 snakehead::str anything(snakehead::list<snakehead::Int> xs);

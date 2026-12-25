@@ -24,55 +24,43 @@ namespace snk::tryimport {
 // tryimport.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "tryimport.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::compat::snk_h_init();
-    SNK_CHECK(3);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::compat::snk_h_init();  SNK_CHECK(3);
     ::snk::pkg::snk_h_init();
-    ::snk::tryimport::run = snakehead::stored_global<snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)>>(::snk::pkg::slow::fill);
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::Int>);
-    ::snk::json::snk_h_init();
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    ::snk::tryimport::run =
+            snakehead::stored_global<snakehead::fn<snakehead::list<snakehead::Int>(
+            snakehead::Int)>>(::snk::pkg::slow::fill);
+            SNK_ROOTS((snakehead::str) dumps_1, (snakehead::list<snakehead::Int>) fill_1);
+    ::snk::json::snk_h_init();  SNK_CHECK_GC(13);
     // L17: print(json.dumps([1, 2]))
-    snakehead::str dumps_1 = ::snk::json::dumps(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}),
-                                                false, true, true, true, snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), false,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<0>(snk_roots_, dumps_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::print(dumps_1);
-    snakehead::shadow::root<0>(snk_roots_, dumps_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
+    snakehead::str dumps_1 = ::snk::json::dumps(
+            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+            snakehead::box(snakehead::Int(2))}), false, true, true, true, snakehead::Any(),
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_1); SNK_CHECK_GC(17);
+    snakehead::print(dumps_1);  SNK_KEEP(dumps_1); SNK_DROP(dumps_1); SNK_CHECK_GC(17);
+
+    // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0),
+    //         compat.LEVEL)
     snakehead::Int snk_u = ::snk::fast::twice(4);
     snakehead::Int snk_u_1 = ::snk::pkg::slow::thrice(5);
     snakehead::Int snk_u_2 = ::snk::fast::twice(1);
-    double tmp_1 = snakehead::math::sqrt(16.0);
-    SNK_CHECK(19);
+    double tmp_1 = snakehead::math::sqrt(16.0);  SNK_CHECK(19);
     snakehead::print(::snk::compat::HAVE_FAST, snk_u, snk_u_1, snk_u_2, tmp_1,
-                     ::snk::compat::LEVEL);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+            ::snk::compat::LEVEL);  SNK_CHECK_GC(19);
     // L20: print(SPEED, fill(3), run(2))
     snakehead::list<snakehead::Int> fill_1 = ::snk::pkg::slow::fill(3);
-    snakehead::shadow::root<1>(snk_roots_, fill_1);
-    SNK_CHECK(20);
+            SNK_KEEP(fill_1); SNK_CHECK(20);
     snakehead::list<snakehead::Int> result_1 = ::snk::tryimport::run(snakehead::Int(2));
-    SNK_CHECK(20);
+            SNK_CHECK(20);
     snakehead::print(::snk::pkg::SPEED, fill_1, result_1);
-    snakehead::shadow::root<1>(snk_roots_, fill_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(fill_1); SNK_DROP(fill_1); SNK_CHECK_GC(20);
 }
 
-// The module's initialisation (tryimport.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tryimport.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -95,8 +83,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::tryimport::snk_h_init();
-    SNK_CHECK(3);
+
+    ::snk::tryimport::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::tryimport

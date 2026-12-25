@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::notices {
 
+inline constexpr const char* snk_file_ = "notices.py";
+
 // L11: def main() -> None:
 void main();
 

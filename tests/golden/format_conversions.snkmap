@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file format_conversions.cppm format_conversions.py
 0 84 main()
-53 7 class A:
-70 18 class B(A):
-78 22 class C:
-96 31 class D:
-117 38 class Base:
-125 42 class E(Base):
-139 54 def g[T: A](x: T) -> str:
-145 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
-f 140 167 54 g
+61 7 class A:
+78 18 class B(A):
+86 22 class C:
+104 31 class D:
+125 38 class Base:
+133 42 class E(Base):
+147 54 def g[T: A](x: T) -> str:
+152 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
+f 148 161 54 g
 file format_conversions.impl.cpp format_conversions.py
 0 84 main()
-26 8 def __format__(self, spec: str) -> str:
-32 9 return f"<F{spec}>"
-f 27 33 8 __format__
-36 11 def __str__(self) -> str:
-38 12 return "S"
-42 14 def __repr__(self) -> str:
-44 15 return "R"
-g 68
-74 23 def __repr__(self) -> str:
-76 24 return "Cr"
-80 26 def __format__(self, spec: str) -> str:
-82 27 return "CF"
-g 100
-g 106
-112 34 def __format__(self, spec: str) -> str:
-115 35 return "DF" + spec
-139 43 def __str__(self) -> str:
-141 44 return "Es"
-145 46 def __format__(self, spec: str) -> str:
-147 47 return "EF"
-163 58 def main() -> None:
-198 59 a, b, c = A(), B(), C()
-202 60 w = 5
-204 61 print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
-252 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
-287 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
-293 64 print(format(str(a), ">5"), format(repr(a), ">5"), format(a, "u"), format(a), str(a), repr(a), format(str(c)))
-338 65 print(g(a), g(b))
-348 66 y: A = b
-351 67 print(f"{y!s}{y=}{y=!s}{y=:k}")
-376 68 print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
-400 69 o: A | None = a if w > 2 else None
-402 70 n: A | None = None if w > 2 else a
-404 71 s: str | None = "q" if w > 2 else None
-407 72 u: A | int = a if w > 2 else 3
-411 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
-494 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
-530 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
-555 76 one = {1: a}
-558 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
-589 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-608 79 x = 3
-610 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
-f 164 628 58 main
+28 8 def __format__(self, spec: str) -> str:
+33 9 return f"<F{spec}>"
+f 29 34 8 __format__
+37 11 def __str__(self) -> str:
+39 12 return "S"
+43 14 def __repr__(self) -> str:
+45 15 return "R"
+g 49
+55 23 def __repr__(self) -> str:
+57 24 return "Cr"
+61 26 def __format__(self, spec: str) -> str:
+63 27 return "CF"
+g 73
+g 79
+85 34 def __format__(self, spec: str) -> str:
+88 35 return "DF" + spec
+92 43 def __str__(self) -> str:
+94 44 return "Es"
+98 46 def __format__(self, spec: str) -> str:
+100 47 return "EF"
+104 58 def main() -> None:
+141 59 a, b, c = A(), B(), C()
+144 60 w = 5
+146 61 print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
+161 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
+171 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
+176 64 print(format(str(a), ">5"), format(repr(a), ">5"), format(a, "u"), format(a), str(a), repr(a), format(str(c)))
+192 65 print(g(a), g(b))
+195 66 y: A = b
+197 67 print(f"{y!s}{y=}{y=!s}{y=:k}")
+205 68 print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
+215 69 o: A | None = a if w > 2 else None
+216 70 n: A | None = None if w > 2 else a
+217 71 s: str | None = "q" if w > 2 else None
+220 72 u: A | int = a if w > 2 else 3
+224 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
+254 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
+265 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
+274 76 one = {1: a}
+277 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
+290 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
+299 79 x = 3
+301 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
+f 105 309 58 main

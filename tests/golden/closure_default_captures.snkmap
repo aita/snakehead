@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file closure_default_captures.cppm closure_default_captures.py
-50 10 def num(n: int, yellow: int = 0) -> int:
-57 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
-68 24 def inner(b: int = 3) -> int:
-76 23 def outer(a: int = 2) -> int:
-83 33 def h(z: int = 4) -> int:
-90 4 class Base:
-117 44 def rep(m: int = 2) -> list[T]:
-132 39 class Box[T]:
-148 40 def __init__(self, v: T) -> None:
-150 41 self.v = v
-154 43 def get(self, n: int) -> list[T]:
-159 44 def rep(m: int = 2) -> list[T]:
-164 47 return rep() + rep(1)
-f 155 174 43 get
-192 44 def rep(m: int = 2) -> list[T]:
-198 45 return [self.v] * (m + n)
-f 193 202 44 rep
+57 10 def num(n: int, yellow: int = 0) -> int:
+65 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+75 24 def inner(b: int = 3) -> int:
+83 23 def outer(a: int = 2) -> int:
+90 33 def h(z: int = 4) -> int:
+97 4 class Base:
+124 44 def rep(m: int = 2) -> list[T]:
+139 39 class Box[T]:
+155 40 def __init__(self, v: T) -> None:
+157 41 self.v = v
+161 43 def get(self, n: int) -> list[T]:
+165 44 def rep(m: int = 2) -> list[T]:
+169 47 return rep() + rep(1)
+f 162 173 43 get
+188 44 def rep(m: int = 2) -> list[T]:
+193 45 return [self.v] * (m + n)
+f 189 196 44 rep
 file closure_default_captures.impl.cpp closure_default_captures.py
-47 5 def __init__(self) -> None:
-49 6 self.k = 1
-50 7 self.name = "b"
-54 9 def go(self) -> int:
-59 10 def num(n: int, yellow: int = 0) -> int:
-64 13 return num(12) + num(1, 2) + num(1, yellow=3)
-f 55 71 9 go
-74 15 def texts(self, extra: str) -> str:
-79 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
-87 20 return show(1) + show(2, "-") + show(3, end="?", o=4)
-f 75 104 15 texts
-107 22 def made(self) -> int:
-112 23 def outer(a: int = 2) -> int:
-117 29 return outer() + outer(5)
-f 108 127 22 made
-130 32 def cm(cls, q: int) -> int:
-135 33 def h(z: int = 4) -> int:
-140 36 return h() + h(1)
-f 131 150 32 cm
-166 10 def num(n: int, yellow: int = 0) -> int:
-168 11 return n + yellow + self.k
-172 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
-178 17 n = n + 1
-186 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
-f 174 200 16 show
-203 24 def inner(b: int = 3) -> int:
-205 25 return a * b + self.k
-209 23 def outer(a: int = 2) -> int:
-214 24 def inner(b: int = 3) -> int:
-219 27 return inner() + inner(4)
-f 210 229 23 outer
-232 33 def h(z: int = 4) -> int:
-234 34 return z + q
-238 50 b = Base()
-247 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
-270 52 print(Box("a").get(1), Box(3).get(0))
-f 239 282 1 <module>
-285 50 b = Base()
+21 5 def __init__(self) -> None:
+23 6 self.k = 1
+24 7 self.name = "b"
+28 9 def go(self) -> int:
+32 10 def num(n: int, yellow: int = 0) -> int:
+36 13 return num(12) + num(1, 2) + num(1, yellow=3)
+f 29 39 9 go
+42 15 def texts(self, extra: str) -> str:
+46 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+52 20 return show(1) + show(2, "-") + show(3, end="?", o=4)
+f 43 62 15 texts
+65 22 def made(self) -> int:
+69 23 def outer(a: int = 2) -> int:
+73 29 return outer() + outer(5)
+f 66 77 22 made
+80 32 def cm(cls, q: int) -> int:
+84 33 def h(z: int = 4) -> int:
+88 36 return h() + h(1)
+f 81 92 32 cm
+95 10 def num(n: int, yellow: int = 0) -> int:
+97 11 return n + yellow + self.k
+102 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+107 17 n = n + 1
+109 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
+f 104 113 16 show
+116 24 def inner(b: int = 3) -> int:
+118 25 return a * b + self.k
+122 23 def outer(a: int = 2) -> int:
+126 24 def inner(b: int = 3) -> int:
+130 27 return inner() + inner(4)
+f 123 134 23 outer
+137 33 def h(z: int = 4) -> int:
+139 34 return z + q
+143 50 b = Base()
+152 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
+162 52 print(Box("a").get(1), Box(3).get(0))
+f 144 168 1 <module>
+172 50 b = Base()

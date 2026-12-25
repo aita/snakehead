@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::operators_dates {
 
+inline constexpr const char* snk_file_ = "operators_dates.py";
+
 // L8: class timedelta:
 struct timedelta : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -50,8 +52,8 @@ struct timedelta : snakehead::Object {
     SNK_SMALL timedelta* snk_u_ZuZuneg_Zu();
 
     // L41: def __floordiv__(self, other: "int | timedelta") -> "int | timedelta":
-    std::variant<snakehead::Int, timedelta*> snk_u_ZuZufloordiv_Zu(std::variant<snakehead::Int,
-                                                                   timedelta*> other);
+    std::variant<snakehead::Int, timedelta*> snk_u_ZuZufloordiv_Zu(
+            std::variant<snakehead::Int, timedelta*> other);
 
     // L53: def __truediv__(self, other: "float | timedelta") -> "float | timedelta":
     SNK_SMALL std::variant<double, timedelta*> operator/(std::variant<double, timedelta*> other);
@@ -108,10 +110,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // operators_dates.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (operators_dates.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (operators_dates.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L100: t = timedelta(1, 30) d = date(5) print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t) print(d + t, t + d, d - t, d - date(1), (d - date(1)).days) try:
+// L100: t = timedelta(1, 30) d = date(5) print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t,
+//         t / 2, t < t + t) print(d + t, t + d, d - t, d - date(1), (d - date(1)).days) try:
 void snk_h_start();
 
 }  // namespace snk::operators_dates

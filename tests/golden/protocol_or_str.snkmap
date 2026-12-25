@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file protocol_or_str.cppm protocol_or_str.py
-71 10 class Here:
-86 18 class There(Here):
+70 10 class Here:
+85 18 class There(Here):
 file protocol_or_str.impl.cpp protocol_or_str.py
 20 11 def __init__(self, name: str) -> None:
 22 12 self.name = name
 26 14 def __fspath__(self) -> str:
 28 15 return "/" + self.name
-44 19 def __fspath__(self) -> str:
-49 20 return super().__fspath__() + "/there"
-f 45 50 19 __fspath__
-66 23 def path_of(p: str | PathLike) -> str:
-73 24 if isinstance(p, str):
-74 25 return p
-77 26 return p.__fspath__()
-f 67 84 23 path_of
-87 29 def second(a: str, p: str | PathLike | None = None) -> str:
-94 30 return a if p is None else a + path_of(p)
-f 89 113 29 second
-116 33 def main() -> None:
-121 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-132 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-165 36 for p in kept:
-170 37 print(path_of(p))
-176 38 like: PathLike = Here("direct")
-180 39 print(like.__fspath__(), path_of(like))
-f 117 192 33 main
-195 42 main()
-f 196 203 1 <module>
+32 19 def __fspath__(self) -> str:
+36 20 return super().__fspath__() + "/there"
+f 33 37 19 __fspath__
+40 23 def path_of(p: str | PathLike) -> str:
+44 24 if isinstance(p, str):
+45 25 return p
+48 26 return p.__fspath__()
+f 41 51 23 path_of
+54 29 def second(a: str, p: str | PathLike | None = None) -> str:
+60 30 return a if p is None else a + path_of(p)
+f 56 70 29 second
+73 33 def main() -> None:
+77 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
+90 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
+111 36 for p in kept:
+113 37 print(path_of(p))
+117 38 like: PathLike = Here("direct")
+120 39 print(like.__fspath__(), path_of(like))
+f 74 126 33 main
+129 42 main()
+f 130 134 1 <module>

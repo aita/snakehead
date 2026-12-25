@@ -2,4 +2,4 @@ snakehead-interface 1
 module posixpath (../../stdlib/posixpath.py)
 imports errno_ snakehead_files snakehead_osbase
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 2d1c025bce5893050d3caad05ec036fb
+cpp-interface bedccc1a9436bb8687e446b19d4d6973

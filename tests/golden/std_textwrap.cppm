@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::std_textwrap {
 
+inline constexpr const char* snk_file_ = "std_textwrap.py";
+
 // L12: lambda line:
 struct lambda_closure_0 {
     bool operator()(snakehead::str line);

@@ -1,58 +1,61 @@
 snakehead-sourcemap 1
 file dynamic_set_small_table.cppm dynamic_set_small_table.py
-19 3 class K:
-45 34 def cut():
-g 79
-g 80
-g 81
-g 82
-83 34 def cut():
+22 3 class K:
+48 34 def cut():
+g 85
+86 34 def cut():
+g 90
+91 34 def cut():
+g 93
+94 34 def cut():
+g 96
+97 34 def cut():
 file dynamic_set_small_table.impl.cpp dynamic_set_small_table.py
-32 4 def __init__(self, x):
-37 5 self.x = x
-f 33 38 4 __init__
-41 7 def __repr__(self):
-50 8 return f"K{self.x}"
-f 42 56 7 __repr__
-59 10 def __hash__(self):
-68 11 LOG.append(self.x)
-71 12 return 1
-f 60 72 10 __hash__
-75 14 def __eq__(self, other):
-86 15 LOG.append((self.x, other.x))
-104 16 if ACT:
-108 17 ACT.pop()()
-115 18 return self.x == other.x
-f 76 123 14 __eq__
-126 25 def show(a, b=""):
-132 26 print(a, b, LOG)
-135 27 LOG.clear()
-f 127 137 25 show
-139 34 def cut():
-146 36 s &= t
-f 140 152 34 cut
-161 30 def main():
-173 31 s = {K(1), K(2), K(3)}
-229 32 t = {K(3), K(1)}
-251 34 def cut():
-254 38 ACT.append(cut)
-g 256
-257 38 ACT.append(cut)
-263 39 show(K(3) in s, s)
-281 40 ACT.append(cut)
-g 283
-284 40 ACT.append(cut)
-290 41 s.add(K(4))
-302 42 show(s)
-306 43 d = {K(1): 1, K(2): 2, K(3): 3}
-341 44 show(d == d, d != d)
-353 45 s.update(d)
-355 46 show(s)
-359 47 show(set(d), frozenset(d))
-f 162 405 30 main
-408 0 
-417 21 ACT = []
-419 22 LOG = []
-421 50 main()
-f 409 423 1 <module>
-426 0 
+20 4 def __init__(self, x):
+24 5 self.x = x
+f 21 25 4 __init__
+28 7 def __repr__(self):
+34 8 return f"K{self.x}"
+f 29 38 7 __repr__
+41 10 def __hash__(self):
+47 11 LOG.append(self.x)
+49 12 return 1
+f 42 50 10 __hash__
+53 14 def __eq__(self, other):
+63 15 LOG.append((self.x, other.x))
+72 16 if ACT:
+75 17 ACT.pop()()
+80 18 return self.x == other.x
+f 54 85 14 __eq__
+88 25 def show(a, b=""):
+93 26 print(a, b, LOG)
+94 27 LOG.clear()
+f 89 96 25 show
+98 34 def cut():
+103 36 s &= t
+f 99 106 34 cut
+109 30 def main():
+120 31 s = {K(1), K(2), K(3)}
+148 32 t = {K(3), K(1)}
+156 34 def cut():
+159 38 ACT.append(cut)
+g 165
+166 38 ACT.append(cut)
+170 39 show(K(3) in s, s)
+177 40 ACT.append(cut)
+g 183
+184 40 ACT.append(cut)
+188 41 s.add(K(4))
+192 42 show(s)
+195 43 d = {K(1): 1, K(2): 2, K(3): 3}
+207 44 show(d == d, d != d)
+212 45 s.update(d)
+213 46 show(s)
+216 47 show(set(d), frozenset(d))
+f 110 225 30 main
+228 0 
+237 21 ACT = []
+240 22 LOG = []
+244 50 main()
+f 229 245 1 <module>
+249 0 

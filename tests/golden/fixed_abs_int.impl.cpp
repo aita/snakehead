@@ -21,63 +21,34 @@ namespace snk::fixed_abs_int {
 // fixed_abs_int.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "fixed_abs_int.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2);
+
     snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
-                     snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
-                     snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(INT64_MIN)));
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+            snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
+            snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
+            SNK_CHECK_GC(7);
+    snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(INT64_MIN)));  SNK_CHECK_GC(8);
     ::snk::fixed_abs_int::big = snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
-                                                                    static_cast<std::uint64_t>(1));
-    snakehead::try_(
-        [&] {
-            snakehead::print(snakehead::Int::from_u64(::snk::fixed_abs_int::big));
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            SNK_FRAME(void);
-            // L13: print("int", str(e))
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            SNK_CHECK(13);
-            snakehead::shadow::safe_point();
-            snakehead::print("int", tmp_1);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<0>(snk_roots_);
-            SNK_CHECK(13);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::print(snakehead::abs_int(snakehead::Int::from_u64(::snk::fixed_abs_int::big)));
-            SNK_CHECK(15);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            SNK_FRAME(void);
-            // L17: print("abs", str(e))
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<1>(snk_roots_, tmp_2);
-            SNK_CHECK(17);
-            snakehead::shadow::safe_point();
-            snakehead::print("abs", tmp_2);
-            snakehead::shadow::root<1>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(17);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            static_cast<std::uint64_t>(1));
+    SNK_TRY {
+        snakehead::print(snakehead::Int::from_u64(::snk::fixed_abs_int::big));  SNK_GC();
+    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        // L13: print("int", str(e))
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        snakehead::print("int", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+    } SNK_END_TRY
+    SNK_TRY {
+        snakehead::print(snakehead::abs_int(snakehead::Int::from_u64(::snk::fixed_abs_int::big)));
+                SNK_CHECK_GC(15);
+    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        // L17: print("abs", str(e))
+        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
+        snakehead::print("abs", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+    } SNK_END_TRY
 }
 
-// The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -91,12 +62,13 @@ void snk_h_init()
     }
 }
 
-// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
+// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
+//         print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::fixed_abs_int::snk_h_init();
-    SNK_CHECK(7);
+
+    ::snk::fixed_abs_int::snk_h_init();  SNK_CHECK(7);
 }
 
 }  // namespace snk::fixed_abs_int

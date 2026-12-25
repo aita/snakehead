@@ -21,4 +21,4 @@ def getmtime(filename: PathLike | int | str) -> float: may raise Exception, Inde
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 8dc42df124f014f765b4eb29975d6519
+cpp-interface 153a3d7e75ff03ade28736ea07b435e1

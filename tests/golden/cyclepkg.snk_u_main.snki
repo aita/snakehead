@@ -4,4 +4,4 @@ imports cyclepkg cyclepkg.world
 def main() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 59536636cb7da40deefb248f8ea77efd
+cpp-interface d810668e39a3883c50f53373b462021c

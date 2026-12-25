@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::std_sys_maxsize {
 
+inline constexpr const char* snk_file_ = "std_sys_maxsize.py";
+
 // L7: def main() -> None:
 SNK_SMALL void main();
 

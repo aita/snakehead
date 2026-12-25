@@ -1,31 +1,31 @@
 snakehead-sourcemap 1
 file methlib.cppm methlib.py
-19 14 class C:
+21 14 class C:
 file methlib.impl.cpp methlib.py
 19 15 @log
 21 17 return x + 1
 25 15 @log
-30 8 print("lib", f.__name__)
-31 9 return f(*args, **kwargs)
-f 26 32 15 wrapper
-35 19 @log
-41 21 return self.m(x) * 2
-f 36 44 19 n
-47 19 @log
-52 8 print("lib", f.__name__)
-54 9 return f(*args, **kwargs)
-f 48 57 19 wrapper
+29 8 print("lib", f.__name__)
+30 9 return f(*args, **kwargs)
+f 26 31 15 wrapper
+34 19 @log
+39 21 return self.m(x) * 2
+f 35 41 19 n
+44 19 @log
+48 8 print("lib", f.__name__)
+50 9 return f(*args, **kwargs)
+f 45 52 19 wrapper
 file methmain.cppm methmain.py
-20 15 class C(methlib.C):
+22 15 class C(methlib.C):
 file methmain.impl.cpp methmain.py
 20 16 @mine
-26 18 return super().m(x) + 100
-f 21 29 16 m
-32 16 @mine
-37 9 print("main", f.__name__)
-39 10 return f(*args, **kwargs)
-f 33 42 16 wrapper
-57 3 import methlib
-66 21 print(C().m(1), C().n(1), methlib.C().n(1))
-f 58 74 1 <module>
-77 3 import methlib
+25 18 return super().m(x) + 100
+f 21 27 16 m
+30 16 @mine
+34 9 print("main", f.__name__)
+36 10 return f(*args, **kwargs)
+f 31 38 16 wrapper
+41 3 import methlib
+50 21 print(C().m(1), C().n(1), methlib.C().n(1))
+f 42 54 1 <module>
+58 3 import methlib

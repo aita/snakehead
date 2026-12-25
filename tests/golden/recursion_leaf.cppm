@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::recursion_leaf {
 
+inline constexpr const char* snk_file_ = "recursion_leaf.py";
+
 struct Point;
 snakehead::Int inner(snakehead::Int n);
 Point* pair(snakehead::Int n);
@@ -146,8 +148,10 @@ SNK_SMALL Large turned(const Large& x);
 double fall(snakehead::Int n, Point* p, const Large& x);
 
 // L90: def wide(k: int) -> int:
-// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
-// is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too.
+// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator,
+//         most of what
+// is free where a RecursionError is caught at the end of the native stack: it tests the stack
+//         itself too.
 snakehead::Int wide(snakehead::Int k);
 
 // L152: def ended(n: int) -> int:

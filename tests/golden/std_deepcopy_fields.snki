@@ -29,4 +29,4 @@ class Tree: heap
 def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 059f5912676e294f7ff55ff3ba28d0d3
+cpp-interface a85df1b5109ce7ec3393eaa4cb6c6ac3

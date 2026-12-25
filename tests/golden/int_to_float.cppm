@@ -18,6 +18,12 @@ export module int_to_float;
 
 import snakehead;
 
+export namespace snk::int_to_float {
+
+inline constexpr const char* snk_file_ = "int_to_float.py";
+
+}  // namespace snk::int_to_float
+
 namespace snk::int_to_float {
 
 template <class... Ts>
@@ -57,8 +63,8 @@ struct Body : snakehead::Object {
     std::variant<double, std::monostate> drag{};
 
     // (the __init__ @dataclass generates)
-    void init_(double mass = 1.0, std::variant<double, std::monostate> drag = std::variant<double,
-               std::monostate>{std::in_place_index<1>});
+    void init_(double mass = 1.0, std::variant<double, std::monostate> drag =
+            std::variant<double, std::monostate>{std::in_place_index<1>});
 
     void trace_fields(snakehead::Tracer& t) const;
 };

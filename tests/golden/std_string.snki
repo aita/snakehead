@@ -4,4 +4,4 @@ imports string
 def substitution() -> None: may raise UnicodeEncodeError, IndexError, ValueError, KeyError, RecursionError; may allocate
 def validity_and_ids() -> None: may raise UnicodeEncodeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise UnicodeEncodeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 792b32f1f7fb4466ce45607652dfd003
+cpp-interface 4c30f1223d94208b94292f8d7e0c7c38

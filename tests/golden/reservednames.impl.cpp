@@ -26,18 +26,15 @@ namespace snk::reservednames {
 // reservednames.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "reservednames.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print(::snk::delete_::errno_::code());
-    SNK_CHECK(10);
-    snakehead::print(::snk::default_::pick(), ::snk::template_::number());
-    SNK_CHECK(11);
-    snakehead::print(::snk::snk_u_a_Zub::twice(4), ::snk::Up_::thrice(4));
-    SNK_CHECK(12);
+    SNK_DEF("<module>", 1, void);
+
+    snakehead::print(::snk::delete_::errno_::code());  SNK_CHECK(10);
+    snakehead::print(::snk::default_::pick(), ::snk::template_::number());  SNK_CHECK(11);
+    snakehead::print(::snk::snk_u_a_Zub::twice(4), ::snk::Up_::thrice(4));  SNK_CHECK(12);
 }
 
-// The module's initialisation (reservednames.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (reservednames.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -51,12 +48,14 @@ void snk_h_init()
     }
 }
 
-// L4: import a__b import _Up import default import template import delete.errno print(delete.errno.code()) print(default.pick(), template.number()) print(a__b.twice(4), _Up.thrice(4))
+// L4: import a__b import _Up import default import template import delete.errno
+//         print(delete.errno.code()) print(default.pick(), template.number()) print(a__b.twice(4),
+//         _Up.thrice(4))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::reservednames::snk_h_init();
-    SNK_CHECK(4);
+
+    ::snk::reservednames::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::reservednames

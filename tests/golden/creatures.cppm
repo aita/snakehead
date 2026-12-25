@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::creatures {
 
+inline constexpr const char* snk_file_ = "creatures.py";
+
 // L7: class Animal:
 struct Animal : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -116,7 +118,7 @@ struct Spot {
 inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Spot& o) { return {o.x, o.y}; }
 inline std::uint64_t hash_key(const Spot& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Spot& a,
-                      const Spot& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Spot& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L46: def tricks_of(a: Animal) -> int:
 SNK_SMALL snakehead::Int tricks_of(Animal* a);

@@ -17,36 +17,24 @@ namespace snk::decolib {
 
 snakehead::Int wrapper_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"wrapper", "decolib.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
-    // L11: return f(f(x))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::Int result_1 = f(x);
-    snakehead::shadow::root<0>(snk_roots_, result_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::Int result_2 = f(result_1);
-    snakehead::shadow::root<1>(snk_roots_, result_2);
-    snakehead::shadow::root<0>(snk_roots_, result_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    return result_2;
-}
+    SNK_DEF_RECURSIVE("wrapper", 10, snakehead::Int);
+    SNK_ROOTS((snakehead::Int) result_1, (snakehead::Int) result_2);
 
-void wrapper_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->f);
+    // L11: return f(f(x))
+    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(11);
+    snakehead::Int result_2 = f(result_1);  SNK_KEEP(result_2, result_1); SNK_CHECK_GC(11);
+    return result_2;
 }
 
 // L7: def twice(f: Callable[[int], int]) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int(snakehead::Int)> f)
 {
-    static constexpr snakehead::Function fn_{"twice", "decolib.py", 7};
-    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
+    SNK_DEF("twice", 7, snakehead::fn<snakehead::Int(snakehead::Int)>);
+
     ::snk::decolib::log.append("twice");
+
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_0{f};
+
     return wrapper;
 }
 
@@ -67,19 +55,20 @@ namespace snk::decolib {
 // decolib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "decolib.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::decolib::log = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::decolib::log = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            snakehead::list<snakehead::str>());  SNK_GC();
+
     // L16: twice
-    snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 = ::snk::decolib::twice(::snk::decolib::_decorated_inc);
-    SNK_CHECK(16);
-    ::snk::decolib::inc = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_1);
-    SNK_CHECK(16);
+    snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 =
+            ::snk::decolib::twice(::snk::decolib::_decorated_inc);  SNK_CHECK(16);
+    ::snk::decolib::inc = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
+            twice_1);  SNK_CHECK(16);
 }
 
-// The module's initialisation (decolib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decolib.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -96,6 +85,13 @@ void snk_h_init()
     if (snakehead::raised()) {
         snk_h_done = false;
     }
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void wrapper_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->f);
 }
 
 }  // namespace snk::decolib

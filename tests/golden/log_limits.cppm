@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log at its limits: levels past 64 bits, values nested deeper than a line shows, keys that every
+// snakehead.log at its limits: levels past 64 bits, values nested deeper than a line shows, keys
+//         that every
 // record has, and a __repr__ that ends the program.
 module;
 
@@ -18,6 +19,12 @@ export module log_limits;
 
 import snakehead;
 import _snakehead_log;
+
+export namespace snk::log_limits {
+
+inline constexpr const char* snk_file_ = "log_limits.py";
+
+}  // namespace snk::log_limits
 
 namespace snk::log_limits {
 
@@ -89,7 +96,8 @@ struct lambda_closure_0 {
 
 // L33: kept.append
 struct lambda_closure_1 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -104,7 +112,8 @@ struct lambda_closure_2 {
 
 // L36: kept.append
 struct lambda_closure_3 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -125,7 +134,8 @@ struct lambda_closure_4 {
 
 // L60: seen.append
 struct lambda_closure_5 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -164,7 +174,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // log_limits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_limits.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_limits.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L109: def main() -> None:

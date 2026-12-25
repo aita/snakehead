@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::set_order {
 
+inline constexpr const char* snk_file_ = "set_order.py";
+
 // L4: class Rng:
 struct Rng : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -43,7 +45,8 @@ void main();
 // set_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (set_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (set_order.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L67: main()

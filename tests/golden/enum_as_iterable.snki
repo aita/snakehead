@@ -8,4 +8,4 @@ enum Word(StrEnum): PEAR = "pear", FIG = "fig"
 def pair(c: Color, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate; escapes c
 def $init() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, ValueError, IndexError, NameError, RecursionError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, ValueError, IndexError, NameError, RecursionError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate
-cpp-interface a33a8bf2dcc55a67fc20f40924f7277a
+cpp-interface b2e4b53f0707095e1ade5914e5f32847

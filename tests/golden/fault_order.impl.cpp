@@ -19,32 +19,23 @@ namespace snk::fault_order {
 // L5: def say(v: int) -> int:
 SNK_SMALL snakehead::Int say(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"say", "fault_order.py", 5};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::print("say", v);
-    SNK_CHECK(6);
+    SNK_DEF("say", 5, snakehead::Int);
+
+    snakehead::print("say", v);  SNK_CHECK(6);
     return v;
 }
 
 // L10: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "fault_order.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 10, void);
+
     snakehead::list<snakehead::Int> ys{1, 2};
     // L12: print(say(1) + ys[5])
-    snakehead::Int say_1 = ::snk::fault_order::say(1);
-    SNK_CHECK(12);
+    snakehead::Int say_1 = ::snk::fault_order::say(1);  SNK_CHECK(12);
     snakehead::Int item_1{};
-    SNK_REQUIRE(ys.item(5, item_1), 12);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, say_1);
-    snakehead::shadow::root<1>(snk_roots_, item_1);
-    snakehead::print(say_1 + item_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(ys.item(5, item_1), 12);  SNK_ROOTS(say_1, item_1);
+    snakehead::print(say_1 + item_1);  SNK_CHECK_GC(12);
 }
 
 }  // namespace snk::fault_order

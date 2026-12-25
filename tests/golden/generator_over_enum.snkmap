@@ -1,30 +1,29 @@
 snakehead-sourcemap 1
 file generator_over_enum.cppm generator_over_enum.py
-266 21 def names() -> Iterator[str]:
-302 29 def pairs() -> Iterator[tuple[Color, int]]:
-330 35 def perms() -> Iterator[Perm]:
+275 21 def names() -> Iterator[str]:
+313 29 def pairs() -> Iterator[tuple[Color, int]]:
+344 35 def perms() -> Iterator[Perm]:
 file generator_over_enum.impl.cpp generator_over_enum.py
-32 23 for c in Color:
-42 24 yield c.name
-c 27 55 21 names
-73 22 try:
-83 26 print("done")
-85 22 try:
-c 59 95 21 names
-165 30 for c in Color:
-177 31 for level in Level:
-188 32 yield (c, level + c.value)
-c 153 204 29 pairs
-263 36 for p in Perm:
-276 37 yield p
-287 38 for p in Perm.R | Perm.W:
-300 39 yield ~p
-c 251 314 35 perms
-357 42 print(list(names()), list(pairs()), list(perms()))
-l 376 387
-l 388 392
-438 43 for i, (c, n) in enumerate(pairs()):
-462 44 print(i, c, n)
-469 43 for i, (c, n) in enumerate(pairs()):
-f 358 470 1 <module>
-473 42 print(list(names()), list(pairs()), list(perms()))
+33 23 for c in Color:
+43 24 yield c.name
+c 28 56 21 names
+71 22 try:
+79 26 print("done")
+80 22 try:
+c 60 89 21 names
+137 30 for c in Color:
+142 31 for level in Level:
+148 32 yield (c, level + c.value)
+c 128 159 29 pairs
+198 36 for p in Perm:
+204 37 yield p
+210 38 for p in Perm.R | Perm.W:
+216 39 yield ~p
+c 189 225 35 perms
+252 42 print(list(names()), list(pairs()), list(perms()))
+l 273 279
+l 280 281
+309 43 for i, (c, n) in enumerate(pairs()):
+329 44 print(i, c, n)
+f 253 335 1 <module>
+339 42 print(list(names()), list(pairs()), list(perms()))

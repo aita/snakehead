@@ -17,6 +17,12 @@ export module std_datetime;
 import snakehead;
 import datetime;
 
+export namespace snk::std_datetime {
+
+inline constexpr const char* snk_file_ = "std_datetime.py";
+
+}  // namespace snk::std_datetime
+
 namespace snk::std_datetime {
 
 template <class... Ts>
@@ -61,7 +67,8 @@ struct Fixed : ::snk::datetime::snk_h_type_tzinfo {
     SNK_SMALL ::snk::datetime::timedelta* utcoffset(::snk::datetime::datetime* dt) override;
 
     // L15: def tzname(self, dt: datetime | None, /) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(::snk::datetime::datetime* dt) override;
+    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(
+            ::snk::datetime::datetime* dt) override;
 
     // L18: def dst(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* dst(::snk::datetime::datetime* dt) override;
@@ -125,10 +132,12 @@ void clocks();
 // std_datetime.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_datetime.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_datetime.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L3: from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone, tzinfo) class Fixed(tzinfo):
+// L3: from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone,
+//         tzinfo) class Fixed(tzinfo):
 void snk_h_start();
 
 }  // namespace snk::std_datetime

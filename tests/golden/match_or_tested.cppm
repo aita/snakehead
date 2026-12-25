@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::match_or_tested {
 
+inline constexpr const char* snk_file_ = "match_or_tested.py";
+
 // L6: @dataclass
 // L7: class Neg:
 struct Neg : snakehead::Object {
@@ -71,7 +73,8 @@ struct Holder : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<std::variant<Leaf*, Neg*, Test*>> nodes = snakehead::list<std::variant<Leaf*, Neg*, Test*>>::of_object(nullptr);
+inline snakehead::list<std::variant<Leaf*, Neg*, Test*>> nodes =
+        snakehead::list<std::variant<Leaf*, Neg*, Test*>>::of_object(nullptr);
 
 // L30: def last(h: Holder) -> int:
 snakehead::Int last(Holder* h);
@@ -91,7 +94,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // match_or_tested.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L60: nodes:

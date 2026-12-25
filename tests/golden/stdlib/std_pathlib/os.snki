@@ -43,4 +43,4 @@ def close(fd: int) -> None: may raise Exception, IndexError, RuntimeError, Overf
 def fsencode(filename: PathLike | str) -> bytes: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes filename
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface f643efacb16553f30c2f53b633ff5494
+cpp-interface 4ad873f734ee90f5b020cf5a56cd56c7

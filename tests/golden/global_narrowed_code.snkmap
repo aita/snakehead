@@ -1,58 +1,56 @@
 snakehead-sourcemap 1
 file global_narrowed_code.cppm global_narrowed_code.py
-21 7 class N:
-46 28 def gen() -> Iterator[int]:
+25 7 class N:
+50 28 def gen() -> Iterator[int]:
 file global_narrowed_code.impl.cpp global_narrowed_code.py
-g 21
-39 10 def __init__(self, k: int) -> None:
-41 11 self.k = k
-45 13 def __str__(self) -> str:
-47 15 cur = None
-48 16 return "N"
-52 19 def p(self) -> int:
-54 21 cur = None
-55 22 return 1
-73 30 cur = N(5)
-75 31 if cur is not None:
-77 32 yield 1
-88 33 yield cur.k
-c 62 109 28 gen
-147 36 def text() -> int:
-152 38 cur = N(6)
-155 39 if cur is not None:
-157 40 s = f"{cur}"
-162 41 return cur.k + len(s)
-165 42 return 0
-f 148 166 36 text
-169 45 def prop() -> int:
-174 47 cur = N(7)
-176 48 if cur is not None:
-177 49 t = cur.p
-179 50 return cur.k + t
-182 51 return 0
-f 170 183 45 prop
-186 54 def same() -> int:
-191 56 cur = N(8)
-193 57 if cur is not None:
-195 58 return cur.p + cur.k
-199 59 return 0
-f 187 200 54 same
-203 25 cur: N | None = None
-209 62 g = gen()
-214 63 print(next(g))
-222 64 cur = None
-223 65 try:
-227 66 print(next(g))
-l 224 235
-239 68 print(e)
-l 236 248
-249 65 try:
-250 69 for f in [text, prop, same]:
-261 70 try:
-265 71 print(f())
-l 262 272
-276 73 print(e)
-l 273 280
-281 70 try:
-f 204 284 1 <module>
-287 25 cur: N | None = None
+g 23
+29 10 def __init__(self, k: int) -> None:
+31 11 self.k = k
+35 13 def __str__(self) -> str:
+37 15 cur = None
+38 16 return "N"
+42 19 def p(self) -> int:
+44 21 cur = None
+45 22 return 1
+61 30 cur = N(5)
+63 31 if cur is not None:
+65 32 yield 1
+75 33 yield cur.k
+c 52 93 28 gen
+120 36 def text() -> int:
+124 38 cur = N(6)
+127 39 if cur is not None:
+129 40 s = f"{cur}"
+132 41 return cur.k + len(s)
+135 42 return 0
+f 121 136 36 text
+139 45 def prop() -> int:
+143 47 cur = N(7)
+145 48 if cur is not None:
+146 49 t = cur.p
+148 50 return cur.k + t
+151 51 return 0
+f 140 152 45 prop
+155 54 def same() -> int:
+159 56 cur = N(8)
+161 57 if cur is not None:
+163 58 return cur.p + cur.k
+167 59 return 0
+f 156 168 54 same
+171 25 cur: N | None = None
+177 62 g = gen()
+185 63 print(next(g))
+188 64 cur = None
+189 65 try:
+191 66 print(next(g))
+l 190 194
+196 68 print(e)
+l 195 198
+199 69 for f in [text, prop, same]:
+206 70 try:
+208 71 print(f())
+l 207 212
+214 73 print(e)
+l 213 216
+f 172 219 1 <module>
+223 25 cur: N | None = None

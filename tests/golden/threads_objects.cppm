@@ -16,6 +16,8 @@ import threading;
 
 export namespace snk::threads_objects {
 
+inline constexpr const char* snk_file_ = "threads_objects.py";
+
 // L7: @dataclass
 // L8: class Point:
 struct Point : snakehead::Object {
@@ -98,7 +100,8 @@ struct Queue : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::str, snakehead::Int> results = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::Int> results =
+        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 inline ::snk::threading::RLock* results_lock{};
 inline ::snk::threading::Event* go{};
 inline bool spinning{};
@@ -131,7 +134,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_objects.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_objects.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L112: def main() -> None:

@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::min_max_empty {
 
+inline constexpr const char* snk_file_ = "min_max_empty.py";
+
 // L19: lambda x:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
@@ -37,8 +39,8 @@ struct lambda_closure_2 {
 
 // L25: lambda x:
 struct lambda_closure_3 {
-    std::pair<snakehead::str, snakehead::Int> operator()(std::pair<snakehead::Int,
-                                                         snakehead::str> x);
+    std::pair<snakehead::str, snakehead::Int> operator()(
+            std::pair<snakehead::Int, snakehead::str> x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -63,7 +65,8 @@ void main();
 // min_max_empty.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L34: main()

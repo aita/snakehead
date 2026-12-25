@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::bytes_basics {
 
+inline constexpr const char* snk_file_ = "bytes_basics.py";
+
 // L4: def show(label: str, b: bytes) -> None:
 SNK_SMALL void show(snakehead::str label, snakehead::bytes b);
 

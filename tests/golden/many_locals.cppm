@@ -15,13 +15,16 @@ import snakehead;
 
 export namespace snk::many_locals {
 
+inline constexpr const char* snk_file_ = "many_locals.py";
+
 // L4: def many(n: int) -> list[str]:
 snakehead::list<snakehead::str> many(snakehead::Int n);
 
 // many_locals.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (many_locals.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (many_locals.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L309: print(many(3))

@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::state_ {
 
+inline constexpr const char* snk_file_ = "state.py";
+
 // L4: class Flaky(Exception):
 struct Flaky : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -34,7 +36,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // state.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (state.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (state.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::state_

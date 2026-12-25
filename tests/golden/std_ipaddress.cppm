@@ -16,6 +16,12 @@ export module std_ipaddress;
 import snakehead;
 import ipaddress;
 
+export namespace snk::std_ipaddress {
+
+inline constexpr const char* snk_file_ = "std_ipaddress.py";
+
+}  // namespace snk::std_ipaddress
+
 namespace snk::std_ipaddress {
 
 template <class... Ts>
@@ -54,7 +60,8 @@ inline ::snk::ipaddress::IPv4Address* four{};
 inline bool snk_h_set_four{};
 inline ::snk::ipaddress::IPv6Address* six{};
 inline bool snk_h_set_six{};
-inline snakehead::set<::snk::ipaddress::IPv4Address*> seen = snakehead::set<::snk::ipaddress::IPv4Address*>::of_object(nullptr);
+inline snakehead::set<::snk::ipaddress::IPv4Address*> seen =
+        snakehead::set<::snk::ipaddress::IPv4Address*>::of_object(nullptr);
 inline snakehead::list<snakehead::str> bad = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::Int which{};
 inline bool snk_h_set_which{};
@@ -81,7 +88,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_ipaddress.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_ipaddress.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_ipaddress.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: import ipaddress from ipaddress import IPv4Address

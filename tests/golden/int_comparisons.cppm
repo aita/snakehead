@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::int_comparisons {
 
+inline constexpr const char* snk_file_ = "int_comparisons.py";
+
 constexpr std::int64_t TWO53 = std::int64_t{9007199254740992};
 constexpr std::int64_t ODD = TWO53 + 1;
 

@@ -105,7 +105,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
 | The runtime's core in mini-C++: its first parts, conventions and measurements | built | [docs/design/c-core.md](docs/design/c-core.md) |
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
-| Generated C++ that reads like the program | decided, for 0.4 | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
+| Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |

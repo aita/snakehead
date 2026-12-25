@@ -12,4 +12,4 @@ def checksums() -> None: may raise TypeError, OverflowError, ValueError, IndexEr
 def many() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError, Exception, zlib.error, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, RecursionError, Exception, zlib.error, MemoryError, UnicodeEncodeError; may allocate
-cpp-interface d36651c3fc567d0316816cb9dab28677
+cpp-interface 9f8583c7d37dcf3dab996fde33447f7f

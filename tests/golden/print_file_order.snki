@@ -7,4 +7,4 @@ class W: heap
 def v(s: str) -> str: may raise UnicodeEncodeError, RecursionError; noalloc; escapes s
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface 3715dd9c949f88163a276c522f61e2f8
+cpp-interface 94176349dd39bdb5605f0f2a73e469e9

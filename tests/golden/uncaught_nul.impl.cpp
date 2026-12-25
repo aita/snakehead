@@ -17,58 +17,37 @@ namespace snk::uncaught_nul {
 // L2: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "uncaught_nul.py", 2};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L4: raise ValueError("a\x00z")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str(std::string_view("a\000z", 3)))),
-                      4);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L6: print(repr(str(e)), len(str(e)))
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            SNK_CHECK(6);
-            snakehead::shadow::safe_point();
-            snakehead::str snk_u = snakehead::repr(tmp_1);
-            snakehead::shadow::root<1>(snk_roots_, snk_u);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<0>(snk_roots_);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<2>(snk_roots_, tmp_2);
-            SNK_CHECK(6);
-            snakehead::shadow::safe_point();
-            snakehead::print(snk_u, snakehead::len(tmp_2));
-            snakehead::shadow::root<1>(snk_roots_, snk_u);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(6);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_DEF("main", 2, void);
+    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) snk_u, (snakehead::str) tmp_2);
+
+    SNK_TRY {
+        // L4: raise ValueError("a\x00z")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                snakehead::box(snakehead::str(std::string_view("a\000z", 3)))), 4);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L6: print(repr(str(e)), len(str(e)))
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+        snakehead::str snk_u = snakehead::repr(tmp_1);
+                SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        snakehead::print(snk_u, snakehead::len(tmp_2));
+                SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(6);
+    } SNK_END_TRY
     // L7: raise ValueError("a\x00z")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str(std::string_view("a\000z", 3)))),
-              7);
+    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+            snakehead::box(snakehead::str(std::string_view("a\000z", 3)))), 7);
 }
 
 // uncaught_nul.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "uncaught_nul.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::uncaught_nul::main();
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::uncaught_nul::main();  SNK_CHECK_GC(10);
 }
 
-// The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -86,8 +65,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::uncaught_nul::snk_h_init();
-    SNK_CHECK(10);
+
+    ::snk::uncaught_nul::snk_h_init();  SNK_CHECK(10);
 }
 
 }  // namespace snk::uncaught_nul

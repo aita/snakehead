@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Each special method an operator, a built-in function or a statement calls takes room in a loop, so that a
+// Each special method an operator, a built-in function or a statement calls takes room in a loop,
+//         so that a
 // collection may run in it: what its caller holds then is kept (the shadow stack, docs/memory.md).
 module;
 
@@ -17,6 +18,8 @@ export module methods_collect;
 import snakehead;
 
 export namespace snk::methods_collect {
+
+inline constexpr const char* snk_file_ = "methods_collect.py";
 
 snakehead::Int churn(snakehead::Int n);
 
@@ -193,7 +196,8 @@ struct Seen : snakehead::Object {
 };
 
 // L262: class Loud:
-// Its methods only print: in a program with threads a thread may wait for the output there, and others
+// Its methods only print: in a program with threads a thread may wait for the output there, and
+//         others
 // collect meanwhile.
 struct Loud : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -349,78 +353,60 @@ SNK_SMALL bool same(Num* a, Num* b);
 // L170: def upper[T: Ordered](a: T, b: T) -> bool:
 template <class T> bool upper(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"upper", "methods_collect.py", 170};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("upper", 170, bool);
+
     // L171: return a > b
-    bool order_1 = snakehead::param_gt<T>(a, b);
-    SNK_CHECK(171);
-    snakehead::shadow::safe_point();
+    bool order_1 = snakehead::param_gt<T>(a, b);  SNK_CHECK_GC(171);
     return order_1;
 }
 
 // L174: def lower[T: Ordered](a: T, b: T) -> bool:
 template <class T> bool lower(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"lower", "methods_collect.py", 174};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("lower", 174, bool);
+
     // L175: return a < b
-    bool order_1 = snakehead::param_lt<T>(a, b);
-    SNK_CHECK(175);
-    snakehead::shadow::safe_point();
+    bool order_1 = snakehead::param_lt<T>(a, b);  SNK_CHECK_GC(175);
     return order_1;
 }
 
 // L178: def upper_same[T: Ordered](a: T, b: T) -> bool:
 template <class T> bool upper_same(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"upper_same", "methods_collect.py", 178};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("upper_same", 178, bool);
+
     // L179: return a >= b
-    bool order_1 = snakehead::param_ge<T>(a, b);
-    SNK_CHECK(179);
-    snakehead::shadow::safe_point();
+    bool order_1 = snakehead::param_ge<T>(a, b);  SNK_CHECK_GC(179);
     return order_1;
 }
 
 // L182: def lower_same[T: Ordered](a: T, b: T) -> bool:
 template <class T> bool lower_same(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"lower_same", "methods_collect.py", 182};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("lower_same", 182, bool);
+
     // L183: return a <= b
-    bool order_1 = snakehead::param_le<T>(a, b);
-    SNK_CHECK(183);
-    snakehead::shadow::safe_point();
+    bool order_1 = snakehead::param_le<T>(a, b);  SNK_CHECK_GC(183);
     return order_1;
 }
 
 // L186: def equal[T: Ordered](a: T, b: T) -> bool:
 template <class T> bool equal(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"equal", "methods_collect.py", 186};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("equal", 186, bool);
+
     // L187: return a == b
-    bool order_1 = snakehead::param_eq<T>(a, b);
-    SNK_CHECK(187);
-    snakehead::shadow::safe_point();
+    bool order_1 = snakehead::param_eq<T>(a, b);  SNK_CHECK_GC(187);
     return order_1;
 }
 
 // L190: def unequal[T: Ordered](a: T, b: T) -> bool:
 template <class T> bool unequal(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"unequal", "methods_collect.py", 190};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("unequal", 190, bool);
+
     // L191: return a != b
-    bool order_1 = snakehead::param_ne<T>(a, b);
-    SNK_CHECK(191);
-    snakehead::shadow::safe_point();
+    bool order_1 = snakehead::param_ne<T>(a, b);  SNK_CHECK_GC(191);
     return order_1;
 }
 
@@ -470,24 +456,17 @@ template <class T> T chosen(T a, T b);
 
 template <> inline Num* chosen<Num*>(Num* a, Num* b)
 {
-    static constexpr snakehead::Function fn_{"chosen", "methods_collect.py", 254};
-    SNK_FRAME(Num*);
-    SNK_ENTER();
+    SNK_DEF("chosen", 254, Num*);  SNK_ROOTS(a, b);
+
     // L255: return a if a > b else b
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    bool _gt_1 = a->snk_u_ZuZugt_Zu(b);
-    SNK_CHECK(255);
-    snakehead::shadow::safe_point();
+    bool _gt_1 = a->snk_u_ZuZugt_Zu(b);  SNK_CHECK_GC(255);
     return _gt_1 ? a : b;
 }
 
 template <> inline snakehead::Int chosen<snakehead::Int>(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"chosen", "methods_collect.py", 254};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("chosen", 254, snakehead::Int);
+
     return a > b ? a : b;
 }
 

@@ -6,7 +6,8 @@
 //
 // Imports beyond `import m` and `from m import x` (SPEC.md 7.2): `from m import *` with and
 // without __all__, imports inside functions, locals named like imported modules, `import ... as`
-// of a built-in module, and a module found on snakehead.build's paths (../shared, which CPython finds
+// of a built-in module, and a module found on snakehead.build's paths (../shared, which CPython
+//         finds
 // on PYTHONPATH). The last line raises KeyError in tools.py, uncaught.
 module;
 
@@ -17,6 +18,8 @@ export module shelf;
 import snakehead;
 
 export namespace snk::shelf {
+
+inline constexpr const char* snk_file_ = "shelf.py";
 
 // L13: def count_items(tools: list[int]) -> int:
 // A parameter named like an imported module: tools is the list here.
@@ -52,7 +55,8 @@ void main();
 // shelf.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (shelf.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L55: def main() -> None:

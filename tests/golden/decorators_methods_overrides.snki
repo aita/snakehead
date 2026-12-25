@@ -19,4 +19,4 @@ class C(A): heap
   def m(x: int) -> int: may allocate
 def $init() -> None: may raise UnicodeEncodeError, ValueError, NameError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, ValueError, NameError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 164e08addfb705808924838bd91fba46
+cpp-interface 268d110c23abb5c4404f087c728f37dc

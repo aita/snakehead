@@ -1,136 +1,134 @@
 snakehead-sourcemap 1
 file contextlib.cppm ../../stdlib/contextlib.py
-46 43 class _GeneratorContextManager[T]:
-70 46 def __init__(self, gen: Generator[T, None, None]) -> None:
-74 47 self.gen = gen
-79 49 def __enter__(self) -> T:
+47 43 class _GeneratorContextManager[T]:
+72 46 def __init__(self, gen: Generator[T, None, None]) -> None:
+75 47 self.gen = gen
+81 49 def __enter__(self) -> T:
 87 50 try:
-91 51 return next(self.gen)
-l 88 94
-98 53 raise RuntimeError("generator didn't yield") from None
-l 95 100
-101 50 try:
-106 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-116 57 if value is None:
-118 58 return self._finish()
-122 59 try:
-125 60 self.gen.throw(value)
-l 123 127
-129 65 return exc is not value
-l 128 131
-134 68 if exc is value:
-135 69 exc.with_traceback(traceback)
-136 70 return False
-140 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
-142 75 value.with_traceback(traceback)
-143 76 return False
-148 77 raise
-l 132 150
-153 83 if exc is not value:
-155 84 raise
-158 85 exc.with_traceback(traceback)
-159 86 return False
-l 151 161
-162 59 try:
-165 87 try:
-169 88 raise RuntimeError("generator didn't stop after throw()")
-l 166 171
-174 90 self.gen.close()
-l 172 176
-177 87 try:
-183 92 def _finish(self) -> bool:
-190 94 try:
-193 95 next(self.gen)
-l 191 195
-197 97 return False
-l 196 199
-200 94 try:
-203 98 try:
-207 99 raise RuntimeError("generator didn't stop")
-l 204 209
-212 101 self.gen.close()
-l 210 214
-215 98 try:
-246 276 class suppress:
+89 51 return next(self.gen)
+l 88 91
+93 53 raise RuntimeError("generator didn't yield") from None
+l 92 96
+97 50 try:
+102 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+110 57 if value is None:
+112 58 return self._finish()
+115 59 try:
+116 60 self.gen.throw(value)
+l 116 117
+118 65 return exc is not value
+l 118 120
+121 68 if exc is value:
+122 69 exc.with_traceback(traceback)
+123 70 return False
+127 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
+130 75 value.with_traceback(traceback)
+131 76 return False
+136 77 raise
+l 121 137
+138 83 if exc is not value:
+140 84 raise
+142 85 exc.with_traceback(traceback)
+143 86 return False
+l 138 145
+146 59 try:
+148 87 try:
+150 88 raise RuntimeError("generator didn't stop after throw()")
+l 149 152
+153 90 self.gen.close()
+l 153 154
+155 87 try:
+160 92 def _finish(self) -> bool:
+166 94 try:
+167 95 next(self.gen)
+l 167 168
+169 97 return False
+l 169 171
+172 94 try:
+174 98 try:
+176 99 raise RuntimeError("generator didn't stop")
+l 175 178
+179 101 self.gen.close()
+l 179 180
+181 98 try:
+206 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-45 292 def __init__(self, *exceptions: type[BaseException]) -> None:
-47 293 self._exceptions = exceptions
-52 295 def __enter__(self) -> None:
-55 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-58 300 if exctype is None:
-59 301 return False
-61 302 for e in self._exceptions:
-62 303 if issubclass(exctype, e):
-63 304 return True
-66 305 return False
+46 292 def __init__(self, *exceptions: type[BaseException]) -> None:
+48 293 self._exceptions = exceptions
+53 295 def __enter__(self) -> None:
+57 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+60 300 if exctype is None:
+61 301 return False
+63 302 for e in self._exceptions:
+64 303 if issubclass(exctype, e):
+65 304 return True
+68 305 return False
 file with_reraising_manager.cppm with_reraising_manager.py
-27 32 @contextmanager
+30 32 @contextmanager
 file with_reraising_manager.impl.cpp with_reraising_manager.py
-28 34 try:
-37 37 print("value", e)
-50 38 raise RuntimeError(name) from e
-56 34 try:
-60 40 raise
-64 34 try:
-c 22 71 32 logged
-81 35 yield name
-c 75 93 32 logged
-111 34 try:
-121 42 print("end", name)
-129 34 try:
-c 97 139 32 logged
-208 5 def boom(n: int) -> int:
-213 6 if n > 1:
-215 7 raise ValueError("boom")
-218 8 return n
-f 209 219 5 boom
-222 11 def a(x: int | str, n: int) -> str:
-234 12 if isinstance(x, int):
-235 13 with suppress(ValueError):
-242 14 x = "s"
-244 15 boom(n)
-246 16 x = 3
-l 240 248
-250 13 with suppress(ValueError):
-252 17 return "?" if isinstance(x, str) else str(x + 1)
-268 18 return x
-f 223 269 11 a
-272 21 def b(x: int | None, n: int) -> int:
-284 22 if x is not None:
-285 23 with suppress(ValueError):
-293 24 x += boom(n)
-300 25 if n == 0:
-301 26 x = 100
-304 27 boom(n + 1)
-l 290 306
-308 23 with suppress(ValueError):
-309 28 return x + 1
-311 29 return 0
-f 273 312 21 b
-315 33 def logged(name: str) -> Iterator[str]:
-f 316 322 33 logged
-325 45 def c(n: int) -> int:
-338 46 with logged("c"):
-345 47 return boom(n) + 10
-l 342 349
-353 46 with logged("c"):
-f 326 358 45 c
-361 50 def d(n: int) -> int:
-375 51 with logged("d") as s:
-384 52 k = boom(n)
-l 379 387
-388 51 with logged("d") as s:
-389 53 return k + len(s)
-f 362 390 50 d
-393 1 from collections.abc import Iterator
-403 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-451 57 print(c(1), d(1))
-460 58 for f in (c, d):
-470 59 try:
-474 60 f(2)
-l 471 479
-483 62 print(repr(e), repr(e.__cause__))
-l 480 492
-493 59 try:
-f 394 496 1 <module>
-499 1 from collections.abc import Iterator
+29 34 try:
+38 37 print("value", e)
+51 38 raise RuntimeError(name) from e
+57 34 try:
+61 40 raise
+65 34 try:
+c 23 72 32 logged
+82 35 yield name
+c 76 94 32 logged
+109 34 try:
+117 42 print("end", name)
+123 34 try:
+c 98 132 32 logged
+174 5 def boom(n: int) -> int:
+178 6 if n > 1:
+180 7 raise ValueError("boom")
+183 8 return n
+f 175 184 5 boom
+187 11 def a(x: int | str, n: int) -> str:
+195 12 if isinstance(x, int):
+196 13 with suppress(ValueError):
+201 14 x = "s"
+203 15 boom(n)
+204 16 x = 3
+l 200 206
+208 13 with suppress(ValueError):
+210 17 return "?" if isinstance(x, str) else str(x + 1)
+221 18 return x
+f 188 222 11 a
+225 21 def b(x: int | None, n: int) -> int:
+232 22 if x is not None:
+233 23 with suppress(ValueError):
+239 24 x += boom(n)
+243 25 if n == 0:
+244 26 x = 100
+247 27 boom(n + 1)
+l 237 248
+250 23 with suppress(ValueError):
+251 28 return x + 1
+253 29 return 0
+f 226 254 21 b
+257 33 def logged(name: str) -> Iterator[str]:
+f 258 264 33 logged
+267 45 def c(n: int) -> int:
+277 46 with logged("c"):
+281 47 return boom(n) + 10
+l 279 284
+288 46 with logged("c"):
+f 268 291 45 c
+294 50 def d(n: int) -> int:
+305 51 with logged("d") as s:
+311 52 k = boom(n)
+l 307 313
+314 53 return k + len(s)
+f 295 315 50 d
+318 1 from collections.abc import Iterator
+329 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+353 57 print(c(1), d(1))
+356 58 for f in (c, d):
+364 59 try:
+366 60 f(2)
+l 365 369
+371 62 print(repr(e), repr(e.__cause__))
+l 370 376
+f 319 379 1 <module>
+383 1 from collections.abc import Iterator

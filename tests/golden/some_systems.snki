@@ -9,4 +9,4 @@ def told() -> str: may raise Exception, IndexError, RuntimeError, OverflowError,
 def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError, subprocess.SubprocessError, KeyboardInterrupt, BaseException, AttributeError, subprocess.TimeoutExpired, UnicodeEncodeError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError, subprocess.SubprocessError, KeyboardInterrupt, BaseException, AttributeError, subprocess.TimeoutExpired, UnicodeEncodeError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError, subprocess.SubprocessError, KeyboardInterrupt, BaseException, AttributeError, subprocess.TimeoutExpired, UnicodeEncodeError; may allocate
-cpp-interface 6fba64cb46aba1931e92094fe9542a37
+cpp-interface e84a74ee826461afc4b1afb6d2dce8f8

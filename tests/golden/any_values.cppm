@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::any_values {
 
+inline constexpr const char* snk_file_ = "any_values.py";
+
 // L6: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;

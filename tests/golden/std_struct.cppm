@@ -15,6 +15,8 @@ import struct_;
 
 export namespace snk::std_struct {
 
+inline constexpr const char* snk_file_ = "std_struct.py";
+
 inline snakehead::str prefix{};
 inline bool snk_h_set_prefix{};
 inline snakehead::str codes{};
@@ -35,7 +37,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_struct.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_struct.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_struct.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L2: import struct for prefix in ["", "@", "=", "<", ">", "!"]:

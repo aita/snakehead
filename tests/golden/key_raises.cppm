@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::key_raises {
 
+inline constexpr const char* snk_file_ = "key_raises.py";
+
 void note(snakehead::str s);
 
 // L55: class Quiet:
@@ -27,7 +29,8 @@ struct Quiet : snakehead::Object {
     // L56: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -64,7 +67,8 @@ SNK_SMALL void main();
 // key_raises.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (key_raises.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (key_raises.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L74: main()

@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::bytes_literals {
 
+inline constexpr const char* snk_file_ = "bytes_literals.py";
+
 // L10: @dataclass
 // L11: class Packet:
 struct Packet : snakehead::Object {
@@ -26,7 +28,7 @@ struct Packet : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::bytes head,
-               snakehead::bytes body = snakehead::bytes_literal<"\377\000\"\?\\">());
+            snakehead::bytes body = snakehead::bytes_literal<"\377\000\"\?\\">());
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -41,7 +43,8 @@ struct Packet : snakehead::Object {
 };
 
 inline snakehead::bytes MAGIC{};
-inline snakehead::dict<snakehead::bytes, snakehead::Int> TABLE = snakehead::dict<snakehead::bytes, snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::bytes, snakehead::Int> TABLE =
+        snakehead::dict<snakehead::bytes, snakehead::Int>::of_object(nullptr);
 
 // L16: def pick(k: int) -> bytes:
 SNK_SMALL snakehead::bytes pick(snakehead::Int k);
@@ -66,7 +69,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // bytes_literals.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (bytes_literals.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (bytes_literals.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L37: def main() -> None:

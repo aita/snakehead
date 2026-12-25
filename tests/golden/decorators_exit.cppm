@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::decorators_exit {
 
+inline constexpr const char* snk_file_ = "decorators_exit.py";
+
 bool none(snakehead::Any a);
 
 // L25: class Plain:
@@ -26,7 +28,7 @@ struct Plain : snakehead::Object {
     SNK_SMALL snakehead::Int enter_();
 
     bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-               snakehead::Traceback* c_given);
+            snakehead::Traceback* c_given);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -58,12 +60,11 @@ struct Logged : snakehead::Object {
 
     // L51: @log def __exit__(self, a: object, b: object, c: object) -> None:
     SNK_SMALL void snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::Any a,
-                                                                          snakehead::Any b,
-                                                                          snakehead::Any c);
+            snakehead::Any b, snakehead::Any c);
 
     // L51: log def __exit__(self, a: object, b: object, c: object) -> None:
     SNK_SMALL bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-                         snakehead::Traceback* c_given);
+            snakehead::Traceback* c_given);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -79,14 +80,15 @@ struct Typed : snakehead::Object {
     // L57: log def __enter__(self) -> int:
     SNK_SMALL snakehead::Int enter_();
 
-    // L61: @log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
+    // L61: @log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
+    //         TracebackType | None,) -> bool:
     bool snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const snakehead::Descriptor* a,
-                                                               snakehead::BaseException* b,
-                                                               snakehead::Traceback* c);
+            snakehead::BaseException* b, snakehead::Traceback* c);
 
-    // L61: log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
+    // L61: log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
+    //         TracebackType | None,) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-                         snakehead::Traceback* c);
+            snakehead::Traceback* c);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -110,7 +112,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // decorators_exit.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decorators_exit.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorators_exit.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L22: kept:

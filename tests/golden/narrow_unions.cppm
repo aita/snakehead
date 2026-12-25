@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::narrow_unions {
 
+inline constexpr const char* snk_file_ = "narrow_unions.py";
+
 // L7: class Base:
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -86,7 +88,8 @@ void main();
 // narrow_unions.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L89: main()

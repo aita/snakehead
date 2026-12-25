@@ -2,13 +2,12 @@ snakehead-sourcemap 1
 file uncaught_nul.cppm uncaught_nul.py
 file uncaught_nul.impl.cpp uncaught_nul.py
 18 2 def main() -> None:
-24 3 try:
-28 4 raise ValueError("a\x00z")
-l 25 30
-34 6 print(repr(str(e)), len(str(e)))
-l 31 53
-54 3 try:
-56 7 raise ValueError("a\x00z")
-f 19 58 2 main
-61 10 main()
-f 62 69 1 <module>
+23 3 try:
+25 4 raise ValueError("a\x00z")
+l 24 27
+29 6 print(repr(str(e)), len(str(e)))
+l 28 35
+37 7 raise ValueError("a\x00z")
+f 19 39 2 main
+42 10 main()
+f 43 47 1 <module>

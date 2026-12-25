@@ -20,71 +20,47 @@ import snakehead_sys;
 namespace snk::std_sys {
 
 // L7: def leave(how: Callable[[int | str | None], None]) -> None:
-SNK_SMALL void leave(snakehead::fn<void(std::variant<snakehead::Int, snakehead::str,
-                                        std::monostate>)> how)
+SNK_SMALL void leave(
+        snakehead::fn<void(std::variant<snakehead::Int, snakehead::str, std::monostate>)> how)
 {
-    static constexpr snakehead::Function fn_{"leave", "std_sys.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(how));
-    snakehead::shadow::root<0>(snk_roots_, how);
+    SNK_DEF("leave", 7, void);  SNK_ROOTS(how);
+
     how(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 3});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+            SNK_DROP(how); SNK_CHECK_GC(8);
 }
 
 // L11: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_sys.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    snakehead::print(::snk::snakehead_sys::_sys_platform == "linux" || ::snk::snakehead_sys::_sys_platform == "darwin" || ::snk::snakehead_sys::_sys_platform == "win32" || ::snk::snakehead_sys::_sys_platform == "emscripten",
-                     ::snk::snakehead_sys::_sys_byteorder, ::snk::snakehead_sys::_sys_maxunicode,
-                     ::snk::snakehead_sys::_sys_getdefaultencoding());
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 11, void);
+    SNK_ROOTS((std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_1);
+
+    snakehead::print(::snk::snakehead_sys::_sys_platform == "linux" ||
+            ::snk::snakehead_sys::_sys_platform == "darwin" ||
+            ::snk::snakehead_sys::_sys_platform == "win32" ||
+            ::snk::snakehead_sys::_sys_platform == "emscripten",
+            ::snk::snakehead_sys::_sys_byteorder, ::snk::snakehead_sys::_sys_maxunicode,
+            ::snk::snakehead_sys::_sys_getdefaultencoding());  SNK_CHECK_GC(12);
     snakehead::print(::snk::snakehead_sys::_sys_float_info->epsilon,
-                     ::snk::snakehead_sys::_sys_float_info->max,
-                     ::snk::snakehead_sys::_sys_float_info->min,
-                     ::snk::snakehead_sys::_sys_float_info->dig,
-                     ::snk::snakehead_sys::_sys_float_info->mant_dig);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+            ::snk::snakehead_sys::_sys_float_info->max, ::snk::snakehead_sys::_sys_float_info->min,
+            ::snk::snakehead_sys::_sys_float_info->dig,
+            ::snk::snakehead_sys::_sys_float_info->mant_dig);  SNK_CHECK_GC(13);
     // L14: print(sys.float_info)
-    snakehead::str _str_1 = ::snk::snakehead_sys::_sys_float_info->str_();
-    SNK_CHECK(14);
-    snakehead::print(_str_1);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    snakehead::print("new", 3, 14, false);
-    snakehead::shadow::safe_point();
+    snakehead::str _str_1 = ::snk::snakehead_sys::_sys_float_info->str_();  SNK_CHECK(14);
+    snakehead::print(_str_1);  SNK_CHECK_GC(14);
+    snakehead::print("new", 3, 14, false);  SNK_GC();
     if (::snk::snakehead_sys::_sys_platform == "win32") {
-        snakehead::print_with(" ", "", snakehead::str("windows").slice(0, 0));
-        SNK_CHECK(18);
-        snakehead::shadow::safe_point();
+        snakehead::print_with(" ", "", snakehead::str("windows").slice(0, 0));  SNK_CHECK_GC(18);
     }
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::std_sys::leave(::snk::snakehead_sys::_sys_exit);
-            SNK_CHECK(20);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            SNK_FRAME(void);
-            // L22: print("exit", e.code)
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 = snakehead::exception_code(e);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-            snakehead::print("exit", ::snk::std_sys::union_text_(tmp_1));
-            snakehead::shadow::unroot<0>(snk_roots_);
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_TRY {
+        ::snk::std_sys::leave(::snk::snakehead_sys::_sys_exit);  SNK_CHECK(20);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        // L22: print("exit", e.code)
+        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 =
+                snakehead::exception_code(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+        snakehead::print("exit", ::snk::std_sys::union_text_(tmp_1));
+                SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+    } SNK_END_TRY
     // L23: sys.exit(0)
     SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(0))), 23);
 }
@@ -92,16 +68,15 @@ void main()
 // std_sys.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_sys.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::snakehead_sys::snk_h_init();
-    snakehead::shadow::safe_point();
-    ::snk::std_sys::main();
-    SNK_CHECK(26);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+
+    ::snk::std_sys::main();  SNK_CHECK(26);
 }
 
-// The module's initialisation (std_sys.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_sys.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -115,12 +90,14 @@ void snk_h_init()
     }
 }
 
-// L1: """sys: platform, float_info, version_info and exit as a value.""" import sys from collections.abc import Callable def leave(how: Callable[[int | str | None], None]) -> None:
+// L1: """sys: platform, float_info, version_info and exit as a value.""" import sys from
+//         collections.abc import Callable def leave(how: Callable[[int | str | None], None]) ->
+//         None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_sys::snk_h_init();
-    SNK_CHECK(1);
+
+    ::snk::std_sys::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::std_sys

@@ -3,4 +3,4 @@ module std_keyword (std_keyword.py)
 imports keyword
 def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 08d13e47c83ef26df453665450f8e992
+cpp-interface c60feb8f8e5f721eb38f3d0987e37a14

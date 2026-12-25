@@ -21,14 +21,10 @@ namespace snk::std_csv {
 // L6: def __init__(self) -> None:
 SNK_SMALL void Out::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_csv.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+
     parts = snakehead::stored<snakehead::list<snakehead::str>>(this,
-                                                               snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
+            snakehead::list<snakehead::str>());  SNK_GC();
 }
 
 // L9: def write(self, s: str) -> int:
@@ -38,345 +34,213 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     return snakehead::len(s);
 }
 
-void Out::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->parts);
-}
-
-const snakehead::GcType Out::gc_type{sizeof(Out), &snakehead::trace_object<Out>, nullptr, false, 0,
-                                     &Out::descriptor};
-const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Out"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Out>};
-
 // L18: def read() -> None:
 void read()
 {
-    static constexpr snakehead::Function fn_{"read", "std_csv.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("read", 18, void);
+
     snakehead::list<snakehead::str> row = snakehead::unset<snakehead::list<snakehead::str>>();
+            SNK_ROOTS(row, (::snk::csv::Reader*) reader_1,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
+                    (::snk::csv::Reader*) r,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_2,
+                    (::snk::csv::Reader*) reader_2,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_3,
+                    (::snk::csv::Reader*) reader_3,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_4,
+                    (snakehead::list<snakehead::list<snakehead::str>>) snk_h_comp_29_15,
+                    (snakehead::list<snakehead::str>) snk_h_elt_29_15,
+                    (::snk::csv::Reader*) reader_4,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5,
+                    (snakehead::list<snakehead::list<snakehead::str>>) snk_h_comp_29_43,
+                    (snakehead::list<snakehead::str>) snk_h_elt_29_43,
+                    (::snk::csv::Reader*) reader_5,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_6,
+                    (snakehead::shadow::ErasedWide) snk_held_24,
+                    (snakehead::list<snakehead::str>) bad,
+                    (snakehead::list<snakehead::list<snakehead::str>>) snk_h_comp_32_23,
+                    (snakehead::list<snakehead::str>) snk_h_elt_32_23,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_7);
     // L19: for row in csv.reader(LINES):
     //          print(row)
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, ::snk::csv::Reader*,
-              ::snk::csv::Reader_Zusnk_iterate*, ::snk::csv::Reader*,
-              ::snk::csv::Reader_Zusnk_iterate*, ::snk::csv::Reader*,
-              ::snk::csv::Reader_Zusnk_iterate*, ::snk::csv::Reader*,
-              ::snk::csv::Reader_Zusnk_iterate*, snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<snakehead::str>, ::snk::csv::Reader*,
-              ::snk::csv::Reader_Zusnk_iterate*, snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<snakehead::str>, ::snk::csv::Reader*,
-              ::snk::csv::Reader_Zusnk_iterate*, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<snakehead::str>, ::snk::csv::Reader_Zusnk_iterate*);
-    snakehead::shadow::root<0>(snk_roots_, row);
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(snakehead::iter_list(::snk::std_csv::LINES),
-                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                      snakehead::str>{std::in_place_index<1>, "excel"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<1>(snk_roots_, reader_1);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_1->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<2>(snk_roots_, Reader_snk_iterate_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    while (Reader_snk_iterate_1->snk_h_next(row)) {
-        snakehead::shadow::root<0>(snk_roots_, row);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(19);
-        snakehead::print(row);
-        snakehead::shadow::root<0>(snk_roots_, row);
-        SNK_CHECK(20);
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader_1); SNK_CHECK_GC(19);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_1->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_1); SNK_DROP(reader_1);
+    while (Reader_snk_iterate_1->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(19);
+        snakehead::print(row);  SNK_KEEP(row); SNK_CHECK(20);
     }
-    snakehead::shadow::root<0>(snk_roots_, row);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(19);
+            SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_1); SNK_CHECK(19);
     ::snk::csv::Reader* r = ::snk::csv::reader(snakehead::iter_list(::snk::std_csv::LINES),
-                                               std::variant<::snk::csv::_core::Dialect*,
-                                               snakehead::str>{std::in_place_index<1>, "excel"},
-                                               std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<0>, ""},
-                                               std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<0>, "\\"},
-                                               std::variant<bool,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<bool,
-                                               std::monostate>{std::in_place_index<0>, true},
-                                               std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<snakehead::Int,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<bool,
-                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<3>(snk_roots_, r);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\\"},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<0>, true},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(r); SNK_CHECK_GC(21);
     // L22: print(next(r))
-    snakehead::list<snakehead::str> _next_1 = r->snk_u_ZuZunext_Zu();
-    SNK_CHECK(22);
-    snakehead::print(_next_1);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_2 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(r->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<4>(snk_roots_, Reader_snk_iterate_2);
-    while (Reader_snk_iterate_2->snk_h_next(row)) {
-        snakehead::shadow::root<0>(snk_roots_, row);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(23);
-        snakehead::print(row);
-        snakehead::shadow::root<0>(snk_roots_, row);
-        SNK_CHECK(24);
+    snakehead::list<snakehead::str> _next_1 = r->snk_u_ZuZunext_Zu();  SNK_CHECK(22);
+    snakehead::print(_next_1);  SNK_CHECK_GC(22);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_2 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(r->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_2);
+    while (Reader_snk_iterate_2->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(23);
+        snakehead::print(row);  SNK_KEEP(row); SNK_CHECK(24);
     }
-    snakehead::shadow::root<0>(snk_roots_, row);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(23);
+            SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_2); SNK_CHECK(23);
     // L25: for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
     //          print(row)
-    ::snk::csv::Reader* reader_2 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a\tb\t'c d'"}),
-                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                      snakehead::str>{std::in_place_index<1>, "excel"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, "\t"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, "'"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<5>(snk_roots_, reader_2);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_3 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_2->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<6>(snk_roots_, Reader_snk_iterate_3);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    while (Reader_snk_iterate_3->snk_h_next(row)) {
-        snakehead::shadow::root<0>(snk_roots_, row);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(25);
-        snakehead::print(row);
-        snakehead::shadow::root<0>(snk_roots_, row);
-        SNK_CHECK(26);
+    ::snk::csv::Reader* reader_2 = ::snk::csv::reader(
+            snakehead::iter_list(snakehead::list<snakehead::str>{"a\tb\t'c d'"}),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\t"},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "'"},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader_2); SNK_CHECK_GC(25);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_3 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_2->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_3); SNK_DROP(reader_2);
+    while (Reader_snk_iterate_3->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(25);
+        snakehead::print(row);  SNK_KEEP(row); SNK_CHECK(26);
     }
-    snakehead::shadow::root<0>(snk_roots_, row);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(25);
+            SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_3); SNK_CHECK(25);
     // L27: for row in csv.reader(["a|b"], "unix", delimiter="|"):
     //          print(row)
-    ::snk::csv::Reader* reader_3 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a|b"}),
-                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                      snakehead::str>{std::in_place_index<1>, "unix"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, "|"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<7>(snk_roots_, reader_3);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_4 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_3->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<8>(snk_roots_, Reader_snk_iterate_4);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    while (Reader_snk_iterate_4->snk_h_next(row)) {
-        snakehead::shadow::root<0>(snk_roots_, row);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(27);
-        snakehead::print(row);
-        snakehead::shadow::root<0>(snk_roots_, row);
-        SNK_CHECK(28);
+    ::snk::csv::Reader* reader_3 = ::snk::csv::reader(
+            snakehead::iter_list(snakehead::list<snakehead::str>{"a|b"}),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "unix"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "|"},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader_3); SNK_CHECK_GC(27);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_4 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_3->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_4); SNK_DROP(reader_3);
+    while (Reader_snk_iterate_4->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(27);
+        snakehead::print(row);  SNK_KEEP(row); SNK_CHECK(28);
     }
-    snakehead::shadow::root<0>(snk_roots_, row);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(27);
+            SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_4, row); SNK_CHECK(27);
     // L29: print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_29_15;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_29_15);
-    snakehead::list<snakehead::str> snk_h_elt_29_15 = snakehead::unset<snakehead::list<snakehead::str>>();
-    snakehead::shadow::root<10>(snk_roots_, snk_h_elt_29_15);
+    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_29_15;  SNK_KEEP(snk_h_comp_29_15);
+    snakehead::list<snakehead::str> snk_h_elt_29_15 =
+            snakehead::unset<snakehead::list<snakehead::str>>();  SNK_KEEP(snk_h_elt_29_15);
     // L29: csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
-    ::snk::csv::Reader* reader_4 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a,\"b"}),
-                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                      snakehead::str>{std::in_place_index<1>, "excel"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<11>(snk_roots_, reader_4);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_5 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_4->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<12>(snk_roots_, Reader_snk_iterate_5);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    ::snk::csv::Reader* reader_4 = ::snk::csv::reader(
+            snakehead::iter_list(snakehead::list<snakehead::str>{"a,\"b"}),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader_4); SNK_CHECK_GC(29);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_5 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_4->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_5); SNK_DROP(reader_4);
     while (Reader_snk_iterate_5->snk_h_next(snk_h_elt_29_15)) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_elt_29_15);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(29);
+                SNK_KEEP(snk_h_elt_29_15); SNK_GC_POLL(29);
         snk_h_comp_29_15.append(snk_h_elt_29_15);
     }
-    snakehead::shadow::root<10>(snk_roots_, snk_h_elt_29_15);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(29);
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_29_43;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_29_43);
-    snakehead::list<snakehead::str> snk_h_elt_29_43 = snakehead::unset<snakehead::list<snakehead::str>>();
-    snakehead::shadow::root<14>(snk_roots_, snk_h_elt_29_43);
+            SNK_KEEP(snk_h_elt_29_15); SNK_DROP(Reader_snk_iterate_5, snk_h_elt_29_15);
+            SNK_CHECK(29);
+    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_29_43;  SNK_KEEP(snk_h_comp_29_43);
+    snakehead::list<snakehead::str> snk_h_elt_29_43 =
+            snakehead::unset<snakehead::list<snakehead::str>>();  SNK_KEEP(snk_h_elt_29_43);
     // L29: csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
-    ::snk::csv::Reader* reader_5 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"a,b"}),
-                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                      snakehead::str>{std::in_place_index<1>, "excel"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_NONE},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<15>(snk_roots_, reader_5);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_6 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_5->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<16>(snk_roots_, Reader_snk_iterate_6);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    ::snk::csv::Reader* reader_5 = ::snk::csv::reader(
+            snakehead::iter_list(snakehead::list<snakehead::str>{"a,b"}),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            ::snk::csv::_core::QUOTE_NONE},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader_5); SNK_CHECK_GC(29);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_6 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_5->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_6); SNK_DROP(reader_5);
     while (Reader_snk_iterate_6->snk_h_next(snk_h_elt_29_43)) {
-        snakehead::shadow::root<14>(snk_roots_, snk_h_elt_29_43);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(29);
+                SNK_KEEP(snk_h_elt_29_43); SNK_GC_POLL(29);
         snk_h_comp_29_43.append(snk_h_elt_29_43);
     }
-    snakehead::shadow::root<14>(snk_roots_, snk_h_elt_29_43);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(29);
+            SNK_KEEP(snk_h_elt_29_43); SNK_DROP(Reader_snk_iterate_6, snk_h_elt_29_43);
+            SNK_CHECK(29);
     snakehead::print(snk_h_comp_29_15, snk_h_comp_29_43);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_29_15);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_29_43);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_29_15, snk_h_comp_29_43);
+            SNK_DROP(snk_h_comp_29_15, snk_h_comp_29_43); SNK_CHECK_GC(29);
     {
-        auto&& snk_held_24 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"\"a\"b"},
-                                                                              snakehead::list<snakehead::str>{"\"abc"}};
-        snakehead::shadow::root<17>(snk_roots_, snk_held_24);
-        for (snakehead::list<snakehead::str> bad : snk_held_24) {
-            snakehead::shadow::root<18>(snk_roots_, bad);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(30);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L32: print(list(csv.reader(bad, strict=True)))
-                    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_32_23;
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_comp_32_23);
-                    snakehead::list<snakehead::str> snk_h_elt_32_23 = snakehead::unset<snakehead::list<snakehead::str>>();
-                    snakehead::shadow::root<20>(snk_roots_, snk_h_elt_32_23);
-                    // L32: csv.reader(bad, strict=True)))
-                    ::snk::csv::Reader* reader_6 = ::snk::csv::reader(snakehead::iter_list(bad),
-                                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                                      snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                      std::variant<snakehead::str,
-                                                                      std::monostate>{std::in_place_index<1>},
-                                                                      std::variant<snakehead::str,
-                                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                                      std::variant<snakehead::str,
-                                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                                      std::variant<bool,
-                                                                      std::monostate>{std::in_place_index<1>},
-                                                                      std::variant<bool,
-                                                                      std::monostate>{std::in_place_index<1>},
-                                                                      std::variant<snakehead::str,
-                                                                      std::monostate>{std::in_place_index<1>},
-                                                                      std::variant<snakehead::Int,
-                                                                      std::monostate>{std::in_place_index<1>},
-                                                                      std::variant<bool,
-                                                                      std::monostate>{std::in_place_index<0>, true});
-                    snakehead::shadow::root<18>(snk_roots_, bad);
-                    SNK_CHECK(32);
-                    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_7 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_6->snk_u_ZuZuiter_Zu());
-                    snakehead::shadow::root<21>(snk_roots_, Reader_snk_iterate_7);
-                    while (Reader_snk_iterate_7->snk_h_next(snk_h_elt_32_23)) {
-                        snakehead::shadow::root<20>(snk_roots_, snk_h_elt_32_23);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(32);
-                        snk_h_comp_32_23.append(snk_h_elt_32_23);
-                    }
-                    snakehead::shadow::root<20>(snk_roots_, snk_h_elt_32_23);
-                    snakehead::shadow::unroot<21>(snk_roots_);
-                    snakehead::shadow::unroot<20>(snk_roots_);
-                    SNK_CHECK(32);
-                    snakehead::print(snk_h_comp_32_23);
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_comp_32_23);
-                    snakehead::shadow::unroot<19>(snk_roots_);
-                    SNK_CHECK(32);
-                },
-                snakehead::except<::snk::csv::_core::Error>([&](::snk::csv::_core::Error* e) {
-                    SNK_FRAME(void);
-                    // L34: print(e)
-                    snakehead::str tmp_1 = snakehead::exception_str(e);
-                    SNK_CHECK(34);
-                    snakehead::print(tmp_1);
-                    SNK_CHECK(34);
-                }));
-            SNK_PASS
+        auto&& snk_held_24 = snakehead::list<snakehead::list<snakehead::str>>{
+                snakehead::list<snakehead::str>{"\"a\"b"},
+                snakehead::list<snakehead::str>{"\"abc"}};  SNK_KEEP(snk_held_24);
+        for (snakehead::list<snakehead::str> bad : snk_held_24) {  SNK_KEEP(bad); SNK_GC_POLL(30);
+            SNK_TRY {
+                // L32: print(list(csv.reader(bad, strict=True)))
+                snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_32_23;
+                        SNK_KEEP(snk_h_comp_32_23);
+                snakehead::list<snakehead::str> snk_h_elt_32_23 =
+                        snakehead::unset<snakehead::list<snakehead::str>>();
+                        SNK_KEEP(snk_h_elt_32_23);
+                // L32: csv.reader(bad, strict=True)))
+                ::snk::csv::Reader* reader_6 =
+                        ::snk::csv::reader(snakehead::iter_list(bad),
+                        std::variant<::snk::csv::_core::Dialect*, snakehead::str>{
+                        std::in_place_index<1>, "excel"},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                        std::variant<bool, std::monostate>{std::in_place_index<1>},
+                        std::variant<bool, std::monostate>{std::in_place_index<1>},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                        std::variant<bool, std::monostate>{std::in_place_index<0>, true});
+                        SNK_KEEP(bad); SNK_CHECK(32);
+                ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_7 =
+                        snakehead::make<::snk::csv::Reader_Zusnk_iterate>(
+                        reader_6->snk_u_ZuZuiter_Zu());  SNK_KEEP(Reader_snk_iterate_7);
+                while (Reader_snk_iterate_7->snk_h_next(snk_h_elt_32_23)) {
+                            SNK_KEEP(snk_h_elt_32_23); SNK_GC_POLL(32);
+                    snk_h_comp_32_23.append(snk_h_elt_32_23);
+                }
+                        SNK_KEEP(snk_h_elt_32_23); SNK_DROP(Reader_snk_iterate_7, snk_h_elt_32_23);
+                        SNK_CHECK(32);
+                snakehead::print(snk_h_comp_32_23);
+                        SNK_KEEP(snk_h_comp_32_23); SNK_DROP(snk_h_comp_32_23); SNK_CHECK(32);
+            } SNK_EXCEPT(::snk::csv::_core::Error, e) {
+                // L34: print(e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(34);
+                snakehead::print(tmp_1);  SNK_CHECK(34);
+            } SNK_END_TRY
         }
     }
 }
@@ -384,477 +248,284 @@ void read()
 // L37: def write() -> None:
 void write()
 {
-    static constexpr snakehead::Function fn_{"write", "std_csv.py", 37};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Out*, ::snk::csv::_writer::Writer*, snakehead::list<snakehead::Any>,
-              snakehead::shadow::ErasedWide, snakehead::Int, ::snk::csv::_writer::Writer*,
-              ::snk::csv::_writer::Writer*, ::snk::csv::_writer::Writer*,
-              ::snk::csv::_writer::Writer*, ::snk::csv::_writer::Writer*,
-              snakehead::shadow::ErasedWide, snakehead::str, ::snk::csv::_writer::Writer*,
-              snakehead::str);
-    Out* out_ = snakehead::init_rooted(snakehead::make<Out>());
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    ::snk::csv::_writer::Writer* w = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                 std::variant<::snk::csv::_core::Dialect*,
-                                                                 snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<1>},
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<0>, ""},
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<0>, ""},
-                                                                 std::variant<bool,
-                                                                 std::monostate>{std::in_place_index<1>},
-                                                                 std::variant<bool,
-                                                                 std::monostate>{std::in_place_index<1>},
-                                                                 std::variant<snakehead::str,
-                                                                 std::monostate>{std::in_place_index<1>},
-                                                                 std::variant<snakehead::Int,
-                                                                 std::monostate>{std::in_place_index<1>},
-                                                                 std::variant<bool,
-                                                                 std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<1>(snk_roots_, w);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    w->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a")),
-                                                               snakehead::box(snakehead::str("b,c")),
-                                                               snakehead::box(snakehead::str("d\"e")),
-                                                               snakehead::box(snakehead::str("f\ng")),
-                                                               snakehead::box(snakehead::str(""))}));
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
-    w->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("x")),
-                                                               snakehead::box(snakehead::Int(1)),
-                                                               snakehead::box(2.5),
-                                                               snakehead::Any(),
-                                                               snakehead::box(true)}));
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+    SNK_DEF("write", 37, void);
+    SNK_ROOTS((Out*) out_, (::snk::csv::_writer::Writer*) w,
+            (snakehead::list<snakehead::Any>) mixed, (snakehead::shadow::ErasedWide) snk_held_25,
+            (snakehead::Int) quoting, (::snk::csv::_writer::Writer*) writer_1,
+            (::snk::csv::_writer::Writer*) writer_2, (::snk::csv::_writer::Writer*) writer_3,
+            (::snk::csv::_writer::Writer*) writer_4, (::snk::csv::_writer::Writer*) writer_5,
+            (snakehead::shadow::ErasedWide) snk_held_26, (snakehead::str) part,
+            (::snk::csv::_writer::Writer*) writer_6, (snakehead::str) tmp_1);
+
+    Out* out_ = snakehead::init_rooted(snakehead::make<Out>());  SNK_KEEP(out_); SNK_CHECK_GC(38);
+    ::snk::csv::_writer::Writer* w =
+            ::snk::csv::_writer::writer(snakehead::box(out_),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(w, out_); SNK_CHECK_GC(39);
+    w->writerow(
+            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a")),
+            snakehead::box(snakehead::str("b,c")), snakehead::box(snakehead::str("d\"e")),
+            snakehead::box(snakehead::str("f\ng")), snakehead::box(snakehead::str(""))}));
+            SNK_CHECK_GC(40);
+    w->writerow(
+            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("x")),
+            snakehead::box(snakehead::Int(1)), snakehead::box(2.5), snakehead::Any(),
+            snakehead::box(true)}));  SNK_CHECK_GC(41);
     w->writerow(snakehead::box(std::pair<snakehead::str, snakehead::Int>{"t", 2}));
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
+            SNK_CHECK_GC(42);
     snakehead::list<snakehead::Any> mixed{snakehead::box(snakehead::str("Alice")),
-                                          snakehead::box(snakehead::Int(30))};
-    snakehead::shadow::root<2>(snk_roots_, mixed);
-    snakehead::shadow::safe_point();
-    w->writerow(snakehead::box(mixed));
-    snakehead::shadow::root<2>(snk_roots_, mixed);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    w->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str(""))}));
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    w->writerow(snakehead::box(snakehead::list<snakehead::Any>()));
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::list<snakehead::str>> table{snakehead::list<snakehead::str>{"1", "2"},
-                                                           snakehead::list<snakehead::str>{"3", " 4 "}};
-    w->writerows(table);
-    SNK_CHECK(48);
+            snakehead::box(snakehead::Int(30))};  SNK_KEEP(mixed); SNK_GC();
+    w->writerow(snakehead::box(mixed));  SNK_KEEP(mixed); SNK_CHECK_GC(44);
+    w->writerow(
+            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str(""))}));
+            SNK_CHECK_GC(45);
+    w->writerow(snakehead::box(snakehead::list<snakehead::Any>()));  SNK_CHECK_GC(46);
+    snakehead::list<snakehead::list<snakehead::str>> table{
+            snakehead::list<snakehead::str>{"1", "2"}, snakehead::list<snakehead::str>{"3", " 4 "}};
+    w->writerows(table);  SNK_CHECK(48);
     {
         auto&& snk_held_25 = snakehead::list<snakehead::Int>{::snk::csv::_core::QUOTE_ALL,
-                                                             ::snk::csv::_core::QUOTE_NONNUMERIC,
-                                                             ::snk::csv::_core::QUOTE_STRINGS,
-                                                             ::snk::csv::_core::QUOTE_NOTNULL};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_25);
-        for (snakehead::Int quoting : snk_held_25) {
-            snakehead::shadow::root<4>(snk_roots_, quoting);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(49);
-            // L50: csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0, None])
-            ::snk::csv::_writer::Writer* writer_1 = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                                std::variant<::snk::csv::_core::Dialect*,
-                                                                                snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<0>, ""},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<0>, ""},
-                                                                                std::variant<bool,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<bool,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<0>, ";"},
-                                                                                std::variant<snakehead::Int,
-                                                                                std::monostate>{std::in_place_index<0>, quoting},
-                                                                                std::variant<bool,
-                                                                                std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::root<5>(snk_roots_, writer_1);
-            snakehead::shadow::root<0>(snk_roots_, out_);
-            SNK_CHECK(50);
-            writer_1->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("s")),
-                                                                              snakehead::box(snakehead::Int(1)),
-                                                                              snakehead::box(2.0),
-                                                                              snakehead::Any()}));
-            snakehead::shadow::unroot<5>(snk_roots_);
-            SNK_CHECK(50);
+                ::snk::csv::_core::QUOTE_NONNUMERIC, ::snk::csv::_core::QUOTE_STRINGS,
+                ::snk::csv::_core::QUOTE_NOTNULL};  SNK_KEEP(snk_held_25);
+        for (snakehead::Int quoting : snk_held_25) {  SNK_KEEP(quoting); SNK_GC_POLL(49);
+            // L50: csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0,
+            //         None])
+            ::snk::csv::_writer::Writer* writer_1 =
+                    ::snk::csv::_writer::writer(snakehead::box(out_),
+                    std::variant<::snk::csv::_core::Dialect*, snakehead::str>{
+                    std::in_place_index<1>, "excel"},
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                    std::variant<bool, std::monostate>{std::in_place_index<1>},
+                    std::variant<bool, std::monostate>{std::in_place_index<1>},
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ";"},
+                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, quoting},
+                    std::variant<bool, std::monostate>{std::in_place_index<1>});
+                    SNK_KEEP(writer_1, out_); SNK_CHECK(50);
+            writer_1->writerow(snakehead::box(
+                    snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("s")),
+                    snakehead::box(snakehead::Int(1)), snakehead::box(2.0), snakehead::Any()}));
+                    SNK_DROP(writer_1); SNK_CHECK(50);
         }
     }
     // L51: csv.writer(out, quoting=csv.QUOTE_NONE, escapechar="\\").writerow(["a,b", 'c"d'])
-    ::snk::csv::_writer::Writer* writer_2 = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                        std::variant<::snk::csv::_core::Dialect*,
-                                                                        snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, ""},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, "\\"},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_NONE},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<6>(snk_roots_, writer_2);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    writer_2->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a,b")),
-                                                                      snakehead::box(snakehead::str("c\"d"))}));
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
+    ::snk::csv::_writer::Writer* writer_2 =
+            ::snk::csv::_writer::writer(snakehead::box(out_),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\\"},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            ::snk::csv::_core::QUOTE_NONE},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(writer_2, out_); SNK_CHECK_GC(51);
+    writer_2->writerow(snakehead::box(
+            snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a,b")),
+            snakehead::box(snakehead::str("c\"d"))}));  SNK_DROP(writer_2); SNK_CHECK_GC(51);
     // L52: csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
-    ::snk::csv::_writer::Writer* writer_3 = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                        std::variant<::snk::csv::_core::Dialect*,
-                                                                        snakehead::str>{std::in_place_index<1>, "excel-tab"},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, ""},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, ""},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<7>(snk_roots_, writer_3);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    writer_3->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a\tb")),
-                                                                      snakehead::box(snakehead::str("c"))}));
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+    ::snk::csv::_writer::Writer* writer_3 =
+            ::snk::csv::_writer::writer(snakehead::box(out_),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel-tab"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(writer_3, out_); SNK_CHECK_GC(52);
+    writer_3->writerow(snakehead::box(
+            snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a\tb")),
+            snakehead::box(snakehead::str("c"))}));  SNK_DROP(writer_3); SNK_CHECK_GC(52);
     // L53: csv.writer(out, "unix").writerow(["a", "b"])
-    ::snk::csv::_writer::Writer* writer_4 = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                        std::variant<::snk::csv::_core::Dialect*,
-                                                                        snakehead::str>{std::in_place_index<1>, "unix"},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, ""},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, ""},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<8>(snk_roots_, writer_4);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    writer_4->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a")),
-                                                                      snakehead::box(snakehead::str("b"))}));
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
+    ::snk::csv::_writer::Writer* writer_4 =
+            ::snk::csv::_writer::writer(snakehead::box(out_),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "unix"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(writer_4, out_); SNK_CHECK_GC(53);
+    writer_4->writerow(snakehead::box(
+            snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a")),
+            snakehead::box(snakehead::str("b"))}));  SNK_DROP(writer_4); SNK_CHECK_GC(53);
     // L54: csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
-    ::snk::csv::_writer::Writer* writer_5 = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                        std::variant<::snk::csv::_core::Dialect*,
-                                                                        snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, ""},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, "!"},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<0>, false},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<snakehead::Int,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        std::variant<bool,
-                                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<9>(snk_roots_, writer_5);
-    snakehead::shadow::root<0>(snk_roots_, out_);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
-    writer_5->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("q\"q"))}));
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+    ::snk::csv::_writer::Writer* writer_5 =
+            ::snk::csv::_writer::writer(snakehead::box(out_),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "!"},
+            std::variant<bool, std::monostate>{std::in_place_index<0>, false},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(writer_5, out_); SNK_CHECK_GC(54);
+    writer_5->writerow(snakehead::box(
+            snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("q\"q"))}));
+            SNK_DROP(writer_5); SNK_CHECK_GC(54);
     {
-        auto&& snk_held_26 = out_->parts;
-        snakehead::shadow::root<10>(snk_roots_, snk_held_26);
-        for (snakehead::str part : snk_held_26) {
-            snakehead::shadow::root<11>(snk_roots_, part);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(55);
-            snakehead::print(snakehead::repr(part));
-            snakehead::shadow::root<11>(snk_roots_, part);
-            SNK_CHECK(56);
+        auto&& snk_held_26 = out_->parts;  SNK_KEEP(snk_held_26);
+        for (snakehead::str part : snk_held_26) {  SNK_KEEP(part); SNK_GC_POLL(55);
+            snakehead::print(snakehead::repr(part));  SNK_KEEP(part); SNK_CHECK(56);
         }
     }
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L58: csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
-            ::snk::csv::_writer::Writer* writer_6 = ::snk::csv::_writer::writer(snakehead::box(out_),
-                                                                                std::variant<::snk::csv::_core::Dialect*,
-                                                                                snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<0>, ""},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<0>, ""},
-                                                                                std::variant<bool,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<bool,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<snakehead::str,
-                                                                                std::monostate>{std::in_place_index<1>},
-                                                                                std::variant<snakehead::Int,
-                                                                                std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_NONE},
-                                                                                std::variant<bool,
-                                                                                std::monostate>{std::in_place_index<1>});
-            snakehead::shadow::root<12>(snk_roots_, writer_6);
-            snakehead::shadow::root<0>(snk_roots_, out_);
-            SNK_CHECK(58);
-            snakehead::shadow::safe_point();
-            writer_6->writerow(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a,b"))}));
-            snakehead::shadow::unroot<12>(snk_roots_);
-            SNK_CHECK(58);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<::snk::csv::_core::Error>([&](::snk::csv::_core::Error* e) {
-            SNK_FRAME(void);
-            // L60: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<13>(snk_roots_, tmp_1);
-            SNK_CHECK(60);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<13>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(60);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_TRY {
+        // L58: csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
+        ::snk::csv::_writer::Writer* writer_6 =
+                ::snk::csv::_writer::writer(snakehead::box(out_),
+                std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+                "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                std::variant<bool, std::monostate>{std::in_place_index<1>},
+                std::variant<bool, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                ::snk::csv::_core::QUOTE_NONE},
+                std::variant<bool, std::monostate>{std::in_place_index<1>});
+                SNK_KEEP(writer_6, out_); SNK_CHECK_GC(58);
+        writer_6->writerow(snakehead::box(
+                snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a,b"))}));
+                SNK_DROP(writer_6); SNK_CHECK_GC(58);
+    } SNK_EXCEPT(::snk::csv::_core::Error, e) {
+        // L60: print(e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+    } SNK_END_TRY
 }
 
 // L63: def dicts() -> None:
 void dicts()
 {
-    static constexpr snakehead::Function fn_{"dicts", "std_csv.py", 63};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::csv::DictWriter>,
-              snakehead::stack<::snk::csv::DictWriter>, ::snk::csv::DictReader*,
-              snakehead::dict<snakehead::str, snakehead::str>,
-              ::snk::csv::DictReader_Zusnk_iterate*, snakehead::str, snakehead::str, snakehead::str,
-              Out*, ::snk::csv::DictWriter*, snakehead::str, ::snk::csv::DictWriter*);
-    snakehead::stack<::snk::csv::DictWriter> dictwriter_obj;
-    snakehead::shadow::root<0>(snk_roots_, dictwriter_obj);
-    snakehead::stack<::snk::csv::DictWriter> dictwriter_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, dictwriter_obj_1);
-    ::snk::csv::DictReader* reader = snakehead::init_rooted(snakehead::make<::snk::csv::DictReader>(),
-                                                            snakehead::iter_list(snakehead::list<snakehead::str>{"name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"}),
-                                                            std::variant<snakehead::list<snakehead::str>,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<snakehead::str,
-                                                            std::monostate>{std::in_place_index<0>, "?"},
-                                                            std::variant<::snk::csv::_core::Dialect*,
-                                                            snakehead::str>{std::in_place_index<1>, "excel"},
-                                                            std::variant<snakehead::str,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<snakehead::str,
-                                                            std::monostate>{std::in_place_index<0>, ""},
-                                                            std::variant<snakehead::str,
-                                                            std::monostate>{std::in_place_index<0>, ""},
-                                                            std::variant<bool,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<bool,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<snakehead::str,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<snakehead::Int,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<bool,
-                                                            std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<2>(snk_roots_, reader);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
+    SNK_DEF("dicts", 63, void);
+    SNK_ROOTS((snakehead::stack<::snk::csv::DictWriter>) dictwriter_obj,
+            (snakehead::stack<::snk::csv::DictWriter>) dictwriter_obj_1,
+            (::snk::csv::DictReader*) reader, (snakehead::dict<snakehead::str, snakehead::str>) row,
+            (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_1,
+            (snakehead::str) item_1, (snakehead::str) item_2, (snakehead::str) item_3, (Out*) out_,
+            (::snk::csv::DictWriter*) w, (snakehead::str) tmp_1, (::snk::csv::DictWriter*) n);
+
+    snakehead::stack<::snk::csv::DictWriter> dictwriter_obj;  SNK_KEEP(dictwriter_obj);
+    snakehead::stack<::snk::csv::DictWriter> dictwriter_obj_1;  SNK_KEEP(dictwriter_obj_1);
+    ::snk::csv::DictReader* reader =
+            snakehead::init_rooted(snakehead::make<::snk::csv::DictReader>(),
+            snakehead::iter_list(snakehead::list<snakehead::str>{"name,age,city", "ann,31,x", "",
+            "bob,7", "cid,1,y"}),
+            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "?"},
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader); SNK_CHECK_GC(64);
     // L65: print(next(reader))
     snakehead::dict<snakehead::str, snakehead::str> _next_1 = reader->snk_u_ZuZunext_Zu();
-    SNK_CHECK(65);
-    snakehead::print(_next_1);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    snakehead::dict<snakehead::str, snakehead::str> row = snakehead::unset<snakehead::dict<snakehead::str, snakehead::str>>();
-    snakehead::shadow::root<3>(snk_roots_, row);
-    ::snk::csv::DictReader_Zusnk_iterate* DictReader_snk_iterate_1 = snakehead::make<::snk::csv::DictReader_Zusnk_iterate>(reader->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<4>(snk_roots_, DictReader_snk_iterate_1);
-    while (DictReader_snk_iterate_1->snk_h_next(row)) {
-        snakehead::shadow::root<3>(snk_roots_, row);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(66);
+            SNK_CHECK(65);
+    snakehead::print(_next_1);  SNK_CHECK_GC(65);
+    snakehead::dict<snakehead::str, snakehead::str> row =
+            snakehead::unset<snakehead::dict<snakehead::str, snakehead::str>>();  SNK_KEEP(row);
+    ::snk::csv::DictReader_Zusnk_iterate* DictReader_snk_iterate_1 =
+            snakehead::make<::snk::csv::DictReader_Zusnk_iterate>(reader->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(DictReader_snk_iterate_1);
+    while (DictReader_snk_iterate_1->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(66);
         // L67: print(row["name"], row["age"], repr(row["city"]))
         snakehead::str item_1{};
-        SNK_REQUIRE(row.item("name", item_1), 67);
-        snakehead::shadow::root<5>(snk_roots_, item_1);
+        SNK_REQUIRE(row.item("name", item_1), 67);  SNK_KEEP(item_1);
         snakehead::str item_2{};
-        SNK_REQUIRE(row.item("age", item_2), 67);
-        snakehead::shadow::root<6>(snk_roots_, item_2);
+        SNK_REQUIRE(row.item("age", item_2), 67);  SNK_KEEP(item_2);
         snakehead::str item_3{};
-        SNK_REQUIRE(row.item("city", item_3), 67);
-        snakehead::shadow::root<7>(snk_roots_, item_3);
+        SNK_REQUIRE(row.item("city", item_3), 67);  SNK_KEEP(item_3);
         snakehead::print(item_1, item_2, snakehead::repr(item_3));
-        snakehead::shadow::root<5>(snk_roots_, item_1);
-        snakehead::shadow::root<6>(snk_roots_, item_2);
-        snakehead::shadow::root<7>(snk_roots_, item_3);
-        snakehead::shadow::unroot<5>(snk_roots_);
-        snakehead::shadow::unroot<6>(snk_roots_);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(67);
+                SNK_KEEP(item_1, item_2, item_3); SNK_DROP(item_1, item_2, item_3); SNK_CHECK(67);
     }
-    snakehead::shadow::root<3>(snk_roots_, row);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(66);
-    Out* out_ = snakehead::init_rooted(snakehead::make<Out>());
-    snakehead::shadow::root<8>(snk_roots_, out_);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(row); SNK_DROP(DictReader_snk_iterate_1, row); SNK_CHECK(66);
+    Out* out_ = snakehead::init_rooted(snakehead::make<Out>());  SNK_KEEP(out_); SNK_CHECK_GC(68);
     ::snk::csv::DictWriter* w = snakehead::init_rooted(dictwriter_obj.make(),
-                                                       snakehead::make<::snk::csv::SupportsWrite_of<Out*>>(out_),
-                                                       snakehead::list<snakehead::str>{"name", "age"},
-                                                       "", "raise",
-                                                       std::variant<::snk::csv::_core::Dialect*,
-                                                       snakehead::str>{std::in_place_index<1>, "excel"},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<0>, ""},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<0>, ""},
-                                                       std::variant<bool,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<bool,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<snakehead::Int,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<bool,
-                                                       std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<9>(snk_roots_, w);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    w->writeheader();
-    SNK_CHECK(70);
-    w->writerow<snakehead::str>(snakehead::dict<snakehead::str,
-                                snakehead::str>{{"name", "ann"}, {"age", "31"}});
-    SNK_CHECK(71);
-    w->writerows<snakehead::str>(snakehead::list<snakehead::dict<snakehead::str,
-                                 snakehead::str>>{snakehead::dict<snakehead::str, snakehead::str>{{"name", "b,c"}}, snakehead::dict<snakehead::str, snakehead::str>{{"age", "2"}, {"name", "d"}}});
-    SNK_CHECK(72);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            w->writerow<snakehead::str>(snakehead::dict<snakehead::str,
-                                        snakehead::str>{{"nom", "x"}});
-            SNK_CHECK(74);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L76: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<10>(snk_roots_, tmp_1);
-            SNK_CHECK(76);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<10>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(76);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            snakehead::make<::snk::csv::SupportsWrite_of<Out*>>(out_),
+            snakehead::list<snakehead::str>{"name", "age"}, "", "raise",
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(w); SNK_CHECK_GC(69);
+    w->writeheader();  SNK_CHECK(70);
+    w->writerow<snakehead::str>(snakehead::dict<snakehead::str, snakehead::str>{{"name", "ann"},
+            {"age", "31"}});  SNK_CHECK(71);
+    w->writerows<snakehead::str>(snakehead::list<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::dict<snakehead::str, snakehead::str>{{"name", "b,c"}},
+            snakehead::dict<snakehead::str, snakehead::str>{{"age", "2"}, {"name", "d"}}});
+            SNK_CHECK(72);
+    SNK_TRY {
+        w->writerow<snakehead::str>(snakehead::dict<snakehead::str, snakehead::str>{{"nom", "x"}});
+                SNK_CHECK(74);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L76: print(e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
+    } SNK_END_TRY
     ::snk::csv::DictWriter* n = snakehead::init_rooted(dictwriter_obj_1.make(),
-                                                       snakehead::make<::snk::csv::SupportsWrite_of<Out*>>(out_),
-                                                       snakehead::list<snakehead::str>{"k", "v"},
-                                                       "-", "ignore",
-                                                       std::variant<::snk::csv::_core::Dialect*,
-                                                       snakehead::str>{std::in_place_index<1>, "excel"},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<0>, ""},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<0>, ""},
-                                                       std::variant<bool,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<bool,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<snakehead::str,
-                                                       std::monostate>{std::in_place_index<1>},
-                                                       std::variant<snakehead::Int,
-                                                       std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_NONNUMERIC},
-                                                       std::variant<bool,
-                                                       std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<11>(snk_roots_, n);
-    SNK_CHECK(77);
-    snakehead::shadow::safe_point();
-    n->writerow<snakehead::Int>(snakehead::dict<snakehead::str,
-                                snakehead::Int>{{"k", 1}, {"v", 2}, {"w", 3}});
-    SNK_CHECK(78);
-    snakehead::print(out_->parts);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(79);
-    snakehead::shadow::safe_point();
+            snakehead::make<::snk::csv::SupportsWrite_of<Out*>>(out_),
+            snakehead::list<snakehead::str>{"k", "v"}, "-", "ignore",
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            ::snk::csv::_core::QUOTE_NONNUMERIC},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(n); SNK_CHECK_GC(77);
+    n->writerow<snakehead::Int>(snakehead::dict<snakehead::str, snakehead::Int>{{"k", 1}, {"v", 2},
+            {"w", 3}});  SNK_CHECK(78);
+    snakehead::print(out_->parts);  SNK_DROP(out_); SNK_CHECK_GC(79);
 }
 
 // std_csv.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_csv.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::list<snakehead::str>>, snakehead::list<snakehead::str>,
-              ::snk::csv::Reader*, ::snk::csv::Reader_Zusnk_iterate*, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, ::snk::csv::Reader*, snakehead::str);
-    ::snk::csv::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::list<snakehead::str>) snk_u,
+            (snakehead::list<snakehead::list<snakehead::str>>) snk_h_comp_86_40,
+            (snakehead::list<snakehead::str>) snk_h_elt_86_40, (::snk::csv::Reader*) reader_1,
+            (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
+            (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::str) name_item_1,
+            (snakehead::str) name_1, (snakehead::shadow::ErasedWide) snk_held_28,
+            (snakehead::Int) n_item_1, (snakehead::Int) n_1, (::snk::csv::Reader*) value_1,
+            (snakehead::str) snk_u_1);
+
+    ::snk::csv::snk_h_init();  SNK_GC();
+
     ::snk::std_csv::LINES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
         static constexpr snakehead::TextRow snk_rows_[] = {
             "a,b,c",
@@ -871,215 +542,150 @@ void snk_h_top()
         };
         return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }());
-    ::snk::std_csv::read();
-    SNK_CHECK(82);
-    ::snk::std_csv::write();
-    SNK_CHECK(83);
-    ::snk::std_csv::dicts();
-    SNK_CHECK(84);
-    ::snk::csv::_core::register_dialect("pipes", std::variant<::snk::csv::_core::Dialect*,
-                                        snakehead::str>{std::in_place_index<1>, "excel"},
-                                        std::variant<snakehead::str,
-                                        std::monostate>{std::in_place_index<0>, "|"},
-                                        std::variant<snakehead::str,
-                                        std::monostate>{std::in_place_index<0>, ""},
-                                        std::variant<snakehead::str,
-                                        std::monostate>{std::in_place_index<0>, ""},
-                                        std::variant<bool, std::monostate>{std::in_place_index<1>},
-                                        std::variant<bool, std::monostate>{std::in_place_index<1>},
-                                        std::variant<snakehead::str,
-                                        std::monostate>{std::in_place_index<1>},
-                                        std::variant<snakehead::Int,
-                                        std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_ALL},
-                                        std::variant<bool, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(85);
+
+    ::snk::std_csv::read();  SNK_CHECK(82);
+    ::snk::std_csv::write();  SNK_CHECK(83);
+    ::snk::std_csv::dicts();  SNK_CHECK(84);
+    ::snk::csv::_core::register_dialect("pipes",
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "excel"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "|"},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            ::snk::csv::_core::QUOTE_ALL},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});  SNK_CHECK(85);
     // L86: print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
-    snakehead::list<snakehead::str> snk_u = snakehead::sorted(::snk::csv::_core::list_dialects(),
-                                                              false);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_86_40;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_86_40);
-    snakehead::list<snakehead::str> snk_h_elt_86_40 = snakehead::unset<snakehead::list<snakehead::str>>();
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_86_40);
+    snakehead::list<snakehead::str> snk_u =
+            snakehead::sorted(::snk::csv::_core::list_dialects(), false);
+            SNK_KEEP(snk_u); SNK_GC();
+    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_86_40;  SNK_KEEP(snk_h_comp_86_40);
+    snakehead::list<snakehead::str> snk_h_elt_86_40 =
+            snakehead::unset<snakehead::list<snakehead::str>>();  SNK_KEEP(snk_h_elt_86_40);
     // L86: csv.reader(['|a|'], "pipes")))
-    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>{"|a|"}),
-                                                      std::variant<::snk::csv::_core::Dialect*,
-                                                      snakehead::str>{std::in_place_index<1>, "pipes"},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<0>, ""},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<1>},
-                                                      std::variant<bool,
-                                                      std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<3>(snk_roots_, reader_1);
-    SNK_CHECK(86);
-    snakehead::shadow::safe_point();
-    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_1->snk_u_ZuZuiter_Zu());
-    snakehead::shadow::root<4>(snk_roots_, Reader_snk_iterate_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(
+            snakehead::iter_list(snakehead::list<snakehead::str>{"|a|"}),
+            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
+            "pipes"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(reader_1); SNK_CHECK_GC(86);
+    ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 =
+            snakehead::make<::snk::csv::Reader_Zusnk_iterate>(reader_1->snk_u_ZuZuiter_Zu());
+            SNK_KEEP(Reader_snk_iterate_1); SNK_DROP(reader_1);
     while (Reader_snk_iterate_1->snk_h_next(snk_h_elt_86_40)) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_86_40);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(86);
+                SNK_KEEP(snk_h_elt_86_40); SNK_GC_POLL(86);
         snk_h_comp_86_40.append(snk_h_elt_86_40);
     }
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_86_40);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(86);
+            SNK_KEEP(snk_h_elt_86_40); SNK_DROP(Reader_snk_iterate_1, snk_h_elt_86_40);
+            SNK_CHECK(86);
     snakehead::print(snk_u, snk_h_comp_86_40);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_86_40);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(86);
-    snakehead::shadow::safe_point();
-    ::snk::csv::_core::unregister_dialect("pipes");
-    SNK_CHECK(87);
+            SNK_KEEP(snk_h_comp_86_40, snk_u); SNK_DROP(snk_h_comp_86_40, snk_u); SNK_CHECK_GC(86);
+    ::snk::csv::_core::unregister_dialect("pipes");  SNK_CHECK(87);
     {
         auto&& snk_held_27 = snakehead::list<snakehead::str>{"pipes", "nope"};
-        snakehead::shadow::root<5>(snk_roots_, snk_held_27);
-        for (snakehead::str name_item_1 : snk_held_27) {
-            snakehead::shadow::root<6>(snk_roots_, name_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_csv::name = name_item_1;
-            SNK_SAFEPOINT(88);
+                SNK_KEEP(snk_held_27);
+        for (snakehead::str name_item_1 : snk_held_27) {  SNK_KEEP(name_item_1); SNK_GC();
+            ::snk::std_csv::name = name_item_1;  SNK_POLL(88);
             ::snk::std_csv::snk_h_set_name = true;
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L90: csv.reader([], name)
-                    snakehead::Iterator<snakehead::str>* csvfile = snakehead::iter_list(snakehead::list<snakehead::str>());
-                    snakehead::str name_1 = ::snk::std_csv::name;
-                    snakehead::shadow::root<7>(snk_roots_, name_1);
-                    ::snk::csv::reader(csvfile, std::variant<::snk::csv::_core::Dialect*,
-                                       snakehead::str>{std::in_place_index<1>, name_1},
-                                       std::variant<snakehead::str,
-                                       std::monostate>{std::in_place_index<1>},
-                                       std::variant<snakehead::str,
-                                       std::monostate>{std::in_place_index<0>, ""},
-                                       std::variant<snakehead::str,
-                                       std::monostate>{std::in_place_index<0>, ""},
-                                       std::variant<bool, std::monostate>{std::in_place_index<1>},
-                                       std::variant<bool, std::monostate>{std::in_place_index<1>},
-                                       std::variant<snakehead::str,
-                                       std::monostate>{std::in_place_index<1>},
-                                       std::variant<snakehead::Int,
-                                       std::monostate>{std::in_place_index<1>}, std::variant<bool,
-                                       std::monostate>{std::in_place_index<1>});
-                    snakehead::shadow::unroot<7>(snk_roots_);
-                    SNK_CHECK(90);
-                },
-                snakehead::except<::snk::csv::_core::Error>([&](::snk::csv::_core::Error* e) {
-                    SNK_FRAME(void);
-                    // L92: print(e)
-                    snakehead::str tmp_1 = snakehead::exception_str(e);
-                    SNK_CHECK(92);
-                    snakehead::print(tmp_1);
-                    SNK_CHECK(92);
-                }));
-            SNK_PASS
+            SNK_TRY {
+                // L90: csv.reader([], name)
+                snakehead::Iterator<snakehead::str>* csvfile =
+                        snakehead::iter_list(snakehead::list<snakehead::str>());
+                snakehead::str name_1 = ::snk::std_csv::name;  SNK_KEEP(name_1);
+                ::snk::csv::reader(csvfile,
+                        std::variant<::snk::csv::_core::Dialect*, snakehead::str>{
+                        std::in_place_index<1>, name_1},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
+                        std::variant<bool, std::monostate>{std::in_place_index<1>},
+                        std::variant<bool, std::monostate>{std::in_place_index<1>},
+                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                        std::variant<bool, std::monostate>{std::in_place_index<1>});
+                        SNK_DROP(name_1); SNK_CHECK(90);
+            } SNK_EXCEPT(::snk::csv::_core::Error, e) {
+                // L92: print(e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(92);
+                snakehead::print(tmp_1);  SNK_CHECK(92);
+            } SNK_END_TRY
         }
     }
     {
-        auto&& snk_held_28 = snakehead::list<snakehead::Int>{0, 1};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_28);
-        for (snakehead::Int n_item_1 : snk_held_28) {
-            snakehead::shadow::root<9>(snk_roots_, n_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_csv::n = n_item_1;
-            SNK_SAFEPOINT(93);
+        auto&& snk_held_28 = snakehead::list<snakehead::Int>{0, 1};  SNK_KEEP(snk_held_28);
+        for (snakehead::Int n_item_1 : snk_held_28) {  SNK_KEEP(n_item_1); SNK_GC();
+            ::snk::std_csv::n = n_item_1;  SNK_POLL(93);
             ::snk::std_csv::snk_h_set_n = true;
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L95: csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
-                    snakehead::Int n_1 = ::snk::std_csv::n;
-                    snakehead::shadow::root<10>(snk_roots_, n_1);
-                    ::snk::csv::Reader* value_1;
-                    if (n_1 == 0) {
-                        ::snk::csv::Reader* reader_2 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>()),
-                                                                          std::variant<::snk::csv::_core::Dialect*,
-                                                                          snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<0>, ",,"},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                          std::variant<bool,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<bool,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<snakehead::Int,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<bool,
-                                                                          std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(95);
-                        snakehead::shadow::root<11>(snk_roots_, value_1 = reader_2);
-                    } else {
-                        ::snk::csv::Reader* reader_3 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>()),
-                                                                          std::variant<::snk::csv::_core::Dialect*,
-                                                                          snakehead::str>{std::in_place_index<1>, "excel"},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<0>, "\""},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                          std::variant<bool,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<bool,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<snakehead::str,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<snakehead::Int,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          std::variant<bool,
-                                                                          std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(95);
-                        snakehead::shadow::root<11>(snk_roots_, value_1 = reader_3);
-                    }
-                    snakehead::shadow::unroot<11>(snk_roots_);
-                },
-                snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError>([&](snakehead::Exception* e) {
-                    SNK_FRAME(void);
-                    // L97: print(type(e).__name__, e)
-                    snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
-                    snakehead::str tmp_2 = snakehead::exception_str(e);
-                    SNK_CHECK(97);
-                    snakehead::print(snk_u_1, tmp_2);
-                    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
-                    snakehead::shadow::unroot<12>(snk_roots_);
-                    SNK_CHECK(97);
-                }));
-            SNK_PASS
+            SNK_TRY {
+                // L95: csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
+                snakehead::Int n_1 = ::snk::std_csv::n;  SNK_KEEP(n_1);
+                ::snk::csv::Reader* value_1;
+                if (n_1 == 0) {
+                    ::snk::csv::Reader* reader_2 =
+                            ::snk::csv::reader(snakehead::iter_list(
+                            snakehead::list<snakehead::str>()),
+                            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{
+                            std::in_place_index<1>, "excel"},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            ",,"},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            ""},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            ""}, std::variant<bool, std::monostate>{std::in_place_index<1>},
+                            std::variant<bool, std::monostate>{std::in_place_index<1>},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                            std::variant<bool, std::monostate>{std::in_place_index<1>});
+                            SNK_CHECK(95);
+                    value_1 = reader_2;  SNK_KEEP(value_1);
+                } else {
+                    ::snk::csv::Reader* reader_3 =
+                            ::snk::csv::reader(snakehead::iter_list(
+                            snakehead::list<snakehead::str>()),
+                            std::variant<::snk::csv::_core::Dialect*, snakehead::str>{
+                            std::in_place_index<1>, "excel"},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            "\""},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            ""},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            ""}, std::variant<bool, std::monostate>{std::in_place_index<1>},
+                            std::variant<bool, std::monostate>{std::in_place_index<1>},
+                            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                            std::variant<bool, std::monostate>{std::in_place_index<1>});
+                            SNK_CHECK(95);
+                    value_1 = reader_3;  SNK_KEEP(value_1);
+                }
+                        SNK_DROP(value_1);
+            } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::TypeError, snakehead::ValueError),
+                    e) {
+                // L97: print(type(e).__name__, e)
+                snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
+                        SNK_KEEP(snk_u_1);
+                snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(97);
+                snakehead::print(snk_u_1, tmp_2);
+                        SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(97);
+            } SNK_END_TRY
         }
     }
     // L98: print(csv.field_size_limit())
-    snakehead::Int field_size_limit_1 = ::snk::csv::_core::field_size_limit(std::variant<snakehead::Int,
-                                                                            std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(98);
-    snakehead::print(field_size_limit_1);
-    SNK_CHECK(98);
-    snakehead::shadow::safe_point();
+    snakehead::Int field_size_limit_1 =
+            ::snk::csv::_core::field_size_limit(
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(98);
+    snakehead::print(field_size_limit_1);  SNK_CHECK_GC(98);
 }
 
-// The module's initialisation (std_csv.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_csv.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -1102,8 +708,17 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_csv::snk_h_init();
-    SNK_CHECK(2);
+
+    ::snk::std_csv::snk_h_init();  SNK_CHECK(2);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Out::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->parts);
+}
+
+SNK_CLASS_TABLES(Out, "Out", "__main__");
 
 }  // namespace snk::std_csv

@@ -5,43 +5,43 @@ file cyclepkg.units.impl.cpp cyclepkg/units.py
 21 7 def __init__(self, name: str) -> None:
 23 8 self.name = name
 27 10 def place(self, w: world.World) -> None:
-34 11 w.add(self)
-f 28 37 10 place
-53 3 from . import world
-f 54 60 1 <module>
+31 11 w.add(self)
+f 28 32 10 place
+35 3 from . import world
+f 36 40 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
 20 7 def __init__(self) -> None:
-27 8 self.units: list[Unit] = []
-f 21 30 7 __init__
-33 10 def add(self, u: Unit) -> None:
-35 11 self.units.append(u)
-39 13 def spawn(self, name: str) -> Unit:
-44 14 u = units.Unit(name)
-48 15 u.place(self)
-51 16 return u
-f 40 52 13 spawn
-55 18 def names(self) -> str:
-61 19 return ", ".join(u.name for u in self.units)
-f 56 73 18 names
-89 2 from . import units
-f 90 96 1 <module>
+24 8 self.units: list[Unit] = []
+f 21 26 7 __init__
+29 10 def add(self, u: Unit) -> None:
+31 11 self.units.append(u)
+35 13 def spawn(self, name: str) -> Unit:
+39 14 u = units.Unit(name)
+41 15 u.place(self)
+42 16 return u
+f 36 43 13 spawn
+46 18 def names(self) -> str:
+51 19 return ", ".join(u.name for u in self.units)
+f 47 58 18 names
+61 2 from . import units
+f 62 66 1 <module>
 file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
 0 13 main()
-21 5 def main() -> None:
-30 6 w = World()
-34 7 w.spawn("ant")
-36 8 w.spawn("bee")
-39 9 print(w.names())
-f 22 45 5 main
+22 5 def main() -> None:
+29 6 w = World()
+31 7 w.spawn("ant")
+32 8 w.spawn("bee")
+34 9 print(w.names())
+f 23 36 5 main
+39 1 """Makes a world of units: world imports units, which imports world back."""
+43 2 from cyclepkg.world import World
+f 40 44 1 <module>
 48 1 """Makes a world of units: world imports units, which imports world back."""
-53 2 from cyclepkg.world import World
-f 49 55 1 <module>
-58 1 """Makes a world of units: world imports units, which imports world back."""
-72 5 def main() -> None:
-77 13 main()
+62 5 def main() -> None:
+67 13 main()
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py
-30 6 class Unit:
+34 6 class Unit:
 file cyclepkg.units.cycle_.cppm cyclepkg/world.py
-55 6 class World:
+62 6 class World:

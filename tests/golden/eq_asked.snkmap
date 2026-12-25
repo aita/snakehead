@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file eq_asked.cppm eq_asked.py
-19 3 class V:
+21 3 class V:
 file eq_asked.impl.cpp eq_asked.py
 19 4 def __init__(self, n: int) -> None:
 21 5 self.n = n
 25 7 def __eq__(self, other: object) -> bool:
-30 8 print("eq", end=" ")
-31 10 return self.n == other.n
-f 26 32 7 __eq__
-35 17 def __hash__(self) -> int:
-40 18 return hash(self.n)
-f 36 41 17 __hash__
-44 7 def __eq__(self, other: object) -> bool:
-49 8 print("eq", end=" ")
-50 9 if isinstance(other, V):
-52 10 return self.n == other.n
-57 11 if isinstance(other, int):
-59 12 return self.n == other
-64 11 if isinstance(other, int):
-66 12 return self.n == other
-71 13 if isinstance(other, float):
-73 14 return float(self.n) == other
-79 15 return NotImplemented
-f 45 80 7 __eq__
-95 21 v = V(1)
-115 23 v == 1,
-138 24 1 == v,
-154 25 v != 1,
-170 26 2 != v,
-186 27 v == 1.5,
-202 28 1.0 == v,
-218 29 v == True,
-234 30 True == v,
-250 31 v == "a",
-269 32 "a" == v,
-288 33 v != "a",
-307 34 v == None,
-323 22 print(
-f 96 330 1 <module>
-333 21 v = V(1)
+29 8 print("eq", end=" ")
+30 10 return self.n == other.n
+f 26 31 7 __eq__
+34 17 def __hash__(self) -> int:
+38 18 return hash(self.n)
+f 35 39 17 __hash__
+42 7 def __eq__(self, other: object) -> bool:
+46 8 print("eq", end=" ")
+47 9 if isinstance(other, V):
+49 10 return self.n == other.n
+53 11 if isinstance(other, int):
+55 12 return self.n == other
+59 11 if isinstance(other, int):
+61 12 return self.n == other
+65 13 if isinstance(other, float):
+67 14 return float(self.n) == other
+72 15 return NotImplemented
+f 43 73 7 __eq__
+76 21 v = V(1)
+95 23 v == 1,
+132 24 1 == v,
+146 25 v != 1,
+159 26 2 != v,
+173 27 v == 1.5,
+186 28 1.0 == v,
+200 29 v == True,
+213 30 True == v,
+227 31 v == "a",
+241 32 "a" == v,
+255 33 v != "a",
+269 34 v == None,
+281 22 print(
+f 77 287 1 <module>
+291 21 v = V(1)

@@ -17,6 +17,8 @@ import threading;
 
 export namespace snk::threads_sort {
 
+inline constexpr const char* snk_file_ = "threads_sort.py";
+
 // L5: class Item:
 struct Item : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -56,7 +58,7 @@ void sorts(snakehead::list<Item*> xs, snakehead::Int rounds);
 
 // L25: def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None:
 void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::Lock* lock,
-           snakehead::list<snakehead::Int> out_);
+        snakehead::list<snakehead::Int> out_);
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
 SNK_SMALL snakehead::Int publishes(Shelf* shelf, snakehead::list<Item*> xs, Item* x);
@@ -82,7 +84,8 @@ void main();
 // threads_sort.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_sort.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_sort.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L60: def main() -> None:

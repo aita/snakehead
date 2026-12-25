@@ -15,7 +15,10 @@ import threading;
 
 export namespace snk::threads_array {
 
-inline snakehead::array<snakehead::Int> shared = snakehead::array<snakehead::Int>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "threads_array.py";
+
+inline snakehead::array<snakehead::Int> shared =
+        snakehead::array<snakehead::Int>::of_object(nullptr);
 inline snakehead::array<double> floats = snakehead::array<double>::of_object(nullptr);
 inline ::snk::threading::Event* ready{};
 
@@ -42,7 +45,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // threads_array.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_array.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_array.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L42: def main() -> None:

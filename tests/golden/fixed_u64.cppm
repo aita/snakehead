@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::fixed_u64 {
 
+inline constexpr const char* snk_file_ = "fixed_u64.py";
+
 // L9: @dataclass
 // L10: class Counter:
 struct Counter : snakehead::Object {

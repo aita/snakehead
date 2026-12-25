@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::std_bz2 {
 
+inline constexpr const char* snk_file_ = "std_bz2.py";
+
 // L7: def tried(data: bytes) -> str:
 snakehead::str tried(snakehead::bytes data);
 
@@ -24,7 +26,8 @@ void main();
 // std_bz2.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_bz2.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_bz2.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L3: import bz2 import random def tried(data: bytes) -> str:

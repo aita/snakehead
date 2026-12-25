@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
+// Reads, writes and seeks of one file in every order, with buffers of several sizes: each result,
+//         the
 // position, and what another file object finds on the disk after a flush, as CPython's.
 module;
 
@@ -17,6 +18,8 @@ export module io_mixed;
 import snakehead;
 
 export namespace snk::io_mixed {
+
+inline constexpr const char* snk_file_ = "io_mixed.py";
 
 inline snakehead::str PATH{};
 
@@ -54,10 +57,14 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_mixed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_mixed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_mixed.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the position, and what another file object finds on the disk after a flush, as CPython's.""" import binascii import io import os import random os.makedirs("build", exist_ok=True) PATH = "build/io_mixed.tmp" def content() -> bytes:
+// L1: """Reads, writes and seeks of one file in every order, with buffers of several sizes: each
+//         result, the position, and what another file object finds on the disk after a flush, as
+//         CPython's.""" import binascii import io import os import random os.makedirs("build",
+//         exist_ok=True) PATH = "build/io_mixed.tmp" def content() -> bytes:
 void snk_h_start();
 
 }  // namespace snk::io_mixed

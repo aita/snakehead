@@ -14,13 +14,16 @@ import snakehead;
 
 export namespace snk::uncaught_nul {
 
+inline constexpr const char* snk_file_ = "uncaught_nul.py";
+
 // L2: def main() -> None:
 void main();
 
 // uncaught_nul.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L10: main()

@@ -17,18 +17,19 @@ import _lzma;
 
 export namespace snk::std_lzma {
 
+inline constexpr const char* snk_file_ = "std_lzma.py";
+
 inline snakehead::str HELLO_XZ{};
 inline snakehead::str HELLO_ALONE{};
 
 // L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
 snakehead::str tried(snakehead::bytes data, snakehead::Int format = ::snk::_lzma::FORMAT_AUTO,
-                     std::variant<snakehead::Int,
-                     std::monostate> memlimit = std::variant<snakehead::Int,
-                     std::monostate>{std::in_place_index<1>});
+        std::variant<snakehead::Int, std::monostate> memlimit =
+        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
 snakehead::str chain(std::variant<snakehead::list<snakehead::Any>, std::monostate> filters,
-                     snakehead::Int format = ::snk::_lzma::FORMAT_RAW);
+        snakehead::Int format = ::snk::_lzma::FORMAT_RAW);
 
 // L28: def main() -> None:
 void main();
@@ -43,10 +44,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_lzma.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_lzma.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_lzma.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L3: import lzma import random from typing import Any def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
+// L3: import lzma import random from typing import Any def tried(data: bytes, format: int =
+//         lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
 void snk_h_start();
 
 }  // namespace snk::std_lzma

@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::dict_keys_taken {
 
+inline constexpr const char* snk_file_ = "dict_keys_taken.py";
+
 // L6: lambda k:
 struct lambda_closure_0 {
     snakehead::dict<snakehead::str, snakehead::Int> d;
@@ -29,7 +31,8 @@ void main();
 // dict_keys_taken.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L17: main()

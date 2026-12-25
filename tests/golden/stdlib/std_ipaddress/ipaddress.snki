@@ -75,4 +75,4 @@ class IPv6Address(_BaseAddress): heap
   def sixtofour() -> IPv4Address | None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, RecursionError; may allocate
 def ip_address(address: bytes | int | str) -> IPv4Address | IPv6Address: may raise NotImplementedError, ValueError, RecursionError, IndexError; may allocate; escapes address
 def $init() -> None: may allocate
-cpp-interface 5911bc7a81d3875f007e515de9b778c7
+cpp-interface e2e3de9e26e61bde5cac53f7f2287364

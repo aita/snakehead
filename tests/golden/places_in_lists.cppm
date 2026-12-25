@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Places in a list from both ends, on their edges and far outside, read, written and of a tuple in a list; and an if
+// Places in a list from both ends, on their edges and far outside, read, written and of a tuple in
+//         a list; and an if
 // of several operands, some with a test of their own before them.
 module;
 
@@ -17,6 +18,8 @@ import snakehead;
 
 export namespace snk::places_in_lists {
 
+inline constexpr const char* snk_file_ = "places_in_lists.py";
+
 // L5: def at(xs: list[int], i: int) -> str:
 snakehead::str at(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
@@ -25,11 +28,11 @@ snakehead::str put(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
 // L20: def part(xs: list[tuple[int, str]], i: int) -> str:
 snakehead::str part(snakehead::list<std::pair<snakehead::Int, snakehead::str>> xs,
-                    snakehead::Int i);
+        snakehead::Int i);
 
 // L27: def near(xs: list[int], i: int, d: dict[int, int]) -> int:
 snakehead::Int near_(snakehead::list<snakehead::Int> xs, snakehead::Int i,
-                     snakehead::dict<snakehead::Int, snakehead::Int> d);
+        snakehead::dict<snakehead::Int, snakehead::Int> d);
 
 // L40: def main() -> None:
 void main();

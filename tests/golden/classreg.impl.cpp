@@ -18,14 +18,14 @@ namespace snk::classreg {
 // classreg.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "classreg.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::classreg::names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::classreg::names = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            snakehead::list<snakehead::str>());  SNK_GC();
 }
 
-// The module's initialisation (classreg.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (classreg.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

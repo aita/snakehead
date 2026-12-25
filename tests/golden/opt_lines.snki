@@ -5,4 +5,4 @@ def bad(x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
 def one(k: int, xs: list[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise KeyboardInterrupt, NameError, IndexError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, NameError, IndexError, ValueError, RecursionError; may allocate
-cpp-interface 7598b6f7c0be51a88debdec02e2f9327
+cpp-interface ca1671e355166c2d2899f925886c7603

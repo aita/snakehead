@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A fixed-width conversion right around the int of a float: the low bits of the int math.floor(), ceil(), trunc(),
+// A fixed-width conversion right around the int of a float: the low bits of the int math.floor(),
+//         ceil(), trunc(),
 // int() and round() give, however large, with no big int made, so that @noalloc code may do it.
 module;
 
@@ -18,6 +19,8 @@ export module fixed_of_float;
 import snakehead;
 
 export namespace snk::fixed_of_float {
+
+inline constexpr const char* snk_file_ = "fixed_of_float.py";
 
 // L11: @noalloc
 // L12: def cell(x: float, size: float) -> i32:
@@ -47,7 +50,8 @@ void main();
 // fixed_of_float.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (fixed_of_float.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fixed_of_float.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L56: def main() -> None:

@@ -16,13 +16,14 @@ import snakehead;
 
 export namespace snk::claims_generic {
 
+inline constexpr const char* snk_file_ = "claims_generic.py";
+
 // L6: @noalloc
 // L7: def smaller[T: (int, str)](a: T, b: T) -> bool:
 template <class T> bool smaller(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"smaller", "claims_generic.py", 7};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("smaller", 7, bool);
+
     return a < b || a == b;
 }
 
@@ -37,8 +38,8 @@ template <class T> double halved(T a);
 
 template <> inline double halved<snakehead::Int>(snakehead::Int a)
 {
-    static constexpr snakehead::Function fn_{"halved", "claims_generic.py", 17};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("halved", 17, double);
+
     // L18: return a / 2
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(a, 2, truediv_1), 18);
@@ -54,15 +55,13 @@ template <> inline double halved<double>(double a)
 // L22: def largest[T: (int, float, str)](xs: list[T]) -> T:
 template <class T> T largest(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "claims_generic.py", 22};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 22, T);
+
     // L23: best = xs[0]
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 23);
     T best = item_1;
-    for (T x : xs) {
-        SNK_SAFEPOINT(24);
+    for (T x : xs) {  SNK_POLL(24);
         if (best < x) {
             best = x;
         }

@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::jobs_generic {
 
+inline constexpr const char* snk_file_ = "jobs_generic.py";
+
 // L8: class Holder[T]:
 template <class T>
 struct Holder : snakehead::Object {
@@ -42,16 +44,10 @@ template <class T> void Holder<T>::init_(snakehead::Future<T>* f)
 // L12: def get(self) -> T:
 template <class T> T Holder<T>::get()
 {
-    static constexpr snakehead::Function fn_{"get", "jobs_generic.py", 12};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("get", 12, T);  SNK_ROOTS(this, (T) tmp_1);
+
     // L13: return self.f.result()
-    SNK_ROOTS(depth_.context(), decltype(this), T);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    T tmp_1 = f->result();
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    T tmp_1 = f->result();  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     return tmp_1;
 }
 
@@ -61,33 +57,21 @@ template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
 }
 
 template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
-                                                              &snakehead::trace_object<Holder<T>>,
-                                                              nullptr, false, 0,
-                                                              &Holder<T>::descriptor};
+        &snakehead::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
 template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-                                                                     &Holder<T>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "Holder"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<Holder<T>>};
+        &Holder<T>::gc_type, "__main__", snakehead::type_id("__main__", "Holder"),
+        snakehead::Kind::Class, 0, snakehead::object_offset_of<Holder<T>>};
 
 // L16: def gather[T](fs: list[F[T]]) -> list[T]:
 template <class T> snakehead::list<T> gather(snakehead::list<snakehead::Future<T>*> fs)
 {
-    static constexpr snakehead::Function fn_{"gather", "jobs_generic.py", 16};
-    SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_DEF("gather", 16, snakehead::list<T>);
+
     snakehead::list<T> snk_h_comp_17_11;
-    SNK_ROOTS(depth_.context(), decltype(fs), snakehead::list<T>, snakehead::Future<T>*);
-    snakehead::shadow::root<0>(snk_roots_, fs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_17_11);
-    for (snakehead::Future<T>* snk_h_v_f_17_11 : fs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_f_17_11);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(17);
+            SNK_ROOTS(fs, snk_h_comp_17_11, (snakehead::Future<T>*) snk_h_v_f_17_11);
+    for (snakehead::Future<T>* snk_h_v_f_17_11 : fs) {  SNK_KEEP(snk_h_v_f_17_11); SNK_GC_POLL(17);
         // L17: [f.result() for f in fs]
-        T tmp_1 = snk_h_v_f_17_11->result();
-        SNK_CHECK(17);
+        T tmp_1 = snk_h_v_f_17_11->result();  SNK_CHECK(17);
         snk_h_comp_17_11.append(tmp_1);
     }
     return snk_h_comp_17_11;
@@ -96,17 +80,10 @@ template <class T> snakehead::list<T> gather(snakehead::list<snakehead::Future<T
 // L20: def one[T](f: F[T]) -> T:
 template <class T> T one(snakehead::Future<T>* f)
 {
-    static constexpr snakehead::Function fn_{"one", "jobs_generic.py", 20};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("one", 20, T);  SNK_ROOTS(f, (T) tmp_1);
+
     // L21: return f.result()
-    SNK_ROOTS(depth_.context(), decltype(f), T);
-    snakehead::shadow::root<0>(snk_roots_, f);
-    T tmp_1 = f->result();
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
+    T tmp_1 = f->result();  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(21);
     return tmp_1;
 }
 

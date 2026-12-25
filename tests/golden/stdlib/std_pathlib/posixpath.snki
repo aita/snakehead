@@ -20,4 +20,4 @@ def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, Inde
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 1062b5a33e5b28e88f5fa631c10e9674
+cpp-interface 6c6a52952b8cf2f26192cfb0d8858bdd

@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::decorated_main {
 
+inline constexpr const char* snk_file_ = "decorated_main.py";
+
 inline snakehead::fn<void()> main{};
 inline snakehead::fn<void()> other{};
 
@@ -57,7 +59,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // decorated_main.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decorated_main.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (decorated_main.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L21: first def main() -> None:

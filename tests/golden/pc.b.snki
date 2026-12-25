@@ -4,4 +4,4 @@ imports pc pc.a
 def load() -> int: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
 def read() -> int: may raise AttributeError, RecursionError; noalloc
 def $init() -> None: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
-cpp-interface 7ce80ce47727d98777c4264e996a2581
+cpp-interface e8ae714289d4ecca2420573cc5f742c7

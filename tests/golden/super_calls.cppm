@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::super_calls {
 
+inline constexpr const char* snk_file_ = "super_calls.py";
+
 struct Mover;
 struct Entity;
 
@@ -82,7 +84,8 @@ struct Player : Mover {
 
 // L27: def parts(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct Entity_parts final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -94,7 +97,8 @@ struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::None
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -105,7 +109,8 @@ struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::None
 
 // L44: def parts(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct Mover_parts final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -119,7 +124,8 @@ struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneT
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.

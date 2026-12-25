@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::contains_eq {
 
+inline constexpr const char* snk_file_ = "contains_eq.py";
+
 // L6: class Tag:
 struct Tag : snakehead::Object {
     static const snakehead::GcType gc_type;

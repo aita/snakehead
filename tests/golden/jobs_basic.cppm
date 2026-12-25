@@ -6,7 +6,8 @@
 //
 // Jobs (SPEC.md 5.3): functions submitted to an InterpreterPoolExecutor run on another thread,
 // each on a heap of its own; their arguments are sendable values (copied into that heap) and
-// result() hands what the job built to the caller. An exception that leaves a job is raised again by
+// result() hands what the job built to the caller. An exception that leaves a job is raised again
+//         by
 // result(), each time it is called. Leaving the `with` block shuts the executor down, waiting for
 // its jobs; a submit after that is CPython's RuntimeError.
 module;
@@ -20,6 +21,8 @@ export module jobs_basic;
 import snakehead;
 
 export namespace snk::jobs_basic {
+
+inline constexpr const char* snk_file_ = "jobs_basic.py";
 
 constexpr std::int64_t LIMIT = 200;
 
@@ -63,8 +66,8 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit);
 SNK_SMALL snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scale);
 
 // L51: def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pair<snakehead::str,
-                     snakehead::Int>> words);
+snakehead::str weigh(snakehead::tuple_of<double> xs,
+        snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>> words);
 
 // L56: def nothing(n: int) -> None:
 void nothing(snakehead::Int n);

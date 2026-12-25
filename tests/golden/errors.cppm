@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::errors {
 
+inline constexpr const char* snk_file_ = "errors.py";
+
 // L6: class Oops(Exception):
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -49,7 +51,8 @@ struct Scope : snakehead::Object {
     // L21: def __enter__(self) -> "Scope":
     SNK_SMALL Scope* enter_();
 
-    // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;

@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::std_array {
 
+inline constexpr const char* snk_file_ = "std_array.py";
+
 // L24: class Mesh:
 struct Mesh : snakehead::Object {
     static const snakehead::GcType gc_type;

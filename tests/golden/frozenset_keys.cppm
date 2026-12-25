@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::frozenset_keys {
 
+inline constexpr const char* snk_file_ = "frozenset_keys.py";
+
 // L6: def main() -> None:
 void main();
 

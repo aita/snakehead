@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::hashes {
 
+inline constexpr const char* snk_file_ = "hashes.py";
+
 // L5: def numbers() -> None:
 void numbers();
 
@@ -28,7 +30,8 @@ void groups();
 // hashes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (hashes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hashes.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L35: numbers() texts() groups()

@@ -5,4 +5,4 @@ def work(n: int, out: list[str]) -> None: may raise KeyError, ValueError, Memory
 def main() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError, TypeError, ValueError, MemoryError, OverflowError, KeyError, Exception, AssertionError, re.PatternError, UnicodeEncodeError, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate
-cpp-interface 21336b6fb1522f79d21465d47a2b11bb
+cpp-interface 3da56f74379ad2f062c9fe331bf07098

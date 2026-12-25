@@ -9,13 +9,13 @@ f 26 33 20 hash32
 36 24 def masked(x: int) -> int:
 38 25 return (x << 13) & M
 42 28 def main() -> None:
-47 29 print(M, MASK32, HIGH, LOW, FLAGS)
-48 30 print(P, Q, 3 ** 5, (-2) ** 63, (-1) ** 99, 0 ** 0, 7 ** 1)
-50 31 print(~5, 5 ^ 3, 12 & 10, 12 | 3, -16 >> 2, 1 >> 70, -1 >> 70, 3 << 61)
-52 32 print(LOW % -1, 7 % -1, -1 << 63, LOW >> 63)
-54 33 print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
-61 34 a = -1
-62 35 print(a << 63, (a * 2) << 62, a >> 63)
-65 36 k = 0
-66 37 print(k << 100, 5 & HIGH, (5 << 38) & HIGH)
-f 43 68 28 main
+46 29 print(M, MASK32, HIGH, LOW, FLAGS)
+47 30 print(P, Q, 3 ** 5, (-2) ** 63, (-1) ** 99, 0 ** 0, 7 ** 1)
+49 31 print(~5, 5 ^ 3, 12 & 10, 12 | 3, -16 >> 2, 1 >> 70, -1 >> 70, 3 << 61)
+51 32 print(LOW % -1, 7 % -1, -1 << 63, LOW >> 63)
+53 33 print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
+57 34 a = -1
+58 35 print(a << 63, (a * 2) << 62, a >> 63)
+60 36 k = 0
+61 37 print(k << 100, 5 & HIGH, (5 << 38) & HIGH)
+f 43 63 28 main

@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::numeric_bound {
 
+inline constexpr const char* snk_file_ = "numeric_bound.py";
+
 // L42: class Sums:
 struct Sums : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -53,91 +55,82 @@ template <class T> T poly(T x);
 
 template <> inline snakehead::Int poly<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_bound.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("poly", 6, snakehead::Int);
+
     return snakehead::own::add<1>(snakehead::own::add<3>(x * x, 2 * x), snakehead::Int(1));
 }
 
 template <> inline double poly<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_bound.py", 6};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("poly", 6, double);
+
     return x * x + 2.0 * x + 1.0;
 }
 
 template <> inline std::int32_t poly<std::int32_t>(std::int32_t x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_bound.py", 6};
-    SNK_FRAME(std::int32_t);
-    SNK_ENTER();
-    return snakehead::fixed_add<std::int32_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(x, x), snakehead::fixed_mul<std::int32_t>(static_cast<std::int32_t>(2), x)),
-                                              static_cast<std::int32_t>(1));
+    SNK_DEF("poly", 6, std::int32_t);
+
+    return snakehead::fixed_add<std::int32_t>(
+            snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(x, x),
+            snakehead::fixed_mul<std::int32_t>(static_cast<std::int32_t>(2), x)),
+            static_cast<std::int32_t>(1));
 }
 
 template <> inline std::uint8_t poly<std::uint8_t>(std::uint8_t x)
 {
-    static constexpr snakehead::Function fn_{"poly", "numeric_bound.py", 6};
-    SNK_FRAME(std::uint8_t);
-    SNK_ENTER();
-    return snakehead::fixed_add<std::uint8_t>(snakehead::fixed_add<std::uint8_t>(snakehead::fixed_mul<std::uint8_t>(x, x), snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(2), x)),
-                                              static_cast<std::uint8_t>(1));
+    SNK_DEF("poly", 6, std::uint8_t);
+
+    return snakehead::fixed_add<std::uint8_t>(
+            snakehead::fixed_add<std::uint8_t>(snakehead::fixed_mul<std::uint8_t>(x, x),
+            snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(2), x)),
+            static_cast<std::uint8_t>(1));
 }
 
 template <class T> T total(snakehead::list<T> xs, T start);
 
 template <> inline snakehead::Int total<snakehead::Int>(snakehead::list<snakehead::Int> xs,
-                                                        snakehead::Int start)
+        snakehead::Int start)
 {
-    static constexpr snakehead::Function fn_{"total", "numeric_bound.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("total", 10, snakehead::Int);
+
     snakehead::Int n = start;
-    for (snakehead::Int x : xs) {
-        SNK_SAFEPOINT(12);
-        n += x;
-        snakehead::shadow::safe_point_big_with(n, xs, n);
+    for (snakehead::Int x : xs) {  SNK_POLL(12);
+        n += x;  SNK_GC_BIG_WITH(n, xs, n);
     }
     return n;
 }
 
 template <> inline double total<double>(snakehead::list<double> xs, double start)
 {
-    static constexpr snakehead::Function fn_{"total", "numeric_bound.py", 10};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("total", 10, double);
+
     double n = start;
-    for (double x : xs) {
-        SNK_SAFEPOINT(12);
+    for (double x : xs) {  SNK_POLL(12);
         n += x;
     }
     return n;
 }
 
 template <> inline std::int8_t total<std::int8_t>(snakehead::list<std::int8_t> xs,
-                                                  std::int8_t start)
+        std::int8_t start)
 {
-    static constexpr snakehead::Function fn_{"total", "numeric_bound.py", 10};
-    SNK_FRAME(std::int8_t);
-    SNK_ENTER();
+    SNK_DEF("total", 10, std::int8_t);
+
     std::int8_t n = start;
-    for (std::int8_t x : xs) {
-        SNK_SAFEPOINT(12);
+    for (std::int8_t x : xs) {  SNK_POLL(12);
         n = snakehead::fixed_add<std::int8_t>(n, x);
     }
     return n;
 }
 
 template <> inline std::uint8_t total<std::uint8_t>(snakehead::list<std::uint8_t> xs,
-                                                    std::uint8_t start)
+        std::uint8_t start)
 {
-    static constexpr snakehead::Function fn_{"total", "numeric_bound.py", 10};
-    SNK_FRAME(std::uint8_t);
-    SNK_ENTER();
+    SNK_DEF("total", 10, std::uint8_t);
+
     std::uint8_t n = start;
-    for (std::uint8_t x : xs) {
-        SNK_SAFEPOINT(12);
+    for (std::uint8_t x : xs) {  SNK_POLL(12);
         n = snakehead::fixed_add<std::uint8_t>(n, x);
     }
     return n;
@@ -146,99 +139,66 @@ template <> inline std::uint8_t total<std::uint8_t>(snakehead::list<std::uint8_t
 template <class T> T dot(snakehead::list<T> a, snakehead::list<T> b, T zero);
 
 template <> inline snakehead::Int dot<snakehead::Int>(snakehead::list<snakehead::Int> a,
-                                                      snakehead::list<snakehead::Int> b,
-                                                      snakehead::Int zero)
+        snakehead::list<snakehead::Int> b, snakehead::Int zero)
 {
-    static constexpr snakehead::Function fn_{"dot", "numeric_bound.py", 17};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("dot", 17, snakehead::Int);
+
     // L18: return total([x * y for x, y in zip(a, b)], zero)
     snakehead::list<snakehead::Int> snk_h_comp_18_17;
     std::pair<snakehead::Int, snakehead::Int> snk_h_item18_28_18_17;
+            SNK_ROOTS(a, b, zero, snk_h_comp_18_17, snk_h_item18_28_18_17,
+                    (snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*) generator_1,
+                    (snakehead::shadow::ErasedWide) snk_held_1);
     // L18: [x * y for x, y in zip(a, b)], zero)
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), decltype(zero),
-              snakehead::list<snakehead::Int>, std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, zero);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_18_17);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_item18_28_18_17);
-    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(a),
-                                                                                                      snakehead::iter_list(b));
-    snakehead::shadow::root<5>(snk_roots_, generator_1);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 =
+            snakehead::zip_iter(snakehead::iter_list(a), snakehead::iter_list(b));
+            SNK_KEEP(generator_1, a, b); SNK_DROP(a, b); SNK_GC();
     while (generator_1->next(snk_h_item18_28_18_17)) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item18_28_18_17);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(18);
-        auto snk_held_1 = snk_h_item18_28_18_17;
-        snakehead::shadow::root<6>(snk_roots_, snk_held_1);
+                SNK_KEEP(snk_h_item18_28_18_17); SNK_GC_POLL(18);
+        auto snk_held_1 = snk_h_item18_28_18_17;  SNK_KEEP(snk_held_1);
         auto& [snk_h_v_x_18_17, snk_h_v_y_18_17] = snk_held_1;
         snk_h_comp_18_17.append(snk_h_v_x_18_17 * snk_h_v_y_18_17);
     }
-    snakehead::shadow::root<4>(snk_roots_, snk_h_item18_28_18_17);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(18);
+            SNK_KEEP(snk_h_item18_28_18_17); SNK_DROP(generator_1, snk_h_item18_28_18_17);
+            SNK_CHECK(18);
     snakehead::Int total_1 = ::snk::numeric_bound::total<snakehead::Int>(snk_h_comp_18_17, zero);
-    SNK_CHECK(18);
+            SNK_CHECK(18);
     return total_1;
 }
 
 template <> inline std::int8_t dot<std::int8_t>(snakehead::list<std::int8_t> a,
-                                                snakehead::list<std::int8_t> b, std::int8_t zero)
+        snakehead::list<std::int8_t> b, std::int8_t zero)
 {
-    static constexpr snakehead::Function fn_{"dot", "numeric_bound.py", 17};
-    SNK_FRAME(std::int8_t);
-    SNK_ENTER();
+    SNK_DEF("dot", 17, std::int8_t);
+
     // L18: return total([x * y for x, y in zip(a, b)], zero)
     snakehead::list<std::int8_t> snk_h_comp_18_17;
     std::pair<std::int8_t, std::int8_t> snk_h_item18_28_18_17;
+            SNK_ROOTS(a, b, snk_h_comp_18_17, snk_h_item18_28_18_17,
+                    (snakehead::Iterator<std::pair<std::int8_t, std::int8_t>>*) generator_1,
+                    (snakehead::shadow::ErasedWide) snk_held_2);
     // L18: [x * y for x, y in zip(a, b)], zero)
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::list<std::int8_t>,
-              std::pair<std::int8_t, std::int8_t>, snakehead::Iterator<std::pair<std::int8_t,
-              std::int8_t>>*, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_18_17);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_item18_28_18_17);
-    snakehead::Iterator<std::pair<std::int8_t, std::int8_t>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(a),
-                                                                                                snakehead::iter_list(b));
-    snakehead::shadow::root<4>(snk_roots_, generator_1);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::Iterator<std::pair<std::int8_t, std::int8_t>>* generator_1 =
+            snakehead::zip_iter(snakehead::iter_list(a), snakehead::iter_list(b));
+            SNK_KEEP(generator_1, a, b); SNK_DROP(a, b); SNK_GC();
     while (generator_1->next(snk_h_item18_28_18_17)) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_item18_28_18_17);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(18);
-        auto snk_held_2 = snk_h_item18_28_18_17;
-        snakehead::shadow::root<5>(snk_roots_, snk_held_2);
+                SNK_KEEP(snk_h_item18_28_18_17); SNK_GC_POLL(18);
+        auto snk_held_2 = snk_h_item18_28_18_17;  SNK_KEEP(snk_held_2);
         auto& [snk_h_v_x_18_17, snk_h_v_y_18_17] = snk_held_2;
         snk_h_comp_18_17.append(snakehead::fixed_mul<std::int8_t>(snk_h_v_x_18_17,
-                                                                  snk_h_v_y_18_17));
+                snk_h_v_y_18_17));
     }
-    snakehead::shadow::root<3>(snk_roots_, snk_h_item18_28_18_17);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(18);
+            SNK_KEEP(snk_h_item18_28_18_17); SNK_DROP(generator_1, snk_h_item18_28_18_17);
+            SNK_CHECK(18);
     std::int8_t total_1 = ::snk::numeric_bound::total<std::int8_t>(snk_h_comp_18_17, zero);
-    SNK_CHECK(18);
+            SNK_CHECK(18);
     return total_1;
 }
 
 template <class T> T clamp(T x, T lo, T hi);
 
 template <> inline snakehead::Int clamp<snakehead::Int>(snakehead::Int x, snakehead::Int lo,
-                                                        snakehead::Int hi)
+        snakehead::Int hi)
 {
     return x < lo ? lo : x > hi ? hi : x;
 }
@@ -262,65 +222,59 @@ template <> inline snakehead::Int sign<double>(double x)
 
 template <> inline snakehead::Int sign<std::uint64_t>(std::uint64_t x)
 {
-    return snakehead::cmp_lt(x,
-                             0) ? snakehead::Int(-1) : snakehead::cmp_gt(x, 0) ? snakehead::Int(1) : snakehead::Int(0);
+    return snakehead::cmp_lt(x, 0) ? snakehead::Int(-1) : snakehead::cmp_gt(x, 0)
+            ? snakehead::Int(1) : snakehead::Int(0);
 }
 
 template <class T> T flip(T x);
 
 template <> inline snakehead::Int flip<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"flip", "numeric_bound.py", 29};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("flip", 29, snakehead::Int);
+
     snakehead::Int y = -x;
     return 10 - y;
 }
 
 template <> inline double flip<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"flip", "numeric_bound.py", 29};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("flip", 29, double);
+
     double y = -x;
     return 10.0 - y;
 }
 
 template <> inline std::int8_t flip<std::int8_t>(std::int8_t x)
 {
-    static constexpr snakehead::Function fn_{"flip", "numeric_bound.py", 29};
-    SNK_FRAME(std::int8_t);
-    SNK_ENTER();
+    SNK_DEF("flip", 29, std::int8_t);
+
     std::int8_t y = snakehead::fixed_neg<std::int8_t>(x);
     return snakehead::fixed_sub<std::int8_t>(static_cast<std::int8_t>(10), y);
 }
 
 template <class S, class T> std::pair<S, T> scaled(S x, T y);
 
-template <> inline std::pair<snakehead::Int, std::uint8_t> scaled<snakehead::Int, std::uint8_t>(snakehead::Int x,
-                                                                                                std::uint8_t y)
+template <> inline std::pair<snakehead::Int, std::uint8_t> scaled<snakehead::Int, std::uint8_t>(
+        snakehead::Int x, std::uint8_t y)
 {
-    static constexpr snakehead::Function fn_{"scaled", "numeric_bound.py", 34};
-    SNK_FRAME(std::pair<snakehead::Int, std::uint8_t>);
-    SNK_ENTER();
+    SNK_DEF("scaled", 34, std::pair<snakehead::Int, std::uint8_t>);
+
     return {2 * x, snakehead::fixed_mul<std::uint8_t>(y, static_cast<std::uint8_t>(3))};
 }
 
 template <> inline std::pair<std::int8_t, double> scaled<std::int8_t, double>(std::int8_t x,
-                                                                              double y)
+        double y)
 {
-    static constexpr snakehead::Function fn_{"scaled", "numeric_bound.py", 34};
-    SNK_FRAME(std::pair<std::int8_t, double>);
-    SNK_ENTER();
+    SNK_DEF("scaled", 34, std::pair<std::int8_t, double>);
+
     return {snakehead::fixed_mul<std::int8_t>(static_cast<std::int8_t>(2), x), y * 3.0};
 }
 
 // L38: def largest[T: Ordered](a: T, b: T) -> T:
 template <class T> T largest(T a, T b)
 {
-    static constexpr snakehead::Function fn_{"largest", "numeric_bound.py", 38};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 38, T);
+
     return a > b ? a : b;
 }
 
@@ -333,10 +287,16 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // numeric_bound.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (numeric_bound.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (numeric_bound.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L51: print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20)) print(total([1, 2], 0), total([1.5, 2.5], 0.0), total([u8(200), u8(100)], u8(0)), dot([1, 2], [3, 4], 0), dot([i8(100)], [i8(2)], i8(0)),) print(clamp(5, 1, 3), clamp(0.5, 1.0, 3.0), sign(-3), sign(2.5), sign(u64(0)), flip(3), flip(1.5), flip(i8(-120)),) print(scaled(i8(100), 1.5), scaled(2, u8(100))) s = Sums() print(s.add(1, 2), s.add(1.5, 2.5), s.add(i32(2**31 - 1), i32(1)), s.calls, largest(i32(4), i32(7)),)
+// L51: print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20)) print(total([1, 2],
+//         0), total([1.5, 2.5], 0.0), total([u8(200), u8(100)], u8(0)), dot([1, 2], [3, 4], 0),
+//         dot([i8(100)], [i8(2)], i8(0)),) print(clamp(5, 1, 3), clamp(0.5, 1.0, 3.0), sign(-3),
+//         sign(2.5), sign(u64(0)), flip(3), flip(1.5), flip(i8(-120)),) print(scaled(i8(100), 1.5),
+//         scaled(2, u8(100))) s = Sums() print(s.add(1, 2), s.add(1.5, 2.5), s.add(i32(2**31 - 1),
+//         i32(1)), s.calls, largest(i32(4), i32(7)),)
 void snk_h_start();
 
 }  // namespace snk::numeric_bound

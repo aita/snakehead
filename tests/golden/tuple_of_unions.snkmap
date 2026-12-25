@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file tuple_of_unions.cppm tuple_of_unions.py
 0 73 main()
-54 9 class A:
-66 14 class B:
-81 18 class Base:
-92 23 class Sub(Base):
+60 9 class A:
+72 14 class B:
+87 18 class Base:
+98 23 class Sub(Base):
 file tuple_of_unions.impl.cpp tuple_of_unions.py
 0 73 main()
 g 25
-g 45
-63 19 def name(self) -> str:
-65 20 return "base"
-77 24 def name(self) -> str:
-79 25 return "sub"
-96 28 def pair(k: int) -> tuple[str, int | None]:
-98 29 if k == 0:
-99 30 return ("a", None)
-101 31 return "b", k
-105 34 def show(t: tuple[str, A | B | None]) -> str:
-110 35 name, v = t
-115 36 return f"{name}: {v}"
-f 106 120 34 show
-123 39 def maybe(k: int) -> tuple[A | B, str] | None:
-127 40 return None if k == 0 else (B("q"), "s") if k == 1 else (A(k), "t")
-136 43 def main() -> None:
-142 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
-188 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
-192 46 xs.append((2, B("w")))
-195 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
-202 48 ys.append(("m", None))
-204 49 ys.insert(0, ("i", None))
-207 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
-211 51 d["y"] = (2, A(5))
-213 52 d["z"] = (3, None)
-215 53 print(xs, ys, d)
-220 54 print(maybe(0), maybe(1), maybe(2))
-225 55 again = maybe(1)
-227 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
-234 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
-240 58 print(t)
-244 59 t = (4, ("n", 2.5))
-247 60 print(t, t == (4, ("n", 2.5)))
-253 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
-259 62 print(o[0].name(), o[1])
-270 63 ob: list[tuple[int, Base | None]] = [(1, None), (2, Sub())]
-275 64 ob.append((3, Base()))
-276 65 ob.append((4, None))
-278 66 print([(n, None if b is None else b.name()) for n, b in ob])
-302 67 for a, c in ys:
-306 68 if c is None:
-308 69 print(a, "none")
-f 137 312 43 main
+g 37
+43 19 def name(self) -> str:
+45 20 return "base"
+49 24 def name(self) -> str:
+51 25 return "sub"
+55 28 def pair(k: int) -> tuple[str, int | None]:
+58 29 if k == 0:
+59 30 return ("a", None)
+61 31 return "b", k
+65 34 def show(t: tuple[str, A | B | None]) -> str:
+69 35 name, v = t
+74 36 return f"{name}: {v}"
+f 66 77 34 show
+80 39 def maybe(k: int) -> tuple[A | B, str] | None:
+85 40 return None if k == 0 else (B("q"), "s") if k == 1 else (A(k), "t")
+98 43 def main() -> None:
+103 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
+142 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
+145 46 xs.append((2, B("w")))
+148 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
+154 48 ys.append(("m", None))
+156 49 ys.insert(0, ("i", None))
+158 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
+163 51 d["y"] = (2, A(5))
+165 52 d["z"] = (3, None)
+167 53 print(xs, ys, d)
+168 54 print(maybe(0), maybe(1), maybe(2))
+172 55 again = maybe(1)
+174 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
+182 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
+189 58 print(t)
+190 59 t = (4, ("n", 2.5))
+196 60 print(t, t == (4, ("n", 2.5)))
+203 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
+209 62 print(o[0].name(), o[1])
+212 63 ob: list[tuple[int, Base | None]] = [(1, None), (2, Sub())]
+215 64 ob.append((3, Base()))
+216 65 ob.append((4, None))
+218 66 print([(n, None if b is None else b.name()) for n, b in ob])
+238 67 for a, c in ys:
+240 68 if c is None:
+241 69 print(a, "none")
+f 99 244 43 main

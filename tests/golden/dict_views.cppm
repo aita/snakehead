@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::dict_views {
 
+inline constexpr const char* snk_file_ = "dict_views.py";
+
 // L36: len
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::str snk_h_key);
@@ -34,7 +36,8 @@ void main();
 // dict_views.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_views.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dict_views.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L58: main()

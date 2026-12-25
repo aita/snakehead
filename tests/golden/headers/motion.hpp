@@ -7,7 +7,8 @@
 // Host classes with operators (vectors.hpp): + - * and unary -, the reflected forms, += on names,
 // fields, items and properties, ==, unpacking. (What lists and dicts make of == is cells.py's.)
 //
-// Under tests/corpus_test.py --stress every safe point collects: the objects made in the middle of an
+// Under tests/corpus_test.py --stress every safe point collects: the objects made in the middle of
+//         an
 // expression have to be in roots.
 #pragma once
 
@@ -21,6 +22,12 @@
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "vectors.hpp"
+
+namespace snk::motion {
+
+inline constexpr const char* snk_file_ = "motion.py";
+
+}  // namespace snk::motion
 
 namespace snk::motion {
 

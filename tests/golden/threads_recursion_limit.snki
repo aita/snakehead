@@ -9,4 +9,4 @@ def in_threads(n: int) -> None: may raise KeyboardInterrupt, RuntimeError, Value
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
-cpp-interface ed0068b1b1073fa3de1177335705a4a1
+cpp-interface e0ee8a4c143a871340b60899ffc52b63

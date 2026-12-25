@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::any_bytes {
 
+inline constexpr const char* snk_file_ = "any_bytes.py";
+
 // L61: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -39,7 +41,7 @@ SNK_SMALL snakehead::tuple_of<snakehead::Any> row(snakehead::Int n);
 
 // L12: def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
 snakehead::list<snakehead::tuple_of<snakehead::Any>> execute(snakehead::str sql,
-                                                             snakehead::list<snakehead::Any> params);
+        snakehead::list<snakehead::Any> params);
 
 // L27: def main() -> None:
 void main();
@@ -53,7 +55,8 @@ SNK_SMALL void f(snakehead::bytes b);
 // any_bytes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (any_bytes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (any_bytes.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L58: main() class Shape:

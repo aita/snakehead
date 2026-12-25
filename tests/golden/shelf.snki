@@ -10,4 +10,4 @@ def nested(n: int) -> int: may raise RecursionError; may allocate; escapes n
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, OverflowError, KeyError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, KeyError; may allocate
-cpp-interface fcac26da1e677478faebcdb7afe5caea
+cpp-interface 38f330db665f623e537eb647588629b1

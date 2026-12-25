@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::ordered_listed {
 
+inline constexpr const char* snk_file_ = "ordered_listed.py";
+
 // L8: @dataclass(order=True)
 // L9: class D:
 struct D : snakehead::Object {
@@ -90,9 +92,8 @@ struct lambda_closure_0 {
 
 template <class T> bool lambda_closure_0<T>::operator()(T snk_h_left, T snk_h_right)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "ordered_listed.py", 36};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 36, bool);
+
     return snakehead::param_lt<T>(snk_h_left, snk_h_right);
 }
 
@@ -101,17 +102,11 @@ template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) co
 // L35: def middle[T: Ordered](xs: list[T]) -> T:
 template <class T> T middle(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"middle", "ordered_listed.py", 35};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("middle", 35, T);  SNK_ROOTS(xs, (snakehead::list<T>) tmp_1);
+
     // L36: return sorted(xs)[len(xs) // 2]
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<T>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::list<T> tmp_1 = snakehead::sorted_less(xs, lambda_closure_0<T>{}, false);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(36);
     T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(snakehead::floordiv64(snakehead::len(xs).value(), 2), item_1), 36);
     return item_1;
@@ -120,40 +115,32 @@ template <class T> T middle(snakehead::list<T> xs)
 // L39: def of_list[T: (int, D, V)](xs: list[T]) -> T:
 template <class T> T of_list(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"of_list", "ordered_listed.py", 39};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("of_list", 39, T);  SNK_ROOTS((T) middle_1);
+
     // L40: return middle(xs)
-    SNK_ROOTS(depth_.context(), T);
-    T middle_1 = ::snk::ordered_listed::middle<T>(xs);
-    snakehead::shadow::root<0>(snk_roots_, middle_1);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
+    T middle_1 = ::snk::ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(40);
     return middle_1;
 }
 
 // L43: def of_bound[T: V](xs: list[T]) -> T:
 template <class T> T of_bound(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"of_bound", "ordered_listed.py", 43};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("of_bound", 43, T);  SNK_ROOTS((T) middle_1);
+
     // L44: return middle(xs)
-    SNK_ROOTS(depth_.context(), T);
-    T middle_1 = ::snk::ordered_listed::middle<T>(xs);
-    snakehead::shadow::root<0>(snk_roots_, middle_1);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
+    T middle_1 = ::snk::ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(44);
     return middle_1;
 }
 
 // ordered_listed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (ordered_listed.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (ordered_listed.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L47: print(of_list([3, 1, 2]), of_list([D(2, "x"), D(1, "z"), D(1, "a")]), of_list([V(5), V(1), V(3)]).n,) print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
+// L47: print(of_list([3, 1, 2]), of_list([D(2, "x"), D(1, "z"), D(1, "a")]), of_list([V(5), V(1),
+//         V(3)]).n,) print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
 void snk_h_start();
 
 }  // namespace snk::ordered_listed

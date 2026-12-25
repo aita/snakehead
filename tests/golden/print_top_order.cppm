@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::print_top_order {
 
+inline constexpr const char* snk_file_ = "print_top_order.py";
+
 // L7: class P:
 struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -80,7 +82,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // print_top_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (print_top_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (print_top_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L18: n = 0 d = D(1, 2) class Q:

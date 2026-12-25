@@ -253,15 +253,21 @@ let rec frame_lambdas ~lib (b : C.stmt list) : C.stmt list =
       { x with st }) b
 
 (* A body with tests under its frame: the function's constant for its traceback entries
-   (`static constexpr snakehead::Function fn_{name, file, line}`, [fn]: the Python name, file and
+   (`static constexpr snakehead::Function fn_{name, snk_file_, line}`, [fn]: the Python name, file and
    def line; none in a standard module) and SNK_FRAME([ret]) where the body itself tests. *)
 (* Whether the module being lowered has a test (Lctx.uses_tests). *)
 let uses_tests = Lctx.uses_tests
+
+(* The name of the module's file (snk_file_, defined at the top of its namespace), which each fn_ holds: whether the
+   module being lowered has one. *)
+let uses_file = ref false
+let file_name () = uses_file := true; C.Id "snk_file_"
 
 (* [enter]: the function counts its depth (Semantic.Effects.counts_func), so it has a frame and
    SNK_ENTER() under it, tests or none; SNK_ENTER_POLL() where [poll], an entry that is a safe
    point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func). *)
 let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
+  let body = blank_lines m body in
   if not (enter || any_test body) then body
   else
     let () = uses_tests := true in
@@ -273,7 +279,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) (m : module_) 
     let name = Option.value (Syntax.Ctxmgr.source_name name line) ~default:name in
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
-                          C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Line line ])) ] in
+                          C.Brace [ C.Id (c_string name); file_name (); C.Line line ])) ] in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
     fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body
 
@@ -515,14 +521,14 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let gfn = if frameless m f.name then []
     else [ C.s (C.Decl ("[[maybe_unused]] static constexpr snakehead::Function", "fn_",
                         C.Brace [ C.Id (c_string (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name));
-                                  C.Id (c_string m.file); C.Line f.floc_.line ])) ] in
+                                  file_name (); C.Line f.floc_.line ])) ] in
   (* the regions' members, by region: their bodies are machines too, which need the same
      treatment *)
   let extra = List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) shared.members
               |> List.map (fun (_, mem, machine) ->
                   match mem with
-                  | C.MFunc fn when machine -> C.MFunc { fn with body = gfn @ hoist fn.body }
-                  | C.MFunc fn -> C.MFunc { fn with body = gfn @ fn.body }
+                  | C.MFunc fn when machine -> C.MFunc { fn with body = gfn @ blank_lines m (hoist fn.body) }
+                  | C.MFunc fn -> C.MFunc { fn with body = gfn @ blank_lines m fn.body }
                   | mem -> mem) in
   let extra_fields = List.filter (function C.MField _ -> true | _ -> false) extra in
   let extra_funcs = List.concat_map (function C.MField _ -> [] | mem -> [ C.MBlank; mem ]) extra in
@@ -648,7 +654,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
-                  body = gfn @ step_frame [
+                  body = gfn @ blank_lines m @@ step_frame [
                            C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
                            C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "snakehead::running_state")));
                            C.s (C.Switch (C.Id resume,
@@ -1756,6 +1762,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   Hashtbl.reset An.asked;
   Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
   uses_tests := false;
+  uses_file := false;
   Hashtbl.reset used_modules;
   enter_mod m.mod_name;
   fixed_helper := false;
@@ -1999,6 +2006,10 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
     match Ffi_cpp.callbacks m.mod_name ~cpp_name with
     | [] -> pieces
     | ds -> pieces @ [ (false, ds) ] in
+  (* (exported as a private variable is, above) *)
+  let pieces =
+    if not !uses_file then pieces
+    else (true, [ C.DText (Printf.sprintf "inline constexpr const char* snk_file_ = %s;" (c_string m.file)); C.DBlank ]) :: pieces in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function
     | [] -> []

@@ -44,4 +44,4 @@ def through_shape(s: Shape) -> None: may raise NotImplementedError, RecursionErr
 def through_square(s: Square) -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise NameError, NotImplementedError, RecursionError, ValueError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise NameError, NotImplementedError, RecursionError, ValueError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface dc8884dc543b0594b494316304e420c3
+cpp-interface 71544c47122cbe50eb6e799512e465d2

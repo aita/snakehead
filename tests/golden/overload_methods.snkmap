@@ -1,76 +1,76 @@
 snakehead-sourcemap 1
 file overload_methods.cppm overload_methods.py
-21 9 class Delta:
-42 26 class Date:
-71 53 class Stamp(Date):
-86 63 class Shelf[T]:
-102 64 def __init__(self, items: list[T]) -> None:
-104 65 self.items = items
-108 71 def __getitem__(self, i: int | str) -> T:
-112 72 if isinstance(i, int):
-114 73 return self.items[i]
-119 74 return self.items[len(i)]
-f 109 122 71 __getitem__
-141 78 class Vec:
+24 9 class Delta:
+45 26 class Date:
+74 53 class Stamp(Date):
+89 63 class Shelf[T]:
+105 64 def __init__(self, items: list[T]) -> None:
+107 65 self.items = items
+111 71 def __getitem__(self, i: int | str) -> T:
+115 72 if isinstance(i, int):
+117 73 return self.items[i]
+122 74 return self.items[len(i)]
+f 112 125 71 __getitem__
+140 78 class Vec:
 file overload_methods.impl.cpp overload_methods.py
-g 21
-27 10 def __init__(self, days: int) -> None:
-29 11 self.days = days
-33 13 def __repr__(self) -> str:
-42 14 return f"Delta({self.days})"
-f 34 47 13 __repr__
-50 20 def __truediv__(self, other: "int | Delta") -> "Delta | float":
-56 21 if isinstance(other, Delta):
-58 22 return self.days / other.days
-64 23 return Delta(self.days // other)
-f 51 69 20 __truediv__
-g 84
-90 27 def __init__(self, day: int) -> None:
-92 28 self.day = day
-96 30 def __repr__(self) -> str:
-105 31 return f"Date({self.day})"
-f 97 110 30 __repr__
-113 33 def __add__(self, other: Delta) -> "Date":
-119 34 return Date(self.day + other.days)
-f 114 120 33 __add__
-123 40 def __sub__(self, other: "Date | Delta") -> "Delta | Date":
-129 41 if isinstance(other, Delta):
-130 42 return Date(self.day - other.days)
-133 43 return Delta(self.day - other.day)
-f 124 135 40 __sub__
-138 49 def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
-144 50 return None if day is None else Date(day * times)
-f 140 146 49 replace
-161 54 def __init__(self, day: int, hour: int) -> None:
-166 55 super().__init__(day)
-167 56 self.hour = hour
-f 162 168 54 __init__
-171 58 def back(self) -> int:
-179 59 d = super().replace(self.day - 1)
-190 60 return d.day
-f 172 191 58 back
-g 208
-214 86 def __mul__(self, k: "float | Vec") -> "Vec | float":
-216 87 if isinstance(k, Vec):
-217 88 return self.x * k.x + self.y * k.y
-220 89 return Vec(self.x * k, self.y * k)
-234 92 def at(n: int) -> Date:
-241 93 print("at", n)
-245 94 return Date(n)
-f 235 246 92 at
-249 97 a = Date(10)
-273 98 b = Date(3)
-276 99 d = a - b
-291 100 print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
-346 101 print(at(9) - at(5), at(9) - Delta(5))
-391 102 print(d / 2, d / Delta(2))
-418 103 a -= Delta(1)
-433 104 print(a)
-440 105 print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
-485 106 s = Stamp(20, 5)
-491 107 print(s - b, s - Delta(1), s.back())
-524 108 print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
-540 109 shelf = Shelf(["p", "q", "r"])
-543 110 print(shelf[2], shelf["a"].upper())
-f 250 557 1 <module>
-560 97 a = Date(10)
+g 22
+28 10 def __init__(self, days: int) -> None:
+30 11 self.days = days
+34 13 def __repr__(self) -> str:
+40 14 return f"Delta({self.days})"
+f 35 43 13 __repr__
+46 20 def __truediv__(self, other: "int | Delta") -> "Delta | float":
+51 21 if isinstance(other, Delta):
+53 22 return self.days / other.days
+59 23 return Delta(self.days // other)
+f 47 64 20 __truediv__
+g 67
+73 27 def __init__(self, day: int) -> None:
+75 28 self.day = day
+79 30 def __repr__(self) -> str:
+85 31 return f"Date({self.day})"
+f 80 88 30 __repr__
+91 33 def __add__(self, other: Delta) -> "Date":
+96 34 return Date(self.day + other.days)
+f 92 97 33 __add__
+100 40 def __sub__(self, other: "Date | Delta") -> "Delta | Date":
+105 41 if isinstance(other, Delta):
+106 42 return Date(self.day - other.days)
+109 43 return Delta(self.day - other.day)
+f 101 111 40 __sub__
+114 49 def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
+119 50 return None if day is None else Date(day * times)
+f 116 121 49 replace
+124 54 def __init__(self, day: int, hour: int) -> None:
+128 55 super().__init__(day)
+129 56 self.hour = hour
+f 125 130 54 __init__
+133 58 def back(self) -> int:
+138 59 d = super().replace(self.day - 1)
+143 60 return d.day
+f 134 144 58 back
+g 147
+153 86 def __mul__(self, k: "float | Vec") -> "Vec | float":
+155 87 if isinstance(k, Vec):
+156 88 return self.x * k.x + self.y * k.y
+159 89 return Vec(self.x * k, self.y * k)
+164 92 def at(n: int) -> Date:
+168 93 print("at", n)
+169 94 return Date(n)
+f 165 170 92 at
+173 97 a = Date(10)
+200 98 b = Date(3)
+203 99 d = a - b
+212 100 print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
+251 101 print(at(9) - at(5), at(9) - Delta(5))
+275 102 print(d / 2, d / Delta(2))
+291 103 a -= Delta(1)
+300 104 print(a)
+304 105 print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
+333 106 s = Stamp(20, 5)
+337 107 print(s - b, s - Delta(1), s.back())
+359 108 print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
+366 109 shelf = Shelf(["p", "q", "r"])
+371 110 print(shelf[2], shelf["a"].upper())
+f 174 379 1 <module>
+383 97 a = Date(10)

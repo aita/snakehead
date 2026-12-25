@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file float_percent_inf.cppm float_percent_inf.py
 file float_percent_inf.impl.cpp float_percent_inf.py
-17 4 def main() -> None:
-25 5 for x in [float("inf"), float("-inf"), float("nan"), 1e307, -1e307, 0.5]:
-40 6 print(f"{x:#%} {x:%} {x:#.0%} {x:#012%} {x:#f} {x:#g} {x:#e}")
-f 18 50 4 main
-53 9 main()
-f 54 61 1 <module>
+18 4 def main() -> None:
+24 5 for x in [float("inf"), float("-inf"), float("nan"), 1e307, -1e307, 0.5]:
+31 6 print(f"{x:#%} {x:%} {x:#.0%} {x:#012%} {x:#f} {x:#g} {x:#e}")
+f 19 38 4 main
+41 9 main()
+f 42 46 1 <module>

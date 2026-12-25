@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::operator_raises {
 
+inline constexpr const char* snk_file_ = "operator_raises.py";
+
 // L4: class Mismatch(Exception):
 struct Mismatch : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -71,10 +73,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // operator_raises.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (operator_raises.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (operator_raises.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L53: yen = Money(100, "JPY") show([yen, Money(5, "JPY"), Money(7, "JPY")]) show([yen, Money(5, "USD"), Money(7, "JPY")]) show([Tagged(1, "JPY"), Money(0, "JPY")]) show([Tagged(1, "JPY"), Money(2, "USD")]) try:
+// L53: yen = Money(100, "JPY") show([yen, Money(5, "JPY"), Money(7, "JPY")]) show([yen, Money(5,
+//         "USD"), Money(7, "JPY")]) show([Tagged(1, "JPY"), Money(0, "JPY")]) show([Tagged(1,
+//         "JPY"), Money(2, "USD")]) try:
 void snk_h_start();
 
 }  // namespace snk::operator_raises

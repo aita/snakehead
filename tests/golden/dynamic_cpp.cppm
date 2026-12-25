@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::dynamic_cpp {
 
+inline constexpr const char* snk_file_ = "dynamic_cpp.py";
+
 // L7: def area(w, h):
 SNK_SMALL snakehead::Any area(snakehead::Any w, snakehead::Any h);
 
@@ -31,7 +33,8 @@ void main();
 // dynamic_cpp.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dynamic_cpp.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dynamic_cpp.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L124: main()

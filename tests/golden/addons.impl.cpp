@@ -24,70 +24,30 @@ SNK_SMALL void Plugin::init_(snakehead::Int n)
 // L9: def run(self) -> str:
 snakehead::str Plugin::run()
 {
-    static constexpr snakehead::Function fn_{"run", "addons.py", 9};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("run", 9, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+
     // L10: return "plugin " + str(self.n)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str value_1 = snakehead::format("plugin ", n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format("plugin ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
     return value_1;
 }
-
-void Plugin::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Plugin::gc_type{sizeof(Plugin), &snakehead::trace_object<Plugin>, nullptr,
-                                        false, 0, &Plugin::descriptor};
-const snakehead::Descriptor Plugin::descriptor{"addons.Plugin", nullptr, &Plugin::gc_type, "addons",
-                                               snakehead::type_id("addons", "Plugin"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Plugin>};
 
 // L14: def run(self) -> str:
 SNK_SMALL snakehead::str Upper::run()
 {
-    static constexpr snakehead::Function fn_{"run", "addons.py", 14};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("run", 14, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+
     // L15: return "UPPER " + str(self.n)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str value_1 = snakehead::format("UPPER ", n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format("UPPER ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     return value_1;
 }
 
 // L17: def shout(self, word: str) -> str:
 SNK_SMALL snakehead::str Upper::shout(snakehead::str word)
 {
-    static constexpr snakehead::Function fn_{"shout", "addons.py", 17};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(word));
-    snakehead::shadow::root<0>(snk_roots_, word);
+    SNK_DEF("shout", 17, snakehead::str);  SNK_ROOTS(word);
+
     return word.upper();
 }
-
-void Upper::trace_fields(snakehead::Tracer& t) const
-{
-    Plugin::trace_fields(t);
-}
-
-const snakehead::GcType Upper::gc_type{sizeof(Upper), &snakehead::trace_object<Upper>,
-                                       Plugin::gc_type.finalize, false, 0, &Upper::descriptor};
-const snakehead::Descriptor Upper::descriptor{"addons.Upper", &Plugin::descriptor, &Upper::gc_type,
-                                              "addons", snakehead::type_id("addons", "Upper"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Upper>, 1,
-                                              snakehead::ancestors<Plugin>};
 
 // (the __init__ @dataclass generates)
 void Settings::init_(snakehead::Int level)
@@ -95,25 +55,14 @@ void Settings::init_(snakehead::Int level)
     this->level = snakehead::stored<snakehead::Int>(this, level);
 }
 
-void Settings::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->level);
-}
-
-const snakehead::GcType Settings::gc_type{sizeof(Settings), &snakehead::trace_object<Settings>,
-                                          nullptr, false, 0, &Settings::descriptor};
-const snakehead::Descriptor Settings::descriptor{"addons.Settings", nullptr, &Settings::gc_type,
-                                                 "addons", snakehead::type_id("addons", "Settings"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<Settings>};
-
 // addons.py's top, which the initialisation runs.
 void snk_h_top()
 {
     ::snk::addons::DEFAULT = 2;
 }
 
-// The module's initialisation (addons.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (addons.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -131,5 +80,40 @@ void snk_h_init()
         snk_h_done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Plugin::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+const snakehead::GcType Plugin::gc_type{sizeof(Plugin), &snakehead::trace_object<Plugin>, nullptr,
+        false, 0, &Plugin::descriptor};
+const snakehead::Descriptor Plugin::descriptor{"addons.Plugin", nullptr, &Plugin::gc_type, "addons",
+        snakehead::type_id("addons", "Plugin"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Plugin>};
+
+void Upper::trace_fields(snakehead::Tracer& t) const
+{
+    Plugin::trace_fields(t);
+}
+
+const snakehead::GcType Upper::gc_type{sizeof(Upper), &snakehead::trace_object<Upper>,
+        Plugin::gc_type.finalize, false, 0, &Upper::descriptor};
+const snakehead::Descriptor Upper::descriptor{"addons.Upper", &Plugin::descriptor, &Upper::gc_type,
+        "addons", snakehead::type_id("addons", "Upper"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Upper>, 1, snakehead::ancestors<Plugin>};
+
+void Settings::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->level);
+}
+
+const snakehead::GcType Settings::gc_type{sizeof(Settings), &snakehead::trace_object<Settings>,
+        nullptr, false, 0, &Settings::descriptor};
+const snakehead::Descriptor Settings::descriptor{"addons.Settings", nullptr, &Settings::gc_type,
+        "addons", snakehead::type_id("addons", "Settings"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Settings>};
 
 }  // namespace snk::addons

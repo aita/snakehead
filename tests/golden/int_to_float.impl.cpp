@@ -28,18 +28,6 @@ void Body::init_(double mass, std::variant<double, std::monostate> drag)
     this->drag = drag;
 }
 
-void Body::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->mass);
-    snakehead::trace(t, this->drag);
-}
-
-const snakehead::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Body"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Body>};
-
 // L12: def __init__(self, x: float, y: float = 0) -> None:
 SNK_SMALL void Mover::init_(double x, double y)
 {
@@ -55,20 +43,6 @@ SNK_SMALL void Mover::step(double dt)
     vx = 2.0;
 }
 
-void Mover::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->vx);
-}
-
-const snakehead::GcType Mover::gc_type{sizeof(Mover), nullptr, nullptr, false, 0,
-                                       &Mover::descriptor};
-const snakehead::Descriptor Mover::descriptor{"Mover", nullptr, &Mover::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Mover"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Mover>};
-
 // L22: def scale(v: float, k: float = 2) -> float:
 SNK_SMALL double scale(double v, double k)
 {
@@ -78,8 +52,8 @@ SNK_SMALL double scale(double v, double k)
 // L26: def half(n: int) -> float:
 SNK_SMALL double half(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"half", "int_to_float.py", 26};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("half", 26, double);
+
     if (n == 0) {
         return 0.0;
     }
@@ -92,8 +66,8 @@ SNK_SMALL double half(snakehead::Int n)
 // L32: def maybe(n: int) -> float | None:
 SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"maybe", "int_to_float.py", 32};
-    SNK_FRAME(std::variant<double, std::monostate>);
+    SNK_DEF_LEAF("maybe", 32, std::variant<double, std::monostate>);
+
     if (n < 0) {
         return std::variant<double, std::monostate>{std::in_place_index<1>};
     }
@@ -106,53 +80,37 @@ SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n)
 // L38: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "int_to_float.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Mover>, Mover*, snakehead::list<double>,
-              snakehead::list<double>, Body*, std::variant<double, std::monostate>,
-              std::variant<double, std::monostate>, std::pair<double, double>);
-    snakehead::stack<Mover> mover_obj;
-    snakehead::shadow::root<0>(snk_roots_, mover_obj);
+    SNK_DEF("main", 38, void);
+    SNK_ROOTS((snakehead::stack<Mover>) mover_obj, (Mover*) m, (snakehead::list<double>) xs,
+            (snakehead::list<double>) snk_h_comp_49_24, (Body*) b,
+            (std::variant<double, std::monostate>) maybe_1,
+            (std::variant<double, std::monostate>) maybe_2, (std::pair<double, double>) t);
+
+    snakehead::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
     double x = 2.0;
     x += 0.5;
     // L41: print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
     double snk_u = ::snk::int_to_float::scale(3.0, 2.0) * 1.0;
     double snk_u_1 = ::snk::int_to_float::scale(1.5, 4.0);
-    double half_1 = ::snk::int_to_float::half(0);
-    SNK_CHECK(41);
-    double half_2 = ::snk::int_to_float::half(5);
-    SNK_CHECK(41);
-    snakehead::print(x, snk_u, snk_u_1, half_1 + 0.0, half_2);
-    snakehead::shadow::safe_point();
-    Mover* m = snakehead::init(mover_obj.make(), 1.0, 0.0);
-    snakehead::shadow::root<1>(snk_roots_, m);
-    snakehead::shadow::safe_point();
+    double half_1 = ::snk::int_to_float::half(0);  SNK_CHECK(41);
+    double half_2 = ::snk::int_to_float::half(5);  SNK_CHECK(41);
+    snakehead::print(x, snk_u, snk_u_1, half_1 + 0.0, half_2);  SNK_GC();
+    Mover* m = snakehead::init(mover_obj.make(), 1.0, 0.0);  SNK_KEEP(m); SNK_GC();
     m->step(1.0);
     m->step(0.5);
-    snakehead::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::list<double> xs{1.0, 2.5, 3.0};
-    snakehead::shadow::root<2>(snk_roots_, xs);
+    snakehead::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);  SNK_DROP(m); SNK_GC();
+    snakehead::list<double> xs{1.0, 2.5, 3.0};  SNK_KEEP(xs);
     xs.append(4.0);
     xs.set_unchecked(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
-    double snk_u_2 = snakehead::list_fsum(xs, 0.0);
-    snakehead::shadow::root<2>(snk_roots_, xs);
-    snakehead::shadow::safe_point();
-    snakehead::list<double> snk_h_comp_49_24;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_49_24);
-    for (double snk_h_v_v_49_24 : xs) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(49);
+    double snk_u_2 = snakehead::list_fsum(xs, 0.0);  SNK_KEEP(xs); SNK_GC();
+    snakehead::list<double> snk_h_comp_49_24;  SNK_KEEP(snk_h_comp_49_24);
+    for (double snk_h_v_v_49_24 : xs) {  SNK_GC_POLL(49);
         snk_h_comp_49_24.append(snk_h_v_v_49_24 * 1.0);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_DROP(xs);
     snakehead::print(snk_u_2, snk_h_comp_49_24);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_49_24);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_49_24); SNK_DROP(snk_h_comp_49_24); SNK_GC();
     snakehead::dict<snakehead::str, double> d = snakehead::dict<snakehead::str, double>{{"a", 1.0}};
     d.set("b", 2.0);
     // L52: print(d["a"] + d["b"] + 0.0)
@@ -160,39 +118,52 @@ void main()
     SNK_REQUIRE(d.item("a", item_1), 52);
     double item_2{};
     SNK_REQUIRE(d.item("b", item_2), 52);
-    snakehead::print(item_1 + item_2 + 0.0);
-    snakehead::shadow::safe_point();
-    Body* b = snakehead::init_rooted(snakehead::make<Body>(), 5.0, std::variant<double,
-                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<4>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::print(b->mass * 1.0,
-                     snakehead::init_rooted(snakehead::make<Body>(), 1.0, std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
-                     snakehead::init_rooted(snakehead::make<Body>(), 2.0, std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::print(item_1 + item_2 + 0.0);  SNK_GC();
+    Body* b = snakehead::init_rooted(snakehead::make<Body>(), 5.0,
+            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_KEEP(b); SNK_GC();
+    snakehead::print(b->mass * 1.0, snakehead::init_rooted(snakehead::make<Body>(), 1.0,
+            std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
+            snakehead::init_rooted(snakehead::make<Body>(), 2.0,
+            std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
+            SNK_DROP(b); SNK_GC();
     // L55: print(maybe(-1), maybe(4) is None)
     std::variant<double, std::monostate> maybe_1 = ::snk::int_to_float::maybe(-1);
-    snakehead::shadow::root<5>(snk_roots_, maybe_1);
-    SNK_CHECK(55);
+            SNK_KEEP(maybe_1); SNK_CHECK(55);
     std::variant<double, std::monostate> maybe_2 = ::snk::int_to_float::maybe(4);
-    snakehead::shadow::root<6>(snk_roots_, maybe_2);
-    SNK_CHECK(55);
+            SNK_KEEP(maybe_2); SNK_CHECK(55);
     snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2.index() == 1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
-    snakehead::shadow::root<7>(snk_roots_, t);
-    snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);
-    snakehead::shadow::root<7>(snk_roots_, t);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(maybe_1, maybe_2); SNK_CHECK_GC(55);
+    std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};  SNK_KEEP(t);
+    snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);  SNK_KEEP(t); SNK_DROP(t); SNK_GC();
     std::int64_t n = 7;
     double y = static_cast<double>(n);
-    snakehead::print(y * 1.0);
-    snakehead::shadow::safe_point();
+    snakehead::print(y * 1.0);  SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Body::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->mass);
+    snakehead::trace(t, this->drag);
+}
+
+const snakehead::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
+const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
+        snakehead::type_id("__main__", "Body"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Body>};
+
+void Mover::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+    snakehead::trace(t, this->vx);
+}
+
+const snakehead::GcType Mover::gc_type{sizeof(Mover), nullptr, nullptr, false, 0,
+        &Mover::descriptor};
+const snakehead::Descriptor Mover::descriptor{"Mover", nullptr, &Mover::gc_type, "__main__",
+        snakehead::type_id("__main__", "Mover"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Mover>};
 
 }  // namespace snk::int_to_float

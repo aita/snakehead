@@ -6,4 +6,4 @@ class B(tcheck_shapes.Shape): heap
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
   def text() -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface d8e6c2e9b0fe04019babb96423bc9588
+cpp-interface 7f84313300c426d57bb6a8ddecebf78e

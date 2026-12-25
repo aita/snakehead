@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::std_bisect {
 
+inline constexpr const char* snk_file_ = "std_bisect.py";
+
 // L7: def grade(score: int) -> str:
 SNK_SMALL snakehead::str grade(snakehead::Int score);
 

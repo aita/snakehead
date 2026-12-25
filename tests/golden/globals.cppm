@@ -16,7 +16,10 @@ import snakehead;
 
 export namespace snk::globals {
 
-inline snakehead::list<snakehead::Int> HISTORY = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "globals.py";
+
+inline snakehead::list<snakehead::Int> HISTORY =
+        snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::str NAME{};
 inline snakehead::Int SCORE{};
 inline snakehead::Int LOCAL{};
@@ -39,7 +42,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // globals.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (globals.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (globals.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L14: def main() -> None:

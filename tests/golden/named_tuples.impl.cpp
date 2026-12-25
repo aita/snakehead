@@ -85,20 +85,10 @@ bool Point::ge_(const Point& snk_h_other) const
 // L14: def norm1(self) -> int:
 SNK_SMALL snakehead::Int Point::norm1() const
 {
-    static constexpr snakehead::Function fn_{"norm1", "named_tuples.py", 14};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("norm1", 14, snakehead::Int);
+
     return snakehead::abs_int(x) + snakehead::abs_int(y);
 }
-
-void Point::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Value};
 
 // (the __init__ @dataclass generates)
 void Person::init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
@@ -112,31 +102,15 @@ void Person::init_(snakehead::str name, snakehead::Int age, snakehead::list<snak
 snakehead::str Person::repr_() const
 {
     return snakehead::format("Person(name=", snakehead::repr(name), ", age=", age, ", tags=", tags,
-                             ")");
+            ")");
 }
 
 // (the __eq__ @dataclass generates)
 bool Person::eq_(const Person* snk_h_other) const
 {
-    return this == snk_h_other || name == snk_h_other->name && age == snk_h_other->age && snakehead::py_eq(tags,
-                                                                                                           snk_h_other->tags);
+    return this == snk_h_other || name == snk_h_other->name && age == snk_h_other->age &&
+            snakehead::py_eq(tags, snk_h_other->tags);
 }
-
-void Person::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->age);
-    snakehead::trace(t, this->tags);
-}
-
-const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object<Person>, nullptr,
-                                        false, 0, &Person::descriptor};
-const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Person"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Person>, 0, nullptr,
-                                               nullptr,
-                                               &snakehead::detail::namedtuple_items<Person>};
 
 // (the __init__ @dataclass generates)
 void Grade::init_(snakehead::str subject, snakehead::Int score)
@@ -174,20 +148,6 @@ bool Grade::gt_(const Grade* snk_h_other) const
     }
     return false;
 }
-
-void Grade::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->subject);
-    snakehead::trace(t, this->score);
-}
-
-const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<Grade>, nullptr,
-                                       false, 0, &Grade::descriptor};
-const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Grade"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Grade>, 0, nullptr,
-                                              nullptr, &snakehead::detail::namedtuple_items<Grade>};
 
 // (the __repr__ @dataclass generates)
 snakehead::str Marked::repr_() const
@@ -252,15 +212,6 @@ bool Marked::ge_(const Marked& snk_h_other) const
     return true;
 }
 
-void Marked::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->rank);
-}
-const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__main__",
-                                               snakehead::type_id("__main__", "Marked"),
-                                               snakehead::Kind::Value};
-
 // L35: def shift(p: Point, dx: int) -> Point:
 SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
 {
@@ -270,131 +221,122 @@ SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
 // L39: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "named_tuples.py", 39};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Grade>, snakehead::stack<Grade>,
-              snakehead::stack<Grade>, snakehead::stack<Grade>, snakehead::stack<Person>,
-              snakehead::stack<Person>, snakehead::stack<Person>, Point, Point,
-              snakehead::shadow::ErasedWide, snakehead::list<Point>, snakehead::Int, const Point&,
-              snakehead::shadow::ErasedWide, snakehead::set<Point>, snakehead::dict<Grade*,
-              snakehead::str>, Person*, Person*, Marked, snakehead::set<Marked>);
-    snakehead::stack<Grade> grade_obj;
-    snakehead::shadow::root<0>(snk_roots_, grade_obj);
-    snakehead::stack<Grade> grade_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, grade_obj_1);
-    snakehead::stack<Grade> grade_obj_2;
-    snakehead::shadow::root<2>(snk_roots_, grade_obj_2);
-    snakehead::stack<Grade> grade_obj_3;
-    snakehead::shadow::root<3>(snk_roots_, grade_obj_3);
-    snakehead::stack<Person> person_obj;
-    snakehead::shadow::root<4>(snk_roots_, person_obj);
-    snakehead::stack<Person> person_obj_1;
-    snakehead::shadow::root<5>(snk_roots_, person_obj_1);
-    snakehead::stack<Person> person_obj_2;
-    snakehead::shadow::root<6>(snk_roots_, person_obj_2);
-    Point p{3, -4};
-    snakehead::shadow::root<7>(snk_roots_, p);
-    Point q{1, 0};
-    snakehead::shadow::root<8>(snk_roots_, q);
+    SNK_DEF("main", 39, void);
+    SNK_ROOTS((snakehead::stack<Grade>) grade_obj, (snakehead::stack<Grade>) grade_obj_1,
+            (snakehead::stack<Grade>) grade_obj_2, (snakehead::stack<Grade>) grade_obj_3,
+            (snakehead::stack<Person>) person_obj, (snakehead::stack<Person>) person_obj_1,
+            (snakehead::stack<Person>) person_obj_2, (Point) p, (Point) q,
+            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::list<Point>) points,
+            (snakehead::Int) total, (const Point&) snk_h_item50_8,
+            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::set<Point>) seen,
+            (snakehead::dict<Grade*, snakehead::str>) best, (Person*) ann, (Person*) older,
+            (Marked) m, (snakehead::set<Marked>) marks);
+
+    snakehead::stack<Grade> grade_obj;  SNK_KEEP(grade_obj);
+    snakehead::stack<Grade> grade_obj_1;  SNK_KEEP(grade_obj_1);
+    snakehead::stack<Grade> grade_obj_2;  SNK_KEEP(grade_obj_2);
+    snakehead::stack<Grade> grade_obj_3;  SNK_KEEP(grade_obj_3);
+    snakehead::stack<Person> person_obj;  SNK_KEEP(person_obj);
+    snakehead::stack<Person> person_obj_1;  SNK_KEEP(person_obj_1);
+    snakehead::stack<Person> person_obj_2;  SNK_KEEP(person_obj_2);
+    Point p{3, -4};  SNK_KEEP(p);
+    Point q{1, 0};  SNK_KEEP(q);
     // L42: print(p, q, p.norm1(), q.y)
-    snakehead::Int norm1_1 = p.norm1();
-    SNK_CHECK(42);
-    snakehead::print(p, q, norm1_1, q.y);
-    snakehead::shadow::root<7>(snk_roots_, p);
-    snakehead::shadow::root<8>(snk_roots_, q);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::print(p.x, p.y, p.y, 2);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
-    auto snk_held_1 = as_tuple_(p);
-    snakehead::shadow::root<9>(snk_roots_, snk_held_1);
-    snakehead::shadow::root<7>(snk_roots_, p);
-    snakehead::shadow::safe_point();
+    snakehead::Int norm1_1 = p.norm1();  SNK_CHECK(42);
+    snakehead::print(p, q, norm1_1, q.y);  SNK_KEEP(p, q); SNK_CHECK_GC(42);
+    snakehead::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
+    auto snk_held_1 = as_tuple_(p);  SNK_KEEP(snk_held_1, p); SNK_GC();
     auto& [x, y] = snk_held_1;
-    snakehead::print(x + y);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+    snakehead::print(x + y);  SNK_CHECK_GC(45);
     snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
-                     p.gt_(q));
-    snakehead::shadow::root<7>(snk_roots_, p);
-    snakehead::shadow::root<8>(snk_roots_, q);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::named_tuples::shift(p, 2), Point{p.x, 9});
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
-    snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
-    snakehead::shadow::root<10>(snk_roots_, points);
-    snakehead::Int total = 0;
-    snakehead::shadow::root<11>(snk_roots_, total);
-    for (const Point& snk_h_item50_8 : points) {
-        snakehead::shadow::root<12>(snk_roots_, snk_h_item50_8);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(50);
-        auto snk_held_2 = as_tuple_(snk_h_item50_8);
-        snakehead::shadow::root<13>(snk_roots_, snk_held_2);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_item50_8);
+            p.gt_(q));  SNK_KEEP(p, q); SNK_GC();
+    snakehead::print(::snk::named_tuples::shift(p, 2), Point{p.x, 9});  SNK_CHECK_GC(47);
+    snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};  SNK_KEEP(points);
+    snakehead::Int total = 0;  SNK_KEEP(total);
+    for (const Point& snk_h_item50_8 : points) {  SNK_KEEP(snk_h_item50_8); SNK_GC_POLL(50);
+        auto snk_held_2 = as_tuple_(snk_h_item50_8);  SNK_KEEP(snk_held_2, snk_h_item50_8);
         auto& [a, b] = snk_held_2;
-        snakehead::shadow::root<11>(snk_roots_, total += a * b);
+        total += a * b;  SNK_KEEP(total);
     }
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::print(total,
-                     snakehead::init_rooted(grade_obj.make(), "math", 3)->lt_(snakehead::init_rooted(grade_obj_1.make(), "math", 4)),
-                     snakehead::init_rooted(grade_obj_2.make(), "art", 9)->gt_(snakehead::init_rooted(grade_obj_3.make(), "math", 1)));
-    snakehead::shadow::root<11>(snk_roots_, total);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+            SNK_DROP(points);
+    snakehead::print(total, snakehead::init_rooted(grade_obj.make(), "math",
+            3)->lt_(snakehead::init_rooted(grade_obj_1.make(), "math", 4)),
+            snakehead::init_rooted(grade_obj_2.make(), "art",
+            9)->gt_(snakehead::init_rooted(grade_obj_3.make(), "math", 1)));
+            SNK_KEEP(total); SNK_CHECK_GC(52);
     snakehead::set<Point> seen = snakehead::set<Point>{p, Point{3, -4}, q};
-    snakehead::shadow::root<14>(snk_roots_, seen);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::print(snakehead::len(seen), seen.contains(Point{1, 0}));
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::dict<Grade*, snakehead::str> best = snakehead::dict<Grade*, snakehead::str>{{snakehead::init_rooted(snakehead::make<Grade>(), "art", 9),
-                                                                                            "top"}};
-    snakehead::shadow::root<15>(snk_roots_, best);
-    snakehead::shadow::safe_point();
-    best.set(snakehead::init_rooted(snakehead::make<Grade>(), "art", 9), "still top");
-    snakehead::shadow::safe_point();
-    snakehead::print(best);
-    snakehead::shadow::root<15>(snk_roots_, best);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(seen); SNK_DROP(p);
+    snakehead::print(snakehead::len(seen), seen.contains(Point{1, 0}));  SNK_DROP(seen); SNK_GC();
+    snakehead::dict<Grade*, snakehead::str> best =
+            snakehead::dict<Grade*, snakehead::str>{
+            {snakehead::init_rooted(snakehead::make<Grade>(), "art", 9), "top"}};
+            SNK_KEEP(best); SNK_GC();
+    best.set(snakehead::init_rooted(snakehead::make<Grade>(), "art", 9), "still top");  SNK_GC();
+    snakehead::print(best);  SNK_KEEP(best); SNK_DROP(best); SNK_CHECK_GC(57);
     Person* ann = snakehead::init_rooted(person_obj.make(), "Ann", 31,
-                                         snakehead::list<snakehead::str>{"a"});
-    snakehead::shadow::root<16>(snk_roots_, ann);
-    snakehead::shadow::safe_point();
+            snakehead::list<snakehead::str>{"a"});  SNK_KEEP(ann); SNK_GC();
     ann->tags.append("b");
     snakehead::print(ann, ann->name,
-                     ann->eq_(snakehead::init_rooted(person_obj_1.make(), "Ann", 31, snakehead::list<snakehead::str>{"a", "b"})));
-    snakehead::shadow::root<16>(snk_roots_, ann);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
+            ann->eq_(snakehead::init_rooted(person_obj_1.make(), "Ann", 31,
+            snakehead::list<snakehead::str>{"a", "b"})));  SNK_KEEP(ann); SNK_CHECK_GC(60);
     Person* older = snakehead::init_rooted(person_obj_2.make(), ann->name, 32, ann->tags);
-    snakehead::shadow::root<17>(snk_roots_, older);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(older); SNK_GC();
     snakehead::print(older->age, snakehead::len(older->tags), older->eq_(ann));
-    snakehead::shadow::root<16>(snk_roots_, ann);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    Marked m{Point{1, 2}, 1};
-    snakehead::shadow::root<18>(snk_roots_, m);
+            SNK_KEEP(ann); SNK_DROP(ann, older); SNK_CHECK_GC(62);
+    Marked m{Point{1, 2}, 1};  SNK_KEEP(m);
     snakehead::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
-                     m.eq_(Marked{Point{1, 2}, 1}));
-    snakehead::shadow::root<18>(snk_roots_, m);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
+            m.eq_(Marked{Point{1, 2}, 1}));  SNK_KEEP(m); SNK_CHECK_GC(64);
     snakehead::set<Marked> marks = snakehead::set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
-    snakehead::shadow::root<19>(snk_roots_, marks);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_KEEP(marks); SNK_DROP(m, q);
     snakehead::print(snakehead::len(marks), marks.contains(Marked{Point{1, 0}, 0}));
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(marks); SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Point::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+}
+
+const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+
+void Person::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+    snakehead::trace(t, this->age);
+    snakehead::trace(t, this->tags);
+}
+
+const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object<Person>, nullptr,
+        false, 0, &Person::descriptor};
+const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
+        snakehead::type_id("__main__", "Person"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Person>, 0, nullptr, nullptr,
+        &snakehead::detail::namedtuple_items<Person>};
+
+void Grade::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->subject);
+    snakehead::trace(t, this->score);
+}
+
+const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<Grade>, nullptr,
+        false, 0, &Grade::descriptor};
+const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
+        snakehead::type_id("__main__", "Grade"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Grade>, 0, nullptr, nullptr,
+        &snakehead::detail::namedtuple_items<Grade>};
+
+void Marked::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->at);
+    snakehead::trace(t, this->rank);
+}
+
+const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__main__",
+        snakehead::type_id("__main__", "Marked"), snakehead::Kind::Value};
 
 }  // namespace snk::named_tuples

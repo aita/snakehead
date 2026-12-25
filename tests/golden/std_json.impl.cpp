@@ -22,286 +22,196 @@ namespace snk::std_json {
 // L9: def total(x: Any) -> float:
 double total(snakehead::Any x)
 {
-    static constexpr snakehead::Function fn_{"total", "std_json.py", 9};
-    SNK_FRAME(double);
-    SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::list<snakehead::Any>,
-              snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide, snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    if (snakehead::any_is_bool(x)) {
-        snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_DEF_RECURSIVE("total", 9, double);
+    SNK_ROOTS(x, (snakehead::Int) tmp_1, (snakehead::list<snakehead::Any>) tmp_3,
+            (snakehead::Any) snk_h_v_y_17_19,
+            (snakehead::dict<snakehead::str, snakehead::Any>) tmp_4,
+            (snakehead::shadow::ErasedWide) snk_held_15, (snakehead::Any) snk_h_v_y_19_19);
+
+    if (snakehead::any_is_bool(x)) {  SNK_KEEP(x);
         return 0.0;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, x);
+    } else {  SNK_KEEP(x);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_int(x)) {
-        snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_GC();
+    if (snakehead::any_is_int(x)) {  SNK_KEEP(x);
         // L13: return float(x)
         snakehead::Int tmp_1 = snakehead::unbox_int(x, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, x);
-        SNK_CHECK(13);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(13);
         double value_1{};
         SNK_REQUIRE(snakehead::to_float(tmp_1, value_1), 13);
         return value_1;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, x);
+    } else {  SNK_KEEP(x);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_float(x)) {
-        snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_GC();
+    if (snakehead::any_is_float(x)) {  SNK_KEEP(x);
         // L15: return x
-        double tmp_2 = snakehead::unbox_float(x, nullptr);
-        snakehead::shadow::root<0>(snk_roots_, x);
-        SNK_CHECK(15);
-        snakehead::shadow::safe_point();
+        double tmp_2 = snakehead::unbox_float(x, nullptr);  SNK_KEEP(x); SNK_CHECK_GC(15);
         return tmp_2;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, x);
+    } else {  SNK_KEEP(x);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_list(x)) {
-        snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_GC();
+    if (snakehead::any_is_list(x)) {  SNK_KEEP(x);
         // L17: return sum([total(y) for y in x], 0.0)
         double snk_h_sum_of_comp_17_19 = 0.0;
         double snk_h_low_of_comp_17_19 = 0.0;
         // L17: [total(y) for y in x], 0.0)
         snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_list(x, nullptr);
-        snakehead::shadow::root<2>(snk_roots_, tmp_3);
-        snakehead::shadow::root<0>(snk_roots_, x);
-        SNK_CHECK(17);
-        snakehead::shadow::safe_point();
-        for (snakehead::Any snk_h_v_y_17_19 : tmp_3) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_y_17_19);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(17);
+                SNK_KEEP(tmp_3, x); SNK_CHECK_GC(17);
+        for (snakehead::Any snk_h_v_y_17_19 : tmp_3) {  SNK_KEEP(snk_h_v_y_17_19); SNK_GC_POLL(17);
             double snk_h_item_of_comp_17_19 = ::snk::std_json::total(snk_h_v_y_17_19);
-            SNK_CHECK(17);
+                    SNK_CHECK(17);
             double snk_h_next_of_comp_17_19 = snk_h_sum_of_comp_17_19 + snk_h_item_of_comp_17_19;
-            if (snakehead::abs(snk_h_sum_of_comp_17_19) >= snakehead::abs(snk_h_item_of_comp_17_19)) {
+            if (snakehead::abs(snk_h_sum_of_comp_17_19) >= snakehead::abs(
+                    snk_h_item_of_comp_17_19)) {
                 snk_h_low_of_comp_17_19 += snk_h_sum_of_comp_17_19 - snk_h_next_of_comp_17_19 +
-                snk_h_item_of_comp_17_19;
+                        snk_h_item_of_comp_17_19;
             } else {
                 snk_h_low_of_comp_17_19 += snk_h_item_of_comp_17_19 - snk_h_next_of_comp_17_19 +
-                snk_h_sum_of_comp_17_19;
+                        snk_h_sum_of_comp_17_19;
             }
             snk_h_sum_of_comp_17_19 = snk_h_next_of_comp_17_19;
         }
-        snakehead::shadow::unroot<2>(snk_roots_);
-        if (snk_h_low_of_comp_17_19 != 0.0 && snk_h_low_of_comp_17_19 - snk_h_low_of_comp_17_19 == 0.0) {
+                SNK_DROP(tmp_3);
+        if (snk_h_low_of_comp_17_19 != 0.0 &&
+                snk_h_low_of_comp_17_19 - snk_h_low_of_comp_17_19 == 0.0) {
             snk_h_sum_of_comp_17_19 += snk_h_low_of_comp_17_19;
         }
         return snk_h_sum_of_comp_17_19;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, x);
+    } else {  SNK_KEEP(x);
     }
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_dict(x)) {
-        snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_GC();
+    if (snakehead::any_is_dict(x)) {  SNK_KEEP(x);
         // L19: return sum([total(y) for y in x.values()], 0.0)
         double snk_h_sum_of_comp_19_19 = 0.0;
         double snk_h_low_of_comp_19_19 = 0.0;
         // L19: [total(y) for y in x.values()], 0.0)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_4 = snakehead::unbox_dict(x, nullptr);
-        snakehead::shadow::root<4>(snk_roots_, tmp_4);
-        snakehead::shadow::root<0>(snk_roots_, x);
-        SNK_CHECK(19);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_4, x); SNK_CHECK_GC(19);
         {
-            auto&& snk_held_15 = tmp_4.values();
-            snakehead::shadow::root<5>(snk_roots_, snk_held_15);
-            snakehead::shadow::safe_point();
+            auto&& snk_held_15 = tmp_4.values();  SNK_KEEP(snk_held_15); SNK_GC();
             for (snakehead::Any snk_h_v_y_19_19 : snk_held_15) {
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_y_19_19);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(19);
+                        SNK_KEEP(snk_h_v_y_19_19); SNK_GC_POLL(19);
                 double snk_h_item_of_comp_19_19 = ::snk::std_json::total(snk_h_v_y_19_19);
-                SNK_CHECK(19);
+                        SNK_CHECK(19);
                 double snk_h_next_of_comp_19_19 = snk_h_sum_of_comp_19_19 +
-                                                  snk_h_item_of_comp_19_19;
-                if (snakehead::abs(snk_h_sum_of_comp_19_19) >= snakehead::abs(snk_h_item_of_comp_19_19)) {
+                        snk_h_item_of_comp_19_19;
+                if (snakehead::abs(snk_h_sum_of_comp_19_19) >= snakehead::abs(
+                        snk_h_item_of_comp_19_19)) {
                     snk_h_low_of_comp_19_19 += snk_h_sum_of_comp_19_19 - snk_h_next_of_comp_19_19 +
-                    snk_h_item_of_comp_19_19;
+                            snk_h_item_of_comp_19_19;
                 } else {
                     snk_h_low_of_comp_19_19 += snk_h_item_of_comp_19_19 - snk_h_next_of_comp_19_19 +
-                    snk_h_sum_of_comp_19_19;
+                            snk_h_sum_of_comp_19_19;
                 }
                 snk_h_sum_of_comp_19_19 = snk_h_next_of_comp_19_19;
             }
         }
-        SNK_CHECK(19);
-        if (snk_h_low_of_comp_19_19 != 0.0 && snk_h_low_of_comp_19_19 - snk_h_low_of_comp_19_19 == 0.0) {
+                SNK_CHECK(19);
+        if (snk_h_low_of_comp_19_19 != 0.0 &&
+                snk_h_low_of_comp_19_19 - snk_h_low_of_comp_19_19 == 0.0) {
             snk_h_sum_of_comp_19_19 += snk_h_low_of_comp_19_19;
         }
         return snk_h_sum_of_comp_19_19;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, x);
+    } else {  SNK_KEEP(x);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(x); SNK_GC();
     return 0.0;
 }
 
 // L23: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_json.py", 23};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::str text = "{\"name\": \"caf\\u00e9 \\ud83d\\ude00\", \"n\": [1, -2.5, 1e3, true, null], \"o\": {\"big\": 123456789012345678901234567890}}";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::Any, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::str, snakehead::Int, snakehead::list<snakehead::Any>,
-              snakehead::str, snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, text);
+    SNK_DEF("main", 23, void);
+
+    snakehead::str text =
+            "{\"name\": \"caf\\u00e9 \\ud83d\\ude00\", \"n\": [1, -2.5, 1e3, true, null], \"o\": {\"big\": 123456789012345678901234567890}}";
+            SNK_ROOTS(text, (snakehead::Any) v, (snakehead::str) dumps_1, (snakehead::str) dumps_2,
+                    (snakehead::str) dumps_3, (snakehead::Any) snk_u,
+                    (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
+                    (snakehead::dict<snakehead::str, snakehead::Any>) tmp_2,
+                    (snakehead::Any) item_1, (snakehead::str) dumps_4, (snakehead::str) dumps_5,
+                    (snakehead::str) dumps_6, (snakehead::Any) loads_1, (snakehead::str) dumps_7,
+                    (snakehead::str) bad, (snakehead::shadow::ErasedWide) snk_held_16,
+                    (snakehead::str) bad_item_1, (snakehead::str) snk_h_print_arg0_38_12,
+                    (snakehead::str) snk_h_print_arg4_38_12,
+                    (snakehead::Int) snk_h_print_arg5_38_12,
+                    (snakehead::Int) snk_h_print_arg6_38_12,
+                    (snakehead::Int) snk_h_print_arg7_38_12, (snakehead::str) wide,
+                    (snakehead::Any) loads_2, (snakehead::str) dumps_8, (snakehead::Any) loads_3,
+                    (snakehead::str) dumps_9, (snakehead::shadow::ErasedWide) snk_held_17,
+                    (snakehead::str) bad_item_2, (snakehead::str) snk_h_print_arg0_47_12,
+                    (snakehead::Int) snk_h_print_arg4_47_12, (snakehead::list<snakehead::Any>) loop,
+                    (snakehead::str) tmp_3, (snakehead::str) tmp_5, (snakehead::Any) tmp_7,
+                    (snakehead::str) dumps_10, (snakehead::str) dumps_11,
+                    (snakehead::str) dumps_12);
     snakehead::Any v = ::snk::json::loads(text, snakehead::Any(), snakehead::Any(),
-                                          snakehead::Any(), snakehead::Any(), snakehead::Any(),
-                                          snakehead::Any(), snakehead::dict<snakehead::str,
-                                          snakehead::Any>());
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(),
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(v); SNK_DROP(text); SNK_CHECK_GC(25);
     // L26: print(total(v))
-    double total_1 = ::snk::std_json::total(v);
-    SNK_CHECK(26);
-    snakehead::print(total_1);
-    snakehead::shadow::safe_point();
+    double total_1 = ::snk::std_json::total(v);  SNK_CHECK(26);
+    snakehead::print(total_1);  SNK_GC();
     // L27: print(json.dumps(v))
     snakehead::str dumps_1 = ::snk::json::dumps(v, false, true, true, true, snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), false,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<2>(snk_roots_, dumps_1);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    snakehead::print(dumps_1);
-    snakehead::shadow::root<2>(snk_roots_, dumps_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_1); SNK_CHECK_GC(27);
+    snakehead::print(dumps_1);  SNK_KEEP(dumps_1); SNK_DROP(dumps_1); SNK_CHECK_GC(27);
     // L28: print(json.dumps(v, ensure_ascii=False, sort_keys=True))
     snakehead::str dumps_2 = ::snk::json::dumps(v, false, false, true, true, snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), true,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<3>(snk_roots_, dumps_2);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    snakehead::print(dumps_2);
-    snakehead::shadow::root<3>(snk_roots_, dumps_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), true,
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_2); SNK_CHECK_GC(28);
+    snakehead::print(dumps_2);  SNK_KEEP(dumps_2); SNK_DROP(dumps_2); SNK_CHECK_GC(28);
     // L29: print(json.dumps(v, indent=2, separators=(",", ": ")))
     snakehead::str dumps_3 = ::snk::json::dumps(v, false, true, true, true, snakehead::Any(),
-                                                snakehead::box(snakehead::Int(2)),
-                                                snakehead::box(std::pair<snakehead::str, snakehead::str>{",", ": "}),
-                                                snakehead::Any(), false,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<4>(snk_roots_, dumps_3);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::print(dumps_3);
-    snakehead::shadow::root<4>(snk_roots_, dumps_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    if (snakehead::any_is_dict(v)) {
-        snakehead::shadow::root<1>(snk_roots_, v);
+            snakehead::box(snakehead::Int(2)),
+            snakehead::box(std::pair<snakehead::str, snakehead::str>{",", ": "}), snakehead::Any(),
+            false, snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_3); SNK_CHECK_GC(29);
+    snakehead::print(dumps_3);  SNK_KEEP(dumps_3); SNK_DROP(dumps_3); SNK_CHECK_GC(29);
+    if (snakehead::any_is_dict(v)) {  SNK_KEEP(v);
         // L31: v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
-        snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a\tb")),
-                                                                              snakehead::box(snakehead::str("\"q\"")),
-                                                                              snakehead::box(0.1),
-                                                                              snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>()),
-                                                                              snakehead::box(snakehead::list<snakehead::Any>())});
-        snakehead::shadow::root<5>(snk_roots_, snk_u);
-        snakehead::shadow::safe_point();
+        snakehead::Any snk_u = snakehead::box(
+                snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a\tb")),
+                snakehead::box(snakehead::str("\"q\"")), snakehead::box(0.1),
+                snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>()),
+                snakehead::box(snakehead::list<snakehead::Any>())});  SNK_KEEP(snk_u); SNK_GC();
         snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::unbox_dict(v, nullptr);
-        snakehead::shadow::root<6>(snk_roots_, tmp_1);
-        snakehead::shadow::root<1>(snk_roots_, v);
-        SNK_CHECK(31);
-        snakehead::shadow::safe_point();
-        tmp_1.set("extra", snk_u);
-        snakehead::shadow::unroot<5>(snk_roots_);
-        snakehead::shadow::unroot<6>(snk_roots_);
-        // L32: print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
+                SNK_KEEP(tmp_1, v); SNK_CHECK_GC(31);
+        tmp_1.set("extra", snk_u);  SNK_DROP(snk_u, tmp_1);
+        // L32: print(json.dumps(v["extra"]), json.dumps(v, indent="\t") ==
+        //         json.dumps(json.loads(json.dumps(v)), indent="\t"))
         snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::unbox_dict(v, nullptr);
-        snakehead::shadow::root<7>(snk_roots_, tmp_2);
-        snakehead::shadow::root<1>(snk_roots_, v);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(tmp_2, v); SNK_CHECK_GC(32);
         snakehead::Any item_1{};
-        SNK_REQUIRE(tmp_2.item("extra", item_1), 32);
-        snakehead::shadow::root<8>(snk_roots_, item_1);
-        snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_REQUIRE(tmp_2.item("extra", item_1), 32);  SNK_KEEP(item_1); SNK_DROP(tmp_2);
         snakehead::str dumps_4 = ::snk::json::dumps(item_1, false, true, true, true,
-                                                    snakehead::Any(), snakehead::Any(),
-                                                    snakehead::Any(), snakehead::Any(), false,
-                                                    snakehead::dict<snakehead::str,
-                                                    snakehead::Any>());
-        snakehead::shadow::root<9>(snk_roots_, dumps_4);
-        snakehead::shadow::unroot<8>(snk_roots_);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+                snakehead::dict<snakehead::str, snakehead::Any>());
+                SNK_KEEP(dumps_4); SNK_DROP(item_1); SNK_CHECK_GC(32);
         snakehead::str dumps_5 = ::snk::json::dumps(v, false, true, true, true, snakehead::Any(),
-                                                    snakehead::box(snakehead::str("\t")),
-                                                    snakehead::Any(), snakehead::Any(), false,
-                                                    snakehead::dict<snakehead::str,
-                                                    snakehead::Any>());
-        snakehead::shadow::root<10>(snk_roots_, dumps_5);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                snakehead::box(snakehead::str("\t")), snakehead::Any(), snakehead::Any(), false,
+                snakehead::dict<snakehead::str, snakehead::Any>());
+                SNK_KEEP(dumps_5); SNK_CHECK_GC(32);
         snakehead::str dumps_6 = ::snk::json::dumps(v, false, true, true, true, snakehead::Any(),
-                                                    snakehead::Any(), snakehead::Any(),
-                                                    snakehead::Any(), false,
-                                                    snakehead::dict<snakehead::str,
-                                                    snakehead::Any>());
-        snakehead::shadow::root<11>(snk_roots_, dumps_6);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+                snakehead::dict<snakehead::str, snakehead::Any>());
+                SNK_KEEP(dumps_6); SNK_CHECK_GC(32);
         snakehead::Any loads_1 = ::snk::json::loads(dumps_6, snakehead::Any(), snakehead::Any(),
-                                                    snakehead::Any(), snakehead::Any(),
-                                                    snakehead::Any(), snakehead::Any(),
-                                                    snakehead::dict<snakehead::str,
-                                                    snakehead::Any>());
-        snakehead::shadow::root<12>(snk_roots_, loads_1);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(),
+                snakehead::dict<snakehead::str, snakehead::Any>());
+                SNK_KEEP(loads_1); SNK_DROP(dumps_6); SNK_CHECK_GC(32);
         snakehead::str dumps_7 = ::snk::json::dumps(loads_1, false, true, true, true,
-                                                    snakehead::Any(),
-                                                    snakehead::box(snakehead::str("\t")),
-                                                    snakehead::Any(), snakehead::Any(), false,
-                                                    snakehead::dict<snakehead::str,
-                                                    snakehead::Any>());
-        snakehead::shadow::root<13>(snk_roots_, dumps_7);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
+                snakehead::Any(), snakehead::box(snakehead::str("\t")), snakehead::Any(),
+                snakehead::Any(), false, snakehead::dict<snakehead::str, snakehead::Any>());
+                SNK_KEEP(dumps_7); SNK_DROP(loads_1); SNK_CHECK_GC(32);
         snakehead::print(dumps_4, dumps_5 == dumps_7);
-        snakehead::shadow::root<9>(snk_roots_, dumps_4);
-        snakehead::shadow::unroot<9>(snk_roots_);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        snakehead::shadow::unroot<13>(snk_roots_);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, v);
+                SNK_KEEP(dumps_4); SNK_DROP(dumps_4, dumps_5, dumps_7); SNK_CHECK_GC(32);
+    } else {  SNK_KEEP(v);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::str bad;
-    snakehead::shadow::root<14>(snk_roots_, bad);
+            SNK_DROP(v); SNK_GC();
+    snakehead::str bad;  SNK_KEEP(bad);
     {
         auto&& snk_held_16 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
@@ -320,94 +230,57 @@ void main()
                 "﻿1",
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();
-        snakehead::shadow::root<15>(snk_roots_, snk_held_16);
-        for (snakehead::str bad_item_1 : snk_held_16) {
-            snakehead::shadow::root<16>(snk_roots_, bad_item_1);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<14>(snk_roots_, bad = bad_item_1);
-            SNK_SAFEPOINT(33);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    ::snk::json::loads(bad, snakehead::Any(), snakehead::Any(), snakehead::Any(),
-                                       snakehead::Any(), snakehead::Any(), snakehead::Any(),
-                                       snakehead::dict<snakehead::str, snakehead::Any>());
-                    SNK_CHECK(35);
-                    snakehead::print("no error");
-                },
-                snakehead::except<::snk::json::decoder::JSONDecodeError>([&](::snk::json::decoder::JSONDecodeError* e) {
-                    SNK_FRAME(void);
-                    // L38: print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
-                    snakehead::str snk_h_print_arg0_38_12 = snakehead::repr(bad);
-                    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_38_12);
-                    snakehead::shadow::root<14>(snk_roots_, bad);
-                    snakehead::str snk_h_print_arg4_38_12 = e->msg;
-                    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg4_38_12);
-                    snakehead::Int snk_h_print_arg5_38_12 = e->pos;
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg5_38_12);
-                    snakehead::Int snk_h_print_arg6_38_12 = e->lineno;
-                    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg6_38_12);
-                    snakehead::Int snk_h_print_arg7_38_12 = e->colno;
-                    snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg7_38_12);
-                    snakehead::str snk_h_print_text2_38_12 = snakehead::exception_str(e);
-                    SNK_CHECK(38);
-                    snakehead::print(snk_h_print_arg0_38_12, "->", snk_h_print_text2_38_12, "|",
-                                     snk_h_print_arg4_38_12, snk_h_print_arg5_38_12,
-                                     snk_h_print_arg6_38_12, snk_h_print_arg7_38_12);
-                    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_38_12);
-                    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg4_38_12);
-                    snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg5_38_12);
-                    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg6_38_12);
-                    snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg7_38_12);
-                    snakehead::shadow::unroot<17>(snk_roots_);
-                    snakehead::shadow::unroot<18>(snk_roots_);
-                    SNK_CHECK(38);
-                }));
-            SNK_PASS
+        }();  SNK_KEEP(snk_held_16);
+        for (snakehead::str bad_item_1 : snk_held_16) {  SNK_KEEP(bad_item_1); SNK_GC();
+            bad = bad_item_1;  SNK_KEEP(bad); SNK_POLL(33);
+            SNK_TRY {
+                ::snk::json::loads(bad, snakehead::Any(), snakehead::Any(), snakehead::Any(),
+                        snakehead::Any(), snakehead::Any(), snakehead::Any(),
+                        snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(35);
+                snakehead::print("no error");
+            } SNK_EXCEPT(::snk::json::decoder::JSONDecodeError, e) {
+                // L38: print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
+                snakehead::str snk_h_print_arg0_38_12 = snakehead::repr(bad);
+                        SNK_KEEP(snk_h_print_arg0_38_12, bad);
+                snakehead::str snk_h_print_arg4_38_12 = e->msg;  SNK_KEEP(snk_h_print_arg4_38_12);
+                snakehead::Int snk_h_print_arg5_38_12 = e->pos;  SNK_KEEP(snk_h_print_arg5_38_12);
+                snakehead::Int snk_h_print_arg6_38_12 = e->lineno;
+                        SNK_KEEP(snk_h_print_arg6_38_12);
+                snakehead::Int snk_h_print_arg7_38_12 = e->colno;  SNK_KEEP(snk_h_print_arg7_38_12);
+                snakehead::str snk_h_print_text2_38_12 = snakehead::exception_str(e);
+                        SNK_CHECK(38);
+                snakehead::print(snk_h_print_arg0_38_12, "->", snk_h_print_text2_38_12, "|",
+                        snk_h_print_arg4_38_12, snk_h_print_arg5_38_12, snk_h_print_arg6_38_12,
+                        snk_h_print_arg7_38_12);
+                        SNK_KEEP(snk_h_print_arg0_38_12, snk_h_print_arg4_38_12);
+                        SNK_KEEP(snk_h_print_arg5_38_12, snk_h_print_arg6_38_12);
+                        SNK_KEEP(snk_h_print_arg7_38_12);
+                        SNK_DROP(snk_h_print_arg0_38_12, snk_h_print_arg4_38_12); SNK_CHECK(38);
+            } SNK_END_TRY
         }
     }
-    snakehead::str wide = "{\"名前\": \"日本\", \"é\": [\"\\n日\", \"日\\n\", \"日\\n本\\u00e9\", \"\", \"\\\\\"], \"名前 \": \"a\", \"n\": [12, -0.5e1]} ";
-    snakehead::shadow::root<22>(snk_roots_, wide);
+    snakehead::str wide =
+            "{\"名前\": \"日本\", \"é\": [\"\\n日\", \"日\\n\", \"日\\n本\\u00e9\", \"\", \"\\\\\"], \"名前 \": \"a\", \"n\": [12, -0.5e1]} ";
+            SNK_KEEP(wide);
     // L41: print(json.dumps(json.loads(wide), ensure_ascii=False), json.dumps(json.loads(wide)))
     snakehead::Any loads_2 = ::snk::json::loads(wide, snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<23>(snk_roots_, loads_2);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(),
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(loads_2); SNK_CHECK_GC(41);
     snakehead::str dumps_8 = ::snk::json::dumps(loads_2, false, false, true, true, snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), false,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<24>(snk_roots_, dumps_8);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_8); SNK_DROP(loads_2); SNK_CHECK_GC(41);
     snakehead::Any loads_3 = ::snk::json::loads(wide, snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<25>(snk_roots_, loads_3);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(),
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(loads_3); SNK_DROP(wide); SNK_CHECK_GC(41);
     snakehead::str dumps_9 = ::snk::json::dumps(loads_3, false, true, true, true, snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), false,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<26>(snk_roots_, dumps_9);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+            snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_9); SNK_DROP(loads_3); SNK_CHECK_GC(41);
     snakehead::print(dumps_8, dumps_9);
-    snakehead::shadow::root<24>(snk_roots_, dumps_8);
-    snakehead::shadow::root<26>(snk_roots_, dumps_9);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(dumps_8, dumps_9); SNK_DROP(dumps_8, dumps_9); SNK_CHECK_GC(41);
     {
         auto&& snk_held_17 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
@@ -421,159 +294,85 @@ void main()
                 "\"日",
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();
-        snakehead::shadow::root<27>(snk_roots_, snk_held_17);
-        for (snakehead::str bad_item_2 : snk_held_17) {
-            snakehead::shadow::root<28>(snk_roots_, bad_item_2);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<14>(snk_roots_, bad = bad_item_2);
-            SNK_SAFEPOINT(42);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    ::snk::json::loads(bad, snakehead::Any(), snakehead::Any(), snakehead::Any(),
-                                       snakehead::Any(), snakehead::Any(), snakehead::Any(),
-                                       snakehead::dict<snakehead::str, snakehead::Any>());
-                    SNK_CHECK(44);
-                    snakehead::print("no error");
-                },
-                snakehead::except<::snk::json::decoder::JSONDecodeError>([&](::snk::json::decoder::JSONDecodeError* e) {
-                    SNK_FRAME(void);
-                    // L47: print(repr(bad), "->", e, "|", e.pos)
-                    snakehead::str snk_h_print_arg0_47_12 = snakehead::repr(bad);
-                    snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg0_47_12);
-                    snakehead::shadow::root<14>(snk_roots_, bad);
-                    snakehead::Int snk_h_print_arg4_47_12 = e->pos;
-                    snakehead::shadow::root<30>(snk_roots_, snk_h_print_arg4_47_12);
-                    snakehead::str snk_h_print_text2_47_12 = snakehead::exception_str(e);
-                    SNK_CHECK(47);
-                    snakehead::print(snk_h_print_arg0_47_12, "->", snk_h_print_text2_47_12, "|",
-                                     snk_h_print_arg4_47_12);
-                    snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg0_47_12);
-                    snakehead::shadow::root<30>(snk_roots_, snk_h_print_arg4_47_12);
-                    snakehead::shadow::unroot<29>(snk_roots_);
-                    SNK_CHECK(47);
-                }));
-            SNK_PASS
+        }();  SNK_KEEP(snk_held_17);
+        for (snakehead::str bad_item_2 : snk_held_17) {  SNK_KEEP(bad_item_2); SNK_GC();
+            bad = bad_item_2;  SNK_KEEP(bad); SNK_POLL(42);
+            SNK_TRY {
+                ::snk::json::loads(bad, snakehead::Any(), snakehead::Any(), snakehead::Any(),
+                        snakehead::Any(), snakehead::Any(), snakehead::Any(),
+                        snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(44);
+                snakehead::print("no error");
+            } SNK_EXCEPT(::snk::json::decoder::JSONDecodeError, e) {
+                // L47: print(repr(bad), "->", e, "|", e.pos)
+                snakehead::str snk_h_print_arg0_47_12 = snakehead::repr(bad);
+                        SNK_KEEP(snk_h_print_arg0_47_12, bad);
+                snakehead::Int snk_h_print_arg4_47_12 = e->pos;  SNK_KEEP(snk_h_print_arg4_47_12);
+                snakehead::str snk_h_print_text2_47_12 = snakehead::exception_str(e);
+                        SNK_CHECK(47);
+                snakehead::print(snk_h_print_arg0_47_12, "->", snk_h_print_text2_47_12, "|",
+                        snk_h_print_arg4_47_12);
+                        SNK_KEEP(snk_h_print_arg0_47_12, snk_h_print_arg4_47_12);
+                        SNK_DROP(snk_h_print_arg0_47_12); SNK_CHECK(47);
+            } SNK_END_TRY
         }
     }
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::list<snakehead::Any> loop;
-    snakehead::shadow::root<31>(snk_roots_, loop);
-    loop.append(snakehead::box(loop));
-    snakehead::shadow::root<31>(snk_roots_, loop);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::json::dumps(snakehead::box(loop), false, true, true, true, snakehead::Any(),
-                               snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
-                               snakehead::dict<snakehead::str, snakehead::Any>());
-            snakehead::shadow::root<31>(snk_roots_, loop);
-            SNK_CHECK(51);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L53: print(e)
-            snakehead::str tmp_3 = snakehead::exception_str(e);
-            snakehead::shadow::root<32>(snk_roots_, tmp_3);
-            SNK_CHECK(53);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_3);
-            snakehead::shadow::root<32>(snk_roots_, tmp_3);
-            snakehead::shadow::unroot<32>(snk_roots_);
-            SNK_CHECK(53);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<31>(snk_roots_);
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L55: json.dumps(float("nan"), allow_nan=False)
-            double tmp_4 = snakehead::parse_float("nan");
-            SNK_CHECK(55);
-            snakehead::shadow::safe_point();
-            ::snk::json::dumps(snakehead::box(tmp_4), false, true, true, false, snakehead::Any(),
-                               snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
-                               snakehead::dict<snakehead::str, snakehead::Any>());
-            SNK_CHECK(55);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L57: print(e)
-            snakehead::str tmp_5 = snakehead::exception_str(e);
-            snakehead::shadow::root<33>(snk_roots_, tmp_5);
-            SNK_CHECK(57);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_5);
-            snakehead::shadow::root<33>(snk_roots_, tmp_5);
-            snakehead::shadow::unroot<33>(snk_roots_);
-            SNK_CHECK(57);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    // L58: print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
-    double tmp_6 = snakehead::parse_float("inf");
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_7 = snakehead::box(tmp_6);
-    snakehead::shadow::root<34>(snk_roots_, tmp_7);
-    snakehead::shadow::safe_point();
-    double tmp_8 = snakehead::parse_float("nan");
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    snakehead::str dumps_10 = ::snk::json::dumps(snakehead::box(snakehead::list<snakehead::Any>{tmp_7, snakehead::box(tmp_8)}),
-                                                 false, true, true, true, snakehead::Any(),
-                                                 snakehead::Any(), snakehead::Any(),
-                                                 snakehead::Any(), false,
-                                                 snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<35>(snk_roots_, dumps_10);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+            SNK_DROP(bad);
+    snakehead::list<snakehead::Any> loop;  SNK_KEEP(loop);
+    loop.append(snakehead::box(loop));  SNK_KEEP(loop); SNK_CHECK_GC(49);
+    SNK_TRY {
+        ::snk::json::dumps(snakehead::box(loop), false, true, true, true, snakehead::Any(),
+                snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+                snakehead::dict<snakehead::str, snakehead::Any>());
+                SNK_KEEP(loop); SNK_CHECK_GC(51);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L53: print(e)
+        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
+        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(53);
+    } SNK_END_GUARD  SNK_DROP(loop); SNK_PASS();
+    SNK_TRY {
+        // L55: json.dumps(float("nan"), allow_nan=False)
+        double tmp_4 = snakehead::parse_float("nan");  SNK_CHECK_GC(55);
+        ::snk::json::dumps(snakehead::box(tmp_4), false, true, true, false, snakehead::Any(),
+                snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
+                snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK_GC(55);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        // L57: print(e)
+        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
+        snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(57);
+    } SNK_END_TRY
+    // L58: print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"),
+    //         json.dumps("\u2028\x7f", ensure_ascii=False))
+    double tmp_6 = snakehead::parse_float("inf");  SNK_CHECK_GC(58);
+    snakehead::Any tmp_7 = snakehead::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    double tmp_8 = snakehead::parse_float("nan");  SNK_CHECK_GC(58);
+    snakehead::str dumps_10 = ::snk::json::dumps(
+            snakehead::box(snakehead::list<snakehead::Any>{tmp_7, snakehead::box(tmp_8)}), false,
+            true, true, true, snakehead::Any(), snakehead::Any(), snakehead::Any(),
+            snakehead::Any(), false, snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_10); SNK_DROP(tmp_7); SNK_CHECK_GC(58);
     snakehead::str dumps_11 = ::snk::json::dumps(snakehead::box(snakehead::str(" \177")), false,
-                                                 true, true, true, snakehead::Any(),
-                                                 snakehead::Any(), snakehead::Any(),
-                                                 snakehead::Any(), false,
-                                                 snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<36>(snk_roots_, dumps_11);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+            true, true, true, snakehead::Any(), snakehead::Any(), snakehead::Any(),
+            snakehead::Any(), false, snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_11); SNK_CHECK_GC(58);
     snakehead::str dumps_12 = ::snk::json::dumps(snakehead::box(snakehead::str(" \177")), false,
-                                                 false, true, true, snakehead::Any(),
-                                                 snakehead::Any(), snakehead::Any(),
-                                                 snakehead::Any(), false,
-                                                 snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<37>(snk_roots_, dumps_12);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+            false, true, true, snakehead::Any(), snakehead::Any(), snakehead::Any(),
+            snakehead::Any(), false, snakehead::dict<snakehead::str, snakehead::Any>());
+            SNK_KEEP(dumps_12); SNK_CHECK_GC(58);
     snakehead::print(dumps_10, dumps_11, dumps_12);
-    snakehead::shadow::root<35>(snk_roots_, dumps_10);
-    snakehead::shadow::root<36>(snk_roots_, dumps_11);
-    snakehead::shadow::root<37>(snk_roots_, dumps_12);
-    snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(dumps_10, dumps_11, dumps_12); SNK_DROP(dumps_10, dumps_11, dumps_12);
+            SNK_CHECK_GC(58);
 }
 
 // std_json.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_json.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::json::snk_h_init();
-    SNK_CHECK(4);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
 }
 
-// The module's initialisation (std_json.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_json.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -591,10 +390,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_json::snk_h_init();
-    SNK_CHECK(23);
-    ::snk::std_json::main();
-    SNK_CHECK(62);
+
+    ::snk::std_json::snk_h_init();  SNK_CHECK(23);
+    ::snk::std_json::main();  SNK_CHECK(62);
 }
 
 }  // namespace snk::std_json

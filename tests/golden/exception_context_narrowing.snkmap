@@ -1,34 +1,31 @@
 snakehead-sourcemap 1
 file exception_context_narrowing.cppm exception_context_narrowing.py
 file exception_context_narrowing.impl.cpp exception_context_narrowing.py
-20 3 def chain() -> None:
-28 4 try:
-31 5 try:
-34 6 try:
-38 7 raise KeyError("a")
-l 35 40
-44 9 raise ValueError("b")
-l 41 46
-47 6 try:
-l 32 48
-52 11 raise TypeError("c") from v
-l 49 54
-55 5 try:
-l 29 56
-59 13 if e.__context__ is not None:
-61 14 print(repr(e.__context__), repr(e.__context__.__context__))
-91 15 print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
-114 16 c = e.__cause__
-117 17 while c is not None:
-121 18 print("cause chain", repr(c))
-126 19 c = c.__context__
-l 57 129
-130 4 try:
-f 21 131 3 chain
-134 22 e: BaseException = ValueError("a")
-142 23 if e.__context__ is not None:
-144 24 print(repr(e.__context__.__context__))
-159 26 print("no context")
-163 27 chain()
-f 135 165 1 <module>
-168 22 e: BaseException = ValueError("a")
+21 3 def chain() -> None:
+29 4 try:
+30 5 try:
+31 6 try:
+33 7 raise KeyError("a")
+l 32 35
+37 9 raise ValueError("b")
+l 36 39
+l 31 40
+42 11 raise TypeError("c") from v
+l 41 45
+l 30 46
+47 13 if e.__context__ is not None:
+49 14 print(repr(e.__context__), repr(e.__context__.__context__))
+64 15 print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
+77 16 c = e.__cause__
+78 17 while c is not None:
+80 18 print("cause chain", repr(c))
+82 19 c = c.__context__
+l 47 84
+f 22 85 3 chain
+88 22 e: BaseException = ValueError("a")
+97 23 if e.__context__ is not None:
+99 24 print(repr(e.__context__.__context__))
+108 26 print("no context")
+111 27 chain()
+f 89 112 1 <module>
+116 22 e: BaseException = ValueError("a")

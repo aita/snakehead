@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: MIT
+"""The generated C++ stays readable (docs/design/readable-cpp.md): measured on the golden files
+(tests/golden), which golden_test.py keeps the same as what the compiler writes.
+
+- **Windows.** Of every three Python statements that follow each other in a function, the share whose C++ is at most
+  six lines (blank lines, comments and lone braces not counted): what one sees at a glance beside the program. By the
+  source maps (.snkmap). It may not fall under WINDOWS.
+- **Words.** What a function does for the runtime (SNK_KEEP, SNK_CHECK, SNK_GC, ...) stands behind its statement, or on a
+  line of its own two levels further in: never at a statement's own indentation, but in a function's head.
+- **Long lines.** The lines over 100 columns are at most LONG_LINES.
+
+    python tests/readability_test.py            # compare with the numbers below
+    python tests/readability_test.py --show     # and the files that are worst
+
+The numbers are a ratchet: a change that makes one better sets it here (the test says so), so that it stays.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GOLDEN = ROOT / "tests" / "golden"
+
+WINDOWS = 35.4   # at least this share, in percent
+LONG_LINES = 1299   # at most this many
+# what may go unreported: a better number that does not change the first decimal, or by a few lines
+SLACK_WINDOWS, SLACK_LINES = 0.5, 25
+
+WIDTH = 100
+WORD = re.compile(r"SNK_(KEEP|KEEP_AS|KEEP_MOVED|DROP|CHECK|CHECK_GC|GC|GC_POLL|GC_WITH|GC_BIG|GC_BIG_WITH|POLL|PASS|LEAVE_CHECK|LEAVE_PASS|LEAVE_POLL"
+                  r"|ROOTS|ROOTS_IN|ROOTS_GROUPS|ROOTS_GROUPS_IN)\(|snakehead::expect_|snakehead::shadow::(root|unroot|safe_point|root_moved)\w*[<(]")
+# the line before a word of a function's head
+HEAD = re.compile(r"\{$|SNK_(DEF|DEF_RECURSIVE|DEF_LEAF|LIB_DEF|LIB_DEF_RECURSIVE|LIB_FRAME|PART_OF|ROOTS\w*)\(")
+BRACE = re.compile(r"[{}]|\};?|\} else \{")
+
+
+def counted(line: str) -> bool:
+    s = line.strip()
+    return s != "" and not s.startswith("//") and not BRACE.fullmatch(s)
+
+
+def windows(smap: Path) -> tuple[int, int]:
+    """Of a program's functions: the windows of three statements, and those of at most six lines."""
+    total = small = 0
+    files: list[tuple[Path, list[int], list[tuple[int, int]]]] = []
+    for line in smap.read_text(encoding="utf-8").splitlines():
+        what, _, rest = line.partition(" ")
+        if what == "file":
+            name = rest.split(" ")[0]
+            path = smap.parent / name
+            if not path.exists():
+                path = smap.parent / "stdlib" / smap.stem / name
+            files.append((path, [], []))
+        elif what == "f":
+            span = rest.split(" ")
+            files[-1][2].append((int(span[0]), int(span[1])))
+        elif what.isdigit() and files:
+            files[-1][1].append(int(what))
+    for path, records, functions in files:
+        if not path.name.endswith(".impl.cpp") or not functions:
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for first, last in functions:
+            at = sorted(r for r in records if first <= r <= last)
+            sizes = [sum(counted(x) for x in lines[a - 1:b - 1]) for a, b in zip(at, at[1:] + [last + 1])]
+            for i in range(len(sizes) - 2):
+                total += 1
+                small += sum(sizes[i:i + 3]) <= 6
+    return total, small
+
+
+def misplaced(lines: list[str]) -> list[int]:
+    """The lines that start with a word but do not stand two levels further in than the statement after them (three,
+    than the brace or the label that ends their block)."""
+    # the lines as statements: number, indentation, text, those that go on a statement's last line left out
+    code: list[tuple[int, int, str]] = []
+    going_on = False
+    for i, x in enumerate(lines):
+        s = x.strip()
+        if s == "":
+            continue
+        if not going_on:
+            code.append((i + 1, len(x) - len(x.lstrip()), s))
+        starts_word = WORD.match(s) is not None or HEAD.match(s) is not None
+        going_on = (starts_word or going_on) and not s.endswith((";", "{"))
+    out: list[int] = []
+    for k, (n, indent, s) in enumerate(code):
+        if WORD.match(s) and not (k > 0 and HEAD.match(code[k - 1][2])):
+            after = next((c[1] for c in code[k + 1:] if not (WORD.match(c[2]) and c[1] == indent)), 0)
+            if indent - after not in (8, 12):
+                out.append(n)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    ap.add_argument("--show", action="store_true", help="the files with the most long lines")
+    ap.add_argument("--golden", type=Path, default=GOLDEN)
+    args = ap.parse_args()
+    failed = False
+    total = small = 0
+    for smap in sorted(args.golden.rglob("*.snkmap")):
+        t, s = windows(smap)
+        total, small = total + t, small + s
+    share = 100 * small / max(total, 1)
+    long: Counter[str] = Counter()
+    wrong: list[str] = []
+    for path in sorted(p for p in args.golden.rglob("*") if p.suffix in (".cpp", ".cppm", ".hpp")):
+        name = path.relative_to(args.golden).as_posix()
+        text = path.read_bytes().replace(b"\r", b"")
+        over = sum(len(line) > WIDTH for line in text.split(b"\n"))
+        if over:
+            long[name] = over
+        wrong += [f"{name}:{n}" for n in misplaced(text.decode("utf-8").split("\n"))]
+    lines = sum(long.values())
+    print(f"windows of three statements in at most six lines: {share:.1f}% of {total} (at least {WINDOWS}%)")
+    print(f"words at a statement's indentation: {len(wrong)}")
+    print(f"lines over {WIDTH} columns: {lines} (at most {LONG_LINES})")
+    if args.show:
+        for name, n in long.most_common(15):
+            print(f"  {n:5d} {name}")
+    if share < WINDOWS:
+        failed = True
+        print("FAIL: fewer statements are seen at a glance")
+    if wrong:
+        failed = True
+        print("FAIL: " + ", ".join(wrong[:10]))
+    if lines > LONG_LINES:
+        failed = True
+        print("FAIL: more long lines")
+    if share > WINDOWS + SLACK_WINDOWS or lines < LONG_LINES - SLACK_LINES:
+        failed = True
+        print(f"FAIL: better than the numbers in this file: set WINDOWS = {share:.1f} and LONG_LINES = {lines}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

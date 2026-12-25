@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::sequences {
 
+inline constexpr const char* snk_file_ = "sequences.py";
+
 // L9: @dataclass
 // L10: class Unit:
 struct Unit : snakehead::Object {

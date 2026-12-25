@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::match_closures {
 
+inline constexpr const char* snk_file_ = "match_closures.py";
+
 // L11: lambda:
 struct lambda_closure_0 {
     snakehead::Cell<snakehead::Int>* n;

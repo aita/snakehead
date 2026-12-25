@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::methlib {
 
+inline constexpr const char* snk_file_ = "methlib.py";
+
 // L14: class C:
 struct C : snakehead::Object {
     static const snakehead::GcType gc_type;

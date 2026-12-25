@@ -33,15 +33,6 @@ SNK_SMALL Vec Vec::scaled(double k) const
     return {x * k, y * k};
 }
 
-void Vec::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Value};
-
 // L26: def __init__(self, pos: Vec, vel: Vec) -> None:
 SNK_SMALL void Body::init_(const Vec& pos, const Vec& vel)
 {
@@ -55,9 +46,8 @@ SNK_SMALL void Body::init_(const Vec& pos, const Vec& vel)
 // L33: def step(self, dt: float) -> None:
 void Body::step(double dt)
 {
-    static constexpr snakehead::Function fn_{"step", "claims.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("step", 33, void);
+
     pos = pos + vel.scaled(dt);
     snakehead::Int n = steps;
     if (0 <= n && n < 1000000) {
@@ -77,38 +67,11 @@ snakehead::str Body::label()
     return "body";
 }
 
-void Body::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->pos);
-    snakehead::trace(t, this->vel);
-    snakehead::trace(t, this->steps);
-}
-
-const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false,
-                                      0, &Body::descriptor};
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Body"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Body>};
-
 // L50: def label(self) -> str:
 SNK_SMALL snakehead::str Rock::label()
 {
     return "rock";
 }
-
-void Rock::trace_fields(snakehead::Tracer& t) const
-{
-    Body::trace_fields(t);
-}
-
-const snakehead::GcType Rock::gc_type{sizeof(Rock), &snakehead::trace_object<Rock>,
-                                      Body::gc_type.finalize, false, 0, &Rock::descriptor};
-const snakehead::Descriptor Rock::descriptor{"Rock", &Body::descriptor, &Rock::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Rock"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Rock>, 1,
-                                             snakehead::ancestors<Body>};
 
 // L54: @noraise
 // L55: @noalloc
@@ -128,9 +91,8 @@ SNK_SMALL double clamp(double v, double lo, double hi)
 // L65: def peak(xs: list[int], n: int) -> int:
 snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"peak", "claims.py", 65};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("peak", 65, snakehead::Int);
+
     snakehead::Int s = 0;
     // L67: for i in range(n):
     //          s = max(s, xs[i])
@@ -143,16 +105,14 @@ snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            SNK_SAFEPOINT(67);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(67);
             // L68: s = max(s, xs[i])
             snakehead::Int item_1{};
             SNK_REQUIRE(xs.item(i_big_1, item_1), 68);
             s = snakehead::max_of<snakehead::Int>(s, item_1);
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            SNK_SAFEPOINT(67);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(67);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 // L68: s = max(s, xs[i])
@@ -169,35 +129,27 @@ snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 // L73: def fib(n: int) -> int:
 snakehead::Int fib(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"fib", "claims.py", 73};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
+    SNK_DEF_RECURSIVE("fib", 73, snakehead::Int);
+
     if (n < 2) {
         return n;
     }
+            SNK_ROOTS(n, (snakehead::Int) fib_1);
     // L76: return fib(n - 1) + fib(n - 2)
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::Int fib_1 = ::snk::claims::fib(n - 1);
-    snakehead::shadow::root<1>(snk_roots_, fib_1);
-    SNK_CHECK(76);
-    snakehead::shadow::safe_point();
-    snakehead::Int fib_2 = ::snk::claims::fib(n - 2);
-    SNK_CHECK(76);
+    snakehead::Int fib_1 = ::snk::claims::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(76);
+    snakehead::Int fib_2 = ::snk::claims::fib(n - 2);  SNK_CHECK(76);
     return fib_1 + fib_2;
 }
 
 // L79: @noalloc
 // L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
-                        snakehead::list<snakehead::str> keys)
+        snakehead::list<snakehead::str> keys)
 {
-    static constexpr snakehead::Function fn_{"count_in", "claims.py", 80};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("count_in", 80, snakehead::Int);
+
     std::int64_t found = 0;
-    for (snakehead::str k : keys) {
-        SNK_SAFEPOINT(82);
+    for (snakehead::str k : keys) {  SNK_POLL(82);
         // L83: if k in d and d[k] > 0:
         //          found += 1
         if (d.contains(k)) {
@@ -214,32 +166,19 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
 // L89: @noraise
 // L90: def count_safe(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
-                          snakehead::list<snakehead::str> keys)
+        snakehead::list<snakehead::str> keys)
 {
-    static constexpr snakehead::Function fn_{"count_safe", "claims.py", 90};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Int found = 0;
-    SNK_ROOTS(depth_.context(), decltype(d), decltype(keys), snakehead::Int, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::shadow::root<1>(snk_roots_, keys);
-    snakehead::shadow::root<2>(snk_roots_, found);
-    for (snakehead::str k : keys) {
-        snakehead::shadow::root<3>(snk_roots_, k);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(92);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L94: found += d[k]
-                snakehead::Int item_1{};
-                SNK_REQUIRE(d.item(k, item_1), 94);
-                snakehead::shadow::root<2>(snk_roots_,
-                                           found = snakehead::own::add<1>(found, item_1));
-            },
-            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-            }));
-        snakehead::expect_none_left();
+    SNK_DEF("count_safe", 90, snakehead::Int);
+
+    snakehead::Int found = 0;  SNK_ROOTS(d, keys, found, (snakehead::str) k);
+    for (snakehead::str k : keys) {  SNK_KEEP(k); SNK_GC_POLL(92);
+        SNK_TRY {
+            // L94: found += d[k]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(k, item_1), 94);
+            found = snakehead::own::add<1>(found, item_1);  SNK_KEEP(found);
+        } SNK_EXCEPT(snakehead::KeyError) {
+        } SNK_END_GUARD  snakehead::expect_none_left();
     }
     return found;
 }
@@ -248,113 +187,103 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
 // L101: def at(xs: list[int], i: int) -> int:
 snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"at", "claims.py", 101};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("at", 101, snakehead::Int);
+
     snakehead::Int result = 0;
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L103: return peak(xs, i)
-            snakehead::Int peak_1 = ::snk::claims::peak(xs, i);
-            SNK_CHECK(103);
-            result = peak_1;
-        },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            result = -1;
-        }));
-    SNK_PASS
+    SNK_TRY {
+        // L103: return peak(xs, i)
+        snakehead::Int peak_1 = ::snk::claims::peak(xs, i);  SNK_CHECK(103);
+        result = peak_1;
+    } SNK_EXCEPT(snakehead::IndexError) {
+        result = -1;
+    } SNK_END_TRY
     return result;
 }
 
 // L108: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "claims.py", 108};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Body>, snakehead::stack<Rock>, Body*,
-              snakehead::Int, Rock*, snakehead::list<snakehead::Int>);
-    snakehead::stack<Body> body_obj;
-    snakehead::shadow::root<0>(snk_roots_, body_obj);
-    snakehead::stack<Rock> rock_obj;
-    snakehead::shadow::root<1>(snk_roots_, rock_obj);
+    SNK_DEF("main", 108, void);
+    SNK_ROOTS((snakehead::stack<Body>) body_obj, (snakehead::stack<Rock>) rock_obj, (Body*) b,
+            (snakehead::Int) at_1, (Rock*) r, (snakehead::list<snakehead::Int>) xs);
+
+    snakehead::stack<Body> body_obj;  SNK_KEEP(body_obj);
+    snakehead::stack<Rock> rock_obj;  SNK_KEEP(rock_obj);
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    for (std::int64_t _ = 0; _ < 4; ) {
-        SNK_SAFEPOINT(110);
+            SNK_KEEP(b); SNK_GC();
+    for (std::int64_t _ = 0; _ < 4; ) {  SNK_POLL(110);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
-            b->step(0.25);
-            SNK_CHECK(111);
+            b->step(0.25);  SNK_CHECK(111);
         }
     }
-    snakehead::print(b->pos.x, b->pos.y, b->steps);
-    SNK_CHECK(112);
-    snakehead::shadow::safe_point();
+    snakehead::print(b->pos.x, b->pos.y, b->steps);  SNK_CHECK_GC(112);
     snakehead::print(::snk::claims::clamp(3.5, 0.0, 1.0), ::snk::claims::clamp(-2.0, 0.0, 1.0),
-                     ::snk::claims::clamp(0.25, 0.0, 1.0));
-    snakehead::shadow::safe_point();
+            ::snk::claims::clamp(0.25, 0.0, 1.0));  SNK_GC();
     // L114: print(fib(20))
-    snakehead::Int fib_1 = ::snk::claims::fib(20);
-    SNK_CHECK(114);
-    snakehead::print(fib_1);
-    SNK_CHECK(114);
-    snakehead::shadow::safe_point();
+    snakehead::Int fib_1 = ::snk::claims::fib(20);  SNK_CHECK(114);
+    snakehead::print(fib_1);  SNK_CHECK_GC(114);
     // L115: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-    snakehead::Int count_in_1 = ::snk::claims::count_in(snakehead::dict<snakehead::str,
-                                                        snakehead::Int>{{"a", 1}, {"b", 2}},
-                                                        snakehead::list<snakehead::str>{"a", "c", "b", "b"});
-    SNK_CHECK(115);
-    snakehead::print(count_in_1);
-    SNK_CHECK(115);
-    snakehead::shadow::safe_point();
+    snakehead::Int count_in_1 = ::snk::claims::count_in(
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}},
+            snakehead::list<snakehead::str>{"a", "c", "b", "b"});  SNK_CHECK(115);
+    snakehead::print(count_in_1);  SNK_CHECK_GC(115);
     // L116: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-    snakehead::Int count_safe_1 = ::snk::claims::count_safe(snakehead::dict<snakehead::str,
-                                                            snakehead::Int>{{"a", 1}, {"b", 2}},
-                                                            snakehead::list<snakehead::str>{"a", "c", "b", "b"});
-    SNK_CHECK(116);
-    snakehead::print(count_safe_1);
-    SNK_CHECK(116);
-    snakehead::shadow::safe_point();
+    snakehead::Int count_safe_1 = ::snk::claims::count_safe(
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}},
+            snakehead::list<snakehead::str>{"a", "c", "b", "b"});  SNK_CHECK(116);
+    snakehead::print(count_safe_1);  SNK_CHECK_GC(116);
     // L117: print(at([1, 2], 3), at([1, 2], 2))
     snakehead::Int at_1 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
-    snakehead::shadow::root<3>(snk_roots_, at_1);
-    SNK_CHECK(117);
+            SNK_KEEP(at_1); SNK_CHECK(117);
     snakehead::Int at_2 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 2);
-    SNK_CHECK(117);
-    snakehead::print(at_1, at_2);
-    snakehead::shadow::root<3>(snk_roots_, at_1);
-    SNK_CHECK(117);
-    snakehead::shadow::safe_point();
+            SNK_CHECK(117);
+    snakehead::print(at_1, at_2);  SNK_KEEP(at_1); SNK_CHECK_GC(117);
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
-    snakehead::shadow::root<4>(snk_roots_, r);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(r); SNK_GC();
     // L119: print(r.label(), r.speed(), b.label())
     snakehead::str snk_u = r->label();
-    double snk_u_1 = r->speed();
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::str label_1 = b->label();
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::print(snk_u, snk_u_1, label_1);
-    SNK_CHECK(119);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::shadow::root<5>(snk_roots_, xs);
+    double snk_u_1 = r->speed();  SNK_DROP(r);
+    snakehead::str label_1 = b->label();  SNK_DROP(b);
+    snakehead::print(snk_u, snk_u_1, label_1);  SNK_CHECK_GC(119);
+    snakehead::list<snakehead::Int> xs{1, 2, 3};  SNK_KEEP(xs);
     // L121: print(peak(xs, 3))
-    snakehead::Int peak_1 = ::snk::claims::peak(xs, 3);
-    SNK_CHECK(121);
-    snakehead::print(peak_1);
-    SNK_CHECK(121);
-    snakehead::shadow::safe_point();
+    snakehead::Int peak_1 = ::snk::claims::peak(xs, 3);  SNK_CHECK(121);
+    snakehead::print(peak_1);  SNK_CHECK_GC(121);
     // L122: print(peak(xs, 4))
-    snakehead::Int peak_2 = ::snk::claims::peak(xs, 4);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(122);
-    snakehead::print(peak_2);
-    SNK_CHECK(122);
-    snakehead::shadow::safe_point();
+    snakehead::Int peak_2 = ::snk::claims::peak(xs, 4);  SNK_DROP(xs); SNK_CHECK(122);
+    snakehead::print(peak_2);  SNK_CHECK_GC(122);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Vec::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+}
+
+const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Value};
+
+void Body::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->pos);
+    snakehead::trace(t, this->vel);
+    snakehead::trace(t, this->steps);
+}
+
+SNK_CLASS_TABLES(Body, "Body", "__main__");
+
+void Rock::trace_fields(snakehead::Tracer& t) const
+{
+    Body::trace_fields(t);
+}
+
+const snakehead::GcType Rock::gc_type{sizeof(Rock), &snakehead::trace_object<Rock>,
+        Body::gc_type.finalize, false, 0, &Rock::descriptor};
+const snakehead::Descriptor Rock::descriptor{"Rock", &Body::descriptor, &Rock::gc_type, "__main__",
+        snakehead::type_id("__main__", "Rock"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Rock>, 1, snakehead::ancestors<Body>};
 
 }  // namespace snk::claims

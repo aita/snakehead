@@ -17,6 +17,12 @@ export module properties;
 
 import snakehead;
 
+export namespace snk::properties {
+
+inline constexpr const char* snk_file_ = "properties.py";
+
+}  // namespace snk::properties
+
 namespace snk::properties {
 
 template <class... Ts>
@@ -126,7 +132,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // properties.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (properties.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (properties.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L46: shapes:

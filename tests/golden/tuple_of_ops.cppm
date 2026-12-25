@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::tuple_of_ops {
 
+inline constexpr const char* snk_file_ = "tuple_of_ops.py";
+
 // L5: def collect(*args: int) -> tuple[int, ...]:
 SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args);
 
@@ -26,7 +28,8 @@ void main();
 // tuple_of_ops.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tuple_of_ops.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tuple_of_ops.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L25: main()

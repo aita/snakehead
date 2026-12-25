@@ -1,69 +1,70 @@
 snakehead-sourcemap 1
 file dynamic_dict_or.cppm dynamic_dict_or.py
-20 7 class P:
-33 12 class K:
-g 95
-g 96
-g 97
-g 98
-99 12 class K:
+22 7 class P:
+35 12 class K:
+g 112
+113 12 class K:
+g 117
+118 12 class K:
+g 120
+121 12 class K:
+g 123
+124 12 class K:
 file dynamic_dict_or.impl.cpp dynamic_dict_or.py
-52 13 def __init__(self, x):
-57 14 self.x = x
-f 53 58 13 __init__
-61 16 def __repr__(self):
-70 17 return f"K{self.x}"
-f 62 76 16 __repr__
-79 19 def __hash__(self):
-88 20 LOG.append(self.x)
-92 21 return self.x % 4
-f 80 99 19 __hash__
-102 23 def __eq__(self, other):
-112 24 LOG.append((self.x, other.x))
-129 25 return self.x == other.x
-f 103 137 23 __eq__
-140 31 def show(what, value):
-146 32 print(what, value, LOG)
-149 33 LOG.clear()
-f 141 151 31 show
-154 36 def main():
-165 37 a = {1: 2, "x": 3}
-197 38 b = {3: 4, 1: 5}
-202 39 print(a | b, b | a, a, b, a | a)
-219 40 try:
-223 41 print(a | 3)
-l 220 232
-236 43 print(err)
-l 233 245
-246 40 try:
-248 44 d = {K(1): 1, K(5): 5, K(2): 2}
-283 45 e = {K(5): 6, K(7): 7}
-306 46 show("made", d)
-309 47 show("|", d | e)
-315 48 show("pop", d.pop(K(5)))
-329 49 show("pop default", d.pop(K(9), None))
-344 50 show("setdefault", d.setdefault(K(6), 0))
-360 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-400 52 d.update(e)
-402 53 show("update", d)
-405 54 del d[K(7)]
-416 55 show("del", d)
-419 56 show("popitem", d.popitem())
-424 57 try:
-428 58 del {}[K(3)]
-l 425 446
-450 60 show("del of an empty dict", repr(err))
-l 447 459
-460 57 try:
-462 61 s = {K(1), K(5), K(9)}
-491 62 t = {K(9), K(2), K(1)}
-520 63 show("isdisjoint", s.isdisjoint(t))
-526 64 show("s == s", s == s)
-532 65 show("s != s", s != s)
-538 66 print({P(i, i) for i in range(9)})
-f 155 622 36 main
-625 0 
-632 28 LOG = []
-634 69 main()
-f 626 636 1 <module>
-639 0 
+26 13 def __init__(self, x):
+30 14 self.x = x
+f 27 31 13 __init__
+34 16 def __repr__(self):
+40 17 return f"K{self.x}"
+f 35 44 16 __repr__
+47 19 def __hash__(self):
+54 20 LOG.append(self.x)
+56 21 return self.x % 4
+f 48 60 19 __hash__
+63 23 def __eq__(self, other):
+72 24 LOG.append((self.x, other.x))
+80 25 return self.x == other.x
+f 64 85 23 __eq__
+88 31 def show(what, value):
+93 32 print(what, value, LOG)
+94 33 LOG.clear()
+f 89 95 31 show
+98 36 def main():
+108 37 a = {1: 2, "x": 3}
+137 38 b = {3: 4, 1: 5}
+142 39 print(a | b, b | a, a, b, a | a)
+147 40 try:
+149 41 print(a | 3)
+l 148 152
+154 43 print(err)
+l 153 156
+158 44 d = {K(1): 1, K(5): 5, K(2): 2}
+170 45 e = {K(5): 6, K(7): 7}
+178 46 show("made", d)
+180 47 show("|", d | e)
+183 48 show("pop", d.pop(K(5)))
+189 49 show("pop default", d.pop(K(9), None))
+195 50 show("setdefault", d.setdefault(K(6), 0))
+201 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+214 52 d.update(e)
+215 53 show("update", d)
+217 54 del d[K(7)]
+220 55 show("del", d)
+222 56 show("popitem", d.popitem())
+225 57 try:
+227 58 del {}[K(3)]
+l 226 233
+235 60 show("del of an empty dict", repr(err))
+l 234 238
+240 61 s = {K(1), K(5), K(9)}
+249 62 t = {K(9), K(2), K(1)}
+258 63 show("isdisjoint", s.isdisjoint(t))
+262 64 show("s == s", s == s)
+265 65 show("s != s", s != s)
+268 66 print({P(i, i) for i in range(9)})
+f 99 290 36 main
+293 0 
+300 28 LOG = []
+303 69 main()
+f 294 304 1 <module>
+308 0 

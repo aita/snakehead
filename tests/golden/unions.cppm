@@ -23,11 +23,12 @@ import snakehead;
 
 export namespace snk::unions {
 
+inline constexpr const char* snk_file_ = "unions.py";
+
 // L10: class Kind(Enum):
 enum class Kind { RED, BLUE };
 inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Kind"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Kind"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -80,7 +81,8 @@ inline std::string repr_text(Kind c)
     return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Kind c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
 
 }  // namespace snk::unions
@@ -169,7 +171,8 @@ SNK_SMALL double size(std::variant<Circle*, Point*> s);
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text);
 
 // L50: def first_word(words: list[str]) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words);
+SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(
+        snakehead::list<snakehead::str> words);
 
 // L64: def main() -> None:
 void main();

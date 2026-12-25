@@ -1,68 +1,66 @@
 snakehead-sourcemap 1
 file init_raises_midway.cppm init_raises_midway.py
 0 74 main()
-25 9 class Refused(Exception):
-37 15 class Part:
-54 31 class Strict(Part):
+28 9 class Refused(Exception):
+40 15 class Part:
+57 31 class Strict(Part):
 file init_raises_midway.impl.cpp init_raises_midway.py
 0 74 main()
-26 10 def __init__(self, why: str) -> None:
+27 10 def __init__(self, why: str) -> None:
 31 11 super().__init__()
 32 12 self.why = why
-f 27 33 10 __init__
-51 16 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-56 17 self.name = name
-57 18 self.size = 0
-63 19 self.parts: list[int] = []
-66 20 seen.append(self)
-68 21 self.parts.append(size)
-70 22 self.size = self.check(size)
-74 23 self.name = name + "!"
-f 52 77 16 __init__
-80 25 def check(self, size: int) -> int:
-85 26 if size < 0:
-87 27 raise Refused("negative " + self.name)
-91 28 return size
-f 81 92 25 check
-109 32 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-114 33 self.limit = 10
-117 34 super().__init__(name, size, seen)
-120 35 self.limit = 20
-f 110 121 32 __init__
-124 37 def check(self, size: int) -> int:
-129 38 if size > self.limit:
-131 39 raise Refused("too big " + self.name)
-135 40 return size * 2
-f 125 136 37 check
-153 43 def build(name: str, size: int, seen: list[Part]) -> Part:
-162 44 if name.startswith("s"):
-164 45 return Strict(name, size, seen)
-172 46 return Part(name, size, seen)
-f 154 180 43 build
-183 49 def main() -> None:
-188 50 seen: list[Part] = []
-195 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
-212 52 try:
-216 53 p = build(name, size, seen)
-219 54 print("made", p.name, p.size, p.parts)
-l 213 221
-224 56 print("refused", e.why)
-l 222 226
-227 52 try:
-230 57 for p in seen:
-235 58 print(p.name, p.size, p.parts)
-239 59 strict = [p for p in seen if isinstance(p, Strict)]
-253 60 print([s.limit for s in strict])
-267 61 seen.clear()
-269 62 refused = 0
-270 63 for i in range(20000):
-276 64 try:
-279 65 build("s" + str(i), i % 40, seen)
-l 277 283
-285 67 refused += 1
-l 284 286
-287 64 try:
-288 68 if i % 100 != 0:
-289 69 seen.pop()
-295 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-f 184 323 49 main
+f 28 33 10 __init__
+36 16 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
+40 17 self.name = name
+41 18 self.size = 0
+42 19 self.parts: list[int] = []
+44 20 seen.append(self)
+45 21 self.parts.append(size)
+47 22 self.size = self.check(size)
+49 23 self.name = name + "!"
+f 37 50 16 __init__
+53 25 def check(self, size: int) -> int:
+57 26 if size < 0:
+59 27 raise Refused("negative " + self.name)
+63 28 return size
+f 54 64 25 check
+67 32 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
+71 33 self.limit = 10
+72 34 super().__init__(name, size, seen)
+73 35 self.limit = 20
+f 68 74 32 __init__
+77 37 def check(self, size: int) -> int:
+81 38 if size > self.limit:
+83 39 raise Refused("too big " + self.name)
+87 40 return size * 2
+f 78 88 37 check
+91 43 def build(name: str, size: int, seen: list[Part]) -> Part:
+95 44 if name.startswith("s"):
+97 45 return Strict(name, size, seen)
+103 46 return Part(name, size, seen)
+f 92 106 43 build
+109 49 def main() -> None:
+113 50 seen: list[Part] = []
+123 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
+132 52 try:
+134 53 p = build(name, size, seen)
+136 54 print("made", p.name, p.size, p.parts)
+l 133 137
+138 56 print("refused", e.why)
+l 138 139
+142 57 for p in seen:
+144 58 print(p.name, p.size, p.parts)
+147 59 strict = [p for p in seen if isinstance(p, Strict)]
+156 60 print([s.limit for s in strict])
+163 61 seen.clear()
+164 62 refused = 0
+165 63 for i in range(20000):
+168 64 try:
+169 65 build("s" + str(i), i % 40, seen)
+l 169 171
+172 67 refused += 1
+l 172 173
+174 68 if i % 100 != 0:
+175 69 seen.pop()
+180 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+f 110 196 49 main

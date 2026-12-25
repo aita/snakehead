@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file closure_varargs.cppm closure_varargs.py
 0 23 main()
-20 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
+22 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 file closure_varargs.impl.cpp closure_varargs.py
 0 23 main()
 19 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
-31 9 return f"{a} {sum(rest)} {k} {m}"
-f 21 48 8 f
-53 5 def outer(base: int) -> None:
-58 6 scale = base * 2
-59 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
-71 11 print(f(1))
-83 12 print(f(1, 2, 3, k=5))
-94 13 print(f(1, m="y"))
-105 14 xs = [4, 5]
-108 15 print(f(0, *xs))
-f 54 123 5 outer
-126 18 def main() -> None:
-131 19 outer(10)
-f 127 134 18 main
+26 9 return f"{a} {sum(rest)} {k} {m}"
+f 21 30 8 f
+33 5 def outer(base: int) -> None:
+37 6 scale = base * 2
+39 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
+49 11 print(f(1))
+53 12 print(f(1, 2, 3, k=5))
+57 13 print(f(1, m="y"))
+60 14 xs = [4, 5]
+62 15 print(f(0, *xs))
+f 34 66 5 outer
+69 18 def main() -> None:
+73 19 outer(10)
+f 70 74 18 main

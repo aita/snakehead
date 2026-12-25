@@ -13,6 +13,8 @@ import snakehead;
 
 export namespace snk::guarded {
 
+inline constexpr const char* snk_file_ = "guarded.py";
+
 // L4: class Oops(Exception):
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -37,7 +39,8 @@ struct Box : snakehead::Object {
     // L14: def __enter__(self) -> "Box":
     SNK_SMALL Box* enter_();
 
-    // L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -58,7 +61,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // guarded.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (guarded.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::guarded

@@ -19,6 +19,12 @@ export module std_shutil;
 
 import snakehead;
 
+export namespace snk::std_shutil {
+
+inline constexpr const char* snk_file_ = "std_shutil.py";
+
+}  // namespace snk::std_shutil
+
 namespace snk::std_shutil {
 
 template <class... Ts>
@@ -65,7 +71,7 @@ SNK_SMALL snakehead::str copy_there(snakehead::str a, snakehead::str b);
 
 // L43: def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
 SNK_SMALL void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
-                      snakehead::BaseException* exc);
+        snakehead::BaseException* exc);
 
 // L47: def removed(path: str) -> str:
 SNK_SMALL snakehead::str removed(snakehead::str path);
@@ -142,7 +148,7 @@ struct lambda_closure_8 {
 struct lambda_closure_9 {
     snakehead::list<snakehead::str> told;
     void operator()(snakehead::fn<void(snakehead::str)> function, snakehead::str path,
-                    snakehead::BaseException* e);
+            snakehead::BaseException* e);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -166,10 +172,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_shutil.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_shutil.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_shutil.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """shutil, against CPython's: copies, trees, move, rmtree and which.""" import io import os import shutil import sys from collections.abc import Callable ROOT = "build/std_shutil.tmp" def write(path: str, text: str) -> None:
+// L1: """shutil, against CPython's: copies, trees, move, rmtree and which.""" import io import os
+//         import shutil import sys from collections.abc import Callable ROOT =
+//         "build/std_shutil.tmp" def write(path: str, text: str) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_shutil

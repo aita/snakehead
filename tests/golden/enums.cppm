@@ -7,7 +7,8 @@
 // Enums: members with int values, auto() or str values; .name and .value;
 // comparison by == and is; iteration in definition order; len(); dict keys and
 // set elements; fields of classes and dataclasses (a value one too); printing as CPython
-// does; IntEnum and StrEnum members as ints and strs; methods; State["NAME"]. The last line looks a member up by a value no member has (ValueError).
+// does; IntEnum and StrEnum members as ints and strs; methods; State["NAME"]. The last line looks a
+//         member up by a value no member has (ValueError).
 module;
 
 #include <array>
@@ -21,12 +22,13 @@ import snakehead;
 
 export namespace snk::enums {
 
+inline constexpr const char* snk_file_ = "enums.py";
+
 // L11: class State(Enum):
 // What a unit is doing.
 enum class State { IDLE, WALKING, ATTACKING, DEAD };
 inline constexpr snakehead::Descriptor State_type_{"State", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "State"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "State"), snakehead::Kind::Enum};
 
 inline constexpr std::array<State, 4> enum_members_(State)
 {
@@ -79,14 +81,14 @@ inline std::string repr_text(State c)
     return std::string("<State.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(State c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(State c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(State a, State b) { return a == b; }
 
 // L19: class Mode(Enum):
 enum class Mode { FAST, SAFE };
 inline constexpr snakehead::Descriptor Mode_type_{"Mode", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Mode"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Mode"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Mode, 2> enum_members_(Mode)
 {
@@ -137,17 +139,17 @@ inline std::string to_text(Mode c) { return std::string("Mode.") + enum_name_(c)
 inline std::string repr_text(Mode c)
 {
     return std::string("<Mode.") + enum_name_(c) + ": " + snakehead::repr(enum_value_(c)).text() +
-">";
+        ">";
 }
 
-inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Mode c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Mode a, Mode b) { return a == b; }
 
 // L24: class Level(IntEnum):
 enum class Level { LOW, MID, HIGH };
 inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Level"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 3> enum_members_(Level)
 {
@@ -193,21 +195,22 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
+inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
     return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L36: class Color(StrEnum):
 enum class Color { RED, GREEN };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -253,22 +256,23 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Color c) { return snakehead::to_text(enum_value_(c)); }  // str() of an StrEnum member: its value
+inline std::string to_text(Color c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an StrEnum member: its value
 
 inline std::string repr_text(Color c)
 {
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::repr(enum_value_(c)).text() +
-">";
+        ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L44: class Dir(Enum):
 enum class Dir { NORTH, EAST, SOUTH, WEST };
 inline constexpr snakehead::Descriptor Dir_type_{"Dir", nullptr, nullptr, "__main__",
-                                                 snakehead::type_id("__main__", "Dir"),
-                                                 snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Dir"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Dir, 4> enum_members_(Dir)
 {
@@ -321,7 +325,8 @@ inline std::string repr_text(Dir c)
     return std::string("<Dir.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Dir c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Dir c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Dir a, Dir b) { return a == b; }
 snakehead::Int Level_doubled(Level self);
 bool Level_above(Level self, Level other);

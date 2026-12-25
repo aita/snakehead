@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// for x in (a, b, c): a loop over a tuple display whose items share one type, or join to one (a subclass
+// for x in (a, b, c): a loop over a tuple display whose items share one type, or join to one (a
+//         subclass
 // and its base, a class and None, an int and None): as CPython runs it.
 module;
 
@@ -16,6 +17,12 @@ module;
 export module for_tuple_items;
 
 import snakehead;
+
+export namespace snk::for_tuple_items {
+
+inline constexpr const char* snk_file_ = "for_tuple_items.py";
+
+}  // namespace snk::for_tuple_items
 
 namespace snk::for_tuple_items {
 

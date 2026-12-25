@@ -17,13 +17,16 @@ import snakehead;
 
 export namespace snk::std_pprint {
 
+inline constexpr const char* snk_file_ = "std_pprint.py";
+
 // L8: def main() -> None:
 void main();
 
 // std_pprint.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_pprint.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_pprint.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L8: def main() -> None:

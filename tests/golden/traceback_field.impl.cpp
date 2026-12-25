@@ -25,102 +25,57 @@ SNK_SMALL void Report::init_(snakehead::Traceback* tb, double at)
     this->at = at;
 }
 
-void Report::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->tb);
-    snakehead::trace(t, this->at);
-}
-
-const snakehead::GcType Report::gc_type{sizeof(Report), &snakehead::trace_object<Report>, nullptr,
-                                        false, 0, &Report::descriptor};
-const snakehead::Descriptor Report::descriptor{"Report", nullptr, &Report::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Report"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Report>};
-
 // L14: def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
 SNK_SMALL void Late::init_(snakehead::Traceback* tb, double at, bool urgent)
 {
-    static constexpr snakehead::Function fn_{"__init__", "traceback_field.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 14, void);
+
     Report::init_(tb, at);
     this->urgent = urgent;
 }
 
-void Late::trace_fields(snakehead::Tracer& t) const
-{
-    Report::trace_fields(t);
-    snakehead::trace(t, this->urgent);
-}
-
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-                                      Report::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &Report::descriptor, &Late::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Late"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Late>, 1,
-                                             snakehead::ancestors<Report>};
-
 // L19: def fail(n: int) -> None:
 void fail(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"fail", "traceback_field.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("fail", 19, void);
+
     // L20: raise ValueError(f"number {n}")
-    snakehead::str value_1 = snakehead::format("number ", n);
-    SNK_CHECK(20);
+    snakehead::str value_1 = snakehead::format("number ", n);  SNK_CHECK(20);
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 20);
 }
 
 // L23: def report(n: int) -> Report:
 Report* report(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"report", "traceback_field.py", 23};
-    SNK_FRAME(Report*);
-    SNK_ENTER();
+    SNK_DEF("report", 23, Report*);
+
     Report* result = nullptr;
-    bool returning = false;
-    SNK_ROOTS(depth_.context(), decltype(n), Report*);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::traceback_field::fail(n);
-            SNK_CHECK(25);
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            snakehead::Traceback* tb = snakehead::exception_traceback_read(e);
-            snakehead::shadow::safe_point();
-            if (!(tb != nullptr)) {
-                snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
-                SNK_CHECK(28);
-                snakehead::shadow::safe_point();
-            }
-            // L29: return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
-            Report* value_1;
-            if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
-                double truediv_1{};
-                SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 29);
-                value_1 = snakehead::init(snakehead::make<Report>(), tb, truediv_1);
-            } else {
-                double truediv_2{};
-                SNK_REQUIRE(snakehead::truediv(n, 2, truediv_2), 29);
-                Late* late_1 = snakehead::init(snakehead::make<Late>(), tb, truediv_2, n % 3 == 0);
-                SNK_CHECK(29);
-                value_1 = static_cast<Report*>(late_1);
-            }
-            snakehead::shadow::root<1>(snk_roots_, result = value_1);
-            returning = true;
-        }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_PASS
+    bool returning = false;  SNK_ROOTS(n, result);
+    SNK_TRY {
+        ::snk::traceback_field::fail(n);  SNK_CHECK(25);
+    } SNK_EXCEPT(snakehead::ValueError, e) {
+        snakehead::Traceback* tb = snakehead::exception_traceback_read(e);  SNK_GC();
+        if (!(tb != nullptr)) {
+            snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
+        }
+        // L29: return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
+        Report* value_1;
+        if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
+            double truediv_1{};
+            SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 29);
+            value_1 = snakehead::init(snakehead::make<Report>(), tb, truediv_1);
+        } else {
+            double truediv_2{};
+            SNK_REQUIRE(snakehead::truediv(n, 2, truediv_2), 29);
+            Late* late_1 = snakehead::init(snakehead::make<Late>(), tb, truediv_2, n % 3 == 0);
+                    SNK_CHECK(29);
+            value_1 = static_cast<Report*>(late_1);
+        }
+        result = value_1;  SNK_KEEP(result);
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     if (returning)
-        return result;
-    snakehead::shadow::unroot<1>(snk_roots_);
+        return result;  SNK_DROP(result);
     // L30: raise AssertionError
     SNK_RAISE(snakehead::exception_with<snakehead::AssertionError>(), 30);
 }
@@ -128,9 +83,8 @@ Report* report(snakehead::Int n)
 // L33: def churn(n: int) -> int:
 snakehead::Int churn(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"churn", "traceback_field.py", 33};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("churn", 33, snakehead::Int);
+
     snakehead::list<snakehead::list<snakehead::Int>> kept;
     // L35: for i in range(n):
     //          kept.append([i, i + 1])
@@ -142,37 +96,24 @@ snakehead::Int churn(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::Int>>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, kept);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
+            SNK_ROOTS(kept, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
+                    (snakehead::Int) i_big_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, i_range_1);
-        snakehead::shadow::root<1>(snk_roots_, i_from_1);
-        snakehead::shadow::root<2>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_big_1;
-        snakehead::shadow::root<4>(snk_roots_, i_big_1);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(35);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
             kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1});
             if (snakehead::len(kept) > 100) {
                 kept.clear();
             }
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(35);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(35);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
+            for (; i < i_end_1; i++) {  SNK_GC();
                 kept.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1});
                 if (snakehead::len(kept) > 100) {
                     kept.clear();
@@ -186,24 +127,19 @@ snakehead::Int churn(snakehead::Int n)
 // L42: def names(tb: TracebackType) -> list[str]:
 snakehead::list<snakehead::str> names(snakehead::Traceback* tb)
 {
-    static constexpr snakehead::Function fn_{"names", "traceback_field.py", 42};
-    SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_DEF("names", 42, snakehead::list<snakehead::str>);
+
     snakehead::list<snakehead::str> snk_h_comp_43_11;
+            SNK_ROOTS(snk_h_comp_43_11,
+                    (snakehead::list<::snk::traceback::FrameSummary*>) extract_tb_1,
+                    (::snk::traceback::FrameSummary*) snk_h_v_frame_43_11);
     // L43: [frame.name for frame in traceback.extract_tb(tb)]
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>,
-              snakehead::list<::snk::traceback::FrameSummary*>, ::snk::traceback::FrameSummary*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_43_11);
-    snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(tb,
-                                                                                                 std::variant<snakehead::Int,
-                                                                                                 std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<1>(snk_roots_, extract_tb_1);
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
+    snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
+            ::snk::traceback::extract_tb(tb,
+            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            SNK_KEEP(extract_tb_1); SNK_CHECK_GC(43);
     for (::snk::traceback::FrameSummary* snk_h_v_frame_43_11 : extract_tb_1) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_frame_43_11);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(43);
+                SNK_KEEP(snk_h_v_frame_43_11); SNK_GC_POLL(43);
         snk_h_comp_43_11.append(snk_h_v_frame_43_11->name);
     }
     return snk_h_comp_43_11;
@@ -212,112 +148,86 @@ snakehead::list<snakehead::str> names(snakehead::Traceback* tb)
 // L46: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "traceback_field.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 46, void);
+
     snakehead::list<Report*> snk_h_comp_47_14;
-    SNK_ROOTS(depth_.context(), snakehead::list<Report*>, snakehead::list<Report*>, snakehead::Int,
-              Report*, Report*, snakehead::set<snakehead::str>, Report*,
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_47_14);
-    for (std::int64_t snk_h_v_i_47_14 = 0; snk_h_v_i_47_14 < 50; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(47);
-        const std::int64_t snk_h_v_i_47_14_end_1 = snakehead::range_block_end(snk_h_v_i_47_14, 50,
-                                                                              1);
-        for (; snk_h_v_i_47_14 < snk_h_v_i_47_14_end_1; snk_h_v_i_47_14++) {
-            snakehead::shadow::safe_point();
+            SNK_ROOTS(snk_h_comp_47_14, (snakehead::list<Report*>) reports,
+                    (snakehead::Int) churn_1, (Report*) r, (Report*) snk_h_v_r_52_14,
+                    (snakehead::set<snakehead::str>) snk_h_comp_52_52, (Report*) snk_h_v_r_52_52,
+                    (snakehead::list<snakehead::str>) names_1);
+    for (std::int64_t snk_h_v_i_47_14 = 0; snk_h_v_i_47_14 < 50; ) {  SNK_GC_POLL(47);
+        const std::int64_t snk_h_v_i_47_14_end_1 =
+                snakehead::range_block_end(snk_h_v_i_47_14, 50, 1);
+        for (; snk_h_v_i_47_14 < snk_h_v_i_47_14_end_1; snk_h_v_i_47_14++) {  SNK_GC();
             // L47: [report(i) for i in range(50)]
             Report* report_1 = ::snk::traceback_field::report(snakehead::small(snk_h_v_i_47_14));
-            SNK_CHECK(47);
+                    SNK_CHECK(47);
             snk_h_comp_47_14.append(report_1);
         }
     }
     snakehead::list<Report*> reports = snk_h_comp_47_14;
-    snakehead::shadow::root<1>(snk_roots_, reports);
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_KEEP(reports); SNK_DROP(snk_h_comp_47_14);
     // L48: print(churn(200000))
     snakehead::Int churn_1 = ::snk::traceback_field::churn(200000);
-    snakehead::shadow::root<2>(snk_roots_, churn_1);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    snakehead::print(churn_1);
-    snakehead::shadow::root<2>(snk_roots_, churn_1);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    for (Report* r : reports) {
-        snakehead::shadow::root<3>(snk_roots_, r);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(49);
+            SNK_KEEP(churn_1); SNK_CHECK_GC(48);
+    snakehead::print(churn_1);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
+    for (Report* r : reports) {  SNK_KEEP(r); SNK_GC_POLL(49);
         // L50: r.tb = reports[(int(r.at * 2) + 1) % 50].tb
-        snakehead::Int tmp_1 = snakehead::to_int(r->at * 2.0);
-        SNK_CHECK(50);
+        snakehead::Int tmp_1 = snakehead::to_int(r->at * 2.0);  SNK_CHECK(50);
         Report* item_1 = nullptr;
         SNK_REQUIRE(reports.item(snakehead::own::mod<1>(tmp_1 + 1, snakehead::Int(50)), item_1),
-                    50);
+                50);
         r->tb = snakehead::stored<snakehead::Traceback*>(r, item_1->tb);
     }
     // L51: print(churn(200000))
-    snakehead::Int churn_2 = ::snk::traceback_field::churn(200000);
-    SNK_CHECK(51);
-    snakehead::print(churn_2);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    // L52: print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
+    snakehead::Int churn_2 = ::snk::traceback_field::churn(200000);  SNK_CHECK(51);
+    snakehead::print(churn_2);  SNK_CHECK_GC(51);
+    // L52: print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in
+    //         reports}))
     double snk_h_sum_of_comp_52_14 = 0.0;
     double snk_h_low_of_comp_52_14 = 0.0;
-    for (Report* snk_h_v_r_52_14 : reports) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_r_52_14);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(52);
+    for (Report* snk_h_v_r_52_14 : reports) {  SNK_KEEP(snk_h_v_r_52_14); SNK_GC_POLL(52);
         double snk_h_item_of_comp_52_14 = snk_h_v_r_52_14->at;
         double snk_h_next_of_comp_52_14 = snk_h_sum_of_comp_52_14 + snk_h_item_of_comp_52_14;
         if (snakehead::abs(snk_h_sum_of_comp_52_14) >= snakehead::abs(snk_h_item_of_comp_52_14)) {
             snk_h_low_of_comp_52_14 += snk_h_sum_of_comp_52_14 - snk_h_next_of_comp_52_14 +
-            snk_h_item_of_comp_52_14;
+                    snk_h_item_of_comp_52_14;
         } else {
             snk_h_low_of_comp_52_14 += snk_h_item_of_comp_52_14 - snk_h_next_of_comp_52_14 +
-            snk_h_sum_of_comp_52_14;
+                    snk_h_sum_of_comp_52_14;
         }
         snk_h_sum_of_comp_52_14 = snk_h_next_of_comp_52_14;
     }
-    if (snk_h_low_of_comp_52_14 != 0.0 && snk_h_low_of_comp_52_14 - snk_h_low_of_comp_52_14 == 0.0) {
+    if (snk_h_low_of_comp_52_14 != 0.0 &&
+            snk_h_low_of_comp_52_14 - snk_h_low_of_comp_52_14 == 0.0) {
         snk_h_sum_of_comp_52_14 += snk_h_low_of_comp_52_14;
     }
-    snakehead::set<snakehead::str> snk_h_comp_52_52;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_52_52);
-    for (Report* snk_h_v_r_52_52 : reports) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_r_52_52);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(52);
+    snakehead::set<snakehead::str> snk_h_comp_52_52;  SNK_KEEP(snk_h_comp_52_52);
+    for (Report* snk_h_v_r_52_52 : reports) {  SNK_KEEP(snk_h_v_r_52_52); SNK_GC_POLL(52);
         // L52: {" ".join(names(r.tb)) for r in reports}))
-        snakehead::list<snakehead::str> names_1 = ::snk::traceback_field::names(snk_h_v_r_52_52->tb);
-        snakehead::shadow::root<7>(snk_roots_, names_1);
-        SNK_CHECK(52);
+        snakehead::list<snakehead::str> names_1 =
+                ::snk::traceback_field::names(snk_h_v_r_52_52->tb);
+                SNK_KEEP(names_1); SNK_CHECK(52);
         snk_h_comp_52_52.add(snakehead::str(" ").join(names_1));
-        snakehead::shadow::root<7>(snk_roots_, names_1);
-        snakehead::shadow::unroot<7>(snk_roots_);
+                SNK_KEEP(names_1); SNK_DROP(names_1);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_DROP(reports);
     snakehead::print(snk_h_sum_of_comp_52_14, snk_h_comp_52_52.sorted());
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+            SNK_DROP(snk_h_comp_52_52); SNK_CHECK_GC(52);
 }
 
 // traceback_field.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "traceback_field.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::traceback::snk_h_init();
-    ::snk::traceback_field::main();
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
+
+    ::snk::traceback_field::main();  SNK_CHECK_GC(55);
 }
 
-// The module's initialisation (traceback_field.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (traceback_field.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -335,8 +245,30 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::traceback_field::snk_h_init();
-    SNK_CHECK(3);
+
+    ::snk::traceback_field::snk_h_init();  SNK_CHECK(3);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Report::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->tb);
+    snakehead::trace(t, this->at);
+}
+
+SNK_CLASS_TABLES(Report, "Report", "__main__");
+
+void Late::trace_fields(snakehead::Tracer& t) const
+{
+    Report::trace_fields(t);
+    snakehead::trace(t, this->urgent);
+}
+
+const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
+        Report::gc_type.finalize, false, 0, &Late::descriptor};
+const snakehead::Descriptor Late::descriptor{"Late", &Report::descriptor, &Late::gc_type,
+        "__main__", snakehead::type_id("__main__", "Late"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Late>, 1, snakehead::ancestors<Report>};
 
 }  // namespace snk::traceback_field

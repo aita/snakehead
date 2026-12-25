@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::toplevel {
 
+inline constexpr const char* snk_file_ = "toplevel.py";
+
 inline snakehead::Int TOTAL{};
 inline snakehead::Int i{};
 inline bool snk_h_set_i{};
@@ -56,10 +58,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // toplevel.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (toplevel.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (toplevel.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L4: import counts import guarded import stage.lights from counts import COUNTS print("top starts") TOTAL = 0 for i in range(4):
+// L4: import counts import guarded import stage.lights from counts import COUNTS print("top
+//         starts") TOTAL = 0 for i in range(4):
 void snk_h_start();
 
 }  // namespace snk::toplevel

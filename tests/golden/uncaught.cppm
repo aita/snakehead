@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::uncaught {
 
+inline constexpr const char* snk_file_ = "uncaught.py";
+
 // L5: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;

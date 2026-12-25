@@ -16,13 +16,16 @@ import snakehead;
 
 export namespace snk::std_math_fma {
 
+inline constexpr const char* snk_file_ = "std_math_fma.py";
+
 // L8: def main() -> None:
 void main();
 
 // std_math_fma.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L8: def main() -> None:

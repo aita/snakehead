@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log: a sink is any function of a record; tee(), to(), capture(), and sinks that raise or log.
+// snakehead.log: a sink is any function of a record; tee(), to(), capture(), and sinks that raise
+//         or log.
 module;
 
 #include <utility>
@@ -17,6 +18,8 @@ import snakehead;
 import _snakehead_log;
 
 export namespace snk::log_sinks {
+
+inline constexpr const char* snk_file_ = "log_sinks.py";
 
 // L9: class Out:
 struct Out : snakehead::Object {
@@ -61,7 +64,8 @@ struct lambda_closure_0 {
 
 // L35: kept.append
 struct lambda_closure_1 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -86,7 +90,8 @@ struct lambda_closure_3 {
 
 // L49: kept.append
 struct lambda_closure_4 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -104,7 +109,8 @@ struct lambda_closure_5 {
 
 // L71: kept.append
 struct lambda_closure_6 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(
+            snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -158,7 +164,8 @@ void main();
 // log_sinks.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_sinks.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_sinks.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L127: def main() -> None:

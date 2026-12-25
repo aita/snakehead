@@ -1,79 +1,78 @@
 snakehead-sourcemap 1
 file star_targets.cppm star_targets.py
-23 8 class P:
-37 13 def gen(n: int) -> Iterator[int]:
+25 8 class P:
+39 13 def gen(n: int) -> Iterator[int]:
 file star_targets.impl.cpp star_targets.py
 24 9 def __init__(self, xs: list[int]) -> None:
-29 10 self.a, *self.b = xs
-f 25 50 9 __init__
-80 14 for i in range(n):
-91 15 yield i * i
-c 69 105 13 gen
-148 18 def lists(xs: list[int]) -> None:
-153 19 first, *rest = xs
-174 20 print(first, rest)
-179 21 *init, last = xs
-191 22 print(init, last)
-196 23 a, *mid, z = xs
-210 24 print(a, mid, z)
-216 25 (*every,) = xs
-222 26 print(every, every == xs)
-227 27 [p, q, *r] = xs
-252 28 print(p, q, r)
-f 149 259 18 lists
-262 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
-268 32 b, *s = t
-305 33 print(b, s)
-310 34 c2, *v2, e2 = u
-323 35 print(c2, v2, e2)
-328 36 (*k,) = d
-337 37 print(k)
-341 38 *o, q = gen(5)
-371 39 print(o, q)
-377 40 *w, z = range(3)
-395 41 print(w, z)
-400 42 q1, *q2 = (1, 2, 3)
-414 43 print(q1, q2)
-419 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
-442 45 print(h, i)
-447 46 for h2, *i2 in [[7, 8, 9], [1]]:
-467 47 print(h2, i2)
-473 48 print([j for _, *j in [[1, 2, 3], [4]]])
-501 49 x, (y, *ys) = 1, [2, 3, 4]
-543 50 print(x, y, ys)
-f 264 550 31 others
-553 53 def targets() -> None:
-566 54 p = P([1, 2, 3])
-570 55 print(p.a, p.b)
-573 56 xs = [10, 20, 30]
-575 57 xs[1], *p.b = xs
-590 58 print(xs, p.b)
-594 59 xs, *_ = [xs, [5]]
-607 60 fl: list[float] = []
-609 61 x4, *fl = 1, 2.0, 3.5
-621 62 print(x4, fl)
-626 63 rest = [0]
-628 64 n, *rest = xs
-649 65 print(n, rest)
-f 554 655 53 targets
-658 68 def short(xs: list[int]) -> None:
-666 69 try:
-669 70 a, b, *c = xs
-685 71 print(a, b, c)
-l 667 692
-696 73 print("ValueError", e)
-l 693 705
-706 69 try:
-f 659 707 68 short
-710 76 def main() -> None:
-718 77 lists([1, 2, 3, 4])
-721 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
-726 79 targets()
-728 80 short([])
-731 81 short([1])
-733 82 short([1, 2])
-735 83 a, *b = gen(0)
-770 84 print(a, b)
-f 711 776 76 main
-779 87 main()
-f 780 787 1 <module>
+28 10 self.a, *self.b = xs
+f 25 47 9 __init__
+62 14 for i in range(n):
+67 15 yield i * i
+c 53 76 13 gen
+103 18 def lists(xs: list[int]) -> None:
+107 19 first, *rest = xs
+130 20 print(first, rest)
+131 21 *init, last = xs
+142 22 print(init, last)
+143 23 a, *mid, z = xs
+154 24 print(a, mid, z)
+155 25 (*every,) = xs
+160 26 print(every, every == xs)
+161 27 [p, q, *r] = xs
+177 28 print(p, q, r)
+f 104 178 18 lists
+181 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
+187 32 b, *s = t
+233 33 print(b, s)
+234 34 c2, *v2, e2 = u
+241 35 print(c2, v2, e2)
+242 36 (*k,) = d
+249 37 print(k)
+250 38 *o, q = gen(5)
+271 39 print(o, q)
+273 40 *w, z = range(3)
+288 41 print(w, z)
+289 42 q1, *q2 = (1, 2, 3)
+297 43 print(q1, q2)
+298 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
+312 45 print(h, i)
+315 46 for h2, *i2 in [[7, 8, 9], [1]]:
+335 47 print(h2, i2)
+339 48 print([j for _, *j in [[1, 2, 3], [4]]])
+364 49 x, (y, *ys) = 1, [2, 3, 4]
+386 50 print(x, y, ys)
+f 184 387 31 others
+390 53 def targets() -> None:
+404 54 p = P([1, 2, 3])
+406 55 print(p.a, p.b)
+407 56 xs = [10, 20, 30]
+408 57 xs[1], *p.b = xs
+424 58 print(xs, p.b)
+425 59 xs, *_ = [xs, [5]]
+438 60 fl: list[float] = []
+439 61 x4, *fl = 1, 2.0, 3.5
+445 62 print(x4, fl)
+446 63 rest = [0]
+447 64 n, *rest = xs
+461 65 print(n, rest)
+f 391 462 53 targets
+465 68 def short(xs: list[int]) -> None:
+471 69 try:
+472 70 a, b, *c = xs
+486 71 print(a, b, c)
+l 472 487
+489 73 print("ValueError", e)
+l 488 491
+f 466 492 68 short
+495 76 def main() -> None:
+504 77 lists([1, 2, 3, 4])
+505 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
+508 79 targets()
+509 80 short([])
+510 81 short([1])
+511 82 short([1, 2])
+512 83 a, *b = gen(0)
+536 84 print(a, b)
+f 496 537 76 main
+540 87 main()
+f 541 545 1 <module>

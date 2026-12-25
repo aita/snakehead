@@ -1,36 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_property_called.cppm dynamic_property_called.py
-22 18 return lambda x: x * self.n
-29 8 class C:
-48 21 class D(C):
-g 77
-78 21 class D(C):
+25 18 return lambda x: x * self.n
+32 8 class C:
+51 21 class D(C):
+g 86
+87 21 class D(C):
 file dynamic_property_called.impl.cpp dynamic_property_called.py
-23 9 def __init__(self, n):
-25 10 self.n = n
-29 13 def f(self):
-37 14 return add
-g 38
-39 14 return add
-f 30 43 13 f
-46 17 def g(self):
-54 18 return lambda x: x * self.n
-g 56
-57 18 return lambda x: x * self.n
-f 47 61 17 g
-f 90 103 18 <lambda>
-106 4 def add(x, y=1):
-113 5 return x + y
-f 107 118 4 add
-121 25 def main():
-135 26 c, d, e1 = [C(3), D(5), C(1)]
-149 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-188 28 try:
-191 29 e1.f()
-l 189 193
-197 31 print(e)
-l 194 206
-207 28 try:
-f 122 208 25 main
-211 34 main()
-f 212 219 1 <module>
+19 9 def __init__(self, n):
+21 10 self.n = n
+25 13 def f(self):
+30 14 return add
+g 39
+40 14 return add
+f 26 45 13 f
+48 17 def g(self):
+53 18 return lambda x: x * self.n
+g 61
+62 18 return lambda x: x * self.n
+f 49 64 17 g
+f 68 75 18 <lambda>
+78 4 def add(x, y=1):
+83 5 return x + y
+f 79 85 4 add
+88 25 def main():
+102 26 c, d, e1 = [C(3), D(5), C(1)]
+113 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
+128 28 try:
+129 29 e1.f()
+l 129 130
+132 31 print(e)
+l 131 134
+f 89 135 25 main
+138 34 main()
+f 139 143 1 <module>

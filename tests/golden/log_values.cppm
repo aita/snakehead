@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log: what a value of each type becomes, as text and as JSON (docs/design/log.md, section 3).
+// snakehead.log: what a value of each type becomes, as text and as JSON (docs/design/log.md,
+//         section 3).
 module;
 
 #include <array>
@@ -21,11 +22,12 @@ import snakehead;
 
 export namespace snk::log_values {
 
+inline constexpr const char* snk_file_ = "log_values.py";
+
 // L21: class Color(Enum):
 enum class Color { RED, BLUE };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -78,14 +80,14 @@ inline std::string repr_text(Color c)
     return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L26: class Level(IntEnum):
 enum class Level { LOW };
 inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Level"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Level, 1> enum_members_(Level)
 {
@@ -131,21 +133,22 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
+inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
     return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L30: class Kind(StrEnum):
 enum class Kind { A };
 inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Kind"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Kind"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Kind, 1> enum_members_(Kind)
 {
@@ -191,22 +194,23 @@ inline int enum_name_index_(Kind, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Kind c) { return snakehead::to_text(enum_value_(c)); }  // str() of an StrEnum member: its value
+inline std::string to_text(Kind c) { return snakehead::to_text(enum_value_(c)); } 
+        // str() of an StrEnum member: its value
 
 inline std::string repr_text(Kind c)
 {
     return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::repr(enum_value_(c)).text() +
-">";
+        ">";
 }
 
-inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Kind c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
 
 // L34: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2 };
 inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Perm"),
-                                                  snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Perm"), snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 2> enum_members_(Perm)
@@ -232,7 +236,8 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
     return snakehead::str(name);
 }
 
-// Perm(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
+// Perm(value): the value when its bits are members', -1 otherwise (then the caller raises
+//         ValueError)
 inline std::int64_t enum_index_(Perm, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{3}) == 0 ? value.value() : -1;
@@ -246,7 +251,8 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
     message = "<flag 'Perm'> invalid value " + snakehead::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
+        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -276,15 +282,17 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
 }
 
 // combinations
-inline Perm operator|(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Perm operator&(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Perm operator^(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Perm operator|(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Perm operator&(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Perm operator^(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Perm enum_invert_(Perm a) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ 3); }
 inline bool enum_contains_(Perm whole,
-                           Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+        Perm part) {
+         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
+        part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Perm> enum_value_members_(Perm v)
@@ -298,19 +306,21 @@ inline snakehead::list<Perm> enum_value_members_(Perm v)
 inline snakehead::Int enum_bit_count_(Perm v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
+        bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Perm(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Perm.") + name; }
+inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c);
+        return name.empty() ? std::string("Perm(") + snakehead::to_text(enum_value_(c)) + ")"
+        : std::string("Perm.") + name; }
 
 inline std::string repr_text(Perm c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Perm") + (name.empty() ? "" : "." + name) + ": " +
-snakehead::to_text(enum_value_(c)) +
-">";
+        snakehead::to_text(enum_value_(c)) + ">";
 }
 
 inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
@@ -422,7 +432,8 @@ void main();
 // log_values.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_values.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_values.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L178: def main() -> None:

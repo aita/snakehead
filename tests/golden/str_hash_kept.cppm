@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::str_hash_kept {
 
+inline constexpr const char* snk_file_ = "str_hash_kept.py";
+
 // L15: class Same:
 // Equal to a str and hashed as it is.
 struct Same : snakehead::Object {
@@ -46,7 +48,8 @@ void main();
 // str_hash_kept.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (str_hash_kept.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (str_hash_kept.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import sys def grown(n: int) -> str:
@@ -54,17 +57,39 @@ void snk_h_start();
 
 // the names of class Same for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Same_fields_[] = {
-    {"text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Same*>(o)->text); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<Same*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"text",
+        [](snakehead::Object* o) -> snakehead::Any {
+         return snakehead::box(static_cast<Same*>(o)->text); },
+        [](snakehead::Object* o, const snakehead::Any& v) {
+         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
+        static_cast<Same*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Same_params0_[] = {{"text", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Same_params2_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Same_methods_[] = {
-    {"__init__", snk_dyn_Same_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Same*>(o)->init_(a0_); return snakehead::Any(); }},
-    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Same*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_Same_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Same*>(o)->eq_(a[0])); }},
+    {"__init__", snk_dyn_Same_params0_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        if (snakehead::raised()) return snakehead::Any(); static_cast<Same*>(o)->init_(a0_);
+        return snakehead::Any(); }},
+    {"__hash__", nullptr, 0,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Same*>(o)->hash_()); }},
+    {"__eq__", snk_dyn_Same_params2_, 1,
+        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         return snakehead::box(static_cast<Same*>(o)->eq_(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Same_init_[] = {{"text", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1, snk_dyn_Same_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Same>(), a0_))); }, "Same.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Same>};
+inline const snakehead::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
+        snk_dyn_Same_methods_, 3, nullptr, 0,
+        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Same*>(o)->dyn_attrs_; },
+        snk_dyn_Same_init_, 1,
+        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+         const auto a0_ = snakehead::dyn::to_str(a[0]);
+        if (snakehead::raised()) return snakehead::Any();
+        return snakehead::box(static_cast<const snakehead::Object*>(
+        snakehead::init(snakehead::make<Same>(), a0_))); }, "Same.__init__", 0, nullptr, 0,
+        &snakehead::dyn::clone_object<Same>};
 inline const bool snk_dyn_Same_registered_ = snakehead::dyn::register_class(&snk_dyn_Same_);
 
 }  // namespace snk::str_hash_kept

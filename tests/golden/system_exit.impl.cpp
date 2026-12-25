@@ -21,43 +21,25 @@ import snakehead;
 
 namespace snk::system_exit {
 
-void Done::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Done::gc_type{sizeof(Done), &snakehead::trace_object<Done>, nullptr, false,
-                                      0, &Done::descriptor};
-const snakehead::Descriptor Done::descriptor{"Done", &snakehead::SystemExit::descriptor,
-                                             &Done::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Done"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Done>, 2,
-                                             snakehead::ancestors<snakehead::BaseException,
-                                             snakehead::SystemExit>};
-
 // L12: def leave(code: int | str | None) -> None:
 void leave(std::variant<snakehead::Int, snakehead::str, std::monostate> code)
 {
-    static constexpr snakehead::Function fn_{"leave", "system_exit.py", 12};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L14: sys.exit(code)
-            SNK_RAISE(snakehead::system_exit(std::visit([](const auto& v) { return snakehead::box(v); }, code)),
-                      14);
-        },
-        snakehead::finally([&] {
-            snakehead::print("finally runs");
-        }));
-    SNK_PASS
+    SNK_DEF("leave", 12, void);
+
+    SNK_TRY {
+        // L14: sys.exit(code)
+        SNK_RAISE(snakehead::system_exit(
+                std::visit([](const auto& v) { return snakehead::box(v); }, code)), 14);
+    } SNK_FINALLY {
+        snakehead::print("finally runs");
+    } SNK_END_TRY
 }
 
 // L19: def classify(n: int) -> str:
 snakehead::str classify(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"classify", "system_exit.py", 19};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("classify", 19, snakehead::str);
+
     if (n < 0) {
         // L21: sys.exit("negative")
         SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::str("negative"))), 21);
@@ -68,220 +50,118 @@ snakehead::str classify(snakehead::Int n)
 // L25: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "system_exit.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> codes{std::variant<snakehead::Int,
-                                                                                        snakehead::str,
-                                                                                        std::monostate>{std::in_place_index<0>, 0},
-                                                                                        std::variant<snakehead::Int,
-                                                                                        snakehead::str,
-                                                                                        std::monostate>{std::in_place_index<0>, 7},
-                                                                                        std::variant<snakehead::Int,
-                                                                                        snakehead::str,
-                                                                                        std::monostate>{std::in_place_index<1>, "bye"},
-                                                                                        std::variant<snakehead::Int,
-                                                                                        snakehead::str,
-                                                                                        std::monostate>{std::in_place_index<2>}};
+    SNK_DEF("main", 25, void);
+
+    snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> codes{
+            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 0},
+            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 7},
+            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
+            "bye"},
+            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}};
     std::variant<snakehead::Int, snakehead::str, std::monostate> code;
-    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<snakehead::Int, snakehead::str,
-              std::monostate>>, std::variant<snakehead::Int, snakehead::str, std::monostate>,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::Int,
-              snakehead::str, std::variant<snakehead::Int, snakehead::str, std::monostate>,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::str,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::str,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>,
-              std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, codes);
-    snakehead::shadow::root<1>(snk_roots_, code);
+            SNK_ROOTS(codes, code,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) code_item_1,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_1,
+                    (snakehead::Int) snk_u, (snakehead::str) tmp_2,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_3,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_4,
+                    (snakehead::str) snk_u_1,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_5,
+                    (snakehead::str) tmp_6,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_7,
+                    (std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_8);
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> code_item_1 : codes) {
-        snakehead::shadow::root<2>(snk_roots_, code_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, code = code_item_1);
-        SNK_SAFEPOINT(27);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                ::snk::system_exit::leave(code);
-                SNK_CHECK(29);
-            },
-            snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-                SNK_FRAME(void);
-                // L31: print("caught", e.code, len(e.args), repr(e))
-                std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 = snakehead::exception_code(e);
-                snakehead::shadow::root<3>(snk_roots_, tmp_1);
-                SNK_CHECK(31);
-                snakehead::Int snk_u = snakehead::len(snakehead::exception_args(e));
-                snakehead::shadow::root<4>(snk_roots_, snk_u);
-                snakehead::str tmp_2 = snakehead::exception_repr(e);
-                snakehead::shadow::root<5>(snk_roots_, tmp_2);
-                SNK_CHECK(31);
-                snakehead::print("caught", ::snk::system_exit::union_text_(tmp_1), snk_u, tmp_2);
-                snakehead::shadow::root<4>(snk_roots_, snk_u);
-                snakehead::shadow::root<5>(snk_roots_, tmp_2);
-                snakehead::shadow::unroot<3>(snk_roots_);
-                snakehead::shadow::unroot<5>(snk_roots_);
-                SNK_CHECK(31);
-            }));
-        SNK_PASS
+                SNK_KEEP(code_item_1); SNK_GC();
+        code = code_item_1;  SNK_KEEP(code); SNK_POLL(27);
+        SNK_TRY {
+            ::snk::system_exit::leave(code);  SNK_CHECK(29);
+        } SNK_EXCEPT(snakehead::SystemExit, e) {
+            // L31: print("caught", e.code, len(e.args), repr(e))
+            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 =
+                    snakehead::exception_code(e);  SNK_KEEP(tmp_1); SNK_CHECK(31);
+            snakehead::Int snk_u = snakehead::len(snakehead::exception_args(e));  SNK_KEEP(snk_u);
+            snakehead::str tmp_2 = snakehead::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK(31);
+            snakehead::print("caught", ::snk::system_exit::union_text_(tmp_1), snk_u, tmp_2);
+                    SNK_KEEP(snk_u, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(31);
+        } SNK_END_TRY
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L33: sys.exit()
-            SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 33);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            SNK_FRAME(void);
-            // L35: print(e.code is None, len(e.args))
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_3 = snakehead::exception_code(e);
-            snakehead::shadow::root<6>(snk_roots_, tmp_3);
-            SNK_CHECK(35);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_3.index() == 2, snakehead::len(snakehead::exception_args(e)));
-            snakehead::shadow::unroot<6>(snk_roots_);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L38: sys.exit(2)
-                    SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(2))), 38);
-                },
-                snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
-                    snakehead::print("not here");
-                    snakehead::shadow::safe_point();
-                }));
-            SNK_PASS
-        },
-        snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* e) {
-            SNK_FRAME(void);
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
-            SNK_CHECK(42);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L44: raise SystemExit(5)
-            SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(snakehead::box(snakehead::Int(5))),
-                      44);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            SNK_FRAME(void);
-            // L46: print(e.code)
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_4 = snakehead::exception_code(e);
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
-            SNK_CHECK(46);
-            snakehead::shadow::safe_point();
-            snakehead::print(::snk::system_exit::union_text_(tmp_4));
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(46);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L48: raise Done("custom")
-            SNK_RAISE(snakehead::exception_with<Done>(snakehead::box(snakehead::str("custom"))),
-                      48);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            SNK_FRAME(void);
-            // L50: print(type(e).__name__, e.code, str(e))
-            snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
-            snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-            snakehead::shadow::safe_point();
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_5 = snakehead::exception_code(e);
-            snakehead::shadow::root<9>(snk_roots_, tmp_5);
-            SNK_CHECK(50);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_6 = snakehead::exception_str(e);
-            snakehead::shadow::root<10>(snk_roots_, tmp_6);
-            SNK_CHECK(50);
-            snakehead::shadow::safe_point();
-            snakehead::print(snk_u_1, ::snk::system_exit::union_text_(tmp_5), tmp_6);
-            snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-            snakehead::shadow::root<10>(snk_roots_, tmp_6);
-            snakehead::shadow::unroot<8>(snk_roots_);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(50);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L52: raise SystemExit
-            SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 52);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            SNK_FRAME(void);
-            // L54: print(e.code)
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_7 = snakehead::exception_code(e);
-            snakehead::shadow::root<11>(snk_roots_, tmp_7);
-            SNK_CHECK(54);
-            snakehead::shadow::safe_point();
-            snakehead::print(::snk::system_exit::union_text_(tmp_7));
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(54);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_DROP(codes);
+    SNK_TRY {
+        // L33: sys.exit()
+        SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 33);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        // L35: print(e.code is None, len(e.args))
+        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_3 =
+                snakehead::exception_code(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
+        snakehead::print(tmp_3.index() == 2, snakehead::len(snakehead::exception_args(e)));
+                SNK_DROP(tmp_3); SNK_GC();
+    } SNK_END_TRY
+    SNK_TRY {
+        SNK_TRY {
+            // L38: sys.exit(2)
+            SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(2))), 38);
+        } SNK_EXCEPT(snakehead::Exception) {
+            snakehead::print("not here");  SNK_GC();
+        } SNK_END_TRY
+    } SNK_EXCEPT(snakehead::BaseException, e) {
+        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(42);
+    } SNK_END_TRY
+    SNK_TRY {
+        // L44: raise SystemExit(5)
+        SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(
+                snakehead::box(snakehead::Int(5))), 44);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        // L46: print(e.code)
+        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_4 =
+                snakehead::exception_code(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
+        snakehead::print(::snk::system_exit::union_text_(tmp_4));
+                SNK_DROP(tmp_4); SNK_CHECK_GC(46);
+    } SNK_END_TRY
+    SNK_TRY {
+        // L48: raise Done("custom")
+        SNK_RAISE(snakehead::exception_with<Done>(snakehead::box(snakehead::str("custom"))), 48);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        // L50: print(type(e).__name__, e.code, str(e))
+        snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
+                SNK_KEEP(snk_u_1); SNK_GC();
+        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_5 =
+                snakehead::exception_code(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(50);
+        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(50);
+        snakehead::print(snk_u_1, ::snk::system_exit::union_text_(tmp_5), tmp_6);
+                SNK_KEEP(snk_u_1, tmp_6); SNK_DROP(snk_u_1, tmp_5, tmp_6); SNK_CHECK_GC(50);
+    } SNK_END_TRY
+    SNK_TRY {
+        // L52: raise SystemExit
+        SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 52);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        // L54: print(e.code)
+        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_7 =
+                snakehead::exception_code(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(54);
+        snakehead::print(::snk::system_exit::union_text_(tmp_7));
+                SNK_DROP(tmp_7); SNK_CHECK_GC(54);
+    } SNK_END_TRY
     // L55: print(classify(1))
-    snakehead::str classify_1 = ::snk::system_exit::classify(1);
-    SNK_CHECK(55);
-    snakehead::print(classify_1);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::system_exit::classify(-1);
-            SNK_CHECK(57);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            SNK_FRAME(void);
-            // L59: code = e.code
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_8 = snakehead::exception_code(e);
-            snakehead::shadow::root<12>(snk_roots_, tmp_8);
-            SNK_CHECK(59);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, code = tmp_8);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            if (code.index() == 1) {
-                snakehead::print((*std::get_if<1>(&code)).upper());
-                snakehead::shadow::root<1>(snk_roots_, code);
-                SNK_CHECK(61);
-                snakehead::shadow::safe_point();
-            }
-        }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_PASS
+    snakehead::str classify_1 = ::snk::system_exit::classify(1);  SNK_CHECK(55);
+    snakehead::print(classify_1);  SNK_CHECK_GC(55);
+    SNK_TRY {
+        ::snk::system_exit::classify(-1);  SNK_CHECK(57);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        // L59: code = e.code
+        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_8 =
+                snakehead::exception_code(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(59);
+        code = tmp_8;  SNK_KEEP(code); SNK_DROP(tmp_8);
+        if (code.index() == 1) {
+            snakehead::print((*std::get_if<1>(&code)).upper());  SNK_KEEP(code); SNK_CHECK_GC(61);
+        }
+    } SNK_END_GUARD  SNK_DROP(code); SNK_PASS();
     bool flag = true;
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L64: sys.exit(flag)
-            SNK_RAISE(snakehead::system_exit(snakehead::box(flag)), 64);
-        },
-        snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
-            snakehead::print(snakehead::len(snakehead::exception_args(e)));
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
-    snakehead::print("leaving");
-    snakehead::shadow::safe_point();
+    SNK_TRY {
+        // L64: sys.exit(flag)
+        SNK_RAISE(snakehead::system_exit(snakehead::box(flag)), 64);
+    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        snakehead::print(snakehead::len(snakehead::exception_args(e)));  SNK_GC();
+    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    snakehead::print("leaving");  SNK_GC();
     // L68: sys.exit(3)
     SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(3))), 68);
 }
@@ -289,17 +169,14 @@ void main()
 // system_exit.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "system_exit.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::system_exit::main();
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    snakehead::print("not reached");
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::system_exit::main();  SNK_CHECK_GC(72);
+    snakehead::print("not reached");  SNK_GC();
 }
 
-// The module's initialisation (system_exit.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (system_exit.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -317,8 +194,19 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::system_exit::snk_h_init();
-    SNK_CHECK(72);
+
+    ::snk::system_exit::snk_h_init();  SNK_CHECK(72);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Done::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Done::gc_type{sizeof(Done), &snakehead::trace_object<Done>, nullptr, false,
+        0, &Done::descriptor};
+const snakehead::Descriptor Done::descriptor{"Done", &snakehead::SystemExit::descriptor,
+        &Done::gc_type, "__main__", snakehead::type_id("__main__", "Done"), snakehead::Kind::Class,
+        0, snakehead::object_offset_of<Done>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::SystemExit>};
 
 }  // namespace snk::system_exit

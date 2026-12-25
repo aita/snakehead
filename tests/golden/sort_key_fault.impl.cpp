@@ -18,22 +18,11 @@ import snakehead;
 
 namespace snk::sort_key_fault {
 
-void E::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType E::gc_type{sizeof(E), &snakehead::trace_object<E>, nullptr, false, 0,
-                                   &E::descriptor};
-const snakehead::Descriptor E::descriptor{"E", &snakehead::Exception::descriptor, &E::gc_type,
-                                          "__main__", snakehead::type_id("__main__", "E"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<E>,
-                                          2, snakehead::ancestors<snakehead::BaseException,
-                                          snakehead::Exception>};
-
 // L9: def k(v: int) -> int:
 snakehead::Int k(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"k", "sort_key_fault.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("k", 9, snakehead::Int);
+
     if (v == 4) {
         // L11: raise E("x")
         SNK_RAISE(snakehead::exception_with<E>(snakehead::box(snakehead::str("x"))), 11);
@@ -44,8 +33,8 @@ snakehead::Int k(snakehead::Int v)
 // L15: def k2(v: int) -> int:
 SNK_SMALL snakehead::Int k2(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"k2", "sort_key_fault.py", 15};
-    SNK_FRAME(snakehead::Int);
+    SNK_DEF_LEAF("k2", 15, snakehead::Int);
+
     // L16: return 1 // (v - 4)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(1), v - 4, floordiv_1), 16);
@@ -54,204 +43,106 @@ SNK_SMALL snakehead::Int k2(snakehead::Int v)
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 32, snakehead::Int);
+
     // L32: [1, 2][v], reverse=True)
     snakehead::Int item_1{};
     SNK_REQUIRE((snakehead::list<snakehead::Int>{1, 2}.item(v, item_1)), 32);
     return item_1;
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
-
 snakehead::str lambda_closure_1::operator()(snakehead::str v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 37};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 37, snakehead::str);
+
     // L37: v + str(10 // (len(v) - 2)))
     std::int64_t floordiv64_1{};
     SNK_REQUIRE(snakehead::floordiv64(10, snakehead::len(v).value() - 2, floordiv64_1), 37);
     return snakehead::format(v, floordiv64_1);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
-
 snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     return -v;
 }
-
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_3::operator()(snakehead::Int v)
 {
     return -v;
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
-
 // L19: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "sort_key_fault.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 19, void);
+
     snakehead::list<snakehead::Int> ys{5, 3, 4};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, ys);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ys.sort_by(::snk::sort_key_fault::k, false);
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<E>([&](E*) {
-            SNK_FRAME(void);
-            snakehead::print("user exc", ys);
-            snakehead::shadow::root<0>(snk_roots_, ys);
-            SNK_CHECK(24);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_PASS
-    snakehead::list<snakehead::Int> zs{5, 3, 4};
-    snakehead::shadow::root<1>(snk_roots_, zs);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            zs.sort_by(::snk::sort_key_fault::k2, false);
-            SNK_CHECK(27);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            SNK_FRAME(void);
-            snakehead::print("op exc", zs);
-            snakehead::shadow::root<1>(snk_roots_, zs);
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::list<snakehead::Int> ws{5, 3, 4};
-    snakehead::shadow::root<2>(snk_roots_, ws);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ws.sort_by(lambda_closure_0{}, true);
-            SNK_CHECK(32);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            SNK_FRAME(void);
-            snakehead::print("index exc", ws);
-            snakehead::shadow::root<2>(snk_roots_, ws);
-            SNK_CHECK(34);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_PASS
-    snakehead::list<snakehead::str> ss{"abc", "d", "ef", "g"};
-    snakehead::shadow::root<3>(snk_roots_, ss);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ss.sort_by(lambda_closure_1{}, false);
-            SNK_CHECK(37);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            SNK_FRAME(void);
-            snakehead::print("str keys", ss);
-            snakehead::shadow::root<3>(snk_roots_, ss);
-            SNK_CHECK(39);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L41: print(sorted(zs, key=k2))
-            snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(zs,
-                                                                         ::snk::sort_key_fault::k2,
-                                                                         false);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::root<1>(snk_roots_, zs);
-            SNK_CHECK(41);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(41);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            SNK_FRAME(void);
-            snakehead::print("sorted", zs);
-            snakehead::shadow::root<1>(snk_roots_, zs);
-            SNK_CHECK(43);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    zs.sort_by(lambda_closure_2{}, false);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    snakehead::print("after", zs);
-    snakehead::shadow::root<1>(snk_roots_, zs);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+            SNK_ROOTS(ys, (snakehead::list<snakehead::Int>) zs,
+                    (snakehead::list<snakehead::Int>) ws, (snakehead::list<snakehead::str>) ss,
+                    (snakehead::list<snakehead::Int>) tmp_1,
+                    (snakehead::list<snakehead::Int>) tmp_2);
+    SNK_TRY {
+        ys.sort_by(::snk::sort_key_fault::k, false);  SNK_CHECK_GC(22);
+    } SNK_EXCEPT(E) {
+        snakehead::print("user exc", ys);  SNK_KEEP(ys); SNK_CHECK_GC(24);
+    } SNK_END_GUARD  SNK_DROP(ys); SNK_PASS();
+    snakehead::list<snakehead::Int> zs{5, 3, 4};  SNK_KEEP(zs);
+    SNK_TRY {
+        zs.sort_by(::snk::sort_key_fault::k2, false);  SNK_CHECK_GC(27);
+    } SNK_EXCEPT(snakehead::ZeroDivisionError) {
+        snakehead::print("op exc", zs);  SNK_KEEP(zs); SNK_CHECK_GC(29);
+    } SNK_END_TRY
+    snakehead::list<snakehead::Int> ws{5, 3, 4};  SNK_KEEP(ws);
+    SNK_TRY {
+        ws.sort_by(lambda_closure_0{}, true);  SNK_CHECK_GC(32);
+    } SNK_EXCEPT(snakehead::IndexError) {
+        snakehead::print("index exc", ws);  SNK_KEEP(ws); SNK_CHECK_GC(34);
+    } SNK_END_GUARD  SNK_DROP(ws); SNK_PASS();
+    snakehead::list<snakehead::str> ss{"abc", "d", "ef", "g"};  SNK_KEEP(ss);
+    SNK_TRY {
+        ss.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(37);
+    } SNK_EXCEPT(snakehead::ZeroDivisionError) {
+        snakehead::print("str keys", ss);  SNK_KEEP(ss); SNK_CHECK_GC(39);
+    } SNK_END_GUARD  SNK_DROP(ss); SNK_PASS();
+    SNK_TRY {
+        // L41: print(sorted(zs, key=k2))
+        snakehead::list<snakehead::Int> tmp_1 =
+                snakehead::sorted_by(zs, ::snk::sort_key_fault::k2, false);
+                SNK_KEEP(tmp_1, zs); SNK_CHECK_GC(41);
+        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+    } SNK_EXCEPT(snakehead::ZeroDivisionError) {
+        snakehead::print("sorted", zs);  SNK_KEEP(zs); SNK_CHECK_GC(43);
+    } SNK_END_TRY
+    zs.sort_by(lambda_closure_2{}, false);  SNK_CHECK_GC(44);
+    snakehead::print("after", zs);  SNK_KEEP(zs); SNK_CHECK_GC(45);
     // L46: print("ok", sorted([3, 1, 2], key=lambda v: -v))
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{3, 1, 2};
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_1 = lambda_closure_3{};
     snakehead::list<snakehead::Int> tmp_2 = snakehead::sorted_by(snk_u, snk_u_1, false);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    snakehead::print("ok", tmp_2);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
+    snakehead::print("ok", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(46);
     std::int64_t n = 0;
-    for (std::int64_t i = 0; i < 1000; i++) {
-        snakehead::shadow::safe_point();
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                zs.sort_by(::snk::sort_key_fault::k2, false);
-                SNK_CHECK(50);
-            },
-            snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-                n += 1;
-            }));
-        SNK_PASS
+    for (std::int64_t i = 0; i < 1000; i++) {  SNK_GC();
+        SNK_TRY {
+            zs.sort_by(::snk::sort_key_fault::k2, false);  SNK_CHECK(50);
+        } SNK_EXCEPT(snakehead::ZeroDivisionError) {
+            n += 1;
+        } SNK_END_TRY
     }
-    snakehead::print(n, zs);
-    snakehead::shadow::root<1>(snk_roots_, zs);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    zs.sort_by(::snk::sort_key_fault::k2, false);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+    snakehead::print(n, zs);  SNK_KEEP(zs); SNK_CHECK_GC(53);
+    zs.sort_by(::snk::sort_key_fault::k2, false);  SNK_DROP(zs); SNK_CHECK_GC(54);
 }
 
 // sort_key_fault.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "sort_key_fault.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::sort_key_fault::main();
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::sort_key_fault::main();  SNK_CHECK_GC(57);
 }
 
-// The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -269,8 +160,27 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::sort_key_fault::snk_h_init();
-    SNK_CHECK(57);
+
+    ::snk::sort_key_fault::snk_h_init();  SNK_CHECK(57);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void E::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType E::gc_type{sizeof(E), &snakehead::trace_object<E>, nullptr, false, 0,
+        &E::descriptor};
+const snakehead::Descriptor E::descriptor{"E", &snakehead::Exception::descriptor, &E::gc_type,
+        "__main__", snakehead::type_id("__main__", "E"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<E>, 2,
+        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 }  // namespace snk::sort_key_fault

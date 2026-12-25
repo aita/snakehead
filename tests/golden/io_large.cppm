@@ -18,6 +18,8 @@ import io;
 
 export namespace snk::io_large {
 
+inline constexpr const char* snk_file_ = "io_large.py";
+
 inline snakehead::str path{};
 inline ::snk::io::BufferedWriter* w{};
 inline ::snk::io::BufferedReader* f{};
@@ -37,10 +39,13 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_large.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_large.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_large.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """A file read whole into its own bytes (io.FileIO._whole), and bytes(n).""" import os os.makedirs("build", exist_ok=True) path = "build/io_large.tmp" with open(path, "wb") as w:
+// L1: """A file read whole into its own bytes (io.FileIO._whole), and bytes(n).""" import os
+//         os.makedirs("build", exist_ok=True) path = "build/io_large.tmp" with open(path, "wb") as
+//         w:
 void snk_h_start();
 
 }  // namespace snk::io_large

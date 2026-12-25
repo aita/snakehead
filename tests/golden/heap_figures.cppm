@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The heap's figures and the collector's work for what is left of a frame (snakehead.heap_info, collect_for).
+// The heap's figures and the collector's work for what is left of a frame (snakehead.heap_info,
+//         collect_for).
 module;
 
 #include "snakehead/check.hpp"
@@ -15,6 +16,8 @@ import snakehead;
 import _snakehead_heap;
 
 export namespace snk::heap_figures {
+
+inline constexpr const char* snk_file_ = "heap_figures.py";
 
 // L8: class Node:
 struct Node : snakehead::Object {

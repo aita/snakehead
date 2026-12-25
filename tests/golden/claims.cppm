@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::claims {
 
+inline constexpr const char* snk_file_ = "claims.py";
+
 // L13: @dataclass(frozen=True)
 // L14: class Vec:
 struct Vec {
@@ -89,12 +91,12 @@ snakehead::Int fib(snakehead::Int n);
 // L79: @noalloc
 // L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
-                        snakehead::list<snakehead::str> keys);
+        snakehead::list<snakehead::str> keys);
 
 // L89: @noraise
 // L90: def count_safe(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
-                          snakehead::list<snakehead::str> keys);
+        snakehead::list<snakehead::str> keys);
 
 // L100: @noraise
 // L101: def at(xs: list[int], i: int) -> int:

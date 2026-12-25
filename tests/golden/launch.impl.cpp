@@ -20,15 +20,15 @@ namespace snk::launch {
 // launch/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "launch/__init__.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print("launch: __init__ runs first");
-    snakehead::shadow::safe_point();
-    ::snk::launch::STEPS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"init"});
+    SNK_DEF("<module>", 1, void);
+
+    snakehead::print("launch: __init__ runs first");  SNK_GC();
+    ::snk::launch::STEPS = snakehead::stored_global<snakehead::list<snakehead::str>>(
+            snakehead::list<snakehead::str>{"init"});
 }
 
-// The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

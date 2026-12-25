@@ -20,6 +20,8 @@ import snakehead;
 
 export namespace snk::int_machine_ops {
 
+inline constexpr const char* snk_file_ = "int_machine_ops.py";
+
 // L9: def floors() -> int:
 snakehead::Int floors();
 
@@ -53,7 +55,8 @@ void main();
 // int_machine_ops.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L137: main()

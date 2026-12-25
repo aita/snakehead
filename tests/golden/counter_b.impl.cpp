@@ -24,16 +24,16 @@ SNK_SMALL snakehead::Int current()
 // counter_b.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "counter_b.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::counter_a::snk_h_init();
-    SNK_CHECK(2);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::counter_a::snk_h_init();  SNK_CHECK(2);
     ::snk::counter_b::count = snakehead::stored_global<snakehead::Int>(::snk::counter_a::count);
+
     ::snk::counter_b::first = snakehead::stored_global<snakehead::Int>(::snk::counter_b::count);
 }
 
-// The module's initialisation (counter_b.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (counter_b.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

@@ -21,15 +21,6 @@ SNK_SMALL Vec Vec::scaled(double k) const
     return {x * k, y * k};
 }
 
-void Vec::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
-                                            snakehead::type_id("geometry.vec", "Vec"),
-                                            snakehead::Kind::Value};
-
 // L21: def dot(a: Vec, b: Vec) -> float:
 SNK_SMALL double dot(const Vec& a, const Vec& b)
 {
@@ -41,5 +32,16 @@ SNK_SMALL bool is_zero(const Vec& v)
 {
     return snakehead::abs(v.x) < EPSILON_ && snakehead::abs(v.y) < EPSILON_;
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Vec::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+}
+
+const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
+        snakehead::type_id("geometry.vec", "Vec"), snakehead::Kind::Value};
 
 }  // namespace snk::geometry::vec

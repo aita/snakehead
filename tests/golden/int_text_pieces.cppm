@@ -17,6 +17,12 @@ export module int_text_pieces;
 
 import snakehead;
 
+export namespace snk::int_text_pieces {
+
+inline constexpr const char* snk_file_ = "int_text_pieces.py";
+
+}  // namespace snk::int_text_pieces
+
 namespace snk::int_text_pieces {
 
 template <class... Ts>
@@ -76,13 +82,12 @@ inline snakehead::Int n{};
 snakehead::Int boom();
 
 // L13: def g(o: int | None, u: int | str, m: int | float) -> None:
-void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::Int,
-       snakehead::str> u, std::variant<double, snakehead::Int> m);
+void g(std::variant<snakehead::Int, std::monostate> o,
+        std::variant<snakehead::Int, snakehead::str> u, std::variant<double, snakehead::Int> m);
 
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
 SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
-                             std::variant<snakehead::Int, snakehead::str> b,
-                             snakehead::list<snakehead::Int> xs);
+        std::variant<snakehead::Int, snakehead::str> b, snakehead::list<snakehead::Int> xs);
 
 // L50: def h(d: D, e: D | None, w: D | str) -> None:
 void h(D* d, D* e, std::variant<D*, snakehead::str> w);
@@ -96,7 +101,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_text_pieces.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_text_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_text_pieces.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L6: n = 10**5000 def boom() -> int:

@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::int_text_limit {
 
+inline constexpr const char* snk_file_ = "int_text_limit.py";
+
 // L8: @dataclass
 // L9: class D:
 struct D : snakehead::Object {
@@ -77,7 +79,8 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -125,7 +128,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // int_text_limit.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_text_limit.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_text_limit.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: BIG = 10**5000 log:

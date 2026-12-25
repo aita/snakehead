@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::exit_arguments {
 
+inline constexpr const char* snk_file_ = "exit_arguments.py";
+
 // L7: class Manager:
 struct Manager : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -28,9 +30,10 @@ struct Manager : snakehead::Object {
     // L11: def __enter__(self) -> "Manager":
     SNK_SMALL Manager* enter_();
 
-    // L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    // L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> bool:
     bool exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException* exc,
-               snakehead::Traceback* tb);
+            snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,16 +46,18 @@ struct Quiet : snakehead::Object {
     // L26: def __enter__(self) -> "Quiet":
     SNK_SMALL Quiet* enter_();
 
-    // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-                         snakehead::Traceback* tb);
+            snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L35: def numbers() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct numbers final
+        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -70,7 +75,8 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -88,7 +94,8 @@ void main();
 // exit_arguments.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L60: main()

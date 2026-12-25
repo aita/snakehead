@@ -27,46 +27,12 @@ void A::init_(snakehead::Int line, snakehead::str a)
     this->a = snakehead::stored<snakehead::str>(this, a);
 }
 
-void A::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->line);
-    snakehead::trace(t, this->a);
-}
-
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "A"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<A>};
-
 // (the __init__ @dataclass generates)
 void B::init_(snakehead::Int line, snakehead::Int b)
 {
     this->line = snakehead::stored<snakehead::Int>(this, line);
     this->b = snakehead::stored<snakehead::Int>(this, b);
 }
-
-void B::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->line);
-    snakehead::trace(t, this->b);
-}
-
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, nullptr, false, 0,
-                                   &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "B"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<B>};
-
-void C::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->line);
-}
-const snakehead::Descriptor C::descriptor{"C", nullptr, nullptr, "__main__",
-                                          snakehead::type_id("__main__", "C"),
-                                          snakehead::Kind::Value};
 
 // (the __init__ @dataclass generates)
 void D::init_(snakehead::str line, std::variant<A*, D*, std::monostate> next)
@@ -75,32 +41,14 @@ void D::init_(snakehead::str line, std::variant<A*, D*, std::monostate> next)
     this->next = snakehead::stored<std::variant<A*, D*, std::monostate>>(this, next);
 }
 
-void D::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->line);
-    snakehead::trace(t, this->next);
-}
-
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, nullptr, false, 0,
-                                   &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "D"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<D>};
-
 // L35: def __init__(self, line: int) -> None:
 SNK_SMALL void Plain::init_(snakehead::Int line)
 {
-    static constexpr snakehead::Function fn_{"__init__", "union_fields.py", 35};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->line = snakehead::stored<snakehead::Int>(this, line);
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__init__", 35, void);
+
+    this->line = snakehead::stored<snakehead::Int>(this, line);  SNK_ROOTS(this);
     kids = snakehead::stored<snakehead::list<std::variant<A*, Plain*>>>(this,
-                                                                        snakehead::list<std::variant<A*,
-                                                                        Plain*>>());
-    snakehead::shadow::safe_point();
+            snakehead::list<std::variant<A*, Plain*>>());  SNK_GC();
 }
 
 // L39: def twice(self) -> int:
@@ -109,198 +57,146 @@ SNK_SMALL snakehead::Int Plain::twice()
     return line * 2;
 }
 
-void Plain::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->line);
-    snakehead::trace(t, this->kids);
-}
-
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-                                       false, 0, &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Plain"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Plain>};
-
 // L24: def f(r: A | B | C) -> int:
 SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r)
 {
-    return (r.index() == 0 ? (*std::get_if<0>(&r))->line : r.index() == 1 ? (*std::get_if<1>(&r))->line : (*std::get_if<2>(&r)).line) + 1;
+    return (r.index() == 0 ? (*std::get_if<0>(&r))->line : r.index() == 1
+            ? (*std::get_if<1>(&r))->line : (*std::get_if<2>(&r)).line) + 1;
 }
 
 // L43: def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
-void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::variant<A*, Plain*,
-          std::monostate> p)
+void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
+        std::variant<A*, Plain*, std::monostate> p)
 {
-    static constexpr snakehead::Function fn_{"many", "union_fields.py", 43};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(r), decltype(d), decltype(p),
-              snakehead::list<std::variant<A*, Plain*>>, snakehead::Int,
-              snakehead::list<snakehead::Int>, std::variant<A*, Plain*>,
-              snakehead::shadow::ErasedWide, std::variant<A*, Plain*>, std::variant<A*, Plain*>,
-              std::variant<A*, Plain*>, snakehead::Int, std::variant<A*, Plain*>, std::variant<A*,
-              Plain*>, snakehead::Int, std::variant<A*, Plain*>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, r);
-    snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::shadow::root<2>(snk_roots_, p);
+    SNK_DEF("many", 43, void);
+    SNK_ROOTS(r, d, p, (snakehead::list<std::variant<A*, Plain*>>) both, (snakehead::Int) snk_u,
+            (snakehead::list<snakehead::Int>) snk_h_comp_50_18,
+            (std::variant<A*, Plain*>) snk_h_v_q_50_18, (snakehead::shadow::ErasedWide) snk_held_1,
+            (std::variant<A*, Plain*>) k, (std::variant<A*, Plain*>) item_1,
+            (std::variant<A*, Plain*>) snk_h_part_union_54_14,
+            (snakehead::Int) snk_h_part_union_result_54_14, (std::variant<A*, Plain*>) item_2,
+            (std::variant<A*, Plain*>) snk_h_part_union_54_30,
+            (snakehead::Int) snk_h_part_union_result_54_30,
+            (std::variant<A*, Plain*>) snk_h_part_union_54_47,
+            (snakehead::Int) snk_h_part_union_result_54_47);
+
     if (r.index() != 2) {
-        snakehead::print(r.index() == 0 ? (*std::get_if<0>(&r))->line : (*std::get_if<1>(&r))->line);
-        snakehead::shadow::root<0>(snk_roots_, r);
-        SNK_CHECK(45);
-        snakehead::shadow::safe_point();
+        snakehead::print(r.index() == 0 ? (*std::get_if<0>(&r))->line
+                : (*std::get_if<1>(&r))->line);  SNK_KEEP(r); SNK_CHECK_GC(45);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(::snk::union_fields::union_text_(d.index() == 0 ? std::variant<snakehead::Int,
-                                                      snakehead::str>{std::in_place_index<0>, (*std::get_if<0>(&d))->line} : std::variant<snakehead::Int,
-                                                      snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&d))->line}));
-    snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    if (p.index() == 2 || (p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line) == 3) {
-        snakehead::shadow::root<2>(snk_roots_, p);
+            SNK_DROP(r);
+    snakehead::print(::snk::union_fields::union_text_(d.index() == 0
+            ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
+            (*std::get_if<0>(&d))->line}
+            : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
+            (*std::get_if<1>(&d))->line}));  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(46);
+    if (p.index() == 2 || (p.index() == 0 ? (*std::get_if<0>(&p))->line
+            : (*std::get_if<1>(&p))->line) == 3) {  SNK_KEEP(p);
         return;
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, p);
+    } else {  SNK_KEEP(p);
     }
-    snakehead::shadow::safe_point();
-    snakehead::list<std::variant<A*, Plain*>> both{snakehead::union_cast<std::variant<A*,
-                                                   Plain*>>(p),
-                                                   snakehead::union_cast<std::variant<A*,
-                                                   Plain*>>(p)};
-    snakehead::shadow::root<3>(snk_roots_, both);
-    snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::safe_point();
+            SNK_GC();
+    snakehead::list<std::variant<A*, Plain*>> both{
+            snakehead::union_cast<std::variant<A*, Plain*>>(p),
+            snakehead::union_cast<std::variant<A*, Plain*>>(p)};  SNK_KEEP(both, p, p); SNK_GC();
     // L50: print(p.line, [q.line for q in both])
-    snakehead::Int snk_u = p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line;
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_50_18;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_50_18);
+    snakehead::Int snk_u = p.index() == 0 ? (*std::get_if<0>(&p))->line
+            : (*std::get_if<1>(&p))->line;  SNK_KEEP(snk_u, p); SNK_GC();
+    snakehead::list<snakehead::Int> snk_h_comp_50_18;  SNK_KEEP(snk_h_comp_50_18);
     for (std::variant<A*, Plain*> snk_h_v_q_50_18 : both) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_q_50_18);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(50);
-        snk_h_comp_50_18.append(snk_h_v_q_50_18.index() == 0 ? (*std::get_if<0>(&snk_h_v_q_50_18))->line : (*std::get_if<1>(&snk_h_v_q_50_18))->line);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_q_50_18);
+                SNK_KEEP(snk_h_v_q_50_18); SNK_GC_POLL(50);
+        snk_h_comp_50_18.append(snk_h_v_q_50_18.index() == 0
+                ? (*std::get_if<0>(&snk_h_v_q_50_18))->line
+                : (*std::get_if<1>(&snk_h_v_q_50_18))->line);  SNK_KEEP(snk_h_v_q_50_18);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_DROP(both);
     snakehead::print(snk_u, snk_h_comp_50_18);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_50_18);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_50_18, snk_u); SNK_DROP(snk_h_comp_50_18); SNK_CHECK_GC(50);
     if (!(p.index() == 0)) {
         {
-            auto&& snk_held_1 = (*std::get_if<1>(&p))->kids;
-            snakehead::shadow::root<7>(snk_roots_, snk_held_1);
-            snakehead::shadow::root<2>(snk_roots_, p);
-            snakehead::shadow::safe_point();
-            for (std::variant<A*, Plain*> k : snk_held_1) {
-                snakehead::shadow::root<8>(snk_roots_, k);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(52);
+            auto&& snk_held_1 = (*std::get_if<1>(&p))->kids;  SNK_KEEP(snk_held_1, p); SNK_GC();
+            for (std::variant<A*, Plain*> k : snk_held_1) {  SNK_KEEP(k); SNK_GC_POLL(52);
                 snakehead::print_with(" ", " ",
-                                      k.index() == 0 ? (*std::get_if<0>(&k))->line : (*std::get_if<1>(&k))->line);
-                snakehead::shadow::root<8>(snk_roots_, k);
-                SNK_CHECK(53);
+                        k.index() == 0 ? (*std::get_if<0>(&k))->line : (*std::get_if<1>(&k))->line);
+                        SNK_KEEP(k); SNK_CHECK(53);
             }
         }
         // L54: print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
         // L54: p.kids[0].line, p.kids[1].line + p.kids[0].line)
         std::variant<A*, Plain*> item_1{};
         SNK_REQUIRE((*std::get_if<1>(&p))->kids.item(0, item_1), 54);
-        snakehead::shadow::root<9>(snk_roots_, item_1);
-        snakehead::shadow::root<2>(snk_roots_, p);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(item_1, p); SNK_GC();
         std::variant<A*, Plain*> snk_h_part_union_54_14 = item_1;
-        snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_54_14);
-        snakehead::shadow::unroot<9>(snk_roots_);
-        snakehead::Int snk_h_part_union_result_54_14 = snk_h_part_union_54_14.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_54_14))->line : (*std::get_if<1>(&snk_h_part_union_54_14))->line;
-        snakehead::shadow::root<11>(snk_roots_, snk_h_part_union_result_54_14);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_54_14);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_h_part_union_54_14); SNK_DROP(item_1);
+        snakehead::Int snk_h_part_union_result_54_14 = snk_h_part_union_54_14.index() == 0
+                ? (*std::get_if<0>(&snk_h_part_union_54_14))->line
+                : (*std::get_if<1>(&snk_h_part_union_54_14))->line;
+                SNK_KEEP(snk_h_part_union_result_54_14, snk_h_part_union_54_14);
+                SNK_DROP(snk_h_part_union_54_14); SNK_GC();
         // L54: p.kids[1].line + p.kids[0].line)
         std::variant<A*, Plain*> item_2{};
         SNK_REQUIRE((*std::get_if<1>(&p))->kids.item(1, item_2), 54);
-        snakehead::shadow::root<12>(snk_roots_, item_2);
-        snakehead::shadow::root<2>(snk_roots_, p);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(item_2, p); SNK_GC();
         std::variant<A*, Plain*> snk_h_part_union_54_30 = item_2;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_part_union_54_30);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        snakehead::Int snk_h_part_union_result_54_30 = snk_h_part_union_54_30.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_54_30))->line : (*std::get_if<1>(&snk_h_part_union_54_30))->line;
-        snakehead::shadow::root<14>(snk_roots_, snk_h_part_union_result_54_30);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_part_union_54_30);
-        snakehead::shadow::unroot<13>(snk_roots_);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_h_part_union_54_30); SNK_DROP(item_2);
+        snakehead::Int snk_h_part_union_result_54_30 = snk_h_part_union_54_30.index() == 0
+                ? (*std::get_if<0>(&snk_h_part_union_54_30))->line
+                : (*std::get_if<1>(&snk_h_part_union_54_30))->line;
+                SNK_KEEP(snk_h_part_union_result_54_30, snk_h_part_union_54_30);
+                SNK_DROP(snk_h_part_union_54_30); SNK_GC();
         std::variant<A*, Plain*> snk_h_part_union_54_47 = (*std::get_if<1>(&p))->kids.unchecked(0);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_part_union_54_47);
-        snakehead::shadow::root<2>(snk_roots_, p);
-        snakehead::shadow::safe_point();
-        snakehead::Int snk_h_part_union_result_54_47 = snk_h_part_union_54_47.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_54_47))->line : (*std::get_if<1>(&snk_h_part_union_54_47))->line;
-        snakehead::shadow::root<16>(snk_roots_, snk_h_part_union_result_54_47);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_part_union_54_47);
-        snakehead::shadow::unroot<15>(snk_roots_);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_h_part_union_54_47, p); SNK_GC();
+        snakehead::Int snk_h_part_union_result_54_47 = snk_h_part_union_54_47.index() == 0
+                ? (*std::get_if<0>(&snk_h_part_union_54_47))->line
+                : (*std::get_if<1>(&snk_h_part_union_54_47))->line;
+                SNK_KEEP(snk_h_part_union_result_54_47, snk_h_part_union_54_47);
+                SNK_DROP(snk_h_part_union_54_47); SNK_GC();
         snakehead::print(snk_h_part_union_result_54_14,
-                         snk_h_part_union_result_54_30 + snk_h_part_union_result_54_47);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_part_union_result_54_14);
-        SNK_CHECK(54);
-        snakehead::shadow::safe_point();
+                snk_h_part_union_result_54_30 + snk_h_part_union_result_54_47);
+                SNK_KEEP(snk_h_part_union_result_54_14); SNK_CHECK_GC(54);
     }
 }
 
 // L57: def pick(n: int) -> A | B:
 SNK_SMALL std::variant<A*, B*> pick(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"pick", "union_fields.py", 57};
-    SNK_FRAME(std::variant<A*, B*>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::print("pick", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    return static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0 ? std::variant<A*, B*>{std::in_place_index<0>,
-                                                                                      snakehead::init_rooted(snakehead::make<A>(), n, "")} : std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), n, n)};
+    SNK_DEF("pick", 57, std::variant<A*, B*>);  SNK_ROOTS(n);
+
+    snakehead::print("pick", n);  SNK_KEEP(n); SNK_CHECK_GC(58);
+    return static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0
+            ? std::variant<A*, B*>{std::in_place_index<0>,
+            snakehead::init_rooted(snakehead::make<A>(), n, "")}
+            : std::variant<A*, B*>{std::in_place_index<1>,
+            snakehead::init_rooted(snakehead::make<B>(), n, n)};
 }
 
 // L62: def deep(d: D) -> str:
 snakehead::str deep(D* d)
 {
-    static constexpr snakehead::Function fn_{"deep", "union_fields.py", 62};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("deep", 62, snakehead::str);
+
     // L63: return f"{d.next.line}" if d.next is not None else "end"
     snakehead::str value_1;
-    SNK_ROOTS(depth_.context(), decltype(d), snakehead::str, std::variant<A*, D*, std::monostate>,
-              std::variant<snakehead::Int, snakehead::str>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+            SNK_ROOTS(d, value_1, (std::variant<A*, D*, std::monostate>) snk_h_part_union_63_14,
+                    (std::variant<snakehead::Int, snakehead::str>) snk_h_part_union_result_63_14,
+                    (snakehead::str) value_2);
     if (d->next.index() != 2) {
         std::variant<A*, D*, std::monostate> snk_h_part_union_63_14 = d->next;
-        snakehead::shadow::root<2>(snk_roots_, snk_h_part_union_63_14);
-        std::variant<snakehead::Int, snakehead::str> snk_h_part_union_result_63_14 = snk_h_part_union_63_14.index() == 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                                                                                                                                                                        (*std::get_if<0>(&snk_h_part_union_63_14))->line} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&snk_h_part_union_63_14))->line};
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_union_result_63_14);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_part_union_63_14);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::shadow::safe_point();
-        snakehead::str value_2 = snakehead::format(::snk::union_fields::union_text_(snk_h_part_union_result_63_14));
-        snakehead::shadow::root<4>(snk_roots_, value_2);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(63);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, value_1 = value_2);
+                SNK_KEEP(snk_h_part_union_63_14);
+        std::variant<snakehead::Int, snakehead::str> snk_h_part_union_result_63_14 =
+                snk_h_part_union_63_14.index() == 0
+                ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
+                (*std::get_if<0>(&snk_h_part_union_63_14))->line}
+                : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
+                (*std::get_if<1>(&snk_h_part_union_63_14))->line};
+                SNK_KEEP(snk_h_part_union_result_63_14, snk_h_part_union_63_14);
+                SNK_DROP(snk_h_part_union_63_14); SNK_GC();
+        snakehead::str value_2 = snakehead::format(
+                ::snk::union_fields::union_text_(snk_h_part_union_result_63_14));
+                SNK_KEEP(value_2); SNK_DROP(snk_h_part_union_result_63_14); SNK_CHECK_GC(63);
+        value_1 = value_2;  SNK_KEEP(value_1);
     } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = "end");
+        value_1 = "end";  SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -308,138 +204,104 @@ snakehead::str deep(D* d)
 // union_fields.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "union_fields.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<A>,
-              snakehead::stack<A>, snakehead::Int, snakehead::Int, snakehead::Int, std::variant<A*,
-              B*>, snakehead::Int, std::variant<A*, B*>, snakehead::Int, Plain*, std::variant<A*,
-              Plain*>, Plain*, std::variant<A*, D*>, Plain*, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::stack<A> a_obj;
-    snakehead::shadow::root<0>(snk_roots_, a_obj);
-    snakehead::stack<B> b_obj;
-    snakehead::shadow::root<1>(snk_roots_, b_obj);
-    snakehead::stack<A> a_obj_1;
-    snakehead::shadow::root<2>(snk_roots_, a_obj_1);
-    snakehead::stack<A> a_obj_2;
-    snakehead::shadow::root<3>(snk_roots_, a_obj_2);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<B>) b_obj,
+            (snakehead::stack<A>) a_obj_1, (snakehead::stack<A>) a_obj_2, (snakehead::Int) snk_u,
+            (snakehead::Int) snk_u_1, (snakehead::Int) snk_u_2,
+            (std::variant<A*, B*>) snk_h_part_union_66_40,
+            (snakehead::Int) snk_h_part_union_result_66_40,
+            (std::variant<A*, B*>) snk_h_part_union_66_54,
+            (snakehead::Int) snk_h_part_union_result_66_54, (Plain*) plain_1,
+            (std::variant<A*, Plain*>) tmp_1, (Plain*) plain_2, (std::variant<A*, D*>) d,
+            (Plain*) plain_3, (snakehead::str) deep_1, (snakehead::str) deep_2,
+            (snakehead::str) deep_3);
+
+    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
+    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
+    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    snakehead::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
+
     // L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-    snakehead::Int snk_u = ::snk::union_fields::f(std::variant<A*, B*,
-                                                  C>{std::in_place_index<0>, snakehead::init_rooted(a_obj.make(), 1, "")});
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_1 = ::snk::union_fields::f(std::variant<A*, B*,
-                                                    C>{std::in_place_index<1>, snakehead::init_rooted(b_obj.make(), 2, 1)});
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_2 = ::snk::union_fields::f(std::variant<A*, B*,
-                                                    C>{std::in_place_index<2>, C{5}});
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
+    snakehead::Int snk_u = ::snk::union_fields::f(
+            std::variant<A*, B*, C>{std::in_place_index<0>,
+            snakehead::init_rooted(a_obj.make(), 1, "")});  SNK_KEEP(snk_u); SNK_GC();
+    snakehead::Int snk_u_1 = ::snk::union_fields::f(
+            std::variant<A*, B*, C>{std::in_place_index<1>,
+            snakehead::init_rooted(b_obj.make(), 2, 1)});  SNK_KEEP(snk_u_1); SNK_GC();
+    snakehead::Int snk_u_2 = ::snk::union_fields::f(
+            std::variant<A*, B*, C>{std::in_place_index<2>, C{5}});  SNK_KEEP(snk_u_2);
+
     std::variant<A*, B*> snk_h_part_union_66_40 = ::snk::union_fields::pick(3);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_union_66_40);
-    SNK_CHECK(66);
-    snakehead::Int snk_h_part_union_result_66_40 = snk_h_part_union_66_40.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_66_40))->line : (*std::get_if<1>(&snk_h_part_union_66_40))->line;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_result_66_40);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_union_66_40);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_part_union_66_40); SNK_CHECK(66);
+
+    snakehead::Int snk_h_part_union_result_66_40 = snk_h_part_union_66_40.index() == 0
+            ? (*std::get_if<0>(&snk_h_part_union_66_40))->line
+            : (*std::get_if<1>(&snk_h_part_union_66_40))->line;
+            SNK_KEEP(snk_h_part_union_result_66_40, snk_h_part_union_66_40);
+            SNK_DROP(snk_h_part_union_66_40); SNK_GC();
+
     std::variant<A*, B*> snk_h_part_union_66_54 = ::snk::union_fields::pick(4);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_part_union_66_54);
-    SNK_CHECK(66);
-    snakehead::Int snk_h_part_union_result_66_54 = snk_h_part_union_66_54.index() == 0 ? (*std::get_if<0>(&snk_h_part_union_66_54))->line : (*std::get_if<1>(&snk_h_part_union_66_54))->line;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_result_66_54);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_part_union_66_54);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_part_union_66_54); SNK_CHECK(66);
+
+    snakehead::Int snk_h_part_union_result_66_54 = snk_h_part_union_66_54.index() == 0
+            ? (*std::get_if<0>(&snk_h_part_union_66_54))->line
+            : (*std::get_if<1>(&snk_h_part_union_66_54))->line;
+            SNK_KEEP(snk_h_part_union_result_66_54, snk_h_part_union_66_54);
+            SNK_DROP(snk_h_part_union_66_54); SNK_GC();
     snakehead::Int snk_u_3 = snk_h_part_union_result_66_54 * 10;
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_h_part_union_result_66_40, snk_u_3);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_result_66_40);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
-    SNK_CHECK(66);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_part_union_result_66_40, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(66);
     // L67: pl = Plain(9)
     Plain* plain_1 = snakehead::init_rooted(snakehead::make<Plain>(), 9);
-    snakehead::shadow::root<11>(snk_roots_, plain_1);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(plain_1); SNK_CHECK_GC(67);
     ::snk::union_fields::pl = snakehead::stored_global<Plain*>(plain_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(67);
+            SNK_DROP(plain_1); SNK_CHECK(67);
     // L68: pl.kids += [A(4, "x"), Plain(8)]
-    std::variant<A*, Plain*> tmp_1 = std::variant<A*, Plain*>{std::in_place_index<0>,
-                                                              snakehead::init_rooted(snakehead::make<A>(), 4, "x")};
-    snakehead::shadow::root<12>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
+    std::variant<A*, Plain*> tmp_1 =
+            std::variant<A*, Plain*>{std::in_place_index<0>,
+            snakehead::init_rooted(snakehead::make<A>(), 4, "x")};  SNK_KEEP(tmp_1); SNK_GC();
     Plain* plain_2 = snakehead::init_rooted(snakehead::make<Plain>(), 8);
-    snakehead::shadow::root<13>(snk_roots_, plain_2);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(plain_2); SNK_CHECK_GC(68);
     ::snk::union_fields::pl->kids += snakehead::list<std::variant<A*, Plain*>>{tmp_1,
-                                                                               std::variant<A*,
-                                                                               Plain*>{std::in_place_index<1>, plain_2}};
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::union_fields::many(std::variant<A*, B*,
-                              std::monostate>{std::in_place_index<0>, snakehead::init_rooted(a_obj_1.make(), 7, "")},
-                              std::variant<A*,
-                              D*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<D>(), "dd", std::variant<A*, D*, std::monostate>{std::in_place_index<2>})},
-                              std::variant<A*, Plain*,
-                              std::monostate>{std::in_place_index<1>, ::snk::union_fields::pl});
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
+            std::variant<A*, Plain*>{std::in_place_index<1>, plain_2}};
+            SNK_DROP(plain_2, tmp_1); SNK_GC();
+    ::snk::union_fields::many(std::variant<A*, B*, std::monostate>{std::in_place_index<0>,
+            snakehead::init_rooted(a_obj_1.make(), 7, "")},
+            std::variant<A*, D*>{std::in_place_index<1>,
+            snakehead::init_rooted(snakehead::make<D>(), "dd",
+            std::variant<A*, D*, std::monostate>{std::in_place_index<2>})},
+            std::variant<A*, Plain*, std::monostate>{std::in_place_index<1>,
+            ::snk::union_fields::pl});  SNK_CHECK_GC(69);
     // L70: many(None, A(1, ""), Plain(3))
     std::variant<A*, D*> d = std::variant<A*, D*>{std::in_place_index<0>,
-                                                  snakehead::init_rooted(a_obj_2.make(), 1, "")};
-    snakehead::shadow::root<14>(snk_roots_, d);
-    snakehead::shadow::safe_point();
+            snakehead::init_rooted(a_obj_2.make(), 1, "")};  SNK_KEEP(d); SNK_GC();
     Plain* plain_3 = snakehead::init_rooted(snakehead::make<Plain>(), 3);
-    snakehead::shadow::root<15>(snk_roots_, plain_3);
-    SNK_CHECK(70);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(plain_3); SNK_CHECK_GC(70);
     ::snk::union_fields::many(std::variant<A*, B*, std::monostate>{std::in_place_index<2>}, d,
-                              std::variant<A*, Plain*,
-                              std::monostate>{std::in_place_index<1>, plain_3});
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(70);
+            std::variant<A*, Plain*, std::monostate>{std::in_place_index<1>, plain_3});
+            SNK_DROP(d, plain_3); SNK_CHECK(70);
     // L71: print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-    snakehead::str deep_1 = ::snk::union_fields::deep(snakehead::init_rooted(snakehead::make<D>(),
-                                                                             "a", std::variant<A*,
-                                                                             D*,
-                                                                             std::monostate>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), 6, "")}));
-    snakehead::shadow::root<16>(snk_roots_, deep_1);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    snakehead::str deep_2 = ::snk::union_fields::deep(snakehead::init_rooted(snakehead::make<D>(),
-                                                                             "a", std::variant<A*,
-                                                                             D*,
-                                                                             std::monostate>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<D>(), "in", std::variant<A*, D*, std::monostate>{std::in_place_index<2>})}));
-    snakehead::shadow::root<17>(snk_roots_, deep_2);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    snakehead::str deep_3 = ::snk::union_fields::deep(snakehead::init_rooted(snakehead::make<D>(),
-                                                                             "a", std::variant<A*,
-                                                                             D*,
-                                                                             std::monostate>{std::in_place_index<2>}));
-    snakehead::shadow::root<18>(snk_roots_, deep_3);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
+    snakehead::str deep_1 = ::snk::union_fields::deep(
+            snakehead::init_rooted(snakehead::make<D>(), "a",
+            std::variant<A*, D*, std::monostate>{std::in_place_index<0>,
+            snakehead::init_rooted(snakehead::make<A>(), 6, "")}));
+            SNK_KEEP(deep_1); SNK_CHECK_GC(71);
+    snakehead::str deep_2 = ::snk::union_fields::deep(
+            snakehead::init_rooted(snakehead::make<D>(), "a",
+            std::variant<A*, D*, std::monostate>{std::in_place_index<1>,
+            snakehead::init_rooted(snakehead::make<D>(), "in",
+            std::variant<A*, D*, std::monostate>{std::in_place_index<2>})}));
+            SNK_KEEP(deep_2); SNK_CHECK_GC(71);
+    snakehead::str deep_3 = ::snk::union_fields::deep(
+            snakehead::init_rooted(snakehead::make<D>(), "a",
+            std::variant<A*, D*, std::monostate>{std::in_place_index<2>}));
+            SNK_KEEP(deep_3); SNK_CHECK_GC(71);
     snakehead::print(deep_1, deep_2, deep_3);
-    snakehead::shadow::root<16>(snk_roots_, deep_1);
-    snakehead::shadow::root<17>(snk_roots_, deep_2);
-    snakehead::shadow::root<18>(snk_roots_, deep_3);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(deep_1, deep_2, deep_3); SNK_DROP(deep_1, deep_2, deep_3); SNK_CHECK_GC(71);
 }
 
-// The module's initialisation (union_fields.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (union_fields.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -458,12 +320,56 @@ void snk_h_init()
     }
 }
 
-// L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10) pl = Plain(9) pl.kids += [A(4, "x"), Plain(8)] many(A(7, ""), D("dd", None), pl) many(None, A(1, ""), Plain(3)) print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+// L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10) pl = Plain(9)
+//         pl.kids += [A(4, "x"), Plain(8)] many(A(7, ""), D("dd", None), pl) many(None, A(1, ""),
+//         Plain(3)) print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::union_fields::snk_h_init();
-    SNK_CHECK(66);
+
+    ::snk::union_fields::snk_h_init();  SNK_CHECK(66);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void A::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->line);
+    snakehead::trace(t, this->a);
+}
+
+SNK_CLASS_TABLES(A, "A", "__main__");
+
+void B::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->line);
+    snakehead::trace(t, this->b);
+}
+
+SNK_CLASS_TABLES(B, "B", "__main__");
+
+void C::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->line);
+}
+
+const snakehead::Descriptor C::descriptor{"C", nullptr, nullptr, "__main__",
+        snakehead::type_id("__main__", "C"), snakehead::Kind::Value};
+
+void D::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->line);
+    snakehead::trace(t, this->next);
+}
+
+SNK_CLASS_TABLES(D, "D", "__main__");
+
+void Plain::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->line);
+    snakehead::trace(t, this->kids);
+}
+
+SNK_CLASS_TABLES(Plain, "Plain", "__main__");
 
 }  // namespace snk::union_fields

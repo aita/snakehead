@@ -15,4 +15,4 @@ def reads(c: Counter, out: list[int], k: int) -> None: may raise IndexError, Key
 def main() -> None: may raise RecursionError, MemoryError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, OverflowError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, MemoryError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, OverflowError, KeyError; may allocate
-cpp-interface 9b1726532b297e2bffda9707ba909fe1
+cpp-interface c8eac9627d240732bf21eb8d4c9866fe

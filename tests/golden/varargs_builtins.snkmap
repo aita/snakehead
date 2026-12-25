@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file varargs_builtins.cppm varargs_builtins.py
 0 19 main()
-20 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+23 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
 file varargs_builtins.impl.cpp varargs_builtins.py
 0 19 main()
-19 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-f 20 25 9 <lambda>
-37 5 def describe(*xs: int) -> None:
-43 6 print(len(xs), sorted(xs), list(reversed(xs)))
-84 7 it = iter(xs)
-89 8 print(next(it), next(it))
-106 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-163 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-f 38 186 5 describe
-189 13 def main() -> None:
-194 14 describe(3, -1, 2, 3)
-197 15 describe(5, 4)
-f 190 199 13 main
+20 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+f 21 25 9 <lambda>
+33 5 def describe(*xs: int) -> None:
+38 6 print(len(xs), sorted(xs), list(reversed(xs)))
+69 7 it = iter(xs)
+71 8 print(next(it), next(it))
+76 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+104 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+f 34 113 5 describe
+116 13 def main() -> None:
+120 14 describe(3, -1, 2, 3)
+122 15 describe(5, 4)
+f 117 123 13 main

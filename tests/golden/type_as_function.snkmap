@@ -1,206 +1,200 @@
 snakehead-sourcemap 1
 file collections.cppm ../../stdlib/collections.py
-51 356 class defaultdict[K, V]:
-124 371 def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /,
-132 373 self.default_factory = default_factory
-133 374 self._shown = _shown
-134 375 self._in_repr = False
-140 376 self._d: dict[K, V] = {}
-141 377 if iterable is not None:
-146 378 for k, v in iterable:
-153 379 self._d[k] = v
-159 378 for k, v in iterable:
-162 380 if _mapping is not None:
-163 381 self._d.update(_mapping)
-170 383 def _dict(self) -> dict[K, V]:
-172 384 return self._d
-176 386 def _as_dict(self) -> dict[K, V]:
-178 387 return self._d
-182 389 def __len__(self) -> int:
-184 390 return len(self._d)
-188 392 def __iter__(self) -> Iterator[K]:
-192 393 return iter(self._d.keys())
-196 395 def __reversed__(self) -> Iterator[K]:
-200 396 return reversed(self._d.keys())
-204 398 def __contains__(self, key: K, /) -> bool:
-208 399 return key in self._d
-214 401 def __getitem__(self, key: K, /) -> V:
-217 402 factory = self.default_factory
-224 403 if key in self._d or factory is None:
-229 404 return self._d[key]
-234 405 value = factory()
-235 406 self._d[key] = value
-237 407 return value
-241 409 def __setitem__(self, key: K, value: V, /) -> None:
-244 410 self._d[key] = value
-249 412 def __delitem__(self, key: K, /) -> None:
-252 413 del self._d[key]
-257 415 def __repr__(self) -> str:
-262 416 shown = "None" if self.default_factory is None else self._shown
-267 417 if self._in_repr:   # it holds itself, as a value whose repr shows it
-268 418 return f"defaultdict({shown}, {{...}})"
-270 419 self._in_repr = True
-271 420 try:
-275 421 return f"defaultdict({shown}, {self._d!r})"
-l 272 279
-281 423 self._in_repr = False
-l 280 282
-283 420 try:
-292 425 def popitem(self) -> tuple[K, V]:
-296 431 return self._d.popitem()
-303 433 def copy(self) -> "defaultdict[K, V]":
-309 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
-320 437 def __copy__(self) -> "defaultdict[K, V]":
-326 439 return self.copy()
-332 441 def __eq__(self, other: object) -> bool:
-334 444 return self._d == other._d
-338 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-345 447 d = self.copy()
-348 448 d._d.update(value)
-351 449 return d
-355 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-361 452 self._d.update(value)
-363 453 return self
+54 356 class defaultdict[K, V]:
+132 371 def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /,
+138 373 self.default_factory = default_factory
+139 374 self._shown = _shown
+140 375 self._in_repr = False
+145 376 self._d: dict[K, V] = {}
+146 377 if iterable is not None:
+151 378 for k, v in iterable:
+155 379 self._d[k] = v
+160 380 if _mapping is not None:
+161 381 self._d.update(_mapping)
+166 383 def _dict(self) -> dict[K, V]:
+168 384 return self._d
+172 386 def _as_dict(self) -> dict[K, V]:
+174 387 return self._d
+178 389 def __len__(self) -> int:
+180 390 return len(self._d)
+184 392 def __iter__(self) -> Iterator[K]:
+188 393 return iter(self._d.keys())
+192 395 def __reversed__(self) -> Iterator[K]:
+196 396 return reversed(self._d.keys())
+200 398 def __contains__(self, key: K, /) -> bool:
+205 399 return key in self._d
+210 401 def __getitem__(self, key: K, /) -> V:
+214 402 factory = self.default_factory
+218 403 if key in self._d or factory is None:
+221 404 return self._d[key]
+225 405 value = factory()
+226 406 self._d[key] = value
+227 407 return value
+231 409 def __setitem__(self, key: K, value: V, /) -> None:
+235 410 self._d[key] = value
+239 412 def __delitem__(self, key: K, /) -> None:
+243 413 del self._d[key]
+247 415 def __repr__(self) -> str:
+253 416 shown = "None" if self.default_factory is None else self._shown
+255 417 if self._in_repr:   # it holds itself, as a value whose repr shows it
+256 418 return f"defaultdict({shown}, {{...}})"
+258 419 self._in_repr = True
+259 420 try:
+261 421 return f"defaultdict({shown}, {self._d!r})"
+l 260 264
+265 423 self._in_repr = False
+l 265 266
+267 420 try:
+275 425 def popitem(self) -> tuple[K, V]:
+280 431 return self._d.popitem()
+286 433 def copy(self) -> "defaultdict[K, V]":
+291 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+300 437 def __copy__(self) -> "defaultdict[K, V]":
+305 439 return self.copy()
+310 441 def __eq__(self, other: object) -> bool:
+312 444 return self._d == other._d
+316 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+322 447 d = self.copy()
+323 448 d._d.update(value)
+324 449 return d
+328 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+333 452 self._d.update(value)
+334 453 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file type_as_function.cppm type_as_function.py
-50 11 class Name:
-68 15 class Box[T]:
-84 16 def __init__(self, make: Callable[[str], T]) -> None:
-86 17 self.make = make
-90 19 def of(self, text: str) -> T:
-97 20 return self.make(text)
-f 91 102 19 of
-121 23 def read_all[T](parse: Callable[[str], T], text: str) -> list[T]:
-127 24 return [parse(x) for x in text.split()]
-f 123 149 23 read_all
-152 27 def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
-159 28 return max(read_all(parse, text))
-f 153 170 27 best
-173 31 def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]:
-178 32 return [f(x) for x in xs]
-f 174 194 31 convert
-197 35 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
-203 36 return f(xs[0])
-f 198 213 35 first
-216 39 def make[T](f: Callable[[], T]) -> T:
-223 40 return f()
-f 217 224 39 make
-227 43 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
-234 44 return None if f is None else f(text)
-f 229 252 43 maybe
-255 48 read_all(int, "1 2 3"),
-262 49 read_all(float, "1 2.5"),
-269 50 read_all(str, "a b"),
-276 51 read_all(bool, "x"),
-283 54 read_all(Name, "ann bob"),
-290 55 best("3 20 1", int),
-297 56 best("3 20 1", str),
-304 57 best("3 20.5", float),
-311 60 convert([1.5, -2.5], int),
-318 61 convert(["1", "2"], float),
-325 62 convert([1, 0], bool),
-332 63 convert([1, 2], str),
-339 66 first(int, ["7"]),
-346 67 first(float, [3]),
-353 68 first(str, [2.0]),
-360 69 make(int),
-367 70 make(float),
-374 71 make(str) == "",
-381 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-402 74 counts = defaultdict(int, {"a": 1})
-409 78 read_all(int, "1 x")
+57 11 class Name:
+75 15 class Box[T]:
+91 16 def __init__(self, make: Callable[[str], T]) -> None:
+93 17 self.make = make
+97 19 def of(self, text: str) -> T:
+102 20 return self.make(text)
+f 98 104 19 of
+120 23 def read_all[T](parse: Callable[[str], T], text: str) -> list[T]:
+125 24 return [parse(x) for x in text.split()]
+f 122 138 23 read_all
+141 27 def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
+146 28 return max(read_all(parse, text))
+f 142 151 27 best
+154 31 def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]:
+158 32 return [f(x) for x in xs]
+f 155 165 31 convert
+168 35 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
+173 36 return f(xs[0])
+f 169 177 35 first
+180 39 def make[T](f: Callable[[], T]) -> T:
+184 40 return f()
+f 181 185 39 make
+188 43 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
+194 44 return None if f is None else f(text)
+f 190 204 43 maybe
+207 48 read_all(int, "1 2 3"),
+214 49 read_all(float, "1 2.5"),
+221 50 read_all(str, "a b"),
+228 51 read_all(bool, "x"),
+235 54 read_all(Name, "ann bob"),
+242 55 best("3 20 1", int),
+249 56 best("3 20 1", str),
+256 57 best("3 20.5", float),
+263 60 convert([1.5, -2.5], int),
+270 61 convert(["1", "2"], float),
+277 62 convert([1, 0], bool),
+284 63 convert([1, 2], str),
+291 66 first(int, ["7"]),
+298 67 first(float, [3]),
+305 68 first(str, [2.0]),
+312 69 make(int),
+319 70 make(float),
+326 71 make(str) == "",
+333 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
+354 74 counts = defaultdict(int, {"a": 1})
+361 78 read_all(int, "1 x")
 file type_as_function.impl.cpp type_as_function.py
-g 27
-g 33
-50 48 read_all(int, "1 2 3"),
-f 51 59 48 <lambda>
-63 49 read_all(float, "1 2.5"),
-f 64 72 49 <lambda>
-76 50 read_all(str, "a b"),
-83 51 read_all(bool, "x"),
-90 54 read_all(Name, "ann bob"),
-99 55 best("3 20 1", int),
-f 100 108 55 <lambda>
-112 56 best("3 20 1", str),
-119 57 best("3 20.5", float),
-f 120 128 57 <lambda>
-132 60 convert([1.5, -2.5], int),
-f 133 141 60 <lambda>
-145 61 convert(["1", "2"], float),
-f 146 154 61 <lambda>
-158 62 convert([1, 0], bool),
-165 63 convert([1, 2], str),
-f 166 177 63 <lambda>
-181 66 first(int, ["7"]),
-f 182 190 66 <lambda>
-194 67 first(float, [3]),
-f 195 202 67 <lambda>
-206 68 first(str, [2.0]),
-f 207 212 68 <lambda>
-216 69 make(int),
-223 70 make(float),
-230 71 make(str) == "",
-237 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-f 238 246 73 <lambda>
-f 251 259 73 <lambda>
-f 264 272 73 <lambda>
-276 74 counts = defaultdict(int, {"a": 1})
-283 78 read_all(int, "1 x")
-f 284 292 78 <lambda>
-297 3 from collections import defaultdict
-321 48 read_all(int, "1 2 3"),
-326 49 read_all(float, "1 2.5"),
-330 50 read_all(str, "a b"),
-334 51 read_all(bool, "x"),
-338 47 print(
-339 48 read_all(int, "1 2 3"),
-340 49 read_all(float, "1 2.5"),
-341 50 read_all(str, "a b"),
-342 51 read_all(bool, "x"),
-347 47 print(
-355 54 read_all(Name, "ann bob"),
-359 55 best("3 20 1", int),
-363 56 best("3 20 1", str),
-367 57 best("3 20.5", float),
-369 53 print(
-370 54 read_all(Name, "ann bob"),
-371 55 best("3 20 1", int),
-372 56 best("3 20 1", str),
-373 57 best("3 20.5", float),
-376 53 print(
-384 60 convert([1.5, -2.5], int),
-390 61 convert(["1", "2"], float),
-396 62 convert([1, 0], bool),
-402 63 convert([1, 2], str),
-408 59 print(
-409 60 convert([1.5, -2.5], int),
-410 61 convert(["1", "2"], float),
-411 62 convert([1, 0], bool),
-412 63 convert([1, 2], str),
-417 59 print(
-427 66 first(int, ["7"]),
-432 67 first(float, [3]),
-436 68 first(str, [2.0]),
-441 69 make(int),
-444 70 make(float),
-446 71 make(str) == "",
-449 65 print(
-450 66 first(int, ["7"]),
-451 67 first(float, [3]),
-452 68 first(str, [2.0]),
-453 69 make(int),
-454 70 make(float),
-455 71 make(str) == "",
-458 65 print(
-461 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-478 74 counts = defaultdict(int, {"a": 1})
-495 75 counts["b"] += 2
-500 76 print(dict(counts))
-503 77 try:
-506 78 read_all(int, "1 x")
-l 504 508
-512 80 print(e)
-l 509 521
-522 77 try:
-f 298 523 1 <module>
-526 3 from collections import defaultdict
+g 28
+g 34
+39 48 read_all(int, "1 2 3"),
+f 40 46 48 <lambda>
+48 49 read_all(float, "1 2.5"),
+f 49 55 49 <lambda>
+57 50 read_all(str, "a b"),
+62 51 read_all(bool, "x"),
+67 54 read_all(Name, "ann bob"),
+74 55 best("3 20 1", int),
+f 75 81 55 <lambda>
+83 56 best("3 20 1", str),
+88 57 best("3 20.5", float),
+f 89 95 57 <lambda>
+97 60 convert([1.5, -2.5], int),
+f 98 104 60 <lambda>
+106 61 convert(["1", "2"], float),
+f 107 113 61 <lambda>
+115 62 convert([1, 0], bool),
+120 63 convert([1, 2], str),
+f 121 128 63 <lambda>
+130 66 first(int, ["7"]),
+f 131 137 66 <lambda>
+139 67 first(float, [3]),
+f 140 147 67 <lambda>
+149 68 first(str, [2.0]),
+f 150 154 68 <lambda>
+156 69 make(int),
+161 70 make(float),
+166 71 make(str) == "",
+171 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
+f 172 178 73 <lambda>
+f 181 187 73 <lambda>
+f 190 196 73 <lambda>
+198 74 counts = defaultdict(int, {"a": 1})
+203 78 read_all(int, "1 x")
+f 204 210 78 <lambda>
+213 3 from collections import defaultdict
+238 48 read_all(int, "1 2 3"),
+241 49 read_all(float, "1 2.5"),
+244 50 read_all(str, "a b"),
+247 51 read_all(bool, "x"),
+251 47 print(
+252 48 read_all(int, "1 2 3"),
+253 49 read_all(float, "1 2.5"),
+254 50 read_all(str, "a b"),
+255 51 read_all(bool, "x"),
+263 54 read_all(Name, "ann bob"),
+266 55 best("3 20 1", int),
+268 56 best("3 20 1", str),
+270 57 best("3 20.5", float),
+272 53 print(
+273 54 read_all(Name, "ann bob"),
+274 55 best("3 20 1", int),
+275 56 best("3 20 1", str),
+276 57 best("3 20.5", float),
+283 60 convert([1.5, -2.5], int),
+288 61 convert(["1", "2"], float),
+293 62 convert([1, 0], bool),
+298 63 convert([1, 2], str),
+303 59 print(
+304 60 convert([1.5, -2.5], int),
+305 61 convert(["1", "2"], float),
+306 62 convert([1, 0], bool),
+307 63 convert([1, 2], str),
+317 66 first(int, ["7"]),
+320 67 first(float, [3]),
+323 68 first(str, [2.0]),
+326 69 make(int),
+328 70 make(float),
+329 71 make(str) == "",
+331 65 print(
+332 66 first(int, ["7"]),
+333 67 first(float, [3]),
+334 68 first(str, [2.0]),
+335 69 make(int),
+336 70 make(float),
+337 71 make(str) == "",
+339 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
+349 74 counts = defaultdict(int, {"a": 1})
+361 75 counts["b"] += 2
+365 76 print(dict(counts))
+366 77 try:
+367 78 read_all(int, "1 x")
+l 367 369
+371 80 print(e)
+l 370 373
+f 214 374 1 <module>
+378 3 from collections import defaultdict

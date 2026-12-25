@@ -4,19 +4,19 @@ file tuple_of_ops.impl.cpp tuple_of_ops.py
 21 5 def collect(*args: int) -> tuple[int, ...]:
 23 6 return args
 27 9 def main() -> None:
-32 10 t: tuple[int, ...] = (1, 2)
-33 11 u = (1, 2, 3)
-44 12 print(t + u, u + t, t * 2, 2 * t, t * 0, t < u, t == u, u == t, u < t, t != u)
-57 13 v = collect(1, 2)
-60 14 w = v
-62 15 v += (3,)
-64 16 print(v, w, collect(1, 2), v == collect(1, 2, 3), v != (1, 2, 3), collect() < (1,), (5,) > collect(4, 9))
-76 17 print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
-98 18 print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
-103 19 r = collect(7)
-105 20 r2 = r
-107 21 r *= 3
-109 22 print(r, r2)
-f 28 116 9 main
-119 25 main()
-f 120 127 1 <module>
+31 10 t: tuple[int, ...] = (1, 2)
+32 11 u = (1, 2, 3)
+41 12 print(t + u, u + t, t * 2, 2 * t, t * 0, t < u, t == u, u == t, u < t, t != u)
+49 13 v = collect(1, 2)
+51 14 w = v
+52 15 v += (3,)
+53 16 print(v, w, collect(1, 2), v == collect(1, 2, 3), v != (1, 2, 3), collect() < (1,), (5,) > collect(4, 9))
+64 17 print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
+81 18 print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
+87 19 r = collect(7)
+89 20 r2 = r
+90 21 r *= 3
+91 22 print(r, r2)
+f 28 92 9 main
+95 25 main()
+f 96 100 1 <module>

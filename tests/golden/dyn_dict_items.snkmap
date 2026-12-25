@@ -1,130 +1,130 @@
 snakehead-sourcemap 1
 file dyn_dict_items.cppm dyn_dict_items.py
-20 6 class Key:
-38 22 class Bad:
-g 93
-g 94
-g 95
-96 22 class Bad:
-g 107
-g 108
-109 22 class Bad:
+22 6 class Key:
+40 22 class Bad:
+g 98
+99 22 class Bad:
+g 101
+102 22 class Bad:
+g 104
+105 22 class Bad:
+g 131
+132 22 class Bad:
+g 134
+135 22 class Bad:
 file dyn_dict_items.impl.cpp dyn_dict_items.py
-33 23 def __hash__(self):
-42 24 return hash("bad")
-f 34 50 23 __hash__
-53 26 def __eq__(self, other):
-59 27 raise ValueError("no ==")
-f 54 61 26 __eq__
-76 9 def __init__(self, of):
-78 10 self.of = of
-82 12 def __hash__(self):
-91 13 return hash(self.of)
-f 83 98 12 __hash__
-101 15 def __eq__(self, other):
-112 16 Key.calls += 1
-120 17 if isinstance(other, Key):
-123 18 return self.of == other.of
-141 19 return self.of == other
-f 102 144 15 __eq__
-147 30 def lookup(d, k):
-158 31 try:
-162 32 return d[k]
-l 159 167
-171 34 return "KeyError " + str(e)
-l 168 178
-182 36 return type(e).__name__ + " " + str(e)
-l 179 196
-197 31 try:
-f 148 199 30 lookup
-202 39 def numbers():
-207 40 d = {}
-219 41 ints = [0, 1, -1, -2, 7, 8, 2**47 - 1, -(2**47), 2**47, 2**60 - 1, 2**60, -(2**60), 2**61 - 1, 2**61 - 2, 2**62, 2**63, -(2**61) + 1, 2**100]
-232 42 for i in ints:
-237 43 d[i] = "i" + str(i)
-248 44 print(len(d), [lookup(d, i) == "i" + str(i) for i in ints])
-279 45 d[True] = "true"
-282 46 d[0.0] = "zero"
-285 47 d[-2.0] = "-two"
-289 48 d[float(2**60)] = "2**60"
-297 49 print(len(d), d[1], d[0], d[False], d[-2], d[2**60], lookup(d, 1.5), lookup(d, 9), lookup(d, "1"), lookup(d, None))
-352 50 print(list(d)[:5])
-f 203 380 39 numbers
-383 53 def objects():
-394 54 d = {"a": 1, 5: 2}
-400 55 d[Key("a")] = 10
-413 56 d[Key(5)] = 20
-426 57 d[Key("own")] = 30
-439 58 print(len(d), d["a"], d[5], d["own"], d[Key("a")], d[Key("own")], Key.calls)
-484 59 d["own"] = 31
-488 60 d[None] = "none"
-491 61 d[("a", 1)] = "pair"
-497 62 print(len(d), d["own"], d[None], d["a", 1], Key.calls)
-525 63 d[Bad()] = 0
-537 64 print(lookup(d, "bad"), lookup(d, [1]), lookup(d, "good"))
-561 65 try:
-564 66 d["bad"] = 1
-l 562 568
-572 68 print("store:", e, len(d))
-l 569 585
-586 65 try:
-f 384 587 53 objects
-590 71 def mixed(n):
-597 72 d, seed, seen = {}, 12345, 0
-654 73 for i in range(n):
-678 74 seed = (seed * 1103515245 + 12345) % 2147483648
-689 75 r = seed >> 8
-692 76 k = r % 97
-696 77 kind = r // 97 % 7
-708 78 if kind < 3:
-712 79 k = "k" + str(k)
-723 80 elif kind == 3:
-726 81 k = k + 0.0
-732 82 elif kind == 4:
-735 83 k = (k, "t")
-741 84 what = r // 700 % 5
-754 85 if what < 3:
-757 86 d[k] = i
-766 87 elif what == 3:
-770 88 seen += k in d
-780 89 elif k in d:
-785 90 seen += d[k]
-791 91 del d[k]
-808 92 print(len(d), seen, sum(d.values()), list(d.items())[:6])
-837 93 out = []
-839 94 try:
-848 95 for k in d:
-862 96 out.append(k)
-864 97 if len(out) == 3:
-865 98 d["new"] = 1
-871 95 for k in d:
-l 840 872
-876 100 print(e, len(out))
-l 873 886
-887 94 try:
-f 591 888 71 mixed
-891 103 def grown():
-899 104 d = {}
-909 105 for i in range(240):
-911 106 d["w" + str(i)] = [i]
-914 107 if i % 3 == 0:
-916 108 d[i] = d["w" + str(i // 2)]
-925 109 total = 0
-927 110 for i in range(0, 240, 3):
-930 111 d[i].append(1)
-937 112 total += len(d["w" + str(i // 2)])
-945 113 print(len(d), total)
-951 114 e = d.copy()
-954 115 d.clear()
-957 116 print(lookup(d, "w1"), len(e), e["w1"])
-978 117 d["w1"] = 1
-982 118 print(d)
-f 892 987 103 grown
-990 0 
-997 7 calls = 0
-999 121 numbers()
-1001 122 objects()
-1003 123 mixed(20000)
-1005 124 grown()
-f 991 1007 1 <module>
-1010 0 
+20 23 def __hash__(self):
+26 24 return hash("bad")
+f 21 30 23 __hash__
+33 26 def __eq__(self, other):
+38 27 raise ValueError("no ==")
+f 34 40 26 __eq__
+43 9 def __init__(self, of):
+45 10 self.of = of
+49 12 def __hash__(self):
+55 13 return hash(self.of)
+f 50 59 12 __hash__
+62 15 def __eq__(self, other):
+69 16 Key.calls += 1
+73 17 if isinstance(other, Key):
+75 18 return self.of == other.of
+85 19 return self.of == other
+f 63 87 15 __eq__
+90 30 def lookup(d, k):
+97 31 try:
+99 32 return d[k]
+l 98 101
+103 34 return "KeyError " + str(e)
+l 102 105
+107 36 return type(e).__name__ + " " + str(e)
+l 106 112
+113 31 try:
+f 91 114 30 lookup
+117 39 def numbers():
+121 40 d = {}
+132 41 ints = [0, 1, -1, -2, 7, 8, 2**47 - 1, -(2**47), 2**47, 2**60 - 1, 2**60, -(2**60), 2**61 - 1, 2**61 - 2, 2**62, 2**63, -(2**61) + 1, 2**100]
+146 42 for i in ints:
+148 43 d[i] = "i" + str(i)
+153 44 print(len(d), [lookup(d, i) == "i" + str(i) for i in ints])
+167 45 d[True] = "true"
+169 46 d[0.0] = "zero"
+171 47 d[-2.0] = "-two"
+174 48 d[float(2**60)] = "2**60"
+179 49 print(len(d), d[1], d[0], d[False], d[-2], d[2**60], lookup(d, 1.5), lookup(d, 9), lookup(d, "1"), lookup(d, None))
+204 50 print(list(d)[:5])
+f 118 212 39 numbers
+215 53 def objects():
+228 54 d = {"a": 1, 5: 2}
+233 55 d[Key("a")] = 10
+239 56 d[Key(5)] = 20
+245 57 d[Key("own")] = 30
+251 58 print(len(d), d["a"], d[5], d["own"], d[Key("a")], d[Key("own")], Key.calls)
+271 59 d["own"] = 31
+273 60 d[None] = "none"
+275 61 d[("a", 1)] = "pair"
+280 62 print(len(d), d["own"], d[None], d["a", 1], Key.calls)
+294 63 d[Bad()] = 0
+299 64 print(lookup(d, "bad"), lookup(d, [1]), lookup(d, "good"))
+309 65 try:
+310 66 d["bad"] = 1
+l 310 312
+314 68 print("store:", e, len(d))
+l 313 321
+f 216 322 53 objects
+325 71 def mixed(n):
+331 72 d, seed, seen = {}, 12345, 0
+379 73 for i in range(n):
+393 74 seed = (seed * 1103515245 + 12345) % 2147483648
+400 75 r = seed >> 8
+402 76 k = r % 97
+405 77 kind = r // 97 % 7
+415 78 if kind < 3:
+419 79 k = "k" + str(k)
+428 80 elif kind == 3:
+431 81 k = k + 0.0
+435 82 elif kind == 4:
+438 83 k = (k, "t")
+445 84 what = r // 700 % 5
+456 85 if what < 3:
+459 86 d[k] = i
+467 87 elif what == 3:
+471 88 seen += k in d
+480 89 elif k in d:
+485 90 seen += d[k]
+488 91 del d[k]
+498 92 print(len(d), seen, sum(d.values()), list(d.items())[:6])
+512 93 out = []
+513 94 try:
+519 95 for k in d:
+526 96 out.append(k)
+527 97 if len(out) == 3:
+528 98 d["new"] = 1
+l 514 533
+535 100 print(e, len(out))
+l 534 541
+f 326 542 71 mixed
+545 103 def grown():
+552 104 d = {}
+558 105 for i in range(240):
+559 106 d["w" + str(i)] = [i]
+562 107 if i % 3 == 0:
+564 108 d[i] = d["w" + str(i // 2)]
+571 109 total = 0
+572 110 for i in range(0, 240, 3):
+574 111 d[i].append(1)
+579 112 total += len(d["w" + str(i // 2)])
+586 113 print(len(d), total)
+588 114 e = d.copy()
+589 115 d.clear()
+591 116 print(lookup(d, "w1"), len(e), e["w1"])
+598 117 d["w1"] = 1
+600 118 print(d)
+f 546 601 103 grown
+604 0 
+610 7 calls = 0
+613 121 numbers()
+614 122 objects()
+615 123 mixed(20000)
+616 124 grown()
+f 605 617 1 <module>
+621 0 

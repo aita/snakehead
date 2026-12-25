@@ -22,141 +22,85 @@ namespace snk::std_heapq_max {
 // L8: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_heapq_max.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 8, void);
+
     snakehead::list<snakehead::Int> h{1, 5, 3, 8, 2, 9, 4};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::str>, snakehead::list<double>,
-              snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-              snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>,
-              snakehead::list<std::pair<snakehead::Int, snakehead::str>>);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    ::snk::heapq::heapify_max<snakehead::Int>(h);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    snakehead::print(h);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    ::snk::heapq::heappush_max<snakehead::Int>(h, 6);
-    SNK_CHECK(12);
-    ::snk::heapq::heappush_max<snakehead::Int>(h, 10);
-    SNK_CHECK(13);
-    snakehead::print(h);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> out_;
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    while (snakehead::len(h) != 0) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(16);
+            SNK_ROOTS(h, (snakehead::list<snakehead::Int>) out_, (snakehead::Int) heapreplace_max_1,
+                    (snakehead::Int) heappushpop_max_1, (snakehead::list<snakehead::Int>) empty,
+                    (snakehead::list<snakehead::str>) words, (snakehead::list<double>) fs,
+                    (snakehead::list<std::pair<snakehead::Int, snakehead::str>>) tasks,
+                    (snakehead::shadow::ErasedWide) snk_held_1,
+                    (std::pair<snakehead::Int, snakehead::str>) t,
+                    (snakehead::list<std::pair<snakehead::Int, snakehead::str>>) snk_h_comp_33_10);
+    ::snk::heapq::heapify_max<snakehead::Int>(h);  SNK_CHECK_GC(10);
+    snakehead::print(h);  SNK_KEEP(h); SNK_CHECK_GC(11);
+    ::snk::heapq::heappush_max<snakehead::Int>(h, 6);  SNK_CHECK(12);
+    ::snk::heapq::heappush_max<snakehead::Int>(h, 10);  SNK_CHECK(13);
+    snakehead::print(h);  SNK_KEEP(h); SNK_CHECK_GC(14);
+    snakehead::list<snakehead::Int> out_;  SNK_KEEP(out_);
+    while (snakehead::len(h) != 0) {  SNK_GC_POLL(16);
         // L17: out.append(heapq.heappop_max(h))
-        snakehead::Int heappop_max_1 = ::snk::heapq::heappop_max<snakehead::Int>(h);
-        SNK_CHECK(17);
+        snakehead::Int heappop_max_1 = ::snk::heapq::heappop_max<snakehead::Int>(h);  SNK_CHECK(17);
         out_.append(heappop_max_1);
     }
-    snakehead::print(out_);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<0>(snk_roots_, h = snakehead::list<snakehead::Int>{7, 3, 5});
-    ::snk::heapq::heapify_max<snakehead::Int>(h);
-    SNK_CHECK(20);
-    // L21: print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h, heapq.heappushpop_max(h, 2), h)
+    snakehead::print(out_);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(18);
+    h = snakehead::list<snakehead::Int>{7, 3, 5};  SNK_KEEP(h);
+    ::snk::heapq::heapify_max<snakehead::Int>(h);  SNK_CHECK(20);
+    // L21: print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h,
+    //         heapq.heappushpop_max(h, 2), h)
     snakehead::Int heapreplace_max_1 = ::snk::heapq::heapreplace_max<snakehead::Int>(h, 1);
-    snakehead::shadow::root<2>(snk_roots_, heapreplace_max_1);
-    SNK_CHECK(21);
+            SNK_KEEP(heapreplace_max_1); SNK_CHECK(21);
     snakehead::Int heappushpop_max_1 = ::snk::heapq::heappushpop_max<snakehead::Int>(h, 9);
-    snakehead::shadow::root<3>(snk_roots_, heappushpop_max_1);
-    SNK_CHECK(21);
+            SNK_KEEP(heappushpop_max_1); SNK_CHECK(21);
     snakehead::Int heappushpop_max_2 = ::snk::heapq::heappushpop_max<snakehead::Int>(h, 2);
-    SNK_CHECK(21);
+            SNK_CHECK(21);
     snakehead::print(heapreplace_max_1, h, heappushpop_max_1, h, heappushpop_max_2, h);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::shadow::root<3>(snk_roots_, heappushpop_max_1);
-    snakehead::shadow::root<2>(snk_roots_, heapreplace_max_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> empty;
-    snakehead::shadow::root<4>(snk_roots_, empty);
+            SNK_KEEP(h, heappushpop_max_1, heapreplace_max_1); SNK_DROP(h); SNK_CHECK_GC(21);
+    snakehead::list<snakehead::Int> empty;  SNK_KEEP(empty);
     // L23: print(heapq.heappushpop_max(empty, 4), empty)
     snakehead::Int heappushpop_max_3 = ::snk::heapq::heappushpop_max<snakehead::Int>(empty, 4);
-    SNK_CHECK(23);
-    snakehead::print(heappushpop_max_3, empty);
-    snakehead::shadow::root<4>(snk_roots_, empty);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
-    snakehead::shadow::root<5>(snk_roots_, words);
-    ::snk::heapq::heapify_max<snakehead::str>(words);
-    SNK_CHECK(25);
+            SNK_CHECK(23);
+    snakehead::print(heappushpop_max_3, empty);  SNK_KEEP(empty); SNK_DROP(empty); SNK_CHECK_GC(23);
+    snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};  SNK_KEEP(words);
+    ::snk::heapq::heapify_max<snakehead::str>(words);  SNK_CHECK(25);
     // L26: print(heapq.heappop_max(words), words)
-    snakehead::str heappop_max_2 = ::snk::heapq::heappop_max<snakehead::str>(words);
-    SNK_CHECK(26);
-    snakehead::print(heappop_max_2, words);
-    snakehead::shadow::root<5>(snk_roots_, words);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
-    snakehead::shadow::root<6>(snk_roots_, fs);
-    ::snk::heapq::heapify_max<double>(fs);
-    SNK_CHECK(28);
+    snakehead::str heappop_max_2 = ::snk::heapq::heappop_max<snakehead::str>(words);  SNK_CHECK(26);
+    snakehead::print(heappop_max_2, words);  SNK_KEEP(words); SNK_DROP(words); SNK_CHECK_GC(26);
+    snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};  SNK_KEEP(fs);
+    ::snk::heapq::heapify_max<double>(fs);  SNK_CHECK(28);
     // L29: print(fs, heapq.heappop_max(fs), fs)
-    double heappop_max_3 = ::snk::heapq::heappop_max<double>(fs);
-    SNK_CHECK(29);
-    snakehead::print(fs, heappop_max_3, fs);
-    snakehead::shadow::root<6>(snk_roots_, fs);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;
-    snakehead::shadow::root<7>(snk_roots_, tasks);
+    double heappop_max_3 = ::snk::heapq::heappop_max<double>(fs);  SNK_CHECK(29);
+    snakehead::print(fs, heappop_max_3, fs);  SNK_KEEP(fs); SNK_DROP(fs); SNK_GC();
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;  SNK_KEEP(tasks);
     {
-        auto&& snk_held_1 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
-                                                                                       snakehead::str>{3, "write"},
-                                                                                       std::pair<snakehead::Int,
-                                                                                       snakehead::str>{1, "plan"},
-                                                                                       std::pair<snakehead::Int,
-                                                                                       snakehead::str>{3, "test"},
-                                                                                       std::pair<snakehead::Int,
-                                                                                       snakehead::str>{2, "eat"}};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
+        auto&& snk_held_1 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
+                std::pair<snakehead::Int, snakehead::str>{3, "write"},
+                std::pair<snakehead::Int, snakehead::str>{1, "plan"},
+                std::pair<snakehead::Int, snakehead::str>{3, "test"},
+                std::pair<snakehead::Int, snakehead::str>{2, "eat"}};  SNK_KEEP(snk_held_1);
         for (std::pair<snakehead::Int, snakehead::str> t : snk_held_1) {
-            snakehead::shadow::root<9>(snk_roots_, t);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(31);
+                    SNK_KEEP(t); SNK_GC_POLL(31);
             ::snk::heapq::heappush_max<std::pair<snakehead::Int, snakehead::str>>(tasks, t);
-            SNK_CHECK(32);
+                    SNK_CHECK(32);
         }
     }
     // L33: print([heapq.heappop_max(tasks) for _ in range(4)])
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_33_10;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_33_10);
-    for (std::int64_t snk_h_v_ZuZu33_10 = 0; snk_h_v_ZuZu33_10 < 4; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(33);
-        const std::int64_t snk_h_v_ZuZu33_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu33_10,
-                                                                                4, 1);
-        for (; snk_h_v_ZuZu33_10 < snk_h_v_ZuZu33_10_end_1; snk_h_v_ZuZu33_10++) {
-            snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_33_10);
+    for (std::int64_t snk_h_v_ZuZu33_10 = 0; snk_h_v_ZuZu33_10 < 4; ) {  SNK_GC_POLL(33);
+        const std::int64_t snk_h_v_ZuZu33_10_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu33_10, 4, 1);
+        for (; snk_h_v_ZuZu33_10 < snk_h_v_ZuZu33_10_end_1; snk_h_v_ZuZu33_10++) {  SNK_GC();
             // L33: [heapq.heappop_max(tasks) for _ in range(4)])
-            std::pair<snakehead::Int, snakehead::str> heappop_max_4 = ::snk::heapq::heappop_max<std::pair<snakehead::Int, snakehead::str>>(tasks);
-            SNK_CHECK(33);
+            std::pair<snakehead::Int, snakehead::str> heappop_max_4 =
+                    ::snk::heapq::heappop_max<std::pair<snakehead::Int, snakehead::str>>(tasks);
+                    SNK_CHECK(33);
             snk_h_comp_33_10.append(heappop_max_4);
         }
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_DROP(tasks);
     snakehead::print(snk_h_comp_33_10);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_33_10);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_h_comp_33_10); SNK_DROP(snk_h_comp_33_10); SNK_CHECK_GC(33);
 }
 
 }  // namespace snk::std_heapq_max

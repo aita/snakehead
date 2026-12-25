@@ -14,6 +14,8 @@ import snakehead;
 
 export namespace snk::heapq_raising {
 
+inline constexpr const char* snk_file_ = "heapq_raising.py";
+
 // L7: class Job:
 struct Job : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -114,7 +116,8 @@ struct lambda_closure_7 {
 // L64: def grown(how: str, n: int) -> None:
 void grown(snakehead::str how, snakehead::Int n);
 
-// L92: eapq.heapify(good) print(names(good)) print([heapq.heappop(good).name for _ in range(11)]) main()
+// L92: eapq.heapify(good) print(names(good)) print([heapq.heappop(good).name for _ in range(11)])
+//         main()
 struct lambda_closure_8 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
@@ -140,7 +143,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // heapq_raising.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (heapq_raising.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (heapq_raising.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import heapq class Job:

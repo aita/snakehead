@@ -18,24 +18,13 @@ namespace snk::numeric_class {
 // L59: def __init__(self) -> None:
 SNK_SMALL void Grid::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "numeric_class.py", 59};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 59, void);
+
     cells = snakehead::stored<snakehead::list<Vec<std::uint8_t>*>>(this,
-                                                                   snakehead::list<Vec<std::uint8_t>*>{snakehead::init(snakehead::make<Vec<std::uint8_t>>(), static_cast<std::uint8_t>(1), static_cast<std::uint8_t>(2))});
+            snakehead::list<Vec<std::uint8_t>*>{
+            snakehead::init(snakehead::make<Vec<std::uint8_t>>(), static_cast<std::uint8_t>(1),
+            static_cast<std::uint8_t>(2))});
 }
-
-void Grid::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->cells);
-}
-
-const snakehead::GcType Grid::gc_type{sizeof(Grid), &snakehead::trace_object<Grid>, nullptr, false,
-                                      0, &Grid::descriptor};
-const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Grid"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Grid>};
 
 // L9: def __init__(self, x: T, y: T) -> None:
 template <> void Vec<snakehead::Int>::init_(snakehead::Int x, snakehead::Int y)
@@ -75,9 +64,8 @@ template <> void Vec<std::uint8_t>::init_(std::uint8_t x, std::uint8_t y)
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<snakehead::Int>* Vec<snakehead::Int>::operator+(Vec<snakehead::Int>* other)
 {
-    static constexpr snakehead::Function fn_{"__add__", "numeric_class.py", 13};
-    SNK_FRAME(Vec<snakehead::Int>*);
-    SNK_ENTER();
+    SNK_DEF("__add__", 13, Vec<snakehead::Int>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<snakehead::Int>>(), x + other->x, y + other->y);
 }
@@ -85,9 +73,8 @@ template <> Vec<snakehead::Int>* Vec<snakehead::Int>::operator+(Vec<snakehead::I
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<double>* Vec<double>::operator+(Vec<double>* other)
 {
-    static constexpr snakehead::Function fn_{"__add__", "numeric_class.py", 13};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
+    SNK_DEF("__add__", 13, Vec<double>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<double>>(), x + other->x, y + other->y);
 }
@@ -95,45 +82,41 @@ template <> Vec<double>* Vec<double>::operator+(Vec<double>* other)
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::int8_t>* Vec<std::int8_t>::operator+(Vec<std::int8_t>* other)
 {
-    static constexpr snakehead::Function fn_{"__add__", "numeric_class.py", 13};
-    SNK_FRAME(Vec<std::int8_t>*);
-    SNK_ENTER();
+    SNK_DEF("__add__", 13, Vec<std::int8_t>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<std::int8_t>>(),
-                           snakehead::fixed_add<std::int8_t>(x, other->x),
-                           snakehead::fixed_add<std::int8_t>(y, other->y));
+            snakehead::fixed_add<std::int8_t>(x, other->x),
+            snakehead::fixed_add<std::int8_t>(y, other->y));
 }
 
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::int32_t>* Vec<std::int32_t>::operator+(Vec<std::int32_t>* other)
 {
-    static constexpr snakehead::Function fn_{"__add__", "numeric_class.py", 13};
-    SNK_FRAME(Vec<std::int32_t>*);
-    SNK_ENTER();
+    SNK_DEF("__add__", 13, Vec<std::int32_t>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<std::int32_t>>(),
-                           snakehead::fixed_add<std::int32_t>(x, other->x),
-                           snakehead::fixed_add<std::int32_t>(y, other->y));
+            snakehead::fixed_add<std::int32_t>(x, other->x),
+            snakehead::fixed_add<std::int32_t>(y, other->y));
 }
 
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::operator+(Vec<std::uint8_t>* other)
 {
-    static constexpr snakehead::Function fn_{"__add__", "numeric_class.py", 13};
-    SNK_FRAME(Vec<std::uint8_t>*);
-    SNK_ENTER();
+    SNK_DEF("__add__", 13, Vec<std::uint8_t>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<std::uint8_t>>(),
-                           snakehead::fixed_add<std::uint8_t>(x, other->x),
-                           snakehead::fixed_add<std::uint8_t>(y, other->y));
+            snakehead::fixed_add<std::uint8_t>(x, other->x),
+            snakehead::fixed_add<std::uint8_t>(y, other->y));
 }
 
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<snakehead::Int>* Vec<snakehead::Int>::operator-(Vec<snakehead::Int>* other)
 {
-    static constexpr snakehead::Function fn_{"__sub__", "numeric_class.py", 16};
-    SNK_FRAME(Vec<snakehead::Int>*);
-    SNK_ENTER();
+    SNK_DEF("__sub__", 16, Vec<snakehead::Int>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<snakehead::Int>>(), x - other->x, y - other->y);
 }
@@ -141,9 +124,8 @@ template <> Vec<snakehead::Int>* Vec<snakehead::Int>::operator-(Vec<snakehead::I
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<double>* Vec<double>::operator-(Vec<double>* other)
 {
-    static constexpr snakehead::Function fn_{"__sub__", "numeric_class.py", 16};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
+    SNK_DEF("__sub__", 16, Vec<double>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<double>>(), x - other->x, y - other->y);
 }
@@ -151,139 +133,120 @@ template <> Vec<double>* Vec<double>::operator-(Vec<double>* other)
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::int8_t>* Vec<std::int8_t>::operator-(Vec<std::int8_t>* other)
 {
-    static constexpr snakehead::Function fn_{"__sub__", "numeric_class.py", 16};
-    SNK_FRAME(Vec<std::int8_t>*);
-    SNK_ENTER();
+    SNK_DEF("__sub__", 16, Vec<std::int8_t>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<std::int8_t>>(),
-                           snakehead::fixed_sub<std::int8_t>(x, other->x),
-                           snakehead::fixed_sub<std::int8_t>(y, other->y));
+            snakehead::fixed_sub<std::int8_t>(x, other->x),
+            snakehead::fixed_sub<std::int8_t>(y, other->y));
 }
 
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::int32_t>* Vec<std::int32_t>::operator-(Vec<std::int32_t>* other)
 {
-    static constexpr snakehead::Function fn_{"__sub__", "numeric_class.py", 16};
-    SNK_FRAME(Vec<std::int32_t>*);
-    SNK_ENTER();
+    SNK_DEF("__sub__", 16, Vec<std::int32_t>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<std::int32_t>>(),
-                           snakehead::fixed_sub<std::int32_t>(x, other->x),
-                           snakehead::fixed_sub<std::int32_t>(y, other->y));
+            snakehead::fixed_sub<std::int32_t>(x, other->x),
+            snakehead::fixed_sub<std::int32_t>(y, other->y));
 }
 
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::operator-(Vec<std::uint8_t>* other)
 {
-    static constexpr snakehead::Function fn_{"__sub__", "numeric_class.py", 16};
-    SNK_FRAME(Vec<std::uint8_t>*);
-    SNK_ENTER();
+    SNK_DEF("__sub__", 16, Vec<std::uint8_t>*);
+
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Vec<std::uint8_t>>(),
-                           snakehead::fixed_sub<std::uint8_t>(x, other->x),
-                           snakehead::fixed_sub<std::uint8_t>(y, other->y));
+            snakehead::fixed_sub<std::uint8_t>(x, other->x),
+            snakehead::fixed_sub<std::uint8_t>(y, other->y));
 }
 
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<snakehead::Int>* Vec<snakehead::Int>::snk_u_ZuZuneg_Zu()
 {
-    static constexpr snakehead::Function fn_{"__neg__", "numeric_class.py", 19};
-    SNK_FRAME(Vec<snakehead::Int>*);
-    SNK_ENTER();
+    SNK_DEF("__neg__", 19, Vec<snakehead::Int>*);
+
     return snakehead::init(snakehead::make<Vec<snakehead::Int>>(), -x, -y);
 }
 
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<double>* Vec<double>::snk_u_ZuZuneg_Zu()
 {
-    static constexpr snakehead::Function fn_{"__neg__", "numeric_class.py", 19};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
+    SNK_DEF("__neg__", 19, Vec<double>*);
+
     return snakehead::init(snakehead::make<Vec<double>>(), -x, -y);
 }
 
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<std::int8_t>* Vec<std::int8_t>::snk_u_ZuZuneg_Zu()
 {
-    static constexpr snakehead::Function fn_{"__neg__", "numeric_class.py", 19};
-    SNK_FRAME(Vec<std::int8_t>*);
-    SNK_ENTER();
+    SNK_DEF("__neg__", 19, Vec<std::int8_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::int8_t>>(),
-                           snakehead::fixed_neg<std::int8_t>(x),
-                           snakehead::fixed_neg<std::int8_t>(y));
+            snakehead::fixed_neg<std::int8_t>(x), snakehead::fixed_neg<std::int8_t>(y));
 }
 
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<std::int32_t>* Vec<std::int32_t>::snk_u_ZuZuneg_Zu()
 {
-    static constexpr snakehead::Function fn_{"__neg__", "numeric_class.py", 19};
-    SNK_FRAME(Vec<std::int32_t>*);
-    SNK_ENTER();
+    SNK_DEF("__neg__", 19, Vec<std::int32_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::int32_t>>(),
-                           snakehead::fixed_neg<std::int32_t>(x),
-                           snakehead::fixed_neg<std::int32_t>(y));
+            snakehead::fixed_neg<std::int32_t>(x), snakehead::fixed_neg<std::int32_t>(y));
 }
 
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::snk_u_ZuZuneg_Zu()
 {
-    static constexpr snakehead::Function fn_{"__neg__", "numeric_class.py", 19};
-    SNK_FRAME(Vec<std::uint8_t>*);
-    SNK_ENTER();
+    SNK_DEF("__neg__", 19, Vec<std::uint8_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::uint8_t>>(),
-                           snakehead::fixed_neg<std::uint8_t>(x),
-                           snakehead::fixed_neg<std::uint8_t>(y));
+            snakehead::fixed_neg<std::uint8_t>(x), snakehead::fixed_neg<std::uint8_t>(y));
 }
 
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<snakehead::Int>* Vec<snakehead::Int>::scale(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"scale", "numeric_class.py", 22};
-    SNK_FRAME(Vec<snakehead::Int>*);
-    SNK_ENTER();
+    SNK_DEF("scale", 22, Vec<snakehead::Int>*);
+
     return snakehead::init(snakehead::make<Vec<snakehead::Int>>(), x * k, y * k);
 }
 
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<double>* Vec<double>::scale(double k)
 {
-    static constexpr snakehead::Function fn_{"scale", "numeric_class.py", 22};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
+    SNK_DEF("scale", 22, Vec<double>*);
+
     return snakehead::init(snakehead::make<Vec<double>>(), x * k, y * k);
 }
 
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<std::int8_t>* Vec<std::int8_t>::scale(std::int8_t k)
 {
-    static constexpr snakehead::Function fn_{"scale", "numeric_class.py", 22};
-    SNK_FRAME(Vec<std::int8_t>*);
-    SNK_ENTER();
+    SNK_DEF("scale", 22, Vec<std::int8_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::int8_t>>(),
-                           snakehead::fixed_mul<std::int8_t>(x, k),
-                           snakehead::fixed_mul<std::int8_t>(y, k));
+            snakehead::fixed_mul<std::int8_t>(x, k), snakehead::fixed_mul<std::int8_t>(y, k));
 }
 
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<std::int32_t>* Vec<std::int32_t>::scale(std::int32_t k)
 {
-    static constexpr snakehead::Function fn_{"scale", "numeric_class.py", 22};
-    SNK_FRAME(Vec<std::int32_t>*);
-    SNK_ENTER();
+    SNK_DEF("scale", 22, Vec<std::int32_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::int32_t>>(),
-                           snakehead::fixed_mul<std::int32_t>(x, k),
-                           snakehead::fixed_mul<std::int32_t>(y, k));
+            snakehead::fixed_mul<std::int32_t>(x, k), snakehead::fixed_mul<std::int32_t>(y, k));
 }
 
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::scale(std::uint8_t k)
 {
-    static constexpr snakehead::Function fn_{"scale", "numeric_class.py", 22};
-    SNK_FRAME(Vec<std::uint8_t>*);
-    SNK_ENTER();
+    SNK_DEF("scale", 22, Vec<std::uint8_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::uint8_t>>(),
-                           snakehead::fixed_mul<std::uint8_t>(x, k),
-                           snakehead::fixed_mul<std::uint8_t>(y, k));
+            snakehead::fixed_mul<std::uint8_t>(x, k), snakehead::fixed_mul<std::uint8_t>(y, k));
 }
 
 // L25: def dot(self, other: "Vec[T]") -> T:
@@ -302,72 +265,67 @@ template <> double Vec<double>::dot(Vec<double>* other)
 template <> std::int8_t Vec<std::int8_t>::dot(Vec<std::int8_t>* other)
 {
     return snakehead::fixed_add<std::int8_t>(snakehead::fixed_mul<std::int8_t>(x, other->x),
-                                             snakehead::fixed_mul<std::int8_t>(y, other->y));
+            snakehead::fixed_mul<std::int8_t>(y, other->y));
 }
 
 // L25: def dot(self, other: "Vec[T]") -> T:
 template <> std::int32_t Vec<std::int32_t>::dot(Vec<std::int32_t>* other)
 {
     return snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(x, other->x),
-                                              snakehead::fixed_mul<std::int32_t>(y, other->y));
+            snakehead::fixed_mul<std::int32_t>(y, other->y));
 }
 
 // L25: def dot(self, other: "Vec[T]") -> T:
 template <> std::uint8_t Vec<std::uint8_t>::dot(Vec<std::uint8_t>* other)
 {
     return snakehead::fixed_add<std::uint8_t>(snakehead::fixed_mul<std::uint8_t>(x, other->x),
-                                              snakehead::fixed_mul<std::uint8_t>(y, other->y));
+            snakehead::fixed_mul<std::uint8_t>(y, other->y));
 }
 
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<snakehead::Int>* Vec<snakehead::Int>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_class.py", 28};
-    SNK_FRAME(Vec<snakehead::Int>*);
-    SNK_ENTER();
+    SNK_DEF("twice", 28, Vec<snakehead::Int>*);
+
     return snakehead::init(snakehead::make<Vec<snakehead::Int>>(), 2 * x, 2 * y);
 }
 
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<double>* Vec<double>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_class.py", 28};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
+    SNK_DEF("twice", 28, Vec<double>*);
+
     return snakehead::init(snakehead::make<Vec<double>>(), 2.0 * x, 2.0 * y);
 }
 
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<std::int8_t>* Vec<std::int8_t>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_class.py", 28};
-    SNK_FRAME(Vec<std::int8_t>*);
-    SNK_ENTER();
+    SNK_DEF("twice", 28, Vec<std::int8_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::int8_t>>(),
-                           snakehead::fixed_mul<std::int8_t>(static_cast<std::int8_t>(2), x),
-                           snakehead::fixed_mul<std::int8_t>(static_cast<std::int8_t>(2), y));
+            snakehead::fixed_mul<std::int8_t>(static_cast<std::int8_t>(2), x),
+            snakehead::fixed_mul<std::int8_t>(static_cast<std::int8_t>(2), y));
 }
 
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<std::int32_t>* Vec<std::int32_t>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_class.py", 28};
-    SNK_FRAME(Vec<std::int32_t>*);
-    SNK_ENTER();
+    SNK_DEF("twice", 28, Vec<std::int32_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::int32_t>>(),
-                           snakehead::fixed_mul<std::int32_t>(static_cast<std::int32_t>(2), x),
-                           snakehead::fixed_mul<std::int32_t>(static_cast<std::int32_t>(2), y));
+            snakehead::fixed_mul<std::int32_t>(static_cast<std::int32_t>(2), x),
+            snakehead::fixed_mul<std::int32_t>(static_cast<std::int32_t>(2), y));
 }
 
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "numeric_class.py", 28};
-    SNK_FRAME(Vec<std::uint8_t>*);
-    SNK_ENTER();
+    SNK_DEF("twice", 28, Vec<std::uint8_t>*);
+
     return snakehead::init(snakehead::make<Vec<std::uint8_t>>(),
-                           snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(2), x),
-                           snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(2), y));
+            snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(2), x),
+            snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(2), y));
 }
 
 // L31: def move(self, by: "Vec[T]") -> None:
@@ -408,45 +366,40 @@ template <> void Vec<std::uint8_t>::move(Vec<std::uint8_t>* by)
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<snakehead::Int>::longer(Vec<snakehead::Int>* other)
 {
-    static constexpr snakehead::Function fn_{"longer", "numeric_class.py", 35};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("longer", 35, bool);
+
     return dot(this) > other->dot(other);
 }
 
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<double>::longer(Vec<double>* other)
 {
-    static constexpr snakehead::Function fn_{"longer", "numeric_class.py", 35};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("longer", 35, bool);
+
     return dot(this) > other->dot(other);
 }
 
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<std::int8_t>::longer(Vec<std::int8_t>* other)
 {
-    static constexpr snakehead::Function fn_{"longer", "numeric_class.py", 35};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("longer", 35, bool);
+
     return static_cast<std::int64_t>(dot(this)) > static_cast<std::int64_t>(other->dot(other));
 }
 
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<std::int32_t>::longer(Vec<std::int32_t>* other)
 {
-    static constexpr snakehead::Function fn_{"longer", "numeric_class.py", 35};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("longer", 35, bool);
+
     return static_cast<std::int64_t>(dot(this)) > static_cast<std::int64_t>(other->dot(other));
 }
 
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<std::uint8_t>::longer(Vec<std::uint8_t>* other)
 {
-    static constexpr snakehead::Function fn_{"longer", "numeric_class.py", 35};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("longer", 35, bool);
+
     return static_cast<std::int64_t>(dot(this)) > static_cast<std::int64_t>(other->dot(other));
 }
 
@@ -466,170 +419,143 @@ template <> bool Vec<double>::eq_(Vec<double>* other)
 template <> bool Vec<std::int8_t>::eq_(Vec<std::int8_t>* other)
 {
     return other != nullptr &&
-           static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
-    static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
+            static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
+            static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
 }
 
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<std::int32_t>::eq_(Vec<std::int32_t>* other)
 {
     return other != nullptr &&
-           static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
-    static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
+            static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
+            static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
 }
 
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<std::uint8_t>::eq_(Vec<std::uint8_t>* other)
 {
     return other != nullptr &&
-           static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
-    static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
+            static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
+            static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
 }
 
 // L41: def __repr__(self) -> str:
 template <> snakehead::str Vec<snakehead::Int>::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "numeric_class.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
+    SNK_DEF("__repr__", 41, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
     // L42: return f"Vec({self.x}, {self.y})"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str value_1 = snakehead::format("Vec(", x, ", ", y, ")");
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(value_1); SNK_CHECK_GC(42);
     return value_1;
 }
 
 // L41: def __repr__(self) -> str:
 template <> snakehead::str Vec<double>::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "numeric_class.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__repr__", 41, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
     return snakehead::format("Vec(", x, ", ", y, ")");
 }
 
 // L41: def __repr__(self) -> str:
 template <> snakehead::str Vec<std::int8_t>::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "numeric_class.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__repr__", 41, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
     return snakehead::format("Vec(", static_cast<std::int64_t>(x), ", ",
-                             static_cast<std::int64_t>(y), ")");
+            static_cast<std::int64_t>(y), ")");
 }
 
 // L41: def __repr__(self) -> str:
 template <> snakehead::str Vec<std::int32_t>::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "numeric_class.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__repr__", 41, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
     return snakehead::format("Vec(", static_cast<std::int64_t>(x), ", ",
-                             static_cast<std::int64_t>(y), ")");
+            static_cast<std::int64_t>(y), ")");
 }
 
 // L41: def __repr__(self) -> str:
 template <> snakehead::str Vec<std::uint8_t>::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "numeric_class.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__repr__", 41, snakehead::str);
+
+    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
     return snakehead::format("Vec(", static_cast<std::int64_t>(x), ", ",
-                             static_cast<std::int64_t>(y), ")");
+            static_cast<std::int64_t>(y), ")");
 }
 
 // L51: def step(self) -> None:
 template <> void Body<double>::step()
 {
-    static constexpr snakehead::Function fn_{"step", "numeric_class.py", 51};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("step", 51, void);
+
     at->move(speed);
 }
 
 // L51: def step(self) -> None:
 template <> void Body<std::int32_t>::step()
 {
-    static constexpr snakehead::Function fn_{"step", "numeric_class.py", 51};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("step", 51, void);
+
     at->move(speed);
 }
 
 // L54: def push(self) -> Vec[T]:
 template <> Vec<double>* Body<double>::push()
 {
-    static constexpr snakehead::Function fn_{"push", "numeric_class.py", 54};
-    SNK_FRAME(Vec<double>*);
-    SNK_ENTER();
+    SNK_DEF("push", 54, Vec<double>*);  SNK_ROOTS(this, (Vec<double>*) scale_1);
+
     // L55: return self.speed.scale(self.mass)
-    SNK_ROOTS(depth_.context(), decltype(this), Vec<double>*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    Vec<double>* scale_1 = speed->scale(mass);
-    snakehead::shadow::root<1>(snk_roots_, scale_1);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
+    Vec<double>* scale_1 = speed->scale(mass);  SNK_KEEP(scale_1); SNK_CHECK_GC(55);
     return scale_1;
 }
 
 // L54: def push(self) -> Vec[T]:
 template <> Vec<std::int32_t>* Body<std::int32_t>::push()
 {
-    static constexpr snakehead::Function fn_{"push", "numeric_class.py", 54};
-    SNK_FRAME(Vec<std::int32_t>*);
-    SNK_ENTER();
+    SNK_DEF("push", 54, Vec<std::int32_t>*);  SNK_ROOTS(this, (Vec<std::int32_t>*) scale_1);
+
     // L55: return self.speed.scale(self.mass)
-    SNK_ROOTS(depth_.context(), decltype(this), Vec<std::int32_t>*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    Vec<std::int32_t>* scale_1 = speed->scale(mass);
-    snakehead::shadow::root<1>(snk_roots_, scale_1);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
+    Vec<std::int32_t>* scale_1 = speed->scale(mass);  SNK_KEEP(scale_1); SNK_CHECK_GC(55);
     return scale_1;
 }
 
 // numeric_class.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "numeric_class.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Vec<snakehead::Int>>, snakehead::stack<Grid>,
-              snakehead::stack<Vec<snakehead::Int>>, Vec<snakehead::Int>*, Vec<double>*,
-              Vec<snakehead::Int>*, Vec<snakehead::Int>*, Vec<snakehead::Int>*, snakehead::Int,
-              Vec<std::int8_t>*, Vec<std::int8_t>*, Vec<double>*, Vec<std::int32_t>*, Grid*,
-              Vec<std::uint8_t>*, Vec<snakehead::Int>*, Vec<snakehead::Int>*, Vec<double>*,
-              Vec<snakehead::Int>*);
-    snakehead::stack<Vec<snakehead::Int>> vec_obj;
-    snakehead::shadow::root<0>(snk_roots_, vec_obj);
-    snakehead::stack<Grid> grid_obj;
-    snakehead::shadow::root<1>(snk_roots_, grid_obj);
-    snakehead::stack<Vec<snakehead::Int>> vec_obj_1;
-    snakehead::shadow::root<2>(snk_roots_, vec_obj_1);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::stack<Vec<snakehead::Int>>) vec_obj, (snakehead::stack<Grid>) grid_obj,
+            (snakehead::stack<Vec<snakehead::Int>>) vec_obj_1,
+            (Vec<snakehead::Int>*) snk_h_print_arg0_72_0, (Vec<double>*) snk_h_print_arg1_72_0,
+            (Vec<snakehead::Int>*) snk_h_print_arg2_72_0,
+            (Vec<snakehead::Int>*) snk_h_print_arg3_72_0,
+            (Vec<snakehead::Int>*) snk_h_print_arg5_72_0, (snakehead::Int) snk_h_print_arg8_72_0,
+            (Vec<std::int8_t>*) snk_h_print_arg0_84_0, (Vec<std::int8_t>*) snk_h_print_arg1_84_0,
+            (Vec<double>*) snk_h_print_arg0_88_0, (Vec<std::int32_t>*) snk_h_print_arg0_91_0,
+            (Grid*) grid_1, (Vec<std::uint8_t>*) item_1, (Vec<snakehead::Int>*) twice_2,
+            (Vec<snakehead::Int>*) snk_h_print_arg0_92_0, (Vec<double>*) snk_h_print_arg1_92_0,
+            (Vec<snakehead::Int>*) snk_h_print_arg2_92_0);
+
+    snakehead::stack<Vec<snakehead::Int>> vec_obj;  SNK_KEEP(vec_obj);
+    snakehead::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
+    snakehead::stack<Vec<snakehead::Int>> vec_obj_1;  SNK_KEEP(vec_obj_1);
+
     // L70: a, b = Vec(1, 2), Vec(1.5, 2.5)
-    std::pair<Vec<snakehead::Int>*, Vec<double>*> values_1 = std::pair<Vec<snakehead::Int>*, Vec<double>*>{snakehead::init(snakehead::make<Vec<snakehead::Int>>(), 1, 2),
-                                                                                                           snakehead::init(snakehead::make<Vec<double>>(), 1.5, 2.5)};
+    std::pair<Vec<snakehead::Int>*, Vec<double>*> values_1 =
+            std::pair<Vec<snakehead::Int>*, Vec<double>*>{
+            snakehead::init(snakehead::make<Vec<snakehead::Int>>(), 1, 2),
+            snakehead::init(snakehead::make<Vec<double>>(), 1.5, 2.5)};
     ::snk::numeric_class::a = snakehead::stored_global<Vec<snakehead::Int>*>(values_1.first);
     ::snk::numeric_class::b = snakehead::stored_global<Vec<double>*>(values_1.second);
-    ::snk::numeric_class::c = snakehead::stored_global<Vec<std::int8_t>*>(snakehead::init(snakehead::make<Vec<std::int8_t>>(),
-                                                                                          static_cast<std::int8_t>(100),
-                                                                                          static_cast<std::int8_t>(-100)));
+    ::snk::numeric_class::c = snakehead::stored_global<Vec<std::int8_t>*>(
+            snakehead::init(snakehead::make<Vec<std::int8_t>>(), static_cast<std::int8_t>(100),
+            static_cast<std::int8_t>(-100)));
     // L72: print(
     //          a + a,
     //          b - b,
@@ -642,30 +568,24 @@ void snk_h_top()
     //          a.x,
     //          b.longer(b.twice()),
     //      )
-    Vec<snakehead::Int>* snk_h_print_arg0_72_0 = ::snk::numeric_class::a->operator+(::snk::numeric_class::a);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg0_72_0);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    Vec<double>* snk_h_print_arg1_72_0 = ::snk::numeric_class::b->operator-(::snk::numeric_class::b);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_72_0);
-    SNK_CHECK(72);
+    Vec<snakehead::Int>* snk_h_print_arg0_72_0 =
+            ::snk::numeric_class::a->operator+(::snk::numeric_class::a);
+            SNK_KEEP(snk_h_print_arg0_72_0); SNK_CHECK_GC(72);
+    Vec<double>* snk_h_print_arg1_72_0 =
+            ::snk::numeric_class::b->operator-(::snk::numeric_class::b);
+            SNK_KEEP(snk_h_print_arg1_72_0); SNK_CHECK(72);
     Vec<snakehead::Int>* snk_h_print_arg2_72_0 = ::snk::numeric_class::a->snk_u_ZuZuneg_Zu();
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg2_72_0);
-    SNK_CHECK(72);
+            SNK_KEEP(snk_h_print_arg2_72_0); SNK_CHECK(72);
     Vec<snakehead::Int>* snk_h_print_arg3_72_0 = ::snk::numeric_class::a->scale(3);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_72_0);
-    SNK_CHECK(72);
+            SNK_KEEP(snk_h_print_arg3_72_0); SNK_CHECK(72);
     double snk_h_print_arg4_72_0 = ::snk::numeric_class::b->dot(::snk::numeric_class::b);
     Vec<snakehead::Int>* snk_h_print_arg5_72_0 = ::snk::numeric_class::a->twice();
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg5_72_0);
-    SNK_CHECK(72);
+            SNK_KEEP(snk_h_print_arg5_72_0); SNK_CHECK(72);
     bool snk_h_print_arg6_72_0 = ::snk::numeric_class::a->eq_(::snk::numeric_class::a);
-    bool snk_h_print_arg7_72_0 = ::snk::numeric_class::a->eq_(snakehead::init(vec_obj.make(), 1,
-                                                                              3));
-    snakehead::shadow::safe_point();
+    bool snk_h_print_arg7_72_0 = ::snk::numeric_class::a->eq_(
+            snakehead::init(vec_obj.make(), 1, 3));  SNK_GC();
     snakehead::Int snk_h_print_arg8_72_0 =
-            ::snk::numeric_class::a->x;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg8_72_0);
+            ::snk::numeric_class::a->x;  SNK_KEEP(snk_h_print_arg8_72_0);
     // L72: print(
     //          a + a,
     //          b - b,
@@ -678,148 +598,112 @@ void snk_h_top()
     //          a.x,
     //          b.longer(b.twice()),
     //      )
-    Vec<double>* twice_1 = ::snk::numeric_class::b->twice();
-    SNK_CHECK(82);
+    Vec<double>* twice_1 = ::snk::numeric_class::b->twice();  SNK_CHECK(82);
     bool snk_h_print_arg9_72_0 = ::snk::numeric_class::b->longer(
-            snakehead::line_arg(twice_1));
-    SNK_CHECK(82);
+            snakehead::line_arg(twice_1));  SNK_CHECK(82);
     snakehead::str snk_h_print_text0_72_0 = snk_h_print_arg0_72_0->str_();
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(72);
+            SNK_DROP(snk_h_print_arg0_72_0); SNK_CHECK(72);
     snakehead::str snk_h_print_text1_72_0 = snk_h_print_arg1_72_0->str_();
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(72);
+            SNK_DROP(snk_h_print_arg1_72_0); SNK_CHECK(72);
     snakehead::str snk_h_print_text2_72_0 = snk_h_print_arg2_72_0->str_();
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(72);
+            SNK_DROP(snk_h_print_arg2_72_0); SNK_CHECK(72);
     snakehead::str snk_h_print_text3_72_0 = snk_h_print_arg3_72_0->str_();
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(72);
+            SNK_DROP(snk_h_print_arg3_72_0); SNK_CHECK(72);
     snakehead::str snk_h_print_text5_72_0 = snk_h_print_arg5_72_0->str_();
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(72);
+            SNK_DROP(snk_h_print_arg5_72_0); SNK_CHECK(72);
     snakehead::print(snk_h_print_text0_72_0, snk_h_print_text1_72_0, snk_h_print_text2_72_0,
-                     snk_h_print_text3_72_0, snk_h_print_arg4_72_0, snk_h_print_text5_72_0,
-                     snk_h_print_arg6_72_0, snk_h_print_arg7_72_0, snk_h_print_arg8_72_0,
-                     snk_h_print_arg9_72_0);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg8_72_0);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
+            snk_h_print_text3_72_0, snk_h_print_arg4_72_0, snk_h_print_text5_72_0,
+            snk_h_print_arg6_72_0, snk_h_print_arg7_72_0, snk_h_print_arg8_72_0,
+            snk_h_print_arg9_72_0);  SNK_KEEP(snk_h_print_arg8_72_0); SNK_CHECK_GC(72);
     // L84: print(c + c, c.twice(), c.dot(c), -c)
-    Vec<std::int8_t>* snk_h_print_arg0_84_0 = ::snk::numeric_class::c->operator+(::snk::numeric_class::c);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg0_84_0);
-    SNK_CHECK(84);
+    Vec<std::int8_t>* snk_h_print_arg0_84_0 =
+            ::snk::numeric_class::c->operator+(::snk::numeric_class::c);
+            SNK_KEEP(snk_h_print_arg0_84_0); SNK_CHECK(84);
     Vec<std::int8_t>* snk_h_print_arg1_84_0 = ::snk::numeric_class::c->twice();
-    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg1_84_0);
-    SNK_CHECK(84);
-    std::int64_t snk_h_print_arg2_84_0 = static_cast<std::int64_t>(::snk::numeric_class::c->dot(::snk::numeric_class::c));
+            SNK_KEEP(snk_h_print_arg1_84_0); SNK_CHECK(84);
+    std::int64_t snk_h_print_arg2_84_0 =
+            static_cast<std::int64_t>(::snk::numeric_class::c->dot(::snk::numeric_class::c));
     Vec<std::int8_t>* snk_h_print_arg3_84_0 = ::snk::numeric_class::c->snk_u_ZuZuneg_Zu();
-    SNK_CHECK(84);
+            SNK_CHECK(84);
     snakehead::str snk_h_print_text0_84_0 = snk_h_print_arg0_84_0->str_();
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(84);
+            SNK_DROP(snk_h_print_arg0_84_0); SNK_CHECK(84);
     snakehead::str snk_h_print_text1_84_0 = snk_h_print_arg1_84_0->str_();
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(84);
-    snakehead::str snk_h_print_text3_84_0 = snk_h_print_arg3_84_0->str_();
-    SNK_CHECK(84);
+            SNK_DROP(snk_h_print_arg1_84_0); SNK_CHECK(84);
+    snakehead::str snk_h_print_text3_84_0 = snk_h_print_arg3_84_0->str_();  SNK_CHECK(84);
     snakehead::print(snk_h_print_text0_84_0, snk_h_print_text1_84_0, snk_h_print_arg2_84_0,
-                     snk_h_print_text3_84_0);
-    SNK_CHECK(84);
-    snakehead::shadow::safe_point();
-    ::snk::numeric_class::p = snakehead::stored_global<Body<double>*>(snakehead::init_rooted(snakehead::make<Body<double>>(),
-                                                                                             snakehead::init(snakehead::make<Vec<double>>(), 0.0, 0.0),
-                                                                                             snakehead::init(snakehead::make<Vec<double>>(), 1.0, 0.5),
-                                                                                             2.0));
-    snakehead::shadow::safe_point();
-    ::snk::numeric_class::p->step();
-    SNK_CHECK(86);
-    ::snk::numeric_class::p->step();
-    SNK_CHECK(87);
+            snk_h_print_text3_84_0);  SNK_CHECK_GC(84);
+    ::snk::numeric_class::p = snakehead::stored_global<Body<double>*>(
+            snakehead::init_rooted(snakehead::make<Body<double>>(),
+            snakehead::init(snakehead::make<Vec<double>>(), 0.0, 0.0),
+            snakehead::init(snakehead::make<Vec<double>>(), 1.0, 0.5), 2.0));  SNK_GC();
+    ::snk::numeric_class::p->step();  SNK_CHECK(86);
+    ::snk::numeric_class::p->step();  SNK_CHECK(87);
     // L88: print(p.at, p.push(), p)
     Vec<double>* snk_h_print_arg0_88_0 = ::snk::numeric_class::p->at;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg0_88_0);
-    Vec<double>* snk_h_print_arg1_88_0 = ::snk::numeric_class::p->push();
-    SNK_CHECK(88);
+            SNK_KEEP(snk_h_print_arg0_88_0);
+    Vec<double>* snk_h_print_arg1_88_0 = ::snk::numeric_class::p->push();  SNK_CHECK(88);
     snakehead::str snk_h_print_text0_88_0 = snk_h_print_arg0_88_0->str_();
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(88);
-    snakehead::str snk_h_print_text1_88_0 = snk_h_print_arg1_88_0->str_();
-    SNK_CHECK(88);
-    snakehead::str snk_h_print_text2_88_0 = ::snk::numeric_class::p->str_();
-    SNK_CHECK(88);
+            SNK_DROP(snk_h_print_arg0_88_0); SNK_CHECK(88);
+    snakehead::str snk_h_print_text1_88_0 = snk_h_print_arg1_88_0->str_();  SNK_CHECK(88);
+    snakehead::str snk_h_print_text2_88_0 = ::snk::numeric_class::p->str_();  SNK_CHECK(88);
     snakehead::print(snk_h_print_text0_88_0, snk_h_print_text1_88_0, snk_h_print_text2_88_0);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
-    ::snk::numeric_class::q = snakehead::stored_global<Body<std::int32_t>*>(snakehead::init_rooted(snakehead::make<Body<std::int32_t>>(),
-                                                                                                   snakehead::init(snakehead::make<Vec<std::int32_t>>(), static_cast<std::int32_t>(2147483647), static_cast<std::int32_t>(0)),
-                                                                                                   snakehead::init(snakehead::make<Vec<std::int32_t>>(), static_cast<std::int32_t>(1), static_cast<std::int32_t>(1)),
-                                                                                                   static_cast<std::int32_t>(3)));
-    snakehead::shadow::safe_point();
-    ::snk::numeric_class::q->step();
-    SNK_CHECK(90);
+            SNK_CHECK_GC(88);
+    ::snk::numeric_class::q = snakehead::stored_global<Body<std::int32_t>*>(
+            snakehead::init_rooted(snakehead::make<Body<std::int32_t>>(),
+            snakehead::init(snakehead::make<Vec<std::int32_t>>(),
+            static_cast<std::int32_t>(2147483647), static_cast<std::int32_t>(0)),
+            snakehead::init(snakehead::make<Vec<std::int32_t>>(), static_cast<std::int32_t>(1),
+            static_cast<std::int32_t>(1)), static_cast<std::int32_t>(3)));  SNK_GC();
+    ::snk::numeric_class::q->step();  SNK_CHECK(90);
     // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
     Vec<std::int32_t>* snk_h_print_arg0_91_0 = ::snk::numeric_class::q->at;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg0_91_0);
+            SNK_KEEP(snk_h_print_arg0_91_0);
     // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-    Vec<std::int32_t>* push_1 = ::snk::numeric_class::q->push();
-    SNK_CHECK(91);
-    std::int64_t snk_h_print_arg1_91_0 = static_cast<std::int64_t>(push_1->dot(::snk::numeric_class::q->at));
+    Vec<std::int32_t>* push_1 = ::snk::numeric_class::q->push();  SNK_CHECK(91);
+    std::int64_t snk_h_print_arg1_91_0 =
+            static_cast<std::int64_t>(push_1->dot(::snk::numeric_class::q->at));
     // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-    Grid* grid_1 = snakehead::init_rooted(grid_obj.make());
-    snakehead::shadow::root<13>(snk_roots_, grid_1);
-    SNK_CHECK(91);
-    snakehead::shadow::safe_point();
+    Grid* grid_1 = snakehead::init_rooted(grid_obj.make());  SNK_KEEP(grid_1); SNK_CHECK_GC(91);
     Vec<std::uint8_t>* item_1 = nullptr;
-    SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);
-    snakehead::shadow::root<14>(snk_roots_, item_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    Vec<std::uint8_t>* snk_h_print_arg2_91_0 = item_1->twice();
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(91);
+    SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);  SNK_KEEP(item_1); SNK_DROP(grid_1);
+    Vec<std::uint8_t>* snk_h_print_arg2_91_0 = item_1->twice();  SNK_DROP(item_1); SNK_CHECK(91);
     snakehead::str snk_h_print_text0_91_0 = snk_h_print_arg0_91_0->str_();
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(91);
-    snakehead::str snk_h_print_text2_91_0 = snk_h_print_arg2_91_0->str_();
-    SNK_CHECK(91);
+            SNK_DROP(snk_h_print_arg0_91_0); SNK_CHECK(91);
+    snakehead::str snk_h_print_text2_91_0 = snk_h_print_arg2_91_0->str_();  SNK_CHECK(91);
     snakehead::print(snk_h_print_text0_91_0, snk_h_print_arg1_91_0, snk_h_print_text2_91_0);
-    SNK_CHECK(91);
-    snakehead::shadow::safe_point();
+            SNK_CHECK_GC(91);
     // L92: print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
     // L92: print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
     Vec<snakehead::Int>* twice_2 = ::snk::numeric_class::a->twice();
-    snakehead::shadow::root<15>(snk_roots_, twice_2);
-    SNK_CHECK(92);
-    Vec<snakehead::Int>* snk_h_print_arg0_92_0 = ::snk::numeric_class::total<snakehead::Int>(snakehead::list<Vec<snakehead::Int>*>{::snk::numeric_class::a, twice_2},
-                                                                                             snakehead::init(snakehead::make<Vec<snakehead::Int>>(), 0, 0));
-    snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_92_0);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(92);
-    Vec<double>* snk_h_print_arg1_92_0 = ::snk::numeric_class::total<double>(snakehead::list<Vec<double>*>{::snk::numeric_class::b},
-                                                                             ::snk::numeric_class::b);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_92_0);
-    SNK_CHECK(92);
-    Vec<snakehead::Int>* snk_h_print_arg2_92_0 = snakehead::init(vec_obj_1.make(),
-                                                                 ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }()),
-                                                                 1)->twice();
-    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_92_0);
-    SNK_CHECK(92);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(twice_2); SNK_CHECK(92);
+    Vec<snakehead::Int>* snk_h_print_arg0_92_0 =
+            ::snk::numeric_class::total<snakehead::Int>(
+            snakehead::list<Vec<snakehead::Int>*>{::snk::numeric_class::a, twice_2},
+            snakehead::init(snakehead::make<Vec<snakehead::Int>>(), 0, 0));
+            SNK_KEEP(snk_h_print_arg0_92_0); SNK_DROP(twice_2); SNK_CHECK(92);
+    Vec<double>* snk_h_print_arg1_92_0 =
+            ::snk::numeric_class::total<double>(
+            snakehead::list<Vec<double>*>{::snk::numeric_class::b}, ::snk::numeric_class::b);
+            SNK_KEEP(snk_h_print_arg1_92_0); SNK_CHECK(92);
+    Vec<snakehead::Int>* snk_h_print_arg2_92_0 =
+            snakehead::init(vec_obj_1.make(),
+            (
+            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
+            &snakehead::bigint::Big::gc_type, 3, 3, {588251136u, 790460597u, 86u}};
+            return snakehead::bigint::constant_int(k); }()), 1)->twice();
+            SNK_KEEP(snk_h_print_arg2_92_0); SNK_CHECK_GC(92);
     snakehead::str snk_h_print_text0_92_0 = snk_h_print_arg0_92_0->str_();
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(92);
+            SNK_DROP(snk_h_print_arg0_92_0); SNK_CHECK(92);
     snakehead::str snk_h_print_text1_92_0 = snk_h_print_arg1_92_0->str_();
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(92);
+            SNK_DROP(snk_h_print_arg1_92_0); SNK_CHECK(92);
     snakehead::str snk_h_print_text2_92_0 = snk_h_print_arg2_92_0->str_();
-    snakehead::shadow::unroot<18>(snk_roots_);
-    SNK_CHECK(92);
+            SNK_DROP(snk_h_print_arg2_92_0); SNK_CHECK(92);
     snakehead::print(snk_h_print_text0_92_0, snk_h_print_text1_92_0, snk_h_print_text2_92_0);
-    SNK_CHECK(92);
-    snakehead::shadow::safe_point();
+            SNK_CHECK_GC(92);
 }
 
-// The module's initialisation (numeric_class.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (numeric_class.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -842,8 +726,17 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::numeric_class::snk_h_init();
-    SNK_CHECK(70);
+
+    ::snk::numeric_class::snk_h_init();  SNK_CHECK(70);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Grid::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->cells);
+}
+
+SNK_CLASS_TABLES(Grid, "Grid", "__main__");
 
 }  // namespace snk::numeric_class

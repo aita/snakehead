@@ -16,6 +16,12 @@ export module os_errors;
 
 import snakehead;
 
+export namespace snk::os_errors {
+
+inline constexpr const char* snk_file_ = "os_errors.py";
+
+}  // namespace snk::os_errors
+
 namespace snk::os_errors {
 
 template <class... Ts>
@@ -78,10 +84,12 @@ void main();
 // os_errors.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_errors.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_errors.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """OSError made from an errno: the subclass it is, its attributes and its text.""" import sys class DeviceError(OSError):
+// L1: """OSError made from an errno: the subclass it is, its attributes and its text.""" import sys
+//         class DeviceError(OSError):
 void snk_h_start();
 
 }  // namespace snk::os_errors

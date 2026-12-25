@@ -4,11 +4,11 @@ file EDOM_.cppm EDOM.py
 file EDOM_.impl.cpp EDOM.py
 17 6 def __init__(self, n: int) -> None:
 19 7 self.n = n
-35 1 def code() -> int:
-37 2 return 2
+23 1 def code() -> int:
+25 2 return 2
 file macromod.cppm macromod.py
 file macromod.impl.cpp macromod.py
 21 3 import EDOM
 27 5 print(EDOM.code(), EDOM.Err(4).n)
-f 22 29 1 <module>
+f 22 28 1 <module>
 32 3 import EDOM

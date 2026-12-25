@@ -21,11 +21,12 @@ import snakehead;
 
 export namespace snk::str_repr_family {
 
+inline constexpr const char* snk_file_ = "str_repr_family.py";
+
 // L120: class Color(Enum):
 enum class Color { RED, GREEN };
 inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Color"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -74,16 +75,17 @@ inline int enum_name_index_(Color, const snakehead::str& name)
 snakehead::str Color_repr_(Color self);
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
-inline std::string repr_text(Color c) { return ::snk::str_repr_family::Color_repr_(c).text(); }  // its __repr__
+inline std::string repr_text(Color c) { return ::snk::str_repr_family::Color_repr_(c).text(); } 
+        // its __repr__
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L128: class Shade(Enum):
 enum class Shade { DARK };
 inline constexpr snakehead::Descriptor Shade_type_{"Shade", nullptr, nullptr, "__main__",
-                                                   snakehead::type_id("__main__", "Shade"),
-                                                   snakehead::Kind::Enum};
+        snakehead::type_id("__main__", "Shade"), snakehead::Kind::Enum};
 
 inline constexpr std::array<Shade, 1> enum_members_(Shade)
 {
@@ -130,14 +132,16 @@ inline int enum_name_index_(Shade, const snakehead::str& name)
 }
 
 snakehead::str Shade_str_(Shade self);
-inline std::string to_text(Shade c) { return ::snk::str_repr_family::Shade_str_(c).text(); }  // its __str__
+inline std::string to_text(Shade c) { return ::snk::str_repr_family::Shade_str_(c).text(); } 
+        // its __str__
 
 inline std::string repr_text(Shade c)
 {
     return std::string("<Shade.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Shade c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Shade c) {
+         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Shade a, Shade b) { return a == b; }
 
 }  // namespace snk::str_repr_family

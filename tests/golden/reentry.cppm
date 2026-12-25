@@ -21,6 +21,8 @@ import host;
 
 export namespace snk::reentry {
 
+inline constexpr const char* snk_file_ = "reentry.py";
+
 // L11: class Mover(Node):
 struct Mover : host::Node {
     static const snakehead::GcType gc_type;

@@ -18,15 +18,19 @@ import snakehead;
 
 export namespace snk::fixed_abs_int {
 
+inline constexpr const char* snk_file_ = "fixed_abs_int.py";
+
 inline std::uint64_t big{};
 
 // fixed_abs_int.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
+// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
+//         print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
 void snk_h_start();
 
 }  // namespace snk::fixed_abs_int

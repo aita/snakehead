@@ -18,6 +18,12 @@ export module std_defaultdict;
 import snakehead;
 import collections;
 
+export namespace snk::std_defaultdict {
+
+inline constexpr const char* snk_file_ = "std_defaultdict.py";
+
+}  // namespace snk::std_defaultdict
+
 namespace snk::std_defaultdict {
 
 template <class... Ts>
@@ -71,7 +77,8 @@ struct lambda_closure_0 {
 };
 
 // L15: def group(words: list[str]) -> defaultdict[int, list[str]]:
-::snk::collections::defaultdict<snakehead::Int, snakehead::list<snakehead::str>>* group(snakehead::list<snakehead::str> words);
+::snk::collections::defaultdict<snakehead::Int, snakehead::list<snakehead::str>>* group(
+        snakehead::list<snakehead::str> words);
 
 // L23: int
 struct lambda_closure_1 {
@@ -156,7 +163,8 @@ void main();
 // std_defaultdict.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_defaultdict.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_defaultdict.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: from collections import defaultdict

@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::std_hashlib {
 
+inline constexpr const char* snk_file_ = "std_hashlib.py";
+
 // L7: def main() -> None:
 void main();
 
@@ -24,7 +26,8 @@ void errors();
 // std_hashlib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_hashlib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_hashlib.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import hashlib import random def main() -> None:

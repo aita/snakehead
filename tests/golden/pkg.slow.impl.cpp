@@ -16,13 +16,11 @@ namespace snk::pkg::slow {
 // L1: def fill(n: int) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"fill", "pkg/slow.py", 1};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
+    SNK_DEF("fill", 1, snakehead::list<snakehead::Int>);
+
     // L2: return [n] * n
     snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{n} * n;
-    SNK_CHECK(2);
-    snakehead::shadow::safe_point_with(value_1);
+            SNK_CHECK(2); SNK_GC_WITH(value_1);
     return value_1;
 }
 

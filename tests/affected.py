@@ -121,6 +121,7 @@ SUITES = [
     suite("parser-diff", 20, SYNTAX, r"tests/(corpus|parser)/", script="tests/parser/diff_test.py"),
     suite("parser-reject", 60, SYNTAX, r"tests/parser/", script="tests/parser/reject_test.py"),
     suite("golden", 140, CPP, STDLIB, r"tests/golden/", r"tests/(cases|modules|cycles|hosts)/", files=r"tests/(cases|modules|cycles|hosts)/"),
+    suite("readability", 3, CPP, r"tests/golden/"),
     suite("rejects", 140, FRONT, r"compiler/ocaml/src/lower/", STDLIB, r"tests/rejects/"),
     suite("relations", 600, r"compiler/ocaml/src/(semantic/(relations|linear|certificates|ranges|guards|narrow|facts|effects|touches|hold)|opt/)", r"tests/relations/"),
     suite("certificates", 120, r"compiler/ocaml/src/(semantic|opt)/", r"tests/(cases|modules|cycles|hosts|corpus)/", files=r"tests/", script="tests/certificates.py", args="--programs"),

@@ -4,4 +4,4 @@ imports sizes
 def longest() -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def count() -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface b414c3c5e8ec78826d2bac32e5f25771
+cpp-interface 502dd920ac6a5cd1f45d6e92af175860

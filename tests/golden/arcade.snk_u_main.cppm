@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::arcade::snk_u_main {
 
+inline constexpr const char* snk_file_ = "arcade/__main__.py";
+
 // L9: def main() -> None:
 void main();
 

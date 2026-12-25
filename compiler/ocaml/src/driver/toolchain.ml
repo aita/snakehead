@@ -11,7 +11,9 @@ let clang_flags =
   [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
 
 let msvc_flags =
-  [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
+  [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3";
+    (* the standard preprocessor: __VA_OPT__, which the words of generated code use (roots.hpp) *)
+    "/Zc:preprocessor" ]
 
 (* The build profiles (COMPILER.md, "Build profiles"): [Dev], the default, compiles without
    optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:

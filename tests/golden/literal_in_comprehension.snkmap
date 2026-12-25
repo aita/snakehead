@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file literal_in_comprehension.cppm literal_in_comprehension.py
 file literal_in_comprehension.impl.cpp literal_in_comprehension.py
-23 14 def reds(cs: list[Color]) -> list[Color]:
-28 15 return [c for c in cs if c is Color.RED]
-f 24 37 14 reds
-40 18 def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-55 19 if c == "a":
-57 20 return "".join([c for _ in range(n)])
-105 21 if c == "b":
-106 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
-155 23 both.append("c")
-156 24 some: set[Literal["b", "c"]] = {c for _ in range(n)}
-207 25 some.add("c")
-209 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
-257 27 by["c"] = "a"
-259 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
-270 29 return c
-f 41 271 18 repeated
-274 32 def main() -> None:
-279 33 cs = [Color.RED, Color.BLUE, Color.RED]
-287 34 print(reds(cs))
-297 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-325 36 print([c for c in cs if c == Color.BLUE])
-340 37 only = {c for c in cs if c is Color.RED}
-354 38 print(len(only), Color.RED in only)
-358 39 print({c: c for c in cs if c is Color.BLUE})
-374 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-402 41 print(len(list(c for c in cs if c is Color.RED)))
-414 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
-f 275 429 32 main
-432 45 main()
-f 433 440 1 <module>
+25 14 def reds(cs: list[Color]) -> list[Color]:
+29 15 return [c for c in cs if c is Color.RED]
+f 26 36 14 reds
+39 18 def repeated(c: Literal["a", "b", "c"], n: int) -> str:
+59 19 if c == "a":
+61 20 return "".join([c for _ in range(n)])
+97 21 if c == "b":
+98 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
+134 23 both.append("c")
+135 24 some: set[Literal["b", "c"]] = {c for _ in range(n)}
+171 25 some.add("c")
+172 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
+209 27 by["c"] = "a"
+211 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
+220 29 return c
+f 40 221 18 repeated
+224 32 def main() -> None:
+228 33 cs = [Color.RED, Color.BLUE, Color.RED]
+242 34 print(reds(cs))
+246 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
+262 36 print([c for c in cs if c == Color.BLUE])
+270 37 only = {c for c in cs if c is Color.RED}
+277 38 print(len(only), Color.RED in only)
+279 39 print({c: c for c in cs if c is Color.BLUE})
+288 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
+304 41 print(len(list(c for c in cs if c is Color.RED)))
+313 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
+f 225 320 32 main
+323 45 main()
+f 324 328 1 <module>

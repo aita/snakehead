@@ -47,229 +47,135 @@ SNK_SMALL double Rect::area()
 // L16: def label(self) -> str:
 snakehead::str Rect::label()
 {
-    static constexpr snakehead::Function fn_{"label", "properties.py", 16};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("label", 16, snakehead::str);  SNK_ROOTS(this);
+
     return snakehead::format(w, "x", h);
 }
-
-void Rect::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
-}
-
-const snakehead::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
-const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Rect"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Rect>};
 
 // L21: def __init__(self, s: float) -> None:
 SNK_SMALL void Square::init_(double s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "properties.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 21, void);
+
     Rect::init_(s, s);
 }
 
 // L25: def label(self) -> str:
 SNK_SMALL snakehead::str Square::label()
 {
-    static constexpr snakehead::Function fn_{"label", "properties.py", 25};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("label", 25, snakehead::str);  SNK_ROOTS(this);
+
     return snakehead::format("square ", w);
 }
-
-void Square::trace_fields(snakehead::Tracer& t) const
-{
-    Rect::trace_fields(t);
-}
-
-const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
-                                        &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Rect>};
 
 // L30: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "properties.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_DEF("__init__", 30, void);  SNK_ROOTS(this);
+
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-                                                               snakehead::list<snakehead::Int>());
-    snakehead::shadow::safe_point();
+            snakehead::list<snakehead::Int>());  SNK_GC();
 }
 
 // L34: def total(self) -> int:
 SNK_SMALL snakehead::Int Counter::total()
 {
-    static constexpr snakehead::Function fn_{"total", "properties.py", 34};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("total", 34, snakehead::Int);
+
     return snakehead::list_sum(items);
 }
 
 // L38: def first(self) -> int | None:
 SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
 {
-    return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                     items.unchecked(0)} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return snakehead::len(items) != 0
+            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            items.unchecked(0)}
+            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
 // L42: def last(self) -> int:
 SNK_SMALL snakehead::Int Counter::last()
 {
-    static constexpr snakehead::Function fn_{"last", "properties.py", 42};
-    SNK_FRAME(snakehead::Int);
+    SNK_DEF_LEAF("last", 42, snakehead::Int);
+
     // L43: return self.items[-1]
     snakehead::Int item_1{};
     SNK_REQUIRE(items.item(-1, item_1), 43);
     return item_1;
 }
 
-void Counter::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->items);
-}
-
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
-
 // properties.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "properties.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Rect*) rect_1, (snakehead::shadow::ErasedWide) snk_held_1, (Rect*) s_item_1,
+            (Rect*) s_1, (snakehead::str) label_1, (Rect*) s_2, (Counter*) counter_1,
+            (snakehead::Int) total_1, (snakehead::Int) total_2,
+            (std::variant<snakehead::Int, std::monostate>) snk_u, (snakehead::Int) last_1,
+            (Counter*) counter_2, (snakehead::str) tmp_1);
+
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-    SNK_ROOTS(depth_.context(), Rect*, snakehead::shadow::ErasedWide, Rect*, Rect*, snakehead::str,
-              Rect*, Counter*, snakehead::Int, snakehead::Int, std::variant<snakehead::Int,
-              std::monostate>, snakehead::Int, Counter*, snakehead::str);
+
     Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
-    snakehead::shadow::root<0>(snk_roots_, rect_1);
-    snakehead::shadow::safe_point();
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
-    SNK_CHECK(46);
-    ::snk::properties::shapes = snakehead::stored_global<snakehead::list<Rect*>>(snakehead::list<Rect*>{rect_1,
-                                                                                                        square_1});
-    snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_KEEP(rect_1); SNK_GC();
+    Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);  SNK_CHECK(46);
+    ::snk::properties::shapes = snakehead::stored_global<snakehead::list<Rect*>>(
+            snakehead::list<Rect*>{rect_1, square_1});  SNK_DROP(rect_1);
     {
-        auto&& snk_held_1 = ::snk::properties::shapes;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (Rect* s_item_1 : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, s_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::properties::s = s_item_1;
-            SNK_SAFEPOINT(47);
+        auto&& snk_held_1 = ::snk::properties::shapes;  SNK_KEEP(snk_held_1);
+        for (Rect* s_item_1 : snk_held_1) {  SNK_KEEP(s_item_1); SNK_GC();
+            ::snk::properties::s = s_item_1;  SNK_POLL(47);
             ::snk::properties::snk_h_set_s = true;
             // L48: print(s.label, s.area)
-            Rect* s_1 = ::snk::properties::s;
-            snakehead::shadow::root<3>(snk_roots_, s_1);
-            snakehead::str label_1 = s_1->label();
-            snakehead::shadow::root<4>(snk_roots_, label_1);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(48);
-            Rect* s_2 = ::snk::properties::s;
-            snakehead::shadow::root<5>(snk_roots_, s_2);
+            Rect* s_1 = ::snk::properties::s;  SNK_KEEP(s_1);
+            snakehead::str label_1 = s_1->label();  SNK_KEEP(label_1); SNK_DROP(s_1); SNK_CHECK(48);
+            Rect* s_2 = ::snk::properties::s;  SNK_KEEP(s_2);
             snakehead::print(label_1, s_2->area());
-            snakehead::shadow::root<4>(snk_roots_, label_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            SNK_CHECK(48);
+                    SNK_KEEP(label_1); SNK_DROP(label_1, s_2); SNK_CHECK(48);
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
     Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes.unchecked(0);
     double snk_h_print_arg1_49_0 = ::snk::properties::shapes.unchecked(0)->area() * 2.0;
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();
-    snakehead::print(snk_h_print_text0_49_0, snk_h_print_arg1_49_0);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_print_text0_49_0, snk_h_print_arg1_49_0);  SNK_CHECK_GC(49);
     // L50: c = Counter()
     Counter* counter_1 = snakehead::init_rooted(snakehead::make<Counter>());
-    snakehead::shadow::root<6>(snk_roots_, counter_1);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(counter_1); SNK_CHECK_GC(50);
     ::snk::properties::c = snakehead::stored_global<Counter*>(counter_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(50);
+            SNK_DROP(counter_1); SNK_CHECK(50);
     // L51: print(c.total, c.first)
-    snakehead::Int total_1 = ::snk::properties::c->total();
-    snakehead::shadow::root<7>(snk_roots_, total_1);
-    SNK_CHECK(51);
+    snakehead::Int total_1 = ::snk::properties::c->total();  SNK_KEEP(total_1); SNK_CHECK(51);
     snakehead::print(total_1, ::snk::properties::union_text_(::snk::properties::c->first()));
-    snakehead::shadow::root<7>(snk_roots_, total_1);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(total_1); SNK_CHECK_GC(51);
     ::snk::properties::c->items.append(5);
     ::snk::properties::c->items.append(7);
     // L54: print(c.total, c.first, c.last)
-    snakehead::Int total_2 = ::snk::properties::c->total();
-    snakehead::shadow::root<8>(snk_roots_, total_2);
-    SNK_CHECK(54);
+    snakehead::Int total_2 = ::snk::properties::c->total();  SNK_KEEP(total_2); SNK_CHECK(54);
     std::variant<snakehead::Int, std::monostate> snk_u = ::snk::properties::c->first();
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
-    snakehead::Int last_1 = ::snk::properties::c->last();
-    snakehead::shadow::root<10>(snk_roots_, last_1);
-    SNK_CHECK(54);
+            SNK_KEEP(snk_u);
+    snakehead::Int last_1 = ::snk::properties::c->last();  SNK_KEEP(last_1); SNK_CHECK(54);
     snakehead::print(total_2, ::snk::properties::union_text_(snk_u), last_1);
-    snakehead::shadow::root<10>(snk_roots_, last_1);
-    snakehead::shadow::root<8>(snk_roots_, total_2);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(last_1, total_2); SNK_DROP(snk_u); SNK_CHECK_GC(54);
     // L55: c2 = Counter()
     Counter* counter_2 = snakehead::init_rooted(snakehead::make<Counter>());
-    snakehead::shadow::root<11>(snk_roots_, counter_2);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(counter_2); SNK_CHECK_GC(55);
     ::snk::properties::c2 = snakehead::stored_global<Counter*>(counter_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(55);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L57: print(c2.last)
-            snakehead::Int last_2 = ::snk::properties::c2->last();
-            SNK_CHECK(57);
-            snakehead::print(last_2);
-            SNK_CHECK(57);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
-            SNK_FRAME(void);
-            // L59: print("IndexError", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<12>(snk_roots_, tmp_1);
-            SNK_CHECK(59);
-            snakehead::shadow::safe_point();
-            snakehead::print("IndexError", tmp_1);
-            snakehead::shadow::root<12>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            SNK_CHECK(59);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+            SNK_DROP(counter_2); SNK_CHECK(55);
+    SNK_TRY {
+        // L57: print(c2.last)
+        snakehead::Int last_2 = ::snk::properties::c2->last();  SNK_CHECK(57);
+        snakehead::print(last_2);  SNK_CHECK_GC(57);
+    } SNK_EXCEPT(snakehead::IndexError, e) {
+        // L59: print("IndexError", e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+        snakehead::print("IndexError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+    } SNK_END_TRY
 }
 
-// The module's initialisation (properties.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (properties.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -292,8 +198,39 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::properties::snk_h_init();
-    SNK_CHECK(46);
+
+    ::snk::properties::snk_h_init();  SNK_CHECK(46);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Rect::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->w);
+    snakehead::trace(t, this->h);
+}
+
+const snakehead::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
+const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
+        snakehead::type_id("__main__", "Rect"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Rect>};
+
+void Square::trace_fields(snakehead::Tracer& t) const
+{
+    Rect::trace_fields(t);
+}
+
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
+        &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type,
+        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
+        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Rect>};
+
+void Counter::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->items);
+}
+
+SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 
 }  // namespace snk::properties

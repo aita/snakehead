@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::gc_module {
 
+inline constexpr const char* snk_file_ = "gc_module.py";
+
 // L11: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;

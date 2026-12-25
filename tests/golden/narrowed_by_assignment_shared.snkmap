@@ -1,54 +1,52 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment_shared.cppm narrowed_by_assignment_shared.py
-51 6 class C:
-66 14 class D(C):
-86 48 def reset() -> None:
+58 6 class C:
+73 14 class D(C):
+93 48 def reset() -> None:
 file narrowed_by_assignment_shared.impl.cpp narrowed_by_assignment_shared.py
-23 7 def __init__(self, k: int) -> None:
-25 8 self.k = k
-29 10 def __bool__(self) -> bool:
-31 11 return self.k > 0
-59 22 def clear() -> None:
-61 24 last = None
-62 25 u = "z"
-67 28 def show(c: C | None) -> str:
-73 29 return "none" if c is None else str(c.k)
-f 68 87 28 show
-90 32 def f() -> None:
-95 34 last = D(4)
-97 35 u = 7
-99 36 clear()
-108 37 print(
-110 39 show(last),
-114 37 print(
-122 39 show(last),
-124 37 print(
-f 91 126 32 f
-128 48 def reset() -> None:
-130 50 x = None
-131 51 y = "q"
-143 47 def g(x: C | None, y: int | str) -> None:
-152 48 def reset() -> None:
-153 53 x = D(5)
-154 54 y = 8
-162 55 reset()
-173 56 print(
-174 58 show(x),
-177 56 print(
-184 58 show(x),
-188 56 print(
-f 144 190 47 g
-193 74 def compared(a: int | str, b: int | str) -> bool:
-199 75 return a == b
-f 195 200 74 compared
-203 18 last: C | None = None
-209 19 u: int | str = 1
-212 66 f()
-215 67 g(None, 1)
-218 68 last = C(3)
-220 69 u = 4
-222 70 clear()
-224 71 print(show(last), u, isinstance(last, D))
-235 78 print(compared(1, 1), compared(1, "1"), compared("a", "a"))
-f 204 252 1 <module>
-255 18 last: C | None = None
+24 7 def __init__(self, k: int) -> None:
+26 8 self.k = k
+30 10 def __bool__(self) -> bool:
+32 11 return self.k > 0
+36 22 def clear() -> None:
+38 24 last = None
+39 25 u = "z"
+45 28 def show(c: C | None) -> str:
+50 29 return "none" if c is None else str(c.k)
+f 46 58 28 show
+61 32 def f() -> None:
+65 34 last = D(4)
+67 35 u = 7
+70 36 clear()
+79 37 print(
+81 39 show(last),
+83 37 print(
+91 39 show(last),
+f 62 97 32 f
+99 48 def reset() -> None:
+101 50 x = None
+102 51 y = "q"
+107 47 def g(x: C | None, y: int | str) -> None:
+116 48 def reset() -> None:
+118 53 x = D(5)
+119 54 y = 8
+122 55 reset()
+131 56 print(
+132 58 show(x),
+134 56 print(
+140 58 show(x),
+f 108 143 47 g
+146 74 def compared(a: int | str, b: int | str) -> bool:
+151 75 return a == b
+f 148 152 74 compared
+155 18 last: C | None = None
+160 19 u: int | str = 1
+165 66 f()
+166 67 g(None, 1)
+169 68 last = C(3)
+171 69 u = 4
+174 70 clear()
+176 71 print(show(last), u, isinstance(last, D))
+185 78 print(compared(1, 1), compared(1, "1"), compared("a", "a"))
+f 156 198 1 <module>
+202 18 last: C | None = None

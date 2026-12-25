@@ -2,4 +2,4 @@ snakehead-interface 1
 module math (../../stdlib/math.py)
 imports 
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface b3d363b4f8ec4762665fe93e13dd7672
+cpp-interface d9e1ebfd33a11531f32b22ac2dea0df6

@@ -10,4 +10,4 @@ def total(node: Node | None) -> int: may raise KeyboardInterrupt, RecursionError
 def sound(h: HeapInfo) -> bool: noalloc
 def kept_over(us: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError; may allocate
-cpp-interface 7e49aca86fd1cbbc857e93c0558b4876
+cpp-interface bc6255259e8d8566b8405589aff63c6c

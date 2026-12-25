@@ -64,4 +64,4 @@ class Thread: heap
   def is_alive() -> bool: noalloc
 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may allocate; escapes function
 def $init() -> None: may allocate
-cpp-interface f826e48e15cb83452c8cf1548c57818a
+cpp-interface ceaa4b9ce2e781f91eb521b5313eb2a9

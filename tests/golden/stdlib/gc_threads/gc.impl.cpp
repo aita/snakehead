@@ -6,10 +6,14 @@
 //
 // gc: a collection asked for, and the automatic ones held off.
 //
-// Snakehead frees every object by its collector, CPython most by their reference counts. So collect() has
-// no number of unreachable objects to give (the compiler refuses a use of its result), and after disable()
-// all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler warns).
-// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how CPython's
+// Snakehead frees every object by its collector, CPython most by their reference counts. So
+//         collect() has
+// no number of unreachable objects to give (the compiler refuses a use of its result), and after
+//         disable()
+// all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler
+//         warns).
+// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how
+//         CPython's
 // own collector works.
 module;
 
@@ -25,8 +29,8 @@ namespace snk::gc {
 SNK_SMALL void _collect()
 {
     SNK_LIB_FRAME(void);
-    snakehead::heap::collect();
-    SNK_CHECK(19);
+
+    snakehead::heap::collect();  SNK_CHECK(19);
 }
 
 // L23: def _hold(held: bool, /) -> None:
@@ -70,17 +74,15 @@ SNK_SMALL bool isenabled()
 // A whole collection, whichever generation is named: the collector has none.
 void collect(snakehead::Int generation)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(generation));
-    snakehead::shadow::root<0>(snk_roots_, generation);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), generation);
+
     if (generation < 0 || generation > 2) {
         // L48: raise ValueError("invalid generation")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("invalid generation"))),
-                  48);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                snakehead::box(snakehead::str("invalid generation"))), 48);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::heap::collect();
-    SNK_CHECK(49);
+            SNK_DROP(generation);
+    snakehead::heap::collect();  SNK_CHECK(49);
 }
 
 }  // namespace snk::gc

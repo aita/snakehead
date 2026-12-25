@@ -16,7 +16,10 @@ import snakehead;
 
 export namespace snk::str_literal_nul {
 
-inline snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "str_literal_nul.py";
+
+inline snakehead::dict<snakehead::str, snakehead::Int> d =
+        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 
 // L4: def f(s: str) -> None:
 void f(snakehead::str s);
@@ -33,7 +36,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // str_literal_nul.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L16: f("x") def g(s: str) -> str:

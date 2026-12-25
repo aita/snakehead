@@ -91,30 +91,36 @@ def without_specialization_prefix(t: str) -> str:
     return t.removeprefix("template <> ")
 
 
-def goes_to_source(t: str) -> bool:
-    """A text defined once, in the source: a heap class's collector type and descriptor (unless the
-    class is a template), snakehead.ffi's libraries and symbols, a module's record for a host, an exception class's registration
-    of its own __str__ or __repr__ (it has internal linkage)."""
-    return (
-        is_gc_type_definition(t)
-        or without_specialization_prefix(t).startswith("const snakehead::Descriptor ")
-        or t.startswith("void* const ffi_")
-        or t.startswith("// The module's public functions and classes by name, for a host")
-        or (t.startswith('extern "C" ') and "(*const snakehead_ffi_" in t)
-        or (
-            t.startswith("static const bool ")
-            and (
-                "_str_registered_ = snakehead::register_exception_str" in t
-                or "_repr_registered_ = snakehead::register_exception_repr" in t
-                or "_str_registered_ = snakehead::register_object_str" in t
-                or "_repr_registered_ = snakehead::register_object_repr" in t
-            )
-        )
+def is_gc_type_definition(t: str) -> bool:
+    return without_specialization_prefix(t).startswith("const snakehead::GcType ")
+
+
+def is_descriptor_definition(t: str) -> bool:
+    return without_specialization_prefix(t).startswith("const snakehead::Descriptor ")
+
+
+def is_str_registration(t: str) -> bool:
+    """An exception class's registration of its own __str__ or __repr__ (it has internal linkage)."""
+    return t.startswith("static const bool ") and (
+        "_str_registered_ = snakehead::register_exception_str" in t
+        or "_repr_registered_ = snakehead::register_exception_repr" in t
+        or "_str_registered_ = snakehead::register_object_str" in t
+        or "_repr_registered_ = snakehead::register_object_repr" in t
     )
 
 
-def is_gc_type_definition(t: str) -> bool:
-    return without_specialization_prefix(t).startswith("const snakehead::GcType ")
+def goes_to_source(t: str) -> bool:
+    """A text defined once, in the source: a heap class's collector type and descriptor (unless the
+    class is a template), snakehead.ffi's libraries and symbols, a module's record for a host, a class's registration
+    of its text."""
+    return (
+        is_gc_type_definition(t)
+        or is_descriptor_definition(t)
+        or t.startswith("void* const ffi_")
+        or t.startswith("// The module's public functions and classes by name, for a host")
+        or (t.startswith('extern "C" ') and "(*const snakehead_ffi_" in t)
+        or is_str_registration(t)
+    )
 
 
 def trim(ds: list[Decl]) -> list[Decl]:
@@ -375,6 +381,50 @@ def in_namespace(name: str, exported: bool, parts: list[Parts]) -> Parts:
     return out
 
 
+def is_table(d: Decl) -> bool:
+    """What the collector and reflection read of the classes, and no line of the program's: a source
+    has it at its end."""
+    match d:
+        case DText(t):
+            return not t.startswith("template") and (is_gc_type_definition(t) or is_descriptor_definition(t) or is_str_registration(t))
+        case DFunc(f):
+            return f.prefix == "" and f.name.endswith("::trace_fields")
+        case _:
+            return False
+
+
+def tables_last(ds: list[Decl]) -> list[Decl]:
+    tables: list[Decl] = []
+    last = -1
+    for i, d in enumerate(ds):
+        match d:
+            case DNamespace(_, _, inner):
+                last = i
+                for x in inner:
+                    if is_table(x):
+                        # (one blank line before each class's)
+                        if isinstance(x, DFunc):
+                            tables.extend([DBlank(), x, DBlank()])
+                        else:
+                            tables.append(x)
+            case _:
+                pass
+    if not tables:
+        return ds
+    title: list[Decl] = [DBlank(), DComment(["---- The classes' tables: for the collector and for reflection ----"]), DBlank()]
+    out: list[Decl] = []
+    for i, d in enumerate(ds):
+        match d:
+            case DNamespace(name, exported, inner):
+                own = [x for x in inner if not is_table(x)]
+                own = trim(own + title + tables) if i == last else trim(own)
+                if own:
+                    out.append(DNamespace(name, exported, own))
+            case _:
+                out.append(d)
+    return out
+
+
 @dataclass
 class TwoFiles:
     """A header and its source, or an interface unit and its implementation unit."""
@@ -397,7 +447,7 @@ def split(f: File, members: bool, header_name: str, imports: list[str], closure:
         local_includes=["snakehead/snakehead.hpp"] + f.local_includes + imports,
         decls=parts.header,
     )
-    source = File(f.header, False, [], closure + [header_name], None, [], parts.source)
+    source = File(f.header, False, [], closure + [header_name], None, [], tables_last(parts.source))
     return TwoFiles(header, source)
 
 
@@ -431,7 +481,7 @@ def split_module(f: File, templates: bool) -> TwoFiles:
     declarations, what importers read from its BMI) and its implementation unit (`module m;`: the
     bodies, which no importer reads), which repeats the interface's headers and imports."""
     parts = join([split_module_decl(d, templates) for d in f.decls])
-    return TwoFiles(replace(f, decls=parts.header), replace(f, decls=parts.source))
+    return TwoFiles(replace(f, decls=parts.header), replace(f, decls=tables_last(parts.source)))
 
 
 def entry_point(f: File, header_name: str, closure: list[str]) -> File:

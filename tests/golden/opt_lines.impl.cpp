@@ -24,13 +24,12 @@ namespace snk::opt_lines {
 // L7: def bad(x: int) -> int:
 snakehead::Int bad(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"bad", "opt_lines.py", 7};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("bad", 7, snakehead::Int);
+
     if (x > 1) {
         // L9: raise ValueError("bad")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad"))),
-                  9);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
+                snakehead::box(snakehead::str("bad"))), 9);
     }
     return x;
 }
@@ -38,176 +37,133 @@ snakehead::Int bad(snakehead::Int x)
 // L13: def one(k: int, xs: list[int]) -> None:
 void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"one", "opt_lines.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), decltype(xs), snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, xs);
+    SNK_DEF("one", 13, void);
+    SNK_ROOTS(k, xs, (snakehead::Int) snk_h_sum_of_comp_15_18, (snakehead::Int) snk_h_v_x_15_18,
+            (snakehead::Int) snk_h_min_of_comp_20_18, (snakehead::Int) snk_h_sum_of_comp_30_18,
+            (snakehead::Int) snk_h_v_x_30_18, (snakehead::list<snakehead::Int>) snk_h_comp_36_21,
+            (snakehead::Int) snk_h_v_x_36_21);
+
     if (k == 0) {
         // L15: print(sum([
         //          bad(x)
         //          for x in xs
         //      ]))
-        snakehead::Int snk_h_sum_of_comp_15_18 = 0;
-        snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
-        for (snakehead::Int snk_h_v_x_15_18 : xs) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_15_18);
-            SNK_SAFEPOINT(15);
+        snakehead::Int snk_h_sum_of_comp_15_18 = 0;  SNK_KEEP(snk_h_sum_of_comp_15_18);
+        for (snakehead::Int snk_h_v_x_15_18 : xs) {  SNK_KEEP(snk_h_v_x_15_18); SNK_POLL(15);
             // L16: bad(x)
-            snakehead::Int bad_1 = ::snk::opt_lines::bad(snk_h_v_x_15_18);
-            SNK_CHECK(16);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18 += bad_1);
-            snakehead::shadow::safe_point_big(snk_h_sum_of_comp_15_18);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
+            snakehead::Int bad_1 = ::snk::opt_lines::bad(snk_h_v_x_15_18);  SNK_CHECK(16);
+            snk_h_sum_of_comp_15_18 += bad_1;
+                    SNK_KEEP(snk_h_sum_of_comp_15_18); SNK_GC_BIG(snk_h_sum_of_comp_15_18);
+                    SNK_KEEP(snk_h_sum_of_comp_15_18);
         }
         snakehead::print(snk_h_sum_of_comp_15_18);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
-        SNK_CHECK(15);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_h_sum_of_comp_15_18); SNK_CHECK_GC(15);
     } else if (k == 1) {
         // L20: print(min([
         //          bad(x)
         //          for x in xs
         //      ]))
-        snakehead::Int snk_h_min_of_comp_20_18 = 0;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_min_of_comp_20_18);
+        snakehead::Int snk_h_min_of_comp_20_18 = 0;  SNK_KEEP(snk_h_min_of_comp_20_18);
         bool snk_h_seen_of_comp_20_18 = false;
-        for (snakehead::Int snk_h_v_x_20_18 : xs) {
-            SNK_SAFEPOINT(20);
+        for (snakehead::Int snk_h_v_x_20_18 : xs) {  SNK_POLL(20);
             snakehead::Int snk_h_item_of_comp_20_18 = ::snk::opt_lines::bad(snk_h_v_x_20_18);
-            SNK_CHECK(21);
+                    SNK_CHECK(21);
             if (!snk_h_seen_of_comp_20_18) {
-                snakehead::shadow::root<4>(snk_roots_,
-                                           snk_h_min_of_comp_20_18 = snk_h_item_of_comp_20_18);
+                snk_h_min_of_comp_20_18 = snk_h_item_of_comp_20_18;
+                        SNK_KEEP(snk_h_min_of_comp_20_18);
                 snk_h_seen_of_comp_20_18 = true;
             } else if (snk_h_item_of_comp_20_18 < snk_h_min_of_comp_20_18) {
-                snakehead::shadow::root<4>(snk_roots_,
-                                           snk_h_min_of_comp_20_18 = snk_h_item_of_comp_20_18);
+                snk_h_min_of_comp_20_18 = snk_h_item_of_comp_20_18;
+                        SNK_KEEP(snk_h_min_of_comp_20_18);
             }
         }
         if (!snk_h_seen_of_comp_20_18) {
-            snakehead::shadow::root<4>(snk_roots_,
-                                       snk_h_min_of_comp_20_18 = snakehead::list_min(snakehead::list<snakehead::Int>()));
-            SNK_CHECK(20);
-            snakehead::shadow::safe_point();
+            snk_h_min_of_comp_20_18 = snakehead::list_min(snakehead::list<snakehead::Int>());
+                    SNK_KEEP(snk_h_min_of_comp_20_18); SNK_CHECK_GC(20);
         }
         snakehead::print(snk_h_min_of_comp_20_18);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_min_of_comp_20_18);
-        SNK_CHECK(20);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_h_min_of_comp_20_18); SNK_CHECK_GC(20);
     } else if (k == 2) {
         // L25: print(len([
         //          bad(x)
         //          for x in xs
         //      ]))
         std::int64_t snk_h_len_of_comp_25_18 = 0;
-        for (snakehead::Int snk_h_v_x_25_18 : xs) {
-            SNK_SAFEPOINT(25);
+        for (snakehead::Int snk_h_v_x_25_18 : xs) {  SNK_POLL(25);
             snakehead::Int snk_h_item_of_comp_25_18 = ::snk::opt_lines::bad(snk_h_v_x_25_18);
-            SNK_CHECK(26);
+                    SNK_CHECK(26);
             snk_h_len_of_comp_25_18 += 1;
         }
-        snakehead::print(snk_h_len_of_comp_25_18);
-        SNK_CHECK(25);
-        snakehead::shadow::safe_point();
+        snakehead::print(snk_h_len_of_comp_25_18);  SNK_CHECK_GC(25);
     } else if (k == 3) {
         // L30: print(sum([
         //          0 +
         //          bad(x)
         //          for x in xs
         //      ], len(xs)))
-        snakehead::Int snk_h_sum_of_comp_30_18 = 0;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_30_18);
-        for (snakehead::Int snk_h_v_x_30_18 : xs) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_30_18);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(30);
+        snakehead::Int snk_h_sum_of_comp_30_18 = 0;  SNK_KEEP(snk_h_sum_of_comp_30_18);
+        for (snakehead::Int snk_h_v_x_30_18 : xs) {  SNK_KEEP(snk_h_v_x_30_18); SNK_GC_POLL(30);
             // L31: 0 +
             //      bad(x)
-            snakehead::Int bad_2 = ::snk::opt_lines::bad(snk_h_v_x_30_18);
-            SNK_CHECK(32);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_30_18 = snakehead::own::add<3>(snk_h_sum_of_comp_30_18, 0 +
-                    bad_2));
+            snakehead::Int bad_2 = ::snk::opt_lines::bad(snk_h_v_x_30_18);  SNK_CHECK(32);
+            snk_h_sum_of_comp_30_18 = snakehead::own::add<3>(snk_h_sum_of_comp_30_18, 0 +
+                    bad_2);  SNK_KEEP(snk_h_sum_of_comp_30_18);
         }
-        snakehead::print(snk_h_sum_of_comp_30_18 + snakehead::len(xs));
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
+        snakehead::print(snk_h_sum_of_comp_30_18 + snakehead::len(xs));  SNK_CHECK_GC(30);
     } else if (k == 4) {
         // L36: print(sorted([
         //          bad(x)
         //          for x in xs
         //      ]))
-        snakehead::list<snakehead::Int> snk_h_comp_36_21;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_21);
-        for (snakehead::Int snk_h_v_x_36_21 : xs) {
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_x_36_21);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(36);
+        snakehead::list<snakehead::Int> snk_h_comp_36_21;  SNK_KEEP(snk_h_comp_36_21);
+        for (snakehead::Int snk_h_v_x_36_21 : xs) {  SNK_KEEP(snk_h_v_x_36_21); SNK_GC_POLL(36);
             // L37: bad(x)
-            snakehead::Int bad_3 = ::snk::opt_lines::bad(snk_h_v_x_36_21);
-            SNK_CHECK(37);
+            snakehead::Int bad_3 = ::snk::opt_lines::bad(snk_h_v_x_36_21);  SNK_CHECK(37);
             snk_h_comp_36_21.append(bad_3);
         }
-        snk_h_comp_36_21.sort(false);
-        snakehead::shadow::safe_point();
+        snk_h_comp_36_21.sort(false);  SNK_GC();
         snakehead::print(snk_h_comp_36_21);
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_21);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(36);
-        snakehead::shadow::safe_point();
+                SNK_KEEP(snk_h_comp_36_21); SNK_DROP(snk_h_comp_36_21); SNK_CHECK_GC(36);
     }
 }
 
 // opt_lines.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "opt_lines.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+
     ::snk::traceback::snk_h_init();
-    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::traceback::FrameSummary*);
-    for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(42);
+            SNK_ROOTS((snakehead::Int) k_2, (::snk::traceback::FrameSummary*) item_1);
+
+    for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {  SNK_GC_POLL(42);
+
         const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 5, 1);
-        for (; k_i_1 < k_i_1_end_1; k_i_1++) {
-            snakehead::shadow::safe_point();
+        for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
             ::snk::opt_lines::k = k_i_1;
+
             ::snk::opt_lines::snk_h_set_k = true;
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L44: one(k, [1, 2])
-                    snakehead::Int k_1 = ::snk::opt_lines::k;
-                    ::snk::opt_lines::one(k_1, snakehead::list<snakehead::Int>{1, 2});
-                    SNK_CHECK(44);
-                },
-                snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-                    SNK_FRAME(void);
-                    // L46: print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-                    snakehead::Int k_2 = ::snk::opt_lines::k;
-                    snakehead::shadow::root<0>(snk_roots_, k_2);
-                    snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
-                                                                                                                 std::variant<snakehead::Int,
-                                                                                                                 std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(46);
-                    ::snk::traceback::FrameSummary* item_1 = nullptr;
-                    SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);
-                    snakehead::shadow::root<1>(snk_roots_, item_1);
-                    snakehead::print(k_2, ::snk::opt_lines::union_text_(item_1->lineno));
-                    snakehead::shadow::root<0>(snk_roots_, k_2);
-                    snakehead::shadow::unroot<1>(snk_roots_);
-                    SNK_CHECK(46);
-                }));
-            SNK_PASS
+            SNK_TRY {
+                // L44: one(k, [1, 2])
+                snakehead::Int k_1 = ::snk::opt_lines::k;
+                ::snk::opt_lines::one(k_1, snakehead::list<snakehead::Int>{1, 2});  SNK_CHECK(44);
+            } SNK_EXCEPT(snakehead::Exception, e) {
+                // L46: print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+                snakehead::Int k_2 = ::snk::opt_lines::k;  SNK_KEEP(k_2);
+                snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
+                        ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
+                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                        SNK_CHECK(46);
+                ::snk::traceback::FrameSummary* item_1 = nullptr;
+                SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);  SNK_KEEP(item_1);
+                snakehead::print(k_2, ::snk::opt_lines::union_text_(item_1->lineno));
+                        SNK_KEEP(k_2); SNK_DROP(item_1); SNK_CHECK(46);
+            } SNK_END_TRY
         }
     }
 }
 
-// The module's initialisation (opt_lines.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_lines.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -230,8 +186,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::opt_lines::snk_h_init();
-    SNK_CHECK(4);
+
+    ::snk::opt_lines::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::opt_lines

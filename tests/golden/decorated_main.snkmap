@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file decorated_main.cppm decorated_main.py
-23 8 def wrapper() -> None:
+25 8 def wrapper() -> None:
 file decorated_main.impl.cpp decorated_main.py
 19 8 def wrapper() -> None:
-24 9 print("start")
-26 10 f()
-29 11 print("end")
-f 20 31 8 wrapper
-39 7 def show(f: Callable[[], None]) -> Callable[[], None]:
-44 8 def wrapper() -> None:
-45 13 return wrapper
-f 40 46 7 show
-49 16 def first(f: Callable[[], None]) -> Callable[[], None]:
-54 17 print("first")
-55 18 return f
-f 50 56 16 first
-63 21 @first
-68 23 print("main")
-f 64 69 21 main
-72 26 @first
-77 28 print("other")
-f 73 78 26 other
-85 21 @first
-96 26 @first
-100 31 other()
-103 34 main()
-f 86 105 1 <module>
-108 21 @first
+23 9 print("start")
+24 10 f()
+25 11 print("end")
+f 20 26 8 wrapper
+29 7 def show(f: Callable[[], None]) -> Callable[[], None]:
+33 8 def wrapper() -> None:
+35 13 return wrapper
+f 30 36 7 show
+39 16 def first(f: Callable[[], None]) -> Callable[[], None]:
+43 17 print("first")
+44 18 return f
+f 40 45 16 first
+52 21 @first
+56 23 print("main")
+f 53 57 21 main
+60 26 @first
+64 28 print("other")
+f 61 65 26 other
+72 21 @first
+83 26 @first
+88 31 other()
+89 34 main()
+f 73 90 1 <module>
+94 21 @first

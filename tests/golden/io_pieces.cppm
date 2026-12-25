@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
+// What a text layer takes of its buffer where the buffer is small, reads of far more than a file
+//         has, and
 // readlines() up to its hint, as CPython's to the byte.
 module;
 
@@ -18,6 +19,8 @@ export module io_pieces;
 import snakehead;
 
 export namespace snk::io_pieces {
+
+inline constexpr const char* snk_file_ = "io_pieces.py";
 
 inline snakehead::str PATH{};
 
@@ -37,10 +40,14 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // io_pieces.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_pieces.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L1: """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and readlines() up to its hint, as CPython's to the byte.""" import io import os os.makedirs("build", exist_ok=True) PATH = "build/io_pieces.tmp" def lines(size: int) -> None:
+// L1: """What a text layer takes of its buffer where the buffer is small, reads of far more than a
+//         file has, and readlines() up to its hint, as CPython's to the byte.""" import io import
+//         os os.makedirs("build", exist_ok=True) PATH = "build/io_pieces.tmp" def lines(size: int)
+//         -> None:
 void snk_h_start();
 
 }  // namespace snk::io_pieces

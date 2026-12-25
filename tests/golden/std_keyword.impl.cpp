@@ -17,20 +17,14 @@ namespace snk::std_keyword {
 // std_keyword.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_keyword.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::str);
-    ::snk::keyword::snk_h_init();
-    SNK_CHECK(2);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::keyword::kwlist);
-    SNK_CHECK(4);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::keyword::softkwlist);
-    SNK_CHECK(5);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) word_item_1,
+            (snakehead::str) word_1, (snakehead::str) word_3);
+
+    ::snk::keyword::snk_h_init();  SNK_CHECK_GC(2);
+
+    snakehead::print(::snk::keyword::kwlist);  SNK_CHECK_GC(4);
+    snakehead::print(::snk::keyword::softkwlist);  SNK_CHECK_GC(5);
     {
         auto&& snk_held_1 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
@@ -44,31 +38,23 @@ void snk_h_top()
                 "yield",
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        for (snakehead::str word_item_1 : snk_held_1) {
-            snakehead::shadow::root<1>(snk_roots_, word_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_keyword::word = word_item_1;
-            SNK_SAFEPOINT(6);
+        }();  SNK_KEEP(snk_held_1);
+        for (snakehead::str word_item_1 : snk_held_1) {  SNK_KEEP(word_item_1); SNK_GC();
+            ::snk::std_keyword::word = word_item_1;  SNK_POLL(6);
             ::snk::std_keyword::snk_h_set_word = true;
             // L7: print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
-            snakehead::str word_1 = ::snk::std_keyword::word;
-            snakehead::shadow::root<2>(snk_roots_, word_1);
+            snakehead::str word_1 = ::snk::std_keyword::word;  SNK_KEEP(word_1);
             snakehead::str word_2 = ::snk::std_keyword::word;
             bool snk_u = ::snk::keyword::iskeyword(word_2);
-            snakehead::str word_3 = ::snk::std_keyword::word;
-            snakehead::shadow::root<3>(snk_roots_, word_3);
+            snakehead::str word_3 = ::snk::std_keyword::word;  SNK_KEEP(word_3);
             snakehead::print(word_1, snk_u, ::snk::keyword::issoftkeyword(word_3));
-            snakehead::shadow::root<2>(snk_roots_, word_1);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(7);
+                    SNK_KEEP(word_1); SNK_DROP(word_1, word_3); SNK_CHECK(7);
         }
     }
 }
 
-// The module's initialisation (std_keyword.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_keyword.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;
@@ -87,12 +73,13 @@ void snk_h_init()
     }
 }
 
-// L2: import keyword print(keyword.kwlist) print(keyword.softkwlist) for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
+// L2: import keyword print(keyword.kwlist) print(keyword.softkwlist) for word in ["if", "If",
+//         "match", "_", "print", "None", "", "yield"]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_keyword::snk_h_init();
-    SNK_CHECK(2);
+
+    ::snk::std_keyword::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_keyword

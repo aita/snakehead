@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::type_name_union {
 
+inline constexpr const char* snk_file_ = "type_name_union.py";
+
 // L5: class A:
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -53,21 +55,22 @@ inline bool snk_h_set_v{};
 inline std::variant<snakehead::Int, snakehead::str> shared{};
 
 // L16: def f(x: T) -> str:
-snakehead::str f(std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-                 snakehead::str, std::monostate> x);
+snakehead::str f(
+        std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
+        std::monostate> x);
 
 // L24: def g(x: int | str, y: A | None, z: dict[str, int] | tuple[int, int]) -> None:
 void g(std::variant<snakehead::Int, snakehead::str> x, A* y,
-       std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::pair<snakehead::Int,
-       snakehead::Int>> z);
+        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+        std::pair<snakehead::Int, snakehead::Int>> z);
 
 // L41: def h(a: int | None, b: str | None) -> None:
-void h(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::str,
-       std::monostate> b);
+void h(std::variant<snakehead::Int, std::monostate> a,
+        std::variant<snakehead::str, std::monostate> b);
 
 // L60: def names(xs: list[int | str]) -> list[str]:
-snakehead::list<snakehead::str> names(snakehead::list<std::variant<snakehead::Int,
-                                      snakehead::str>> xs);
+snakehead::list<snakehead::str> names(
+        snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
 
 // L64: def first(xs: list[int | str]) -> str:
 snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
@@ -82,7 +85,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // type_name_union.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (type_name_union.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (type_name_union.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L20: for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):

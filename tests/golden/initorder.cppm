@@ -26,6 +26,12 @@ export module initorder;
 
 import snakehead;
 
+export namespace snk::initorder {
+
+inline constexpr const char* snk_file_ = "initorder.py";
+
+}  // namespace snk::initorder
+
 namespace snk::initorder {
 
 template <class... Ts>
@@ -103,12 +109,16 @@ inline snakehead::Int NEXT{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> PICK{};
 inline snakehead::Int DOUBLE{};
 inline snakehead::Int TRIPLE{};
-inline std::variant<snakehead::list<snakehead::Int>, std::monostate> NOTHING = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
+inline std::variant<snakehead::list<snakehead::Int>, std::monostate> NOTHING =
+        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
 inline snakehead::frozenset<snakehead::str> KINDS = snakehead::frozenset<snakehead::str>(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>> HANDLERS = snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>::of_object(nullptr);
-inline snakehead::list<snakehead::fn<snakehead::Int()>> CALLBACKS = snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>> HANDLERS =
+        snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>::of_object(nullptr);
+inline snakehead::list<snakehead::fn<snakehead::Int()>> CALLBACKS =
+        snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
 inline Point* ONE{};
-inline snakehead::dict<snakehead::str, Point*> BY_NAME = snakehead::dict<snakehead::str, Point*>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, Point*> BY_NAME =
+        snakehead::dict<snakehead::str, Point*>::of_object(nullptr);
 inline snakehead::list<Point*> SORTED = snakehead::list<Point*>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> STATE = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> LATE = snakehead::list<snakehead::Int>::of_object(nullptr);
@@ -188,7 +198,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // initorder.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (initorder.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (initorder.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L99: def main() -> None:

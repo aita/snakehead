@@ -22,6 +22,8 @@ import snakehead;
 
 export namespace snk::runtime_hunt {
 
+inline constexpr const char* snk_file_ = "runtime_hunt.py";
+
 // L102: class Boom:
 struct Boom : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -70,7 +72,7 @@ struct Spelled : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int snk_u_repr_running_, snakehead::Int snk_u_recursion_depth_,
-               Spelled* other = nullptr);
+            Spelled* other = nullptr);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -102,7 +104,8 @@ void surrogates();
 // runtime_hunt.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (runtime_hunt.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (runtime_hunt.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L174: float_pow() dict_iteration() bytearray_slices() dataclass_repr() percent_c() surrogates()

@@ -3,4 +3,4 @@ module std_counted_args (std_counted_args.py)
 imports functools itertools
 def add(a: int, b: int) -> int: may allocate
 def main() -> None: may raise TypeError, ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface f531e9970936c5ef321d12edd68aa841
+cpp-interface a018999f9d80b91e2c04907ca99f3767

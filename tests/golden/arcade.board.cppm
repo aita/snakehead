@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::arcade::board {
 
+inline constexpr const char* snk_file_ = "arcade/board.py";
+
 // L5: class Board:
 struct Board : snakehead::Object {
     static const snakehead::GcType gc_type;

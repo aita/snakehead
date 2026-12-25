@@ -15,7 +15,10 @@ import snakehead;
 
 export namespace snk::std_base64 {
 
-inline snakehead::list<snakehead::bytes> samples = snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline constexpr const char* snk_file_ = "std_base64.py";
+
+inline snakehead::list<snakehead::bytes> samples =
+        snakehead::list<snakehead::bytes>::of_object(nullptr);
 inline snakehead::bytes data{};
 inline bool snk_h_set_data{};
 inline snakehead::bytes text{};
@@ -37,10 +40,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // std_base64.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_base64.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_base64.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L2: import base64 import binascii samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)), b"\xff" * 7, b"\0" * 9] for data in samples:
+// L2: import base64 import binascii samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba",
+//         b"foobar", bytes(range(256)), b"\xff" * 7, b"\0" * 9] for data in samples:
 void snk_h_start();
 
 }  // namespace snk::std_base64

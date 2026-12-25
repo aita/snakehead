@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::class_features {
 
+inline constexpr const char* snk_file_ = "class_features.py";
+
 // L8: @dataclass
 // L9: class Item:
 struct Item : snakehead::Object {
@@ -57,7 +59,7 @@ struct Bag : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str, snakehead::Int> counts,
-               Item* owner = nullptr);
+            Item* owner = nullptr);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Bag* snk_h_other) const;

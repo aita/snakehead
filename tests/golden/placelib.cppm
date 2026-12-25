@@ -15,6 +15,8 @@ import snakehead;
 
 export namespace snk::placelib {
 
+inline constexpr const char* snk_file_ = "placelib.py";
+
 // L11: def f(x: int) -> int:
 snakehead::Int f(snakehead::Int x);
 

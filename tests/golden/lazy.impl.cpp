@@ -19,31 +19,27 @@ namespace snk::lazy {
 // L5: def made() -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> made()
 {
-    static constexpr snakehead::Function fn_{"made", "lazy.py", 5};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    ::snk::registry::log("lazy");
-    snakehead::shadow::safe_point();
+    SNK_DEF("made", 5, snakehead::list<snakehead::Int>);
+
+    ::snk::registry::log("lazy");  SNK_GC();
     return snakehead::list<snakehead::Int>();
 }
 
 // lazy.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "lazy.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::registry::snk_h_init();
-    SNK_CHECK(2);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::registry::snk_h_init();  SNK_CHECK_GC(2);
+
     // L10: calls = made()
-    snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();
-    SNK_CHECK(10);
+    snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();  SNK_CHECK(10);
     ::snk::lazy::calls = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
-    SNK_CHECK(10);
+            SNK_CHECK(10);
 }
 
-// The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (lazy.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
     static bool snk_h_done = false;

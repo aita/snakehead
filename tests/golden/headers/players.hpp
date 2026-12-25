@@ -6,7 +6,8 @@
 //
 // Host classes as containers (pads.hpp): len(), indexes as a list's, loops, `in`, truth.
 //
-// Under tests/corpus_test.py --stress every safe point collects: what a loop holds (the container, an
+// Under tests/corpus_test.py --stress every safe point collects: what a loop holds (the container,
+//         an
 // item the host made for it) has to be in a root while the body allocates.
 #pragma once
 
@@ -19,6 +20,8 @@
 #include "pads.hpp"
 
 namespace snk::players {
+
+inline constexpr const char* snk_file_ = "players.py";
 
 snakehead::Int garbage(snakehead::Int n);
 pads::Pads* ports(snakehead::Int n);

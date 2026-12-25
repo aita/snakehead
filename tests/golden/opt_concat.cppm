@@ -18,6 +18,8 @@ import snakehead;
 
 export namespace snk::opt_concat {
 
+inline constexpr const char* snk_file_ = "opt_concat.py";
+
 // L17: @dataclass
 // L18: class Name:
 struct Name : snakehead::Object {
@@ -44,7 +46,8 @@ inline snakehead::str HEAD{};
 
 // L97: def lines(n: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct lines final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+struct lines final
+        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -65,7 +68,8 @@ struct lines final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -105,49 +109,28 @@ template <class T> snakehead::str total(snakehead::list<T> xs);
 
 template <> inline snakehead::str total<snakehead::Int>(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 103};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("total", 103, snakehead::str);
+
     std::uint64_t out_room = 0;
     out_room = 0;
-    snakehead::str out_ = "of ";
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::str, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(105);
+    snakehead::str out_ = "of ";  SNK_ROOTS(xs, out_, (snakehead::Int) x);
+    for (snakehead::Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
         // L106: out = out + str(x) + " "
-        snakehead::str tmp_1 = snakehead::to_str(x);
-        snakehead::shadow::root<2>(snk_roots_, x);
-        SNK_CHECK(106);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, tmp_1, " "));
-        snakehead::shadow::root<1>(snk_roots_, out_);
+        snakehead::str tmp_1 = snakehead::to_str(x);  SNK_KEEP(x); SNK_CHECK(106);
+        out_ = snakehead::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_, out_);
     }
     return snakehead::format("(", out_, ")", snakehead::len(xs));
 }
 
 template <> inline snakehead::str total<snakehead::str>(snakehead::list<snakehead::str> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 103};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("total", 103, snakehead::str);
+
     std::uint64_t out_room = 0;
     out_room = 0;
-    snakehead::str out_ = "of ";
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    for (snakehead::str x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(105);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, x, " "));
-        snakehead::shadow::root<1>(snk_roots_, out_);
-        snakehead::shadow::root<2>(snk_roots_, x);
+    snakehead::str out_ = "of ";  SNK_ROOTS(xs, out_, (snakehead::str) x);
+    for (snakehead::str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
+        out_ = snakehead::own::append(out_, out_room, x, " ");  SNK_KEEP(out_, out_, x);
     }
     return snakehead::format("(", out_, ")", snakehead::len(xs));
 }
@@ -173,7 +156,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // opt_concat.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (opt_concat.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_concat.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L139: def main() -> None:

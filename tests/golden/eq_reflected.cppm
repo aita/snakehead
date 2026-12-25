@@ -24,6 +24,12 @@ export module eq_reflected;
 
 import snakehead;
 
+export namespace snk::eq_reflected {
+
+inline constexpr const char* snk_file_ = "eq_reflected.py";
+
+}  // namespace snk::eq_reflected
+
 namespace snk::eq_reflected {
 
 template <class... Ts>
@@ -59,7 +65,8 @@ struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
     virtual bool ne_(snakehead::Any other);
@@ -118,7 +125,8 @@ struct Left : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L46: def __init__(self, v: int) -> None:
     SNK_SMALL void init_(snakehead::Int v);
@@ -181,7 +189,8 @@ void main();
 // eq_reflected.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_reflected.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_reflected.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L127: main()

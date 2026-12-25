@@ -19,6 +19,8 @@ import snakehead;
 
 export namespace snk::match_classes {
 
+inline constexpr const char* snk_file_ = "match_classes.py";
+
 // L8: @dataclass
 // L9: class Shape:
 struct Shape : snakehead::Object {
@@ -81,11 +83,11 @@ struct Pair : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const Pair* o) { return {o->left,
-                                                                                    o->right}; }
+inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const Pair* o) {
+         return {o->left, o->right}; }
 inline std::uint64_t hash_key(const Pair* o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Pair* a,
-                      const Pair* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Pair* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L35: def pair_text(p: Pair) -> str:
 SNK_SMALL snakehead::str pair_text(Pair* p);

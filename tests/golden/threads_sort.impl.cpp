@@ -21,79 +21,37 @@ namespace snk::threads_sort {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Item::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_sort.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 6, void);
+
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+            SNK_ROOTS(this, (snakehead::str) value_1);
     // L8: self.word = f"w{n}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str value_1 = snakehead::format("w", n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format("w", n);  SNK_KEEP(value_1); SNK_CHECK_GC(8);
     snakehead::store(this, word, snakehead::stored<snakehead::str>(this, value_1));
 }
-
-void Item::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->word);
-}
-
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
 
 // L12: def __init__(self) -> None:
 SNK_SMALL void Shelf::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_sort.py", 12};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(this, items,
-                     snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>()));
-    snakehead::shadow::safe_point();
-    snakehead::store(this, lists,
-                     snakehead::stored<snakehead::list<snakehead::list<Item*>>>(this, snakehead::list<snakehead::list<Item*>>()));
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("__init__", 12, void);  SNK_ROOTS(this);
 
-void Shelf::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->lists);
+    snakehead::store(this, items, snakehead::stored<snakehead::list<Item*>>(this,
+            snakehead::list<Item*>()));  SNK_GC();
+    snakehead::store(this, lists, snakehead::stored<snakehead::list<snakehead::list<Item*>>>(this,
+            snakehead::list<snakehead::list<Item*>>()));  SNK_GC();
 }
-
-const snakehead::GcType Shelf::gc_type{sizeof(Shelf), &snakehead::trace_object<Shelf>, nullptr,
-                                       false, 0, &Shelf::descriptor};
-const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shelf"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shelf>};
 
 snakehead::Int lambda_closure_0::operator()(Item* x)
 {
-    return snakehead::own::mod<1>(snakehead::own::mul<2>(snakehead::load(x->n), snakehead::load(i->value) + 1),
-                                  snakehead::Int(53));
-}
-
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->i);
+    return snakehead::own::mod<1>(snakehead::own::mul<2>(snakehead::load(x->n),
+            snakehead::load(i->value) + 1), snakehead::Int(53));
 }
 
 // L17: def sorts(xs: list[Item], rounds: int) -> None:
 void sorts(snakehead::list<Item*> xs, snakehead::Int rounds)
 {
-    static constexpr snakehead::Function fn_{"sorts", "threads_sort.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("sorts", 17, void);
+
     snakehead::Cell<snakehead::Int>* i = snakehead::make<snakehead::Cell<snakehead::Int>>();
     // L18: for i in range(rounds):
     //          try:
@@ -106,56 +64,32 @@ void sorts(snakehead::list<Item*> xs, snakehead::Int rounds)
     std::int64_t i_value_b_1 = 0;
     bool i_value_cut_1 = false;
     snakehead::range_bounds(i_value_from_1, i_value_to_1, 1, i_value_a_1, i_value_b_1, nullptr,
-                            &i_value_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Cell<snakehead::Int>*, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, i);
-    snakehead::shadow::root<2>(snk_roots_, i_value_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_value_to_1);
+            &i_value_cut_1);
+            SNK_ROOTS(xs, i, i_value_from_1, i_value_to_1,
+                    (snakehead::RangeLoop<true>) i_value_range_1, (snakehead::Int) i_value_big_1);
     if (i_value_cut_1) {
-        snakehead::RangeLoop<true> i_value_range_1 = snakehead::RangeLoop<true>(i_value_from_1,
-                                                                                i_value_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_value_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_value_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_value_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_value_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
+        snakehead::RangeLoop<true> i_value_range_1 =
+                snakehead::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
+                SNK_KEEP(i_value_range_1, i_value_from_1, i_value_to_1); SNK_GC();
+        snakehead::Int i_value_big_1;  SNK_KEEP(i_value_big_1);
         for (; i_value_range_1.next(i_value_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
-            snakehead::shadow::root_moved<4>(snk_roots_, i_value_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(18);
+                    SNK_KEEP(i_value_big_1); SNK_KEEP_MOVED(i_value_range_1); SNK_GC_POLL(18);
             snakehead::store(i->value, snakehead::stored<snakehead::Int>(i, i_value_big_1));
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    xs.sort_by(lambda_closure_0{i}, false);
-                    SNK_CHECK(20);
-                },
-                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-                }));
-            SNK_PASS
+            SNK_TRY {
+                xs.sort_by(lambda_closure_0{i}, false);  SNK_CHECK(20);
+            } SNK_EXCEPT(snakehead::ValueError) {
+            } SNK_END_TRY
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i_value = i_value_a_1; i_value < i_value_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(18);
+        for (std::int64_t i_value = i_value_a_1; i_value < i_value_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t i_value_end_1 = snakehead::range_block_end(i_value, i_value_b_1, 1);
-            for (; i_value < i_value_end_1; i_value++) {
-                snakehead::shadow::safe_point();
+            for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
                 snakehead::store(i->value, snakehead::stored<snakehead::Int>(i, i_value));
-                snakehead::try_(
-                    [&] {
-                        SNK_FRAME(void);
-                        xs.sort_by(lambda_closure_0{i}, false);
-                        SNK_CHECK(20);
-                    },
-                    snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-                    }));
-                SNK_PASS
+                SNK_TRY {
+                    xs.sort_by(lambda_closure_0{i}, false);  SNK_CHECK(20);
+                } SNK_EXCEPT(snakehead::ValueError) {
+                } SNK_END_TRY
             }
         }
     }
@@ -163,11 +97,10 @@ void sorts(snakehead::list<Item*> xs, snakehead::Int rounds)
 
 // L25: def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None:
 void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::Lock* lock,
-           snakehead::list<snakehead::Int> out_)
+        snakehead::list<snakehead::Int> out_)
 {
-    static constexpr snakehead::Function fn_{"reads", "threads_sort.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("reads", 25, void);
+
     snakehead::Int wrong = 0;
     snakehead::list<snakehead::str> made;
     const bool made_own_1 = made.unshared();
@@ -182,96 +115,64 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(lock), decltype(out_), snakehead::Int,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide, Item*,
-              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, lock);
-    snakehead::shadow::root<2>(snk_roots_, out_);
-    snakehead::shadow::root<3>(snk_roots_, wrong);
-    snakehead::shadow::root<4>(snk_roots_, made);
-    snakehead::shadow::root<5>(snk_roots_, i_from_1);
-    snakehead::shadow::root<6>(snk_roots_, i_to_1);
+            SNK_ROOTS(xs, lock, out_, wrong, made, i_from_1, i_to_1,
+                    (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1,
+                    (snakehead::shadow::ErasedWide) snk_held_2, (Item*) x, (snakehead::str) tmp_1,
+                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) tmp_2);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<7>(snk_roots_, i_range_1);
-        snakehead::shadow::root<5>(snk_roots_, i_from_1);
-        snakehead::shadow::root<6>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_big_1;
-        snakehead::shadow::root<8>(snk_roots_, i_big_1);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<8>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(28);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(28);
             {
-                auto snk_held_2 = xs.copy();
-                snakehead::shadow::root<9>(snk_roots_, snk_held_2);
-                for (Item* x : snk_held_2) {
-                    snakehead::shadow::root<10>(snk_roots_, x);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(29);
+                auto snk_held_2 = xs.copy();  SNK_KEEP(snk_held_2);
+                for (Item* x : snk_held_2) {  SNK_KEEP(x); SNK_GC_POLL(29);
                     // L30: if x.word != f"w{x.n}":
                     //          wrong += 1
-                    snakehead::str tmp_1 = snakehead::load(x->word);
-                    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+                    snakehead::str tmp_1 = snakehead::load(x->word);  SNK_KEEP(tmp_1);
                     snakehead::str value_1 = snakehead::format("w", snakehead::load(x->n));
-                    SNK_CHECK(30);
+                            SNK_CHECK(30);
                     if (tmp_1 != value_1) {
-                        snakehead::shadow::root<3>(snk_roots_, wrong += 1);
+                        wrong += 1;  SNK_KEEP(wrong);
                     }
-                    snakehead::shadow::unroot<11>(snk_roots_);
+                            SNK_DROP(tmp_1);
                 }
             }
             // L32: made.append("m" * (i % 50))
-            snakehead::str value_2 = snakehead::str("m") * (i_big_1 % 50);
-            SNK_CHECK(32);
+            snakehead::str value_2 = snakehead::str("m") * (i_big_1 % 50);  SNK_CHECK(32);
             made.append(value_2, snakehead::Asked{made_own_1});
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(28);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(28);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
+            for (; i < i_end_1; i++) {  SNK_GC();
                 {
-                    auto snk_held_3 = xs.copy();
-                    snakehead::shadow::root<12>(snk_roots_, snk_held_3);
-                    for (Item* x : snk_held_3) {
-                        snakehead::shadow::root<10>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(29);
+                    auto snk_held_3 = xs.copy();  SNK_KEEP(snk_held_3);
+                    for (Item* x : snk_held_3) {  SNK_KEEP(x); SNK_GC_POLL(29);
                         // L30: if x.word != f"w{x.n}":
                         //          wrong += 1
-                        snakehead::str tmp_2 = snakehead::load(x->word);
-                        snakehead::shadow::root<13>(snk_roots_, tmp_2);
+                        snakehead::str tmp_2 = snakehead::load(x->word);  SNK_KEEP(tmp_2);
                         snakehead::str value_3 = snakehead::format("w", snakehead::load(x->n));
-                        SNK_CHECK(30);
+                                SNK_CHECK(30);
                         if (tmp_2 != value_3) {
-                            snakehead::shadow::root<3>(snk_roots_, wrong += 1);
+                            wrong += 1;  SNK_KEEP(wrong);
                         }
-                        snakehead::shadow::unroot<13>(snk_roots_);
+                                SNK_DROP(tmp_2);
                     }
                 }
                 // L32: made.append("m" * (i % 50))
                 snakehead::str value_4 = snakehead::str("m") * (snakehead::Int(i) % 50);
-                SNK_CHECK(32);
+                        SNK_CHECK(32);
                 made.append(value_4, snakehead::Asked{made_own_1});
             }
         }
     }
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::with_(snk_fn_, 33, lock, [&](bool) {
+            SNK_DROP(made, xs);
+    SNK_WITH(lock, 33, bool) {
         out_.append(wrong);
-    });
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_PASS
-    snakehead::shadow::safe_point();
+    } SNK_END_WITH  SNK_DROP(out_); SNK_PASS(); SNK_GC();
 }
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
@@ -286,9 +187,8 @@ SNK_SMALL snakehead::Int publishes(Shelf* shelf, snakehead::list<Item*> xs, Item
 // L43: def churn(rounds: int) -> int:
 snakehead::Int churn(snakehead::Int rounds)
 {
-    static constexpr snakehead::Function fn_{"churn", "threads_sort.py", 43};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("churn", 43, snakehead::Int);
+
     snakehead::list<snakehead::list<snakehead::Int>> kept;
     const bool kept_own_1 = kept.unshared();
     // L45: for i in range(rounds):
@@ -301,40 +201,27 @@ snakehead::Int churn(snakehead::Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::Int>>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, kept);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
+            SNK_ROOTS(kept, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
+                    (snakehead::Int) i_big_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, i_range_1);
-        snakehead::shadow::root<1>(snk_roots_, i_from_1);
-        snakehead::shadow::root<2>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int i_big_1;
-        snakehead::shadow::root<4>(snk_roots_, i_big_1);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(45);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(45);
             kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1},
-                        snakehead::Asked{kept_own_1});
+                    snakehead::Asked{kept_own_1});
             if (kept.size_asked(kept_own_1) > 50) {
                 kept.clear();
             }
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(45);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(45);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
+            for (; i < i_end_1; i++) {  SNK_GC();
                 kept.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1},
-                            snakehead::Asked{kept_own_1});
+                        snakehead::Asked{kept_own_1});
                 if (kept.size_asked(kept_own_1) > 50) {
                     kept.clear();
                 }
@@ -346,25 +233,18 @@ snakehead::Int churn(snakehead::Int rounds)
 
 snakehead::Int lambda_closure_1::operator()(Item* x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "threads_sort.py", 56};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return ::snk::threads_sort::publishes(shelf, snakehead::load(mine->value), x);
-}
+    SNK_DEF("<lambda>", 56, snakehead::Int);
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->shelf);
-    snakehead::trace(t, this->mine);
+    return ::snk::threads_sort::publishes(shelf, snakehead::load(mine->value), x);
 }
 
 // L52: def own(shelf: Shelf, rounds: int) -> None:
 void own(Shelf* shelf, snakehead::Int rounds)
 {
-    static constexpr snakehead::Function fn_{"own", "threads_sort.py", 52};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Cell<snakehead::list<Item*>>* mine = snakehead::make<snakehead::Cell<snakehead::list<Item*>>>();
+    SNK_DEF("own", 52, void);
+
+    snakehead::Cell<snakehead::list<Item*>>* mine =
+            snakehead::make<snakehead::Cell<snakehead::list<Item*>>>();
     // L53: for _ in range(rounds):
     //          mine = [Item(i) for i in range(40)]
     //          shelf.lists.clear()
@@ -376,93 +256,60 @@ void own(Shelf* shelf, snakehead::Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(shelf), snakehead::Cell<snakehead::list<Item*>>*,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<Item*>, snakehead::list<Item*>, snakehead::list<Item*>);
-    snakehead::shadow::root<0>(snk_roots_, shelf);
-    snakehead::shadow::root<1>(snk_roots_, mine);
-    snakehead::shadow::root<2>(snk_roots_, _from_1);
-    snakehead::shadow::root<3>(snk_roots_, _to_1);
+            SNK_ROOTS(shelf, mine, _from_1, _to_1, (snakehead::RangeLoop<true>) _range_1,
+                    (snakehead::Int) _big_1, (snakehead::list<Item*>) snk_h_comp_54_15,
+                    (snakehead::list<Item*>) snk_u_1, (snakehead::list<Item*>) snk_u);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, _range_1);
-        snakehead::shadow::root<2>(snk_roots_, _from_1);
-        snakehead::shadow::root<3>(snk_roots_, _to_1);
-        snakehead::shadow::safe_point();
-        snakehead::Int _big_1;
-        snakehead::shadow::root<5>(snk_roots_, _big_1);
+                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+        snakehead::Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(53);
-            snakehead::list<Item*> snk_h_comp_54_15;
-            snakehead::shadow::root<6>(snk_roots_, snk_h_comp_54_15);
-            for (std::int64_t snk_h_v_i_54_15 = 0; snk_h_v_i_54_15 < 40; ) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(54);
-                const std::int64_t snk_h_v_i_54_15_end_2 = snakehead::range_block_end(snk_h_v_i_54_15,
-                                                                                      40, 1);
-                for (; snk_h_v_i_54_15 < snk_h_v_i_54_15_end_2; snk_h_v_i_54_15++) {
-                    snakehead::shadow::safe_point();
+                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(53);
+            snakehead::list<Item*> snk_h_comp_54_15;  SNK_KEEP(snk_h_comp_54_15);
+            for (std::int64_t snk_h_v_i_54_15 = 0; snk_h_v_i_54_15 < 40; ) {  SNK_GC_POLL(54);
+                const std::int64_t snk_h_v_i_54_15_end_2 =
+                        snakehead::range_block_end(snk_h_v_i_54_15, 40, 1);
+                for (; snk_h_v_i_54_15 < snk_h_v_i_54_15_end_2; snk_h_v_i_54_15++) {  SNK_GC();
                     // L54: [Item(i) for i in range(40)]
                     Item* item_1 = snakehead::init_rooted(snakehead::make<Item>(),
-                                                          snakehead::small(snk_h_v_i_54_15));
-                    SNK_CHECK(54);
+                            snakehead::small(snk_h_v_i_54_15));  SNK_CHECK(54);
                     snk_h_comp_54_15.append(item_1);
                 }
             }
-            snakehead::store(mine->value,
-                             snakehead::stored<snakehead::list<Item*>>(mine, snk_h_comp_54_15));
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::store(mine->value, snakehead::stored<snakehead::list<Item*>>(mine,
+                    snk_h_comp_54_15));  SNK_DROP(snk_h_comp_54_15);
             snakehead::load(shelf->lists).clear();
             // L56: mine.sort(key=lambda x: publishes(shelf, mine, x))
-            snakehead::list<Item*> snk_u_1 = snakehead::load(mine->value);
-            snakehead::shadow::root<7>(snk_roots_, snk_u_1);
+            snakehead::list<Item*> snk_u_1 = snakehead::load(mine->value);  SNK_KEEP(snk_u_1);
             snakehead::fn<snakehead::Int(Item*)> snk_u_2 = lambda_closure_1{shelf, mine};
-            snk_u_1.sort_by(snk_u_2, false);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(56);
-            ::snk::threads_sort::churn(200);
-            SNK_CHECK(57);
+            snk_u_1.sort_by(snk_u_2, false);  SNK_DROP(snk_u_1); SNK_CHECK(56);
+            ::snk::threads_sort::churn(200);  SNK_CHECK(57);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(53);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(53);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {
-                snakehead::shadow::safe_point();
-                snakehead::list<Item*> snk_h_comp_54_15;
-                snakehead::shadow::root<6>(snk_roots_, snk_h_comp_54_15);
-                for (std::int64_t snk_h_v_i_54_15 = 0; snk_h_v_i_54_15 < 40; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(54);
-                    const std::int64_t snk_h_v_i_54_15_end_1 = snakehead::range_block_end(snk_h_v_i_54_15,
-                                                                                          40, 1);
-                    for (; snk_h_v_i_54_15 < snk_h_v_i_54_15_end_1; snk_h_v_i_54_15++) {
-                        snakehead::shadow::safe_point();
+            for (; _ < _end_1; _++) {  SNK_GC();
+                snakehead::list<Item*> snk_h_comp_54_15;  SNK_KEEP(snk_h_comp_54_15);
+                for (std::int64_t snk_h_v_i_54_15 = 0; snk_h_v_i_54_15 < 40; ) {  SNK_GC_POLL(54);
+                    const std::int64_t snk_h_v_i_54_15_end_1 =
+                            snakehead::range_block_end(snk_h_v_i_54_15, 40, 1);
+                    for (; snk_h_v_i_54_15 < snk_h_v_i_54_15_end_1; snk_h_v_i_54_15++) {  SNK_GC();
                         // L54: [Item(i) for i in range(40)]
                         Item* item_2 = snakehead::init_rooted(snakehead::make<Item>(),
-                                                              snakehead::small(snk_h_v_i_54_15));
-                        SNK_CHECK(54);
+                                snakehead::small(snk_h_v_i_54_15));  SNK_CHECK(54);
                         snk_h_comp_54_15.append(item_2);
                     }
                 }
                 snakehead::store(mine->value,
-                                 snakehead::stored<snakehead::list<Item*>>(mine, snk_h_comp_54_15));
-                snakehead::shadow::unroot<6>(snk_roots_);
+                        snakehead::stored<snakehead::list<Item*>>(mine, snk_h_comp_54_15));
+                        SNK_DROP(snk_h_comp_54_15);
                 snakehead::load(shelf->lists).clear();
                 // L56: mine.sort(key=lambda x: publishes(shelf, mine, x))
-                snakehead::list<Item*> snk_u = snakehead::load(mine->value);
-                snakehead::shadow::root<8>(snk_roots_, snk_u);
+                snakehead::list<Item*> snk_u = snakehead::load(mine->value);  SNK_KEEP(snk_u);
                 snakehead::fn<snakehead::Int(Item*)> snk_u_3 = lambda_closure_1{shelf, mine};
-                snk_u.sort_by(snk_u_3, false);
-                snakehead::shadow::unroot<8>(snk_roots_);
-                SNK_CHECK(56);
-                ::snk::threads_sort::churn(200);
-                SNK_CHECK(57);
+                snk_u.sort_by(snk_u_3, false);  SNK_DROP(snk_u); SNK_CHECK(56);
+                ::snk::threads_sort::churn(200);  SNK_CHECK(57);
             }
         }
     }
@@ -471,228 +318,163 @@ void own(Shelf* shelf, snakehead::Int rounds)
 // L60: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "threads_sort.py", 60};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Shelf>, Shelf*, snakehead::list<Item*>,
-              ::snk::threading::Lock*, snakehead::list<snakehead::Int>,
-              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
-              snakehead::list<::snk::threading::Thread*>,
-              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
-              snakehead::shadow::ErasedWide, Item*, snakehead::str, Shelf*, snakehead::fn<void()>,
-              snakehead::list<Item*>, snakehead::Int, snakehead::str, snakehead::str, Item*,
-              snakehead::str);
-    snakehead::stack<Shelf> shelf_obj;
-    snakehead::shadow::root<0>(snk_roots_, shelf_obj);
-    Shelf* shelf = snakehead::init_rooted(shelf_obj.make());
-    snakehead::shadow::root<1>(snk_roots_, shelf);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
-    snakehead::list<Item*> snk_h_comp_62_18;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_62_18);
-    for (std::int64_t snk_h_v_i_62_18 = 0; snk_h_v_i_62_18 < 200; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(62);
-        const std::int64_t snk_h_v_i_62_18_end_1 = snakehead::range_block_end(snk_h_v_i_62_18, 200,
-                                                                              1);
-        for (; snk_h_v_i_62_18 < snk_h_v_i_62_18_end_1; snk_h_v_i_62_18++) {
-            snakehead::shadow::safe_point();
+    SNK_DEF("main", 60, void);
+    SNK_ROOTS((snakehead::stack<Shelf>) shelf_obj, (Shelf*) shelf,
+            (snakehead::list<Item*>) snk_h_comp_62_18, (::snk::threading::Lock*) lock,
+            (snakehead::list<snakehead::Int>) out_,
+            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_65_9,
+            (snakehead::fn<void()>) _call2_1, (snakehead::list<::snk::threading::Thread*>) ts,
+            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_66_10,
+            (snakehead::fn<void()>) _call4_1, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            (snakehead::shadow::ErasedWide) snk_held_4, (Item*) snk_h_v_x_71_15,
+            (snakehead::str) tmp_1, (Shelf*) other, (snakehead::fn<void()>) _call2_2,
+            (snakehead::list<Item*>) last, (snakehead::Int) snk_u, (snakehead::str) snk_u_1,
+            (snakehead::str) snk_u_2, (Item*) snk_h_v_x_80_50, (snakehead::str) tmp_2);
+
+    snakehead::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    Shelf* shelf = snakehead::init_rooted(shelf_obj.make());  SNK_KEEP(shelf); SNK_CHECK_GC(61);
+    snakehead::list<Item*> snk_h_comp_62_18;  SNK_KEEP(snk_h_comp_62_18);
+    for (std::int64_t snk_h_v_i_62_18 = 0; snk_h_v_i_62_18 < 200; ) {  SNK_GC_POLL(62);
+        const std::int64_t snk_h_v_i_62_18_end_1 =
+                snakehead::range_block_end(snk_h_v_i_62_18, 200, 1);
+        for (; snk_h_v_i_62_18 < snk_h_v_i_62_18_end_1; snk_h_v_i_62_18++) {  SNK_GC();
             // L62: [Item(i) for i in range(200)]
             Item* item_1 = snakehead::init_rooted(snakehead::make<Item>(),
-                                                  snakehead::small(snk_h_v_i_62_18));
-            SNK_CHECK(62);
+                    snakehead::small(snk_h_v_i_62_18));  SNK_CHECK(62);
             snk_h_comp_62_18.append(item_1);
         }
     }
     snakehead::store(shelf, shelf->items,
-                     snakehead::stored<snakehead::list<Item*>>(shelf, snk_h_comp_62_18));
-    snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::stored<snakehead::list<Item*>>(shelf, snk_h_comp_62_18));
+            SNK_DROP(snk_h_comp_62_18);
     ::snk::threading::Lock* lock = snakehead::init(snakehead::make<::snk::threading::Lock>());
-    snakehead::shadow::root<3>(snk_roots_, lock);
-    snakehead::list<snakehead::Int> out_;
-    snakehead::shadow::root<4>(snk_roots_, out_);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_65_9;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_65_9);
-    for (std::int64_t snk_h_v_ZuZu65_9 = 0; snk_h_v_ZuZu65_9 < 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(65);
-        const std::int64_t snk_h_v_ZuZu65_9_end_1 = snakehead::range_block_end(snk_h_v_ZuZu65_9, 2,
-                                                                               1);
-        for (; snk_h_v_ZuZu65_9 < snk_h_v_ZuZu65_9_end_1; snk_h_v_ZuZu65_9++) {
-            snakehead::shadow::safe_point();
+            SNK_KEEP(lock);
+    snakehead::list<snakehead::Int> out_;  SNK_KEEP(out_);
+    snakehead::list<::snk::threading::Thread*> snk_h_comp_65_9;  SNK_KEEP(snk_h_comp_65_9);
+    for (std::int64_t snk_h_v_ZuZu65_9 = 0; snk_h_v_ZuZu65_9 < 2; ) {  SNK_GC_POLL(65);
+        const std::int64_t snk_h_v_ZuZu65_9_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu65_9, 2, 1);
+        for (; snk_h_v_ZuZu65_9 < snk_h_v_ZuZu65_9_end_1; snk_h_v_ZuZu65_9++) {  SNK_GC();
             // L65: [Thread(target=sorts, args=(shelf.items, 60)) for _ in range(2)]
-            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<snakehead::list<Item*>, snakehead::Int>(::snk::threads_sort::sorts,
-                                                                                                              snakehead::load(shelf->items),
-                                                                                                              60);
-            snakehead::shadow::root<6>(snk_roots_, _call2_1);
-            ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        _call2_1,
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        "sorts");
-            snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(65);
+            snakehead::fn<void()> _call2_1 =
+                    ::snk::threading::_call2<snakehead::list<Item*>, snakehead::Int>(
+                    ::snk::threads_sort::sorts, snakehead::load(shelf->items), 60);
+                    SNK_KEEP(_call2_1);
+            ::snk::threading::Thread* thread_1 =
+                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "sorts");
+                    SNK_DROP(_call2_1); SNK_CHECK(65);
             snk_h_comp_65_9.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_65_9;
-    snakehead::shadow::root<7>(snk_roots_, ts);
-    snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_KEEP(ts); SNK_DROP(snk_h_comp_65_9);
     // L66: ts += [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_66_10;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_66_10);
-    for (std::int64_t snk_h_v_ZuZu66_10 = 0; snk_h_v_ZuZu66_10 < 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(66);
-        const std::int64_t snk_h_v_ZuZu66_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu66_10,
-                                                                                2, 1);
-        for (; snk_h_v_ZuZu66_10 < snk_h_v_ZuZu66_10_end_1; snk_h_v_ZuZu66_10++) {
-            snakehead::shadow::safe_point();
+    snakehead::list<::snk::threading::Thread*> snk_h_comp_66_10;  SNK_KEEP(snk_h_comp_66_10);
+    for (std::int64_t snk_h_v_ZuZu66_10 = 0; snk_h_v_ZuZu66_10 < 2; ) {  SNK_GC_POLL(66);
+        const std::int64_t snk_h_v_ZuZu66_10_end_1 =
+                snakehead::range_block_end(snk_h_v_ZuZu66_10, 2, 1);
+        for (; snk_h_v_ZuZu66_10 < snk_h_v_ZuZu66_10_end_1; snk_h_v_ZuZu66_10++) {  SNK_GC();
             // L66: [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
-            snakehead::fn<void()> _call4_1 = ::snk::threading::_call4<snakehead::list<Item*>, snakehead::Int, ::snk::threading::Lock*, snakehead::list<snakehead::Int>>(::snk::threads_sort::reads,
-                                                                                                                                                                        snakehead::load(shelf->items),
-                                                                                                                                                                        60,
-                                                                                                                                                                        lock,
-                                                                                                                                                                        out_);
-            snakehead::shadow::root<9>(snk_roots_, _call4_1);
-            ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        _call4_1,
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        "reads");
-            snakehead::shadow::unroot<9>(snk_roots_);
-            SNK_CHECK(66);
+            snakehead::fn<void()> _call4_1 =
+                    ::snk::threading::_call4<snakehead::list<Item*>, snakehead::Int,
+                    ::snk::threading::Lock*,
+                    snakehead::list<snakehead::Int>>(::snk::threads_sort::reads,
+                    snakehead::load(shelf->items), 60, lock, out_);  SNK_KEEP(_call4_1);
+            ::snk::threading::Thread* thread_2 =
+                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_1,
+                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "reads");
+                    SNK_DROP(_call4_1); SNK_CHECK(66);
             snk_h_comp_66_10.append(thread_2);
         }
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::root<7>(snk_roots_, ts += snk_h_comp_66_10);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::safe_point();
+            SNK_DROP(lock);
+    ts += snk_h_comp_66_10;  SNK_KEEP(ts); SNK_DROP(snk_h_comp_66_10); SNK_GC();
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<11>(snk_roots_, t_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<10>(snk_roots_, t = t_item_1);
-        SNK_SAFEPOINT(67);
-        t->start();
-        SNK_CHECK(68);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+        t = t_item_1;  SNK_KEEP(t); SNK_POLL(67);
+        t->start();  SNK_CHECK(68);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<12>(snk_roots_, t_item_2);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<10>(snk_roots_, t = t_item_2);
-        SNK_SAFEPOINT(69);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(70);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+        t = t_item_2;  SNK_KEEP(t); SNK_POLL(69);
+        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(70);
     }
-    snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_DROP(ts);
     // L71: print(out, all(x.word == f"w{x.n}" for x in shelf.items))
     bool snk_h_comp_71_15 = true;
     {
-        auto snk_held_4 = snakehead::load(shelf->items);
-        snakehead::shadow::root<13>(snk_roots_, snk_held_4);
-        for (Item* snk_h_v_x_71_15 : snk_held_4) {
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_71_15);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(71);
+        auto snk_held_4 = snakehead::load(shelf->items);  SNK_KEEP(snk_held_4);
+        for (Item* snk_h_v_x_71_15 : snk_held_4) {  SNK_KEEP(snk_h_v_x_71_15); SNK_GC_POLL(71);
             // L71: all(x.word == f"w{x.n}" for x in shelf.items))
-            snakehead::str tmp_1 = snakehead::load(snk_h_v_x_71_15->word);
-            snakehead::shadow::root<15>(snk_roots_, tmp_1);
+            snakehead::str tmp_1 = snakehead::load(snk_h_v_x_71_15->word);  SNK_KEEP(tmp_1);
             snakehead::str value_1 = snakehead::format("w", snakehead::load(snk_h_v_x_71_15->n));
-            SNK_CHECK(71);
+                    SNK_CHECK(71);
             if (!(tmp_1 == value_1)) {
                 snk_h_comp_71_15 = false;
                 break;
             }
-            snakehead::shadow::unroot<15>(snk_roots_);
+                    SNK_DROP(tmp_1);
         }
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::print(out_, snk_h_comp_71_15);
-    snakehead::shadow::root<4>(snk_roots_, out_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
+            SNK_DROP(shelf);
+    snakehead::print(out_, snk_h_comp_71_15);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(71);
+
     Shelf* other = snakehead::init_rooted(snakehead::make<Shelf>());
-    snakehead::shadow::root<16>(snk_roots_, other);
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(other); SNK_CHECK_GC(73);
     // L74: t = Thread(target=own, args=(other, 20))
-    snakehead::fn<void()> _call2_2 = ::snk::threading::_call2<Shelf*, snakehead::Int>(::snk::threads_sort::own,
-                                                                                      other, 20);
-    snakehead::shadow::root<17>(snk_roots_, _call2_2);
-    snakehead::shadow::root<10>(snk_roots_,
-                                t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_2, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "own"));
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(74);
-    snakehead::shadow::safe_point();
-    t->start();
-    SNK_CHECK(75);
-    ::snk::threads_sort::churn(20000);
-    SNK_CHECK(76);
+    snakehead::fn<void()> _call2_2 =
+            ::snk::threading::_call2<Shelf*, snakehead::Int>(::snk::threads_sort::own, other, 20);
+            SNK_KEEP(_call2_2);
+    t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_2,
+            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "own");
+            SNK_KEEP(t); SNK_DROP(_call2_2); SNK_CHECK_GC(74);
+    t->start();  SNK_CHECK(75);
+    ::snk::threads_sort::churn(20000);  SNK_CHECK(76);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(77);
-    ::snk::threads_sort::churn(20000);
-    SNK_CHECK(78);
+            SNK_DROP(t); SNK_CHECK(77);
+    ::snk::threads_sort::churn(20000);  SNK_CHECK(78);
     // L79: last = other.lists[0]
     snakehead::list<Item*> item_2 = snakehead::unfilled<snakehead::list<Item*>>();
-    SNK_REQUIRE(snakehead::load(other->lists).item(0, item_2), 79);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::list<Item*> last = item_2;
-    snakehead::shadow::root<18>(snk_roots_, last);
+    SNK_REQUIRE(snakehead::load(other->lists).item(0, item_2), 79);  SNK_DROP(other);
+    snakehead::list<Item*> last = item_2;  SNK_KEEP(last);
     // L80: print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
-    snakehead::Int snk_u = snakehead::len(last);
-    snakehead::shadow::root<19>(snk_roots_, snk_u);
+    snakehead::Int snk_u = snakehead::len(last);  SNK_KEEP(snk_u);
     Item* item_3 = nullptr;
     SNK_REQUIRE(last.item(0, item_3), 80);
-    snakehead::str snk_u_1 = snakehead::load(item_3->word);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_1);
+    snakehead::str snk_u_1 = snakehead::load(item_3->word);  SNK_KEEP(snk_u_1);
     Item* item_4 = nullptr;
     SNK_REQUIRE(last.item(-1, item_4), 80);
-    snakehead::str snk_u_2 = snakehead::load(item_4->word);
-    snakehead::shadow::root<21>(snk_roots_, snk_u_2);
+    snakehead::str snk_u_2 = snakehead::load(item_4->word);  SNK_KEEP(snk_u_2);
     bool snk_h_comp_80_50 = true;
     const bool last_own_1 = last.unshared();
     for (Item* snk_h_v_x_80_50 : last.each_asked(last_own_1)) {
-        snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_80_50);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(80);
+                SNK_KEEP(snk_h_v_x_80_50); SNK_GC_POLL(80);
         // L80: all(x.word == f"w{x.n}" for x in last))
-        snakehead::str tmp_2 = snakehead::load(snk_h_v_x_80_50->word);
-        snakehead::shadow::root<23>(snk_roots_, tmp_2);
+        snakehead::str tmp_2 = snakehead::load(snk_h_v_x_80_50->word);  SNK_KEEP(tmp_2);
         snakehead::str value_2 = snakehead::format("w", snakehead::load(snk_h_v_x_80_50->n));
-        SNK_CHECK(80);
+                SNK_CHECK(80);
         if (!(tmp_2 == value_2)) {
             snk_h_comp_80_50 = false;
             break;
         }
-        snakehead::shadow::unroot<23>(snk_roots_);
+                SNK_DROP(tmp_2);
     }
-    snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_DROP(last);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_h_comp_80_50);
-    snakehead::shadow::root<19>(snk_roots_, snk_u);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<21>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(80);
 }
 
 // threads_sort.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "threads_sort.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::threading::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::threading::snk_h_init();  SNK_GC();
 }
 
-// The module's initialisation (threads_sort.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_sort.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
     static constinit snakehead::threading::Import snk_h_done;
@@ -707,10 +489,38 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::threads_sort::snk_h_init();
-    SNK_CHECK(60);
-    ::snk::threads_sort::main();
-    SNK_CHECK(84);
+
+    ::snk::threads_sort::snk_h_init();  SNK_CHECK(60);
+    ::snk::threads_sort::main();  SNK_CHECK(84);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Item::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->word);
+}
+
+SNK_CLASS_TABLES(Item, "Item", "__main__");
+
+void Shelf::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->items);
+    snakehead::trace(t, this->lists);
+}
+
+SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");
+
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->i);
+}
+
+void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->shelf);
+    snakehead::trace(t, this->mine);
 }
 
 }  // namespace snk::threads_sort

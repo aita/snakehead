@@ -22,6 +22,8 @@
 
 namespace snk::tables {
 
+inline constexpr const char* snk_file_ = "tables.py";
+
 // L14: @dataclass(frozen=True)
 // L15: class Vec:
 struct Vec {
@@ -49,8 +51,10 @@ inline Vec ORIGIN{};
 inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
 inline std::pair<snakehead::Int, snakehead::Int> SIZES{};
 inline double SCALE{};
-inline snakehead::dict<snakehead::str, snakehead::Int> LOOKUP = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> _hidden = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::Int> LOOKUP =
+        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> _hidden =
+        snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::Int START{};
 
 // L37: def area() -> int:
@@ -76,7 +80,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 // tables.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tables.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tables.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L47: def main() -> None:
