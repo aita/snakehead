@@ -205,7 +205,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
   made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
-  until `share()` promoted what it holds.
+  until `share()` promoted what it holds. (A host that calls it says `build(host_shares=True)`: SPEC.md 9.3 rule 1.)
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
@@ -336,11 +336,11 @@ The five loads of `bench/host_frames`, time of a frame against the same load wit
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
-| `+started`: another thread was started and has ended | 1.03 | 1.10 | 1.02 | 0.92 | 1.10 |
-| `+held`: a second thread was given all the data and has read it | 1.53 | 1.16 | 3.77 | 3.78 | 1.97 |
+| nothing shared | 1.01 | 1.01 | 0.96 | 0.95 | 1.04 |
+| `+held`: a second thread was given all the data, has read it and has ended | 1.42 | 1.20 | 1.58 | 3.12 | 1.70 |
 
-So data that no other thread reaches costs little, and what a container's operation costs is the lock and the atomic accesses
-of a shared one. Counted in instructions: docs/design/threads-gc.md, section 9.
+So data that no other thread reaches costs next to nothing. Shared data costs its lookups, and an object made in each frame that goes into
+a shared container costs most (churn). While a second thread is alive each change of a shared container takes its lock as well: some 20 ns. Counted in instructions: docs/design/threads-gc.md, section 9.
 
 #### A shadow stack, measured
 

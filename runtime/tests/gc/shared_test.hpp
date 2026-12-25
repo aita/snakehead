@@ -35,6 +35,7 @@ struct Thing : Object {
     static const Type data;       /* promoted when a shared object refers to it */
     static const Type node;       /* region-bound */
     static const Type finalized;  /* data, counted when finalized */
+    static const Type plain;      /* data that refers to nothing: its fields stay null */
     Slot<Object> f[FIELDS];
     std::uint64_t magic = MAGIC;
     std::uint64_t serial = 0;
@@ -58,6 +59,7 @@ inline void finalize_thing(Object *o) noexcept
 inline const Type Thing::data{sizeof(Thing), &trace_thing};
 inline const Type Thing::node{sizeof(Thing), &trace_thing, nullptr, false, 0, nullptr, nullptr, true};
 inline const Type Thing::finalized{sizeof(Thing), &trace_thing, &finalize_thing};
+inline const Type Thing::plain{sizeof(Thing), nullptr};
 
 inline Thing *construct(void *p, const Type *type) noexcept
 {
@@ -275,6 +277,14 @@ struct Mutant {
     Mutant &operator=(const Mutant &) = delete;
 
     int outer_a, outer_b;
+};
+
+/* Says that one thread is left while it lives (snakehead::gc::one_thread_left()), as it is in a test that starts none. */
+struct OneThread {
+    explicit OneThread(bool one) noexcept { snakehead::gc::several_threads_are(!one); }
+    ~OneThread() noexcept { snakehead::gc::several_threads_are(true); }
+    OneThread(const OneThread &) = delete;
+    OneThread &operator=(const OneThread &) = delete;
 };
 
 /* Declared first in a test: when the test's regions have ended, runs shared

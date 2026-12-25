@@ -133,6 +133,7 @@ struct World {
     std::condition_variable resumed;   // the stop is over
     Record* first = nullptr;
     std::uint32_t threads = 0;         // in the list
+    bool others = false;               // a host's threads may be there as well, which are in no list
     std::atomic<bool> stopping{false};   // (written under the lock)
     bool withdrawn = false;
     PauseStats stats;
@@ -177,7 +178,8 @@ void link(World& w, Record* r)
     if (w.first != nullptr)
         w.first->prev = r;
     w.first = r;
-    ++w.threads;
+    if (++w.threads > 1)
+        snakehead::gc::several_threads_are(true);
 }
 
 void unlink(World& w, Record* r)
@@ -186,7 +188,8 @@ void unlink(World& w, Record* r)
     if (r->next != nullptr)
         r->next->prev = r->prev;
     r->prev = r->next = nullptr;
-    --w.threads;
+    if (--w.threads <= 1 && !w.others)
+        snakehead::gc::several_threads_are(false);
 }
 
 // The two ends of a wait take the lock only while a stop or a claim is under way: a call of C that takes a few
@@ -1093,6 +1096,15 @@ bool detail::acquire(Word& w, bool blocking, double timeout, bool interruptible)
         return true;
     if (!blocking)
         return false;
+    // What most programs do under a Lock takes less time than to sleep and be woken: a few looks first, some
+    // four microseconds in all, each after twice the wait of the one before. (Still running: a stop asked for ends it.)
+    for (int waits = 1; waits <= 32 && !stop_wanted(); waits *= 2) {
+        for (int i = 0; i < waits; ++i)
+            spin_pause();
+        was = w.load(std::memory_order_relaxed);
+        if (was == int_word(0) && w.compare_exchange_strong(was, held, std::memory_order_acquire, std::memory_order_relaxed))
+            return true;
+    }
     Clock::time_point deadline;
     const bool timed = deadline_after(timeout, deadline);
     Woken how = Woken::woken;
@@ -1231,6 +1243,20 @@ void read_again_after(int tries) noexcept
 }
 
 void lock_wake(std::atomic<LockWord>& b) noexcept { threading::unpark(&b, false); }
+
+void others_come() noexcept
+{
+    threading::World& w = threading::world();
+    std::lock_guard<std::mutex> hold(w.lock);
+    w.others = true;
+    snakehead::gc::several_threads_are(true);
+}
+bool others_came() noexcept
+{
+    threading::World& w = threading::world();
+    std::lock_guard<std::mutex> hold(w.lock);
+    return w.others;
+}
 
 std::atomic<LockWord>& global_lock(const void* p) noexcept
 {

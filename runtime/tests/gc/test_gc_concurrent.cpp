@@ -468,7 +468,7 @@ void give(Random &r, Object *holder, Object *value) noexcept
 {
     if (holder->type == &Bag::info)
         append(static_cast<Bag *>(holder), value);
-    else
+    else if (holder->type != &Thing::plain)
         put(static_cast<Thing *>(holder), static_cast<int>(r.below(FIELDS)), value);
 }
 
@@ -481,12 +481,14 @@ bool episode(std::uint64_t seed) noexcept
     constexpr std::size_t n = 3, held = 3;
     World w(n);
     Random r{seed * 0x9e3779b97f4a7c15ULL + 1};
+    const OneThread alone(seed % 2 != 0);
+    const auto one = [&r] { return make(r.below(4) == 0 ? &Thing::plain : &Thing::data); };
     for (std::size_t i = 0; i < n; ++i)
         w[i].in([&] {
             w[i].locals.assign(held, nullptr);
             std::vector<Object *> made;
             for (int k = 0; k < 14; ++k) {
-                Object *o = r.below(3) == 0 ? static_cast<Object *>(make_bag()) : make();
+                Object *o = r.below(3) == 0 ? static_cast<Object *>(make_bag()) : one();
                 for (int e = 0; k != 0 && e < 3; ++e)
                     give(r, o, made[r.below(made.size())]);
                 made.push_back(o);
@@ -540,7 +542,7 @@ bool episode(std::uint64_t seed) noexcept
             break;
         }
         case 8:
-            hand = r.below(4) == 0 ? static_cast<Object *>(make_bag()) : make();
+            hand = r.below(4) == 0 ? static_cast<Object *>(make_bag()) : one();
             break;
         case 9:
             if (hand == nullptr || hand->type != &Thing::node)
@@ -555,9 +557,9 @@ bool episode(std::uint64_t seed) noexcept
             if (r.below(3) != 0) {
                 turn(b);
             } else {
-                Object *const one = b->count != 0 ? b->items[r.below(b->count)] : nullptr;
-                if (one != nullptr && gc::load_check(one) == Access::ok)
-                    hand = one;
+                Object *const kept = b->count != 0 ? b->items[r.below(b->count)] : nullptr;
+                if (kept != nullptr && gc::load_check(kept) == Access::ok)
+                    hand = kept;
                 empty(b);
             }
             break;
