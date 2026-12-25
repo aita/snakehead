@@ -426,9 +426,10 @@ SNAKEHEAD_INLINE str& operator*=(str& s, Int times)
 str repr(const str& s);
 
 // A type object (type(x), a class named as a value) as script code reads it: __name__,
-// __qualname__ (the same: classes do not nest), __module__, and str() and repr() as CPython
+// __qualname__, __module__, and str() and repr() as CPython
 // writes them: <class 'int'>, <class '__main__.Shape'>, <enum 'Color'>.
 str type_attr_name(const Descriptor* d);
+str type_attr_qualname(const Descriptor* d);
 str type_attr_module(const Descriptor* d);
 str type_repr(const Descriptor* d);
 // A type form that is no class (list[int], int | None), as typing.get_type_hints gives it: a

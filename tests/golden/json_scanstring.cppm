@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::json_scanstring {
 
 // L8: def at(s, n):
-void at(snakehead::Any s, snakehead::Any n);
+void at(snakehead::str s, snakehead::Any n);
 
 // L16: def main():
 void main();

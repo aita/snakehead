@@ -719,8 +719,13 @@ aliases too (`P = Dot | shapes.Circle`: `Front.imported_aliases`, `tests/modules
 Anything else is a module variable; to make an alias of a class another module defines, alone,
 annotate it with `TypeAlias`. An alias is not a
 value: `Target()` is a compile-time error (call the class itself). Another module imports one
-as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
-parsed yet.
+as any name (`from shapes import Vec`).
+
+`type Name = T` (Python 3.12, PEP 695) is the same alias, whose `T` may name classes and aliases below it, as CPython
+reads it only where it is asked for. It stands at the top of a module, in typed and in dynamic code and at the REPL. The tree holds it as
+`Name: TypeAlias = T` with a place of its own (`Ast.type_statement`). Not yet: type parameters (`type Pair[T] = ...`), a recursive
+one, one inside a function, a class or a block. Tests: `tests/cases/type_statement.py`, `tests/modules/typestmt`,
+`tests/rejects/type_statement_*.py`.
 
 ## match statements
 
@@ -929,6 +934,9 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `__init__` declares the fields), `super().__init__`, function values (a placeholder type per
   function, a lambda or a nested `def`, each call an instance) and generators (their yields)
   go the same way. The roots are the templates whose parameters are all written (`main`).
+  A root that reads a field of a class nothing has made yet (its `__init__`'s parameters, and so
+  the field's type, are filled by a call in a module checked later, or in `main`) is put off to the end
+  of the run (`Implicit.postponed`); it is an error only where no call of the program makes the class.
   A call is typed by its instance's own result, narrower than the signature that joins every
   call's (`to_base(Sub())` is a `Sub` where `to_base(None)` makes the result `Sub | None`), so
   an inference run does not reject `x is None` of a value that is never None: the final check,
@@ -1108,7 +1116,7 @@ when every field is a value, an immutable heap object otherwise. It adds a tuple
 A NamedTuple where a plain tuple is expected is rejected although mypy allows it: CPython
 keeps the object a NamedTuple, which prints as one, where a compiled `std::pair` would print
 as `(1, 2)`. Not yet: `_asdict`, `_make`, `_fields`, iteration, slicing, sorting a list of
-them, inheritance.
+them, inheritance. `Point = NamedTuple("Point", [("x", int)])` is written as the class (`Syntax.Typing_forms`).
 
 ### TypedDict
 
@@ -1130,8 +1138,12 @@ CPython's dict keeps and prints.
   compares as dicts (the same keys, equal values).
 
 Not yet: other dict methods (`keys()`, `items()`, `update()`...), iteration, a TypedDict where
-a `dict` or `Mapping` is expected (mypy rejects the first), the functional syntax,
-inheritance.
+a `dict` or `Mapping` is expected (mypy rejects the first).
+
+`Movie = TypedDict("Movie", {"title": str}, total=False)` is written as the class, and so is a TypedDict below others of
+its module, `class More(Movie, total=False)`, with the keys of all of them in CPython's order, each as required as where it
+was written (`Syntax.Typing_forms`). Not yet: a key that is no name, one below a TypedDict of another module, and a `More`
+where a `Movie` is expected.
 
 ### Literal
 
@@ -1145,7 +1157,11 @@ A local of a Literal type, or of an Enum type (an Enum is the Literal of its mem
 reads it), narrows by `x == v`, `x is Member`, `x in (a, b)` (a tuple of constants, which
 compiles as `x == a or x == b`) and, where it does not hold, `x not in (a, b)`. `assert_never(x)`
 accepts a value with nothing left and is an AssertionError fault if it ever runs; the
-definite-return check takes it as the end of the path. `match` is not in the subset yet.
+definite-return check takes it as the end of the path. So has a union, a `T | None` or an object
+nothing left once `isinstance()`, `is None` or the cases of a `match` have tested each type it may be of
+(`Narrow.nothing_left`); a case counts where its pattern takes every object of the class: `case Rect(w, h):`, `case
+Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: a bool
+tested against True and False, and the names of `match a, b:`.
 
 A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
 and `in` a tuple of constants (with its `else`), as a local does (item 3); `not in`
@@ -1210,6 +1226,56 @@ Not yet: a Literal in a union with other types (`Literal["a"] | None`), `Literal
 mixed types, a `match` on a field (its subject is a hidden local, which narrows; the field does
 not), a read after an `if`/`elif` chain whose branches that leave narrow it to one value (a
 local's narrowing does not get there either).
+
+### NewType
+
+`UserId = NewType("UserId", int)` is a type of its own, over int, float, str or bytes, and its base when the program runs: no
+wrapper, `type(u)` is `int`, `repr()` the base's. An int is no `UserId` (`UserId(3)` is), a `UserId` is an int, and what
+arithmetic gives is an int, as mypy has it. The compiler holds it as a Literal type of the base whose one value stands for the
+name (`Hir.is_new_type`, `Syntax.New_types`), so the back ends see the base alone. Not yet: over a class or a container, over
+another NewType, given as a function (`map(UserId, xs)`), in a union with its base. Tests: `tests/cases/new_types.py`.
+
+### Generics as before Python 3.12
+
+`T = TypeVar("T")` (with `bound=` or a list of types), `P = ParamSpec("P")`, `Generic[T]` and `AnyStr` are written as the type
+parameters `def f[T]` and `class C[T]` before the module is checked (`Syntax.Old_generics`). A TypeVar is of its own module: one
+imported from another is an error. Not yet: `default=`, `TypeVarTuple`, `Protocol[T]`. Tests: `tests/cases/typevar_generics.py`.
+
+### Smaller names of typing and types
+
+`List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` and `Text` are the built-in types; a `LiteralString` is a str; `NoneType` is
+None's, in an annotation and in `isinstance()`, which takes a union too (`isinstance(x, int | None)`). A function whose result is
+`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. `assert_type(x, T)` is
+`x`, and `ReadOnly[T]` a `T`: whether they hold, a type checker says. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
+`tests/cases/typing_names.py`.
+
+A parameter of `SupportsInt` or `SupportsFloat` is one of a type parameter `T: Numeric` (typed modules; not of `__init__` and
+other special methods, and without a default), so a call gives it an int, a float, a fixed-width number, a Decimal or a Fraction, and no
+object of a class with an `__int__` or a `__float__`. `SupportsIndex` is an int, `SupportsAbs[int]` an int and
+`SupportsAbs[float]` a float. Tests: `tests/cases/typing_forms.py`.
+
+### What there is of typing, by name
+
+Of CPython 3.14's `typing`, `types` and `collections.abc` and the syntax for types. A name that is refused is an error when
+compiling, which says what to write where there is something; none is accepted and then ignored where that would change what a
+program prints.
+
+| | works | refused |
+|---|---|---|
+| Special types | `Any`, `Annotated`, `Optional`, `Union`, `A \| B`, `Literal`, `LiteralString`, `Never`, `NoReturn`, `Self`, `Text`, `AnyStr`, `None`, `NoneType`, `TracebackType` | `EllipsisType` |
+| Old names | `List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` | `Deque`, `DefaultDict`, `OrderedDict`, `Counter`, `ChainMap` (`collections` has them) |
+| Declarations | `Final`, `ClassVar`, `final`, `override`, `overload`, `TypeAlias`, `type X = ...`, `NewType` over int, float, str and bytes | `type X[T] = ...`, a recursive alias, `NewType` over a class or a container, `no_type_check`, `dataclass_transform` |
+| Type parameters | `def f[T]`, `class C[T]`, bounds, lists of types, `[**P]`, `TypeVar`, `ParamSpec`, `Generic` | a default (PEP 696), `*Ts`, `TypeVarTuple`, `Unpack`, `Concatenate`, an `R[int]` where an `R[float]` is expected, a call of a `type[T]` |
+| Callables, iterables | `Callable[[A], B]`, `Iterator`, `Iterable`, `Sequence`, `Mapping` (of a parameter), `Generator`, `Coroutine`, `Hashable` (a bound) | `Callable[..., R]`, `Sized`, `Buffer`, `Awaitable`, `AbstractContextManager`, `tuple[int, *tuple[str, ...]]`, `**kw: T` |
+| Protocols | methods, several bases, one as a bound, a parameter or a stored value | generic ones, properties, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
+| Numbers | `SupportsInt`, `SupportsFloat`, `SupportsAbs`, `SupportsIndex` (above) | |
+| Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
+| Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |
+| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already | `TypeGuard`, `TypeIs`, a `cast` that nothing shows to hold, `reveal_type` |
+| Types as values | `type[C]` of a class, `get_type_hints` of a dataclass | `get_origin`, `get_args`, `FunctionType`, `ModuleType`, `GenericAlias`, `UnionType`, `SimpleNamespace`, `MappingProxyType`, `new_class` |
+
+`assert_never(x)` is accepted where the tests before leave nothing of `x`: of a union, a `T | None`, a Literal, an Enum and a
+bool. After a `match a, b:` it is refused, as mypy refuses it but where the cases tell one of the two alone.
 
 ### Overloads
 

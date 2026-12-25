@@ -111,19 +111,13 @@ template <Sized2_protocol Sized2_extra> snakehead::Int measure(snakehead::list<S
     SNK_ENTER();
     // L32: return sum(x.size() for x in xs) + extra.size()
     snakehead::Int snk_h_sum_of_comp_32_14 = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(extra), snakehead::Int, Sized2*);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, extra);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_32_14);
     for (Sized2* snk_h_v_x_32_14 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_32_14);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, extra, snk_h_sum_of_comp_32_14, snk_h_v_x_32_14);
         SNK_SAFEPOINT(32);
         // L32: x.size() for x in xs) + extra.size()
         snakehead::Int size_1 = snk_h_v_x_32_14->size();
         SNK_CHECK(32);
-        snakehead::shadow::root<2>(snk_roots_,
-                                   snk_h_sum_of_comp_32_14 = snakehead::own::add<1>(snk_h_sum_of_comp_32_14, size_1));
+        snk_h_sum_of_comp_32_14 = snakehead::own::add<1>(snk_h_sum_of_comp_32_14, size_1);
     }
     snakehead::Int size_2 = extra->size();
     SNK_CHECK(32);

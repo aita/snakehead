@@ -165,6 +165,8 @@ template <class T> void Show<T>::show()
     static constexpr snakehead::Function fn_{"show", "generic_class_constrained.py", 58};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print(tag, x);
     snakehead::shadow::safe_point();
 }

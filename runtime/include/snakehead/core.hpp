@@ -207,6 +207,8 @@ namespace detail {
 // extension pointer is null: an engine type no binding exposes), or whose descriptor names
 // another type: stops the program (debug builds check it in descriptor_of).
 [[noreturn]] SNAKEHEAD_COLD void unseen_type(const snakehead::gc::Type* t);
+// The id of the type that a list of dynamic code has while typed code holds a copy of it (dynamic.hpp, lend)
+inline constexpr std::uint64_t lent_type = 0x6c656e74;
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
@@ -217,7 +219,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     const snakehead::gc::Type* t = o->type;
     const auto* d = static_cast<const Descriptor*>(t->extension);
 #if defined(SNAKEHEAD_DEBUG)
-    if (d == nullptr || d->type != t) [[unlikely]]
+    if (d == nullptr || (d->type != t && t->id != detail::lent_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;
@@ -252,7 +254,7 @@ SNAKEHEAD_INLINE bool is_subtype(const Descriptor* d, const Descriptor* c)
     return d == c || (c->depth < d->depth && d->display[c->depth] == c);
 }
 
-// __name__ (and __qualname__: classes do not nest) of a type: its name after the module's.
+// __name__ of a type: the last part of its name.
 constexpr const char* type_short_name(const Descriptor* d)
 {
     const char* n = d->name;
@@ -261,6 +263,20 @@ constexpr const char* type_short_name(const Descriptor* d)
             n = p + 1;
     return n;
 }
+// __qualname__ of a type: its name after the module's, `A.B` for a class defined inside another.
+constexpr const char* type_qual_name(const Descriptor* d)
+{
+    const char* const m = d->module;
+    if (m == nullptr)
+        return type_short_name(d);
+    if (d->kind == Kind::Enum || (m[0] == '_' && std::string_view(m) == "__main__"))   // (no module before it)
+        return d->name;
+    std::size_t i = 0;
+    while (m[i] != '\0' && d->name[i] == m[i])
+        ++i;
+    return m[i] == '\0' && d->name[i] == '.' ? d->name + i + 1 : type_short_name(d);
+}
+inline const char* type_qual_name(const snakehead::gc::Type* t) { return type_qual_name(static_cast<const Descriptor*>(t->extension)); }
 // of an object's type, as its header holds it (`type` in a generated method): its descriptor's
 inline const char* type_short_name(const snakehead::gc::Type* t) { return type_short_name(static_cast<const Descriptor*>(t->extension)); }
 // The tag of a dataclass's second constructor, which only sets its fields: the one a dataclass
@@ -2513,15 +2529,21 @@ bool param_eq(const T& a, const T& b)
 {
     if constexpr (std::is_pointer_v<T>) {
         using C = std::remove_pointer_t<T>;
-        const auto eq = [](auto* x, auto* y) { return x->eq_(y); };
-        if constexpr (!requires { a->eq_(b); })
+        // (an `other: Any` takes the operand boxed)
+        const auto eq = [](auto* x, auto* y) {
+            if constexpr (requires { x->eq_(y); })
+                return x->eq_(y);
+            else
+                return x->eq_(box(y));
+        };
+        if constexpr (!requires { a->eq_(b); } && !requires { a->eq_(box(b)); })
             return a == b;
         else if constexpr (requires { C::snk_eq_declines_; })
             return asked<false>(a, b, eq);
         else if constexpr (requires { C::snk_reflects_eq_; })
             return reflected(a, b, eq);
         else
-            return a->eq_(b);
+            return eq(a, b);
     } else if constexpr (requires { a.eq_(b); })
         return a.eq_(b);
     else
@@ -2533,6 +2555,8 @@ bool param_ne(const T& a, const T& b)
     if constexpr (std::is_pointer_v<T>) {
         if constexpr (requires { a->ne_(b); })
             return reflected(a, b, [](auto* x, auto* y) { return x->ne_(y); });
+        else if constexpr (requires { a->ne_(box(b)); })
+            return reflected(a, b, [](auto* x, auto* y) { return x->ne_(box(y)); });
         else
             return !param_eq<T>(a, b);
     } else if constexpr (requires { a.eq_(b); })
@@ -2968,6 +2992,53 @@ SNAKEHEAD_INLINE bool conforms(const U* o, const ProtocolTable& p)
 // while a mark is under way).
 template <class T>
 using member = snakehead::gc::Ref<T>;
+
+// The accessors of a field that may be unset, of an object read from a field (self.a.x)
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) get_field(const member<O>& o, A... at)
+{
+    return get_field(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) get_field_d(const member<O>& o, A... at)
+{
+    return get_field_d(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) set_field(const member<O>& o, A... at)
+{
+    return set_field(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE decltype(auto) touch_field(const member<O>& o, A... at)
+{
+    return touch_field(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE bool field_is_set(const member<O>& o, A... at)
+{
+    return field_is_set(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_INLINE bool field_is_readable(const member<O>& o, A... at)
+{
+    return field_is_readable(o.get(), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool field_set_ok(const member<O>& o, A... at)
+{
+    return field_set_ok(static_cast<const O*>(o.get()), at...);
+}
+template <class O, class... A>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool field_readable_ok(const member<O>& o, A... at)
+{
+    return field_readable_ok(static_cast<const O*>(o.get()), at...);
+}
+template <class V, class O, class... A>
+void store_set_field(V&& v, const member<O>& o, A... at)
+{
+    store_set_field(std::forward<V>(v), o.get(), at...);
+}
 
 // A field narrowed by `is not None`, read again where it is used: None by then (a call since
 // the test stored it). Passed on or stored, a TypeError (SPEC.md 4.3 row 11), "field 'n' of 'C':

@@ -234,6 +234,38 @@ def of_floats(text: str) -> str:
     return ast.unparse(ast.Module([*head, *body, normal, *main], [])).replace("self.module.", "statistics.")
 
 
+def of_argparse(text: str) -> str:
+    """test_argparse without its parser and help tests, which a metaclass makes, and without the
+    classes of two bases and the colour tests."""
+    tree = ast.parse(text)
+    dropped = {"ParserTestCase", "HelpTestCase", "bases", "eq_stdin", "eq_stdout", "eq_stderr", "eq_bstdin", "eq_bstdout", "eq_bstderr"}
+    kept: list[ast.stmt] = []
+    for s in tree.body:
+        if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id in dropped for t in s.targets):
+            continue
+        if isinstance(s, ast.ClassDef):
+            bases = [b.id for b in s.bases if isinstance(b, ast.Name)]
+            if (len(s.bases) > 1 or dropped & set(bases) or s.name in (
+                    "ParserTesterMetaclass", "TestHelpFormattingMetaclass", "StdIOBuffer", "StdStreamTest", "TestColorized",
+                    "StdStreamComparer")):
+                continue
+        if isinstance(s, ast.FunctionDef) and s.name == "stderr_to_parser_error":
+            s.body = ast.parse(PARSER_ERRORS).body
+        if isinstance(s, ast.ClassDef) and s.name == "NS":
+            s.body = [b for b in s.body if not (isinstance(b, ast.FunctionDef) and b.name in ("__eq__", "__repr__"))]
+        kept.append(s)
+    return ast.unparse(ast.Module(kept, []))
+
+
+# stderr_to_parser_error() without the streams it takes over: a SystemExit is the tests' error
+PARSER_ERRORS = """
+try:
+    return parse_args(*args, **kwargs)
+except SystemExit as e:
+    raise ArgumentParserError("SystemExit", "", "", e.code)
+"""
+
+
 def of_decimal(text: str) -> str:
     """test_decimal's mixin classes, which CPython runs once for its C module and once for the
     Python one, made TestCases of this module: self.decimal.name is decimal.name. The classes of
@@ -393,6 +425,8 @@ SUITES: dict[str, Suite] = {
         (r"\bexcept exc_type as e:", "except Exception as e:\n            self.assertTrue(isinstance(e, exc_type))"),
         (r"\bsys\.hash_info\.modulus", "(2**61 - 1)"), (r"\bsys\.hash_info\.inf", "314159"), (r"(?m)^    @requires_IEEE_754$", ""),
         (r"(?m)^ +self\.assert\w+\(.*\d\.?j\b.*$", "")], not_run={
+        "FractionTest.testFromFloat": "a class method of a typed class in dynamic code",
+        "FractionTest.test_three_argument_pow": "pow() of three arguments says another message",
         **{f"FractionTest.{t}": "needs decimal" for t in ("testInitFromDecimal", "testFromDecimal", "testMixingWithDecimal")},
         **{f"FractionTest.{t}": "uses the numbers module's classes" for t in (
             "testMixedMultiplication", "testMixedDivision", "testMixedIntegerDivision", "testMixedPower", "testComparisonsDummyRational",
@@ -401,7 +435,7 @@ SUITES: dict[str, Suite] = {
         **{f"FractionTest.{t}": "derives a class from int, or a Fraction with class methods" for t in (
             "test_int_subclass", "testIntGuaranteesIntReturn", "testBoolGuarateesBoolReturn", "test_copy_deepcopy_pickle", "testFromNumber",
             "testFromNumber_subclass")},
-        **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable", "test_slots")},
+        **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable",)},
         "FractionTest.testInitFromIntegerRatio": "a metaclass",
         "FractionTest.testSupportsInt": "isinstance() with typing.SupportsInt", "FractionTest.test_float_format_testfile": "reads a file",
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
@@ -419,7 +453,6 @@ SUITES: dict[str, Suite] = {
         # (two tests call another with other arguments: that one's body as a method they share)
         (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
         (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
-        "ChecksumBigBufferTestCase.test_big_buffer": "makes a bytes of 4 GiB",
         **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
             "test_badcompressobj", "test_baddecompressobj")},
         "CompressTestCase.test_keywords": "a call that is an error when compiling",
@@ -427,7 +460,6 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "an object with __index__ as an int" for t in (
             "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
         "CompressObjectTestCase.test_flushes": "a module as a value",
-        "CompressObjectTestCase.test_dictionary": "random.shuffle() from dynamic code",
         **{f"{t}": PICKLE for t in (
             "CompressObjectTestCase.test_compresspickle", "CompressObjectTestCase.test_decompresspickle", "ZlibDecompressorTest.testPickle")},
         "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
@@ -492,7 +524,7 @@ SUITES: dict[str, Suite] = {
         **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},
         "SqliteTypeTests.test_blob": "memoryview",
         **{f"RegressionTests.{t}": "a form of the test's own code: a nested class, a class of str, a weak reference" for t in (
-            "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
+            "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass",
             "test_invalid_isolation_level_type", "test_bpo31770")},
     }),
     "gzip": Suite(["test_gzip.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
@@ -507,7 +539,6 @@ SUITES: dict[str, Suite] = {
         **{f"TestGzip.test_{t}": "an assertion the tests' unittest does not have" for t in (
             "gzip_BadGzipFile_exception fileobj_mode refloop_unraisable").split()},
         "TestGzip.test_write": "a module as a value",
-        "TestGzip.test_write_read_with_pathlike_file": PATH_ANY,
         "TestGzip.test_read_large": "asks for 4 GiB of a test decorator's",
         "TestGzip.test_buffered_reader": "io.BufferedReader of a file that is no FileIO",
         "TestGzip.test_metadata_ascii_name": "os_helper's names of files",
@@ -516,7 +547,6 @@ SUITES: dict[str, Suite] = {
         "TestGzip.test_bytes_filename": BYTES_NAME,
         "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
         "TestGzip.test_compress_mtime": "an int where a float or None is expected, in a call with *args: the VM does not convert it",
-        "TestOpen.test_pathlike_file": PATH_ANY,
         "TestOpen.test_bad_params": WRONG_TYPE,
         "TestOpen.test_encoding": UTF16,
         "TestCommandLine.*": "the command line",
@@ -537,7 +567,7 @@ SUITES: dict[str, Suite] = {
         "BZ2FileTest.testBadArgs": "a wrong argument of a class made through a value, where a union is expected: the VM does not check it",
         "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
         "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
-        "BZ2FileTest.testOpenPathLikeFilename": PATH_ANY, "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
+        "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
         "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
         "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
         "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
@@ -559,12 +589,9 @@ SUITES: dict[str, Suite] = {
             "read_from_fileobj_with_int_name write_to_fileobj_with_int_name").split()},
         **{f"FileTestCase.test_{t}": "b\"\".join() of an Any" for t in (
             "write_append write_append_to_file").split()},
-        "FileTestCase.test_init_with_PathLike_filename": PATH_ANY,
         "FileTestCase.test_seekable": SET_METHOD,
-        "FileTestCase.test_write": "needs more memory than the VM's test build has (each stream keeps 100 MB)",
         "FileTestCase.test_writelines": LINES_ANY,
         "FileTestCase.test_issue44439": ARRAYS,
-        "OpenTestCase.test_with_pathlike_filename": PATH_ANY,
         "OpenTestCase.test_format_and_filters": "**kwargs of a call of an overloaded function",
         "OpenTestCase.test_encoding": UTF16,
         "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
@@ -633,7 +660,6 @@ class Pieces:
         **{f"HTMLParserTestCase.test_{t}": "a test decorator of CPython's test support" for t in (
             "script_content style_content rcdata_content rawtext_content script_closing_tag closing_tag invalid_closing_tag "
             "invalid_nonascii_closing_tag eof_in_script eof_in_title eof_in_cdata cdata_section_content").split()},
-        "HTMLParserTestCase.test_convert_charrefs": "str.join of a list of Any in dynamic code",
         "TestInheritance.test_base_class_methods_called": "unittest.mock",
     }, changes=[
         (r"html\.parser\.HTMLParser\.__init__\(self, ", "super().__init__("),
@@ -672,6 +698,185 @@ class Pieces:
         # the classes of the registry and of the command line are not taken: there is neither
         (r"(?m)^import unittest\.mock$", ""), (r"(?ms)^@unittest\.skipUnless.*?(?=^class MiscTestCase)", ""),
         (r"(?ms)^class CommandLineTest.*(?=^if __name__)", "")]),
+    "argparse": Suite(["test_argparse.py"], keep={"os"}, rewrite=of_argparse, not_run={
+        "TestArgumentParserPickleable.test_pickle_roundtrip": "pickle",
+        **dict.fromkeys([
+            "TestFileTypeDeprecation.test",
+            "TestGroupConstructor.test_group_prefix_chars",
+            "TestGroupConstructor.test_group_prefix_chars_default",
+        ], "assertWarns"),
+        **dict.fromkeys([
+            "TestFileTypeRepr.test_r",
+            "TestFileTypeRepr.test_wb_1",
+            "TestFileTypeRepr.test_r_latin",
+            "TestFileTypeRepr.test_w_big5_ignore",
+            "TestFileTypeRepr.test_r_1_replace",
+            "TestFileTypeOpenArgs.test_invalid_file_type",
+            "TestFileTypeMissingInitialization.test",
+            "TestTypeRegistration.test",
+            "TestActionRegistration.test",
+        ], "the file's import of warnings"),
+        "TestFileTypeOpenArgs.test_open_args": "unittest.mock",
+        **dict.fromkeys([
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_error_with_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_error_no_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_subparsers_with_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_subparsers_no_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_no_suggestion_implicit",
+            "TestArgumentAndSubparserSuggestions.test_suggestions_choices_empty",
+            "TestArgumentAndSubparserSuggestions.test_suggestions_choices_int",
+            "TestArgumentAndSubparserSuggestions.test_suggestions_choices_mixed_types",
+        ], "reads what argparse writes to stderr"),
+        **dict.fromkeys([
+            "TestAddSubparsers.test_parse_args_failures",
+            "TestAddSubparsers.test_parse_args_failures_details",
+            "TestAddSubparsers.test_parse_args_failures_details_custom_usage",
+            "TestAddSubparsers.test_parse_args",
+            "TestAddSubparsers.test_parse_known_args",
+            "TestAddSubparsers.test_parse_known_args_to_class_namespace",
+            "TestAddSubparsers.test_abbreviation",
+            "TestAddSubparsers.test_parse_known_args_with_single_dash_option",
+            "TestAddSubparsers.test_dest",
+            "TestAddSubparsers.test_required_subparsers_via_attribute",
+            "TestAddSubparsers.test_required_subparsers_via_kwarg",
+            "TestAddSubparsers.test_required_subparsers_default",
+            "TestAddSubparsers.test_required_subparsers_no_destination_error",
+            "TestAddSubparsers.test_optional_subparsers",
+            "TestAddSubparsers.test_help",
+            "TestAddSubparsers.test_help_extra_prefix_chars",
+            "TestAddSubparsers.test_help_non_breaking_spaces",
+            "TestAddSubparsers.test_help_blank",
+            "TestAddSubparsers.test_help_alternate_prefix_chars",
+            "TestAddSubparsers.test_parser_command_help",
+            "TestAddSubparsers.test_invalid_subparsers_help",
+            "TestAddSubparsers.test_invalid_subparser_help",
+            "TestAddSubparsers.test_subparser_title_help",
+            "TestAddSubparsers.test_subparser1_help",
+            "TestAddSubparsers.test_subparser2_help",
+            "TestAddSubparsers.test_alias_invocation",
+            "TestAddSubparsers.test_error_alias_invocation",
+            "TestAddSubparsers.test_alias_help",
+        ], "complex numbers"),
+        **dict.fromkeys([
+            "TestPositionalsGroups.test_nongroup_first",
+            "TestPositionalsGroups.test_group_first",
+            "TestPositionalsGroups.test_interleaved_groups",
+            "TestParentParsers.test_single_parent",
+            "TestParentParsers.test_single_parent_mutex",
+            "TestParentParsers.test_single_grandparent_mutex",
+            "TestParentParsers.test_multiple_parents",
+            "TestParentParsers.test_multiple_parents_mutex",
+            "TestParentParsers.test_same_argument_name_parents",
+            "TestParentParsers.test_subparser_parents",
+            "TestParentParsers.test_subparser_parents_mutex",
+            "TestSetDefaults.test_set_defaults_no_args",
+            "TestSetDefaults.test_set_defaults_with_args",
+            "TestSetDefaults.test_set_defaults_subparsers",
+            "TestSetDefaults.test_set_defaults_parents",
+            "TestSetDefaults.test_set_defaults_on_parent_and_subparser",
+            "TestSetDefaults.test_set_defaults_same_as_add_argument",
+            "TestSetDefaults.test_set_defaults_same_as_add_argument_group",
+            "TestTypeFunctionCallOnlyOnce.test_type_function_call_only_once",
+            "TestTypeFunctionCalledOnDefault.test_type_function_call_with_non_string_default",
+            "TestTypeFunctionCalledOnDefault.test_type_function_call_with_string_default",
+            "TestTypeFunctionCalledOnDefault.test_no_double_type_conversion_of_default",
+            "TestParseKnownArgs.test_optionals",
+            "TestParseKnownArgs.test_mixed",
+            "TestParseKnownArgs.test_zero_or_more_optional",
+            "TestDoubleDash.test_single_argument_option",
+            "TestDoubleDash.test_multiple_argument_option",
+            "TestDoubleDash.test_multiple_double_dashes",
+            "TestDoubleDash.test_remainder",
+            "TestDoubleDash.test_subparser",
+            "TestDoubleDash.test_subparser_after_multiple_argument_option",
+            "TestIntermixedArgs.test_basic",
+            "TestIntermixedArgs.test_required_exclusive",
+            "TestIntermixedArgs.test_required_exclusive_with_positional",
+        ], "an object's __dict__"),
+        **dict.fromkeys([
+            "TestInvalidArgumentConstructors.test_invalid_keyword_arguments",
+            "TestInvalidArgumentConstructors.test_missing_destination",
+            "TestInvalidArgumentConstructors.test_no_argument_actions",
+            "TestInvalidArgumentConstructors.test_no_argument_no_const_actions",
+            "TestInvalidArgumentConstructors.test_more_than_one_argument_actions",
+            "TestInvalidArgumentConstructors.test_required_const_actions",
+            "TestInvalidArgumentConstructors.test_parsers_action_missing_params",
+            "TestInvalidArgumentConstructors.test_version_missing_params",
+            "TestInvalidArgumentConstructors.test_required_positional",
+        ], "the file's helper for a TypeError"),
+        **dict.fromkeys([
+            "TestOptionalsHelpVersionActions.test_version",
+            "TestOptionalsHelpVersionActions.test_version_format",
+            "TestOptionalsHelpVersionActions.test_version_action",
+            "TestOptionalsHelpVersionActions.test_alternate_help_version",
+            "TestOptionalsHelpVersionActions.test_help_version_extra_arguments",
+            "TestArgumentTypeError.test_argument_type_error",
+        ], "reads what argparse writes to stdout"),
+        "TestNamespace.test_equality_returns_notimplemented": "__eq__ called by name",
+        "TestEncoding.test_argparse_module_encoding": "__file__",
+        **dict.fromkeys([
+            "TestMessageContentError.test_missing_argument_name_in_message",
+            "TestMessageContentError.test_optional_optional_not_in_message",
+            "TestMessageContentError.test_optional_positional_not_in_message",
+            "TestIntermixedArgs.test_remainder",
+            "TestIntermixedMessageContentError.test_missing_argument_name_in_message",
+        ], "assertRegex"),
+        **dict.fromkeys([
+            "TestDeprecatedArguments.test_deprecated_option",
+            "TestDeprecatedArguments.test_deprecated_boolean_option",
+            "TestDeprecatedArguments.test_deprecated_arguments",
+            "TestDeprecatedArguments.test_deprecated_varargument",
+            "TestDeprecatedArguments.test_deprecated_subparser",
+        ], "test.support's captured_stderr"),
+        **dict.fromkeys([
+            "TestImportStar.test",
+            "TestImportStar.test_all_exports_everything_but_modules",
+        ], "the module as a value"),
+        **dict.fromkeys([
+            "TestExitOnError.test_required_args_one_or_more_with_metavar",
+            "TestExitOnError.test_conflicting_mutually_exclusive_args_zero_or_more_with_metavar2",
+        ], "a regular expression of the test's message"),
+        **dict.fromkeys([
+            "TestProgName.test_script",
+            "TestProgName.test_script_compiled",
+            "TestProgName.test_directory",
+            "TestProgName.test_directory_compiled",
+            "TestProgName.test_module",
+            "TestProgName.test_module_compiled",
+            "TestProgName.test_package",
+            "TestProgName.test_package_compiled",
+            "TestProgName.test_zipfile",
+            "TestProgName.test_zipfile_compiled",
+            "TestProgName.test_directory_in_zipfile",
+            "TestProgName.test_directory_in_zipfile_compiled",
+        ], "the file's import of os_helper"),
+    }, changes=[
+        (r"(?m)^(import _colorize|import py_compile|from unittest import mock|from test\.support\.i18n_helper import .*)$", ""),
+        (r"(?m)^ *@(force_not_colorized\w*|os_helper\.\w+)$", ""), (r"\bsys\.executable\b", "'python'"),
+        (r"env = self\.enterContext\(os_helper\.EnvironmentVarGuard\(\)\)\n        env\['COLUMNS'\]", "os.environ['COLUMNS']"),
+        # (an override takes the method's signature, and super().m is no value)
+        (r"(?ms)^(class ErrorRaisingArgumentParser\(argparse\.ArgumentParser\):\n).*?(?=^class )",
+         r"""\1
+    def parse_args(self, args=None, namespace=None):
+        return stderr_to_parser_error(self._parse, args, namespace)
+
+    def _parse(self, args, namespace):
+        return super().parse_args(args, namespace)
+
+    def exit(self, status=0, message=None):
+        return stderr_to_parser_error(self._exit, status, message)
+
+    def _exit(self, status, message):
+        super().exit(status, message)
+
+    def error(self, message):
+        return stderr_to_parser_error(self._error, message)
+
+    def _error(self, message):
+        super().error(message)
+
+
+""")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
@@ -679,7 +884,6 @@ class Pieces:
         "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
-        "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
         **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
@@ -690,7 +894,7 @@ class Pieces:
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
@@ -744,7 +948,6 @@ class Pieces:
             "UrlParseTestCase.test_urlsplit_strip_url",
             "UrlParseTestCase.test_usingsys",
             "UrlParseTestCase.test_parse_qs_encoding",
-            "UrlParseTestCase.test_parse_qsl_max_num_fields",
             "UrlParseTestCase.test_parse_qs_separator",
             "UrlParseTestCase.test_urlencode_sequences",
             "UrlParseTestCase.test_urlencode_quote_via",
@@ -910,7 +1113,6 @@ class Pieces:
             "TestDictFields.test_dict_reader_fieldnames_accepts_list",
             "TestDictFields.test_dict_reader_set_fieldnames",
             "TestDictFields.test_dict_reader_fieldnames_is_optional",
-            "TestDictFields.test_read_multi",
             "KeyOrderingTest.test_ordered_dict_reader",
         ], "dynamic code cannot iterate or pass what a typed signature gives"),
         **dict.fromkeys([
@@ -1229,9 +1431,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathLikeTests.test_{t}": "does not run under CPython as cut here" for t in (
             "path_realpath"
         ).split()},
-        **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "realpath_curdir realpath_pardir realpath_deep_recursion"
-        ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
         ).split()},
@@ -1255,8 +1454,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "import no_argument"
         ).split()},
         **{f"TestNtpath.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "realpath_curdir realpath_curdir_strict realpath_curdir_missing_ok realpath_pardir realpath_pardir_strict "
-            "realpath_pardir_missing_ok commonpath"
+            "commonpath"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -1316,9 +1514,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PurePosixPathTest.test_{t}": "eval()" for t in (
             "repr_common"
         ).split()},
-        **{f"PurePosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "fspath_common"
-        ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
         ).split()},
@@ -1350,9 +1545,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "a module as a value" for t in (
             "concrete_parser different_parsers_unequal different_parsers_unordered"
-        ).split()},
-        **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1426,7 +1618,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "glob_pathlike glob_dot rglob_pathlike fspath_common"
+            "glob_pathlike glob_dot rglob_pathlike"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1459,7 +1651,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "repr_common"
         ).split()},
         **{f"PathTest.test_{t}": "needs warnings" for t in (
-            "as_uri_common is_reserved_deprecated as_uri_posix"
+            "is_reserved_deprecated"
         ).split()},
         **{f"PathTest.test_{t}": "a method whose signature names Self as a value" for t in (
             "with_name_empty with_stem_empty"
@@ -1530,14 +1722,8 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"TestRmTree.test_{t}": "a form dynamic code does not have" for t in (
             "rmtree_deleted_race_condition"
         ).split()},
-        **{f"TestMisc.test_{t}": "reads what is private to CPython's module" for t in (
-            "disk_usage"
-        ).split()},
         **{f"TestWhich.test_{t}": "reads what is private to CPython's module" for t in (
             "win_path_needs_curdir"
-        ).split()},
-        **{f"TestWhich.test_{t}": "is skipped here" for t in (
-            "non_matching_mode"
         ).split()},
         **{f"TestWhich.test_{t}": "does not run under CPython as cut here" for t in (
             "pathext_checking pathext pathext_with_empty_str pathext_with_multidot_extension pathext_with_null_extension "

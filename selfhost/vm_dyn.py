@@ -84,7 +84,7 @@ def dyn_to(t: Ty, line: int, x: Expr) -> Expr:
 
 
 def converted(of: Ty, ty: Ty, line: int, x: Expr) -> Expr:
-    return Expr(Call(CBuiltin(Builtin("dynamic_to", "", of, "form", "", True, False)), [x], [0]), ty, line)
+    return Expr(Call(CBuiltin(Builtin("dynamic_to", "read", of, "form", "", True, False)), [x], [0]), ty, line)
 
 
 def cmp_op(op: str) -> str:
@@ -117,6 +117,12 @@ def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: lis
         return
     if name == "builtin:set_of" and len(args) > MAX_DISPLAY:
         long_set(g, code, line, x.ty, args, d)
+        return
+    if name == "reflist":
+        # a typed list that something holds, as an Any: by reference (BOX's third form)
+        r = expr(g, code, args[0])
+        code.abc(BOX, d, r, 2)
+        code.word(type_index(g, args[0].ty, line))
         return
     op, sep, rest = name.partition(":")
     if op not in OP_CODES:

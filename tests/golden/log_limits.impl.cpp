@@ -484,39 +484,24 @@ snakehead::list<snakehead::Any> nested(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, _from_1);
-    snakehead::shadow::root<2>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, _range_1);
-        snakehead::shadow::root<1>(snk_roots_, _from_1);
-        snakehead::shadow::root<2>(snk_roots_, _to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(x, _range_1);
         snakehead::Int _big_1;
-        snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(x, _range_1, _big_1);
             SNK_SAFEPOINT(44);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       x = snakehead::list<snakehead::Any>{snakehead::box(x)});
-            snakehead::shadow::root<0>(snk_roots_, x);
+            x = snakehead::list<snakehead::Any>{snakehead::box(x)};
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(x);
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(x);
             SNK_SAFEPOINT(44);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
-                snakehead::shadow::safe_point();
-                snakehead::shadow::root<0>(snk_roots_,
-                                           x = snakehead::list<snakehead::Any>{snakehead::box(x)});
-                snakehead::shadow::root<0>(snk_roots_, x);
+                snakehead::shadow::safe_point_with(x);
+                x = snakehead::list<snakehead::Any>{snakehead::box(x)};
             }
         }
     }

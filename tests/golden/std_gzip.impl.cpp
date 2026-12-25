@@ -183,7 +183,7 @@ void main()
                 snakehead::shadow::root<8>(snk_roots_, snk_h_v_ZuZu30_21_big_1);
                 for (; snk_h_v_ZuZu30_21_range_1.next(snk_h_v_ZuZu30_21_big_1); ) {
                     snakehead::shadow::root<8>(snk_roots_, snk_h_v_ZuZu30_21_big_1);
-                    snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu30_21_range_1);
+                    snakehead::shadow::root_moved<7>(snk_roots_, snk_h_v_ZuZu30_21_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(30);
                     // L30: [rng.randrange(1 + size % 250) for _ in range(size)])

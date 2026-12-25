@@ -106,90 +106,90 @@ f 554 559 23 _snk_iterate
 571 31 self.rest = text.split("\n")
 f 563 577 30 __init__
 580 33 def __iter__(self) -> Iterator[str]:
-587 34 return self
-f 581 592 33 __iter__
-595 36 def __next__(self) -> str:
-600 37 if not self.rest:
-602 38 raise StopIteration
-605 39 return self.rest.pop(0)
-f 596 608 36 __next__
-611 36 def __next__(self) -> str:
-f 612 617 36 _snk_iterate
-620 53 def __iter__(self) -> "Broken":
-622 54 return self
-626 56 def __next__(self) -> int:
-632 57 raise ValueError("broken")
-f 627 634 56 __next__
-637 56 def __next__(self) -> int:
-f 638 643 56 _snk_iterate
-646 60 def main() -> None:
-670 61 c = Count(6)
-673 62 print(next(c), next(c, None))
-698 63 for x in c:
-709 64 print(x)
-711 65 if x == 4:
-712 66 break
-l 703 716
-l 717 721
-723 63 for x in c:
-725 67 print([x * 10 for x in c], next(c, -1))
-l 735 744
-l 745 749
-763 68 try:
-766 69 next(c)
-l 764 768
-770 71 print("stop")
-l 769 772
-774 68 try:
-777 72 for x in Doubled(3):
-789 73 print("doubled", x)
-l 783 793
-l 794 798
-800 72 for x in Doubled(3):
-802 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
-l 813 822
-l 823 827
-l 842 858
-l 859 863
-l 883 892
-l 893 897
-l 913 922
-l 923 927
-939 75 lines = Lines("a\nb\nc")
-944 76 print(next(lines))
-952 77 for line in lines:
-964 78 print("line", line)
-l 958 968
-l 969 973
-976 77 for line in lines:
-977 79 bag = Bag(2)
-981 80 print([(a, b) for a in bag for b in bag])
-l 1013 1023
-l 1024 1027
-l 995 1032
-l 1033 1037
-1045 81 for i, x in enumerate(Count(2)):
-1069 82 print(i, x)
-l 1057 1073
-l 1074 1078
-1080 81 for i, x in enumerate(Count(2)):
-1082 83 print(list(itertools.islice(Count(100), 3)))
-l 1097 1106
-l 1107 1111
-1118 84 try:
-1121 85 for x in Broken():
-1127 86 print(x)
-1132 85 for x in Broken():
-l 1119 1133
-1135 88 print("caught", e)
-l 1134 1137
-1138 84 try:
-1139 89 shared: Count = Doubled(2)
-1142 90 print([x for x in shared])
-l 1153 1162
-l 1163 1167
-f 647 1174 60 main
-1177 3 import itertools
-1182 93 main()
-f 1178 1185 1 <module>
-1188 3 import itertools
+588 34 return self
+f 581 593 33 __iter__
+596 36 def __next__(self) -> str:
+601 37 if not self.rest:
+603 38 raise StopIteration
+606 39 return self.rest.pop(0)
+f 597 609 36 __next__
+612 36 def __next__(self) -> str:
+f 613 618 36 _snk_iterate
+621 53 def __iter__(self) -> "Broken":
+623 54 return self
+627 56 def __next__(self) -> int:
+633 57 raise ValueError("broken")
+f 628 635 56 __next__
+638 56 def __next__(self) -> int:
+f 639 644 56 _snk_iterate
+647 60 def main() -> None:
+671 61 c = Count(6)
+674 62 print(next(c), next(c, None))
+699 63 for x in c:
+710 64 print(x)
+712 65 if x == 4:
+713 66 break
+l 704 717
+l 718 722
+724 63 for x in c:
+726 67 print([x * 10 for x in c], next(c, -1))
+l 736 745
+l 746 750
+764 68 try:
+767 69 next(c)
+l 765 769
+771 71 print("stop")
+l 770 773
+775 68 try:
+778 72 for x in Doubled(3):
+790 73 print("doubled", x)
+l 784 794
+l 795 799
+801 72 for x in Doubled(3):
+803 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
+l 814 823
+l 824 828
+l 843 859
+l 860 864
+l 884 893
+l 894 898
+l 914 923
+l 924 928
+940 75 lines = Lines("a\nb\nc")
+945 76 print(next(lines))
+953 77 for line in lines:
+965 78 print("line", line)
+l 959 969
+l 970 974
+977 77 for line in lines:
+978 79 bag = Bag(2)
+982 80 print([(a, b) for a in bag for b in bag])
+l 1014 1024
+l 1025 1028
+l 996 1033
+l 1034 1038
+1046 81 for i, x in enumerate(Count(2)):
+1070 82 print(i, x)
+l 1058 1074
+l 1075 1079
+1081 81 for i, x in enumerate(Count(2)):
+1083 83 print(list(itertools.islice(Count(100), 3)))
+l 1098 1107
+l 1108 1112
+1119 84 try:
+1122 85 for x in Broken():
+1128 86 print(x)
+1133 85 for x in Broken():
+l 1120 1134
+1136 88 print("caught", e)
+l 1135 1138
+1139 84 try:
+1140 89 shared: Count = Doubled(2)
+1143 90 print([x for x in shared])
+l 1154 1163
+l 1164 1168
+f 648 1175 60 main
+1178 3 import itertools
+1183 93 main()
+f 1179 1186 1 <module>
+1189 3 import itertools

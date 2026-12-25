@@ -8,25 +8,25 @@ file operator_raises.impl.cpp operator_raises.py
 32 10 self.amount = amount
 33 11 self.unit = unit
 37 13 def __add__(self, other: "Money") -> "Money":
-46 14 if self.unit != other.unit:
-48 15 raise Mismatch(f"{self.unit} + {other.unit}")
-51 16 return Money(self.amount + other.amount, self.unit)
-f 38 52 13 __add__
-55 18 def __sub__(self, other: "Money") -> "Money":
-64 19 if self.unit != other.unit:
-66 20 raise Mismatch(f"{self.unit} - {other.unit}")
-69 21 return Money(self.amount - other.amount, self.unit)
-f 56 70 18 __sub__
-73 23 def __mul__(self, other: "Money") -> int:
-79 24 if self.unit != "":
-81 25 raise Mismatch("*")
-83 26 return self.amount * other.amount
-f 74 84 23 __mul__
-100 30 def __add__(self, other: Money) -> Money:
+47 14 if self.unit != other.unit:
+49 15 raise Mismatch(f"{self.unit} + {other.unit}")
+52 16 return Money(self.amount + other.amount, self.unit)
+f 38 53 13 __add__
+56 18 def __sub__(self, other: "Money") -> "Money":
+66 19 if self.unit != other.unit:
+68 20 raise Mismatch(f"{self.unit} - {other.unit}")
+71 21 return Money(self.amount - other.amount, self.unit)
+f 57 72 18 __sub__
+75 23 def __mul__(self, other: "Money") -> int:
+81 24 if self.unit != "":
+83 25 raise Mismatch("*")
+85 26 return self.amount * other.amount
+f 76 86 23 __mul__
+102 30 def __add__(self, other: Money) -> Money:
 109 31 if other.amount == 0:
 111 32 raise Mismatch("nothing to add")
 114 33 return Money(self.amount + other.amount, "tagged")
-f 101 115 30 __add__
+f 103 115 30 __add__
 131 36 def total(parts: list[Money]) -> Money:
 136 37 out = parts[0]
 140 38 for p in parts[1:]:

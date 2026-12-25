@@ -33,14 +33,9 @@ snakehead::str Named::label()
     SNK_ENTER();
     // L11: return self.name or "unnamed"
     std::variant<snakehead::str, std::monostate> snk_h_part_operand_11_15 = name;
-    SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_part_operand_11_15);
     snakehead::str snk_h_part_chosen_11_15 = snk_h_part_operand_11_15.index() != 1 &&
                                              snakehead::len(*std::get_if<0>(&snk_h_part_operand_11_15)) != 0 ? *std::get_if<0>(&snk_h_part_operand_11_15) : "unnamed";
-    snakehead::shadow::root<1>(snk_roots_, snk_h_part_chosen_11_15);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_part_operand_11_15);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(snk_h_part_chosen_11_15);
     return snk_h_part_chosen_11_15;
 }
 
@@ -68,12 +63,13 @@ SNK_SMALL snakehead::str Tree::text()
     static constexpr snakehead::Function fn_{"text", "bool_values.py", 37};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (leaf != nullptr) {
         // L39: return self.leaf.label()
         SNK_REQUIRE(snakehead::not_none_attr_ok(leaf, "label"), 39);
         snakehead::str label_1 = snakehead::not_none(leaf)->label();
-        snakehead::shadow::root<0>(snk_roots_, label_1);
+        snakehead::shadow::root<1>(snk_roots_, label_1);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
         return label_1;
@@ -114,8 +110,6 @@ SNK_SMALL snakehead::list<snakehead::Int> first(std::variant<snakehead::list<sna
     static constexpr snakehead::Function fn_{"first", "bool_values.py", 19};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
     return xs.index() != 1 &&
            snakehead::len(*std::get_if<0>(&xs)) != 0 ? *std::get_if<0>(&xs) : snakehead::list<snakehead::Int>{0};
 }

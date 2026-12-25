@@ -133,10 +133,11 @@ snakehead::Int HTMLParser::updatepos(snakehead::Int i, snakehead::Int j)
 void HTMLParser::feed(snakehead::str data)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(data));
-    snakehead::shadow::root<0>(snk_roots_, data);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, data);
     rawdata = snakehead::stored<snakehead::str>(this, rawdata + data);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     goahead(false);
     SNK_CHECK(209);
 }
@@ -146,6 +147,8 @@ void HTMLParser::feed(snakehead::str data)
 void HTMLParser::close()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     goahead(true);
     SNK_CHECK(213);
 }
@@ -997,14 +1000,16 @@ snakehead::Int HTMLParser::check_for_whole_start_tag(snakehead::Int i)
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::str rawdata = this->rawdata;
-    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::str, ::snk::re::Match<snakehead::str>*);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::shadow::root<1>(snk_roots_, rawdata);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(i), snakehead::str,
+              ::snk::re::Match<snakehead::str>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, rawdata);
     ::snk::re::Match<snakehead::str>* match = ::snk::html::parser::locatetagend->match(rawdata,
                                                                                        i + 1,
                                                                                        std::int64_t{4611686018427387903});
-    snakehead::shadow::root<2>(snk_roots_, match);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, match);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(518);
     if (!(match != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
@@ -1024,17 +1029,18 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::str rawdata = this->rawdata;
-    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::str, ::snk::re::Match<snakehead::str>*,
-              ::snk::re::Match<snakehead::str>*, snakehead::Int, std::variant<snakehead::str,
-              std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::shadow::root<1>(snk_roots_, rawdata);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(i), snakehead::str,
+              ::snk::re::Match<snakehead::str>*, ::snk::re::Match<snakehead::str>*, snakehead::Int,
+              std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, rawdata);
     if (!(rawdata.slice(i, i + 2) == "</")) {
-        snakehead::shadow::root<0>(snk_roots_, i);
+        snakehead::shadow::root<1>(snk_roots_, i);
         snakehead::raise_assertion(snakehead::str("unexpected call to parse_endtag"));
         SNK_CHECK(530);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, i);
+        snakehead::shadow::root<1>(snk_roots_, i);
     }
     if (rawdata.find(">", i + 2) < 0) {
         return -1;
@@ -1047,7 +1053,7 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
     //               return self.parse_bogus_comment(i)
     ::snk::re::Match<snakehead::str>* match_1 = ::snk::html::parser::endtagopen->match(rawdata, i,
                                                                                        std::int64_t{4611686018427387903});
-    snakehead::shadow::root<2>(snk_roots_, match_1);
+    snakehead::shadow::root<3>(snk_roots_, match_1);
     SNK_CHECK(533);
     if (!(match_1 != nullptr)) {
         if (rawdata.slice(i + 2, i + 3) == ">") {
@@ -1059,11 +1065,11 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
             return parse_bogus_comment_1;
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     ::snk::re::Match<snakehead::str>* match = ::snk::html::parser::locatetagend->match(rawdata,
                                                                                        i + 2,
                                                                                        std::int64_t{4611686018427387903});
-    snakehead::shadow::root<3>(snk_roots_, match);
+    snakehead::shadow::root<4>(snk_roots_, match);
     SNK_CHECK(540);
     if (!(match != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
@@ -1071,15 +1077,15 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
     }
     snakehead::Int j = match->end(std::variant<snakehead::Int,
                                   snakehead::str>{std::in_place_index<0>, 0});
-    snakehead::shadow::root<4>(snk_roots_, j);
+    snakehead::shadow::root<5>(snk_roots_, j);
     SNK_CHECK(542);
     if (rawdata.code_at(j - 1) != U'>') {
         return -1;
     }
-    snakehead::shadow::root<3>(snk_roots_,
+    snakehead::shadow::root<4>(snk_roots_,
                                match = ::snk::html::parser::tagfind_tolerant->match(rawdata, i + 2, std::int64_t{4611686018427387903}));
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(548);
     if (!(match != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
@@ -1088,8 +1094,8 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
     // L550: tag = match.group(1).lower()
     std::variant<snakehead::str, std::monostate> group_1 = match->group(std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<5>(snk_roots_, group_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, group_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(550);
     SNK_REQUIRE(snakehead::not_none_attr_ok(group_1, "lower"), 550);
     snakehead::str tag = snakehead::not_none(group_1).lower();
@@ -1104,8 +1110,9 @@ void HTMLParser::handle_startendtag(snakehead::str tag, snakehead::list<std::pai
                                     std::variant<snakehead::str, std::monostate>>> attrs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(tag));
-    snakehead::shadow::root<0>(snk_roots_, tag);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(tag));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tag);
     handle_starttag(tag, attrs);
     SNK_CHECK(557);
     handle_endtag(tag);

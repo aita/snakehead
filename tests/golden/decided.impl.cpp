@@ -117,7 +117,7 @@ snakehead::Int Box::fill(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);
             // L37: self.kids.append(i)
@@ -180,6 +180,8 @@ SNK_SMALL snakehead::Int Box::refill()
     static constexpr snakehead::Function fn_{"refill", "decided.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     leaf = snakehead::init_rooted(snakehead::make<Leaf>(), 5);
     snakehead::shadow::safe_point();
     reset();
@@ -195,8 +197,9 @@ snakehead::Int Box::guarded(bool fail)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -208,11 +211,11 @@ snakehead::Int Box::guarded(bool fail)
             snakehead::Int step_1 = ::snk::decided::step(fail);
             SNK_CHECK(57);
             snakehead::replace(n, tmp_1 + step_1);
-            snakehead::shadow::root<0>(snk_roots_, n);
+            snakehead::shadow::root<1>(snk_roots_, n);
         },
         snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
             snakehead::replace(n, snakehead::Int(-1));
-            snakehead::shadow::root<0>(snk_roots_, n);
+            snakehead::shadow::root<1>(snk_roots_, n);
         })));
     SNK_PASS
     return n;

@@ -1,0 +1,43 @@
+snakehead-sourcemap 1
+file new_types.cppm new_types.py
+22 14 class User:
+44 27 def first[T](xs: list[T]) -> T:
+47 28 return xs[0]
+f 45 48 27 first
+file new_types.impl.cpp new_types.py
+g 29
+48 19 def next_id(u: UserId) -> UserId:
+54 20 return UserId(u + 1)
+f 49 56 19 next_id
+59 23 def label(o: OrderId | None) -> str:
+66 24 return "none" if o is None else f"#{o}"
+f 60 67 23 label
+70 31 def far(m: Metres) -> Metres:
+76 32 return Metres(m * 2)
+f 71 78 31 far
+81 35 def find(us: dict[UserId, User], u: UserId) -> Name:
+87 36 return us[u].name if u in us else Name("?")
+f 82 104 35 find
+107 39 def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
+115 40 return f(u)
+f 108 121 39 apply
+124 43 def main() -> None:
+129 44 a = UserId(4)
+139 45 b = next_id(a)
+144 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
+188 47 if a == 4:
+189 48 print(a)
+194 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
+212 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
+225 51 ids: list[UserId] = [b, a, UserId(1)]
+227 52 ids.sort()
+230 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
+247 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
+292 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
+308 56 big = UserId(10**20)
+315 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
+318 58 n: int = a
+319 59 print(n)
+f 125 321 43 main
+324 62 main()
+f 325 332 1 <module>

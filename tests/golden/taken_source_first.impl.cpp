@@ -165,7 +165,7 @@ void main()
         snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_26_14_big_1);
         for (; snk_h_v_x_26_14_range_1.next(snk_h_v_x_26_14_big_1); ) {
             snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_26_14_big_1);
-            snakehead::shadow::root<13>(snk_roots_, snk_h_v_x_26_14_range_1);
+            snakehead::shadow::root_moved<13>(snk_roots_, snk_h_v_x_26_14_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
             if (!snk_h_seen_of_comp_26_14) {

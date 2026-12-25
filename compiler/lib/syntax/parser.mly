@@ -192,7 +192,7 @@ let pat p s e = { p; ploc = loc s e }
 %token FALSE NONE TRUE AND AS ASSERT ASYNC AWAIT BREAK CLASS CONTINUE DEF DEL ELIF ELSE
 %token EXCEPT FINALLY FOR FROM GLOBAL IF IMPORT IN IS LAMBDA NONLOCAL NOT OR PASS RAISE
 %token RETURN TRY WHILE WITH YIELD
-%token MATCH CASE  /* soft keywords: the lexer makes them of `match` and `case` heading a statement */
+%token MATCH CASE TYPE  /* soft keywords: the lexer makes them of `match`, `case` and `type` heading a statement */
 %token LPAR RPAR LSQB RSQB LBRACE RBRACE COMMA COLON SEMI DOT EQUAL ARROW ELLIPSIS AT
 %token COLONEQUAL PLUS MINUS STAR SLASH DSLASH PERCENT DSTAR TILDE AMPER VBAR CIRCUMFLEX
 %token LSHIFT RSHIFT LESS GREATER LESSEQ GREATEREQ EQEQ NOTEQ
@@ -246,6 +246,9 @@ small_stmt:
   | t = testlist_star_expr COLON a = test v = preceded(EQUAL, rhs)?
     { check_single `Ann t;
       st (AnnAssign (t, a, v, simple_target t && t.loc.col = $startpos.Lexing.pos_cnum && t.loc.line = $startpos.Lexing.pos_lnum)) $startpos $endpos }
+  | TYPE n = NAME EQUAL v = test
+    { st (AnnAssign (mk (Name n) (loc $startpos(n) $endpos(n)), mk (Name "TypeAlias") type_statement, Some v, true)) $startpos $endpos }
+  | TYPE NAME LSQB { raise (Diag.Error (loc $startpos $endpos, "a type alias with type parameters (type Name[T] = ...) is not supported yet")) }
   | t = testlist_star_expr op = AUGASSIGN v = rhs { check_single `Aug t; st (AugAssign (t, op, v)) $startpos $endpos }
   | t = testlist_star_expr EQUAL r = assign_rhs
     { let (ts, v) = r in List.iter check_assign (t :: ts); st (Assign (t :: ts, v)) $startpos $endpos }
@@ -473,6 +476,9 @@ handler:
 type_param:
   | n = NAME b = preceded(COLON, test)? { { tname = n; tbound = b; tloc = loc $startpos $endpos } }
   | DSTAR n = NAME { { tname = "**" ^ n; tbound = None; tloc = loc $startpos $endpos } }   /* a ParamSpec */
+  | STAR NAME { raise (Diag.Error (loc $startpos $endpos, "a type parameter for several types (*Ts, a TypeVarTuple) is not supported yet: write a tuple[T, ...], or a function for each number of values")) }
+  | n = NAME preceded(COLON, test)? EQUAL test
+    { raise (Diag.Error (loc $startpos $endpos, Printf.sprintf "a default of a type parameter (%s = ..., PEP 696) is not supported yet: write the type where the class is named" n)) }
 
 with_item:
   | e = test v = preceded(AS, star_target)?

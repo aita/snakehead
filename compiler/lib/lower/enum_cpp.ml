@@ -8,6 +8,9 @@ open Comments
 
 (* An Enum's descriptor (N10): a constant next to it, which type() of a member gives and
    reflection reads; the members themselves carry no header. *)
+(* what str() and repr() call it: its __name__ *)
+let own_name (en : enum_) = Syntax.Nested.own_name en.ename
+
 let descriptor_line (en : enum_) =
   let md = Option.value (Hashtbl.find_opt mod_pynames en.emod) ~default:"__main__" in
   Printf.sprintf "inline constexpr snakehead::Descriptor %s{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Enum};"
@@ -93,7 +96,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
     @ [
     (match (en.estr, en.ekind) with
      | Some f, _ -> Printf.sprintf "inline std::string to_text(%s c) { return %s(c).text(); }  // its __str__" n (func_cpp f)
-     | None, EPlain -> Printf.sprintf "inline std::string to_text(%s c) { return std::string(%s) + enum_name_(c); }" n (c_string (en.ename ^ "."))
+     | None, EPlain -> Printf.sprintf "inline std::string to_text(%s c) { return std::string(%s) + enum_name_(c); }" n (c_string (own_name en ^ "."))
      | None, _ ->
        Printf.sprintf "inline std::string to_text(%s c) { return snakehead::to_text(enum_value_(c)); }  // str() of an %s member: its value" n
          (if en.ekind = EIntEnum then "IntEnum" else "StrEnum"));
@@ -104,7 +107,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
           [ Printf.sprintf "inline std::string repr_text(%s c)" n;
             "{";
             Printf.sprintf "    return std::string(%s) + enum_name_(c) + \": \" + %s + \">\";"
-              (c_string ("<" ^ en.ename ^ ".")) (value_text "enum_value_(c)");
+              (c_string ("<" ^ own_name en ^ ".")) (value_text "enum_value_(c)");
             "}" ])
     @ [
     "";
@@ -177,7 +180,7 @@ and lower_flag src (en : enum_) : C.decl list =
     Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, snakehead::Int value, int)" n;
     "{";
     "    static std::string message;";
-    Printf.sprintf "    message = \"<flag %s> invalid value \" + snakehead::to_text(value);" (String.escaped ("'" ^ en.ename ^ "'")) ]
+    Printf.sprintf "    message = \"<flag %s> invalid value \" + snakehead::to_text(value);" (String.escaped ("'" ^ own_name en ^ "'")) ]
   (* a Flag's (boundary STRICT): CPython's two more lines, the value's bits and the members', as
      its enum.bin() writes them (the sign bit, then as many bits as the wider has) *)
   @ (if int_flag then [] else [
@@ -248,7 +251,7 @@ and lower_flag src (en : enum_) : C.decl list =
      | None when int_flag -> Printf.sprintf "inline std::string to_text(%s c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntFlag value: its value" n
      | None ->
        Printf.sprintf "inline std::string to_text(%s c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string(%s) + snakehead::to_text(enum_value_(c)) + \")\" : std::string(%s) + name; }"
-         n (c_string (en.ename ^ "(")) (c_string (en.ename ^ ".")));
+         n (c_string (own_name en ^ "(")) (c_string (own_name en ^ ".")));
     "" ]
     @ (match en.erepr with
         | Some f -> [ Printf.sprintf "inline std::string repr_text(%s c) { return %s(c).text(); }  // its __repr__" n (func_cpp f) ]
@@ -257,7 +260,7 @@ and lower_flag src (en : enum_) : C.decl list =
             "{";
             "    std::string name = enum_flag_name_(c);";
             Printf.sprintf "    return std::string(%s) + (name.empty() ? \"\" : \".\" + name) + \": \" + snakehead::to_text(enum_value_(c)) + \">\";"
-              (c_string ("<" ^ en.ename));
+              (c_string ("<" ^ own_name en));
             "}" ])
     @ [
     "";

@@ -3,7 +3,7 @@ g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDi
 h: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 calls f, which runs a dynamic operation, which may do anything (line 3)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 calls $init, which calls f, which runs a dynamic operation, which may do anything (line 3)
-rd (line 3): noraise; noalloc
-lambda (line 17): noraise; noalloc
-up (line 27): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything
-rd (line 51): noraise; noalloc
+rd (line 3): may raise NameError; noalloc
+lambda (line 17): may raise NameError; noalloc
+up (line 27): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything
+rd (line 51): may raise NameError; noalloc

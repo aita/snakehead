@@ -334,15 +334,9 @@ void Node::add(snakehead::Int x)
     } else {
         snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
     }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_attribute_value_1);
     snakehead::set_field(this, &Node::items, &Node::fields_set_,
                          2) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_attribute_value_1 + snakehead::list<snakehead::Int>{x});
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
 }
 
 // L5: class Node:

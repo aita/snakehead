@@ -26,17 +26,17 @@ f 30 39 17 make_square
 f 43 57 25 describe
 60 29 def total_area() -> int:
 65 30 total = 0
-68 31 for s in registry:
-76 32 total += s.area()
-80 33 return total
-f 61 81 29 total_area
-84 3 print("shapes_a: start")
-91 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
-93 13 registry: list[Shape] = []
-95 14 count = 0
-96 36 print("shapes_a: end")
-f 85 98 1 <module>
-101 3 print("shapes_a: start")
+66 31 for s in registry:
+72 32 total += s.area()
+76 33 return total
+f 61 77 29 total_area
+80 3 print("shapes_a: start")
+87 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
+89 13 registry: list[Shape] = []
+91 14 count = 0
+92 36 print("shapes_a: end")
+f 81 94 1 <module>
+97 3 print("shapes_a: start")
 file plain.hpp plain.py
 0 14 main()
 file plain.cpp plain.py

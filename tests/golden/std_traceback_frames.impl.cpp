@@ -43,9 +43,10 @@ SNK_SMALL snakehead::Int Box::twice(snakehead::Int i)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L30: return self.get(i) * 2
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int get_1 = get(i);
-    snakehead::shadow::root<0>(snk_roots_, get_1);
+    snakehead::shadow::root<1>(snk_roots_, get_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     return get_1 * 2;
@@ -309,7 +310,7 @@ void main()
                 snakehead::shadow::root<8>(snk_roots_, i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                     snakehead::shadow::root<8>(snk_roots_, i_big_1);
-                    snakehead::shadow::root<7>(snk_roots_, i_range_1);
+                    snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(70);
                     snakehead::print(i_big_1);

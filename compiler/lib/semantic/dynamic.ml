@@ -28,6 +28,9 @@ let marker = "# snakehead: dynamic"
 (* Files that are dynamic code without the marker: the REPL's program (compiler/bin/repl.ml) *)
 let forced : string list ref = ref []
 
+(* SNAKEHEAD_DYNAMIC_WHY=1: why a marked module is taken with its names as Anys, on standard error *)
+let why = ref (Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" <> None)
+
 (* The variables such a file has beside those it assigns: the ones the REPL's earlier chunks
    assigned, whose statements are not in the program any more *)
 let known : string list ref = ref []
@@ -58,6 +61,14 @@ let is_dynamic_source (src : string) =
 
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
+
+(* Which of the names without a hint are Anys: all of them, or the module's exceptions (Anys) *)
+let path = ref ""
+let is_any k = Anys.is !path k
+let local (at : A.loc) n = is_any (Anys.Local (!path, Anys.at at, n))
+let global n = is_any (Anys.Global (!path, n)) || String.starts_with ~prefix:"_dyncls_" n
+(* a dunder method's parameters: an operation on Anys calls it, with anything *)
+let is_dunder n = n <> "__init__" && String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n
 
 (* The names a target binds (x, a.b no, (x, y), [x, *y]). *)
 let rec target_names (e : A.expr) =
@@ -301,12 +312,28 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
+(* Whether a generator's body has a `return x`, or reads what is sent to it *)
+let rec gives_value (body : A.stmt list) =
+  let rec yields (e : A.expr) = match e.desc with
+    | A.Yield _ | A.YieldFrom _ -> true
+    | A.Lambda _ -> false
+    | _ -> List.exists yields (Ast_walk.children e) in
+  List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
+      | A.Return (Some _) -> true
+      | A.Expr { desc = A.Yield _ | A.YieldFrom _; _ } -> false
+      | A.FunctionDef _ | A.ClassDef _ -> false
+      | _ when List.exists yields (Ast_walk.own_exprs s) -> true
+      | _ -> List.exists gives_value (Ast_walk.blocks s)) body
+
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+  let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
+    | None when not (any x.name) && not (String.starts_with ~prefix:(packed_name "") x.name) -> x
     | None when is_method && f.fname = "__format__" -> { x with annotation = Some (A.mk (A.Name "str") x.aloc) }
     | None -> { x with annotation = Some (any_ann x.aloc) } in
   let a = f.fargs in
@@ -319,18 +346,19 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
   (* *args and **kwargs without annotations: Anys in the body, set from hidden parameters (a
      tuple[Any, ...] and a dict[str, Any]) *)
-  let packed = List.filter (fun (x : A.arg) -> x.annotation = None) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
-  let hide (x : A.arg) = if x.annotation = None then { x with name = packed_name x.name } else x in
+  let packed = List.filter (fun (x : A.arg) -> x.annotation = None && any x.name) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let hide (x : A.arg) = if List.memq x packed then { x with name = packed_name x.name } else x in
   let fargs = { a with posonlyargs = posonly; args; vararg = Option.map (fun x -> ann (hide x)) a.vararg;
                        kwonlyargs = List.map ann a.kwonlyargs; kwarg = Option.map (fun x -> ann (hide x)) a.kwarg } in
   let falls = ref [] in
   let returns = match f.returns with
     | Some r -> Some r
+    | None when not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | None ->
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if returns_value ~only_yield:true f.body then "Iterator" else if returns_value f.body then "Any" else "None" in
+        | None -> if returns_value ~only_yield:true f.body then (if gives_value f.body then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
@@ -338,13 +366,14 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
       Some (match t with
           | "None" -> none loc
           | "Iterator" -> A.mk (A.Subscript (A.mk (A.Name "Iterator") loc, any_ann loc)) loc   (* a generator *)
+          | "Generator" -> A.mk (A.Subscript (A.mk (A.Name "Generator") loc, A.mk (A.Tuple [ any_ann loc; any_ann loc; any_ann loc ]) loc)) loc
           | t -> A.mk (A.Name t) loc) in
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
-  let declared = to_declare ~params f.body in
+  let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
-  let body = if is_method && f.fname = "__init__" then fields ~may_lack class_fields body else body in
+  let body = if is_method && f.fname = "__init__" then fields ~may_lack (class_fields @ typed_fields body) body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
@@ -352,12 +381,15 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
       { A.s = A.AnnAssign (A.mk (A.Name x.name) x.aloc, any_ann x.aloc, Some (A.mk (A.Name (packed_name x.name)) x.aloc), true); sloc = x.aloc }) packed in
   { f with fargs; returns; body = unpacked @ decls @ body @ !falls }
 
+(* the fields whose types are inferred *)
+and typed_fields body = List.filter (fun x -> not (is_any (Anys.Field x))) (assigned_fields ~surely:false body)
+
 (* the functions and classes inside a block *)
 and nested (body : A.stmt list) = List.map nested_stmt body
 
 and nested_stmt (s : A.stmt) =
   match s.s with
-  | A.FunctionDef f -> { s with s = A.FunctionDef (func ~is_method:false ~class_fields:[] f) }
+  | A.FunctionDef f -> { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:false ~class_fields:[] f) }
   | A.ClassDef c -> { s with s = A.ClassDef (cls c) }
   | A.If (c, a, b) -> { s with s = A.If (c, nested a, nested b) }
   | A.For (t, it, a, b) -> { s with s = A.For (t, it, nested a, nested b) }
@@ -379,7 +411,7 @@ and cls (c : A.classdef) : A.classdef =
       match s.s with
       | A.FunctionDef f ->
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
-        { s with s = A.FunctionDef (func ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
+        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }
@@ -711,9 +743,17 @@ let class_attrs (body : A.stmt list) =
             List.exists (fun (a : A.alias) -> a.aname = "*" || Option.value a.asname ~default:a.aname = n) names
           | _ -> List.exists (List.exists binds) (Ast_walk.blocks x)) in
     List.exists binds (to_s body) in
+  (* the classes defined inside [c] (Syntax.Nested), each an attribute too: k.B of any k *)
+  let inner (l : A.loc) (c : A.classdef) =
+    let l = { l with line = l.end_line; col = l.end_col } in   (* (after the class: its place is no other statement's) *)
+    List.filter_map (fun (s : A.stmt) -> match s.s with
+        | A.ClassDef k when Syntax.Nested.outer k.cname = Some c.cname ->
+          Some { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname (Syntax.Nested.own_name k.cname))) l ], A.mk (A.Name k.cname) l); sloc = l }
+        | _ -> None) body in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ClassDef c when not (is_enum c) ->
+        (fun stmts -> stmts @ inner s.sloc c) @@
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -1023,12 +1063,16 @@ let built_in_values ~known (body : A.stmt list) =
    (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
    @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else []))
 
-let module_ ?(known = []) (m : A.module_) : A.module_ =
+(* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
+let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
+  path := p;
   let body, tuples = named_tuples m.body in
   let body, built_in = built_in_values ~known (base_inits (enums body)) in
   needs_field := false;
-  let m = { A.body = class_attrs (defaults ~loop:false body) } in
-  let declared = to_declare ~params:[] m.body in
+  let m = { A.body = defaults ~loop:false body } in
+  note m;
+  let m = { A.body = class_attrs m.body } in
+  let declared = List.filter global (to_declare ~params:[] m.body) in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)
@@ -1041,7 +1085,7 @@ let module_ ?(known = []) (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else [])
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" @ import "collections.abc" "Generator" else [])
                @ (if has_genexp m then import "collections.abc" "Callable" else [])
                @ (if !needs_field then import "dataclasses" "field" else [])
                @ built_in

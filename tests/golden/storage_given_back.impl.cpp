@@ -609,74 +609,53 @@ std::pair<snakehead::Int, snakehead::Int> fibs(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_2);
-    snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<5>(snk_roots_, i_range_1);
-        snakehead::shadow::root<3>(snk_roots_, i_from_1);
-        snakehead::shadow::root<4>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(n, snk_held_2, p, i_range_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(n, snk_held_2, p, i_range_1, i_big_1);
             SNK_SAFEPOINT(171);
             // L172: a, b = b, a + b
             std::pair<snakehead::Int, snakehead::Int> values_3 = std::pair<snakehead::Int, snakehead::Int>{b,
                                                                                                            a + b};
             a = values_3.first;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             b = values_3.second;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             if (i_big_1 % 50 == 7) {
-                snakehead::shadow::root<2>(snk_roots_, p = a);
+                p = a;
             }
             if (i_big_1 == n - 3) {
                 break;
             }
-            snakehead::shadow::root<2>(snk_roots_, p = p + b);
+            p = p + b;
             // L178: b, a = b, a
             std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{b,
                                                                                                            a};
             b = values_4.first;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             a = values_4.second;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(snk_held_2, p);
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(n, snk_held_2, p);
             SNK_SAFEPOINT(171);
             // L172: a, b = b, a + b
             std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{b,
                                                                                                            a + b};
             a = values_1.first;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             b = values_1.second;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             if (snakehead::Int(i) % 50 == 7) {
-                snakehead::shadow::root<2>(snk_roots_, p = a);
+                p = a;
             }
             if (i == n - 3) {
                 break;
             }
-            snakehead::shadow::root<2>(snk_roots_, p = p + b);
+            p = p + b;
             // L178: b, a = b, a
             std::pair<snakehead::Int, snakehead::Int> values_2 = std::pair<snakehead::Int, snakehead::Int>{b,
                                                                                                            a};
             b = values_2.first;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
             a = values_2.second;
-            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
         }
     }
     return {a, p};
@@ -693,29 +672,22 @@ snakehead::Int moves(snakehead::Int n)
                                                                                           {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + n;
     snakehead::Int b = 0;
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::root<3>(snk_roots_, t);
     while (n > 0) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(n, a, b, t);
         SNK_SAFEPOINT(186);
-        snakehead::shadow::root<2>(snk_roots_, b = a);
-        snakehead::shadow::root<1>(snk_roots_, a = snakehead::Int());
+        b = a;
+        a = snakehead::Int();
         snakehead::replace(a, snakehead::own::add<1>(b * 3, n));
-        snakehead::shadow::root<1>(snk_roots_, a);
-        snakehead::shadow::root<0>(snk_roots_, n -= 1);
+        n -= 1;
         if (n % 3 == 0) {
-            snakehead::shadow::root<3>(snk_roots_, t = b);
+            t = b;
             continue;
         }
         if (n % 7 == 0) {
             snakehead::replace(a,
                                t + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }()));
-            snakehead::shadow::root<1>(snk_roots_, a);
         }
-        snakehead::shadow::root<2>(snk_roots_, b = t - a);
+        b = t - a;
         if (b < ([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type,
                                                                                    7, -7,
                                                                                    {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())) {

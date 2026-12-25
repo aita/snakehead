@@ -56,7 +56,7 @@ void Meter::init_(snakehead::str name, double value)
 // (the __repr__ @dataclass generates)
 snakehead::str Meter::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", value=", value, ", history=", history, ")");
 }
 
@@ -72,13 +72,11 @@ void Meter::post_init_()
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), BadValue*);
     if (value < 0) {
         // L23: raise BadValue(self.name + " is negative")
         BadValue* badvalue_1 = snakehead::init(snakehead::make<BadValue>(), name + " is negative");
-        snakehead::shadow::root<0>(snk_roots_, badvalue_1);
         SNK_CHECK(23);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(this, badvalue_1);
         SNK_RAISE(badvalue_1, 23);
     }
     history.append(value);
@@ -111,7 +109,7 @@ void Gauge::init_(snakehead::str name, double value, snakehead::str unit)
 // (the __repr__ @dataclass generates)
 snakehead::str Gauge::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", value=", value, ", history=", history, ", unit=",
                              snakehead::repr(unit), ")");
 }

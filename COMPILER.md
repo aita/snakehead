@@ -93,6 +93,7 @@ note and the sections above disagree about what is built, the sections above are
 | Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
+| Ranges of ints over the whole program (a design, for 0.4) | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` | [docs/design/int-size.md](docs/design/int-size.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
@@ -101,6 +102,7 @@ note and the sections above disagree about what is built, the sections above are
 | `snakehead.log`: a log library, and `logging` over it (its first step built) | [docs/design/log.md](docs/design/log.md) |
 | The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
+| Dynamic code: types where the program gives them (the operations built; the types decided) | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The runtime's core in mini-C++: its first parts (big integers, Unicode, str and bytes, the texts of numbers, hash()), conventions and measurements | [docs/design/c-core.md](docs/design/c-core.md) |
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |

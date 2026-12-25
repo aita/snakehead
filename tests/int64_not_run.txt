@@ -46,8 +46,11 @@ long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
 neg_of_big_part: ints past 64 bits
 number_space: ints past 64 bits
+numdecimal: decimal needs ints of any size
 numeric_bound: ints past 64 bits
 numeric_class: ints past 64 bits
+numeric_decimal: decimal needs ints of any size
+numeric_fraction: decimal needs ints of any size
 opt_concat: ints past 64 bits
 opt_fuse: ints past 64 bits
 opt_len_conversions: an int of 5,000 digits
@@ -71,6 +74,15 @@ slice_big: indexes past 64 bits
 star_args_order: ints past 64 bits
 std_array: ints past 64 bits
 std_datetime: timedelta's limits pass 64 bits (an OverflowError)
+std_decimal: decimal needs ints of any size
+std_decimal_eq_dynamic: decimal needs ints of any size
+std_decimal_eq_other: decimal needs ints of any size
+std_decimal_math: decimal needs ints of any size
+std_decimal_ops: decimal needs ints of any size
+std_decimal_random: decimal needs ints of any size
+std_decimal_rational: decimal needs ints of any size
+std_decimal_rational_dynamic: decimal needs ints of any size
+std_decimal_threads: decimal needs ints of any size
 std_deepcopy_fields: ints past 64 bits
 std_ipaddress: ipaddress needs ints of any size
 std_json: a number past 64 bits is parsed

@@ -91,7 +91,7 @@ snakehead::str OverrideT::repr_() const
 {
     snakehead::require_set(this, &B::fields_set_, 0, "x");
     snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ")");
 }
 
@@ -390,7 +390,7 @@ snakehead::str Level2::repr_() const
     snakehead::require_set(this, &B::fields_set_, 0, "x");
     snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
     snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z");
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ", z=", z, ")");
 }
 
@@ -434,7 +434,7 @@ snakehead::str Level3::repr_() const
     snakehead::require_set(this, &B::fields_set_, 0, "x");
     snakehead::require_readable(this, &B::fields_set_, 1, 1, "y");
     snakehead::require_readable(this, &Level2::fields_set_, 0, 1, "z");
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", snakehead::repr(y),
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", snakehead::repr(y),
                              ", z=", z, ")");
 }
 
@@ -870,13 +870,10 @@ SNK_SMALL snakehead::str shape(B* o)
                                              175};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, o);
     if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
         // L177: yy):
         SNK_REQUIRE(snakehead::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 177);
         snakehead::str yy = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
-        snakehead::shadow::root<1>(snk_roots_, yy);
         return "y=" + yy;
     } else {
         return "no y";

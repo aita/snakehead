@@ -428,6 +428,35 @@ def yields(x: Expr) -> bool:
             return False
 
 
+def yields_inside(x: Expr) -> bool:
+    match x.e:
+        case Yield() | YieldFrom():
+            return True
+        case Lambda():
+            return False
+        case _:
+            return any(yields_inside(y) for y in children(x))
+
+
+def gives_value(ss: list[Stmt]) -> bool:
+    """Whether a generator's body has a `return x`, or reads what is sent to it."""
+    return any(gives(s) for s in ss)
+
+
+def gives(s: Stmt) -> bool:
+    match s.s:
+        case Return(x) if x is not None:
+            match x.e:
+                case Constant("None"):
+                    return False
+                case _:
+                    return True
+        case ExprStmt(Expr(e=Yield() | YieldFrom())) | FunctionDef() | ClassDef():
+            return False
+        case _:
+            return any(yields_inside(x) for x in own_exprs(s)) or any(gives_value(b) for b in blocks(s))
+
+
 def returns_value(only_yield: bool, ss: list[Stmt]) -> bool:
     """Whether a body returns a value or yields (not looking into nested functions and classes)."""
     for s in ss:
@@ -484,7 +513,7 @@ class Function:
         if t == "":
             t = "None"
             if returns_value(True, f.body):
-                t = "Iterator"
+                t = "Generator" if gives_value(f.body) else "Iterator"
             elif returns_value(False, f.body):
                 t = "Any"
         if t == "Any" and len(f.body) > 0:
@@ -500,6 +529,9 @@ class Function:
                 return none(NO_LOC)
             case "Iterator":
                 return Expr(Subscript(name_expr(t, NO_LOC), any_type(NO_LOC)), NO_LOC)
+            case "Generator":
+                three = Expr(Tuple([any_type(NO_LOC), any_type(NO_LOC), any_type(NO_LOC)]), NO_LOC)
+                return Expr(Subscript(name_expr(t, NO_LOC), three), NO_LOC)
             case _:
                 return name_expr(t, NO_LOC)
 
@@ -700,6 +732,20 @@ def binds(name: str, s: Stmt) -> bool:
             return any(any(binds(name, t) for t in b) for b in blocks(s))
 
 
+def inner_classes(ss: list[Stmt], c: ClassDef, l: Loc) -> list[Stmt]:
+    """The classes defined inside c (compiler/lib/syntax/nested.ml), each an attribute too, set after c's statement."""
+    end = Loc(l.end_line, l.end_col, l.end_line, l.end_col)
+    out: list[Stmt] = []
+    for s in ss:
+        match s.s:
+            case ClassDef(name) if name.rpartition(".")[0] == c.name:
+                target = name_expr(class_attr(c.name, name.rpartition(".")[2]), end)
+                out.append(Stmt(Assign([target], name_expr(name, end)), end))
+            case _:
+                pass
+    return out
+
+
 def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     out: list[Stmt] = []
     for i, s in enumerate(ss):
@@ -726,13 +772,16 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                         raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
                     after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], Mapper(values.expr).expr(v)), loc))
                     values.seen[n] = True
+                inner = inner_classes(ss, c, s.loc)
                 if len(after) == 0:
                     out.append(s)
+                    out.extend(inner)
                     continue
                 if len(rest) == 0:
                     rest.append(Stmt(Simple("Pass"), s.loc))
                 out.append(Stmt(ClassDef(c.name, c.bases, c.keywords, rest, c.decorators, c.type_params), s.loc))
                 out.extend(after)
+                out.extend(inner)
             case _:
                 out.append(s)
     return out
@@ -742,7 +791,8 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
 
 
 def has_generator(ss: list[Stmt]) -> bool:
-    """Whether a function of the module (a method, a nested one) is a generator the rewrite annotates -> Iterator[Any]."""
+    """Whether a function of the module (a method, a nested one) is a generator the rewrite annotates -> Iterator[Any] or
+    Generator[Any, Any, Any]."""
     for s in ss:
         match s.s:
             case FunctionDef(body=body, returns=returns):
@@ -812,6 +862,7 @@ def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
     wanted = [("typing", "Any")]
     if genexp or has_generator(whole):
         wanted.append(("collections.abc", "Iterator"))
+        wanted.append(("collections.abc", "Generator"))
     if genexp:
         wanted.append(("collections.abc", "Callable"))
     if defaults.needs_field:

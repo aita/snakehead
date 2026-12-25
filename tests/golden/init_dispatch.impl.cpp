@@ -519,8 +519,6 @@ SNK_SMALL snakehead::str label_of(Widget* w)
     SNK_ENTER();
     // L25: return "widget of " + w.kind()
     snakehead::str kind_1 = w->kind();
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, kind_1);
     return "widget of " + kind_1;
 }
 

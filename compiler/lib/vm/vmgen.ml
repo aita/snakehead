@@ -65,6 +65,8 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
+           | DUnion of int list   (* a parameter's: a union, by its members' types *)
+           | DProtocol of int * int list   (* a parameter's: a Protocol, its name and its members (member_words) *)
            | DType   (* a type object: its descriptor's address *)
            | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
            | DEnum of int * int * (int * int) list * int * int * int   (* (.., what its members are known by to dynamic code + 1: Enum_twins) *)
@@ -461,6 +463,7 @@ let rec union_member_ok (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) ->
     union_member_ok (List.assoc n !tsubst)   (* a generic instance's type argument *)
+  | TLiteral (b, _) -> union_member_ok b   (* (a NewType's, as its base) *)
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
   | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny | TFunc _ -> true
@@ -531,6 +534,9 @@ and typed_word (t : ty) =
   enum_of t <> None || flag_of t <> None
   || (match base_ty t with TTuple _ | TTupleOf _ -> true | TOptional e -> typed_word e | _ -> false)
 
+(* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
+let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4
+
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
@@ -580,6 +586,8 @@ let rec type_index loc (t : ty) : int =
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DKind k -> Printf.sprintf "k%d" k
+    | DUnion ts -> "U" ^ String.concat "," (List.map string_of_int ts)
+    | DProtocol (n, ms) -> Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))
     | DBytes k -> Printf.sprintf "B%d" k
     | DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts)
     | DList (e, 0) -> Printf.sprintf "l%d" e
@@ -594,7 +602,7 @@ let rec type_index loc (t : ty) : int =
   intern !img.types key (fun () -> d)
 
 (* an Any that holds one of [ts]: the types of its lists, dicts and tuples (held as ones of Anys)
-   where one has something typed inside, else any Any *)
+   where one has something typed inside or is a typed list, which dynamic code holds by its type; else any Any *)
 and any_of loc (ts : ty list) =
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
@@ -602,7 +610,7 @@ and any_of loc (ts : ty list) =
     | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
     | t -> [ t ] in
   let ts = List.concat_map flat ts in
-  if not (List.exists typed_inside ts) then DAny
+  if not (List.exists (fun t -> typed_inside t || (match t with TList e -> base_ty e <> TAny | _ -> false)) ts) then DAny
   else begin
     let item t = let d = any_of loc [ t ] in intern_any d in
     DAnyOf (List.filter_map (fun t ->
@@ -628,6 +636,50 @@ let member_kind loc (m : ty) =
   | TSet _ -> kind 1
   | TFrozenSet _ -> kind 2
   | _ -> type_index loc m
+
+(* The type of a function's parameter, which a call from dynamic code checks its argument against
+   (dynamic.inc's dyn_to): of a union every member, where a register holds any Any, and of a
+   Protocol its members, which no class of the image's tells *)
+let rec param_type loc (t : ty) =
+  let special t = match base_ty t with TUnion _ -> true | TClass c -> is_protocol c | _ -> false in
+  let rec flat t = match t with
+    | TUnion us -> List.concat_map flat us
+    | TOptional u -> flat u @ [ TNone ]
+    | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
+    | t -> [ t ] in
+  (* (a host's object, or any value: nothing to check) *)
+  let opaque t = match base_ty t with
+    | TAny | TJob _ | TExecutor | TTraceback | TArray _ -> true
+    | TClass c -> is_host_class c
+    | _ -> false in
+  match base_ty t with
+  | TUnion _ when union_ok t ->
+    let ts = flat (base_ty t) in
+    if List.exists opaque ts then type_index loc t
+    else begin
+      let member m = match base_ty m with TClass c when is_protocol c -> param_type loc m | _ -> member_kind loc m in
+      let ms = List.map member ts in
+      intern !img.types ("U" ^ String.concat "," (List.map string_of_int ms)) (fun () -> DUnion ms)
+    end
+  | TClass c when is_protocol c ->
+    let c = inst c in
+    let word t = try 1 + type_index loc t with Unsupported _ -> 0 in
+    let n = const_index (KStr c.cname) in
+    (* a field: its name, 0, its type; a method: its name, how many parameters and 1, its result's
+       type, theirs (each as emit_func writes it, so equal words are equal types) *)
+    let fields = List.concat_map (fun (f : field) ->
+        let name = const_index (KStr f.fname) in
+        [ name; 0; word f.fty ]) c.fields in
+    let methods = List.concat_map (fun (m : meth) ->
+        let name = const_index (KStr m.mname) in
+        let ret = word m.msig.ret in
+        let ps = List.map (fun (p : param) -> try 1 + param_type loc p.pty with Unsupported _ -> 0) m.msig.params in
+        name :: (List.length ps + 1) :: ret :: ps) c.methods in
+    let ms = fields @ methods in
+    intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
+  | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+  | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+  | _ -> type_index loc t
 
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
    conservatively) for one the table cannot hold *)
@@ -2059,7 +2111,7 @@ and ctor ?(site = -1) fc loc (c : cls) args order d =
   end
 
 (* an Any (of dynamic code's dict) read as a t *)
-and dyn_to loc t (x : expr) = match base_ty t with TAny -> x | _ -> Semantic.Builtin_facts.call (DynTo t) t loc [ x ]
+and dyn_to loc t (x : expr) = match base_ty t with TAny -> x | _ -> Semantic.Builtin_facts.call (DynTo (t, LRead)) t loc [ x ]
 
 (* a dict of dynamic code's keys, values or items, as the list a view is in the VM *)
 and adict_view loc view (d : expr) =
@@ -2310,7 +2362,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     else dyn (if b.info.bcall = CFunc "snakehead::set_constant" then "builtin:set_ofc" else "builtin:set_of") ty (List.map any_box args)
   | Len when is_set (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Sorted when is_set (arg 0).ty ->
-    into fc (Semantic.Builtin_facts.call (DynTo ty) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
+    into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of" -> true | _ -> false) -> dyn "builtin:set" ty [ boxed_elements loc (arg 0) ]
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of_keys" -> true | _ -> false) -> dyn "builtin:set_keys" ty [ boxed_elements loc (arg 0) ]
   | FrozenSetOf -> dyn "builtin:frozenset" ty [ boxed_elements loc (arg 0) ]
@@ -2364,7 +2416,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let call = Semantic.Builtin_facts.call (Dyn ("callmethod:" ^ name)) TAny loc (arg 0 :: List.map any_box (List.tl args)) in
     match base_ty ty with
     | TNone | TAny -> into fc call d
-    | _ -> into fc (Semantic.Builtin_facts.call (DynTo ty) ty loc [ call ]) d)
+    | _ -> into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ call ]) d)
   | AnyBox -> (
     let x = arg 0 in
     match (base_ty x.ty, x.e) with
@@ -2400,6 +2452,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let r = expr fc (arg 0) in abc fc "BOX" d r 0; word fc (type_index loc (arg 0).ty)
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
+  (* a typed list that something holds, as an Any: by reference (BOX's third form; image version 30) *)
+  | Dyn "reflist" ->
+    let r = expr fc (arg 0) in
+    abc fc "BOX" d r 2; word fc (type_index loc (arg 0).ty)
   | Dyn op ->
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
     let args = match op, args with
@@ -2421,9 +2477,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        let base = window fc loc args order in
        abc fc "DYN" d base (List.length args));
     word fc (id lor (k lsl 8))
-  | DynTo t ->
+  | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
-    abc fc "DYNTO" d r 0; word fc (type_index loc t)
+    abc fc "DYNTO" d r (lent_number lent); word fc (type_index loc t)
   | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
     (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
@@ -3795,7 +3851,7 @@ let source_line file line =
       a in
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
-let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
+let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?ret fc =
   let file = if file = "" then file else image_file !here_mod file defloc.line in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
@@ -3813,9 +3869,12 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   let ty_word = function
     | None -> 0
     | Some t -> (try 1 + type_index defloc t with Unsupported _ -> 0) in
+  let param_word = function
+    | None -> 0
+    | Some t -> (try 1 + param_type defloc t with Unsupported _ -> 0) in
   let ptys = List.map Option.some ptys in
   let ptys = List.init (nparams - List.length ptys) (fun _ -> None) @ ptys in
-  List.iter (fun t -> u32 b (ty_word t)) ptys;
+  List.iter (fun t -> u32 b (param_word t)) ptys;
   u32 b (ty_word ret);
   (* a generator function's: what it yields *)
   u32 b (ty_word (match ret with Some (TIter t | TGen (t, _, _)) -> Some t | _ -> None));
@@ -3825,12 +3884,14 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
      only, 3 *args, 4 **kwargs) and defaults, for dynamic code's calls with keywords; a method's self first *)
   let params = List.map Option.some params in
   let params = List.init (nparams - List.length params) (fun _ -> None) @ params in
-  List.iter (function
+  let lents = List.map lent_number lents in
+  let lents = List.init (List.length params - List.length lents) (fun _ -> 0) @ lents in
+  List.iter2 (fun lent -> function
       | None -> u32 b 0; Buffer.add_uint8 b 1; Buffer.add_uint8 b 0
       | Some (p : param) ->
         u32 b (String.length p.pname); Buffer.add_string b p.pname;
-        Buffer.add_uint8 b (match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4);
-        default_word b p.pdefault) params;
+        Buffer.add_uint8 b ((match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4) lor (lent lsl 4));
+        default_word b p.pdefault) lents params;
   u32 b fc.pc;
   (* the code starts on a 4-byte boundary of the image (write_image pads before it): the VM reads
      it in place, and a Cortex-M0+ has no unaligned loads *)
@@ -3965,7 +4026,7 @@ let compile_func file (f : func) =
     let body = if f.name = "$init" then init_once f else f.body in
     let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params body in
     emit_func ~link:(fn_link f) ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
-      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.func_lents f) f.fsig.params) ~ret:f.fsig.ret fc
   end
 
 (* (of a generic class: the method of its instance cls, in its type arguments) *)
@@ -3989,7 +4050,7 @@ let compile_meth ?cls file (m : meth) =
       | _ -> m in
     let fc, n = compile_body ~self:true ~self_ty:(TClass owner) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
     emit_func ~link ~shown:(shown_meth m) ~qual:(written_name (generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
-      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.meth_lents m) m.msig.params) ~ret:m.msig.ret fc
   end
 
 (* -- generic instances -------------------------------------------------------------------- *)
@@ -4036,7 +4097,7 @@ let () =
               here_mod := g.fmod; in_init := false;
               let fc, n = compile_body ~coro:g.fast.is_async ~captures:g.captures ~captures_self:(g.captures_self <> None) ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
-                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.fsig.params) ~params:g.fsig.params ~ret:g.fsig.ret fc))
+                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.fsig.params) ~params:g.fsig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.func_lents g) g.fsig.params) ~ret:g.fsig.ret fc))
         pending_instances
     end;
     link
@@ -4064,7 +4125,7 @@ let () =
               here_mod := g.mcls.cmod; in_init := false;
               let fc, n = compile_body ~self:true ~self_ty:(TClass self_cls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
               emit_func ~link ~shown:(shown_meth m) ~qual:(written_name (generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
-                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc)))
+                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.meth_lents g) g.msig.params) ~ret:g.msig.ret fc)))
         pending_instances
     end;
     link
@@ -4084,7 +4145,7 @@ let () =
               here_mod := f.fmod; in_init := false;
               let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
-                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc))
+                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.func_lents f) f.fsig.params) ~ret:f.fsig.ret fc))
         pending_instances
     end;
     link
@@ -4103,11 +4164,17 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   let sent = temp loc fc in
   abc fc "LOADNIL" sent 0 0;
   let ends = ref [] in
+  let calls = ref [] in
+  (* where the program's code runs: an exception from it does not end the iterator, as CPython's
+     (a handler of class -2, vm.cpp's goes_on; image version 29) *)
+  let go_on call =
+    let start = here fc in
+    call ();
+    calls := (start, here fc) :: !calls in
   (* the next value of the generator in register g into t (its end: to the generator's end) *)
   let next_of g =
     let t = temps loc fc 2 in
-    abc fc "RESUME" t g sent;
-    word fc 1;
+    go_on (fun () -> abc fc "RESUME" t g sent; word fc 1);
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
   let top = here fc in
@@ -4185,7 +4252,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let base = temps loc fc n in
      List.iteri (fun i _ -> if i > 0 then (let t = next_of (p i) in abc fc "MOV" (base + i) t 0)) tys;
      abc fc "MOV" base (p 0) 0;
-     abc fc "CALLF" base (n - 1) 0;
+     go_on (fun () -> abc fc "CALLF" base (n - 1) 0);
      abc fc "YIELD" base 0 0;
      jump_to fc "LOOP" 0 top
    | "zip", _ ->
@@ -4216,7 +4283,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      if op = "filter" then begin
        abc fc "MOV" c (p 0) 0;
        abc fc "MOV" (c + 1) x 0;
-       abc fc "CALLF" c 1 0
+       go_on (fun () -> abc fc "CALLF" c 1 0)
      end else abc fc "MOV" c x 0;
      let r = match op, List.hd tys with "filter", TFunc (_, r) -> r | _ -> y in
      if base_ty r <> TBool then (abc fc "TRUTH" c c 0; word fc (type_index loc r));
@@ -4226,6 +4293,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      jump_to fc "LOOP" 0 top
    | _ -> unsupported loc "the iterator %s of %s in the VM" op (String.concat ", " (List.map ty_name tys)));
   let stop = here fc in
+  fc.handlers <- fc.handlers @ List.rev_map (fun (a, b) -> { hstart = a; hend = b; htarget = top; hcls = -2; hreg = 0 }) !calls;
   (* its end, its close and an exception leaving it let go of the generators it owns, as
      CPython's drop of the iterator closes them *)
   let let_go () =
@@ -4235,7 +4303,8 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   abc fc "RET0" 0 0 0;
   if List.mem true owned then begin
     let e = temp loc fc in
-    fc.handlers <- fc.handlers @ [ { hstart = top; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
+    (* (from the instruction before the loop: where a close finds one that went on) *)
+    fc.handlers <- fc.handlers @ [ { hstart = top - 1; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
     let_go ();
     abc fc "RERAISE" e 0 0
   end;
@@ -4527,7 +4596,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 28;
+  u16 b 32;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4555,6 +4624,8 @@ let write_image ~entry =
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
+      | DUnion ts -> Buffer.add_uint8 b 21; u32 b (List.length ts); List.iter (u32 b) ts
+      | DProtocol (n, ms) -> Buffer.add_uint8 b 22; u32 b n; u32 b (List.length ms); List.iter (u32 b) ms
       | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
       | DEnum (n, k, ms, sf, rf, tw) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;

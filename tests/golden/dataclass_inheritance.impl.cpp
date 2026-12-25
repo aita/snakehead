@@ -46,7 +46,7 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
 // (the __repr__ @dataclass generates)
 snakehead::str Shape::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", sides=", sides, ")");
 }
 
@@ -78,6 +78,8 @@ snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(name, " with ", sides, " sides");
 }
 
@@ -108,7 +110,7 @@ void Polygon::init_(snakehead::str name, snakehead::Int sides, snakehead::str co
 // (the __repr__ @dataclass generates)
 snakehead::str Polygon::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", sides=", sides, ", color=", snakehead::repr(color), ")");
 }
 
@@ -149,7 +151,7 @@ void Square::init_(snakehead::str name, snakehead::Int sides, snakehead::str col
 // (the __repr__ @dataclass generates)
 snakehead::str Square::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(name=", snakehead::repr(name),
+    return snakehead::format(snakehead::type_qual_name(type), "(name=", snakehead::repr(name),
                              ", sides=", sides, ", color=", snakehead::repr(color), ", size=", size,
                              ")");
 }
@@ -327,7 +329,7 @@ void Base::init_(snakehead::Int x, snakehead::Int y)
 // (the __repr__ @dataclass generates)
 snakehead::str Base::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -408,7 +410,7 @@ snakehead::str Node::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format(snakehead::type_short_name(type), "(value=", value, ", parent=",
+    return snakehead::format(snakehead::type_qual_name(type), "(value=", value, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ")");
 }
 

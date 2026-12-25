@@ -8,38 +8,38 @@ file boxes.cppm boxes.py
 g 126
 148 15 def bump[U](self, u: U) -> T:
 154 16 self.x = self.x + 1
-157 17 print(len([u, u]))
-160 18 return self.x * 3
-f 150 161 15 bump
-162 15 def bump[U](self, u: U) -> T:
-168 16 self.x = self.x + 1
-171 17 print(len([u, u]))
-174 18 return self.x * 3
-f 164 175 15 bump
-192 32 def scale[V](self, v: V) -> T:
-201 33 print(len([v]))
-204 34 return self.x * 2
-f 195 205 32 scale
-206 32 def scale[V](self, v: V) -> T:
-215 33 print(len([v]))
-218 34 return self.x * 2
-f 209 219 32 scale
-220 32 def scale[V](self, v: V) -> T:
-229 33 print(len([v]))
-232 34 return self.x * 2
-f 223 233 32 scale
-234 32 def scale[V](self, v: V) -> T:
-243 33 print(len([v]))
-246 34 return self.x * 2
-f 237 247 32 scale
-252 44 def tagged[V](self, v: V, x: T) -> T:
-262 45 print(len([v, v, v]))
-265 46 return x * 3 + self.n
-f 255 266 44 tagged
-267 44 def tagged[V](self, v: V, x: T) -> T:
-275 45 print(len([v, v, v]))
-278 46 return x * 3 + self.n
-f 269 279 44 tagged
+158 17 print(len([u, u]))
+161 18 return self.x * 3
+f 150 162 15 bump
+163 15 def bump[U](self, u: U) -> T:
+169 16 self.x = self.x + 1
+173 17 print(len([u, u]))
+176 18 return self.x * 3
+f 165 177 15 bump
+194 32 def scale[V](self, v: V) -> T:
+204 33 print(len([v]))
+207 34 return self.x * 2
+f 197 208 32 scale
+209 32 def scale[V](self, v: V) -> T:
+219 33 print(len([v]))
+222 34 return self.x * 2
+f 212 223 32 scale
+224 32 def scale[V](self, v: V) -> T:
+234 33 print(len([v]))
+237 34 return self.x * 2
+f 227 238 32 scale
+239 32 def scale[V](self, v: V) -> T:
+249 33 print(len([v]))
+252 34 return self.x * 2
+f 242 253 32 scale
+258 44 def tagged[V](self, v: V, x: T) -> T:
+268 45 print(len([v, v, v]))
+271 46 return x * 3 + self.n
+f 261 272 44 tagged
+273 44 def tagged[V](self, v: V, x: T) -> T:
+281 45 print(len([v, v, v]))
+284 46 return x * 3 + self.n
+f 275 285 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
 24 10 self.x: T = x * 2

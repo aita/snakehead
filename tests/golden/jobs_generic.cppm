@@ -46,9 +46,10 @@ template <class T> T Holder<T>::get()
     SNK_FRAME(T);
     SNK_ENTER();
     // L13: return self.f.result()
-    SNK_ROOTS(depth_.context(), T);
+    SNK_ROOTS(depth_.context(), decltype(this), T);
+    snakehead::shadow::root<0>(snk_roots_, this);
     T tmp_1 = f->result();
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     return tmp_1;

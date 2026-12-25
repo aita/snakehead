@@ -424,6 +424,14 @@ and callee =
    every later pass reads. *)
 and builtin = { bk : bkind; info : builtin_info }
 
+(* What becomes of a list of dynamic code when typed code is given a new list made of it (Semantic.Given) *)
+and lent =
+  | LKeep  (** typed code holds the new one: a change of the old one is a TypeError from then on *)
+  | LRead  (** it only reads it: nothing *)
+  | LHold  (** it reads it, and dynamic code may run meanwhile: as LKeep, until give_back *)
+  | LBack  (** it changes it and does not keep it: as LHold, and give_back puts the items into the old one *)
+  | LRefuse  (** it changes it, and more: a TypeError where it is given *)
+
 and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)
   | Len
@@ -484,9 +492,10 @@ and bkind =
           "lt", "truth", "getattr:NAME", "callmethod:NAME", "call", "getitem", "str", ... Its
           arguments are Anys; its result an Any, or a bool, int or str where the name says so.
           Only the register VM runs it. *)
-  | DynTo of ty
+  | DynTo of ty * lent
       (** an Any of dynamic code where a T is expected: read as a T, or TypeError("expected T,
-          got U"); a float takes an int, an Optional None *)
+          got U"); a float takes an int, an Optional None. A list becomes a new one: what happens to
+          the list it was made of is [lent]'s *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): the box is a value; what it makes: Effects.boxed_anew *)
   | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty
@@ -910,6 +919,11 @@ let given_name (c : cls) =
   let n = String.sub c.cname (String.length p) (String.length c.cname - String.length p) in
   Option.map (fun i -> (String.sub n 0 i, String.sub n (i + 1) (String.length n - i - 1))) (String.rindex_opt n '_')
 
+(* typing.NewType's `UserId = NewType("UserId", int)`: a Literal type of its base whose one value stands for the name, no
+   value of the program: "$new:module.UserId" *)
+let new_type_mark = "$new:"
+let is_new_type = function LStr s -> String.starts_with ~prefix:new_type_mark s | _ -> false
+
 let rec ty_name = function
   | TClass { cself = true; _ } -> "Self"
   | TClass c when given_name c <> None -> let g, a = Option.get (given_name c) in g ^ "[" ^ a ^ "]"
@@ -949,6 +963,8 @@ let rec ty_name = function
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
   | TType t -> "type[" ^ ty_name t ^ "]"
   | TLiteral (_, []) -> "Never"
+  | TLiteral (_, ls) when List.exists is_new_type ls ->
+    String.concat " | " (List.map (function LStr s as l when is_new_type l -> (let k = String.rindex s '.' in String.sub s (k + 1) (String.length s - k - 1)) | l -> lit_name (TNone) l) ls)
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
   | TMaybe t -> ty_name t ^ " | Any"
 

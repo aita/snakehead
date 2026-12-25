@@ -280,7 +280,7 @@ snakehead::list<::snk::threading::Thread*> start(::snk::threading::Barrier* barr
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_ZuZu73_14_big_1);
         for (; snk_h_v_ZuZu73_14_range_1.next(snk_h_v_ZuZu73_14_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_ZuZu73_14_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_ZuZu73_14_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_ZuZu73_14_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(73);
             // L73: [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]

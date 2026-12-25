@@ -293,8 +293,14 @@ compaction of this one) the address is no identity, and the shared space needs a
 `gc::identity()`, for an object's identity.
 
 **Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A handle to an unpromoted object used on another
-thread (T6). Threads under a host. A thread in a long call into
-C is neither running compiled code nor blocked, and holds a stop up until it returns.
+thread (T6). Threads under a host. A call of C from inside a function
+that C called: its thread's frames of C hold references in no root, so a stop asked for meanwhile is withdrawn.
+
+**A call of C** (`snakehead.ffi`) is a wait like the runtime's own: `Blocked` around it, with the cdata it is given (and
+the one a struct result goes into) in a frame, since C has only addresses. A function of the program's that C
+calls runs `Unblocked`: running again, once no stop is under way, and in the wait again when it returns. It costs a
+call of C 20 ns in a program with a second thread (1 ns without: clang 18, release, `abs` 5 * 10^7 times), as an
+atomic exchange at each end; every function pays it, as none says how long it takes.
 
 ## 9. What T7 costs, and what lowers it
 

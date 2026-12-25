@@ -55,12 +55,13 @@ snakehead::str Named::snk_u_ZuZufspath_Zu()
     SNK_FRAME(snakehead::str);
     SNK_ENTER_POLL();
     // L15: return os.path.join(ROOT, self.name)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>{std::in_place_index<1>, ::snk::os_files::ROOT},
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}});
-    snakehead::shadow::root<0>(snk_roots_, join_1);
+    snakehead::shadow::root<1>(snk_roots_, join_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     return join_1;

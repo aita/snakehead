@@ -1,0 +1,13 @@
+Node.__init__: noraise; noalloc
+World.__init__: noraise; may allocate: line 12 allocates a list
+World.run: noraise; may allocate: line 17 makes an int that has no range (`e.v` is a field of plain int), which may be a big int, which allocates
+World.big: noraise; may allocate: line 25 allocates a list
+Pile.__init__: noraise; noalloc
+Pile.walk: noraise; may allocate: line 35 allocates a list
+local: noraise; may allocate: line 43 allocates a list
+numbered: noraise; may allocate: line 52 allocates a list
+keys: may raise RuntimeError; may allocate: line 61 allocates a dict
+of_module: noraise; may allocate: line 76 allocates a Node object (it escapes: stored in a literal at line 76)
+main: may raise MemoryError, OverflowError, RuntimeError; may allocate: line 82 calls World.__init__, which allocates a list (line 12)
+$init: noraise; may allocate: line 69 allocates a list
+$start: may raise MemoryError, OverflowError, RuntimeError; may allocate: line 81 calls $init, which allocates a list (line 69)

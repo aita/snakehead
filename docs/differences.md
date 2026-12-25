@@ -94,6 +94,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
+- Status 120 is also what a program ends with that caught the error of a `sys.stdout.write()` of a text larger than the
+  buffer, where CPython, which keeps nothing of such a text, ends with 0.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
   values themselves are evaluated first in both.
@@ -116,6 +118,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits, a `__str__` or
   `__repr__` that raises) prints nothing; CPython has written `a ` by then.
+- **At the very limit of the recursion a call of a function that calls nothing succeeds**, where CPython raises
+  `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
@@ -192,8 +196,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the others are CPython's.)
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
-- On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
-  `next()` gives StopIteration, where CPython's goes on with the source's next element.
+- On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
+  raised StopIteration; in CPython a later `next()` asks it again. (The inner one itself goes on, as CPython's.)
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
   loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
   variable is a machine integer (item 34).
@@ -208,19 +212,38 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
-- A list that crosses between typed and dynamic code (`# snakehead: dynamic`) is copied, so a change of
-  the copy does not reach the list it was made of, nor the other way round: a `list[int]` variable
-  passed to a dynamic function that appends to it, a typed function's or property's `list[int]` that is
-  a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
-  typed list read from an object's field, whose change through the copy is a `TypeError`. A
-  `list[Any]` is not copied.
+- In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
+  holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
+  that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
+  is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
+  dynamic code yet, a `TypeError` too.
+  This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
+  generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
+  `TypeError`.
+- A list made by dynamic code and given where a hint says `list[int]` (an argument, a field, an item of a
+  `list[list[int]]`) cannot become a list of ints in place: typed code has a new one. By what typed code does with it:
+  - it only reads it: no difference;
+  - a function changes it and does not keep it (`sort_it(xs)`): its changes are in the caller's list when the call
+    ends, also by an exception;
+  - it keeps it (`Stack(xs)`, a generator's argument): a later change of `xs` by dynamic code is a `TypeError`, where
+    CPython changes both. Reading `xs` stays allowed;
+  - it changes it, and the list could be seen meanwhile or is not what it was: a `TypeError` where it is given. So where
+    the function keeps it too or may run dynamic code, where dynamic code calls it by a name of any type, where the same
+    list is given twice, where its items are lists, and where an int in it became a float of a `list[float]`.
+
+  Each error says what to do: give the variable the hint (`xs: list[int] = ...`), or give typed code `list(xs)`.
+  These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
+  Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:
+  `xs` does not have the 1), and one that it makes to a list a dynamic function returned, if that function's module holds
+  the list too; and a change that dynamic code itself makes to typed code's new list (`s.items.append(1)`, or the list a
+  typed function gave back), which `xs` does not have either.
 - A dict that dynamic code made is a copy too where typed code reads it as a `dict[str, Any]`, a dict nested in
   one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
   `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
   and store it. One with a key that is no str is a `TypeError` there.
-- What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
-  copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
-  `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
+  A call that gives such a dict to typed code that changes it is a `cpython-may-diff` warning; one through a function
+  value, and a change of a dict the callee kept (`Box(d)`, then `box.put()`), are not seen.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
@@ -337,7 +360,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
   (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
   "backslashreplace" and "surrogatepass" are applied); a `while` with `collect_for()` in its condition (False each time
-  under a host). By `Passes.cpython_diffs`
+  under a host). By `Opt.Lend`, a dict of dynamic code given to typed code that may change it. By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
@@ -476,8 +499,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
   `__format__`, `yield` with a range over a computed stop, `__post_init__` in a frozen
-  dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
-  CPython falls back to identity). A float field that is nan makes two dataclasses unequal
+  dataclass. A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
   is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one

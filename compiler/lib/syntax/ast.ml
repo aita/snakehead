@@ -7,6 +7,9 @@ type loc = { line : int; col : int; end_line : int; end_col : int }
 
 let no_loc = { line = 0; col = 0; end_line = 0; end_col = 0 }
 
+(* `type Name = T` (PEP 695) is held as `Name: TypeAlias = T`, whose annotation has this place *)
+let type_statement = { no_loc with line = -1 }
+
 (* A place in the [k]-th copy of code the compiler writes more than once (a decorator's wrapper, once
    for each function it is on: Decorate): the same place, told apart, since much is known by its
    place (a closure, a local whose type its first use gives, a hidden variable). [written]: the

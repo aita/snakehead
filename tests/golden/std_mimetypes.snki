@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_mimetypes (std_mimetypes.py)
 imports io mimetypes os
-def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, AssertionError, KeyError, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError, BaseException, AssertionError, KeyError, UnicodeEncodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
-def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError, BaseException, AssertionError, KeyError, UnicodeEncodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, KeyError, AssertionError, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError, BaseException, KeyError, AssertionError, UnicodeEncodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError, BaseException, KeyError, AssertionError, UnicodeEncodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 cpp-interface 16b1f0168dbd7780dc96b4c9f7871253

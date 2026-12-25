@@ -29,7 +29,11 @@ let device_name md n =
         | Some (kind, owner :: rest) ->
           let d = go owner in
           if d = owner then n else Syntax.Made.name kind (d :: rest)
-        | _ -> n in
+        | _ ->
+          (* (a class defined inside another, A.B: with the number of the outermost, whose statement it is in) *)
+          match String.index_opt n '.' with
+          | Some i -> go (String.sub n 0 i) ^ String.sub n i (String.length n - i)
+          | None -> n in
     go n
 
 (* A type's name as part of a link (Box[P]): the classes in it by their device's names *)

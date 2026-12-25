@@ -43,13 +43,14 @@ SNK_SMALL snakehead::str Row::with_(snakehead::tuple_of<snakehead::str> more)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L41: return join(*self.cells, *more)
-    SNK_ROOTS(depth_.context(), decltype(more), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, more);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(more), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, more);
     snakehead::str join_1 = ::snk::star_args_order::join(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(cells),
                                                                                                  snakehead::spread(more)));
-    snakehead::shadow::root<1>(snk_roots_, join_1);
-    snakehead::shadow::root<0>(snk_roots_, more);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, join_1);
+    snakehead::shadow::root<1>(snk_roots_, more);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     return join_1;
@@ -105,16 +106,12 @@ const snakehead::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
     xs.append(x);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
 
 // L12: def quiet(x: str) -> str:
 SNK_SMALL snakehead::str quiet(snakehead::str x)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return x + ".";
 }
 

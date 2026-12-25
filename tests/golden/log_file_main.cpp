@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "log_file.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::log_file::snk_h_start, argc, argv, &snk_module_, 99);
+    return snakehead::run_main(snk::log_file::snk_h_start, argc, argv, &snk_module_, 106);
 }

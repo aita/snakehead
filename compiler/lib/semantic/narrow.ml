@@ -728,6 +728,7 @@ let lit_test (a : expr) (b : expr) =
       | Field _ -> Option.map (fun id -> (id, true)) (narrow_key inner)
       | _ -> None in
     match (key, inner.ty, Types.lit_of_expr k) with
+    | _, TLiteral (_, ls), _ when List.exists is_new_type ls -> None   (* (any value of its base) *)
     | Some (id, ep), TLiteral (base, ls), Some (t, l) when equal_ty t base -> Some ((id, ep), base, ls, l)
     | Some (id, ep), (TEnum en as base), Some (_, (LEnum _ as l)) when not (is_flag en) ->
       Some ((id, ep), base, List.init (List.length en.members) (fun i -> LEnum i), l)
@@ -765,6 +766,45 @@ let never_id = fresh_neg ()
 let never = (never_id, TNone)
 let never_runs narrowed = List.mem_assoc never_id narrowed
 
+(* Among the narrowings of a path: the local or field of key [key] has no value left there, every type it may be of
+   tested before (assert_never(x) is right there). An id of its own to the key, dropped with what the key's are. It
+   says nothing of how x is read, nor of what holds after: x may have changed since where functions share it, and
+   assert_never raises then, as CPython's does. *)
+let exhausted : (int, int) Hashtbl.t = Hashtbl.create 16
+let nothing_left key =
+  let id = fresh_neg () in
+  Hashtbl.replace path_info id (Option.value (if key < 0 then Hashtbl.find_opt path_info key else None) ~default:(key, ""));
+  Hashtbl.replace exhausted id key;
+  (id, TNone)
+let marked marks fs (x : expr) =
+  match base_key x with
+  | Some key -> List.exists (fun (id, _) -> Hashtbl.find_opt marks id = Some key) fs.narrowed
+  | None -> false
+let is_exhausted fs x = marked exhausted fs x
+
+(* The same of a `T | None` that a test left None of: `is None` leaves nothing else *)
+let no_object : (int, int) Hashtbl.t = Hashtbl.create 16
+let none_left key = let id, t = nothing_left key in Hashtbl.remove exhausted id; Hashtbl.replace no_object id key; (id, t)
+(* What a test told of a bool, by the id among the narrowings: its key, and which it is (of a union: which, if it is a bool) *)
+let known_bool : (int, int * bool) Hashtbl.t = Hashtbl.create 16
+let bool_known fs key v = List.exists (fun (id, _) -> Hashtbl.find_opt known_bool id = Some (key, v)) fs.narrowed
+(* where the bool x is found to be [v]: nothing, where a test before found it to be the other *)
+let bool_is fs (x : expr) v =
+  let key = Option.get (base_key x) in
+  if bool_known fs key (not v) then nothing_left key
+  else begin
+    let id, t = nothing_left key in
+    Hashtbl.remove exhausted id;
+    Hashtbl.replace known_bool id (key, v);
+    (id, t)
+  end
+(* Whether every object of class [c] is one isinstance(x, d) takes *)
+let all_of (c : cls) (d : cls) = List.exists (fun k -> generic_of k == d) (c :: strict_ancestors c)
+
+(* The tests isinstance() folds to True (Check.isinstance_one), with the key of what they test *)
+let always_so : (expr * int) list ref = ref []
+let always (c : expr) (x : expr) = Option.iter (fun key -> always_so := (c, key) :: !always_so) (base_key x); c
+
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
 let rec narrowings_of fs (c : expr) =
@@ -786,18 +826,22 @@ let rec narrowings_of fs (c : expr) =
     (* a side that leaves nothing never runs: there x is what the test says, of what it is declared *)
     let side keep =
       match List.filter keep ps with
-      | [] when sure x -> never :: to_members id (List.filter keep ts)
+      | [] when sure x -> never :: nothing_left id :: to_members id (List.filter keep ts)
       | [] when not (List.mem TNone ms) && List.exists keep ms -> to_members id ms
+      | [] -> [ nothing_left id ]
       | left -> to_members id left in
     (side inn, side (fun p -> not (inn p))) in
   let split x id ts m = split_in x id ts [ m ] in
   match c.e with
+  | Bool true when List.mem_assq c !always_so -> ([], [ nothing_left (List.assq c !always_so) ])
+  | IsNone (({ ty = TClass _; _ } as x), false) when base_key x <> None -> ([], [ nothing_left (Option.get (base_key x)) ])
   | IsNone (({ ty = TOptional t; _ } as x), is) when narrow_key x <> None ->
     let id = Option.get (narrow_key x) in
     let none = match List.assoc_opt id fs.narrowed with
-      | Some (TOptional _ | TNone) | None -> []
-      | Some _ -> if sure x then [ never ] else [] in
-    if is then (none, [ (id, t) ]) else ([ (id, t) ], none)
+      | Some (TOptional _ | TNone) | None -> [ none_left id ]
+      | Some _ -> nothing_left id :: (if sure x then [ never ] else []) in
+    let some = (id, t) :: (if marked no_object fs x then [ nothing_left id ] else []) in
+    if is then (none, some) else (some, none)
   | IsNone (({ ty = TUnion ts; _ } as x), is) when narrow_key x <> None ->
     let none, other = split x (Option.get (narrow_key x)) ts TNone in
     if is then (none, other) else (other, none)
@@ -819,6 +863,11 @@ let rec narrowings_of fs (c : expr) =
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
   | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
   | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
+  | InstanceOf (({ ty = TClass c; _ } as x), d) when d.tparams <> [] && base_key x <> None && all_of c d ->
+    ([], [ nothing_left (Option.get (base_key x)) ])
+  | InstanceOf (({ ty = TOptional (TClass c); _ } as x), d) when narrow_key x <> None && all_of c d ->
+    let id = Option.get (narrow_key x) in
+    ((if d.tparams = [] then [ (id, TClass d) ] else []), [ none_left id ])
   | InstanceOf (_, d) when d.tparams <> [] -> ([], [])   (* a generic class: which instance, nothing says *)
   | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])
   | Or (({ e = InstanceOf (x, _); _ } :: _) as xs)
@@ -847,6 +896,20 @@ let rec narrowings_of fs (c : expr) =
     (* `not in` narrows only where it does not hold, as mypy does *)
     let a, _ = Option.get (lit_group A.NotEq xs) in ([], a)
   | Not x -> let a, b = narrowings_of fs x in (b, a)
+  | _ when c.ty = TBool && base_key c <> None -> ([ bool_is fs c true ], [ bool_is fs c false ])
+  | Compare ((A.Eq | A.NotEq) as op, ({ ty = TBool; _ } as x), { e = Bool v; _ }) when base_key x <> None ->
+    let v = if op = A.Eq then v else not v in
+    ([ bool_is fs x v ], [ bool_is fs x (not v) ])
+  (* (isinstance() of what the tests before left, folded to True) *)
+  | And [ { e = Bool true; _ }; y ] when (match y.e with Not z -> z.ty = TBool && base_key z <> None | _ -> y.ty = TBool && base_key y <> None) ->
+    narrowings_of fs y
+  (* `case True:` of a union with bool: where it does not hold, a bool is the other *)
+  | And [ { e = IsInstance (({ ty = TUnion ts; _ } as x), k); _ }; y ] as c'
+    when List.nth ts k = TBool && narrow_key x <> None && (match y.e with Not z -> base_key z = narrow_key x | _ -> base_key y = narrow_key x) ->
+    let v = match y.e with Not _ -> false | _ -> true in
+    let key = Option.get (narrow_key x) in
+    let no = if bool_known fs key v then snd (split x key ts TBool) else [ bool_is fs (match y.e with Not z -> z | _ -> y) (not v) ] in
+    (in_turn fs fst (match c' with And xs -> xs | _ -> []), no)
   (* each operand under what the earlier ones narrow (as it was checked), its narrowings first *)
   | And xs -> (in_turn fs fst xs, [])
   | Or xs ->
@@ -913,8 +976,9 @@ let with_subjects fs narrowed =
   if Hashtbl.length subjects = 0 then narrowed
   else
     List.concat_map (fun (id, t) ->
-        match Hashtbl.find_opt subjects id with
-        | Some (key, mark) when List.mem_assoc mark fs.narrowed -> [ (id, t); (key, t) ]
+        let left = Hashtbl.find_opt exhausted id in
+        match Hashtbl.find_opt subjects (Option.value left ~default:id) with
+        | Some (key, mark) when List.mem_assoc mark fs.narrowed -> [ (id, t); (if left = None then (key, t) else nothing_left key) ]
         | _ -> [ (id, t) ]) narrowed
 
 (* The narrowings of a test, the unchecked ones too (with_unchecked) where the test itself runs no

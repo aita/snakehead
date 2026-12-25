@@ -80,7 +80,8 @@ from hir import (
     sub_blocks,
 )
 
-SMALL_FRAME = 16 * 1024  # what the values of such a function take at most, in bytes
+SMALL_FRAME = 64 * 1024  # what the frame of such a function takes at most, in bytes, without optimisation
+OPERATION_BYTES = 640  # of it, what an operation keeps beside its value
 
 
 def plain(t: Ty) -> bool:
@@ -257,14 +258,24 @@ class Leaves:
                 return 8
 
     def expr_bytes(self, x: Expr) -> int:
-        return self.value_bytes(x.ty) + sum(self.expr_bytes(y) for y in children(x))
+        n = self.value_bytes(x.ty)
+        match x.e:
+            case IntLit() | FloatLit() | StrLit() | Local() | Leaf() | ConstRef():
+                pass
+            case _:
+                n = OPERATION_BYTES + 3 * n
+        return n + sum(self.expr_bytes(y) for y in children(x))
 
     def body_bytes(self, body: list[Stmt]) -> int:
         n = 0
         for s in body:
             match s.s:
-                case Assign(v) | AugLocal(v):
+                case Assign(v):
                     n += self.value_bytes(v.ty)
+                case AugLocal(v):
+                    n += OPERATION_BYTES + self.value_bytes(v.ty)
+                case SetField() | AugField() | SetIndex() | AugIndex():
+                    n += OPERATION_BYTES
                 case _:
                     pass
             n += sum(self.expr_bytes(x) for x in stmt_exprs(s))

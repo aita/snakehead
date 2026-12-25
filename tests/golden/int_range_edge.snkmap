@@ -8,43 +8,43 @@ c 26 62 34 gen
 106 8 def walk(a: int, b: int) -> int:
 111 9 total = 0
 112 10 for i in range(a, b):
-127 11 if i % 3 == 0:
-128 12 continue
-130 13 total += i % 1000
-131 14 if total > 10**6:
-132 15 break
-137 16 return total
-f 107 138 8 walk
-141 19 def down(a: int, b: int) -> list[int]:
-146 20 out: list[int] = []
-147 21 for i in range(a, b, -2):
-163 22 out.append(i)
-167 23 return out
-f 142 168 19 down
-171 26 def nested(n: int, m: int) -> int:
-176 27 s = 0
-180 28 for i in range(n):
-206 29 for j in range(m - 3, m):
-218 30 s += (j - m) * (i + 1)
-227 28 for i in range(n):
-231 29 for j in range(m - 3, m):
-244 30 s += (j - m) * (i + 1)
-251 31 return s
-f 172 252 26 nested
-255 39 def early(a: int, b: int) -> int:
-260 40 for i in range(a, b):
-274 41 if i > 2**63:
-277 42 return i
-282 43 return -1
-f 256 283 39 early
-286 46 def main() -> None:
-291 47 edge = 2**63
-300 48 print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
-314 49 print(down(-edge + 3, -edge - 4), down(5, 0))
-326 50 print(nested(3, edge + 2), nested(2, 10))
-335 51 print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
-373 52 print(early(edge - 1, edge + 10), early(0, 5))
-382 53 print(walk(-(2**70), -(2**70) + 4))
-f 287 387 46 main
-390 56 main()
-f 391 398 1 <module>
+121 11 if i % 3 == 0:
+122 12 continue
+124 13 total += i % 1000
+125 14 if total > 10**6:
+126 15 break
+131 16 return total
+f 107 132 8 walk
+135 19 def down(a: int, b: int) -> list[int]:
+140 20 out: list[int] = []
+141 21 for i in range(a, b, -2):
+150 22 out.append(i)
+154 23 return out
+f 136 155 19 down
+158 26 def nested(n: int, m: int) -> int:
+163 27 s = 0
+167 28 for i in range(n):
+180 29 for j in range(m - 3, m):
+188 30 s += (j - m) * (i + 1)
+196 28 for i in range(n):
+200 29 for j in range(m - 3, m):
+209 30 s += (j - m) * (i + 1)
+216 31 return s
+f 159 217 26 nested
+220 39 def early(a: int, b: int) -> int:
+225 40 for i in range(a, b):
+234 41 if i > 2**63:
+237 42 return i
+242 43 return -1
+f 221 243 39 early
+246 46 def main() -> None:
+251 47 edge = 2**63
+260 48 print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
+274 49 print(down(-edge + 3, -edge - 4), down(5, 0))
+286 50 print(nested(3, edge + 2), nested(2, 10))
+295 51 print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
+333 52 print(early(edge - 1, edge + 10), early(0, 5))
+342 53 print(walk(-(2**70), -(2**70) + 4))
+f 247 347 46 main
+350 56 main()
+f 351 358 1 <module>

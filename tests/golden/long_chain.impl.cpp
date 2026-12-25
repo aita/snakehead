@@ -20,6 +20,9 @@ namespace snk::long_chain {
 // L5: def ints(n: int, m: int) -> int:
 snakehead::Int ints(snakehead::Int n, snakehead::Int m)
 {
+    static constexpr snakehead::Function fn_{"ints", "long_chain.py", 5};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L6: return (
     //         n
     //         + m
@@ -435,6 +438,9 @@ snakehead::Int ints(snakehead::Int n, snakehead::Int m)
 // L410: def mixed(n: int) -> int:
 snakehead::Int mixed(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"mixed", "long_chain.py", 410};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L411: return (
     //           n * 3
     //           - n
@@ -852,6 +858,9 @@ snakehead::Int mixed(snakehead::Int n)
 // L816: def floats(x: float) -> float:
 double floats(double x)
 {
+    static constexpr snakehead::Function fn_{"floats", "long_chain.py", 816};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
            x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
     x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
@@ -891,18 +900,29 @@ void main()
     static constexpr snakehead::Function fn_{"main", "long_chain.py", 1626};
     SNK_FRAME(void);
     SNK_ENTER();
+    // L1627: print(ints(1, 2), ints(2**62, -(2**70)), mixed(7), mixed(2**64))
+    snakehead::Int ints_1 = ::snk::long_chain::ints(1, 2);
+    SNK_CHECK(1627);
+    snakehead::Int ints_2 = ::snk::long_chain::ints(snakehead::int_constant<std::int64_t{4611686018427387904}>(),
+                                                    ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
+    SNK_CHECK(1627);
+    snakehead::Int mixed_1 = ::snk::long_chain::mixed(7);
+    SNK_CHECK(1627);
+    snakehead::Int mixed_2 = ::snk::long_chain::mixed(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                         3,
+                                                                                                                         3,
+                                                                                                                         {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
+    SNK_CHECK(1627);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int);
-    snakehead::print(::snk::long_chain::ints(1, 2),
-                     ::snk::long_chain::ints(snakehead::int_constant<std::int64_t{4611686018427387904}>(), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
-                     ::snk::long_chain::mixed(7),
-                     ::snk::long_chain::mixed(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())));
+    snakehead::print(ints_1, ints_2, mixed_1, mixed_2);
     snakehead::shadow::safe_point();
     // L1628: print(floats(0.5), len(strs("ab")))
-    double snk_u = ::snk::long_chain::floats(0.5);
+    double floats_1 = ::snk::long_chain::floats(0.5);
+    SNK_CHECK(1628);
     snakehead::str strs_1 = ::snk::long_chain::strs("ab");
     snakehead::shadow::root<0>(snk_roots_, strs_1);
     SNK_CHECK(1628);
-    snakehead::print(snk_u, snakehead::len(strs_1));
+    snakehead::print(floats_1, snakehead::len(strs_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
@@ -917,8 +937,11 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_,
-                                       total += ::snk::long_chain::ints(big + snakehead::small(i), snakehead::small(i)));
+            // L1632: total += ints(big + i, i)
+            snakehead::Int ints_3 = ::snk::long_chain::ints(big + snakehead::small(i),
+                                                            snakehead::small(i));
+            SNK_CHECK(1632);
+            snakehead::shadow::root<2>(snk_roots_, total += ints_3);
         }
     }
     snakehead::print(total);

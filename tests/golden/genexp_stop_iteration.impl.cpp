@@ -35,8 +35,6 @@ snakehead::list<snakehead::Int> fail_list(snakehead::Int n)
     static constexpr snakehead::Function fn_{"fail_list", "genexp_stop_iteration.py", 12};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     if (n != 0) {
         // L14: raise StopIteration
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 14);
@@ -467,14 +465,10 @@ snakehead::Int none_raised(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     // L61: return next((x for x in xs if big(x)), 0)
     snakehead::list<snakehead::Int> snk_h_comp_61_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_61_11);
     for (snakehead::Int snk_h_v_x_61_11 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_61_11);
         SNK_SAFEPOINT(61);
         if (::snk::genexp_stop_iteration::big(snk_h_v_x_61_11)) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(xs, snk_h_comp_61_11, snk_h_v_x_61_11);
             snk_h_comp_61_11.append(snk_h_v_x_61_11);
             break;
         }
@@ -496,14 +490,10 @@ double half(snakehead::list<double> xs, snakehead::Int n)
     // L65: return next((x for x in xs if x > 1), n)
     snakehead::Int snk_h_part_default_65_42 = n;
     snakehead::list<double> snk_h_comp_65_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::list<double>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_part_default_65_42);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_65_11);
     for (double snk_h_v_x_65_11 : xs) {
         SNK_SAFEPOINT(65);
         if (snk_h_v_x_65_11 > 1) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(xs, snk_h_part_default_65_42, snk_h_comp_65_11);
             snk_h_comp_65_11.append(snk_h_v_x_65_11);
             break;
         }

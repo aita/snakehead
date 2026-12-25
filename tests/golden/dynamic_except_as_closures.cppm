@@ -38,7 +38,7 @@ void k();
 // L43: def rd():
 struct rd_closure_2 {
     snakehead::Cell<snakehead::Any>* s;
-    snakehead::Any operator()();
+    snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

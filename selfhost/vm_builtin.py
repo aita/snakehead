@@ -43,7 +43,7 @@ from hir import (
     find_method,
 )
 from image import NotPorted, Unsupported
-from vm_code import BIAS, Code
+from vm_code import BIAS, LENT, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
@@ -445,7 +445,7 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             dynamic(g, code, x, b.name, args, order, d)
         case "dynamic_to" if b.of is not None:
             r = expr(g, code, args[0])
-            code.abc(DYNTO, d, r, 0)
+            code.abc(DYNTO, d, r, LENT.index(b.name))
             code.word(type_index(g, b.of, line))
         case "hash" if b.of is not None:
             hashed = param_hash(g, b.of, args[0], line)

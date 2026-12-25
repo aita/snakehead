@@ -16,11 +16,8 @@ export namespace snk::std_difflib_bytes {
 
 inline snakehead::Any A{};
 inline snakehead::Any B{};
-inline snakehead::Any line{};
-inline snakehead::bytes _dyn_line_7_0{};
-inline bool snk_h_set_Zudyn_line_7_0{};
-inline snakehead::bytes _dyn_line_9_0{};
-inline bool snk_h_set_Zudyn_line_9_0{};
+inline snakehead::bytes line{};
+inline bool snk_h_set_line{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -28,8 +25,6 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, A);
     snakehead::trace(snk_h_tracer, B);
     snakehead::trace(snk_h_tracer, line);
-    snakehead::trace(snk_h_tracer, _dyn_line_7_0);
-    snakehead::trace(snk_h_tracer, _dyn_line_9_0);
 }
 
 // std_difflib_bytes.py's top, which the initialisation runs.

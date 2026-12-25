@@ -1,10 +1,10 @@
 N.__init__: noraise; noalloc
-keep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
-Box.__post_init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything
-handed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
-boxed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
-back: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
-fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 46 runs a dynamic operation, which may do anything
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 allocates a list
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a list (line 13)
+keep: noraise; may allocate: line 17 appends to a list, which can allocate
+Box.__post_init__: noraise; may allocate: line 26 appends to a list, which can allocate
+handed: noraise; may allocate: line 30 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+boxed: noraise; may allocate: line 35 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+back: noraise; may allocate: line 40 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+fill: noraise; may allocate: line 46 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: may raise TypeError; may allocate: line 52 allocates a list
+$init: may raise TypeError; may allocate: line 13 allocates a list
+$start: may raise TypeError; may allocate: line 13 calls $init, which allocates a list (line 13)

@@ -127,8 +127,9 @@ SNK_SMALL bool Draft::eq_(Draft* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", "; ", "eq", ::snk::eq_declined::union_text_(n));
     snakehead::shadow::safe_point();
     if (n.index() == 1) {

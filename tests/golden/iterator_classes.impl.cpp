@@ -583,9 +583,10 @@ snakehead::Iterator<snakehead::str>* Lines::snk_u_ZuZuiter_Zu()
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
     SNK_ENTER();
     // L34: return self
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::str>*);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Iterator<snakehead::str>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Iterator<snakehead::str>* _snk_iterate_1 = _snk_iterate();
-    snakehead::shadow::root<0>(snk_roots_, _snk_iterate_1);
+    snakehead::shadow::root<1>(snk_roots_, _snk_iterate_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     return _snk_iterate_1;

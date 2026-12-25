@@ -7,22 +7,22 @@ file print_reassigned_order.impl.cpp print_reassigned_order.py
 22 8 def __init__(self, n: int) -> None:
 24 9 self.n = n
 28 11 def __str__(self) -> str:
-35 12 return "P" + str(self.n)
-f 29 36 11 __str__
-51 19 def bump() -> P:
-56 21 p = P(p.n + 1)
-58 22 n = n + 1
-59 23 return p
-f 52 60 19 bump
-63 26 def main() -> None:
-69 27 print(p, bump())
-89 28 print(p, bump(), sep="-")
-106 29 print(n, bump(), n)
-118 30 print(n, p, end=str(bump()) + "\n")
-f 64 142 26 main
-145 15 p = P(1)
-152 16 n = 1
-f 146 153 1 <module>
-156 15 p = P(1)
-175 26 def main() -> None:
-180 34 main()
+37 12 return "P" + str(self.n)
+f 29 38 11 __str__
+53 19 def bump() -> P:
+58 21 p = P(p.n + 1)
+60 22 n = n + 1
+61 23 return p
+f 54 62 19 bump
+65 26 def main() -> None:
+71 27 print(p, bump())
+91 28 print(p, bump(), sep="-")
+108 29 print(n, bump(), n)
+120 30 print(n, p, end=str(bump()) + "\n")
+f 66 144 26 main
+147 15 p = P(1)
+154 16 n = 1
+f 148 155 1 <module>
+158 15 p = P(1)
+177 26 def main() -> None:
+182 34 main()

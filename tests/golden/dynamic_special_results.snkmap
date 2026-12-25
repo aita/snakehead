@@ -19,55 +19,49 @@ file dynamic_special_results.impl.cpp dynamic_special_results.py
 17 13 def __init__(self, n):
 22 14 self.n = n
 23 15 self.i = pick(1)
-f 18 25 13 __init__
-28 17 def __len__(self):
-34 18 return self.n
-f 29 37 17 __len__
-40 20 def __float__(self):
-48 21 return self.i
-f 41 59 20 __float__
-76 25 def __init__(self, n):
-78 26 self.n = n
-82 28 def __len__(self):
-88 29 return self.n
-f 83 91 28 __len__
-107 8 def pick(x):
-109 9 return x
-113 32 def attempt(f):
-120 33 try:
-124 34 print(f())
-l 121 132
-134 36 print(type(e).__name__, e)
-l 133 137
-139 33 try:
-f 114 141 32 attempt
-143 41 attempt(lambda: len(a))
-f 144 156 41 <lambda>
-163 42 attempt(lambda: len(A(True)))
-f 164 182 42 <lambda>
-186 43 attempt(lambda: float(a))
-f 187 196 43 <lambda>
-203 44 attempt(lambda: bool(C(-1)))
-f 204 216 44 <lambda>
+f 18 24 13 __init__
+27 17 def __len__(self):
+33 18 return self.n
+f 28 36 17 __len__
+39 20 def __float__(self):
+47 21 return self.i
+f 40 55 20 __float__
+72 25 def __init__(self, n):
+77 26 self.n = n
+f 73 78 25 __init__
+81 28 def __len__(self):
+87 29 return self.n
+f 82 90 28 __len__
+106 8 def pick(x):
+108 9 return x
+112 32 def attempt(f):
+119 33 try:
+123 34 print(f())
+l 120 131
+133 36 print(type(e).__name__, e)
+l 132 136
+138 33 try:
+f 113 140 32 attempt
+142 41 attempt(lambda: len(a))
+f 143 154 41 <lambda>
+161 42 attempt(lambda: len(A(True)))
+f 162 179 42 <lambda>
+183 43 attempt(lambda: float(a))
+f 184 193 43 <lambda>
+200 44 attempt(lambda: bool(C(-1)))
+f 201 216 44 <lambda>
 220 45 attempt(lambda: bool(C(0)))
-f 221 233 45 <lambda>
-237 46 attempt(lambda: "yes" if C(-2) else "no")
-f 238 250 46 <lambda>
-255 39 def main() -> None:
-262 40 a: Any = A(-1)
-270 41 attempt(lambda: len(a))
-g 272
-275 42 attempt(lambda: len(A(True)))
-g 277
-280 43 attempt(lambda: float(a))
-g 282
-285 44 attempt(lambda: bool(C(-1)))
-g 287
-290 45 attempt(lambda: bool(C(0)))
-g 292
-295 46 attempt(lambda: "yes" if C(-2) else "no")
-g 297
-298 46 attempt(lambda: "yes" if C(-2) else "no")
-f 256 302 39 main
-305 49 main()
-f 306 313 1 <module>
+f 221 236 45 <lambda>
+240 46 attempt(lambda: "yes" if C(-2) else "no")
+f 241 254 46 <lambda>
+259 39 def main() -> None:
+266 40 a: Any = A(-1)
+275 41 attempt(lambda: len(a))
+277 42 attempt(lambda: len(A(True)))
+279 43 attempt(lambda: float(a))
+282 44 attempt(lambda: bool(C(-1)))
+284 45 attempt(lambda: bool(C(0)))
+286 46 attempt(lambda: "yes" if C(-2) else "no")
+f 260 288 39 main
+291 49 main()
+f 292 299 1 <module>

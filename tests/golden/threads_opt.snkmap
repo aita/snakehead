@@ -102,66 +102,66 @@ file threads_opt.impl.cpp threads_opt.py
 56 18 self.name = "counter"
 f 41 57 13 __init__
 60 20 def count(self, words: list[str]) -> None:
-68 21 for w in words:
-72 22 with self.lock:
-76 23 self.seen[w] = self.seen.get(w, 0) + 1
-78 24 self.seen[w] = self.seen.get(w, 0) + self.step
-81 25 if w not in self.seen:
-l 75 83
-85 22 with self.lock:
-86 29 with LOCK:
-90 30 TOTALS[w] = TOTALS.get(w, 100) + 1
-92 31 self.weights[len(w), w] = self.weights.get((len(w), w), 0.5) + 0.25
-l 89 95
-97 29 with LOCK:
-f 61 99 20 count
-102 33 def shown(self) -> str:
-107 34 return self.name + ": " + str(self.step) + " " + str(sum(self.seen.values())) + "/" + self.name
-f 103 110 33 shown
-114 37 def own(k: int, rounds: int) -> None:
-125 39 for i in range(rounds):
-150 40 n = i % 10
-151 41 with LOCK:
-155 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
-l 154 158
-160 41 with LOCK:
-161 43 for j in range(3):
-163 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
-171 39 for i in range(rounds):
-175 40 n = i % 10
-176 41 with LOCK:
-180 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
-l 179 183
-185 41 with LOCK:
-186 43 for j in range(3):
-188 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
-f 115 194 37 own
-197 50 def reads(c: Counter, out: list[int], k: int) -> None:
-202 51 for _ in range(200):
-218 52 out[k] = sum([len(w) for w in WORDS if w != "c"]) + max([len(w) * k for w in WORDS]) + len([c.step for _ in WORDS])
-275 53 assert sorted([w for w in WORDS])[0] == "a"
-296 54 assert c.shown().startswith("counter: 1 ")
-f 198 306 50 reads
-309 57 def main() -> None:
-325 58 c = Counter()
-329 59 out = [0] * 4
-332 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
-360 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
-388 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
-417 63 for t in threads:
-422 64 t.start()
-425 65 for t in threads:
-430 66 t.join()
-436 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
-467 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
-f 310 487 57 main
-490 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-497 6 WORDS = ["a", "b", "c", "a", "b", "a"]
-499 7 TOTALS: dict[str, int] = {}
-503 8 TEXTS: dict[int, str] = {}
-507 9 LOCK = Lock()
-509 47 OWN: dict[int, int] = {}
-f 491 513 1 <module>
-516 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-532 57 def main() -> None:
-537 72 main()
+69 21 for w in words:
+73 22 with self.lock:
+77 23 self.seen[w] = self.seen.get(w, 0) + 1
+79 24 self.seen[w] = self.seen.get(w, 0) + self.step
+82 25 if w not in self.seen:
+l 76 84
+86 22 with self.lock:
+87 29 with LOCK:
+91 30 TOTALS[w] = TOTALS.get(w, 100) + 1
+93 31 self.weights[len(w), w] = self.weights.get((len(w), w), 0.5) + 0.25
+l 90 96
+98 29 with LOCK:
+f 61 100 20 count
+103 33 def shown(self) -> str:
+110 34 return self.name + ": " + str(self.step) + " " + str(sum(self.seen.values())) + "/" + self.name
+f 104 113 33 shown
+117 37 def own(k: int, rounds: int) -> None:
+128 39 for i in range(rounds):
+153 40 n = i % 10
+154 41 with LOCK:
+158 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
+l 157 161
+163 41 with LOCK:
+164 43 for j in range(3):
+166 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
+174 39 for i in range(rounds):
+178 40 n = i % 10
+179 41 with LOCK:
+183 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
+l 182 186
+188 41 with LOCK:
+189 43 for j in range(3):
+191 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
+f 118 197 37 own
+200 50 def reads(c: Counter, out: list[int], k: int) -> None:
+205 51 for _ in range(200):
+221 52 out[k] = sum([len(w) for w in WORDS if w != "c"]) + max([len(w) * k for w in WORDS]) + len([c.step for _ in WORDS])
+278 53 assert sorted([w for w in WORDS])[0] == "a"
+299 54 assert c.shown().startswith("counter: 1 ")
+f 201 309 50 reads
+312 57 def main() -> None:
+328 58 c = Counter()
+332 59 out = [0] * 4
+335 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
+363 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
+391 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
+420 63 for t in threads:
+425 64 t.start()
+428 65 for t in threads:
+433 66 t.join()
+439 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
+470 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
+f 313 490 57 main
+493 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+500 6 WORDS = ["a", "b", "c", "a", "b", "a"]
+502 7 TOTALS: dict[str, int] = {}
+506 8 TEXTS: dict[int, str] = {}
+510 9 LOCK = Lock()
+512 47 OWN: dict[int, int] = {}
+f 494 516 1 <module>
+519 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+535 57 def main() -> None:
+540 72 main()

@@ -265,8 +265,8 @@ void main()
                                     for (; snk_h_v_i_28_69_range_1.next(snk_h_v_i_28_69_big_1); ) {
                                         snakehead::shadow::root<31>(snk_roots_,
                                                                     snk_h_v_i_28_69_big_1);
-                                        snakehead::shadow::root<30>(snk_roots_,
-                                                                    snk_h_v_i_28_69_range_1);
+                                        snakehead::shadow::root_moved<30>(snk_roots_,
+                                                                          snk_h_v_i_28_69_range_1);
                                         snakehead::shadow::safe_point();
                                         SNK_SAFEPOINT(28);
                                         // L28: [m.span(i) for i in range(p.groups + 1)])

@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file dynamic_when_run.cppm dynamic_when_run.py
+file dynamic_when_run.impl.cpp dynamic_when_run.py
+21 9 def p(a, b):
+30 10 return a**b
+f 22 40 9 p
+43 13 def ip(x, e):
+51 14 x **= e
+57 15 return x
+f 44 58 13 ip
+61 18 def code(f):
+72 19 try:
+75 20 f()
+l 73 78
+82 22 return e.code
+l 79 89
+91 19 try:
+f 62 96 18 code
+99 25 def a():
+105 26 raise SystemExit((1, 2))
+f 100 107 25 a
+110 29 def b():
+116 30 raise SystemExit([3])
+f 111 118 29 b
+121 33 def c():
+127 34 sys.exit(4)
+f 122 128 33 c
+131 37 def d():
+137 38 raise SystemExit
+f 132 138 37 d
+141 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+208 42 print(code(a), code(b), code(c), code(d))
+f 142 227 1 <module>
+230 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))

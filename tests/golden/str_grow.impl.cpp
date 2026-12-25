@@ -51,8 +51,6 @@ snakehead::str fail(snakehead::str s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     ::snk::str_grow::kept.append(s);
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::len(s) > 0) {
         // L24: raise ValueError("no")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no"))),
@@ -304,7 +302,7 @@ snakehead::str final(snakehead::Int n)
                 snakehead::shadow::root<6>(snk_roots_, i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                     snakehead::shadow::root<6>(snk_roots_, i_big_1);
-                    snakehead::shadow::root<5>(snk_roots_, i_range_1);
+                    snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(92);
                     snakehead::shadow::root<2>(snk_roots_,
@@ -383,7 +381,7 @@ snakehead::str grow_param(snakehead::str s, snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(103);
             // L104: s += chr(65 + i)

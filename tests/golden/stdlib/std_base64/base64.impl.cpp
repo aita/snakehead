@@ -65,7 +65,7 @@ snakehead::bytes _swap(snakehead::bytes s, snakehead::Int a, snakehead::Int b, s
         snakehead::shadow::root<9>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, i_big_1);
-            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, i_range_1);
             snakehead::Int c = s.unchecked(i_big_1.value());
             out_.append(c == a ? to_a : c == b ? to_b : c);
             SNK_CHECK(27);
@@ -226,7 +226,7 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             std::int64_t c = snakehead::lshift64(s.unchecked(i_big_1.value()).value(),
                                                  32) | snakehead::lshift64(s[i_big_1.value() + 1].value(), 24) | snakehead::lshift64(s[i_big_1.value() + 2].value(), 16) | snakehead::lshift64(s[i_big_1.value() + 3].value(), 8) | s[i_big_1.value() + 4].value();
             for (std::int64_t shift = 35; shift > -1; shift += -5) {
@@ -268,7 +268,7 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
         snakehead::shadow::root<10>(snk_roots_, i_big_2);
         for (; i_range_2.next(i_big_2); ) {
             snakehead::shadow::root<10>(snk_roots_, i_big_2);
-            snakehead::shadow::root<9>(snk_roots_, i_range_2);
+            snakehead::shadow::root_moved<9>(snk_roots_, i_range_2);
             encoded.set(i_big_2, 61);
         }
     } else {
@@ -352,7 +352,7 @@ snakehead::bytes _b32decode(snakehead::bytes alphabet, snakehead::bytes s, bool 
         snakehead::shadow::root<9>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, i_big_1);
-            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, i_range_1);
             snakehead::replace(acc, snakehead::Int(0));
             snakehead::shadow::root<5>(snk_roots_, acc);
             // L112: for k in range(i, min(i + 8, len(s))):
@@ -381,7 +381,7 @@ snakehead::bytes _b32decode(snakehead::bytes alphabet, snakehead::bytes s, bool 
                 snakehead::shadow::root<13>(snk_roots_, k_big_2);
                 for (; k_range_2.next(k_big_2); ) {
                     snakehead::shadow::root<13>(snk_roots_, k_big_2);
-                    snakehead::shadow::root<12>(snk_roots_, k_range_2);
+                    snakehead::shadow::root_moved<12>(snk_roots_, k_range_2);
                     snakehead::Int v = rev.unchecked(s.unchecked(k_big_2.value()).value());
                     snakehead::shadow::root<14>(snk_roots_, v);
                     if (v < 0) {
@@ -429,7 +429,7 @@ snakehead::bytes _b32decode(snakehead::bytes alphabet, snakehead::bytes s, bool 
                 snakehead::shadow::root<18>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<18>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<17>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<17>(snk_roots_, k_range_1);
                     snakehead::Int v = rev.unchecked(s.unchecked(k_big_1.value()).value());
                     snakehead::shadow::root<14>(snk_roots_, v);
                     if (v < 0) {
@@ -591,7 +591,7 @@ snakehead::bytes b16decode(snakehead::bytes s, bool casefold)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::Int c = s.unchecked(i_big_1.value());
             snakehead::shadow::root<5>(snk_roots_, c);
             if (!(48 <= c && c <= 57 || 65 <= c && c <= 70)) {
@@ -659,7 +659,7 @@ snakehead::bytes b85encode(snakehead::bytes b, bool pad)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             std::int64_t word = snakehead::lshift64(b.unchecked(i_big_1.value()).value(),
                                                     24) | snakehead::lshift64(b[i_big_1.value() + 1].value(), 16) | snakehead::lshift64(b[i_big_1.value() + 2].value(), 8) | b[i_big_1.value() + 3].value();
             out_.append(::snk::base64::_b85alphabet[snakehead::floordiv64(word, 52200625)]);
@@ -757,7 +757,7 @@ snakehead::bytes b85decode(snakehead::bytes b)
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::replace(acc, snakehead::Int(0));
             snakehead::shadow::root<3>(snk_roots_, acc);
             // L205: for k in range(i, i + 5):
@@ -785,7 +785,7 @@ snakehead::bytes b85decode(snakehead::bytes b)
                 snakehead::shadow::root<11>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                     snakehead::Int v = rev.unchecked(b[k_big_1].value());
                     snakehead::shadow::root<12>(snk_roots_, v);
                     if (v < 0) {
@@ -877,7 +877,7 @@ snakehead::bytes encodebytes(snakehead::bytes s)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             // L229: out.extend(binascii.b2a_base64(s[i:i + _MAXBINSIZE]))
             snakehead::bytes b2a_base64_1 = ::snk::binascii::b2a_base64(s.slice(i_big_1, i_big_1.value() + MAXBINSIZE_),
                                                                         true);

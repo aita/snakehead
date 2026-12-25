@@ -128,7 +128,7 @@ let dc_init_fields (d : cls) =
 let dc_init_params (d : cls) =
   List.map (fun f ->
       let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
-      { pname = f.fname; pty = f.fty; pdefault; pvar = new_var f.fname f.fty;
+      { pname = f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; v);   (* (always annotated) *)
         pkind = (if f.fopts.fkw_only then KwOnly else Positional) }) (dc_init_fields d)
 
 (* How many of them a call may pass by position (the others are keyword-only). *)
@@ -247,6 +247,10 @@ let init_shape (c : cls) (body : A.stmt list) =
         | _ -> List.iter uses_self (W.stmt_exprs s)
       end) body
 
+(* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
+   its block (Check.is_sys_exit) *)
+let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
    parameters must each appear in a parameter's type. *)
@@ -310,7 +314,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
     if ty = TNone && not none_params && not (Hashtbl.mem Syntax.Overloads.none_params (!Syntax.Diag.file, x.aloc)) then error x.aloc "a parameter of type None is not supported";
     ty in
-  let make (x : A.arg) ty kind (d : A.expr option) =
+  let make_param (x : A.arg) ty kind (d : A.expr option) =
     (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
     let empty = match (d, ty) with
       | Some { desc = A.List []; loc }, TUnion ts when !host_stub ->
@@ -347,6 +351,9 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
             x
           | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
     { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } end in
+  let make (x : A.arg) ty kind (d : A.expr option) =
+    let p = into (match x.annotation with Some a -> written_ann a | None -> false) (fun () -> make_param x ty kind d) in
+    note_param p.pvar x; p in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
         let d = if i >= npos - ndefaults then Some (List.nth a.defaults (i - (npos - ndefaults))) else None in
@@ -364,8 +371,10 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   let kwarg = List.map (fun (x : A.arg) -> make x (TDict (TStr, param_ty (-1) x)) KwArgs None) (Option.to_list a.kwarg) in
   let params = params @ vararg @ kwonly @ kwarg in
   if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
+  note_ret f;
   let ret =
     match f.returns with
+    | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
     | Some r -> ann_ty menv r
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
@@ -431,11 +440,17 @@ let type_alias = W.type_alias
    ones ([ordered]) and every alias of a Literal (an annotation may name one the loader did not
    see as used). *)
 let declare_aliases menv ~ordered (body : A.stmt list) =
-  List.iter (fun (s : A.stmt) ->
+  (* (a type statement's value is read only where a type is asked of it, so it may name aliases below it: those first) *)
+  let lazily (s : A.stmt) = match s.s with A.AnnAssign (_, ann, _, _) -> ann.loc = A.type_statement | _ -> false in
+  let named = List.filter_map (fun (s : A.stmt) -> Option.map (fun (n, _) -> (n, s)) (type_alias body s)) body in
+  let begun = ref [] and declared = ref [] in
+  let rec declare (s : A.stmt) =
+    if not (List.memq s !begun) then begin
+      begun := s :: !begun;
       match type_alias body s with
       | Some (n, v) when List.memq s ordered || (match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false) ->
         (match s.s with
-         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc ->
+         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc && not (lazily s) ->
            error ann.loc "TypeAlias needs `from typing import TypeAlias`"
          | _ -> ());
         (* the names it reads when CPython runs it: a class or an alias defined below is a
@@ -444,13 +459,18 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
           | [] -> []
           | (st : A.stmt) :: rest when st == s -> rest
           | _ :: rest -> after rest in
-        let later = List.filter_map (fun (st : A.stmt) ->
+        let later = if lazily s then [] else List.filter_map (fun (st : A.stmt) ->
             match st.s with
             | A.ClassDef c -> Some c.cname
             | _ -> Option.map fst (type_alias body st)) (after body) in
         let rec reads (x : A.expr) =
           match x.desc with
           | A.Name m when m = n -> error x.loc "the alias %s names itself: a recursive type alias is not supported" n
+          | A.Name m when lazily s && (match Option.bind (List.assoc_opt m named) (fun d -> if List.memq d !declared then None else Some d) with
+              | Some d -> List.memq d !begun
+              | None -> false) ->
+            error x.loc "the alias %s names %s, which names it: a recursive type alias is not supported" n m
+          | A.Name m when lazily s && List.mem_assoc m named -> declare (List.assoc m named)
           | A.Name m when List.mem m later ->
             error x.loc "%s is defined below this alias: CPython raises NameError here (move the alias below it, or quote the type)" m
           | A.Constant (A.Str text) ->
@@ -461,8 +481,11 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
         reads v;
         let t = ann_ty menv v in
         if t = TNone then error v.loc "an alias of None is not supported: write None";
+        declared := s :: !declared;
         Hashtbl.replace menv.globals n (GAlias t)
-      | _ -> ()) body
+      | _ -> ()
+    end in
+  List.iter declare body
 
 (* @overload (from typing) *)
 let is_overload_dec = Syntax.Overloads.is_overload
@@ -704,6 +727,8 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
           if kind <> "method" || List.length f.fargs.args <> 1 || (match f.returns with Some { desc = A.Name "str"; _ } -> false | _ -> true) then
             error st.sloc "%s must be `def %s(self) -> str`" f.fname f.fname
         end;
+        if List.mem f.fname [ "_missing_"; "_generate_next_value_" ] then   (* (Enum calls it by itself) *)
+          error st.sloc "%s in an Enum is not supported yet" f.fname;
         if f.fname = "name" || f.fname = "value" then error st.sloc "a method named %s would hide the member's %s" f.fname f.fname;
         (match (kind, f.fargs.args) with
          | ("method" | "property"), { name = "self"; annotation = None; _ } :: rest ->
@@ -855,6 +880,11 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
       | _ -> None)
     | bs when List.length bs > 1 && List.exists (named_protocol menv) bs -> Some "Protocol"
     | _ -> None in
+  (* (below one of its own module: Syntax.Typing_forms) *)
+  (match c.bases with
+   | [ { desc = A.Name b; loc } ] when (match Hashtbl.find_opt menv.globals b with Some (GClass bc) -> bc != cls && is_typeddict bc | _ -> false) ->
+     error loc "a TypedDict below %s, one of another module or one defined after it, is not supported yet: write its keys here too" b
+   | _ -> ());
   if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
    | Some k ->
@@ -1367,7 +1397,7 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
      | _ -> ());
     in_field_default := true;
     let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> at_def_time (fun () -> const menv v)) in
-    default := Some (expect_ty v.loc ~target:ty x) in
+    default := Some (into true (fun () -> expect_ty v.loc ~target:ty x)) in
   (match d with
    | None -> ()
    | Some { desc = A.Call ({ desc = A.Name "field"; _ }, args, kws); loc = cl } when typing_name menv "field" ->
@@ -1548,6 +1578,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
           | _ -> (None, ann) in
         let ty = ann_ty menv ann in
         let fld = { fname = f; fty = ty; fdefault = None; floc = loc; fopts = plain_fopts () } in
+        note_field cls.cmod fld;
         (* a TypedDict is a dataclass: dc_fields_of makes its fields of these *)
         if td then own := !own @ [ fld ] else cls.fields <- cls.fields @ [ fld ];
         (match cls.ckind with
@@ -1565,26 +1596,29 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            error s.sloc "Cannot assign to final name \"%s\" (declared in base class \"%s\")" f o.cname
          | _ -> ());
         if final then cls.finals <- cls.finals @ [ f ];
-        let add_field fty = cls.fields <- cls.fields @ [ { fname = f; fty; fdefault = None; floc = loc; fopts = plain_fopts () } ] in
+        let add_field ?(hinted = false) fty =
+          let fld = { fname = f; fty; fdefault = None; floc = loc; fopts = plain_fopts () } in
+          if hinted then note_field cls.cmod fld;
+          cls.fields <- cls.fields @ [ fld ] in
         (match v.desc with
          | A.Name h when Hashtbl.mem Class_consts.constant_of h ->
            cls.moved <- cls.moved @ [ (f, h) ];
            if is_instance_attribute cls f then begin
              match t with
-             | Some t -> add_field (ann_ty menv t)
+             | Some t -> add_field ~hinted:true (ann_ty menv t)
              | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f
            end
          | _ ->
            let x = at_def_time (fun () -> unwiden (const menv v)) in
            let ty = match t with Some t -> ann_ty menv t | None -> x.ty in
-           let x = expect_ty v.loc ~target:ty x in
+           let x = into (t <> None) (fun () -> expect_ty v.loc ~target:ty x) in
            let x =
              if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
                Option.value (exact_int_const x) ~default:x
              else x in
            cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
                                                  kmod = cls.cmod; kruntime = None; kcls = Some cls } ];
-           if is_instance_attribute cls f then add_field ty);
+           if is_instance_attribute cls f then add_field ~hinted:(t <> None) ty);
         []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when wrapped_ann menv "ClassVar" ann <> None ->
         (* a class-level constant: a static member *)
@@ -1596,7 +1630,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if cls.ckind = CKNamedTuple then error s.sloc "a ClassVar in a NamedTuple is not supported";
         let v = match d with Some v -> v | None -> error s.sloc "a ClassVar needs its value here (ClassVar[int] = 3)" in
         if cls.tparams <> [] then error s.sloc "a ClassVar in a generic class is not supported yet";
-        let x = at_def_time (fun () -> expect_ty v.loc ~target:ty (const menv v)) in
+        let x = at_def_time (fun () -> into true (fun () -> expect_ty v.loc ~target:ty (const menv v))) in
         let x =
           if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
             Option.value (exact_int_const x) ~default:x
@@ -1618,7 +1652,9 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if tags <> [] && initvar then error ann.loc "an InitVar's Annotated extras are not supported";
         let ty = ann_ty menv ann in
         if List.exists (fun (g : field) -> g.fname = f) !own then error loc "field %s is defined twice" f;
-        own := !own @ [ dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar d ];
+        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar d in
+        note_field cls.cmod fld;
+        own := !own @ [ fld ];
         []
       | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
         error s.sloc "a TypedDict has no methods"

@@ -1,0 +1,30 @@
+snakehead-interface 1
+module unset_field_of_field (unset_field_of_field.py)
+imports io
+class A: heap
+  field k: int
+  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
+  def reset() -> None: virtual; noalloc; overridden in unset_field_of_field.Late
+class Late(A): heap
+  field d: int
+  field x: int
+  field y: str
+  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
+  def reset() -> None: may raise RecursionError; noalloc
+class Holder: heap
+  field a: Late
+  field b: Late | None
+  def __init__(a: Late, b: Late | None) -> None: noalloc; escapes a, b
+  def get() -> tuple[int, int, bool, bool]: may raise AttributeError, RecursionError; noalloc
+  def change() -> str: may raise AttributeError, TypeError, RecursionError; may allocate
+class Reader(io.BufferedIOBase): heap
+  field k: int
+  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
+  def readable() -> bool: noalloc
+class Outer: heap
+  field r: Reader
+  def __init__(r: Reader) -> None: noalloc; escapes r
+  def state() -> tuple[bool, bool, int]: may raise AttributeError, RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
+def $init() -> None: may raise RecursionError, AttributeError, TypeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
+def $start() -> None: may raise RecursionError, AttributeError, TypeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
+cpp-interface adfd8d59ead51606d40fe9c63a42f2e3

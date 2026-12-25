@@ -44,9 +44,10 @@ SNK_SMALL Shape* Square::grown(snakehead::Int k)
     SNK_ENTER();
     // L33: def grown(self, k: int, twice: bool = False) -> "Square":
     //          return Square(self.n + k * (2 if twice else 1))
-    SNK_ROOTS(depth_.context(), Square*);
+    SNK_ROOTS(depth_.context(), decltype(this), Square*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Square* snk_h_own_5_grown_Square_1 = snk_h_own_5_grown_Square(k, false);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_grown_Square_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_grown_Square_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return snk_h_own_5_grown_Square_1;
@@ -69,9 +70,10 @@ SNK_SMALL Shape* Square::parent()
     SNK_ENTER();
     // L37: def parent(self) -> "Square":
     //          return Square(0)
-    SNK_ROOTS(depth_.context(), Square*);
+    SNK_ROOTS(depth_.context(), decltype(this), Square*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Square* snk_h_own_6_parent_Square_1 = snk_h_own_6_parent_Square();
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_6_parent_Square_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_6_parent_Square_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     return snk_h_own_6_parent_Square_1;
@@ -95,9 +97,10 @@ SNK_SMALL Shape* Square::operator+(snakehead::Int k)
     snakehead::Unrooted unrooted_;
     // L40: def __add__(self, k: int) -> "Square":
     //          return self.grown(k, True)
-    SNK_ROOTS(depth_.context(), Square*);
+    SNK_ROOTS(depth_.context(), decltype(this), Square*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Square* snk_h_own_7_ZuZuadd_ZuZuSquare_1 = snk_h_own_7_ZuZuadd_ZuZuSquare(k);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_7_ZuZuadd_ZuZuSquare_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_7_ZuZuadd_ZuZuSquare_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     return snk_h_own_7_ZuZuadd_ZuZuSquare_1;
@@ -110,9 +113,10 @@ Square* Square::snk_h_own_7_ZuZuadd_ZuZuSquare(snakehead::Int k)
     SNK_FRAME(Square*);
     SNK_ENTER();
     // L41: return self.grown(k, True)
-    SNK_ROOTS(depth_.context(), Square*);
+    SNK_ROOTS(depth_.context(), decltype(this), Square*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Square* snk_h_own_5_grown_Square_1 = snk_h_own_5_grown_Square(k, true);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_grown_Square_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_grown_Square_1);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     return snk_h_own_5_grown_Square_1;
@@ -125,9 +129,10 @@ snakehead::str Square::label(snakehead::str sep)
     SNK_ENTER();
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     //          return super().label(sep) + end
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str snk_h_dflt_own_5_label_Square_1 = snk_h_dflt_own_5_label_Square(2, sep, ".");
-    snakehead::shadow::root<0>(snk_roots_, snk_h_dflt_own_5_label_Square_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_dflt_own_5_label_Square_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     return snk_h_dflt_own_5_label_Square_1;
@@ -173,6 +178,8 @@ SNK_SMALL void Square::note(Square* x)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snk_h_own_4_note_Square(x, false);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
@@ -214,11 +221,12 @@ snakehead::str Square::snk_h_dflt_label(snakehead::Int snk_h_mask, snakehead::st
     }
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     //          return super().label(sep) + end
-    SNK_ROOTS(depth_.context(), decltype(sep), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, sep);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(sep), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sep);
     snakehead::str snk_h_dflt_own_5_label_Square_1 = snk_h_dflt_own_5_label_Square(2, sep, ".");
-    snakehead::shadow::root<1>(snk_roots_, snk_h_dflt_own_5_label_Square_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_dflt_own_5_label_Square_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     return snk_h_dflt_own_5_label_Square_1;
@@ -238,13 +246,14 @@ snakehead::str Square::snk_h_dflt_own_5_label_Square(snakehead::Int snk_h_mask, 
     }
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     //          return super().label(sep) + end
-    SNK_ROOTS(depth_.context(), decltype(sep), decltype(end), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, sep);
-    snakehead::shadow::root<1>(snk_roots_, end);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(sep), decltype(end), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sep);
+    snakehead::shadow::root<2>(snk_roots_, end);
     snakehead::str snk_h_own_5_label_Square_1 = snk_h_own_5_label_Square(sep, end);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_own_5_label_Square_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_own_5_label_Square_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     return snk_h_own_5_label_Square_1;
@@ -300,9 +309,10 @@ SNK_SMALL snakehead::str Tile::label(snakehead::str sep)
     SNK_ENTER();
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     //          return f"tile{sep}{self.n}{end}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str snk_h_own_5_label_Square_1 = snk_h_own_5_label_Square(sep, "!");
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_label_Square_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_label_Square_1);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     return snk_h_own_5_label_Square_1;
@@ -314,6 +324,8 @@ SNK_SMALL snakehead::str Tile::snk_h_own_5_label_Square(snakehead::str sep, snak
     static constexpr snakehead::Function fn_{"label", "override_wider.py", 64};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("tile", sep, n, end);
 }
 
@@ -327,11 +339,12 @@ SNK_SMALL snakehead::str Tile::snk_h_dflt_label(snakehead::Int snk_h_mask, snake
     }
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     //          return f"tile{sep}{self.n}{end}"
-    SNK_ROOTS(depth_.context(), decltype(sep), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, sep);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(sep), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sep);
     snakehead::str snk_h_own_5_label_Square_1 = snk_h_own_5_label_Square(sep, "!");
-    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_label_Square_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_own_5_label_Square_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     return snk_h_own_5_label_Square_1;
@@ -351,13 +364,14 @@ SNK_SMALL snakehead::str Tile::snk_h_dflt_own_5_label_Square(snakehead::Int snk_
     }
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     //          return f"tile{sep}{self.n}{end}"
-    SNK_ROOTS(depth_.context(), decltype(sep), decltype(end), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, sep);
-    snakehead::shadow::root<1>(snk_roots_, end);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(sep), decltype(end), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sep);
+    snakehead::shadow::root<2>(snk_roots_, end);
     snakehead::str snk_h_own_5_label_Square_1 = snk_h_own_5_label_Square(sep, end);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_own_5_label_Square_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_own_5_label_Square_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     return snk_h_own_5_label_Square_1;
@@ -383,9 +397,10 @@ SNK_SMALL Square* Mosaic::snk_h_own_5_grown_Square(snakehead::Int k, bool twice)
     SNK_ENTER();
     // L69: def grown(self, k: int, twice: bool = False, thrice: bool = False) -> "Mosaic":
     //          return Mosaic(self.n + (100 if thrice else k))
-    SNK_ROOTS(depth_.context(), Mosaic*);
+    SNK_ROOTS(depth_.context(), decltype(this), Mosaic*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Mosaic* snk_h_own_5_grown_Mosaic_1 = snk_h_own_5_grown_Mosaic(k, twice, false);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_grown_Mosaic_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_grown_Mosaic_1);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
     return snk_h_own_5_grown_Mosaic_1;
@@ -407,9 +422,10 @@ SNK_SMALL Square* Mosaic::snk_h_own_7_ZuZuadd_ZuZuSquare(snakehead::Int k)
     SNK_ENTER();
     // L72: def __add__(self, k: int) -> "Mosaic":
     //          return Mosaic(self.n - k)
-    SNK_ROOTS(depth_.context(), Mosaic*);
+    SNK_ROOTS(depth_.context(), decltype(this), Mosaic*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Mosaic* snk_h_own_7_ZuZuadd_ZuZuMosaic_1 = snk_h_own_7_ZuZuadd_ZuZuMosaic(k);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_7_ZuZuadd_ZuZuMosaic_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_7_ZuZuadd_ZuZuMosaic_1);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     return snk_h_own_7_ZuZuadd_ZuZuMosaic_1;
@@ -469,9 +485,10 @@ Shape* Shape::operator+(snakehead::Int k)
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L20: return self.grown(k)
-    SNK_ROOTS(depth_.context(), Shape*);
+    SNK_ROOTS(depth_.context(), decltype(this), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Shape* grown_1 = grown(k);
-    snakehead::shadow::root<0>(snk_roots_, grown_1);
+    snakehead::shadow::root<1>(snk_roots_, grown_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     return grown_1;
@@ -483,6 +500,8 @@ snakehead::str Shape::label(snakehead::str sep)
     static constexpr snakehead::Function fn_{"label", "override_wider.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("shape", sep, n);
 }
 
@@ -512,11 +531,12 @@ snakehead::str Shape::snk_h_dflt_label(snakehead::Int snk_h_mask, snakehead::str
     }
     // L22: def label(self, sep: str = "-") -> str:
     //          return f"shape{sep}{self.n}"
-    SNK_ROOTS(depth_.context(), decltype(sep), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, sep);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(sep), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, sep);
     snakehead::str label_1 = label(sep);
-    snakehead::shadow::root<1>(snk_roots_, label_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, label_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     return label_1;

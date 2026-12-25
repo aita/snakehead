@@ -35,6 +35,14 @@ def t(f, *a, **k):
         print(type(e).__name__, e)
 
 
+def native(c, v):
+    """1 where an int of a native size takes v: the size and the range are the machine's"""
+    try:
+        return len(struct.pack(c, v)) // struct.calcsize(c)
+    except struct.error as e:
+        raise struct.error(str(e).partition(" requires ")[0]) from None
+
+
 def main():
     b = bytes(range(16))
     for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
@@ -44,7 +52,7 @@ def main():
     for c in "bBhHiIlLqQnN":
         for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
             if c in "lLnN":   # (of another size on WebAssembly)
-                t(lambda c, v: len(struct.pack(c, v)) // struct.calcsize(c), c, v)
+                t(native, c, v)
             else:
                 t(struct.pack, c, v)
             if c not in "nN":

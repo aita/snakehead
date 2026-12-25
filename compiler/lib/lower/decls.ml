@@ -323,7 +323,7 @@ let template_prefix (f : func) = template_head f.fast.type_params
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
+let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
@@ -331,7 +331,13 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~(hir : stmt list)
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
-    let body = Shadow.frame ~owned ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body in
+    let frame params = Shadow.frame ~owned ~recursive ~allocates ~enter ~params body in
+    let body = match this with
+      | None -> frame ps
+      | Some (c : cls) ->
+        (* (its members by name alone: uses of the object, Shadow.members) *)
+        List.iter (fun n -> Hashtbl.replace Shadow.members n ()) (member_names (Some c));
+        Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.members) (fun () -> frame (("this", "decltype(this)") :: ps)) in
     Fuse.statements (if Syntax.Threads.marked_stores () then Keep.statements body else body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
@@ -479,9 +485,13 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let fx = { fx with tail_guard = None } in
   let body = lblock fx top_sx f.body in
   (* the cells of the locals a closure shares: made when the generator starts *)
+  let sites, frame_decls = List.partition (fun (x : C.stmt) -> match x.st with C.Decl (t, _, _) -> t = Lexpr.site_ty | _ -> false) !(fx.frame_decls) in
+  let sites = List.filter_map (fun (x : C.stmt) -> match x.st with
+      | C.Decl (_, n, init) -> Some (C.MField ("static inline constinit const snakehead::dyn::Site", n, init))
+      | _ -> None) sites in
   let cells = List.map (fun (x : C.stmt) -> match x.st with
       | C.Decl (_, n, C.Eq e) -> { x with st = C.ExprS (C.Bin ("=", C.Id n, e)) }
-      | _ -> internal "%s: a frame declaration in a generator" f.name) !(fx.frame_decls) in
+      | _ -> internal "%s: a frame declaration in a generator" f.name) frame_decls in
   let body = cells @ body in
   (* temporaries become fields too: next() resumes by jumping into the middle of
      its body, past where they would be declared *)
@@ -687,7 +697,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                 @ (if head = "" then [] else
                       (* the members of a dependent base are named through it *)
                       List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])
-                @ fields @ extra_fields)
+                @ sites @ fields @ extra_fields)
                @ [ C.MBlank; C.MFunc ctor ]
                @ (if deferred then C.MBlank :: funcs else funcs),
                Some (def_id m f.floc_));
@@ -788,7 +798,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if pointers && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) ~hir:me.mbody (if pointers then boxed else me.msig.params) body in
+  let body = shadow_frame ?this:(if c.value || static_member me then None else Some c) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) ~hir:me.mbody (if pointers then boxed else me.msig.params) body in
   let body = List.map (fun (p : param) ->
       let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
@@ -1081,8 +1091,8 @@ let repr_method (c : cls) : C.member =
     | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
     | _ -> parts @ [ C.Id (c_string ")") ] in
   (* __qualname__: the descriptor's name without the module that names a class of an imported
-     module (snakehead::type_short_name) *)
-  let parts = if named then C.Call (C.Id "snakehead::type_short_name", [ C.Id "type" ]) :: parts else parts in
+     module (snakehead::type_qual_name) *)
+  let parts = if named then C.Call (C.Id "snakehead::type_qual_name", [ C.Id "type" ]) :: parts else parts in
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];

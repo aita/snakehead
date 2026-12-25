@@ -511,6 +511,7 @@ td.has = snakehead::has_key
 td.init
 tdesc.module = snakehead::type_attr_module
 tdesc.name
+tdesc.qualname = snakehead::type_attr_qualname
 tdesc.repr = snakehead::type_repr
 tdesc.sub = snakehead::is_subtype
 third_party_notices

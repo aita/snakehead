@@ -207,12 +207,21 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("madelater", "tests/modules/madelater/madelater.py", "tests/modules/madelater/madelater.py", []),
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
+    ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),
+    ("ownlists", "tests/modules/ownlists/ownlists.py", "tests/modules/ownlists/ownlists.py", []),
+    ("heldkinds", "tests/modules/heldkinds/heldkinds.py", "tests/modules/heldkinds/heldkinds.py", []),
+    # and lists of dynamic code that typed code reads, changes and keeps
+    ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
+    ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
+    ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
     ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
@@ -267,6 +276,10 @@ PROGRAMS += [
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
     ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",
      "tests/modules/std_decimal_math/std_decimal_math.py", []),
+    ("std_fraction_typed", "tests/modules/std_fraction_typed/std_fraction_typed.py",
+     "tests/modules/std_fraction_typed/std_fraction_typed.py", []),
+    ("std_argparse", "tests/modules/std_argparse/std_argparse.py",
+     "tests/modules/std_argparse/std_argparse.py", []),
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
@@ -332,6 +345,8 @@ PROGRAMS += [
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
+    ("dynextras", "tests/modules/dynextras/dynextras.py", "tests/modules/dynextras/dynextras.py", []),
+    ("dynunions", "tests/modules/dynunions/dynunions.py", "tests/modules/dynunions/dynunions.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
     # typed lists as dynamic code reaches them: a change is seen by typed code or refused
@@ -372,14 +387,17 @@ PROGRAMS += [
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
     ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
+    ("typestmt", "tests/modules/typestmt/typestmt.py", "tests/modules/typestmt/typestmt.py", []),
     ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),
     ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
     ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
     ("numeric_decimal", "tests/modules/numeric_decimal/numeric_decimal.py", "tests/modules/numeric_decimal/numeric_decimal.py", []),
+    ("numeric_fraction", "tests/modules/numeric_fraction/numeric_fraction.py", "tests/modules/numeric_fraction/numeric_fraction.py", []),
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
     ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
+    ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
@@ -504,10 +522,10 @@ RACY_MARK = "also built with --threads=racy"
 
 
 def uses_threads(py_file: str) -> bool:
-    """Whether a program imports threading."""
+    """Whether a program imports threading, or a pool of threads."""
     path = ROOT / py_file
     files = [path] if path.is_file() else sorted(path.rglob("*.py"))
-    return any(re.search(r"^\s*(import threading|from threading import)", f.read_text(encoding="utf-8"), re.M) for f in files)
+    return any(re.search(r"^\s*(import threading|from threading import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
 
 
 def program_env(py_file: str) -> dict[str, str]:
@@ -624,9 +642,100 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
-    # dynamic code reads a typed field's list as a copy, whose change is refused (docs/stdlib.md)
-    "dyntyped_refusals": ("append() here would change a copy: dynamic code reads the typed list of an object's field as a copy "
-                          "(change it in typed code, or assign the field a new list)\n10 [3, 2, 9] True\n", "0 [3, 2, 9] True\n"),
+    # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
+    "lentlists_refusals": (
+        "append typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "store\n"
+        "slice\n"
+        "del\n"
+        "+=\n"
+        "*=\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "not changed\n"
+        "no True\n"
+        "6 1 [2, 1, 2, 1, 2] [1, 1, 1, 2, 2, 2] [1, 2, 1, 2, 1, 2, 1] 1 3 [1, 2, 1, 2, 1, 2] [1, 2, 1, 2, 1, 2]\n"
+        "clear\n"
+        "no no no\n"
+        "[1, 2, 1, 2, 1, 2, 3, 4]\n"
+        "read and changed typed code reads a copy of this list, list[int], at the moment (give the variable that hint, or give typed code list(...) of it)\n"
+        "twice a list that typed code changes is given to it twice, as list[int] (give one of them list(...) of it)\n"
+        "an int for a float typed code changes this list, which it takes as list[float]: it would change a copy (give the variable that hint, or give typed code list(...) of it)\n"
+        "by a name of any type typed code changes this list, which it takes as list[int]: it would change a copy (give the variable that hint, or give typed code list(...) of it)\n"
+        "[3, 1, 2, 5]\n"
+        "a kept row done\n"
+        "changed after typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "[]\n"
+        "3\n",
+        "append done\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "grown True\n"
+        "13 2 [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2] [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] 0 4 [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n"
+        "put\n"
+        "[3, 4]\n"
+        "read and changed done\n"
+        "twice done\n"
+        "an int for a float done\n"
+        "None\n"
+        "by a name of any type done\n"
+        "[1, 1, 1, 2, 2, 3, 3, 5]\n"
+        "a kept row done\n"
+        "changed after done\n"
+        "[]\n"
+        "3\n"),
+    # a typed list that dynamic code changes takes no value of another type (docs/differences.md)
+    "dyntyped_refusals": (
+        "[3, 2, 1] True 3\n"
+        "[3, 2, 1] True 3\n"
+        "[5, 2] True 2\n"
+        "[4, 2] True 2\n"
+        "[2] True 1\n"
+        "[2] True 1\n"
+        "[3, 2, 4] True 3\n"
+        "[3, 2, 4] True 3\n"
+        "[2, 3] True 2\n"
+        "[3, 2] True 2\n"
+        "[3, 2, 9] True\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no NoneType (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no float (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no list (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a change of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type that dynamic code does not make (change it in typed code, or assign a new list)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[list[int]] takes no list (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "8\n",
+        "[3, 2, 1] True 3\n"
+        "[3, 2, 1] True 3\n"
+        "[5, 2] True 2\n"
+        "[4, 2] True 2\n"
+        "[2] True 1\n"
+        "[2] True 1\n"
+        "[3, 2, 4] True 3\n"
+        "[3, 2, 4] True 3\n"
+        "[2, 3] True 2\n"
+        "[3, 2] True 2\n"
+        "[3, 2, 9] True\n"
+        "0\n",
+    ),
     # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
     "nan_elements_dynamic": (
         "False none gone False False\n"
@@ -687,8 +796,8 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
     "recursion_limit": ("200\n", "1000\n"),
-    "recursion_leaf": ("[0, -1, 0, 0, 0]\nTrue True Point(x=2, y=2) Made(n=3, xs=[1])\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n1 0\n",
-                       "[0, -1, 0, 0, 0]\nTrue True Point(x=2, y=2) Made(n=3, xs=[1])\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n1 800\n"),
+    "recursion_leaf": ("[True, True, True, True, True, True, True] False\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n0\n",
+                       "[True, True, True, True, True, True, True] True\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n800\n"),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),

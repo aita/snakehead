@@ -53,10 +53,11 @@ SNK_SMALL Delta* Delta::operator*(snakehead::Int k)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::print("mul", k);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<Delta>(), days * k);
 }
@@ -67,10 +68,11 @@ SNK_SMALL Delta* Delta::snk_u_ZuZurmul_Zu(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__rmul__", "operators_reflected.py", 20};
     SNK_FRAME(Delta*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::print("rmul", k);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<Delta>(), k * days);
 }
@@ -82,11 +84,12 @@ SNK_SMALL Delta* Delta::snk_u_ZuZuradd_Zu(snakehead::Int other)
     SNK_FRAME(Delta*);
     SNK_ENTER();
     // L26: return self + other
-    SNK_ROOTS(depth_.context(), decltype(other), Delta*);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), Delta*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     Delta* _add_1 = operator+(std::variant<Delta*, snakehead::Int>{std::in_place_index<1>, other});
-    snakehead::shadow::root<1>(snk_roots_, _add_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, _add_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     return _add_1;
@@ -99,8 +102,9 @@ SNK_SMALL snakehead::str Delta::snk_u_ZuZursub_Zu(std::variant<snakehead::Int,
     static constexpr snakehead::Function fn_{"__rsub__", "operators_reflected.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     return snakehead::format(::snk::operators_reflected::union_text_(other), " - ", days);
 }
 
@@ -233,8 +237,9 @@ SNK_SMALL Date* Date::operator+(Delta* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print("add");
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<Date>(), day + other->days);
@@ -246,8 +251,9 @@ SNK_SMALL Date* Date::snk_u_ZuZuradd_Zu(Delta* other)
     static constexpr snakehead::Function fn_{"__radd__", "operators_reflected.py", 58};
     SNK_FRAME(Date*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print("radd");
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<Date>(), day + other->days);

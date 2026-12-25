@@ -28,8 +28,6 @@ SNK_SMALL snakehead::str f(bool flag)
     if (z.index() == 1) {
         return "none";
     }
-    SNK_ROOTS(snakehead::ctx(), std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, z);
     return *std::get_if<0>(&z) * 2;
 }
 

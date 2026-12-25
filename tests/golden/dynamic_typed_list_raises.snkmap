@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file dynamic_typed_list_raises.cppm dynamic_typed_list_raises.py
+19 11 class T:
+37 6 def g():
+g 81
+82 6 def g():
+file dynamic_typed_list_raises.impl.cpp dynamic_typed_list_raises.py
+19 12 def __init__(self):
+24 13 self.xs: list[int] = [1, 2, 3, 4]
+f 20 26 12 __init__
+58 7 yield 9
+69 8 raise ValueError("mid")
+c 45 78 6 g
+116 16 def go(a, k):
+126 17 try:
+129 18 if k == 0:
+131 19 a[1:3] = g()
+139 20 elif k == 1:
+141 21 a[::2] = g()
+149 22 elif k == 5:
+150 23 a.insert(0, 1)
+156 25 a += g()
+l 127 164
+166 27 print(type(e).__name__, e)
+l 165 169
+172 17 try:
+f 117 174 16 go
+177 30 t = T()
+190 31 for k in (0, 1, 3):
+200 32 go(t.xs, k)
+205 33 print(t.xs)
+f 178 208 1 <module>
+211 30 t = T()

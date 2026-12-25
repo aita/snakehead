@@ -44,7 +44,7 @@ void attempt(snakehead::Any what, snakehead::Any call)
         [&] {
             SNK_FRAME(void);
             // L15: print(what, call())
-            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "", {call});
+            snakehead::Any tmp_1 = snakehead::dyn::call(call, {});
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
@@ -70,8 +70,8 @@ snakehead::Any lambda_closure_0::operator()()
     SNK_ENTER();
     // L40: open_(path, "rb", encoding="utf-8"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/encoding",
-                                                {open_->value, path->value, snakehead::box(snakehead::str("rb")), snakehead::box(snakehead::str("utf-8"))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(37), "/encoding",
+                                               {open_->value, path->value, snakehead::box(snakehead::str("rb")), snakehead::box(snakehead::str("utf-8"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
@@ -91,8 +91,8 @@ snakehead::Any lambda_closure_1::operator()()
     SNK_ENTER();
     // L41: open_(path, "rb", newline=""))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/newline",
-                                                {open_->value, path->value, snakehead::box(snakehead::str("rb")), snakehead::box(snakehead::str(""))});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(37), "/newline",
+                                               {open_->value, path->value, snakehead::box(snakehead::str("rb")), snakehead::box(snakehead::str(""))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
@@ -112,8 +112,8 @@ snakehead::Any lambda_closure_2::operator()()
     SNK_ENTER();
     // L42: open_(path, "wbt"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                {open_->value, path->value, snakehead::box(snakehead::str("wbt"))});
+    snakehead::Any tmp_1 = snakehead::dyn::call(open_->value,
+                                                {path->value, snakehead::box(snakehead::str("wbt"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
@@ -136,8 +136,8 @@ snakehead::Any lambda_closure_3::operator()()
               snakehead::str>, std::variant<::snk::snakehead_files::PathLike*,
               ::snk::io::BinaryBase_*, snakehead::str>, std::variant<::snk::io::TextIOWrapper*,
               ::snk::compression::zstd::ZstdFile*>);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {path->value, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {path->value, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -207,57 +207,72 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::Any, std::variant<::snk::io::BinaryBase_*, snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any,
+              std::variant<::snk::io::BinaryBase_*, snakehead::str>,
               std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
               snakehead::str>, snakehead::str, std::variant<::snk::io::TextIOWrapper*,
               ::snk::compression::zstd::ZstdFile*>, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
-              snakehead::Any, snakehead::Any, std::variant<snakehead::str, std::monostate>,
+              snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, std::variant<snakehead::str, std::monostate>,
               std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>,
-              snakehead::Any, ::snk::io::BinaryBase_*, ::snk::gzip::GzipFile*,
-              ::snk::gzip::GzipFile*, snakehead::Any, snakehead::Any, snakehead::bytes,
-              snakehead::bytes);
+              ::snk::io::BinaryBase_*, ::snk::gzip::GzipFile*, ::snk::gzip::GzipFile*,
+              snakehead::Any, snakehead::bytes, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, open_);
     snakehead::stack<::snk::bz2::BZ2File> bz2file_obj;
     snakehead::shadow::root<2>(snk_roots_, bz2file_obj);
+    static constinit const snakehead::dyn::Site site_seek_1{"seek"};
+    static constinit const snakehead::dyn::Site site_seek_2{"seek"};
+    static constinit const snakehead::dyn::Site site_seek_3{"seek"};
+    static constinit const snakehead::dyn::Site site_read_1{"read"};
     snakehead::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     snakehead::shadow::root<3>(snk_roots_, temporarydirectory_obj);
-    snakehead::Any files = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    static constinit const snakehead::dyn::Site site_enter_1{"__enter__"};
+    static constinit const snakehead::dyn::Site site_write_1{"write"};
+    static constinit const snakehead::dyn::Site site_exit_1{"__exit__"};
+    static constinit const snakehead::dyn::Site site_exit_2{"__exit__"};
+    static constinit const snakehead::dyn::Site site_enter_2{"__enter__"};
+    static constinit const snakehead::dyn::Site site_read_2{"read"};
+    static constinit const snakehead::dyn::Site site_exit_3{"__exit__"};
+    static constinit const snakehead::dyn::Site site_exit_4{"__exit__"};
+    static constinit const snakehead::dyn::Site site_enter_3{"__enter__"};
+    static constinit const snakehead::dyn::Site site_read_3{"read"};
+    static constinit const snakehead::dyn::Site site_exit_5{"__exit__"};
+    static constinit const snakehead::dyn::Site site_exit_6{"__exit__"};
+    static constinit const snakehead::dyn::Site site_enter_4{"__enter__"};
+    static constinit const snakehead::dyn::Site site_read_4{"read"};
+    static constinit const snakehead::dyn::Site site_write_2{"write"};
+    static constinit const snakehead::dyn::Site site_exit_7{"__exit__"};
+    static constinit const snakehead::dyn::Site site_exit_8{"__exit__"};
+    static constinit const snakehead::dyn::Site site_write_3{"write"};
+    static constinit const snakehead::dyn::Site site_getvalue_1{"getvalue"};
+    snakehead::Any files = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, files);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::Any mode = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::Any mode = snakehead::dyn::unbound();
     snakehead::shadow::root<5>(snk_roots_, mode);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::Any folder = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::Any folder = snakehead::dyn::unbound();
     snakehead::shadow::root<6>(snk_roots_, folder);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     // L21: files = [io.BytesIO(bz2.compress(b"a\nb\n")), io.BytesIO()]
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::Any tmp_1 = snakehead::dyn::unbound();
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     path->value = snakehead::stored<snakehead::Any>(path, tmp_1);
     SNK_CHECK(21);
     // L21: files = [io.BytesIO(bz2.compress(b"a\nb\n")), io.BytesIO()]
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::Any tmp_2 = snakehead::dyn::unbound();
     snakehead::shadow::root<8>(snk_roots_, tmp_2);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     open_->value = snakehead::stored<snakehead::Any>(open_, tmp_2);
     SNK_CHECK(21);
-    snakehead::Any f = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::Any f = snakehead::dyn::unbound();
     snakehead::shadow::root<9>(snk_roots_, f);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::Any name = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::Any name = snakehead::dyn::unbound();
     snakehead::shadow::root<10>(snk_roots_, name);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     // L21: files = [io.BytesIO(bz2.compress(b"a\nb\n")), io.BytesIO()]
     snakehead::bytes compress_1 = ::snk::_bz2::compress(snakehead::bytes_literal<"a\012b\012">(),
                                                         9);
@@ -272,13 +287,12 @@ void main()
                                files = snakehead::box(snakehead::list<snakehead::Any>{tmp_3, snakehead::box(snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), snakehead::bytes_literal<"">()))}));
     snakehead::shadow::safe_point();
     // L22: print(bz2.BZ2File(files[0]).read())
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {files, snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_4 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<13>(snk_roots_, tmp_4);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {tmp_4, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {tmp_4, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<14>(snk_roots_, tmp_5);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -303,23 +317,20 @@ void main()
     snakehead::shadow::root<17>(snk_roots_, read_1);
     snakehead::shadow::safe_point();
     // L23: files[0].seek(0)
-    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {files, snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_7 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<18>(snk_roots_, tmp_7);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    snakehead::dyn::eval(snakehead::dyn::Op(36), "seek",
-                         {tmp_7, snakehead::box(snakehead::Int(0))});
+    snakehead::dyn::callmethod(site_seek_1, tmp_7, {snakehead::box(snakehead::Int(0))});
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: print(bz2.open(files[0]).readlines())
-    snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {files, snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_8 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<19>(snk_roots_, tmp_8);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {tmp_8, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {tmp_8, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<20>(snk_roots_, tmp_9);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
@@ -355,23 +366,20 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, _snk_then_close_readlines_1);
     snakehead::shadow::safe_point();
     // L25: files[0].seek(0)
-    snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                 {files, snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_12 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<25>(snk_roots_, tmp_12);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
-    snakehead::dyn::eval(snakehead::dyn::Op(36), "seek",
-                         {tmp_12, snakehead::box(snakehead::Int(0))});
+    snakehead::dyn::callmethod(site_seek_2, tmp_12, {snakehead::box(snakehead::Int(0))});
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(bz2.open(files[0], "rt").readlines())
-    snakehead::Any tmp_13 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                 {files, snakehead::box(snakehead::Int(0))});
+    snakehead::Any tmp_13 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<26>(snk_roots_, tmp_13);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_14 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                 {tmp_13, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                {tmp_13, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<27>(snk_roots_, tmp_14);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
@@ -417,20 +425,19 @@ void main()
             snakehead::shadow::root<5>(snk_roots_, mode = snakehead::box(_dyn_mode_27_4));
             snakehead::shadow::root<33>(snk_roots_, _dyn_mode_27_4);
             // L28: files[0].seek(0)
-            snakehead::Any tmp_17 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                         {files, snakehead::box(snakehead::Int(0))});
+            snakehead::Any tmp_17 = snakehead::dyn::getitem(files,
+                                                            snakehead::box(snakehead::Int(0)));
             snakehead::shadow::root<34>(snk_roots_, tmp_17);
             SNK_CHECK(28);
-            snakehead::dyn::eval(snakehead::dyn::Op(36), "seek",
-                                 {tmp_17, snakehead::box(snakehead::Int(0))});
+            snakehead::dyn::callmethod(site_seek_3, tmp_17, {snakehead::box(snakehead::Int(0))});
             SNK_CHECK(28);
             // L29: print(mode, bz2.open(files[0], mode).read())
-            snakehead::Any tmp_18 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                         {files, snakehead::box(snakehead::Int(0))});
+            snakehead::Any tmp_18 = snakehead::dyn::getitem(files,
+                                                            snakehead::box(snakehead::Int(0)));
             snakehead::shadow::root<35>(snk_roots_, tmp_18);
             SNK_CHECK(29);
-            snakehead::Any tmp_19 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                         {tmp_18, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+            snakehead::Any tmp_19 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                        {tmp_18, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
             snakehead::shadow::root<36>(snk_roots_, tmp_19);
             SNK_CHECK(29);
             std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_20 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_19,
@@ -444,7 +451,6 @@ void main()
             snakehead::shadow::root<37>(snk_roots_, tmp_20);
             snakehead::str tmp_21 = snakehead::dyn::to_str(mode);
             snakehead::shadow::root<39>(snk_roots_, tmp_21);
-            snakehead::shadow::root<5>(snk_roots_, mode);
             SNK_CHECK(29);
             std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_3 = ::snk::bz2::open(filename,
                                                                                                     tmp_21,
@@ -457,8 +463,9 @@ void main()
                                                                                                     std::monostate>{std::in_place_index<1>});
             snakehead::shadow::root<40>(snk_roots_, open_3);
             SNK_CHECK(29);
-            snakehead::Any tmp_22 = snakehead::dyn::eval(snakehead::dyn::Op(36), "read",
-                                                         {std::visit([](const auto& v) { return snakehead::box(v); }, open_3)});
+            snakehead::Any tmp_22 = snakehead::dyn::callmethod(site_read_1,
+                                                               std::visit([](const auto& v) { return snakehead::box(v); }, open_3),
+                                                               {});
             snakehead::shadow::root<40>(snk_roots_, open_3);
             snakehead::shadow::unroot<38>(snk_roots_);
             snakehead::shadow::unroot<40>(snk_roots_);
@@ -517,9 +524,7 @@ void main()
         // L32: path = os.path.join(folder, "x")
         snakehead::str tmp_23 = snakehead::dyn::to_str(folder);
         snakehead::shadow::root<43>(snk_roots_, tmp_23);
-        snakehead::shadow::root<6>(snk_roots_, folder);
         SNK_CHECK(32);
-        snakehead::shadow::safe_point();
         path->value = snakehead::stored<snakehead::Any>(path,
                                                         snakehead::box(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, tmp_23}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x"}})));
         snakehead::shadow::safe_point();
@@ -568,14 +573,14 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(33);
                 open_->value = snakehead::stored<snakehead::Any>(open_, snk_u_Zudyn_open_Zu33_8);
-                snakehead::Any _dyn_with_mgr_34_17 = snakehead::dyn::eval(snakehead::dyn::Op(37),
-                                                                          "/encoding",
-                                                                          {open_->value, path->value, snakehead::box(snakehead::str("wt")), snakehead::box(snakehead::str("latin-1"))});
+                snakehead::Any _dyn_with_mgr_34_17 = snakehead::dyn::run(snakehead::dyn::Op(37),
+                                                                         "/encoding",
+                                                                         {open_->value, path->value, snakehead::box(snakehead::str("wt")), snakehead::box(snakehead::str("latin-1"))});
                 snakehead::shadow::root<49>(snk_roots_, _dyn_with_mgr_34_17);
                 SNK_CHECK(34);
-                snakehead::Any _dyn_with_got_34_17 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                          "__enter__",
-                                                                          {_dyn_with_mgr_34_17});
+                snakehead::Any _dyn_with_got_34_17 = snakehead::dyn::callmethod(site_enter_1,
+                                                                                _dyn_with_mgr_34_17,
+                                                                                {});
                 snakehead::shadow::root<50>(snk_roots_, _dyn_with_got_34_17);
                 SNK_CHECK(34);
                 bool _dyn_with_left_34_17 = false;
@@ -586,8 +591,8 @@ void main()
                             [&] {
                                 SNK_FRAME(void);
                                 snakehead::shadow::root<9>(snk_roots_, f = _dyn_with_got_34_17);
-                                snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
-                                                     {f, snakehead::box(snakehead::str("é\n"))});
+                                snakehead::dyn::callmethod(site_write_1, f,
+                                                           {snakehead::box(snakehead::str("é\n"))});
                                 SNK_CHECK(35);
                             },
                             snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* _dyn_with_e_34_17) {
@@ -595,15 +600,11 @@ void main()
                                 _dyn_with_left_34_17 = true;
                                 // L34: with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
                                 //          f.write("\xe9\n")
-                                snakehead::Any tmp_27 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                             "__exit__",
-                                                                             {_dyn_with_mgr_34_17, snakehead::box(snakehead::type_of(_dyn_with_e_34_17)), snakehead::box(_dyn_with_e_34_17), snakehead::Any()});
-                                snakehead::shadow::root<51>(snk_roots_, tmp_27);
+                                snakehead::Any tmp_27 = snakehead::dyn::callmethod(site_exit_1,
+                                                                                   _dyn_with_mgr_34_17,
+                                                                                   {snakehead::box(snakehead::type_of(_dyn_with_e_34_17)), snakehead::box(_dyn_with_e_34_17), snakehead::Any()});
                                 SNK_CHECK(34);
-                                bool tmp_28 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
-                                                                                           "",
-                                                                                           {tmp_27}));
-                                snakehead::shadow::unroot<51>(snk_roots_);
+                                bool tmp_28 = snakehead::dyn::truth(tmp_27);
                                 SNK_CHECK(34);
                                 if (!tmp_28) {
                                     // L34: with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
@@ -617,21 +618,20 @@ void main()
                     snakehead::finally([&] {
                         SNK_FRAME(void);
                         if (!_dyn_with_left_34_17) {
-                            snakehead::dyn::eval(snakehead::dyn::Op(36), "__exit__",
-                                                 {_dyn_with_mgr_34_17, snakehead::Any(), snakehead::Any(), snakehead::Any()});
+                            snakehead::dyn::callmethod(site_exit_2, _dyn_with_mgr_34_17,
+                                                       {snakehead::Any(), snakehead::Any(), snakehead::Any()});
                             SNK_CHECK(34);
                         }
                     }));
                 SNK_PASS
-                snakehead::Any _dyn_with_mgr_36_17 = snakehead::dyn::eval(snakehead::dyn::Op(37),
-                                                                          "",
-                                                                          {open_->value, path->value});
-                snakehead::shadow::root<52>(snk_roots_, _dyn_with_mgr_36_17);
+                snakehead::Any _dyn_with_mgr_36_17 = snakehead::dyn::call(open_->value,
+                                                                          {path->value});
+                snakehead::shadow::root<51>(snk_roots_, _dyn_with_mgr_36_17);
                 SNK_CHECK(36);
-                snakehead::Any _dyn_with_got_36_17 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                          "__enter__",
-                                                                          {_dyn_with_mgr_36_17});
-                snakehead::shadow::root<53>(snk_roots_, _dyn_with_got_36_17);
+                snakehead::Any _dyn_with_got_36_17 = snakehead::dyn::callmethod(site_enter_2,
+                                                                                _dyn_with_mgr_36_17,
+                                                                                {});
+                snakehead::shadow::root<52>(snk_roots_, _dyn_with_got_36_17);
                 SNK_CHECK(36);
                 bool _dyn_with_left_36_17 = false;
                 snakehead::try_(
@@ -642,8 +642,8 @@ void main()
                                 SNK_FRAME(void);
                                 snakehead::shadow::root<9>(snk_roots_, f = _dyn_with_got_36_17);
                                 // L37: print(f.read())
-                                snakehead::Any tmp_29 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                             "read", {f});
+                                snakehead::Any tmp_29 = snakehead::dyn::callmethod(site_read_2, f,
+                                                                                   {});
                                 SNK_CHECK(37);
                                 snakehead::print(tmp_29);
                             },
@@ -652,15 +652,11 @@ void main()
                                 _dyn_with_left_36_17 = true;
                                 // L36: with open_(path) as f:
                                 //          print(f.read())
-                                snakehead::Any tmp_30 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                             "__exit__",
-                                                                             {_dyn_with_mgr_36_17, snakehead::box(snakehead::type_of(_dyn_with_e_36_17)), snakehead::box(_dyn_with_e_36_17), snakehead::Any()});
-                                snakehead::shadow::root<54>(snk_roots_, tmp_30);
+                                snakehead::Any tmp_30 = snakehead::dyn::callmethod(site_exit_3,
+                                                                                   _dyn_with_mgr_36_17,
+                                                                                   {snakehead::box(snakehead::type_of(_dyn_with_e_36_17)), snakehead::box(_dyn_with_e_36_17), snakehead::Any()});
                                 SNK_CHECK(36);
-                                bool tmp_31 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
-                                                                                           "",
-                                                                                           {tmp_30}));
-                                snakehead::shadow::unroot<54>(snk_roots_);
+                                bool tmp_31 = snakehead::dyn::truth(tmp_30);
                                 SNK_CHECK(36);
                                 if (!tmp_31) {
                                     // L36: with open_(path) as f:
@@ -674,21 +670,21 @@ void main()
                     snakehead::finally([&] {
                         SNK_FRAME(void);
                         if (!_dyn_with_left_36_17) {
-                            snakehead::dyn::eval(snakehead::dyn::Op(36), "__exit__",
-                                                 {_dyn_with_mgr_36_17, snakehead::Any(), snakehead::Any(), snakehead::Any()});
+                            snakehead::dyn::callmethod(site_exit_4, _dyn_with_mgr_36_17,
+                                                       {snakehead::Any(), snakehead::Any(), snakehead::Any()});
                             SNK_CHECK(36);
                         }
                     }));
                 SNK_PASS
-                snakehead::Any _dyn_with_mgr_38_17 = snakehead::dyn::eval(snakehead::dyn::Op(37),
-                                                                          "/encoding",
-                                                                          {open_->value, path->value, snakehead::box(snakehead::str("rt")), snakehead::box(snakehead::str("latin-1"))});
-                snakehead::shadow::root<55>(snk_roots_, _dyn_with_mgr_38_17);
+                snakehead::Any _dyn_with_mgr_38_17 = snakehead::dyn::run(snakehead::dyn::Op(37),
+                                                                         "/encoding",
+                                                                         {open_->value, path->value, snakehead::box(snakehead::str("rt")), snakehead::box(snakehead::str("latin-1"))});
+                snakehead::shadow::root<53>(snk_roots_, _dyn_with_mgr_38_17);
                 SNK_CHECK(38);
-                snakehead::Any _dyn_with_got_38_17 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                          "__enter__",
-                                                                          {_dyn_with_mgr_38_17});
-                snakehead::shadow::root<56>(snk_roots_, _dyn_with_got_38_17);
+                snakehead::Any _dyn_with_got_38_17 = snakehead::dyn::callmethod(site_enter_3,
+                                                                                _dyn_with_mgr_38_17,
+                                                                                {});
+                snakehead::shadow::root<54>(snk_roots_, _dyn_with_got_38_17);
                 SNK_CHECK(38);
                 bool _dyn_with_left_38_17 = false;
                 snakehead::try_(
@@ -699,14 +695,13 @@ void main()
                                 SNK_FRAME(void);
                                 snakehead::shadow::root<9>(snk_roots_, f = _dyn_with_got_38_17);
                                 // L39: print(f.read() == "\xe9\n")
-                                snakehead::Any tmp_32 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                             "read", {f});
-                                snakehead::shadow::root<57>(snk_roots_, tmp_32);
+                                snakehead::Any tmp_32 = snakehead::dyn::callmethod(site_read_3, f,
+                                                                                   {});
+                                snakehead::shadow::root<55>(snk_roots_, tmp_32);
                                 SNK_CHECK(39);
-                                bool tmp_33 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
-                                                                                           "",
-                                                                                           {tmp_32, snakehead::box(snakehead::str("é\n"))}));
-                                snakehead::shadow::unroot<57>(snk_roots_);
+                                bool tmp_33 = snakehead::dyn::eq(tmp_32,
+                                                                 snakehead::box(snakehead::str("é\n")));
+                                snakehead::shadow::unroot<55>(snk_roots_);
                                 SNK_CHECK(39);
                                 snakehead::print(tmp_33);
                             },
@@ -715,15 +710,11 @@ void main()
                                 _dyn_with_left_38_17 = true;
                                 // L38: with open_(path, "rt", encoding="latin-1") as f:
                                 //          print(f.read() == "\xe9\n")
-                                snakehead::Any tmp_34 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                             "__exit__",
-                                                                             {_dyn_with_mgr_38_17, snakehead::box(snakehead::type_of(_dyn_with_e_38_17)), snakehead::box(_dyn_with_e_38_17), snakehead::Any()});
-                                snakehead::shadow::root<58>(snk_roots_, tmp_34);
+                                snakehead::Any tmp_34 = snakehead::dyn::callmethod(site_exit_5,
+                                                                                   _dyn_with_mgr_38_17,
+                                                                                   {snakehead::box(snakehead::type_of(_dyn_with_e_38_17)), snakehead::box(_dyn_with_e_38_17), snakehead::Any()});
                                 SNK_CHECK(38);
-                                bool tmp_35 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
-                                                                                           "",
-                                                                                           {tmp_34}));
-                                snakehead::shadow::unroot<58>(snk_roots_);
+                                bool tmp_35 = snakehead::dyn::truth(tmp_34);
                                 SNK_CHECK(38);
                                 if (!tmp_35) {
                                     // L38: with open_(path, "rt", encoding="latin-1") as f:
@@ -737,75 +728,74 @@ void main()
                     snakehead::finally([&] {
                         SNK_FRAME(void);
                         if (!_dyn_with_left_38_17) {
-                            snakehead::dyn::eval(snakehead::dyn::Op(36), "__exit__",
-                                                 {_dyn_with_mgr_38_17, snakehead::Any(), snakehead::Any(), snakehead::Any()});
+                            snakehead::dyn::callmethod(site_exit_6, _dyn_with_mgr_38_17,
+                                                       {snakehead::Any(), snakehead::Any(), snakehead::Any()});
                             SNK_CHECK(38);
                         }
                     }));
                 SNK_PASS
                 // L40: attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
                 snakehead::Any what = snakehead::box(snakehead::str("encoding"));
-                snakehead::shadow::root<59>(snk_roots_, what);
+                snakehead::shadow::root<56>(snk_roots_, what);
                 snakehead::Any call = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_0{open_, path}),
                                                                []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<60>(snk_roots_, call);
+                snakehead::shadow::root<57>(snk_roots_, call);
                 ::snk::dyn_compressed_files::attempt(what, call);
                 SNK_CHECK(40);
                 // L41: attempt("newline", lambda: open_(path, "rb", newline=""))
                 snakehead::Any what_1 = snakehead::box(snakehead::str("newline"));
-                snakehead::shadow::root<61>(snk_roots_, what_1);
+                snakehead::shadow::root<58>(snk_roots_, what_1);
                 snakehead::Any call_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{open_, path}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<62>(snk_roots_, call_1);
+                snakehead::shadow::root<59>(snk_roots_, call_1);
                 ::snk::dyn_compressed_files::attempt(what_1, call_1);
                 SNK_CHECK(41);
                 // L42: attempt("mode", lambda: open_(path, "wbt"))
                 snakehead::Any what_2 = snakehead::box(snakehead::str("mode"));
-                snakehead::shadow::root<63>(snk_roots_, what_2);
+                snakehead::shadow::root<60>(snk_roots_, what_2);
                 snakehead::Any call_2 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{open_, path}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::unroot<60>(snk_roots_);
-                snakehead::shadow::unroot<62>(snk_roots_);
+                snakehead::shadow::unroot<57>(snk_roots_);
                 snakehead::shadow::unroot<59>(snk_roots_);
-                snakehead::shadow::unroot<61>(snk_roots_);
+                snakehead::shadow::unroot<56>(snk_roots_);
+                snakehead::shadow::unroot<58>(snk_roots_);
                 ::snk::dyn_compressed_files::attempt(what_2, call_2);
-                snakehead::shadow::unroot<63>(snk_roots_);
+                snakehead::shadow::unroot<60>(snk_roots_);
                 SNK_CHECK(42);
             }
         }
         {
             auto&& snk_held_26 = snakehead::list<snakehead::str>{"wt", "at", "rt"};
-            snakehead::shadow::root<64>(snk_roots_, snk_held_26);
+            snakehead::shadow::root<61>(snk_roots_, snk_held_26);
             for (snakehead::str _dyn_mode_44_8 : snk_held_26) {
-                snakehead::shadow::root<65>(snk_roots_, _dyn_mode_44_8);
+                snakehead::shadow::root<62>(snk_roots_, _dyn_mode_44_8);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(44);
                 snakehead::shadow::root<5>(snk_roots_, mode = snakehead::box(_dyn_mode_44_8));
-                snakehead::shadow::root<65>(snk_roots_, _dyn_mode_44_8);
+                snakehead::shadow::root<62>(snk_roots_, _dyn_mode_44_8);
                 // L45: with zstd.open(path, mode, encoding="latin-1") as f:
                 //          if mode == "rt":
                 //              print(f.read() == "\xe9\n" * 2)
                 //          else:
                 //              f.write("\xe9\n")
-                snakehead::Any tmp_36 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                             {path->value, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
-                snakehead::shadow::root<66>(snk_roots_, tmp_36);
+                snakehead::Any tmp_36 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                            {path->value, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+                snakehead::shadow::root<63>(snk_roots_, tmp_36);
                 SNK_CHECK(45);
                 std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_37 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_36,
                                                                                                                                                                "_BinaryBase | str");
-                snakehead::shadow::root<67>(snk_roots_, tmp_37);
-                snakehead::shadow::root<66>(snk_roots_, tmp_36);
+                snakehead::shadow::root<64>(snk_roots_, tmp_37);
+                snakehead::shadow::root<63>(snk_roots_, tmp_36);
                 SNK_CHECK(45);
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> file = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                                                                                                                            tmp_37);
-                snakehead::shadow::root<68>(snk_roots_, file);
-                snakehead::shadow::root<67>(snk_roots_, tmp_37);
+                snakehead::shadow::root<65>(snk_roots_, file);
+                snakehead::shadow::root<64>(snk_roots_, tmp_37);
                 snakehead::str tmp_38 = snakehead::dyn::to_str(mode);
-                snakehead::shadow::root<69>(snk_roots_, tmp_38);
-                snakehead::shadow::root<5>(snk_roots_, mode);
+                snakehead::shadow::root<66>(snk_roots_, tmp_38);
                 SNK_CHECK(45);
                 std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*> open_4 = ::snk::compression::zstd::open(file,
                                                                                                                                      tmp_38,
@@ -821,16 +811,21 @@ void main()
                                                                                                                                      std::monostate>{std::in_place_index<1>},
                                                                                                                                      std::variant<snakehead::str,
                                                                                                                                      std::monostate>{std::in_place_index<1>});
-                snakehead::shadow::root<70>(snk_roots_, open_4);
+                snakehead::shadow::root<67>(snk_roots_, open_4);
                 SNK_CHECK(45);
                 snakehead::Any _dyn_with_mgr_45_17 = std::visit([](const auto& v) { return snakehead::box(v); },
                                                                 open_4);
-                snakehead::shadow::root<71>(snk_roots_, _dyn_with_mgr_45_17);
-                snakehead::shadow::root<70>(snk_roots_, open_4);
-                snakehead::Any _dyn_with_got_45_17 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                          "__enter__",
-                                                                          {_dyn_with_mgr_45_17});
-                snakehead::shadow::root<72>(snk_roots_, _dyn_with_got_45_17);
+                snakehead::shadow::root<68>(snk_roots_, _dyn_with_mgr_45_17);
+                snakehead::shadow::root<67>(snk_roots_, open_4);
+                snakehead::shadow::unroot<65>(snk_roots_);
+                snakehead::shadow::unroot<67>(snk_roots_);
+                snakehead::shadow::unroot<63>(snk_roots_);
+                snakehead::shadow::unroot<64>(snk_roots_);
+                snakehead::shadow::unroot<66>(snk_roots_);
+                snakehead::Any _dyn_with_got_45_17 = snakehead::dyn::callmethod(site_enter_4,
+                                                                                _dyn_with_mgr_45_17,
+                                                                                {});
+                snakehead::shadow::root<69>(snk_roots_, _dyn_with_got_45_17);
                 SNK_CHECK(45);
                 bool _dyn_with_left_45_17 = false;
                 snakehead::try_(
@@ -844,25 +839,23 @@ void main()
                                 //          print(f.read() == "\xe9\n" * 2)
                                 //      else:
                                 //          f.write("\xe9\n")
-                                bool tmp_39 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
-                                                                                           "",
-                                                                                           {mode, snakehead::box(snakehead::str("rt"))}));
+                                bool tmp_39 = snakehead::dyn::eq(mode,
+                                                                 snakehead::box(snakehead::str("rt")));
                                 SNK_CHECK(46);
                                 if (tmp_39) {
                                     // L47: print(f.read() == "\xe9\n" * 2)
-                                    snakehead::Any tmp_40 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                                 "read", {f});
-                                    snakehead::shadow::root<73>(snk_roots_, tmp_40);
+                                    snakehead::Any tmp_40 = snakehead::dyn::callmethod(site_read_4,
+                                                                                       f, {});
+                                    snakehead::shadow::root<70>(snk_roots_, tmp_40);
                                     SNK_CHECK(47);
-                                    bool tmp_41 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
-                                                                                               "",
-                                                                                               {tmp_40, snakehead::box(snakehead::str("é\n") * 2)}));
-                                    snakehead::shadow::unroot<73>(snk_roots_);
+                                    bool tmp_41 = snakehead::dyn::eq(tmp_40,
+                                                                     snakehead::box(snakehead::str("é\n") * 2));
+                                    snakehead::shadow::unroot<70>(snk_roots_);
                                     SNK_CHECK(47);
                                     snakehead::print(tmp_41);
                                 } else {
-                                    snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
-                                                         {f, snakehead::box(snakehead::str("é\n"))});
+                                    snakehead::dyn::callmethod(site_write_2, f,
+                                                               {snakehead::box(snakehead::str("é\n"))});
                                     SNK_CHECK(49);
                                 }
                             },
@@ -874,15 +867,11 @@ void main()
                                 //              print(f.read() == "\xe9\n" * 2)
                                 //          else:
                                 //              f.write("\xe9\n")
-                                snakehead::Any tmp_42 = snakehead::dyn::eval(snakehead::dyn::Op(36),
-                                                                             "__exit__",
-                                                                             {_dyn_with_mgr_45_17, snakehead::box(snakehead::type_of(_dyn_with_e_45_17)), snakehead::box(_dyn_with_e_45_17), snakehead::Any()});
-                                snakehead::shadow::root<74>(snk_roots_, tmp_42);
+                                snakehead::Any tmp_42 = snakehead::dyn::callmethod(site_exit_7,
+                                                                                   _dyn_with_mgr_45_17,
+                                                                                   {snakehead::box(snakehead::type_of(_dyn_with_e_45_17)), snakehead::box(_dyn_with_e_45_17), snakehead::Any()});
                                 SNK_CHECK(45);
-                                bool tmp_43 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
-                                                                                           "",
-                                                                                           {tmp_42}));
-                                snakehead::shadow::unroot<74>(snk_roots_);
+                                bool tmp_43 = snakehead::dyn::truth(tmp_42);
                                 SNK_CHECK(45);
                                 if (!tmp_43) {
                                     // L45: with zstd.open(path, mode, encoding="latin-1") as f:
@@ -899,62 +888,57 @@ void main()
                     snakehead::finally([&] {
                         SNK_FRAME(void);
                         if (!_dyn_with_left_45_17) {
-                            snakehead::dyn::eval(snakehead::dyn::Op(36), "__exit__",
-                                                 {_dyn_with_mgr_45_17, snakehead::Any(), snakehead::Any(), snakehead::Any()});
+                            snakehead::dyn::callmethod(site_exit_8, _dyn_with_mgr_45_17,
+                                                       {snakehead::Any(), snakehead::Any(), snakehead::Any()});
                             SNK_CHECK(45);
                         }
                     }));
-                snakehead::shadow::unroot<68>(snk_roots_);
-                snakehead::shadow::unroot<70>(snk_roots_);
-                snakehead::shadow::unroot<66>(snk_roots_);
-                snakehead::shadow::unroot<67>(snk_roots_);
-                snakehead::shadow::unroot<69>(snk_roots_);
                 SNK_PASS
             }
         }
         // L50: attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
         snakehead::Any what_3 = snakehead::box(snakehead::str("encoding"));
-        snakehead::shadow::root<75>(snk_roots_, what_3);
+        snakehead::shadow::root<71>(snk_roots_, what_3);
         snakehead::shadow::safe_point();
         snakehead::Any call_3 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{path}),
                                                          []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                          [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-        snakehead::shadow::root<76>(snk_roots_, call_3);
+        snakehead::shadow::root<72>(snk_roots_, call_3);
         snakehead::shadow::safe_point();
         ::snk::dyn_compressed_files::attempt(what_3, call_3);
         SNK_CHECK(50);
         {
             auto&& snk_held_27 = snakehead::list<snakehead::Any>{path->value, snakehead::Any()};
-            snakehead::shadow::root<77>(snk_roots_, snk_held_27);
+            snakehead::shadow::root<73>(snk_roots_, snk_held_27);
             snakehead::shadow::safe_point();
             for (snakehead::Any _dyn_name_52_8 : snk_held_27) {
-                snakehead::shadow::root<78>(snk_roots_, _dyn_name_52_8);
+                snakehead::shadow::root<74>(snk_roots_, _dyn_name_52_8);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(52);
                 snakehead::shadow::root<10>(snk_roots_, name = _dyn_name_52_8);
                 // L53: with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
                 //          f.write(b"z" * 100)
-                snakehead::Any tmp_44 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                             {name, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-                snakehead::shadow::root<79>(snk_roots_, tmp_44);
+                snakehead::Any tmp_44 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                            {name, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+                snakehead::shadow::root<75>(snk_roots_, tmp_44);
                 SNK_CHECK(53);
                 std::variant<snakehead::str, std::monostate> tmp_45 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_44,
                                                                                                                                              "str | None");
-                snakehead::shadow::root<80>(snk_roots_, tmp_45);
-                snakehead::shadow::root<79>(snk_roots_, tmp_44);
+                snakehead::shadow::root<76>(snk_roots_, tmp_45);
+                snakehead::shadow::root<75>(snk_roots_, tmp_44);
                 SNK_CHECK(53);
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> filename_1 = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                                                                                                                         tmp_45);
-                snakehead::shadow::root<81>(snk_roots_, filename_1);
-                snakehead::shadow::root<80>(snk_roots_, tmp_45);
-                snakehead::Any tmp_46 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                             {files, snakehead::box(snakehead::Int(1))});
-                snakehead::shadow::root<82>(snk_roots_, tmp_46);
+                snakehead::shadow::root<77>(snk_roots_, filename_1);
+                snakehead::shadow::root<76>(snk_roots_, tmp_45);
+                snakehead::shadow::unroot<75>(snk_roots_);
+                snakehead::shadow::unroot<76>(snk_roots_);
+                snakehead::Any tmp_46 = snakehead::dyn::getitem(files,
+                                                                snakehead::box(snakehead::Int(1)));
                 SNK_CHECK(53);
                 ::snk::io::BinaryBase_* tmp_47 = snakehead::dyn::to_object<::snk::io::BinaryBase_>(tmp_46,
                                                                                                    true);
-                snakehead::shadow::root<83>(snk_roots_, tmp_47);
-                snakehead::shadow::root<82>(snk_roots_, tmp_46);
+                snakehead::shadow::root<78>(snk_roots_, tmp_47);
                 SNK_CHECK(53);
                 ::snk::gzip::GzipFile* gzipfile_1 = snakehead::init_rooted(snakehead::make<::snk::gzip::GzipFile>(),
                                                                            filename_1,
@@ -963,50 +947,42 @@ void main()
                                                                            9, tmp_47,
                                                                            std::variant<double,
                                                                            std::monostate>{std::in_place_index<1>});
-                snakehead::shadow::root<84>(snk_roots_, gzipfile_1);
+                snakehead::shadow::root<79>(snk_roots_, gzipfile_1);
+                snakehead::shadow::unroot<77>(snk_roots_);
+                snakehead::shadow::unroot<78>(snk_roots_);
                 SNK_CHECK(53);
                 snakehead::with_(snk_fn_, 53, gzipfile_1, [&](::snk::gzip::GzipFile* _dyn_as_53_64) {
                     SNK_FRAME(void);
-                    snakehead::shadow::root<85>(snk_roots_, _dyn_as_53_64);
+                    snakehead::shadow::root<80>(snk_roots_, _dyn_as_53_64);
                     snakehead::shadow::root<9>(snk_roots_, f = snakehead::box(_dyn_as_53_64));
-                    snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
-                                         {f, snakehead::box(snakehead::bytes_literal<"z">() * 100)});
+                    snakehead::dyn::callmethod(site_write_3, f,
+                                               {snakehead::box(snakehead::bytes_literal<"z">() * 100)});
                     SNK_CHECK(54);
                 });
-                snakehead::shadow::unroot<81>(snk_roots_);
-                snakehead::shadow::unroot<79>(snk_roots_);
-                snakehead::shadow::unroot<80>(snk_roots_);
-                snakehead::shadow::unroot<82>(snk_roots_);
-                snakehead::shadow::unroot<83>(snk_roots_);
                 SNK_PASS
             }
         }
-        // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
-        snakehead::Any tmp_48 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                     {files, snakehead::box(snakehead::Int(1))});
-        snakehead::shadow::root<86>(snk_roots_, tmp_48);
-        SNK_CHECK(55);
-        snakehead::shadow::safe_point();
-        snakehead::Any tmp_49 = snakehead::dyn::eval(snakehead::dyn::Op(36), "getvalue", {tmp_48});
-        snakehead::shadow::root<87>(snk_roots_, tmp_49);
-        snakehead::shadow::unroot<76>(snk_roots_);
+        snakehead::shadow::unroot<72>(snk_roots_);
         snakehead::shadow::unroot<43>(snk_roots_);
-        snakehead::shadow::unroot<86>(snk_roots_);
-        snakehead::shadow::unroot<75>(snk_roots_);
+        snakehead::shadow::unroot<71>(snk_roots_);
+        // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
+        snakehead::Any tmp_48 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(1)));
+        snakehead::shadow::root<81>(snk_roots_, tmp_48);
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
+        snakehead::Any tmp_49 = snakehead::dyn::callmethod(site_getvalue_1, tmp_48, {});
+        snakehead::shadow::unroot<81>(snk_roots_);
+        SNK_CHECK(55);
         snakehead::bytes tmp_50 = snakehead::dyn::to_bytes(tmp_49);
-        snakehead::shadow::root<88>(snk_roots_, tmp_50);
-        snakehead::shadow::root<87>(snk_roots_, tmp_49);
-        snakehead::shadow::unroot<87>(snk_roots_);
+        snakehead::shadow::root<82>(snk_roots_, tmp_50);
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
         snakehead::bytes decompress_1 = ::snk::_gzip::decompress(tmp_50);
-        snakehead::shadow::root<89>(snk_roots_, decompress_1);
-        snakehead::shadow::unroot<88>(snk_roots_);
+        snakehead::shadow::root<83>(snk_roots_, decompress_1);
+        snakehead::shadow::unroot<82>(snk_roots_);
         SNK_CHECK(55);
         snakehead::print(decompress_1 == snakehead::bytes_literal<"z">() * 200);
-        snakehead::shadow::unroot<89>(snk_roots_);
+        snakehead::shadow::unroot<83>(snk_roots_);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
@@ -1038,8 +1014,8 @@ snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<3>(snk_roots_, encoding);
     snakehead::shadow::root<4>(snk_roots_, errors);
     snakehead::shadow::root<5>(snk_roots_, newline);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {filename, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {filename, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(33);
     std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_2 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_1,
@@ -1053,14 +1029,12 @@ snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::str tmp_3 = snakehead::dyn::to_str(mode);
     snakehead::shadow::root<9>(snk_roots_, tmp_3);
-    snakehead::shadow::root<1>(snk_roots_, mode);
     SNK_CHECK(33);
     snakehead::Int tmp_4 = snakehead::dyn::to_int(compresslevel);
     snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    snakehead::shadow::root<2>(snk_roots_, compresslevel);
     SNK_CHECK(33);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
     snakehead::shadow::root<11>(snk_roots_, tmp_5);
     SNK_CHECK(33);
     std::variant<snakehead::str, std::monostate> tmp_6 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_5,
@@ -1068,8 +1042,8 @@ snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<12>(snk_roots_, tmp_6);
     snakehead::shadow::root<11>(snk_roots_, tmp_5);
     SNK_CHECK(33);
-    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
     snakehead::shadow::root<13>(snk_roots_, tmp_7);
     SNK_CHECK(33);
     std::variant<snakehead::str, std::monostate> tmp_8 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
@@ -1077,8 +1051,8 @@ snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<14>(snk_roots_, tmp_8);
     snakehead::shadow::root<13>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
     snakehead::shadow::root<15>(snk_roots_, tmp_9);
     SNK_CHECK(33);
     std::variant<snakehead::str, std::monostate> tmp_10 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_9,
@@ -1119,8 +1093,8 @@ snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename, snakehead::Any 
     snakehead::shadow::root<3>(snk_roots_, encoding);
     snakehead::shadow::root<4>(snk_roots_, errors);
     snakehead::shadow::root<5>(snk_roots_, newline);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {filename, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {filename, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(33);
     std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_2 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_1,
@@ -1134,14 +1108,12 @@ snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename, snakehead::Any 
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::str tmp_3 = snakehead::dyn::to_str(mode);
     snakehead::shadow::root<9>(snk_roots_, tmp_3);
-    snakehead::shadow::root<1>(snk_roots_, mode);
     SNK_CHECK(33);
     snakehead::Int tmp_4 = snakehead::dyn::to_int(compresslevel);
     snakehead::shadow::root<10>(snk_roots_, tmp_4);
-    snakehead::shadow::root<2>(snk_roots_, compresslevel);
     SNK_CHECK(33);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
     snakehead::shadow::root<11>(snk_roots_, tmp_5);
     SNK_CHECK(33);
     std::variant<snakehead::str, std::monostate> tmp_6 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_5,
@@ -1149,8 +1121,8 @@ snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename, snakehead::Any 
     snakehead::shadow::root<12>(snk_roots_, tmp_6);
     snakehead::shadow::root<11>(snk_roots_, tmp_5);
     SNK_CHECK(33);
-    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
     snakehead::shadow::root<13>(snk_roots_, tmp_7);
     SNK_CHECK(33);
     std::variant<snakehead::str, std::monostate> tmp_8 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
@@ -1158,8 +1130,8 @@ snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename, snakehead::Any 
     snakehead::shadow::root<14>(snk_roots_, tmp_8);
     snakehead::shadow::root<13>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
     snakehead::shadow::root<15>(snk_roots_, tmp_9);
     SNK_CHECK(33);
     std::variant<snakehead::str, std::monostate> tmp_10 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_9,
@@ -1187,6 +1159,7 @@ snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L33: lzma.open):
+    // L33: lzma.open):
     SNK_ROOTS(snakehead::ctx(), decltype(filename), decltype(mode), decltype(format),
               decltype(check), decltype(preset), decltype(filters), decltype(encoding),
               decltype(errors), decltype(newline), snakehead::Any,
@@ -1194,11 +1167,12 @@ snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any
               std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
               snakehead::str>, snakehead::str, snakehead::Any, std::variant<snakehead::Int,
               std::monostate>, snakehead::Int, snakehead::Any, std::variant<snakehead::Int,
-              std::monostate>, snakehead::Any, std::variant<snakehead::list<snakehead::Any>,
+              std::monostate>, snakehead::Any, snakehead::Any, std::variant<snakehead::str,
               std::monostate>, snakehead::Any, std::variant<snakehead::str, std::monostate>,
-              snakehead::Any, std::variant<snakehead::str, std::monostate>, snakehead::Any,
-              std::variant<snakehead::str, std::monostate>, std::variant<::snk::lzma::LZMAFile*,
-              ::snk::io::TextIOWrapper*>);
+              snakehead::Any, std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::list<snakehead::Any>, std::monostate>,
+              std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>,
+              std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>);
     snakehead::shadow::root<0>(snk_roots_, filename);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, format);
@@ -1208,8 +1182,8 @@ snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<6>(snk_roots_, encoding);
     snakehead::shadow::root<7>(snk_roots_, errors);
     snakehead::shadow::root<8>(snk_roots_, newline);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {filename, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {filename, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
     snakehead::shadow::root<9>(snk_roots_, tmp_1);
     SNK_CHECK(33);
     std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_2 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_1,
@@ -1217,84 +1191,89 @@ snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any
     snakehead::shadow::root<10>(snk_roots_, tmp_2);
     snakehead::shadow::root<9>(snk_roots_, tmp_1);
     SNK_CHECK(33);
-    std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> filename_1 = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                                                                                                                     tmp_2);
-    snakehead::shadow::root<11>(snk_roots_, filename_1);
+    std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> snk_h_arg33_43_2 = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+                                                                                                                           tmp_2);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_arg33_43_2);
     snakehead::shadow::root<10>(snk_roots_, tmp_2);
-    snakehead::str tmp_3 = snakehead::dyn::to_str(mode);
-    snakehead::shadow::root<12>(snk_roots_, tmp_3);
-    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::str snk_h_arg33_43_3 = snakehead::dyn::to_str(mode);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_arg33_43_3);
     SNK_CHECK(33);
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {format, snakehead::box(snakehead::str("int | None")), snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    // L33: lzma.open):
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {format, snakehead::box(snakehead::str("int | None")), snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> tmp_5 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_4,
-                                                                                                                                "int | None");
-    snakehead::shadow::root<14>(snk_roots_, tmp_5);
-    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    std::variant<snakehead::Int, std::monostate> snk_h_arg33_43_4 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_3,
+                                                                                                                                           "int | None");
+    snakehead::shadow::root<14>(snk_roots_, snk_h_arg33_43_4);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     SNK_CHECK(33);
-    snakehead::Int tmp_6 = snakehead::dyn::to_int(check);
-    snakehead::shadow::root<15>(snk_roots_, tmp_6);
-    snakehead::shadow::root<3>(snk_roots_, check);
+    snakehead::Int snk_h_arg33_43_5 = snakehead::dyn::to_int(check);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_arg33_43_5);
     SNK_CHECK(33);
-    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {preset, snakehead::box(snakehead::str("int | None")), snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<16>(snk_roots_, tmp_7);
+    // L33: lzma.open):
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {preset, snakehead::box(snakehead::str("int | None")), snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
     SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> tmp_8 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_7,
-                                                                                                                                "int | None");
-    snakehead::shadow::root<17>(snk_roots_, tmp_8);
-    snakehead::shadow::root<16>(snk_roots_, tmp_7);
+    std::variant<snakehead::Int, std::monostate> snk_h_arg33_43_6 = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_4,
+                                                                                                                                           "int | None");
+    snakehead::shadow::root<17>(snk_roots_, snk_h_arg33_43_6);
+    snakehead::shadow::root<16>(snk_roots_, tmp_4);
     SNK_CHECK(33);
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {filters, snakehead::box(snakehead::str("list[Any] | None")), snakehead::box(&snakehead::list_type), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<18>(snk_roots_, tmp_9);
+    snakehead::Any snk_h_from33_43_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                                           {filters, snakehead::box(snakehead::str("list[Any] | None")), snakehead::box(&snakehead::list_type), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<18>(snk_roots_, snk_h_from33_43_7);
     SNK_CHECK(33);
-    std::variant<snakehead::list<snakehead::Any>, std::monostate> tmp_10 = snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(tmp_9,
-                                                                                                                                                                   "list[Any] | None");
-    snakehead::shadow::root<19>(snk_roots_, tmp_10);
-    snakehead::shadow::root<18>(snk_roots_, tmp_9);
+    // L33: lzma.open):
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
     SNK_CHECK(33);
-    snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                 {encoding, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<20>(snk_roots_, tmp_11);
+    std::variant<snakehead::str, std::monostate> snk_h_arg33_43_8 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_5,
+                                                                                                                                           "str | None");
+    snakehead::shadow::root<20>(snk_roots_, snk_h_arg33_43_8);
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
     SNK_CHECK(33);
-    std::variant<snakehead::str, std::monostate> tmp_12 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_11,
-                                                                                                                                 "str | None");
-    snakehead::shadow::root<21>(snk_roots_, tmp_12);
-    snakehead::shadow::root<20>(snk_roots_, tmp_11);
+    // L33: lzma.open):
+    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<21>(snk_roots_, tmp_6);
     SNK_CHECK(33);
-    snakehead::Any tmp_13 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                 {errors, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<22>(snk_roots_, tmp_13);
+    std::variant<snakehead::str, std::monostate> snk_h_arg33_43_9 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
+                                                                                                                                           "str | None");
+    snakehead::shadow::root<22>(snk_roots_, snk_h_arg33_43_9);
+    snakehead::shadow::root<21>(snk_roots_, tmp_6);
     SNK_CHECK(33);
-    std::variant<snakehead::str, std::monostate> tmp_14 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_13,
-                                                                                                                                 "str | None");
-    snakehead::shadow::root<23>(snk_roots_, tmp_14);
-    snakehead::shadow::root<22>(snk_roots_, tmp_13);
+    // L33: lzma.open):
+    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
+    snakehead::shadow::root<23>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                 {newline, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<24>(snk_roots_, tmp_15);
+    std::variant<snakehead::str, std::monostate> snk_h_arg33_43_10 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
+                                                                                                                                            "str | None");
+    snakehead::shadow::root<24>(snk_roots_, snk_h_arg33_43_10);
+    snakehead::shadow::root<23>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    std::variant<snakehead::str, std::monostate> tmp_16 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_15,
-                                                                                                                                 "str | None");
-    snakehead::shadow::root<25>(snk_roots_, tmp_16);
-    snakehead::shadow::root<24>(snk_roots_, tmp_15);
+    std::variant<snakehead::list<snakehead::Any>, std::monostate> snk_h_list33_43_11 = snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(snk_h_from33_43_7,
+                                                                                                                                                                               "list[Any] | None");
+    snakehead::shadow::root<25>(snk_roots_, snk_h_list33_43_11);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_from33_43_7);
     SNK_CHECK(33);
-    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_1 = ::snk::lzma::open(filename_1,
-                                                                                               tmp_3,
-                                                                                               tmp_5,
-                                                                                               tmp_6,
-                                                                                               tmp_8,
-                                                                                               tmp_10,
-                                                                                               tmp_12,
-                                                                                               tmp_14,
-                                                                                               tmp_16);
-    snakehead::shadow::root<26>(snk_roots_, open_1);
+    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> snk_h_gives33_43_1 = ::snk::lzma::open(snk_h_arg33_43_2,
+                                                                                                           snk_h_arg33_43_3,
+                                                                                                           snk_h_arg33_43_4,
+                                                                                                           snk_h_arg33_43_5,
+                                                                                                           snk_h_arg33_43_6,
+                                                                                                           snk_h_list33_43_11,
+                                                                                                           snk_h_arg33_43_8,
+                                                                                                           snk_h_arg33_43_9,
+                                                                                                           snk_h_arg33_43_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_gives33_43_1);
     SNK_CHECK(33);
-    return std::visit([](const auto& v) { return snakehead::box(v); }, open_1);
+    std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> snk_h_gave33_43_12 = snk_h_gives33_43_1;
+    snakehead::shadow::root<27>(snk_roots_, snk_h_gave33_43_12);
+    return std::visit([](const auto& v) { return snakehead::box(v); }, snk_h_gave33_43_12);
 }
 
 }  // namespace snk::dyn_compressed_files

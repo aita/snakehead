@@ -1440,19 +1440,20 @@ snakehead::str TimeoutExpired::str_()
     snakehead::Int tmp_1 = snakehead::to_int(t);
     SNK_CHECK(135);
     snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     if (t == tmp_1) {
         snakehead::Int tmp_2 = snakehead::to_int(t);
         SNK_CHECK(135);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::to_str(tmp_2));
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(tmp_2));
     } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::to_str(t));
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(t));
     }
     snakehead::str seconds = value_1;
-    snakehead::shadow::root<2>(snk_roots_, seconds);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, seconds);
+    snakehead::shadow::unroot<2>(snk_roots_);
     return snakehead::format("Command '", ::snk::subprocess::_shown(snakehead::load(cmd)),
                              "' timed out after ", seconds, " seconds");
 }
@@ -1732,16 +1733,17 @@ void Pipes_::close_childs()
 void Pipes_::close()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     close_childs();
     SNK_CHECK(367);
     {
         auto snk_held_22 = snakehead::list<snakehead::Int>{snakehead::load(p2cwrite),
                                                            snakehead::load(c2pread),
                                                            snakehead::load(errread)};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_22);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_22);
         for (snakehead::Int fd : snk_held_22) {
-            snakehead::shadow::root<1>(snk_roots_, fd);
+            snakehead::shadow::root<2>(snk_roots_, fd);
             if (fd != -1) {
                 ::snk::subprocess::_close(fd);
                 SNK_CHECK(370);
@@ -1934,6 +1936,8 @@ SNK_SMALL bool _snk_class_Popen_bytes::exit_(snakehead::BaseException* value)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snk_u_Zuleave(snakehead::is<snakehead::KeyboardInterrupt>(value));
     SNK_CHECK(771);
     return false;
@@ -1984,38 +1988,39 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
     //           self._exchange(b"" if input is None else input, timeout)
     //           out = b"".join(self._outs)
     //           err = b"".join(self._errs)
-    SNK_ROOTS(snakehead::ctx(), decltype(input), std::variant<snakehead::bytes, std::monostate>,
-              std::variant<snakehead::bytes, std::monostate>, ::snk::io::BinaryBase_*,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(input), std::variant<snakehead::bytes,
+              std::monostate>, std::variant<snakehead::bytes, std::monostate>,
               ::snk::io::BinaryBase_*, ::snk::io::BinaryBase_*, ::snk::io::BinaryBase_*,
-              ::snk::io::BinaryBase_*);
-    snakehead::shadow::root<0>(snk_roots_, input);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::root<2>(snk_roots_, err);
+              ::snk::io::BinaryBase_*, ::snk::io::BinaryBase_*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, input);
+    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::root<3>(snk_roots_, err);
     bool _simple_1 = _simple(input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0,
                              timeout);
-    snakehead::shadow::root<0>(snk_roots_, input);
+    snakehead::shadow::root<1>(snk_roots_, input);
     SNK_CHECK(794);
     if (_simple_1) {
         if (snakehead::load(stdin_) != nullptr) {
             if (input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0) {
-                snakehead::shadow::root<0>(snk_roots_, input);
+                snakehead::shadow::root<1>(snk_roots_, input);
                 snakehead::try_(
                     [&] {
                         SNK_LIB_FRAME(void);
                         // L798: self.stdin.write(input)
                         ::snk::io::BinaryBase_* value_1 = snakehead::load(stdin_);
-                        snakehead::shadow::root<3>(snk_roots_, value_1);
+                        snakehead::shadow::root<4>(snk_roots_, value_1);
                         SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "write"), 798);
                         snakehead::not_none(value_1)->write(*std::get_if<0>(&input));
-                        snakehead::shadow::root<0>(snk_roots_, input);
-                        snakehead::shadow::unroot<3>(snk_roots_);
+                        snakehead::shadow::root<1>(snk_roots_, input);
+                        snakehead::shadow::unroot<4>(snk_roots_);
                         SNK_CHECK(798);
                     },
                     snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
                     })));
                 SNK_PASS
             } else {
-                snakehead::shadow::root<0>(snk_roots_, input);
+                snakehead::shadow::root<1>(snk_roots_, input);
             }
             _close_in();
             SNK_CHECK(801);
@@ -2023,39 +2028,39 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
         if (snakehead::load(stdout_) != nullptr) {
             // L803: out = self.stdout.read()
             ::snk::io::BinaryBase_* value_2 = snakehead::load(stdout_);
-            snakehead::shadow::root<4>(snk_roots_, value_2);
+            snakehead::shadow::root<5>(snk_roots_, value_2);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "read"), 803);
             snakehead::bytes read_1 = snakehead::not_none(value_2)->read(std::variant<snakehead::Int,
                                                                          std::monostate>{std::in_place_index<0>, -1});
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(803);
-            snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::bytes,
+            snakehead::shadow::root<2>(snk_roots_, out_ = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, read_1});
             // L804: self.stdout.close()
             ::snk::io::BinaryBase_* value_3 = snakehead::load(stdout_);
-            snakehead::shadow::root<5>(snk_roots_, value_3);
+            snakehead::shadow::root<6>(snk_roots_, value_3);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_3, "close"), 804);
             snakehead::not_none(value_3)->close();
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(804);
         }
         if (snakehead::load(stderr_) != nullptr) {
             // L806: err = self.stderr.read()
             ::snk::io::BinaryBase_* value_4 = snakehead::load(stderr_);
-            snakehead::shadow::root<6>(snk_roots_, value_4);
+            snakehead::shadow::root<7>(snk_roots_, value_4);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "read"), 806);
             snakehead::bytes read_2 = snakehead::not_none(value_4)->read(std::variant<snakehead::Int,
                                                                          std::monostate>{std::in_place_index<0>, -1});
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(806);
-            snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::bytes,
+            snakehead::shadow::root<3>(snk_roots_, err = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, read_2});
             // L807: self.stderr.close()
             ::snk::io::BinaryBase_* value_5 = snakehead::load(stderr_);
-            snakehead::shadow::root<7>(snk_roots_, value_5);
+            snakehead::shadow::root<8>(snk_roots_, value_5);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_5, "close"), 807);
             snakehead::not_none(value_5)->close();
-            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(807);
         }
         wait(std::variant<double, std::monostate>{std::in_place_index<1>});
@@ -2063,14 +2068,14 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
     } else {
         _exchange(input.index() == 1 ? snakehead::bytes_literal<"">() : *std::get_if<0>(&input),
                   timeout);
-        snakehead::shadow::root<0>(snk_roots_, input);
+        snakehead::shadow::root<1>(snk_roots_, input);
         SNK_CHECK(810);
-        snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::bytes,
+        snakehead::shadow::root<2>(snk_roots_, out_ = std::variant<snakehead::bytes,
                                    std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"">().join(snakehead::load(_outs))});
-        snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::bytes,
+        snakehead::shadow::root<3>(snk_roots_, err = std::variant<snakehead::bytes,
                                    std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"">().join(snakehead::load(_errs))});
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     return {out_.index() == 1 ? snakehead::bytes_literal<"">() : *std::get_if<0>(&out_),
             err.index() == 1 ? snakehead::bytes_literal<"">() : *std::get_if<0>(&err)};
 }
@@ -2245,9 +2250,10 @@ SNK_SMALL ::snk::io::TextIOWrapper* _snk_class_Popen_str::_reader(::snk::io::Fil
     ::snk::io::BufferedReader* bufferedreader_1 = snakehead::init(snakehead::make<::snk::io::BufferedReader>(),
                                                                   raw, size);
     SNK_CHECK(851);
-    SNK_ROOTS(snakehead::ctx(), decltype(raw), ::snk::io::BufferedReader*);
-    snakehead::shadow::root<0>(snk_roots_, raw);
-    snakehead::shadow::root<1>(snk_roots_, bufferedreader_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(raw), ::snk::io::BufferedReader*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, raw);
+    snakehead::shadow::root<2>(snk_roots_, bufferedreader_1);
     ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
                                                                        bufferedreader_1,
                                                                        std::variant<snakehead::str,
@@ -2284,6 +2290,8 @@ SNK_SMALL bool _snk_class_Popen_str::exit_(snakehead::BaseException* value)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snk_u_Zuleave(snakehead::is<snakehead::KeyboardInterrupt>(value));
     SNK_CHECK(865);
     return false;
@@ -2297,10 +2305,11 @@ snakehead::str _snk_class_Popen_str::_text(snakehead::list<snakehead::bytes> par
     snakehead::str result = {};
     // L869: with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
     //           return f.read()
-    SNK_ROOTS(snakehead::ctx(), decltype(parts), snakehead::str, ::snk::io::TextIOWrapper*,
-              ::snk::io::TextIOWrapper*);
-    snakehead::shadow::root<0>(snk_roots_, parts);
-    snakehead::shadow::root<1>(snk_roots_, result);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(parts), snakehead::str,
+              ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, parts);
+    snakehead::shadow::root<2>(snk_roots_, result);
     ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
                                                                        snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), snakehead::bytes_literal<"">().join(parts)),
                                                                        std::variant<snakehead::str,
@@ -2310,18 +2319,18 @@ snakehead::str _snk_class_Popen_str::_text(snakehead::list<snakehead::bytes> par
                                                                        std::variant<snakehead::str,
                                                                        std::monostate>{std::in_place_index<1>},
                                                                        false, false);
-    snakehead::shadow::root<2>(snk_roots_, textiowrapper_1);
-    snakehead::shadow::root<0>(snk_roots_, parts);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, textiowrapper_1);
+    snakehead::shadow::root<1>(snk_roots_, parts);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(869);
     snakehead::with_(snk_fn_, 869, textiowrapper_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_LIB_FRAME(void);
-        snakehead::shadow::root<3>(snk_roots_, f);
+        snakehead::shadow::root<4>(snk_roots_, f);
         // L870: return f.read()
         snakehead::str read_1 = f->read(std::variant<snakehead::Int,
                                         std::monostate>{std::in_place_index<0>, -1});
         SNK_CHECK(870);
-        snakehead::shadow::root<1>(snk_roots_, result = read_1);
+        snakehead::shadow::root<2>(snk_roots_, result = read_1);
     });
     SNK_PASS
     return result;
@@ -2373,38 +2382,39 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
     //           self._exchange(data, timeout)
     //           out = self._text(self._outs)
     //           err = self._text(self._errs)
-    SNK_ROOTS(snakehead::ctx(), decltype(input), std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>, ::snk::io::TextIOBase*,
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(input), std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>, ::snk::io::TextIOBase*,
               ::snk::io::TextIOBase*, ::snk::io::TextIOBase*, ::snk::io::TextIOBase*,
               ::snk::io::TextIOBase*, snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, input);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::shadow::root<2>(snk_roots_, err);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, input);
+    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::shadow::root<3>(snk_roots_, err);
     bool _simple_1 = _simple(input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0,
                              timeout);
-    snakehead::shadow::root<0>(snk_roots_, input);
+    snakehead::shadow::root<1>(snk_roots_, input);
     SNK_CHECK(893);
     if (_simple_1) {
         if (snakehead::load(stdin_) != nullptr) {
             if (input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0) {
-                snakehead::shadow::root<0>(snk_roots_, input);
+                snakehead::shadow::root<1>(snk_roots_, input);
                 snakehead::try_(
                     [&] {
                         SNK_LIB_FRAME(void);
                         // L897: self.stdin.write(input)
                         ::snk::io::TextIOBase* value_1 = snakehead::load(stdin_);
-                        snakehead::shadow::root<3>(snk_roots_, value_1);
+                        snakehead::shadow::root<4>(snk_roots_, value_1);
                         SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "write"), 897);
                         snakehead::not_none(value_1)->write(*std::get_if<0>(&input));
-                        snakehead::shadow::root<0>(snk_roots_, input);
-                        snakehead::shadow::unroot<3>(snk_roots_);
+                        snakehead::shadow::root<1>(snk_roots_, input);
+                        snakehead::shadow::unroot<4>(snk_roots_);
                         SNK_CHECK(897);
                     },
                     snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
                     })));
                 SNK_PASS
             } else {
-                snakehead::shadow::root<0>(snk_roots_, input);
+                snakehead::shadow::root<1>(snk_roots_, input);
             }
             _close_in();
             SNK_CHECK(900);
@@ -2412,39 +2422,39 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
         if (snakehead::load(stdout_) != nullptr) {
             // L902: out = self.stdout.read()
             ::snk::io::TextIOBase* value_2 = snakehead::load(stdout_);
-            snakehead::shadow::root<4>(snk_roots_, value_2);
+            snakehead::shadow::root<5>(snk_roots_, value_2);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "read"), 902);
             snakehead::str read_1 = snakehead::not_none(value_2)->read(std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<0>, -1});
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(902);
-            snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::str,
+            snakehead::shadow::root<2>(snk_roots_, out_ = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, read_1});
             // L903: self.stdout.close()
             ::snk::io::TextIOBase* value_3 = snakehead::load(stdout_);
-            snakehead::shadow::root<5>(snk_roots_, value_3);
+            snakehead::shadow::root<6>(snk_roots_, value_3);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_3, "close"), 903);
             snakehead::not_none(value_3)->close();
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(903);
         }
         if (snakehead::load(stderr_) != nullptr) {
             // L905: err = self.stderr.read()
             ::snk::io::TextIOBase* value_4 = snakehead::load(stderr_);
-            snakehead::shadow::root<6>(snk_roots_, value_4);
+            snakehead::shadow::root<7>(snk_roots_, value_4);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "read"), 905);
             snakehead::str read_2 = snakehead::not_none(value_4)->read(std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<0>, -1});
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(905);
-            snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::str,
+            snakehead::shadow::root<3>(snk_roots_, err = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, read_2});
             // L906: self.stderr.close()
             ::snk::io::TextIOBase* value_5 = snakehead::load(stderr_);
-            snakehead::shadow::root<7>(snk_roots_, value_5);
+            snakehead::shadow::root<8>(snk_roots_, value_5);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_5, "close"), 906);
             snakehead::not_none(value_5)->close();
-            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(906);
         }
         wait(std::variant<double, std::monostate>{std::in_place_index<1>});
@@ -2452,33 +2462,33 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
     } else {
         // L909: data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
         snakehead::bytes value_6;
-        snakehead::shadow::root<8>(snk_roots_, value_6);
+        snakehead::shadow::root<9>(snk_roots_, value_6);
         if (input.index() == 1) {
-            snakehead::shadow::root<8>(snk_roots_, value_6 = snakehead::bytes_literal<"">());
+            snakehead::shadow::root<9>(snk_roots_, value_6 = snakehead::bytes_literal<"">());
         } else {
             snakehead::bytes tmp_1 = snakehead::encode_named(*std::get_if<0>(&input),
                                                              snakehead::load(encoding),
                                                              snakehead::load(errors));
-            snakehead::shadow::root<0>(snk_roots_, input);
+            snakehead::shadow::root<1>(snk_roots_, input);
             SNK_CHECK(909);
-            snakehead::shadow::root<8>(snk_roots_, value_6 = tmp_1);
+            snakehead::shadow::root<9>(snk_roots_, value_6 = tmp_1);
         }
         snakehead::bytes data = value_6;
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::unroot<9>(snk_roots_);
         _exchange(data, timeout);
         SNK_CHECK(910);
         // L911: out = self._text(self._outs)
         snakehead::str _text_1 = _text(snakehead::load(_outs));
         SNK_CHECK(911);
-        snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::str,
+        snakehead::shadow::root<2>(snk_roots_, out_ = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, _text_1});
         // L912: err = self._text(self._errs)
         snakehead::str _text_2 = _text(snakehead::load(_errs));
         SNK_CHECK(912);
-        snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::str,
+        snakehead::shadow::root<3>(snk_roots_, err = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, _text_2});
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     return {out_.index() == 1 ? "" : *std::get_if<0>(&out_),
             err.index() == 1 ? "" : *std::get_if<0>(&err)};
 }

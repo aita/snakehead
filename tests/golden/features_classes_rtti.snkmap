@@ -38,66 +38,66 @@ f 97 108 35 describe
 153 52 return "Counter(" + str(self.n) + ")"
 f 145 154 51 __repr__
 157 54 def __format__(self, spec: str) -> str:
-167 55 return format(self.n, spec)
-f 158 174 54 __format__
-g 199
-g 205
-g 211
-217 63 def __post_init__(self) -> None:
-219 64 if self.y < 0:
-220 65 self.y = 0
-g 248
-g 255
-g 284
-g 290
-g 296
-g 311
-g 326
-g 341
-g 378
-g 384
-g 412
-g 418
-424 92 def __post_init__(self, scale: int) -> None:
-426 93 self.x = self.x * scale
-446 118 def main() -> None:
-495 119 s = Shape("base")
-498 120 c = Circle(2.0)
-503 121 print(s.describe(), c.describe(), str(s), c.area())
-520 122 print(Shape.parts, c.parts, Circle.parts)
-522 124 a = Counter(3)
-524 125 b = Counter(4)
-528 126 print(a == Counter(3), a == b, f"{a:04d}", repr(a))
-539 127 seen = {a: "x", Counter(3): "y"}
-542 128 print(len(seen), seen[Counter(3)])
-545 130 p = Point(1, 5)
-548 131 p2 = Point(2, -1)
-552 132 print(p, p2, p == Point(1, 5), p != p2)
-562 133 bag = Bag()
-565 134 bag.items.append(1)
-567 135 print(bag, Bag([1, 2], "b").items)
-578 136 r1 = Rank(10, "a")
-582 137 r2 = Rank(20, "b")
-586 138 print(r1, r1 < r2, r1 <= r1, r2 > r1)
-592 139 print(Options(verbose=True))
-594 140 print(WithInitVar(3, 4))
-597 142 print(Color.RED, Color["BLUE"], Color(2), Color.RED.name, Color.RED.value, len(Color))
-616 143 print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
-633 144 print(Level.HIGH + 1, Level.LOW < Level.HIGH, int(Level.LOW), str(Level.HIGH))
-637 145 spades: str = "spades"
-639 146 print(Suit.HEARTS, Suit.HEARTS.value, Suit.HEARTS.upper(), Suit.SPADES == spades)
-643 147 p3 = Perm.R | Perm.X
-645 148 print(p3, Perm.R in p3, Perm.W in p3, bool(p3), len(Perm))
-650 150 print(type(c).__name__, type(c) is Circle, isinstance(c, Circle), isinstance(c, Shape))
-653 151 print(isinstance(c, (Circle, Shape)), issubclass(Circle, Shape), issubclass(Circle, Counter))
-655 152 print(type(3).__name__, type("x").__name__, type(True).__name__, type(None).__name__)
-660 153 print(type(Color.RED).__name__, type(p).__name__)
-663 154 print(hasattr(c, "r"), getattr(c, "r"), hasattr(c, "name"), getattr(c, "name"))
-665 155 setattr(c, "r", 3.0)
-666 156 print(c.r, c.area())
-669 157 print(replace(p, y=9), astuple(p), asdict(p))
-682 158 print([f.name for f in fields(Point)])
-700 159 print(Point(1) is Point(1), c is c, c is not s)
-f 447 705 118 main
-708 162 main()
-f 709 716 1 <module>
+168 55 return format(self.n, spec)
+f 158 175 54 __format__
+g 200
+g 206
+g 212
+218 63 def __post_init__(self) -> None:
+220 64 if self.y < 0:
+221 65 self.y = 0
+g 249
+g 256
+g 285
+g 291
+g 297
+g 312
+g 327
+g 342
+g 379
+g 385
+g 413
+g 419
+425 92 def __post_init__(self, scale: int) -> None:
+427 93 self.x = self.x * scale
+447 118 def main() -> None:
+496 119 s = Shape("base")
+499 120 c = Circle(2.0)
+504 121 print(s.describe(), c.describe(), str(s), c.area())
+521 122 print(Shape.parts, c.parts, Circle.parts)
+523 124 a = Counter(3)
+525 125 b = Counter(4)
+529 126 print(a == Counter(3), a == b, f"{a:04d}", repr(a))
+540 127 seen = {a: "x", Counter(3): "y"}
+543 128 print(len(seen), seen[Counter(3)])
+546 130 p = Point(1, 5)
+549 131 p2 = Point(2, -1)
+553 132 print(p, p2, p == Point(1, 5), p != p2)
+563 133 bag = Bag()
+566 134 bag.items.append(1)
+568 135 print(bag, Bag([1, 2], "b").items)
+579 136 r1 = Rank(10, "a")
+583 137 r2 = Rank(20, "b")
+587 138 print(r1, r1 < r2, r1 <= r1, r2 > r1)
+593 139 print(Options(verbose=True))
+595 140 print(WithInitVar(3, 4))
+598 142 print(Color.RED, Color["BLUE"], Color(2), Color.RED.name, Color.RED.value, len(Color))
+617 143 print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
+634 144 print(Level.HIGH + 1, Level.LOW < Level.HIGH, int(Level.LOW), str(Level.HIGH))
+638 145 spades: str = "spades"
+640 146 print(Suit.HEARTS, Suit.HEARTS.value, Suit.HEARTS.upper(), Suit.SPADES == spades)
+644 147 p3 = Perm.R | Perm.X
+646 148 print(p3, Perm.R in p3, Perm.W in p3, bool(p3), len(Perm))
+651 150 print(type(c).__name__, type(c) is Circle, isinstance(c, Circle), isinstance(c, Shape))
+654 151 print(isinstance(c, (Circle, Shape)), issubclass(Circle, Shape), issubclass(Circle, Counter))
+656 152 print(type(3).__name__, type("x").__name__, type(True).__name__, type(None).__name__)
+661 153 print(type(Color.RED).__name__, type(p).__name__)
+664 154 print(hasattr(c, "r"), getattr(c, "r"), hasattr(c, "name"), getattr(c, "name"))
+666 155 setattr(c, "r", 3.0)
+667 156 print(c.r, c.area())
+670 157 print(replace(p, y=9), astuple(p), asdict(p))
+683 158 print([f.name for f in fields(Point)])
+701 159 print(Point(1) is Point(1), c is c, c is not s)
+f 448 706 118 main
+709 162 main()
+f 710 717 1 <module>

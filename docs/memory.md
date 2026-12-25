@@ -549,6 +549,13 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   call that may raise, its own statement in its body). An audit of the generated C++ of every
   case and corpus program found no call of the program's code inside a larger expression but
   those.
+- **No frame where only the function's own safe points step** (`without_frame`): a function that calls nothing
+  a collection may run in (no function of the program that steps, no function value, no host; the
+  runtime's functions that run no code of the program's are listed), and has no try, with or object in its frame,
+  gives each safe point the references it holds there and uses later: `safe_point_with(xs, ys)`. Only a step puts
+  them into a frame (`shadow::step_with`), so a loop stores nothing on its way round and its locals stay in
+  registers. Not in a program with threads, where a loop's interrupt check may stop too. Instructions,
+  release profile: fannkuch -13.6%, `bench/host_frames` pool -3.0%, tiles -1.9%, entities -1.2%, others 0.
 - **The frame is pushed where a collection may first run**: before the first statement of the
   body that makes a call which may reach a safe point. The parameters and the locals declared by
   then are stored as it is pushed, and a path that returns before (a recursion's leaf) pushes

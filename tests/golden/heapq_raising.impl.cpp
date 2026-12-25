@@ -112,12 +112,8 @@ snakehead::list<snakehead::str> names(snakehead::list<Job*> heap)
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_36_11;
-    SNK_ROOTS(depth_.context(), decltype(heap), snakehead::list<snakehead::str>, Job*);
-    snakehead::shadow::root<0>(snk_roots_, heap);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_36_11);
     for (Job* snk_h_v_j_36_11 : heap) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_j_36_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(heap, snk_h_comp_36_11, snk_h_v_j_36_11);
         SNK_SAFEPOINT(36);
         snk_h_comp_36_11.append(snk_h_v_j_36_11->name);
     }

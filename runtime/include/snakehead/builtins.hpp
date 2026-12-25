@@ -1251,6 +1251,7 @@ public:
         slow_ = false;
         return false;
     }
+    SNAKEHEAD_INLINE bool past_small() const { return slow_; }
     void trace_words(Tracer& t) const
     {
         trace(t, nxt_);

@@ -16,8 +16,8 @@ import snakehead;
 
 export namespace snk::dynamic_set_strs {
 
-inline snakehead::Any xs{};
-inline snakehead::Any d{};
+inline snakehead::list<snakehead::Any> xs = snakehead::list<snakehead::Any>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -32,7 +32,7 @@ void snk_h_top();
 // The module's initialisation (dynamic_set_strs.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A set of strs in dynamic code: their hashes are those of PYTHONHASHSEED=0.""" print({"a" + "b", "c", 3}, {3, "c", "ab"}) xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)] print(set(xs), hash("c"), hash(("a", ""))) d = {"b": 1, "a": 2} print(d, d["a"], "b" in d)
+// L4: print({"a" + "b", "c", 3}, {3, "c", "ab"}) xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)] print(set(xs), hash("c"), hash(("a", ""))) d = {"b": 1, "a": 2} print(d, d["a"], "b" in d)
 void snk_h_start();
 
 }  // namespace snk::dynamic_set_strs

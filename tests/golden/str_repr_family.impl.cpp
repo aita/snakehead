@@ -257,12 +257,13 @@ SNK_SMALL snakehead::str Euros::format_(snakehead::str spec)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, spec);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(spec), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, spec);
     if (spec == "") {
         // L88: return str(self)
         snakehead::str _str_1 = str_();
-        snakehead::shadow::root<1>(snk_roots_, _str_1);
+        snakehead::shadow::root<2>(snk_roots_, _str_1);
         SNK_CHECK(88);
         snakehead::shadow::safe_point();
         return _str_1;
@@ -271,9 +272,9 @@ SNK_SMALL snakehead::str Euros::format_(snakehead::str spec)
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 89);
     snakehead::str tmp_1 = snakehead::format_float(truediv_1, snakehead::format(spec));
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, spec);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, spec);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     return snakehead::format("EUR ", tmp_1);
@@ -287,6 +288,8 @@ SNK_SMALL snakehead::str Euros::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format(cents, " cents");
 }
 
@@ -313,7 +316,7 @@ void Point::init_(snakehead::Int x, snakehead::Int y)
 // (the __repr__ @dataclass generates)
 snakehead::str Point::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -349,6 +352,8 @@ SNK_SMALL snakehead::str Pixel::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("pixel at ", x, ",", y);
 }
 
@@ -406,10 +411,10 @@ SNK_SMALL snakehead::str tagged_text(Tagged* x)
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
+    snakehead::str _str_2 = x->str_();
     snakehead::str _format_1 = x->format_("");
-    snakehead::str _format_2 = x->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _format_1, " ", _format_2);
+    return snakehead::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _str_2, " ", _format_1);
 }
 
 // L67: def root_text(x: Root) -> str:
@@ -428,18 +433,18 @@ SNK_SMALL snakehead::str root_text(Root* x)
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
-    snakehead::str _format_2 = x->format_("");
-    snakehead::shadow::root<3>(snk_roots_, _format_2);
     snakehead::str _str_1 = x->str_();
-    snakehead::shadow::root<4>(snk_roots_, _str_1);
+    snakehead::shadow::root<3>(snk_roots_, _str_1);
+    snakehead::str _str_2 = x->str_();
+    snakehead::shadow::root<4>(snk_roots_, _str_2);
     snakehead::str tmp_2 = snakehead::str(repr_text(x));
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
-    snakehead::str _format_3 = x->format_("");
+    snakehead::str _format_2 = x->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::format(_format_1, " ", tmp_1, " ", _format_2, " ", _str_1, " ", tmp_2, " ",
-                             _format_3);
+    return snakehead::format(_format_1, " ", tmp_1, " ", _str_1, " ", _str_2, " ", tmp_2, " ",
+                             _format_2);
 }
 
 // L71: def show_root(x: Root) -> None:

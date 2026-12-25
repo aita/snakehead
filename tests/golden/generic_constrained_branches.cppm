@@ -57,9 +57,10 @@ template <class S> snakehead::str Text<S>::plain()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L11: return decoded(self.s)
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str decoded_1 = ::snk::generic_constrained_branches::decoded<S>(s);
-    snakehead::shadow::root<0>(snk_roots_, decoded_1);
+    snakehead::shadow::root<1>(snk_roots_, decoded_1);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     return decoded_1;
@@ -72,9 +73,10 @@ template <class S> S Text<S>::part(snakehead::Int a)
     SNK_FRAME(S);
     SNK_ENTER();
     // L14: return cut(self.s, a)
-    SNK_ROOTS(depth_.context(), S);
+    SNK_ROOTS(depth_.context(), decltype(this), S);
+    snakehead::shadow::root<0>(snk_roots_, this);
     S cut_1 = ::snk::generic_constrained_branches::cut<S>(s, a, 1000);
-    snakehead::shadow::root<0>(snk_roots_, cut_1);
+    snakehead::shadow::root<1>(snk_roots_, cut_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     return cut_1;

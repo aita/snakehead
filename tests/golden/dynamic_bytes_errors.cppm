@@ -16,10 +16,10 @@ import snakehead;
 export namespace snk::dynamic_bytes_errors {
 
 inline snakehead::Any A{};
-inline snakehead::Any B{};
 inline snakehead::Any AA{};
 inline snakehead::Any N{};
 inline snakehead::Any I{};
+inline snakehead::bytearray B = snakehead::bytearray::of_object(nullptr);
 
 // L9: def v(x):
 SNK_SMALL snakehead::Any v(snakehead::Any x);
@@ -1354,10 +1354,10 @@ struct lambda_closure_188 {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, A);
-    snakehead::trace(snk_h_tracer, B);
     snakehead::trace(snk_h_tracer, AA);
     snakehead::trace(snk_h_tracer, N);
     snakehead::trace(snk_h_tracer, I);
+    snakehead::trace(snk_h_tracer, B);
 }
 
 // dynamic_bytes_errors.py's top, which the initialisation runs.

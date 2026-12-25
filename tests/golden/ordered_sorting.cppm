@@ -165,10 +165,11 @@ template <class T> snakehead::list<T> Bag<T>::take()
     // L79: self.xs.sort()
     snakehead::list<T> snk_u = xs;
     snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_6<T>{};
-    SNK_ROOTS(depth_.context(), snakehead::list<T>);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<T>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
     snk_u.sort_less(snk_u_1, false);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     return xs;
