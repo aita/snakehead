@@ -47,7 +47,9 @@ untyped and go to the corners of each type on purpose.
 | rejected | 2922 | 2679 | 2941 | 2697 |
 | methods with a wrong result (a) | 238 | 171 | 193 | 120 |
 
-"Now" is ee7a14c9. "Before" is the compiler when the survey was first run, measured with the same tool,
+"Now" is ee7a14c9, of 2026-12-23. Nested classes, more of the standard library, bytes and Enums in dynamic code,
+`slice` objects, `__slots__`, `re` and `decimal` were built after it, so the rows about them count too much.
+"Before" is the compiler when the survey was first run, measured with the same tool,
 its results sorted by today's rules. The fixes below brought "same" to 629 (VM) and 627 (C++); most of
 the rest is other work of 0.2 on the features the tests use (the standard modules, decorators, class bodies).
 
@@ -103,7 +105,7 @@ Each has a regression test: `tests/vm/cases/dynamic_*.py`, which run on both eng
 | an object equal to None or to a number by its own `__eq__`, inside a container | VM |
 | `list.sort(key=...)` whose key changes the list did not end | both |
 | `str.find` and the rest took the product of the lengths on a periodic text (typed code too) | both |
-| a built-in as a default value (`def f(cls=float)`): the image did not load, the C++ did not compile; now a compile-time error | both |
+| a built-in as a default value (`def f(cls=float)`): the image did not load, the C++ did not compile; then a compile-time error; built since | both |
 | a module with more than 256 globals did not compile | C++ |
 | `i64(n)` of an int past 64 bits gave it back unchanged (typed code) | VM |
 | `x == None` of a `C \| None` did not compile (typed code) | C++ |
@@ -147,7 +149,8 @@ The single ones, on both engines unless said:
 
 - `test_grammar` `test_comprehension_specials`: a generator expression kept the value a variable had when it
   was made. Fixed since these counts: it reads the variable when it runs.
-- `test_generators` `test_send_non_none_to_new_gen`: a generator in an untyped name has no `send`.
+- `test_generators` `test_send_non_none_to_new_gen`: a generator in an untyped name had no `send`.
+  Fixed since these counts.
 - `test_dataclasses` `test_helper_fields_with_class_instance` (`fields()` makes new `Field` objects at each call, compared by
   identity), `test_field_metadata_default` (`metadata` can be written), `test_frozen_hash` (C++: the error's text),
   `test_classvar` (C++: `c.y` of a `ClassVar` with a value is an `AttributeError`).
@@ -236,8 +239,8 @@ By the kind of reason, as the tool prints it:
 
 Differences seen on the way that no method above counts:
 
-- A typed class's own `__eq__` or `__ne__` compared with None (refused), and the `__eq__` of a typed class
-  asked about a value of another type in dynamic code (not called: SPEC.md 8.1 item 28).
+- A typed class's own `__ne__` compared with None (refused), and its `__eq__` where that is not known to
+  decline None (`tests/rejects/optional_eq_none_own_eq.py`).
 - `isinstance(x, C)` that sees through a value held as a Protocol, which a union with `C` refuses now.
 - A function or an iterator of dynamic code given to a typed `Callable` or `Iterator`, converted at each call
   (refused now; `textwrap.indent(text, prefix, f)` is one).
@@ -256,7 +259,7 @@ owner's to change. "Methods" are the ones of this survey it would let go on.
 | **13**, a negative float to a fractional power (4.3 row 5) | a nan, with a warning in typed code and none in dynamic code | **Large.** A `complex` type: a runtime value of two doubles (a heap object in the VM, whose words have no room for it), its literals, arithmetic, `repr`, `format`, `hash`, a kind of `Any`. The type stays a question: typeshed gives `float ** float` as `Any`, which 3.2 does not let the compiler write, so typed code would still have to answer otherwise. **Small instead:** raise `ValueError` where the result is no float: still a difference, but never a silent nan | `complex` itself stops about 75 methods here (its row above), most of them tests of `complex`. The power alone: none |
 | **18**, `int ** int`, the exponent's sign unknown | an int, and `ValueError` for a negative exponent; not warned | **Small.** The range analysis already knows the common cases (`for i in range(n)`, after `if n >= 0:` or `assert n >= 0`: `snakehead check --ranges` shows "at least 0"), which the entry's text still waits for. What is left is 3.1's open question: option (b), an error that asks for the test, needs a check after the range pass, and rewording this entry | No method here (dynamic code already gives the float). It turns a late `ValueError` into a compile-time error, and rejects programs that compile today |
 | **23**, arithmetic on `int \| float` | rejected | **Medium.** The type of the result is mypy's (`int \| float`). The VM holds such a union as an `Any` word, so its dynamic operations do it as they are; the C++ path needs the union boxed for them and read back, or a `std::visit` over the four pairs, and the effects (it can raise, it can allocate) | No method here, as the tests have no hints. Typed numeric code that mypy accepts compiles |
-| **28**, `None` and an `__eq__` that takes `object` | in a container the `__eq__` is not called; `x == None` is rejected | **Medium.** `other` is a pointer to the class today. Making it a pointer that may be null lets containers and `x == None` pass None, but `isinstance(other, C)` is folded to true in such a method, so it has to become a test. Making it an `Any`, as `__ne__`'s already is (item 30), also covers ints and strs, and costs a box and a test for each comparison | No method here: in dynamic code, where `other` has no hint, it is right already (since these fixes, inside containers too) |
+| **28**, `None` and an `__eq__` that takes `object` | in a container the `__eq__` is not called; `x == None` is rejected where the `__eq__` is not known to decline None | **Medium.** `other` is a pointer to the class today. Making it a pointer that may be null lets containers and `x == None` pass None, but `isinstance(other, C)` is folded to true in such a method, so it has to become a test. Making it an `Any`, as `__ne__`'s already is (item 30), also covers ints and strs, and costs a box and a test for each comparison | No method here: in dynamic code, where `other` has no hint, it is right already (since these fixes, inside containers too) |
 | **A bool where an `int` or `int \| None` is expected** (a compile-time error, not in 8.1) | rejected: "a compiled int cannot hold a bool" | **Small** to accept as item 14 accepts an int for a float: converted, with a `cpython-diff` warning, and an entry of its own in 8.1 since it prints `1`. **Large** to keep the bool: a third form of the int word, tested by every operation. For `int \| None` alone the VM's word could keep it; the C++ type could not | No method here. Programs mypy accepts (`f(flag)` for `def f(n: int \| None)`) compile. In dynamic code an untyped value into an `int \| None` parameter is refused whatever it holds, which is a missing conversion |
 
 Two things seen on the way: 8.1 has two entries numbered 30, and item 13's nan is not warned about in
