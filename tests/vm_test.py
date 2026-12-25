@@ -439,7 +439,8 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
                 got.append(line)
         p.stdin.close()
         p.wait(timeout=60)
-    got = [l.replace(str(Path(d).resolve()) + os.sep, "").replace(d + os.sep, "") for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
+    # (the compiler writes a module's path with "/", on Windows too)
+    got = [re.sub(f"({re.escape(str(Path(d).resolve()))}|{re.escape(d)})[/{re.escape(os.sep)}]", "", l) for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
     if got != want:
         print(f"FAIL repl %reload:\n  got  {got}\n  want {want}")
         return 1
