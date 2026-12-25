@@ -2058,14 +2058,15 @@ bool is_generated(const Descriptor* type, std::string_view name)
 Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 {
     const std::string_view name(s.name, s.size);
-    Answer* a = new Answer{type, &missing_desc, &missing_desc, &missing_desc, s.hash, Answer::Nothing, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
+    Answer* a = new Answer{type, &missing_desc, &missing_desc, &missing_desc, s.hash, Answer::Nothing, false, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
     a->generated = is_generated(type, name);
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
             a->extras = offset_of(t->extras(o));
             break;
-        }
+        } else if (t != nullptr && t->asks)
+            a->asks = true;
     if (a->extras >= 0 && is_fixed(type)) {   // (one that has both asks each time)
         a->extras = -1;
         a->what = Answer::Asked;
@@ -2094,12 +2095,12 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
         a->nparams = m.method->nparams;
         a->call = m.method->call;
         a->plain = m.method->call != nullptr && plain_params(m.method->params, m.method->nparams);
-        if (a->plain && a->extras < 0 && !is_special(s.name))
+        if (a->plain && a->extras < 0 && !a->asks && !is_special(s.name))
             a->calls = type;
     } else if (m.attr != nullptr) {   // (a property goes before the object's own attributes, which cannot have its name)
         a->field = m.attr;
         a->what = m.attr->set == &property_set ? Answer::ByCall : Answer::OfClass;
-        a->global = m.attr->global;
+        a->global = a->asks ? nullptr : m.attr->global;
     }
     return a;
 }
@@ -7300,6 +7301,10 @@ const Any* extras_at(const Answer* a, const Any& o)
 // the attribute of the name among them, or false (a value read, and no place: another thread may move that)
 bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out)
 {
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (a->asks) [[unlikely]]
+        return border::hooks.get != nullptr && border::hooks.get(o, std::string_view(s.name, s.size), out);
+#endif
     const Any* const slot = extras_at(a, o);
     if (slot == nullptr) [[likely]]
         return false;
@@ -7312,7 +7317,7 @@ bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out)
 
 }  // namespace
 
-constinit const Answer no_answer{&missing_desc, &missing_desc, &missing_desc, &missing_desc, 0, Answer::Nothing, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, "", nullptr};
+constinit const Answer no_answer{&missing_desc, &missing_desc, &missing_desc, &missing_desc, 0, Answer::Nothing, false, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, "", nullptr};
 
 namespace {
 // a op b by the one dunder method that binary_dunder_call asks: of two objects of one class, or of the one object beside a
