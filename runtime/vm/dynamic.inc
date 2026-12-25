@@ -1165,6 +1165,35 @@ Object* set_copy(Object* s)
 
 Word dyn_aslist(Word v);
 
+bool is_gen(Word w);
+bool is_dyniter(Word w);
+bool is_tuple_w(Word w);
+bool has_method(Word w, std::string_view name);
+Word dyn_iter(Word v, bool stepped);
+bool dyn_step(DynIter* it, Word* out);
+
+// fn(x) of each value of an iterable until it gives false or an exception is pending. An iterator's come one at a time, so that
+// what it does and what fn does alternate as in CPython, with no list between
+template <class F>
+void each_value(Word v, F fn)
+{
+    if (is_gen(v) || is_dyniter(v) || (script_class(v) != nullptr && !is_namedtuple_w(v) && has_method(v, "__iter__"))) {
+        auto* const it = static_cast<DynIter*>(dyn_iter(v, true).p);
+        if (raised())
+            return;
+        for (Word x; dyn_step(it, &x);)
+            if (!fn(x) || raised())
+                return;
+        return;
+    }
+    const Word items = dyn_aslist(v);
+    if (raised())
+        return;
+    for (std::int64_t i = 0; i < list_size(items.p); i++)
+        if (!fn(any_of_element(items.p, i)) || raised())
+            return;
+}
+
 // s.update(other): another set's table merged, a dict's keys, or an iterable's values
 void set_update(Object* s, Word other)
 {
@@ -1196,11 +1225,7 @@ void set_update(Object* s, Word other)
             set_add(s, any_of_element(keys.p, i));
         return;
     }
-    const Word items = dyn_aslist(other);
-    if (raised())
-        return;
-    for (std::int64_t i = 0; i < list_size(items.p) && !raised(); i++)
-        set_add(s, any_of_element(items.p, i));
+    each_value(other, [&](Word x) { return set_add(s, x), true; });
 }
 
 Object* set_of(Word iterable)
@@ -1252,23 +1277,14 @@ Object* set_intersection(Object* so, Word other)
         });
         return r;
     }
-    const Word items = dyn_aslist(other);
-    if (raised())
-        return r;
-    for (std::int64_t i = 0; i < list_size(items.p); i++) {
-        const Word k = any_of_element(items.p, i);
+    each_value(other, [&](Word k) {
         SNAKEHEAD_VM_WALK();
         const std::int64_t h = py_hash(k, nullptr);
-        if (raised())
-            return r;
-        if (set_has_h(so, k, h)) {
-            set_add_h(r, k, h);
-            if (set_used(r) >= set_used(so))
-                break;
-        }
-        if (raised())
-            return r;
-    }
+        if (raised() || !set_has_h(so, k, h) || raised())
+            return true;
+        set_add_h(r, k, h);
+        return set_used(r) < set_used(so);
+    });
     return r;
 }
 
@@ -1286,11 +1302,7 @@ void set_difference_update(Object* so, Word other)
             return;
         set_each(o, [&](Word k, std::int64_t h) { set_discard_h(so, k, h); });
     } else {
-        const Word items = dyn_aslist(other);
-        if (raised())
-            return;
-        for (std::int64_t i = 0; i < list_size(items.p) && !raised(); i++)
-            set_discard(so, any_of_element(items.p, i));
+        each_value(other, [&](Word x) { return set_discard(so, x), true; });
     }
     if (raised())
         return;
@@ -1381,13 +1393,9 @@ bool set_isdisjoint(Object* so, Word other)
         set_each(b, [&](Word k, std::int64_t h) { return none = !set_has_h(a, k, h); });
         return none;
     }
-    const Word items = dyn_aslist(other);
-    if (raised())
-        return false;
-    for (std::int64_t i = 0; i < list_size(items.p); i++)
-        if (set_has(so, any_of_element(items.p, i)) || raised())
-            return false;
-    return true;
+    bool none = true;
+    each_value(other, [&](Word x) { return none = !set_has(so, x); });
+    return none && !raised();
 }
 
 bool set_issubset(Object* so, Word other)
@@ -1405,13 +1413,9 @@ bool set_issuperset(Object* so, Word other)
 {
     if (is_set(other))
         return set_issubset(other.p, wp(so));
-    const Word items = dyn_aslist(other);
-    if (raised())
-        return false;
-    for (std::int64_t i = 0; i < list_size(items.p); i++)
-        if (!set_has(so, any_of_element(items.p, i)) || raised())
-            return false;
-    return true;
+    bool all = true;
+    each_value(other, [&](Word x) { return all = set_has(so, x); });
+    return all && !raised();
 }
 
 bool sets_equal(Object* a, Object* b)
@@ -4378,23 +4382,19 @@ void dict_update(Word d, Word other)
         }
         return;
     }
-    Object* pairs = dyn_aslist(other).p;
-    if (raised())
-        return;
-    for (std::int64_t i = 0; i < list_size(pairs); i++) {
-        const Word kv = any_of_element(pairs, i);
+    each_value(other, [&, i = std::int64_t{0}](Word kv) mutable {
         if (any_kind(kv) != A_OBJ)
-            return throw_text<TypeError>("object is not iterable");
+            return throw_text<TypeError>("object is not iterable"), false;
         Object* p = dyn_aslist(kv).p;
         if (raised())
-            return;
+            return false;
         if (list_size(p) != 2)
             return throw_text<ValueError>("dictionary update sequence element #" + std::to_string(i) + " has length " + std::to_string(list_size(p))
-                                   + "; 2 is required");
+                                   + "; 2 is required"), false;
         dyn_setitem(d, any_of_element(p, 0), any_of_element(p, 1));
-        if (raised())
-            return;
-    }
+        i++;
+        return true;
+    });
 }
 
 Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
@@ -5705,6 +5705,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                   + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given"), false;
         return true;
     };
+    if (name == "tuple_of")   // a list that nothing else has, made a tuple
+        name = "tuple";
     if (name == "list" || name == "tuple") {
         if (!kws.empty())
             return throw_text<TypeError>(std::string(name) + "() takes no keyword arguments"), Word();
