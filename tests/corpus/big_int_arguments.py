@@ -148,7 +148,7 @@ def numbers(b: int) -> None:
     show("1 >> n", b, lambda n: repr(1 >> n))
     show("hash", b, lambda n: repr(hash(n)))
     show("isqrt", b, lambda n: repr(math.isqrt(n)))
-    show("factorial", b, lambda n: repr(math.factorial(n)))
+    asked("factorial", b, lambda n: repr(math.factorial(n)))   # (CPython's words name the largest C long: another on Windows)
     show("comb", b, lambda n: repr(math.comb(n, 2)))
     show("comb k", b, lambda n: repr(math.comb(5, n)))
     show("perm", b, lambda n: repr(math.perm(5, n)))

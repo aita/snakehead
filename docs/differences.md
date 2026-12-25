@@ -106,6 +106,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
   values themselves are evaluated first in both.
+- `math.factorial(n)` of an n past 64 bits says "should not exceed 9223372036854775807" on Windows too, where CPython's
+  words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
   text there is `[WinError 6] The handle is invalid`.
 - On WebAssembly a file's times have node's precision, a millisecond.

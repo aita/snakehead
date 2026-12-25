@@ -2246,13 +2246,13 @@ std::string to_text(const dict<K, V>& given)
     const shadow::Kept<dict<K, V>> kept(d);
     std::string out = "{";
     bool first = true;
-    for (auto [key, value] : d.items()) {
+    for (const std::pair<K, V> e : d.items()) {   // (no [key, value]: cl loses the names where a module's template is made within itself)
         if (!first)
             out += ", ";
-        if (!detail::add_repr(out, key))
+        if (!detail::add_repr(out, e.first))
             break;
         out += ": ";
-        if (!detail::add_repr(out, value))
+        if (!detail::add_repr(out, e.second))
             break;
         first = false;
     }
