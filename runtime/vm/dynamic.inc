@@ -441,6 +441,48 @@ int dicts_equal(Object* a, Object* b)
     return 1;
 }
 
+// A str or an int of 48 bits in a dict of dynamic code, at once: its hash and == run no code and raise nothing. The
+// hash and the position (-1: none); at is `ask` where the general way must look (as dynamic.cpp's place_of).
+using AnyTable = snakehead::detail::HashedTable<AnyKey, Word>;
+struct Place {
+    std::int64_t at, hash;
+};
+inline Place place_of(const AnyTable& t, Word key)
+{
+    if (anyw::is_int48(key)) {
+        const std::int64_t v = static_cast<std::int64_t>(key.u << 16) >> 16, h = v == -1 ? -2 : v;
+        if constexpr (snakehead::detail::word_bits == 64)
+            return {t.find_at_once(h, [&](const AnyKey& held) { return held.w.u == key.u ? 1 : anyw::is_int48(held.w) ? 0 : -1; }), h};
+    } else if (key.u != anyw::none && anyw::is_ref(key) && key.p->type == &StrObject::gc_type) {
+        const auto* const k = static_cast<const StrObject*>(key.p);
+        std::int64_t h = k->kept_hash();
+        if (h == 0)
+            h = snakehead::detail::hash_text(as_str(key));
+        return {t.find_at_once(h, [&](const AnyKey& held) {
+            if (held.w.u == key.u)
+                return 1;
+            if (anyw::is_int48(held.w))
+                return 0;
+            if (held.w.u == anyw::none || !anyw::is_ref(held.w) || held.w.p->type != &StrObject::gc_type)
+                return -1;
+            const auto* const x = static_cast<const StrObject*>(held.w.p);
+            return x->size == k->size && std::memcmp(x->data(), k->data(), k->size) == 0 ? 1 : 0;
+        }), h};
+    }
+    return {AnyTable::ask, 0};
+}
+// d[key] = x at its place there
+inline void put_at(AnyTable& t, const Place& p, Word key, Word x)
+{
+    (void)stored(&t, x);
+    if (p.at >= 0) {
+        t.entries.in_place(static_cast<std::size_t>(p.at)).value = x;
+        return;
+    }
+    (void)stored(&t, key);
+    (void)t.put(-1, static_cast<std::uint64_t>(p.hash), AnyKey{key}, x);
+}
+
 // a dict of dynamic code's keys, values or (key, value) tuples, as a list
 Word dict_a_list(Word d, int what)
 {
@@ -3493,13 +3535,23 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     return true;
 }
 
-// x[i] of a list or a tuple by an int of 48 bits within its bounds, done in the loop; false
-// for the general path (dyn_getitem: a negative index past the start, a big int, an error)
+// x[i] of a list or a tuple by an int of 48 bits within its bounds, and of a dict by such an int or a str, done
+// in the loop; false for the general path (dyn_getitem: a negative index past the start, a big int, an error)
 SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
 {
-    if (any_kind(x[0]) != A_OBJ || !anyw::is_int48(x[1]))
+    if (any_kind(x[0]) != A_OBJ)
         return false;
     Object* o = x[0].p;
+    if (o->type != &ListObject<Word>::gc_type && o->type == &VDictA::gc_type) {
+        const auto& table = static_cast<VDictA*>(o)->table;
+        const Place p = place_of(table, x[1]);
+        if (p.at < 0)
+            return false;
+        *out = table.entries[static_cast<std::size_t>(p.at)].value;
+        return true;
+    }
+    if (!anyw::is_int48(x[1]))
+        return false;
     std::int64_t i = static_cast<std::int64_t>(x[1].u << 16) >> 16;
     if (o->type == &ListObject<Word>::gc_type) {   // (a list of Anys, the common case)
         const auto& items = static_cast<ListObject<Word>*>(o)->items;
@@ -3532,10 +3584,22 @@ SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
     return false;
 }
 
-// v[i] = x of a list of Anys and an int within it; false for the rest, dyn_setitem's
+// v[i] = x of a list of Anys and an int within it, or of a dict and such an int or a str; false for the rest, dyn_setitem's
 SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
 {
-    if (any_kind(x[0]) != A_OBJ || !anyw::is_int48(x[1]) || x[0].p->type != &ListObject<Word>::gc_type)
+    if (any_kind(x[0]) != A_OBJ)
+        return false;
+    if (x[0].p->type != &ListObject<Word>::gc_type) {
+        if (x[0].p->type != &VDictA::gc_type)
+            return false;
+        auto& table = static_cast<VDictA*>(x[0].p)->table;
+        const Place p = place_of(table, x[1]);
+        if (p.at == AnyTable::ask)
+            return false;
+        put_at(table, p, x[1], x[2]);
+        return true;
+    }
+    if (!anyw::is_int48(x[1]))
         return false;
     auto l = list_at<Word>(x[0].p);
     std::int64_t i = static_cast<std::int64_t>(x[1].u << 16) >> 16;
