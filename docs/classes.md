@@ -790,7 +790,7 @@ for a name a class that is not closed may have (row 14) and for a dunder name (r
 CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
 (SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
 class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
-name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.4) is the fatal error
+name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.3.x) is the fatal error
 "a value the subset cannot represent" (`Fatal::value`, rows 17 and 18): a raw `getattr` of a method (the bound method, step 3), a property by
 name whose type reflection does not box, and a field kind reflection does not read or write
 (a typed container, a union, a value

@@ -27,10 +27,10 @@
     "pool+held": 114302
   },
   "release": {
-    "lcg": 800446,
-    "entities": 174025,
-    "tiles": 847661,
-    "churn": 569482,
-    "pool": 56536
+    "lcg": 1060551,
+    "entities": 208688,
+    "tiles": 906048,
+    "churn": 617970,
+    "pool": 71696
   }
 }

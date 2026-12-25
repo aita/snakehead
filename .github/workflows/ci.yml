@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: ["**"]      # 0.2 and 0.3: the full set; any other: what a CI-Jobs line asks for
+    branches: ["**"]      # 0.2, 0.3 and 0.4: the full set; any other: what a CI-Jobs line asks for
   schedule:
     - cron: "23 18 * * *" # the full set, of the default branch (GitHub schedules no other)
   workflow_dispatch:
@@ -24,7 +24,7 @@ permissions:
 # A new push stops the run of the one before it, except on the branches whose every run counts:
 # those are groups of their own (in one group GitHub drops all but the newest of the waiting runs)
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name != '0.2' && github.ref_name != '0.3' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name != '0.2' && github.ref_name != '0.3' && github.ref_name != '0.4' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -40,7 +40,7 @@ env:
 jobs:
   plan:
     name: Plan
-    if: github.event_name != 'push' || github.ref_name == '0.2' || github.ref_name == '0.3' || contains(github.event.head_commit.message, 'CI-Jobs:')
+    if: github.event_name != 'push' || github.ref_name == '0.2' || github.ref_name == '0.3' || github.ref_name == '0.4' || contains(github.event.head_commit.message, 'CI-Jobs:')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
