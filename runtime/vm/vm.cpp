@@ -103,6 +103,13 @@ constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nul
 #if SNAKEHEAD_VM_BORDER && defined(SNAKEHEAD_GC_MINI)
 #error "a program that holds the VM has the incremental collector: the mini one scans no stack at compiled code's safe points"
 #endif
+// Whether the VM traces all that it holds itself: not on the mini collector, which finds it by scanning the program's data, its C
+// heap and its C stack; but where that one marks in steps, as the scan is the longest part of a mark's end
+#if defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_MINI_STEPS)
+#define SNAKEHEAD_VM_OWN_ROOTS 0
+#else
+#define SNAKEHEAD_VM_OWN_ROOTS 1
+#endif
 #if !defined(SNAKEHEAD_GC_MINI)
 #if !defined(SNAKEHEAD_GC_CONSERVATIVE)
 #error "the register VM on the incremental collector: build it, and gc.cpp, with SNAKEHEAD_GC_CONSERVATIVE"
@@ -145,8 +152,23 @@ BaseException* vm_handling = nullptr;   // (marked with the registers: pinned)
 // what it points at.
 #if defined(SNAKEHEAD_GC_MINI)
 inline void mark_raw(Tracer&, const Word& w) { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u)); }
+#if defined(SNAKEHEAD_GC_MINI_STEPS)
+// The write barrier (docs/design/mini-steps.md, 6). An object made while a mark is under way is marked at once: some stores of one
+// just made are plain ones (a set's new table)
+inline void shade_word(const Word& w)
+{
+    if (snakehead::gc::marking()) [[unlikely]]
+        snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u));
+}
+inline void adopt_new(void* p)
+{
+    if (snakehead::gc::marking()) [[unlikely]]
+        snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(p));
+}
+#else
 inline void shade_word(const Word&) {}
 inline void adopt_new(void*) {}
+#endif
 // Whether p is null, outside the heap, or an object's start: what a typed reference must be
 inline bool is_reference(const void* p) { return snakehead::gc::mini::is_reference(p); }
 #else
@@ -318,8 +340,6 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
-bool key_ok(const AnyKey& k);
-inline bool lookup_ok(const AnyKey&) { return true; }
 std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
@@ -1345,19 +1365,19 @@ bool too_deep(const Func* f);
 std::uint64_t typed_regs[(SNAKEHEAD_VM_REGISTERS + 63) / 64];
 [[noreturn]] void vm_fatal(const char* what);
 
-#if !defined(SNAKEHEAD_GC_MINI)
-// What the mini collector finds by scanning the program's data, its C heap and its C stack:
+#if SNAKEHEAD_VM_OWN_ROOTS
 void trace_frame_generator(Tracer& t, const Frame& f) noexcept;   // a generator that runs
 void trace_statics(Tracer& t) noexcept;   // the globals and the images' constants
 #if SNAKEHEAD_VM_LOADING
 void trace_modules(Tracer& t) noexcept;   // loading.inc
 #endif
 
+int vm_loops = 0;                    // execute()'s under way
+#if !defined(SNAKEHEAD_GC_MINI)
 // The C stack under the VM's outermost loop, where a native that calls the program back holds references: scanned
 // from the collector's step up to there, by any address in an object (conservative.hpp)
 const void* c_stack_top = nullptr;
 const void* c_stack_now = nullptr;   // null: no C++ frame between the VM's loops
-int vm_loops = 0;                    // execute()'s under way
 bool vm_steps = false;               // the step is the VM's own (with_stack)
 #if defined(__clang__) || defined(__GNUC__)
 __attribute__((no_sanitize("address")))
@@ -1378,6 +1398,7 @@ void trace_c_stack(Tracer& t) noexcept
     if (now != nullptr && now < c_stack_top)
         snakehead::gc::conservative::mark_range(t, now, c_stack_top, &snakehead::detail::Buffer::gc_type);
 }
+#endif
 
 // The host entries under way (gc::unrooted_frames) that are the VM's own: with one of another in between, a frame of the
 // runtime that keeps to the collector's contract and says nothing of what it holds, no collection runs
@@ -1394,6 +1415,7 @@ struct Nested {
     Nested() { vm_loops++; }
     ~Nested() { vm_loops--; }
 };
+#if !defined(SNAKEHEAD_GC_MINI)
 struct StackTop {
     const void* const before = c_stack_top;
     StackTop()
@@ -1403,24 +1425,32 @@ struct StackTop {
     }
     ~StackTop() { c_stack_top = before; }
 };
+#endif
 struct VmLoop {
     const std::uint32_t before = own_entries;
     const int loops = vm_loops;
-    const void* const top = c_stack_top;
     const bool own = may_collect();
+#if defined(SNAKEHEAD_GC_MINI)
+    VmLoop() { vm_loops++; }
+#else
+    const void* const top = c_stack_top;
     VmLoop()
     {
         if (vm_loops++ == 0 && c_stack_top == nullptr)
             c_stack_top = __builtin_frame_address(0);
     }
+#endif
     void entered() const { own_entries = own ? snakehead::gc::unrooted_frames() : no_entry; }
     ~VmLoop()   // (after a fatal error too, whose jump ran no other's)
     {
         own_entries = before;
         vm_loops = loops;
+#if !defined(SNAKEHEAD_GC_MINI)
         c_stack_top = top;
+#endif
     }
 };
+#if !defined(SNAKEHEAD_GC_MINI)
 // f, which calls the collector, with the registers a call saves in this frame, above what is scanned
 template <class F>
 [[gnu::noinline]] snakehead::gc::Status with_stack(bool scan, F f)
@@ -1438,6 +1468,7 @@ template <class F>
     snakehead::gc::set_unrooted_frames(entries);
     return st;
 }
+#endif
 #endif
 
 // A whole collection now, where one may run
@@ -1461,7 +1492,17 @@ void collect_now(bool at_point = false)
 #endif
 }
 // A safe point: the step that is due, if any
-#if !defined(SNAKEHEAD_GC_MINI)
+#if defined(SNAKEHEAD_GC_MINI_STEPS)
+SNAKEHEAD_COLD void step_now()
+{
+    if (snakehead::heap::held())
+        return;
+    // (beneath C++ that called the program back, or a host's entry, whose frames hold references, all of the memory is scanned)
+    snakehead::gc::mini::set_roots_known(vm_loops <= 1 && may_collect());
+    (void)snakehead::gc::collect_step();
+    snakehead::gc::mini::set_roots_known(false);
+}
+#elif !defined(SNAKEHEAD_GC_MINI)
 SNAKEHEAD_COLD void step_now()
 {
     if (!may_collect()) {
@@ -1509,6 +1550,9 @@ inline void gc_point()
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step_now();
 #endif
+#elif defined(SNAKEHEAD_GC_MINI_STEPS)
+    if (snakehead::gc::step_wanted()) [[unlikely]]
+        step_now();
 #endif
 }
 
@@ -1541,11 +1585,14 @@ void trace_register_file(Tracer& t, void*) noexcept
             mark_raw(t, regs[i]);
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
-#else
+#endif
+#if SNAKEHEAD_VM_OWN_ROOTS
     for (int fi = 0; fi < nframes; fi++)
         if (frames[fi].gen != nullptr)
             trace_frame_generator(t, frames[fi]);
     trace_statics(t);
+#endif
+#if !defined(SNAKEHEAD_GC_MINI)
     trace_c_stack(t);
 #endif
 }
@@ -1561,6 +1608,14 @@ void own_register_file()
 #endif
     if (snakehead::gc::add_root_tracer(trace_register_file, nullptr) != snakehead::gc::Status::ok)
         vm_fatal("the register VM could not add its registers' trace");
+#if !defined(SNAKEHEAD_GC_MINI)
+    snakehead::gc::conservative::collect_beneath = [] {
+        if (vm_loops == 0 || !may_collect())
+            return false;
+        collect_now();
+        return true;
+    };
+#endif
 #if defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_MINI)
     if (std::getenv("SNAKEHEAD_VM_GC_STEPS") != nullptr)   // (step_now: each mark checked by a second one)
         snakehead::gc::set_test_mode(true);
@@ -3416,6 +3471,8 @@ void no_module_attribute(Word m, std::string_view name);
 #endif
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
+bool any_same(Word a, Word b);
+bool same_nan(Word a, Word b);
 int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
@@ -3950,7 +4007,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
     case T_INT: return iv(a) == iv(b);   // (two Bigs of one value: one form per value is the library's)
     case T_BOOL:
     case T_NONE: return a.i == b.i;
-    case T_FLOAT: return a.f == b.f;
+    case T_FLOAT: return snakehead::detail::same_float(a.f, b.f) && (!direct || a.f == a.f);   // (a container's item: one nan is itself)
     case T_STR: return as_str(a) == as_str(b);
     case T_ENUM: case T_TYPE: return a.i == b.i;
     case T_OPT:
@@ -4021,7 +4078,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         if (const std::int64_t m = any_member(a, im, d); m >= 0 && any_member(b, im, d) == m) {
             const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
             if (md.tag != T_TUPLE && md.tag != T_TUPOF)
-                return equal(a, b, im, static_cast<std::uint32_t>(m));
+                return equal(a, b, im, static_cast<std::uint32_t>(m), direct);
             const std::int64_t n = tuple_size(a.p);
             if (n != tuple_size(b.p))
                 return false;
@@ -4030,7 +4087,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
                     return false;
             return true;
         }
-        return any_equal(a, b);
+        return direct ? any_equal(a, b) : any_same(a, b);
     default: return a.p == b.p;
     }
 }
@@ -5069,6 +5126,8 @@ bool is_namedtuple_w(Word w);   // dynamic.inc
 Word as_tuple_w(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
 // (false too with an exception pending)
+// (two items of a container: any_equal, and the same nan)
+bool any_same(Word a, Word b) { return any_equal(a, b) || same_nan(a, b); }
 bool any_equal(Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer_truth(snakehead::dyn::Op::Eq, {a, b}))
@@ -5154,7 +5213,7 @@ bool any_equal(Word a, Word b)
             return false;
         const CompareDepth depth;
         for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
-            if (!any_equal(any_of_element(a.p, i), any_of_element(b.p, i)))
+            if (!any_same(any_of_element(a.p, i), any_of_element(b.p, i)))
                 return false;
         return list_size(a.p) == list_size(b.p);
     }
@@ -5164,7 +5223,7 @@ bool any_equal(Word a, Word b)
             return false;
         const CompareDepth depth;
         for (std::int64_t i = 0; i < n; i++)
-            if (!any_equal(fields_of(a.p)[i], fields_of(b.p)[i]))
+            if (!any_same(fields_of(a.p)[i], fields_of(b.p)[i]))
                 return false;
         return true;
     }
@@ -7485,9 +7544,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(GTS) R[a] = wi(as_str(R[opC(ins)]) < as_str(R[opB(ins)])); VM_NEXT;
         VM_CASE(GES) R[a] = wi(as_str(R[opC(ins)]) <= as_str(R[opB(ins)])); VM_NEXT;
         VM_CASE(EQT) {
-            // W type | (1 << 31) for !=: a class's own __ne__, else not ==
+            // W type | (1 << 31) for !=: a class's own __ne__, else not == | (1 << 30) for an item of a tuple (x in t),
+            // which is itself, a nan too, before == is asked (image version 33)
             const std::uint32_t w = *ip++;
-            const std::uint32_t t = w & 0x7fffffffu;
+            const std::uint32_t t = w & 0x3fffffffu;
             const Word x = R[opB(ins)], y = R[opC(ins)];
             bool r;
             if ((w >> 31) != 0) {
@@ -7495,7 +7555,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 const int ne = d.tag == T_CLASS && x.p != nullptr && y.p != nullptr ? user_compare(x.p, y.p, "__ne__") : -1;
                 r = ne >= 0 ? ne != 0 : !equal(x, y, im, t, true);
             } else {
-                r = equal(x, y, im, t, true);
+                r = equal(x, y, im, t, (w >> 30 & 1) == 0);
             }
             if (raised())
                 return {false, {}};
@@ -7757,7 +7817,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 // collection once a quarter of the arena was allocated (with room left to
                 // close what it hands over), and the dropped generators handed over closed here
                 if ((++return_count & 63) == 0) [[unlikely]] {
-#if defined(SNAKEHEAD_GC_MINI)
+#if defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_MINI_STEPS)
                     if (!snakehead::heap::held())
                         (void)snakehead::gc::collect_step();
 #else
@@ -8558,14 +8618,14 @@ Word execute(int stop)
 {
     const Recovery* const r = ctx().recovery;
     if (stop > 0 && r != nullptr && r->host_calls == ctx().host_calls) {
-#if !defined(SNAKEHEAD_GC_MINI)
+#if SNAKEHEAD_VM_OWN_ROOTS
         const Nested nested;
 #endif
         return run_frames(stop);
     }
     Word w;
     w.u = 0;
-#if defined(SNAKEHEAD_GC_MINI)
+#if !SNAKEHEAD_VM_OWN_ROOTS
     const Outcome out = enter([&] { w = run_frames(stop); });
 #else
     // (a loop of the VM's under its own ones alone, or under the program's rooted frames, may collect)
@@ -8990,7 +9050,7 @@ const snakehead::gc::Type* dict_type_of(int kind)
     return kind == K_I ? dict_variant<K, v_ints>() : kind == K_F || kind == K_B ? dict_variant<K, v_none>() : dict_variant<K, v_refs>();
 }
 
-#if !defined(SNAKEHEAD_GC_MINI)
+#if SNAKEHEAD_VM_OWN_ROOTS
 namespace {
 void trace_frame_generator(Tracer& t, const Frame& f) noexcept { t.mark(f.gen); }
 void trace_statics(Tracer& t) noexcept

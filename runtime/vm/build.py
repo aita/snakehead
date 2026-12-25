@@ -118,6 +118,8 @@ def main() -> int:
                     "(docs/design/vm-in-programs.md, 4)")
     ap.add_argument("--gc-stress", action="store_true", help="tests only, with --gc incremental: a whole collection at every safe point, "
                     "or with SNAKEHEAD_VM_GC_STEPS set a step that checks each mark; freed cells poisoned")
+    ap.add_argument("--gc-steps", action="store_true", help="an experiment, with --gc mini and without the JIT: the mini collector marks and sweeps in short steps "
+                    "(docs/design/mini-steps.md)")
     ap.add_argument("--arena", type=int,
                     help="the mini collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
@@ -146,6 +148,10 @@ def main() -> int:
         ap.error("--gc incremental: a board has the mini collector")
     if a.gc == "incremental" and (a.arena is not None or a.gc_measure):
         ap.error("--arena and --gc-measure are the mini collector's")
+    if a.gc_steps:
+        if a.gc == "incremental" or a.jit:
+            ap.error("--gc-steps is the mini collector's, without the JIT")
+        a.gc, a.jit = "mini", False
     if a.gc is None:
         a.gc = "mini" if a.profile != "desktop" or a.uses or a.arena is not None or a.gc_measure else profiles.DEFAULT_GC
     if a.arena is None:
@@ -172,6 +178,8 @@ def main() -> int:
         flags += [*([] if a.ship else ["-gcodeview"]), "-D_CRT_SECURE_NO_WARNINGS"]
     if a.sanitize:
         flags += [f"-fsanitize={a.sanitize}", "-fno-omit-frame-pointer"]
+    if a.gc_steps:
+        flags.append("-DSNAKEHEAD_GC_MINI_STEPS")
     if a.gc_measure:
         flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if a.modules:

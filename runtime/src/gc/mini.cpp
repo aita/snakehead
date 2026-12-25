@@ -727,6 +727,13 @@ bool crowded() noexcept
         }
     return free < all / 8;
 }
+#elif defined(SNAKEHEAD_MCU)
+/* On a board whose port has more memory: whether the last collection left less than a quarter free. With more the next one is
+   further off, and an allocation is less likely to need a compaction. */
+bool crowded() noexcept
+{
+    return port.more != nullptr && narenas != max_arenas && fig.arena_bytes - fig.live_bytes < fig.arena_bytes / 4;
+}
 #endif
 
 /* -- marking ----------------------------------------------------------------- */
@@ -804,13 +811,13 @@ void mark_word(std::uintptr_t p) noexcept
         overflowed(*A, s);
 }
 
-/* mark_word() of a field that refers to an object, where it is quick to say: in the only arena,
+/* mark_word() of a field that refers to an object, where it is quick to say: in the first arena,
  * in the granule its block starts at (a header after a vtable is in the same one). It pins
  * nothing. False: mark_word() is to say. */
 SNAKEHEAD_GC_INLINE bool mark_reference(std::uintptr_t p) noexcept
 {
     Arena &a = arenas[0];
-    if (narenas != 1 || p < arenas_lo || p >= arenas_hi)
+    if (p < reinterpret_cast<std::uintptr_t>(a.lo) || p >= reinterpret_cast<std::uintptr_t>(a.hi))
         return false;
     const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(a.lo)) / gran);
     const std::uint32_t w = g >> 5, bit = 1u << (g & 31);
@@ -848,12 +855,42 @@ SNAKEHEAD_GC_INLINE void trace_object(Object *o, Tracer &t) noexcept
     }
 }
 
-/* the current arena's mark stack emptied (a trace may push onto any arena's) */
+/* The current arena's mark stack emptied (a trace may push onto any arena's). A long list goes on in pieces, with what each
+   holds traced before the next: whole, one of more elements than the stack has room for overflowed it, after which every
+   marked block is traced again. So do lists within lists, to a depth. */
 void pop_all(Tracer &t) noexcept
 {
-    while (A->stack_n > 0) {
-        Object *cell = A->stack[--A->stack_n];
-        trace_object(header_of(gidx(cell)), t);
+    constexpr std::uint32_t depth = 6;
+    struct Partway {
+        Object *o;
+        std::size_t next;      /* the element it goes on from */
+        std::uint32_t before;  /* the stack's height below what it holds */
+    } part[depth];
+    std::uint32_t parts = 0, below = 0;
+    for (;;) {
+        Object *o = nullptr;
+        std::size_t from = 0;
+        while (A->stack_n > below) {
+            o = header_of(gidx(A->stack[--A->stack_n]));
+            if (o->type != nullptr && o->type->trace_range != nullptr && parts < depth)
+                break;
+            trace_object(o, t);
+            o = nullptr;
+        }
+        if (o == nullptr) {
+            if (parts == 0)
+                return;
+            o = part[--parts].o;
+            from = part[parts].next;
+            below = part[parts].before;
+        }
+        /* (half of the room: what a list in it holds has room as well) */
+        const std::uint32_t before = A->stack_n;
+        const std::size_t next = o->type->trace_range(o, t, from, (mark_stack_cap - before) / 2 + 1);
+        if (next != trace_done) {
+            part[parts++] = Partway{o, next, below};
+            below = before;
+        }
     }
 }
 
@@ -895,7 +932,7 @@ void drain(Tracer &t) noexcept
 #endif
             for (std::uint32_t g = from; g < A->ngran; g = next_start(g + 1)) {
                 if (btest(A->alloc, g) && btest(A->mark, g)) {
-                    trace_object(header_of(g), t);
+                    A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(g));   /* (it is empty) */
                     pop_all(t);
                 }
             }
@@ -1442,7 +1479,7 @@ bool in_block(std::uintptr_t p) noexcept
 #if defined(SNAKEHEAD_GC_MINI_STEPS)
 std::uint64_t work_done = 0, work_last = 0;   /* of this mark so far, and of the last whole one */
 void begin_sweep() noexcept;
-void verify_mark(Tracer &t) noexcept;
+void verify_mark(Tracer &t, const void *sp) noexcept;
 /* A step's part of the work: the references traced and the objects popped, and the free runs made. Together with
    the arenas' size it decides how long a step is. */
 #ifndef SNAKEHEAD_GC_MINI_STEP_WORK
@@ -1498,7 +1535,7 @@ void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_st
     if (fresh)
         work_last = t.marks() + live_objects;   /* (what the next one by steps has to expect) */
     else if (test_mode)
-        verify_mark(t);
+        verify_mark(t, sp);
 #endif
     /* objects whose type keeps them, unreached: handed over (Type::keep) */
     for (std::size_t i = 0; i < rescans.n; i++) {
@@ -1644,7 +1681,7 @@ bool mark_some(Tracer &t, std::uint64_t most) noexcept
 
 /* In test mode a mark made by steps is checked by a whole one: a block that this one marks and that one did not is an
    object the barrier missed. */
-void verify_mark([[maybe_unused]] Tracer &t) noexcept
+void verify_mark([[maybe_unused]] Tracer &t, [[maybe_unused]] const void *sp) noexcept
 {
 #if defined(SNAKEHEAD_GC_MINI_HOST)
     std::uint32_t *was[max_arenas];
@@ -1665,6 +1702,10 @@ void verify_mark([[maybe_unused]] Tracer &t) noexcept
     for (std::size_t i = 0; i < ntracers; i++)
         tracers[i].fn(t, tracers[i].data);
     drain(t);
+    if (!roots_known) {
+        scan_host_ranges(sp);
+        drain(t);
+    }
     for (std::uint32_t i = 0; i < narenas; i++) {
         InArena in(&arenas[i]);
         for (std::uint32_t g = next_live(0); g < A->ngran; g = next_live(g + 1))
@@ -1797,8 +1838,10 @@ void pace() noexcept
         const std::uint64_t each = (fig.arena_bytes - fig.live_bytes) / 16 * SNAKEHEAD_GC_MINI_STEP_RUNS / (runs_last + 1);
         step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
     } else if (detail::current->state.marking) {
-        const std::uint64_t each = usable_room() * SNAKEHEAD_GC_MINI_STEP_WORK / work_ahead();
-        step_bytes = each < 16 ? 16 : each > 4096 ? 4096 : each;
+        /* (what is allocated beside the mark is marked too, a unit for every 12 bytes or so: at 576 bytes a step the mark
+           would never end, and it is the shorter the smaller they are) */
+        const std::uint64_t room = usable_room(), each = room * SNAKEHEAD_GC_MINI_STEP_WORK / (work_ahead() + room / 12);
+        step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
     }
     next_step_at = since_mark + step_bytes;
 }
@@ -2043,7 +2086,7 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
         if (p == nullptr)
 #endif
         collect_locked();
-#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW) || defined(SNAKEHEAD_MCU)
         if (!large && crowded())
             grow(n, large);
 #endif
@@ -2417,6 +2460,10 @@ Status collect_step() noexcept
     if (detail::current->state.sweeping) {
         sweep_some(test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_RUNS * steps_due());
     } else if (!s.marking) {
+#if defined(SNAKEHEAD_MCU)
+        if (crowded())
+            grow(min_gran, false);
+#endif
         /* the mark begins: from the roots, which its end reads again */
         live_objects = 0;
         work_done = 0;

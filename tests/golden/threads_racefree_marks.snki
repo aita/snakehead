@@ -29,7 +29,7 @@ class Store: heap
   def __init__(k: int) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError; may allocate; escapes k
 def churn(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def counter(start: int) -> Callable[[], int]: may raise RecursionError; may allocate; escapes start
-def change(s: Store, i: int, k: int) -> int: may raise IndexError, ZeroDivisionError, RecursionError, KeyError, ValueError, KeyboardInterrupt; may allocate
+def change(s: Store, i: int, k: int) -> int: may raise IndexError, ZeroDivisionError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
 def work(k: int, bad: list[int]) -> None: may raise IndexError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, ValueError; may allocate
 def main() -> None: may raise IndexError, KeyboardInterrupt, RuntimeError, RecursionError, ZeroDivisionError, KeyError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate

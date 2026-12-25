@@ -56,9 +56,7 @@ template <class T> Int Box<T>::hash_()
 {
     SNK_DEF("__hash__", 6, Int);
 
-    // L7: return hash(self.x)
-    Int tmp_1 = py::hash_param(this->x);  SNK_CHECK(7);
-    return tmp_1;
+    return py::hash_param(this->x);
 }
 
 // L9: def code(self) -> int:
@@ -66,9 +64,7 @@ template <class T> Int Box<T>::code()
 {
     SNK_DEF("code", 9, Int);
 
-    // L10: return hash(self.x)
-    Int tmp_1 = py::hash_param(this->x);  SNK_CHECK(10);
-    return tmp_1;
+    return py::hash_param(this->x);
 }
 
 template <class T> void Box<T>::trace_fields(py::Tracer& t) const

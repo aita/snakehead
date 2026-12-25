@@ -68,9 +68,9 @@ give_deeper: noraise; noalloc
 shares_by_field: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 108 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 shares_by_call: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 122 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 shares_by_start: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate: line 133 allocates a list
-clear_slowly: may raise IndexError, KeyError, ValueError; noalloc
+clear_slowly: may raise IndexError, KeyError; noalloc
 shares_by_closure: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate: line 155 makes a function value, which allocates
-tables: may raise KeyError, IndexError, ValueError; may allocate: line 177 makes an int that has no range (`d.get(i % 50, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+tables: may raise KeyError, IndexError; may allocate: line 177 makes an int that has no range (`d.get(i % 50, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 fill: noraise; may allocate: line 197 stores into a dict, which can allocate
 shares_a_dict: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 206 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 take_out: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 216 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
@@ -81,4 +81,4 @@ with_drain: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowEr
 main: may raise IndexError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate: line 257 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise IndexError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate: line 256 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-drain (line 155): may raise IndexError, KeyError, ValueError; noalloc
+drain (line 155): may raise IndexError, KeyError; noalloc

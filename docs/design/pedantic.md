@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
-Status: **decided**, 2026-12-09, and the tag `untyped` (section 2.7) on 2026-12-25; a part of 0.4. Steps 1 to
-4 are built; section 7 is the order of the steps.
+Status: **decided**, 2026-12-09, and the tags `untyped` and `unchecked-any` (sections 2.7 and 2.8) on 2026-12-25; a part of 0.4.
+Steps 1 to 4 are built, but for 3b; section 7 is the order of the steps.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md
@@ -219,11 +219,41 @@ such code asks for, so nothing is said by default. For a program that means to h
   `Any`, or holds items that are (`list[Any]`), at the place it is bound, with the cause: the operation or the call
   that left it open (what `check --dynamic --show-inferred` knows). One report for a cause, with the number
   of names that follow from it, not one for each name.
-- **What is not:** an `Any` that the program wrote itself (D8 stays "not now"), the modules of `stdlib/` and installed
+- **What is not:** an `Any` that the program wrote itself (its declaration is fine, D8 stays "not now"; its use is 2.8's), the modules of `stdlib/` and installed
   packages, and a function that nothing calls (`never-called` has it).
 - **The escape** (R1): a hint, `x: Any` too, or `# snakehead: ignore[untyped]` on the line.
 - In typed code nothing changes: a name whose type is not found is an error there without any option.
 - R3 holds: the option changes no generated code and no inference.
+
+### 2.8 A written `Any` is read back before it is used: `unchecked-any`
+
+**[Decided]** (2026-12-25) Under `--pedantic` a program may declare an `Any`, and may do nothing with its value
+before it has said which type it is. Typed code has that rule always ([docs/types.md](../types.md), "Any"); this is
+the same rule for dynamic code, with the same checks and the same texts. The tag is **`unchecked-any`**: off by
+default, as dynamic code asks for the looking up, and `--unchecked-any-warnings=error|warn|off` sets it alone.
+
+```python
+def port(config: Any) -> int:          # the declaration: fine
+    return config["port"] + 1          # an error: indexing, then arithmetic
+    n: int = config                    # an error: an Any where an int is expected
+
+def port(config: Any) -> int:
+    if not isinstance(config, dict):
+        raise TypeError("a table is expected")
+    return narrow(int, config["port"]) + 1     # snakehead.types.narrow: TypeError where it is not one
+```
+
+- **Refused** on a value whose type is `Any`: an attribute, a call, an index, an operator and a comparison, a loop, a
+  condition, printing or formatting it, and passing, returning or storing it where another type is expected.
+- **Allowed:** binding it to a name, passing it on as an `Any`, putting it in a container of them, `is None`, and what
+  tells its type: `isinstance()`, a `match`'s class pattern, `narrow(T, x)`.
+- **`typing.cast` is no way out**: it checks nothing under CPython, so a wrong one could not be found (SPEC.md 3.1). The
+  message names `isinstance()` and `narrow()`.
+- **Every `Any` counts that reaches an operation**: a parameter's, a library function's (`json.loads`), an item of a
+  `dict[str, Any]`. For one that inference left open, `untyped` has reported the cause already, so its uses are not
+  reported again. With both tags a program holds no operation that is looked up while it runs, apart from what an ignore
+  comment lets through.
+- **Not reported:** `stdlib/` and installed packages. **The escape:** `# snakehead: ignore[unchecked-any]` on the line.
 
 ## 3. The never-called unannotated function
 
@@ -275,6 +305,7 @@ same tag, as "functions nothing calls".
 | `unused` | C2, C3, C4, C10 | warn | yes |
 | `unused-ignore` | C8 | off | yes |
 | `untyped` | 2.7 | off | yes |
+| `unchecked-any` | 2.8 | off | yes |
 | `never-called` | C7, C6 | warn | no |
 | `late-binding` | B11, B13 | warn | no |
 
@@ -331,7 +362,7 @@ same tag, as "functions nothing calls".
 
 ## 7. Implementation plan
 
-0.4 takes steps 1 to 4, 3a among them; the rest follows as there is room, each by itself.
+0.4 takes steps 1 to 4, 3a and 3b among them; the rest follows as there is room, each by itself.
 
 Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates COMPILER.md
 "Warnings" and the SPEC.md lines it touches, and the tests of section 6.
@@ -342,6 +373,7 @@ Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates
 | 2 | (built) **B16**: a method defined twice in a class is a compile error | S | — |
 | 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
 | 3a | (built) **`untyped`** (2.7) | M | 3 |
+| 3b | **`unchecked-any`** (2.8) | S to M | 3, 3a |
 | 4 | (built, but for C6) **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
 | 5 | **`unused-value`** (B1, B2, B3): the statement's type and `Levels` in `Check` | S | 3 |
 | 6 | **`unreachable`** (C1 from `Defassign`; A8 handler order) | M | 3 |

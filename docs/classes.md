@@ -270,9 +270,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - Hashing: a dataclass with `eq` and `frozen` (or `unsafe_hash=True`) and no `__hash__` of
     its own hashes the fields `__eq__` compares (or those with `hash=True`) as CPython's tuple
     of them would agree: it is a dict key and set element (`hash_key` beside the class calls
-    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, strs,
-    bools, Enums, objects hashable themselves, or unions and tuples of those; a float field is rejected yet (CPython finds
-    a nan only as the same object). An explicit `__hash__` with `unsafe_hash=True` is
+    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, floats, strs,
+    bools, Enums, objects hashable themselves, or unions and tuples of those. An explicit `__hash__` with `unsafe_hash=True` is
     CPython's TypeError.
   - `replace(obj, **changes)` checks the keywords against the fields in `__init__` (a field
     with `init=False` is CPython's ValueError, as is a missing InitVar without a default) and
@@ -393,7 +392,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
   fields, as the `__hash__` `@dataclass(frozen=True)` makes: `hash_key`, `key_equal` (its
-  `eq_`) and `check_key` (a nan field faults, as a nan key does) beside the class, written for
+  `eq_`) beside the class, written for
   the classes some key or element type reaches (`cls.hashed`).
 - `__str__`, `__repr__` and `__format__` of one's own (`def __str__(self) -> str`,
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`

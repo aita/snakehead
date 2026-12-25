@@ -1906,8 +1906,7 @@ void snk_h_top()
             comp_2.append(py::format("LPT", c_2));
         }
     }
-    frozenset<str> tmp_3 = py::frozenset_of(tmp_2 + comp_2);  SNK_CHECK(169);
-    ntpath::_reserved_names = py::stored_global<frozenset<str>>(tmp_3);  SNK_CHECK(169);
+    ntpath::_reserved_names = py::stored_global<frozenset<str>>(py::frozenset_of(tmp_2 + comp_2));
 }
 
 // The module's initialisation (../../stdlib/ntpath.py's top): it runs once, at the first import of

@@ -66,7 +66,7 @@ str N::repr_() const
 // (the __eq__ @dataclass generates)
 bool N::eq_(const N* other) const
 {
-    return this == other || a == other->a && py::py_eq(t, other->t);
+    return this == other || a == other->a && py::item_eq(t, other->t);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -93,7 +93,8 @@ str D::repr_() const
 // (== of dicts: the same keys, with equal values)
 bool D::eq_(const D* other) const
 {
-    return this == other || keys_.same_keys(other->keys_) && t == other->t && n == other->n;
+    return this == other || keys_.same_keys(other->keys_) && py::item_eq(t, other->t) &&
+            n == other->n;
 }
 
 // L36: def get(self) -> str | Any:

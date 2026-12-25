@@ -1699,7 +1699,7 @@ struct Verifier {
         case FORLT: case FORGT: goes(std::int64_t{next} + static_cast<std::int32_t>(w)); break;
         case CALL: case FUNC: case BIND: (void)function_at(w); break;
         case CALLN: need(w < natives.size(), "a native out of range"); break;
-        case EQT: (void)type_of_word(w & 0x7fffffffu); break;
+        case EQT: (void)type_of_word(w & 0x3fffffffu); break;
         case ORD: (void)type_of_word(w & 0x1fffffffu); break;
         case LFIND: (void)type_of_word(w & 0x3fffffffu); break;
         case LIN: case TOSTR: case REPR: case TRUTH: case ECHO: case BOX: case DYNTO: (void)type_of_word(w); break;
@@ -1971,7 +1971,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         write(a, bool_);
         return true;
     case EQT: {
-        const std::uint32_t t = type_of_word(w & 0x7fffffffu);
+        const std::uint32_t t = type_of_word(w & 0x3fffffffu);
         want_equal(b, t);
         want_equal(c, t);
         write(a, bool_);

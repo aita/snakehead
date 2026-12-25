@@ -335,6 +335,7 @@ struct Key : Object {
 inline std::uint64_t hash_key(Key* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Key* a, Key* b) { return a == b; }
+inline void hashes_by_identity(Key*) {}
 
 // L148: class Member:
 struct Member : Object {
@@ -350,6 +351,7 @@ struct Member : Object {
 inline std::uint64_t hash_key(Member* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Member* a, Member* b) { return a == b; }
+inline void hashes_by_identity(Member*) {}
 
 // L153: class Named(Protocol):
 struct Named : Object {

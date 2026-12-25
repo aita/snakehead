@@ -28,7 +28,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::collections::Counter<str>*) counter_1,
-            (::snk::collections::Counter<str>*) counter_2, (Int) _getitem_1, (str) dumps_1,
+            (::snk::collections::Counter<str>*) counter_2, (str) dumps_1,
             (::snk::collections::Counter<str>*) _add_1, (list<std::pair<str, Int>>) snk_u,
             (::snk::collections::Counter<str>*) _sub_1, (list<std::pair<str, Int>>) snk_u_1);
 
@@ -49,9 +49,9 @@ void snk_h_top()
     counter_with_json::b = py::stored_global<::snk::collections::Counter<str>*>(counter_2);
             SNK_DROP(counter_2); SNK_CHECK(6);
     // L7: print(json.dumps({"a": a["a"]}), sorted((a + b).items()), sorted((a - b).items()))
-    Int _getitem_1 = counter_with_json::a->snk_u_ZuZugetitem_Zu("a");
-            SNK_KEEP(_getitem_1); SNK_CHECK(7);
-    str dumps_1 = ::snk::json::dumps(py::box(dict<str, Any>{{"a", py::box(_getitem_1)}}), false,
+    str dumps_1 = ::snk::json::dumps(
+            py::box(
+            dict<str, Any>{{"a", py::box(counter_with_json::a->snk_u_ZuZugetitem_Zu("a"))}}), false,
             true, true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
             SNK_KEEP(dumps_1); SNK_CHECK_GC(7);
     ::snk::collections::Counter<str>* _add_1 =

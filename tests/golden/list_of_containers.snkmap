@@ -19,72 +19,72 @@ f 55 60 54 __eq__
 67 47 return [1] in xs
 f 64 68 46 among
 71 14 a = [[1], [2, 3], [1]]
-83 15 print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
-90 16 a.remove([1])
-91 17 print(a)
-92 18 d = [{"a": 1}, {"b": 2}]
-95 19 print({"b": 2} in d, d.index({"b": 2}), d.count({}))
-100 20 d.remove({"a": 1})
-101 21 print(d)
-102 22 s = [{1, 2}, {3}]
-105 23 print({3} in s, s.index({3}), s.count({2, 1}))
-110 24 s.remove({3})
-111 25 print(len(s))
-112 26 t = [(1, "a"), (2, "b")]
-115 27 print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
-120 28 t.remove((1, "a"))
-121 29 print(t)
-122 30 o: list[list[int] | None] = [None, [1], None]
-126 31 print(None in o, [1] in o, o.index([1]), o.count(None))
-135 32 o.remove(None)
-136 33 print(o)
-137 34 n = [[[1]], [[2], []]]
-141 35 print([[2], []] in n, n.index([[1]]))
-146 36 k = [[K(1)], [K(2)]]
-150 37 print([K(2)] in k, k.index([K(2)]), k.count([K(1)]))
-157 38 f = [[1.5], [2.5]]
-159 39 print([1.5] in f)
-160 40 tt = ([1], [2])
-162 41 print([2] in tt)
-163 42 dd = {"x": [1]}
-166 43 print([1] in dd.values(), ("x", [1]) in dd.items())
-172 59 tl = [(1, [2]), (3, [4])]
-176 60 print((3, [4]) in tl, tl.index((3, [4])))
-182 61 print(among([2], [1]), among())
-186 62 kk = [[N(1), N(2)], [N(3)]]
-190 63 print([N(3)] in kk, kk.count([N(1), N(2)]))
-196 64 b = [[True], [False]]
-198 65 print([False] in b)
-199 66 u: list[list[int] | str] = ["a", [1]]
-203 67 print(len(u))
-205 68 fz = [frozenset({1}), frozenset({2, 3})]
-210 69 print(frozenset({3, 2}) in fz)
-212 70 x = [[1, 2]]
-214 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
-225 72 try:
-226 73 x.remove([5])
-l 226 227
-229 75 print(e)
-l 228 231
-232 76 try:
-233 77 x.index([5])
-l 233 234
-236 79 print(e)
-l 235 238
-240 83 uv: list[int | list[int]] = [1, [2]]
-245 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
-251 85 ux: int | list[int] = [2]
-253 86 print(ux in uv)
-254 87 ux = 5
-256 88 print(ux in uv, ux not in uv)
-258 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
-266 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
-272 91 uv.remove(uv[1])
-273 92 print(len(uv))
-274 93 one = K(1)
-275 94 uk: list[K | int] = [one, 3, K(1)]
-280 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
-289 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
-296 97 print(ut[1] in ut, ut.index(ut[1]))
-f 72 301 1 <module>
-305 14 a = [[1], [2, 3], [1]]
+82 15 print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
+89 16 a.remove([1])
+90 17 print(a)
+91 18 d = [{"a": 1}, {"b": 2}]
+94 19 print({"b": 2} in d, d.index({"b": 2}), d.count({}))
+99 20 d.remove({"a": 1})
+100 21 print(d)
+101 22 s = [{1, 2}, {3}]
+104 23 print({3} in s, s.index({3}), s.count({2, 1}))
+109 24 s.remove({3})
+110 25 print(len(s))
+111 26 t = [(1, "a"), (2, "b")]
+114 27 print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
+119 28 t.remove((1, "a"))
+120 29 print(t)
+121 30 o: list[list[int] | None] = [None, [1], None]
+125 31 print(None in o, [1] in o, o.index([1]), o.count(None))
+134 32 o.remove(None)
+135 33 print(o)
+136 34 n = [[[1]], [[2], []]]
+140 35 print([[2], []] in n, n.index([[1]]))
+145 36 k = [[K(1)], [K(2)]]
+149 37 print([K(2)] in k, k.index([K(2)]), k.count([K(1)]))
+156 38 f = [[1.5], [2.5]]
+158 39 print([1.5] in f)
+159 40 tt = ([1], [2])
+161 41 print([2] in tt)
+162 42 dd = {"x": [1]}
+165 43 print([1] in dd.values(), ("x", [1]) in dd.items())
+171 59 tl = [(1, [2]), (3, [4])]
+175 60 print((3, [4]) in tl, tl.index((3, [4])))
+181 61 print(among([2], [1]), among())
+185 62 kk = [[N(1), N(2)], [N(3)]]
+189 63 print([N(3)] in kk, kk.count([N(1), N(2)]))
+195 64 b = [[True], [False]]
+197 65 print([False] in b)
+198 66 u: list[list[int] | str] = ["a", [1]]
+202 67 print(len(u))
+203 68 fz = [frozenset({1}), frozenset({2, 3})]
+206 69 print(frozenset({3, 2}) in fz)
+207 70 x = [[1, 2]]
+209 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
+220 72 try:
+221 73 x.remove([5])
+l 221 222
+224 75 print(e)
+l 223 226
+227 76 try:
+228 77 x.index([5])
+l 228 229
+231 79 print(e)
+l 230 233
+235 83 uv: list[int | list[int]] = [1, [2]]
+240 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
+246 85 ux: int | list[int] = [2]
+248 86 print(ux in uv)
+249 87 ux = 5
+251 88 print(ux in uv, ux not in uv)
+253 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
+261 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
+267 91 uv.remove(uv[1])
+268 92 print(len(uv))
+269 93 one = K(1)
+270 94 uk: list[K | int] = [one, 3, K(1)]
+275 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
+284 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+291 97 print(ut[1] in ut, ut.index(ut[1]))
+f 72 296 1 <module>
+300 14 a = [[1], [2, 3], [1]]

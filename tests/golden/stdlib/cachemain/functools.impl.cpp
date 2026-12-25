@@ -61,7 +61,7 @@ str CacheInfo::repr_() const
 bool CacheInfo::eq_(const CacheInfo* other) const
 {
     return this == other || hits == other->hits && misses == other->misses &&
-            py::py_eq(maxsize, other->maxsize) && currsize == other->currsize;
+            py::item_eq(maxsize, other->maxsize) && currsize == other->currsize;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

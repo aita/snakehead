@@ -107,10 +107,7 @@ template <class K, class V> V get_or(dict<K, V> d, K k, V default_)
 {
     SNK_DEF("get_or", 44, V);
 
-    // L45: if k in d:
-    //          return d[k]
-    bool tmp_1 = d.contains(k);  SNK_CHECK(45);
-    if (tmp_1) {
+    if (d.contains(k)) {
         // L46: return d[k]
         V item_1 = py::unfilled<V>();
         SNK_REQUIRE(d.item(k, item_1), 46);

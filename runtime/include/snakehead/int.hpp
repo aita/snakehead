@@ -1459,7 +1459,7 @@ SNAKEHEAD_INLINE int cmp3_u64_float_(std::uint64_t v, double d)
 #if SNAKEHEAD_BIGINT
 namespace detail {
 // a big int against a u64 (or a narrower fixed width) or a float
-inline int cmp3_big_(Int a, std::uint64_t b) { return bigint::compare(a.word(), bigint::from_u64(b)); }
+inline int cmp3_big_(Int a, std::uint64_t b) { return bigint::compare_u64(a.word(), b); }
 inline int cmp3_big_(Int a, double d) { return bigint::compare_double(a.word(), d); }
 }  // namespace detail
 #endif

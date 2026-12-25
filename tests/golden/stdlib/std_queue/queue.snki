@@ -39,7 +39,7 @@ class LifoQueue: heap
   def __init__(maxsize: int) -> None: may allocate; escapes maxsize
   def _qsize() -> int: noalloc
   def _put(item: T) -> None: may allocate; escapes item
-  def _get() -> T: may raise IndexError, KeyError, ValueError; noalloc
+  def _get() -> T: may raise IndexError, KeyError; noalloc
   def task_done() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate
   def join() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError; may allocate
   def qsize() -> int: may raise KeyboardInterrupt, RuntimeError; noalloc

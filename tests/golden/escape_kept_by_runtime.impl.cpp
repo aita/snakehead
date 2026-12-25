@@ -265,7 +265,6 @@ void main()
             dict<K*, Int> tmp_2 = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
                     {py::init(py::make<K>(), 4), 2}};  SNK_KEEP(tmp_2);
             frozenset<K*> tmp_3 = py::frozenset_of(list<K*>{py::init(py::make<K>(), 3)});
-                    SNK_CHECK(78);
             auto held = std::tuple<set<K*>, dict<K*, Int>, frozenset<K*>, list<K*>>{tmp_1, tmp_2,
                     tmp_3, list<K*>{py::init(py::make<K>(), 5), py::init(py::make<K>(), 6)}};
                     SNK_KEEP(held); SNK_DROP(tmp_1, tmp_2);

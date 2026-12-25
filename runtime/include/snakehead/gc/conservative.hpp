@@ -19,4 +19,8 @@ const Object *object_of(std::uintptr_t word) noexcept;
  * `block` (a container's storage, which only its owner traces) has its own words marked as object_of() finds them. */
 void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept;
 
+/* A whole collection asked for by C++ beneath the register VM's loop, whose references the VM has scanned on the
+ * stack; false where none may run. Null until a VM runs. */
+inline constinit bool (*collect_beneath)() = nullptr;
+
 }  // namespace snakehead::gc::conservative

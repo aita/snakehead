@@ -168,8 +168,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Box*) box_1, (Clear*) clear_1, (list<double>) signs_1, (list<double>) signs_2,
             (list<double>) signs_3, (list<double>) signs_4, (list<double>) signs_5,
-            (list<double>) signs_6, (set<double>) tmp_4, (list<double>) signs_7,
-            (frozenset<double>) tmp_5, (frozenset<double>) tmp_6);
+            (list<double>) signs_6, (list<double>) signs_7);
 
     // L9: BOX = Box()
 
@@ -183,15 +182,9 @@ void snk_h_top()
 
     dict_key_changes_table::main();  SNK_CHECK(72);
 
-    // L80: a = {0.0, 1.0}
-    set<double> tmp_1 = set<double>{0.0, 1.0};  SNK_CHECK(80);
-    dict_key_changes_table::a = py::stored_global<set<double>>(tmp_1);  SNK_CHECK(80);
-    // L81: b = {-0.0, 1.0}
-    set<double> tmp_2 = set<double>{-0.0, 1.0};  SNK_CHECK(81);
-    dict_key_changes_table::b = py::stored_global<set<double>>(tmp_2);  SNK_CHECK(81);
-    // L82: c = {-0.0}
-    set<double> tmp_3 = set<double>{-0.0};  SNK_CHECK(82);
-    dict_key_changes_table::c = py::stored_global<set<double>>(tmp_3);  SNK_CHECK(82);
+    dict_key_changes_table::a = py::stored_global<set<double>>(set<double>{0.0, 1.0});
+    dict_key_changes_table::b = py::stored_global<set<double>>(set<double>{-0.0, 1.0});
+    dict_key_changes_table::c = py::stored_global<set<double>>(set<double>{-0.0});
     // L83: print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c |
     //         a), signs(a - {1.0}))
     list<double> signs_1 = dict_key_changes_table::signs(
@@ -212,9 +205,8 @@ void snk_h_top()
     list<double> signs_6 = dict_key_changes_table::signs(
             dict_key_changes_table::c | dict_key_changes_table::a);
             SNK_KEEP(signs_6); SNK_CHECK_GC(83);
-    set<double> tmp_4 = set<double>{1.0};  SNK_KEEP(tmp_4); SNK_CHECK(83);
-    list<double> signs_7 = dict_key_changes_table::signs(dict_key_changes_table::a - tmp_4);
-            SNK_KEEP(signs_7); SNK_DROP(tmp_4); SNK_CHECK_GC(83);
+    list<double> signs_7 = dict_key_changes_table::signs(dict_key_changes_table::a -
+            set<double>{1.0});  SNK_KEEP(signs_7); SNK_CHECK_GC(83);
     py::print(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7);
             SNK_DROP(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7); SNK_GC();
     dict_key_changes_table::a &= dict_key_changes_table::c;  SNK_GC();
@@ -222,13 +214,9 @@ void snk_h_top()
     // L85: print(signs(a))
     list<double> signs_8 = dict_key_changes_table::signs(dict_key_changes_table::a);  SNK_CHECK(85);
     py::print(signs_8);  SNK_GC();
-    // L86: f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-    frozenset<double> tmp_5 = py::frozenset_of(list<double>{0.0, 2.0});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(86);
-    frozenset<double> tmp_6 = py::frozenset_of(list<double>{-0.0});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(86);
-    dict_key_changes_table::f = py::stored_global<frozenset<double>>(tmp_5 & tmp_6);
-            SNK_DROP(tmp_5, tmp_6); SNK_GC();
+    dict_key_changes_table::f = py::stored_global<frozenset<double>>(
+            py::frozenset_of(list<double>{0.0, 2.0}) & py::frozenset_of(list<double>{-0.0}));
+            SNK_GC();
     py::print(dict_key_changes_table::f.sorted());  SNK_GC();
 }
 

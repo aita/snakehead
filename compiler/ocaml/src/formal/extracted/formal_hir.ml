@@ -5468,6 +5468,13 @@ let is_eqdata p c =
   | Some m -> m.m_eq
   | None -> false
 
+(** val is_tuple : program -> int -> bool **)
+
+let is_tuple p c =
+  match meta_of p c with
+  | Some m -> m.m_tuple
+  | None -> false
+
 (** val depth : int **)
 
 let depth =
@@ -5557,12 +5564,23 @@ let cmp_mixed p a b =
         | None -> None)
      | _ -> None)
 
+(** val same_nan : value -> value -> bool **)
+
+let same_nan a b =
+  match a with
+  | VFloat x ->
+    (match b with
+     | VFloat y -> (&&) (negb (eqb0 x x)) (negb (eqb0 y y))
+     | _ -> false)
+  | _ -> false
+
 (** val veq : program -> int -> heap -> value -> value -> bool **)
 
 let rec veq p d h a b =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> false)
     (fun d' ->
+    let same0 = fun x y -> (||) (same_nan x y) (veq p d' h x y) in
     let eqs =
       let rec eqs xs ys =
         match xs with
@@ -5572,8 +5590,20 @@ let rec veq p d h a b =
         | x :: xs' ->
           (match ys with
            | [] -> false
-           | y :: ys' -> (&&) (veq p d' h x y) (eqs xs' ys'))
+           | y :: ys' -> (&&) (same0 x y) (eqs xs' ys'))
       in eqs
+    in
+    let fields_eq =
+      let rec fields_eq xs ys =
+        match xs with
+        | [] -> (match ys with
+                 | [] -> true
+                 | _ :: _ -> false)
+        | x :: xs' ->
+          (match ys with
+           | [] -> false
+           | y :: ys' -> (&&) (veq p d' h x y) (fields_eq xs' ys'))
+      in fields_eq
     in
     (match bytes_of h a with
      | Some x ->
@@ -5672,7 +5702,9 @@ let rec veq p d h a b =
                            (match o2 with
                             | OClass c' ->
                               (&&) ((&&) ((=) c c') (is_eqdata p c))
-                                (eqs xs ys)
+                                (if is_tuple p c
+                                 then eqs xs ys
+                                 else fields_eq xs ys)
                             | _ -> false)
                          | None -> false)
                       | OList _ ->
@@ -5692,8 +5724,8 @@ let rec veq p d h a b =
                               (&&) ((=) (length xs) (length ys))
                                 (forallb (fun kv ->
                                   existsb (fun kv' ->
-                                    (&&) (veq p d' h (fst kv) (fst kv'))
-                                      (veq p d' h (snd kv) (snd kv')))
+                                    (&&) (same0 (fst kv) (fst kv'))
+                                      (same0 (snd kv) (snd kv')))
                                     (pairs ys))
                                   (pairs xs))
                             | _ -> false)
@@ -5705,8 +5737,7 @@ let rec veq p d h a b =
                            (match o2 with
                             | OSet ->
                               (&&) ((=) (length xs) (length ys))
-                                (forallb (fun x0 ->
-                                  existsb (veq p d' h x0) ys) xs)
+                                (forallb (fun x0 -> existsb (same0 x0) ys) xs)
                             | _ -> false)
                          | None -> false)
                       | _ -> false)
@@ -5949,7 +5980,10 @@ let rec veq p d h a b =
                         let (o2, ys) = o1 in
                         (match o2 with
                          | OClass c' ->
-                           (&&) ((&&) ((=) c c') (is_eqdata p c)) (eqs xs ys)
+                           (&&) ((&&) ((=) c c') (is_eqdata p c))
+                             (if is_tuple p c
+                              then eqs xs ys
+                              else fields_eq xs ys)
                          | _ -> false)
                       | None -> false)
                    | OList _ ->
@@ -5969,8 +6003,8 @@ let rec veq p d h a b =
                            (&&) ((=) (length xs) (length ys))
                              (forallb (fun kv ->
                                existsb (fun kv' ->
-                                 (&&) (veq p d' h (fst kv) (fst kv'))
-                                   (veq p d' h (snd kv) (snd kv')))
+                                 (&&) (same0 (fst kv) (fst kv'))
+                                   (same0 (snd kv) (snd kv')))
                                  (pairs ys))
                                (pairs xs))
                          | _ -> false)
@@ -5982,7 +6016,7 @@ let rec veq p d h a b =
                         (match o2 with
                          | OSet ->
                            (&&) ((=) (length xs) (length ys))
-                             (forallb (fun x -> existsb (veq p d' h x) ys) xs)
+                             (forallb (fun x -> existsb (same0 x) ys) xs)
                          | _ -> false)
                       | None -> false)
                    | _ -> false)
@@ -6140,6 +6174,11 @@ let rec veq p d h a b =
 let veqd p h a b =
   veq p depth h a b
 
+(** val vsame : program -> heap -> value -> value -> bool **)
+
+let vsame p h a b =
+  (||) (same_nan a b) (veqd p h a b)
+
 (** val vcmp :
     program -> int -> heap -> value -> value -> comparison option **)
 
@@ -6157,7 +6196,9 @@ let rec vcmp p d h a b =
           (match ys with
            | [] -> Some Gt
            | y :: ys' ->
-             if veq p d' h x y then cmps xs' ys' else vcmp p d' h x y)
+             if (||) (same_nan x y) (veq p d' h x y)
+             then cmps xs' ys'
+             else vcmp p d' h x y)
       in cmps
     in
     (match bytes_of h a with
@@ -6727,7 +6768,9 @@ let rec vord p d h op0 a b =
           (match ys with
            | [] -> Some (cmp_holds op0 (Nat.compare (length xs) (length ys)))
            | y :: ys' ->
-             if veq p d' h x y then seq0 xs' ys' else vord p d' h op0 x y)
+             if (||) (same_nan x y) (veq p d' h x y)
+             then seq0 xs' ys'
+             else vord p d' h op0 x y)
       in seq0
     in
     let scalar =
@@ -7101,7 +7144,7 @@ let rec dfind p h k kvs i =
     (match l with
      | [] -> None
      | _ :: r ->
-       if veqd p h k k'
+       if vsame p h k k'
        then Some i
        else dfind p h k r (Stdlib.Int.succ (Stdlib.Int.succ i)))
 
@@ -7215,7 +7258,9 @@ let not_iterable p h v =
 let rec dedup p h acc = function
 | [] -> rev acc
 | x :: r ->
-  if existsb (veqd p h x) acc then dedup p h acc r else dedup p h (x :: acc) r
+  if existsb (vsame p h x) acc
+  then dedup p h acc r
+  else dedup p h (x :: acc) r
 
 (** val grow_size : int -> int -> int -> int **)
 
@@ -7505,7 +7550,7 @@ let rec float_frac p fuel f k =
 
 let hash_float p f =
   if negb (eqb0 f f)
-  then None
+  then Some Big_int_Z.zero_big_int
   else if eqb0 f (div0 (p.rt.float_of_z Big_int_Z.unit_big_int) fzero)
        then Some
               ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
@@ -18437,7 +18482,8 @@ let bin_op p h op0 a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OSet ->
-                               let inn = fun x0 zs -> existsb (veqd p h x0) zs
+                               let inn = fun x0 zs ->
+                                 existsb (vsame p h x0) zs
                                in
                                (match op0 with
                                 | Sub ->
@@ -18510,7 +18556,8 @@ let bin_op p h op0 a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OSet ->
-                               let inn = fun x0 zs -> existsb (veqd p h x0) zs
+                               let inn = fun x0 zs ->
+                                 existsb (vsame p h x0) zs
                                in
                                (match op0 with
                                 | Sub ->
@@ -18569,7 +18616,8 @@ let bin_op p h op0 a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OSet ->
-                               let inn = fun x0 zs -> existsb (veqd p h x0) zs
+                               let inn = fun x0 zs ->
+                                 existsb (vsame p h x0) zs
                                in
                                (match op0 with
                                 | Sub ->
@@ -18628,7 +18676,8 @@ let bin_op p h op0 a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OSet ->
-                               let inn = fun x0 zs -> existsb (veqd p h x0) zs
+                               let inn = fun x0 zs ->
+                                 existsb (vsame p h x0) zs
                                in
                                (match op0 with
                                 | Sub ->
@@ -18683,7 +18732,8 @@ let bin_op p h op0 a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OSet ->
-                               let inn = fun x0 zs -> existsb (veqd p h x0) zs
+                               let inn = fun x0 zs ->
+                                 existsb (vsame p h x0) zs
                                in
                                (match op0 with
                                 | Sub ->
@@ -18823,7 +18873,7 @@ let bin_op p h op0 a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OSet ->
-                            let inn = fun x zs -> existsb (veqd p h x) zs in
+                            let inn = fun x zs -> existsb (vsame p h x) zs in
                             (match op0 with
                              | Sub ->
                                newv h (OSet,
@@ -18893,7 +18943,7 @@ let bin_op p h op0 a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OSet ->
-                            let inn = fun x zs -> existsb (veqd p h x) zs in
+                            let inn = fun x zs -> existsb (vsame p h x) zs in
                             (match op0 with
                              | Sub ->
                                newv h (OSet,
@@ -18949,7 +18999,7 @@ let bin_op p h op0 a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OSet ->
-                            let inn = fun x zs -> existsb (veqd p h x) zs in
+                            let inn = fun x zs -> existsb (vsame p h x) zs in
                             (match op0 with
                              | Sub ->
                                newv h (OSet,
@@ -19005,7 +19055,7 @@ let bin_op p h op0 a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OSet ->
-                            let inn = fun x zs -> existsb (veqd p h x) zs in
+                            let inn = fun x zs -> existsb (vsame p h x) zs in
                             (match op0 with
                              | Sub ->
                                newv h (OSet,
@@ -19057,7 +19107,7 @@ let bin_op p h op0 a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OSet ->
-                            let inn = fun x zs -> existsb (veqd p h x) zs in
+                            let inn = fun x zs -> existsb (vsame p h x) zs in
                             (match op0 with
                              | Sub ->
                                newv h (OSet,
@@ -19193,7 +19243,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19261,7 +19311,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19315,7 +19365,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19369,7 +19419,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19419,7 +19469,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19554,7 +19604,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19622,7 +19672,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19676,7 +19726,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19730,7 +19780,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19780,7 +19830,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19915,7 +19965,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -19983,7 +20033,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20037,7 +20087,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20091,7 +20141,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20141,7 +20191,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20276,7 +20326,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20344,7 +20394,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20398,7 +20448,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20452,7 +20502,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20502,7 +20552,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20637,7 +20687,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20705,7 +20755,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20759,7 +20809,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20813,7 +20863,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20863,7 +20913,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -20998,7 +21048,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21066,7 +21116,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21120,7 +21170,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21174,7 +21224,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21224,7 +21274,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21359,7 +21409,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21427,7 +21477,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21481,7 +21531,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21535,7 +21585,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21585,7 +21635,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21720,7 +21770,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21788,7 +21838,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21842,7 +21892,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21896,7 +21946,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -21946,7 +21996,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22081,7 +22131,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22149,7 +22199,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22203,7 +22253,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22257,7 +22307,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22307,7 +22357,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22442,7 +22492,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22510,7 +22560,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22564,7 +22614,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22618,7 +22668,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -22668,7 +22718,7 @@ let bin_op p h op0 a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OSet ->
-                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         let inn = fun x zs -> existsb (vsame p h x) zs in
                          (match op0 with
                           | Sub ->
                             newv h (OSet,
@@ -24979,7 +25029,7 @@ let del_item p h c k =
 let contains p h x c =
   let generic =
     match items_of h c with
-    | Some xs -> Ok (existsb (veqd p h x) xs)
+    | Some xs -> Ok (existsb (vsame p h x) xs)
     | None ->
       errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -27322,10 +27372,10 @@ let opt_int v dflt =
   | Some n0 -> n0
   | None -> dflt
 
-(** val eval_prim_raw :
+(** val eval_prim :
     program -> prim -> value list -> heap -> (value * heap) outcome **)
 
-let eval_prim_raw p op0 vs h =
+let eval_prim p op0 vs h =
   match op0 with
   | PTuple -> Ok ((VTuple vs), h)
   | PList -> newv h ((OList TNone), vs)
@@ -32354,7 +32404,7 @@ let eval_prim_raw p op0 vs h =
               | Some p0 ->
                 let (p1, xs) = p0 in
                 let (l1, t0) = p1 in
-                (match find (fun ix -> veqd p h (snd ix) x)
+                (match find (fun ix -> vsame p h (snd ix) x)
                          (combine (seq 0 (length xs)) xs) with
                  | Some p2 ->
                    let (i, _) = p2 in
@@ -32688,7 +32738,7 @@ let eval_prim_raw p op0 vs h =
                  | None ->
                    (match items_of h c with
                     | Some xs ->
-                      (match find (fun ix -> veqd p h (snd ix) x)
+                      (match find (fun ix -> vsame p h (snd ix) x)
                                (combine (seq 0 (length xs)) xs) with
                        | Some p0 ->
                          let (i, _) = p0 in Ok ((VInt (Z.of_nat i)), h)
@@ -32985,7 +33035,7 @@ let eval_prim_raw p op0 vs h =
               | None ->
                 (match items_of h c with
                  | Some xs ->
-                   (match find (fun ix -> veqd p h (snd ix) x)
+                   (match find (fun ix -> vsame p h (snd ix) x)
                             (combine (seq 0 (length xs)) xs) with
                     | Some p0 ->
                       let (i, _) = p0 in Ok ((VInt (Z.of_nat i)), h)
@@ -33145,12 +33195,12 @@ let eval_prim_raw p op0 vs h =
                    (match items_of h c with
                     | Some xs ->
                       Ok ((VInt
-                        (Z.of_nat (length (filter (veqd p h x) xs)))), h)
+                        (Z.of_nat (length (filter (vsame p h x) xs)))), h)
                     | None -> Stuck))
               | _ ->
                 (match items_of h c with
                  | Some xs ->
-                   Ok ((VInt (Z.of_nat (length (filter (veqd p h x) xs)))),
+                   Ok ((VInt (Z.of_nat (length (filter (vsame p h x) xs)))),
                      h)
                  | None -> Stuck))
            | _ :: _ -> Stuck)))
@@ -33515,7 +33565,7 @@ let eval_prim_raw p op0 vs h =
               | Some p0 ->
                 let (l1, xs) = p0 in
                 Ok (VNone,
-                (if existsb (veqd p h x) xs
+                (if existsb (vsame p h x) xs
                  then h
                  else put h l1 (OSet, (app xs (x :: [])))))
               | None -> Stuck)
@@ -33533,7 +33583,8 @@ let eval_prim_raw p op0 vs h =
               | Some p0 ->
                 let (l1, xs) = p0 in
                 Ok (VNone,
-                (put h l1 (OSet, (filter (fun y -> negb (veqd p h x y)) xs))))
+                (put h l1 (OSet,
+                  (filter (fun y -> negb (vsame p h x y)) xs))))
               | None -> Stuck)
            | _ :: _ -> Stuck)))
   | PSRemove ->
@@ -33548,10 +33599,10 @@ let eval_prim_raw p op0 vs h =
              (match set_obj h s with
               | Some p0 ->
                 let (l1, xs) = p0 in
-                if existsb (veqd p h x) xs
+                if existsb (vsame p h x) xs
                 then Ok (VNone,
                        (put h l1 (OSet,
-                         (filter (fun y -> negb (veqd p h x y)) xs))))
+                         (filter (fun y -> negb (vsame p h x y)) xs))))
                 else key_error p x h
               | None -> Stuck)
            | _ :: _ -> Stuck)))
@@ -33609,7 +33660,7 @@ let eval_prim_raw p op0 vs h =
                 (match items_of h b with
                  | Some ys ->
                    Ok ((VBool
-                     (forallb (fun x -> existsb (veqd p h x) ys) xs)), h)
+                     (forallb (fun x -> existsb (vsame p h x) ys) xs)), h)
                  | None -> Stuck)
               | None -> Stuck)
            | _ :: _ -> Stuck)))
@@ -33627,7 +33678,7 @@ let eval_prim_raw p op0 vs h =
                 (match items_of h b with
                  | Some ys ->
                    Ok ((VBool
-                     (forallb (fun x -> negb (existsb (veqd p h x) ys)) xs)),
+                     (forallb (fun x -> negb (existsb (vsame p h x) ys)) xs)),
                      h)
                  | None -> Stuck)
               | None -> Stuck)
@@ -34884,369 +34935,6 @@ let eval_prim_raw p op0 vs h =
        (match l with
         | [] -> Ok ((VBool (truth h a)), h)
         | _ :: _ -> Stuck))
-
-(** val key_nan : int -> value -> bool **)
-
-let rec key_nan d v =
-  (fun fO fS n -> if n=0 then fO () else fS (n-1))
-    (fun _ -> false)
-    (fun d' ->
-    match v with
-    | VFloat f -> negb (eqb0 f f)
-    | VTuple xs -> existsb (key_nan d') xs
-    | _ -> false)
-    d
-
-(** val is_keyed : heap -> value -> bool **)
-
-let is_keyed h = function
-| VRef l ->
-  (match oget h l with
-   | Some o ->
-     let (o0, _) = o in
-     (match o0 with
-      | ODict _ -> true
-      | OSet -> true
-      | _ -> false)
-   | None -> false)
-| _ -> false
-
-(** val dict_keys_of : heap -> value -> value list **)
-
-let dict_keys_of h v = match v with
-| VRef l ->
-  (match oget h l with
-   | Some o ->
-     let (o0, xs) = o in
-     (match o0 with
-      | ODict _ -> map fst (pairs xs)
-      | _ -> (match items_of h v with
-              | Some xs0 -> xs0
-              | None -> []))
-   | None -> (match items_of h v with
-              | Some xs -> xs
-              | None -> []))
-| _ -> (match items_of h v with
-        | Some xs -> xs
-        | None -> [])
-
-(** val any_key_nan : value list -> bool **)
-
-let any_key_nan xs =
-  existsb (key_nan depth) xs
-
-(** val nan_key : heap -> prim -> value list -> bool **)
-
-let nan_key h op0 vs =
-  match op0 with
-  | PDict -> any_key_nan (map fst (pairs vs))
-  | PSet -> any_key_nan vs
-  | PGetItem ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PSetItem ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PDelItem ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PContains ->
-    (match vs with
-     | [] -> false
-     | x :: l ->
-       (match l with
-        | [] -> false
-        | c :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h c) (key_nan depth x)
-           | _ :: _ -> false)))
-  | PSetOf ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] ->
-          (match items_of h a with
-           | Some xs -> any_key_nan xs
-           | None -> false)
-        | _ :: _ -> false))
-  | PDGet ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PDPop ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PSetDefault ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PAdd ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PDiscard ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PSRemove ->
-    (match vs with
-     | [] -> false
-     | c :: l ->
-       (match l with
-        | [] -> false
-        | k :: _ -> (&&) (is_keyed h c) (key_nan depth k)))
-  | PUnion ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] -> false
-        | b :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h a) (any_key_nan (dict_keys_of h b))
-           | _ :: _ -> false)))
-  | PInter ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] -> false
-        | b :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h a) (any_key_nan (dict_keys_of h b))
-           | _ :: _ -> false)))
-  | PDiff ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] -> false
-        | b :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h a) (any_key_nan (dict_keys_of h b))
-           | _ :: _ -> false)))
-  | PSymDiff ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] -> false
-        | b :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h a) (any_key_nan (dict_keys_of h b))
-           | _ :: _ -> false)))
-  | PSubset ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] -> false
-        | b :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h a) (any_key_nan (dict_keys_of h b))
-           | _ :: _ -> false)))
-  | PDisjoint ->
-    (match vs with
-     | [] -> false
-     | a :: l ->
-       (match l with
-        | [] -> false
-        | b :: l0 ->
-          (match l0 with
-           | [] -> (&&) (is_keyed h a) (any_key_nan (dict_keys_of h b))
-           | _ :: _ -> false)))
-  | _ -> false
-
-(** val nan_key_error : heap -> 'a1 outcome **)
-
-let nan_key_error h =
-  err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-    (Stdlib.Int.succ 0))))))))))))))))))))))))))))))))))))))))))))))))))
-    (String ((Ascii (true, true, false, false, false, true, true, false)),
-    (String ((Ascii (true, false, false, false, false, true, true, false)),
-    (String ((Ascii (false, true, true, true, false, true, true, false)),
-    (String ((Ascii (false, true, true, true, false, true, true, false)),
-    (String ((Ascii (true, true, true, true, false, true, true, false)),
-    (String ((Ascii (false, false, true, false, true, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, false, true, false, true, true, true, false)),
-    (String ((Ascii (true, true, false, false, true, true, true, false)),
-    (String ((Ascii (true, false, true, false, false, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, false, false, false, false, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (false, true, true, true, false, true, true, false)),
-    (String ((Ascii (true, false, false, false, false, true, true, false)),
-    (String ((Ascii (false, true, true, true, false, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, false, false, false, false, true, true, false)),
-    (String ((Ascii (true, true, false, false, true, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, false, false, false, false, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (false, false, true, false, false, true, true, false)),
-    (String ((Ascii (true, false, false, true, false, true, true, false)),
-    (String ((Ascii (true, true, false, false, false, true, true, false)),
-    (String ((Ascii (false, false, true, false, true, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, true, false, true, false, true, true, false)),
-    (String ((Ascii (true, false, true, false, false, true, true, false)),
-    (String ((Ascii (true, false, false, true, true, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, true, true, true, false, true, true, false)),
-    (String ((Ascii (false, true, false, false, true, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, false, false, false, false, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, true, false, false, true, true, true, false)),
-    (String ((Ascii (true, false, true, false, false, true, true, false)),
-    (String ((Ascii (false, false, true, false, true, true, true, false)),
-    (String ((Ascii (false, false, false, false, false, true, false, false)),
-    (String ((Ascii (true, false, true, false, false, true, true, false)),
-    (String ((Ascii (false, false, true, true, false, true, true, false)),
-    (String ((Ascii (true, false, true, false, false, true, true, false)),
-    (String ((Ascii (true, false, true, true, false, true, true, false)),
-    (String ((Ascii (true, false, true, false, false, true, true, false)),
-    (String ((Ascii (false, true, true, true, false, true, true, false)),
-    (String ((Ascii (false, false, true, false, true, true, true, false)),
-    EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    h
-
-(** val before_nan : value list -> value list **)
-
-let rec before_nan = function
-| [] -> []
-| x :: rest -> if key_nan depth x then [] else x :: (before_nan rest)
-
-(** val eval_prim :
-    program -> prim -> value list -> heap -> (value * heap) outcome **)
-
-let eval_prim p op0 vs h =
-  match op0 with
-  | PUpdate ->
-    (match vs with
-     | [] ->
-       if nan_key h op0 vs then nan_key_error h else eval_prim_raw p op0 vs h
-     | d :: l ->
-       (match l with
-        | [] ->
-          if nan_key h op0 vs
-          then nan_key_error h
-          else eval_prim_raw p op0 vs h
-        | e :: l0 ->
-          (match l0 with
-           | [] ->
-             (match set_obj h d with
-              | Some p0 ->
-                let (l1, xs) = p0 in
-                (match items_of h e with
-                 | Some ys ->
-                   if any_key_nan ys
-                   then nan_key_error
-                          (put h l1 (OSet,
-                            (dedup p h [] (app xs (before_nan ys)))))
-                   else eval_prim_raw p op0 vs h
-                 | None -> eval_prim_raw p op0 vs h)
-              | None -> eval_prim_raw p op0 vs h)
-           | _ :: _ ->
-             if nan_key h op0 vs
-             then nan_key_error h
-             else eval_prim_raw p op0 vs h)))
-  | PHash ->
-    (match vs with
-     | [] ->
-       if nan_key h op0 vs then nan_key_error h else eval_prim_raw p op0 vs h
-     | v :: l ->
-       (match l with
-        | [] ->
-          if key_nan depth v
-          then err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                 (Stdlib.Int.succ
-                 0)))))))))))))))))))))))))))))))))))))))))))))))))) (String
-                 ((Ascii (true, true, false, false, false, true, true,
-                 false)), (String ((Ascii (true, false, false, false, false,
-                 true, true, false)), (String ((Ascii (false, true, true,
-                 true, false, true, true, false)), (String ((Ascii (false,
-                 true, true, true, false, true, true, false)), (String
-                 ((Ascii (true, true, true, true, false, true, true, false)),
-                 (String ((Ascii (false, false, true, false, true, true,
-                 true, false)), (String ((Ascii (false, false, false, false,
-                 false, true, false, false)), (String ((Ascii (false, false,
-                 false, true, false, true, true, false)), (String ((Ascii
-                 (true, false, false, false, false, true, true, false)),
-                 (String ((Ascii (true, true, false, false, true, true, true,
-                 false)), (String ((Ascii (false, false, false, true, false,
-                 true, true, false)), (String ((Ascii (false, false, false,
-                 false, false, true, false, false)), (String ((Ascii (true,
-                 false, false, false, false, true, true, false)), (String
-                 ((Ascii (false, false, false, false, false, true, false,
-                 false)), (String ((Ascii (false, true, true, true, false,
-                 true, true, false)), (String ((Ascii (true, false, false,
-                 false, false, true, true, false)), (String ((Ascii (false,
-                 true, true, true, false, true, true, false)),
-                 EmptyString)))))))))))))))))))))))))))))))))) h
-          else eval_prim_raw p op0 vs h
-        | _ :: _ ->
-          if nan_key h op0 vs
-          then nan_key_error h
-          else eval_prim_raw p op0 vs h))
-  | _ ->
-    if nan_key h op0 vs then nan_key_error h else eval_prim_raw p op0 vs h
 
 (** val method_of : program -> int -> int -> int option **)
 
