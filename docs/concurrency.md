@@ -208,7 +208,7 @@ scheduler (`tests/hosts/tasks`).
 
 `from concurrent.futures import ThreadPoolExecutor` or `import concurrent.futures` (`stdlib/concurrent/futures/`, CPython's
 package with types): calls run by a pool of `threading`'s threads on the program's own heap, so a call may read and
-change what the program has, as any thread does. Not under a host, on WebAssembly, with `--gc mini` or in the register VM,
+change what the program has, as any thread does. Not on WebAssembly, with `--gc mini` or in the register VM,
 as `threading`.
 
 - **What there is**: `ThreadPoolExecutor(max_workers=None, thread_name_prefix="")` with `submit`, `map`, `shutdown(wait=,

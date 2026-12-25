@@ -164,7 +164,7 @@ every heap class
 
 SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
 with no GIL-like lock (T1, T2, T7), and jobs on private heaps that behave
-like sub-interpreters (J1 to J3; concurrency.md). Both are built. A program that imports
+like sub-interpreters (J1 to J3; concurrency.md). Both are built, but for J3. A program that imports
 `threading` is built with `SNAKEHEAD_THREADS`, its runtime included; in any other the generated
 code and the runtime have nothing of what follows. How the threads' side works:
 
@@ -176,7 +176,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **May stop.** A loop's interrupt check is a stopping point, so the effects pass computes which
   functions reach one, and gives those that hold references a frame, also where nothing allocates.
   A function's entry check is not one: its arguments may be in no slot there.
-- **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed; under `--threads=racy`
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3; under `--threads=racy`
   only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
@@ -192,7 +192,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   compute (user classes only): designed with the shared heap.
 - **The collector on the shared heap** (SPEC.md 5.3 T5; `gc/shared.hpp`, "the same cycle, marked
   while the threads run"; docs/design/threads-gc.md): two short stops, and between them pieces of
-  the marking at the threads' safe points. A shared object's trace holds its lock byte. A field's
+  the marking at the threads' safe points. A shared object's trace holds its lock. A field's
   store shades the value it overwrites; an operation that replaces or removes a value shades it
   (`detail::dropping`), one that moves an array's elements down shades those that pass the place its trace
   has come to (`list::moving_down`), one that changes their order has the trace start anew
@@ -210,9 +210,10 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other
-  thread can reach and takes no lock. Promoted objects lock: one byte beside the page's promotion
-  bits; under it no user code, no raise and no other lock
-  but the second of a two-object operation, in address order. Reads take it too in 0.3. The
+  thread can reach and takes no lock. Promoted objects lock: a word of 32 bits with a
+  count of the changes, right after the header in a container and beside the page's promotion bits otherwise; under it no user code, no raise and no other lock
+  but the second of a two-object operation, in address order. `xs[i]`, `len`, a loop's step and a dict's lookup read
+  without it where they can, and while one thread is left nobody takes it (design/threads-gc.md, sections 9 and 10). The
   containers and iterators give values instead of references into their storage (built: Lists,
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
   reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
@@ -243,8 +244,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
   `tests/runtime_test.py --store-entry` builds the runtime's tests with it
   (`tests/runtime/store_entry.cpp`: the containers, and a raw store the cycle counts).
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
-  collector) and the bare-metal one, behind a common API where that helps. Which API and
-  how much code they share are open (C2, C3).
+  collector) and the bare-metal one, behind a common API where that helps. The API and
+  the code they share are SPEC.md 5.3 C2 and C3.
 
 #### The pauses of threads
 
@@ -445,8 +446,8 @@ The corpus gives the same results in every mode (`tests/corpus_test.py`, "All eq
 - **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
   with its frame pushed). A long loop that allocates nothing, in a function with no frame,
   delays a stop-the-world collection by its length, as Go's loops without calls did before Go
-  1.14. Under SPEC.md 5.3 T5's global idle point this does not arise; for the later step it is
-  measured when threads are built.
+  1.14. In a program with threads a loop therefore stops at its interrupt check too
+  ("The pauses of threads", above).
 
 So exact roots by a shadow stack cost a few per cent in the worst case measured (about 2.5%
 time, 4.6% instructions with (1) to (3)) and nothing elsewhere. They are the way taken (SPEC.md 5.3 T5): exact

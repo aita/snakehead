@@ -2,10 +2,11 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided and built**: first (b), the stop at safe points, and
-then (c), the marking while the threads run, which is a part of 0.3; the full stop stays as the
+**Status: built** (checked 2026-12-25). The bound of SPEC.md 5.3 T5 is not measured on 8 cores yet.
+
+Taken was first (b), the stop at safe points, and then (c), the marking while the threads run; the full stop stays as the
 reference (c) is tested against. D2 (b) and D3 (a) were taken with it. SPEC.md 5.3 T5 is the
-decision, section 8 what was built. Sections 1 to 7 are the note as proposed, before any of it
+decision; sections 3 and 8 to 12 say what was built. Sections 1, 2 and 4 to 7 are the note as proposed, before any of it
 was built.
 
 ## 1. The question
@@ -76,7 +77,7 @@ point. Otherwise it can deadlock: `sorted(xs, key=f)` where `f` takes a `Lock` t
 holds. The key function waits for the lock, the lock's owner for the stop to end, and the stop for
 the key function. A withdrawn stop is asked for again after a further part of the live size was
 allocated. A thread that is always unrooted (one that never leaves a host's entry) therefore still
-prevents collection: a host keeps T5's idle point, as 0.2 left hosts.
+prevents collection. The steps a host takes between its calls (`collect_step()`, `collect_within()`) step the shared heap too.
 
 **Locks.** T7's byte locks are never held at a stopping point (no user code, no raise under one), so
 a stopped thread holds none. A `threading.Lock` may be held by a stopped thread; the collecting
@@ -142,7 +143,7 @@ A program without `threading` is compiled as in 0.2.
 
 **What it should cost.** Not measured in this form. The bound is mode `all` of docs/memory.md, a
 frame in every function: time +3.1% on aobench, -0.4% on nbody, +2.9% on interp, and +19.4% on
-bintrees, whose `check` the rule above leaves out. To be measured when built.
+bintrees, whose `check` the rule above leaves out. What threads cost as built is in section 9.
 
 ## 5. What was tried
 
@@ -158,7 +159,7 @@ one more thread is blocked throughout with a shared object as its root.
 - A stop asked for while a thread is blocked unrooted is withdrawn, and works afterwards.
 
 It shows that the shared cycle works across the heaps of stopped threads. It does not cover the
-runtime's side: real frames, thread start and end, T7's locks, jumps.
+runtime's side: real frames, thread start and end, T7's locks, fatal errors.
 
 Measured with the same code (clang, `-O2`, WSL 2 on a 16-thread desktop, 40000 chains a thread,
 two runs, the ranges covering both; the timing harness is not in the tree). A pause runs from the request to the end, sweep included:
@@ -292,8 +293,7 @@ compaction of this one) the address is no identity, and the shared space needs a
 `snakehead::object_identity` (`core.hpp`) is the only door: nothing else takes an address, or asks
 `gc::identity()`, for an object's identity.
 
-**Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A handle to an unpromoted object used on another
-thread (T6). Threads under a host. A call of C from inside a function
+**Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A call of C from inside a function
 that C called: its thread's frames of C hold references in no root, so a stop asked for meanwhile is withdrawn.
 
 **A call of C** (`snakehead.ffi`) is a wait like the runtime's own: `Blocked` around it, with the cdata it is given (and
