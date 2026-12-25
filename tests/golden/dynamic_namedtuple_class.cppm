@@ -175,7 +175,7 @@ inline const snakehead::dyn::Method snk_dyn_Q_methods_[] = {
     {"_make", snk_dyn_Q_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Q*>(o)->_make(a[0]); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Q_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields},
 };
 inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_Q_data_[] = {

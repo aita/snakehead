@@ -1127,8 +1127,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let rest = String.sub text (at + 1) (String.length text - at - 2) in   (* ", more" of f(x, more) *)
       C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ (if rest = "" then [] else [ C.Id (String.sub rest 2 (String.length rest - 2)) ]))
     else C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.to_text t "v"))), cargs)
-  | CForm, DynTo (t, _) ->
+  | CForm, DynTo (t, l) ->
     let f = match t with
+      | TDict (TStr, TAny) when l = LRead -> "to_dict_read"
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
       | TList TAny -> "to_list"
       | TTupleOf TAny -> "to_tuple"

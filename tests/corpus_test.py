@@ -227,7 +227,10 @@ PROGRAMS += [
     ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
     ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
     ("lentlists_changes", "tests/modules/lentlists/changes.py", "tests/modules/lentlists/changes.py", []),
-
+    ("givendicts", "tests/modules/givendicts/givendicts.py", "tests/modules/givendicts/givendicts.py", []),
+    ("givendicts_keys", "tests/modules/givendicts/givendicts_keys.py", "tests/modules/givendicts/givendicts_keys.py", []),
+    ("givendicts_threads", "tests/modules/givendicts/givendicts_threads.py", "tests/modules/givendicts/givendicts_threads.py", []),
+    ("givendicts_raises", "tests/modules/givendicts/givendicts_raises.py", "tests/modules/givendicts/givendicts_raises.py", []),
     ("stdliblists", "tests/modules/stdliblists/stdliblists.py", "tests/modules/stdliblists/stdliblists.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
@@ -676,6 +679,16 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # a dict that typed code took as a dict[str, Any] takes str keys only (docs/differences.md)
+    "givendicts_keys": (
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "True False None 1\nrefused\nrefused\nrefused\nrefused\n{'a': 1, 2: 3}\n",
+        "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
+        "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
+    ),
     # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
     "lentlists_changes": (LENT_CHANGES + "refused: 15\n", LENT_CHANGES + "refused: 0\n"),
     "lentlists_refusals": (

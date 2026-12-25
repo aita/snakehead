@@ -1370,12 +1370,37 @@ template <class K, class V>
 using DictTable = std::conditional_t<plain_key<K>, Table<K, V>, HashedTable<K, V>>;
 }  // namespace detail
 
+namespace detail {
+// Where the dict went that a dict of dynamic code became when typed code took it as a dict[str, Any]
+// (dynamic.cpp, take_strs), or null; of a key type that has such dicts (its `becomes`)
+template <class K>
+struct Successor {};
+template <class K>
+    requires requires { typename K::becomes; }
+struct Successor<K> {
+    Object* now = nullptr;
+    // (by one thread, beside others that ask)
+    std::atomic<Object*>& word() const
+    {
+        static_assert(sizeof(std::atomic<Object*>) == sizeof(Object*));
+        return reinterpret_cast<std::atomic<Object*>&>(const_cast<Object*&>(now));
+    }
+};
+}  // namespace detail
+
 template <class K, class V>
 struct DictObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::DictTable<K, V> table;   // (the first member: detail::container_of)
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
+    SNK_EMPTY_MEMBER detail::Successor<K> successor;
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if constexpr (requires { successor.now; })
+            if (from == 0)
+                t.edge(successor.now);
+        return detail::trace_entries(table.entries, table.index, t, from, max_marks);
+    }
     void trace_fields(Tracer& t) const
     {
         for (const auto& e : table.entries)
@@ -1383,6 +1408,8 @@ struct DictObject : ContainerObject {
                 trace(t, e.key);
                 trace(t, e.value);
             }
+        if constexpr (requires { successor.now; })
+            t.edge(successor.now);
         table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         table.index.trace_buffer(t);
     }
