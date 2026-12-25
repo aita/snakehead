@@ -1155,9 +1155,10 @@ let note_held_texts (bodies : stmt list list) =
     | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
     | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
     | _ -> () in
-  let rec block b = List.iter (iter_stmt (fun s ->
+  (* (iter_stmt visits the comprehensions' statements too) *)
+  let block b = List.iter (iter_stmt (fun s ->
       (match s.s with BaseInit (m, xs, _) when is_exc m.mcls -> List.iter arg xs | _ -> ());
-      List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
+      List.iter (iter_expr made) (stmt_exprs s))) b in
   List.iter block bodies;
   if !logs then List.iter arg !boxed;
   (* (a held class's bases too: it may have its text from one of them) *)
