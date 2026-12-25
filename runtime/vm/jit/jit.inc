@@ -666,6 +666,60 @@ std::uint64_t h_suspend(Word* R, Frame* fr)
 }
 std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
 
+#if defined(SNAKEHEAD_GC_MINI)
+#define SNAKEHEAD_VM_STORES(piece, how) static_cast<void>(piece)
+#else
+#define SNAKEHEAD_VM_STORES(piece, how) (piece).slow = how
+// The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
+// the instruction (an index out of range, a list with no room)
+template <class T>
+std::uint64_t store_at(Word* R, std::uint32_t ins)
+{
+    const Int at = iv(R[opB(ins)]);
+    auto l = list_at<T>(R[opA(ins)].p);
+    if (!at.is_small() || at.value() >= l.size().value() || at.value() < -l.size().value())
+        return 1;
+    l.set(at, from_w<T>(R[opC(ins)]));
+    return 0;
+}
+template <class T>
+std::uint64_t store_append(Word* R, std::uint32_t ins)
+{
+    list_at<T>(R[opA(ins)].p).append(from_w<T>(R[opB(ins)]));
+    return 0;
+}
+std::uint64_t h_store(Word* R, std::uint32_t ins)
+{
+    switch (static_cast<Op>(ins & 0xff)) {
+    case SETF: shade_word(fields_of(R[opA(ins)].p)[opB(ins)] = R[opC(ins)]); return 0;
+    case LSETI: return store_at<Int>(R, ins);
+    case LSETR: return store_at<Object*>(R, ins);
+    case LSET: return store_at<Word>(R, ins);   // (one of Words: the stencil looked)
+    case LAPPENDI: return store_append<Int>(R, ins);
+    case LAPPENDR: return store_append<Object*>(R, ins);
+    case LAPPEND: return store_append<Word>(R, ins);
+    default: return 1;
+    }
+}
+std::uint64_t h_store_item(Word* R, std::uint32_t ins)
+{
+    if (!dyn_setitem_fast(&R[opB(ins)]))
+        return 1;
+    R[opA(ins)].u = 0;
+    return 0;
+}
+std::uint64_t h_store_append(Word* R, std::uint32_t ins)
+{
+    const Word* const x = &R[opB(ins)];
+    list_at<Word>(x[0].p).append(x[1]);   // (one of Words: the stencil looked)
+    R[opA(ins)].u = 0;
+    return 0;
+}
+#if defined(SNAKEHEAD_GC_STRESS)
+std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its safe point)
+#endif
+#endif
+
 // -- one function's compile ---------------------------------------------------------------------------
 
 // A stencil to copy, with what fills its holes
@@ -888,6 +942,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         if (two)
             return false;
         emit(ST_DSETITEM, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE_ITEM);
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -906,6 +961,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         const std::string_view name = const_name(im, w >> 8);
         if (name == "append" && opC(ins) == 2) {
             emit(ST_DAPPEND, pc);   // (a class's own append: the type test leaves)
+            SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE_APPEND);
             wrote_t(a);
             return true;
         }
@@ -1121,6 +1177,7 @@ void Compiler::instruction(std::uint32_t pc)
             emit(now.in_f(c) ? ST_SETFK_F : now.in_t(c) ? ST_SETFK_T : ST_SETFK_M, pc).v[H_OFS] = at + reg(b);
         else
             emit(now.in_f(c) ? ST_SETF_F : now.in_t(c) ? ST_SETF_T : ST_SETF_M, pc).v[H_OFS] = reg(b);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     case LGET: case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
@@ -1128,17 +1185,20 @@ void Compiler::instruction(std::uint32_t pc)
     case LSET: {
         const bool i = now.in_t(b);
         emit(now.in_f(c) ? (i ? ST_LSETW_TF : ST_LSETW_MF) : i ? ST_LSETW_TM : now.in_t(c) ? ST_LSETW_MT : ST_LSETW_MM, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     }
     case LSETI: case LSETR: case LSETF: {
         const bool i = now.in_t(b);
         emit(now.in_f(c) ? (i ? ST_LSET_TF : ST_LSET_MF) : i ? ST_LSET_TM : now.in_t(c) ? ST_LSET_MT : ST_LSET_MM, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     }
     case LSETB: emit(now.in_t(b) ? ST_LSETB_TM : now.in_t(c) ? ST_LSETB_MT : ST_LSETB_MM, pc); break;
-    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); break;
+    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE); break;
     case LAPPENDI: case LAPPENDR: case LAPPENDF:
         emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     case LAPPENDB: emit(ST_LAPPENDB_M, pc); break;
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
@@ -1285,6 +1345,17 @@ bool Compiler::run(FnCode* out)
             case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
             case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;
             case H_left: v = reinterpret_cast<std::uint64_t>(&left); break;
+#if !defined(SNAKEHEAD_GC_MINI)   // (the VM's thread has the first heap, which is near)
+            case H_marking: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
+#if defined(SNAKEHEAD_GC_STRESS)
+            case H_to_step: v = reinterpret_cast<std::uint64_t>(&always_due); break;
+#else
+            case H_to_step: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.to_step); break;
+#endif
+            case H_store: v = reinterpret_cast<std::uint64_t>(&h_store); break;
+            case H_store_item: v = reinterpret_cast<std::uint64_t>(&h_store_item); break;
+            case H_store_append: v = reinterpret_cast<std::uint64_t>(&h_store_append); break;
+#endif
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;
             default: v = p.v[h.sym];
             }

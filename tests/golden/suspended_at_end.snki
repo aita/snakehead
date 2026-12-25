@@ -1,0 +1,14 @@
+snakehead-interface 1
+module suspended_at_end (suspended_at_end.py)
+imports _snakehead_heap
+class Node: heap
+  field n: int
+  field after: Node | None
+  def __init__(n: int, after: Node | None) -> None: noalloc; escapes n, after
+def gen(name: str) -> Iterator[int]: generator; may raise UnicodeEncodeError, RecursionError; noalloc; escapes name
+def chain(n: int) -> Node | None: may raise KeyboardInterrupt, RecursionError; may allocate
+def begin_mark() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def work() -> int: may raise UnicodeEncodeError, RecursionError, StopIteration, ValueError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise UnicodeEncodeError, RecursionError, StopIteration, ValueError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise UnicodeEncodeError, RecursionError, StopIteration, ValueError, KeyboardInterrupt; may allocate
+cpp-interface 765f976844ec0614b383dc85bdd59de8

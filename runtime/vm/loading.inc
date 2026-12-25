@@ -39,7 +39,7 @@ struct ModuleEntry {
         std::uint32_t line;      // that binds it in the module; of a constant its type
     };
     std::vector<Name> names;
-    Word object{};   // (the module's; the collector scans the C heap)
+    Word object{};   // (the module's: trace_modules)
 };
 
 std::vector<ModuleEntry*>& module_entries()
@@ -97,7 +97,7 @@ Word module_object(ModuleEntry* m)
     if (m->object.p == nullptr) {
         Object* o = new_words(module_class, "module", 2, 0);
         const auto at = std::find(module_entries().begin(), module_entries().end(), m) - module_entries().begin();
-        fields_of(o)[1] = box_int(at);
+        shade_word(fields_of(o)[1] = box_int(at));
         m->object = wp(o);
     }
     return m->object;
@@ -203,7 +203,7 @@ void module_setattr(Word w, std::string_view name, Word x)
     if (fields_of(w.p)[0].p == nullptr) {
         dict<str, Word> d;
         d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
-        fields_of(w.p)[0] = wp(d.object());
+        shade_word(fields_of(w.p)[0] = wp(d.object()));
     }
     dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(w.p)[0].p)).set(str(name), x);
 }
@@ -228,13 +228,28 @@ std::vector<std::string> module_names(Word w)
 // -- importing ----------------------------------------------------------------------------------
 
 // sys.path: a list[str], empty until the program adds to it
-Object* search_path()
+Word& search_path_slot()
 {
     static Word* const slot = new Word{};
-    if (slot->p == nullptr)
-        *slot = wp(new_list(K_R));
-    return slot->p;
+    return *slot;
 }
+Object* search_path()
+{
+    Word& slot = search_path_slot();
+    if (slot.p == nullptr)
+        slot = wp(new_list(K_R));
+    return slot.p;
+}
+
+#if !defined(SNAKEHEAD_GC_MINI)
+// What this file holds outside the heap: the modules' objects and sys.path (the mini collector scans the C heap)
+void trace_modules(Tracer& t) noexcept
+{
+    for (const ModuleEntry* m : module_entries())
+        mark_raw(t, m->object);
+    mark_raw(t, search_path_slot());
+}
+#endif
 
 // The file NAME.ENDING on sys.path: its descriptor, or -1 where there is none
 int found_on_path(const std::string& name, const char* ending, std::string* file)

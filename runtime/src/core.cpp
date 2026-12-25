@@ -989,10 +989,11 @@ void detail::close_unreached_generators()
         suspended += 1;
     // (bounded as close_suspended_generators below)
     for (std::size_t budget = 2 * suspended; budget > 0 && stopped() == Fatal::none;) {
+        const bool under_way = snakehead::gc::marking();   // (as in close_all_suspended below)
         const snakehead::gc::Status status = snakehead::gc::collect();
         if (status != snakehead::gc::Status::ok)
             gc_failed(status);
-        if (close_handed_over(budget) == 0)
+        if (close_handed_over(budget) == 0 && !under_way)
             break;
     }
 }
@@ -1027,13 +1028,15 @@ static void close_all_suspended()
     // generator holds waits for the next collection, after its holder was closed.
     while (budget > 0 && stopped() == Fatal::none) {
         const std::uint64_t before = snakehead::gc::stats().collections;
+        // (a mark under way ends in this collection, and keeps what was dropped since it began: another follows)
+        const bool under_way = snakehead::gc::marking();
 #if defined(SNAKEHEAD_GC_MINI)
         scrub_stack();
 #endif
         const snakehead::gc::Status status = snakehead::gc::collect();
         if (status != snakehead::gc::Status::ok)
             gc_failed(status);
-        if (snakehead::gc::stats().collections == before || close_handed_over(budget) == 0)
+        if (snakehead::gc::stats().collections == before || (close_handed_over(budget) == 0 && !under_way))
             break;
     }
     // Then what is still reached (module globals), in the order they were made, as CPython's

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Modules loaded while a program runs (docs/design/loading.md, 3): importlib.import_module on the register VM.
 
-    python tests/loading_test.py [--snakehead EXE] [--shvm EXE] [--sanitize address] [--fuzz N] [--seed S] [--corpus K]
+    python tests/loading_test.py [--snakehead EXE] [--shvm EXE] [--sanitize address] [--gc checked] [--fuzz N] [--seed S]
+        [--corpus K]
 
 - tests/loading/app.py imports the modules of tests/loading/plugins, under CPython from their .py files and on the VM from
   the images `snakehead vm --module` makes: the output is the same.
@@ -456,12 +457,16 @@ def main() -> int:
     ap.add_argument("--fuzz", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--corpus", type=int, default=6)
+    ap.add_argument("--gc", choices=["mini", "checked"], default="mini", help="checked: the desktop's collector, at work at every safe point, each mark "
+                    "checked by a second one (runtime/vm/build.py --gc-stress)")
     a = ap.parse_args()
+    if a.sanitize and a.gc != "mini":
+        ap.error("--sanitize is with the mini collector")
     require_oracle("loading_test")
     shvm = a.shvm
     if shvm is None:
-        out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else "vm-loading")
-        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else []
+        out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else "vm-loading-checked" if a.gc == "checked" else "vm-loading")
+        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ["--gc", "desktop", "--gc-stress"] if a.gc == "checked" else []
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), "--loading", *options], stdout=subprocess.PIPE, text=True)
         if r.returncode != 0:
             return 1
