@@ -1004,11 +1004,12 @@ bool Compiler::run(FnCode* out)
 
 void print_stats()
 {
-    std::fprintf(stderr, "jit: %llu functions, %llu instructions, %zu bytes of code (%llu hot), %.3f ms; %llu by a helper, %llu left to the interpreter\n",
-                 static_cast<unsigned long long>(cache.functions), static_cast<unsigned long long>(cache.instructions), cache.used,
-                 static_cast<unsigned long long>(cache.hot), static_cast<double>(cache.nanoseconds) / 1e6,
-                 static_cast<unsigned long long>(cache.helpers), static_cast<unsigned long long>(cache.exits_static));
-    std::fprintf(stderr, "jit: entered %llu times; left at:", static_cast<unsigned long long>(cache.entered));
+    const auto n = [](std::uint64_t v) { return std::to_string(v); };
+    const std::uint64_t us = cache.nanoseconds / 1000;
+    const std::string part = n(us % 1000);
+    snakehead::write_line(snakehead::Stream::err, "jit: " + n(cache.functions) + " functions, " + n(cache.instructions) + " instructions, " + n(cache.used) + " bytes of code (" + n(cache.hot)
+                          + " hot), " + n(us / 1000) + "." + std::string(3 - part.size(), '0') + part + " ms; " + n(cache.helpers) + " by a helper, " + n(cache.exits_static) + " left to the interpreter");
+    std::string left = "jit: entered " + n(cache.entered) + " times; left at:";
     static const char* const names[] = {
 #define OP(name) #name,
 #include "../opcodes.def"
@@ -1016,8 +1017,8 @@ void print_stats()
     };
     for (int k = 0; k < op_count; k++)
         if (cache.left_at[k] != 0)
-            std::fprintf(stderr, " %s %llu", names[k], static_cast<unsigned long long>(cache.left_at[k]));
-    std::fputc('\n', stderr);
+            left += " " + std::string(names[k]) + " " + n(cache.left_at[k]);
+    snakehead::write_line(snakehead::Stream::err, left);
 }
 
 // Whether a list's block, count and capacity are where the stencils read them
@@ -1052,7 +1053,7 @@ void start()
     }
     const std::vector<unsigned char> constants(std::begin(stencil_rodata), std::end(stencil_rodata));
     if (!layout_ok() || !reserve() || !install(constants)) {
-        std::fputs("shvm: the JIT cannot run here; interpreting\n", stderr);
+        snakehead::write_line(snakehead::Stream::err, "shvm: the JIT cannot run here; interpreting");
         threshold = ~0u;
         return;
     }
