@@ -171,15 +171,15 @@ JH(h_calln)
 JH(h_dget)
 {
     Object* d = R[opB(ins)].p;
-    R[opA(ins)] = is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d))[as_str(R[opC(ins)])]
+    R[opA(ins)] = has_strs(d) ? with_strs(d, [&](auto o) -> Word { return o[as_str(R[opC(ins)])]; })
                                : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[iv(R[opC(ins)])];
     return 0;
 }
 JH(h_dset)
 {
     Object* d = R[opA(ins)].p;
-    if (is_dict_s(d))
-        dict<str, Word>::of_object(static_cast<VDictS*>(d)).set(as_str(R[opB(ins)]), R[opC(ins)]);
+    if (has_strs(d))
+        with_strs(d, [&](auto o) { o.set(as_str(R[opB(ins)]), R[opC(ins)]); });
     else
         dict<Int, Word>::of_object(static_cast<VDictI*>(d)).set(iv(R[opB(ins)]), R[opC(ins)]);
     return 0;
@@ -187,7 +187,7 @@ JH(h_dset)
 JH(h_din)
 {
     Object* d = R[opC(ins)].p;
-    R[opA(ins)] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).contains(as_str(R[opB(ins)]))
+    R[opA(ins)] = wi(has_strs(d) ? with_strs(d, [&](auto o) { return o.contains(as_str(R[opB(ins)])); })
                                   : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).contains(iv(R[opB(ins)])));
     return 0;
 }

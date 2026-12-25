@@ -369,8 +369,20 @@ int range_truth(Object* o)
 
 // -- dicts of dynamic code: any hashable key (AnyKey) ----------------------------------------
 
-bool is_dict_a(Word w) { return any_kind(w) == A_OBJ && w.p->type == &VDictA::gc_type; }
+bool is_dict_a(Word w) { return any_kind(w) == A_OBJ && is_a_dict(w.p); }
 dict<AnyKey, Word> dict_a(Word w) { return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)); }
+
+// A new key of one that typed code takes as its dict[str, Any] is a str
+void check_dict_a_key(const Object* d, Word key)
+{
+    if (is_dict_a_strs(d) && (any_kind(key) != A_OBJ || key.p == nullptr || key.p->type != &StrObject::gc_type))
+        throw_text<TypeError>(std::string("a dict[str, Any] takes str keys, not ") + any_type_name(key));
+}
+void set_dict_a(Object* d, Word key, Word x)
+{
+    check_dict_a_key(d, key);
+    dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).set(AnyKey{key}, x);
+}
 
 std::int64_t py_hash(Word w, const char* as);
 
@@ -387,13 +399,13 @@ std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
 
 int dicts_equal(Object* a, Object* b)
 {
-    auto is_dyn_dict = [](Object* o) { return o->type == &VDictA::gc_type || is_dict_s(o); };
+    auto is_dyn_dict = [](Object* o) { return is_a_dict(o) || is_dict_s(o); };
     if (!is_dyn_dict(a) || !is_dyn_dict(b))
         return -1;
     const CompareDepth depth;
     // each entry of a looked up in b, by the hash a keeps, as CPython's dict_equal
     const auto in = [](Object* d, Word key, const std::int64_t* hash) -> const Word* {
-        if (d->type == &VDictA::gc_type) {
+        if (is_a_dict(d)) {
             const auto& table = static_cast<VDictA*>(d)->table;
             const std::int64_t at = hash != nullptr ? table.find(AnyKey{key}, *hash) : table.find(AnyKey{key});
             return at < 0 ? nullptr : &table.entries[static_cast<std::size_t>(at)].value;
@@ -402,14 +414,14 @@ int dicts_equal(Object* a, Object* b)
             return nullptr;
         return dict<str, Word>::of_object(static_cast<VDictS*>(d)).find(as_str(key));
     };
-    const auto size = [](Object* d) { return d->type == &VDictA::gc_type ? static_cast<VDictA*>(d)->table.used : static_cast<VDictS*>(d)->table.used; };
+    const auto size = [](Object* d) { return is_a_dict(d) ? static_cast<VDictA*>(d)->table.used : static_cast<VDictS*>(d)->table.used; };
     if (size(a) != size(b))
         return 0;
     const auto same = [&](Word key, Word value, const std::int64_t* hash) {
         const Word* other = in(b, key, hash);
         return other != nullptr && any_equal(value, *other);
     };
-    if (a->type == &VDictA::gc_type) {
+    if (is_a_dict(a)) {
         const auto& entries = static_cast<VDictA*>(a)->table.entries;
         for (std::size_t i = 0; i < entries.size(); ++i) {
             const auto e = entries[i];
@@ -1300,6 +1312,7 @@ Word dyn_aslist(Word v);
 
 // An Any word where a value of type t is expected (DYNTO, a parameter of a dynamic call): the
 // typed word, a float taking an int, an Optional taking None. False when it holds another type.
+bool only_read = false;   // whether typed code only reads what is converted (Given::Read)
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
 {
     const TypeDesc& d = im->types[t];
@@ -1362,17 +1375,16 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
             return k == A_OBJ && is_typed_dict(w.p, im, t);
         if (k == A_OBJ && is_dict_s(w.p))
             return true;
+        // a dict of dynamic code whose keys are strs: itself, which takes no other key from then on
         if (!is_dict_a(w))
             return false;
-        // a dict of dynamic code where a dict[str, Any] is expected: a copy, its keys strs
-        dict<str, Word> out_d;
-        out_d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
-        for (auto [key, x] : dict_a(w).items()) {
-            if (any_kind(key.w) != A_OBJ || key.w.p->type != &StrObject::gc_type)
+        if (is_dict_a_strs(w.p))
+            return true;
+        for (auto [key, x] : dict_a(w).items())
+            if (any_kind(key.w) != A_OBJ || key.w.p == nullptr || key.w.p->type != &StrObject::gc_type)
                 return false;
-            out_d.set(as_str(key.w), x);
-        }
-        *out = wp(out_d.object());
+        if (!only_read)
+            w.p->type = dict_a_strs();
         return true;
     }
     case T_CLASS: return k == A_OBJ && is_instance(w.p, im->classrefs[d.a].desc);
@@ -1469,7 +1481,10 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
 Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Given how)
 {
     Word out;
-    if (!dyn_to(w, im, t, &out)) {
+    only_read = how == Given::Read;
+    const bool fits = dyn_to(w, im, t, &out);
+    only_read = false;
+    if (!fits) {
         const std::string expected = type_text(im, t);
         snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, where, expected.c_str(), nullptr, 0,
                                                any_type_name(w));
@@ -2449,7 +2464,7 @@ void dyn_setitem(Word v, Word key, Word x)
         return;
     }
     if (is_dict_a(v)) {
-        dict_a(v).set(AnyKey{key}, x);
+        set_dict_a(v.p, key, x);
         return;
     }
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
@@ -3512,7 +3527,7 @@ Word index_of_value(const Word* args, std::uint32_t n)
 void dict_update(Word d, Word other)
 {
     if (is_dict_w(other)) {
-        if (is_dict_a(other) && is_dict_a(d)) {
+        if (is_dict_a(other) && is_dict_a(d) && (!is_dict_a_strs(d.p) || is_dict_a_strs(other.p))) {
             dict_a(d).update(dict_a(other));   // (by the hashes it keeps)
         } else if (is_dict_a(other)) {
             Object* pairs = dict_a_list(other, 2).p;
@@ -3731,7 +3746,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             }
             if (n == 1 && name == "pop" && l.size() != 0)
                 return l.pop();
-        } else if (v.p->type == &VDictA::gc_type && (n == 2 || n == 3) && name == "get") {
+        } else if (is_a_dict(v.p) && (n == 2 || n == 3) && name == "get") {
             const Word* x = dict_a(v).find(AnyKey{args[1]});
             return x != nullptr ? *x : n == 3 ? args[2] : wp(nullptr);
         }
@@ -4067,7 +4082,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "pop" && (n == 2 || n == 3))
             return n == 3 ? d.pop(AnyKey{args[1]}, args[2]) : d.pop(AnyKey{args[1]});
         if (name == "setdefault" && (n == 2 || n == 3))
-            return d.setdefault(AnyKey{args[1]}, n == 3 ? args[2] : wp(nullptr));
+            return check_dict_a_key(v.p, args[1]), d.setdefault(AnyKey{args[1]}, n == 3 ? args[2] : wp(nullptr));
         if (name == "keys" && n == 1)
             return new_dview(v, 0);
         if (name == "values" && n == 1)

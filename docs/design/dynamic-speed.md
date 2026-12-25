@@ -172,7 +172,14 @@ by copying. A copy that anything else can see is a wrong program. So:
    A list that takes no change has a header type of its own, which each change compares (`list<T>::changing`), and
    no read does. On the C++ path that is 1% of the instructions of the engine of section 9, none of section 9's programs,
    4% of a loop of nothing but `append` and `pop`, and 12% of one of nothing but `xs[i] = k`. The VM tests the type there anyway.
-5. The same for dicts and sets, whose keys keep the hash they have.
+5. **A dict of dynamic code given where a hint says `dict[str, Any]`** becomes that dict: its values are `Any`s on both sides, and
+   dynamic code works on a `dict[str, Any]` as on its own. The C++ path has another table for each: the entries move into a
+   new one, each at its place (an iterator may be under way), and the old object names it as its successor (`take_strs`,
+   `successor_of`), by which the `Any`s that name the old object find it. It is done under the dict's lock; an operation of another
+   thread that came upon the old one, empty, is done again. In the VM typed code works on the object as it is (`with_strs`), whose
+   header type then says that it takes strs only. Typed code that only reads the dict (`LRead`) takes a copy, or the object in
+   the VM, and nothing changes.
+6. Sets are not converted: typed code takes no set of dynamic code.
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 

@@ -2846,12 +2846,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let finish p =
     notes ();
     Syntax.Diag.flush_warnings ~default:source;
-    if Hashtbl.length Types.dynamic_mods > 0 then begin
-      let warned = !Syntax.Diag.warned in
-      !lend p;
-      Syntax.Diag.flush_warnings ~default:source;
-      Syntax.Diag.warned := warned || !Syntax.Diag.warned
-    end;
+    if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     p in
   match go false with
   | p -> finish p

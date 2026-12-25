@@ -280,6 +280,7 @@ list<double> to_list_float(const Any& a);
 list<bool> to_list_bool(const Any& a);
 list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);
+dict<str, Any> to_dict_read(const Any& a);   // (for typed code that only reads it)
 // What an Any holds, as a member of a union in typed code (an int where only a float is one: no)
 template <class T>
 struct AnyTo {   // an object of class T'

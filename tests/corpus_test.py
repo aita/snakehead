@@ -221,6 +221,9 @@ PROGRAMS += [
     # and lists of dynamic code that typed code reads, changes and keeps
     ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
     ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
+    ("givendicts", "tests/modules/givendicts/givendicts.py", "tests/modules/givendicts/givendicts.py", []),
+    ("givendicts_keys", "tests/modules/givendicts/givendicts_keys.py", "tests/modules/givendicts/givendicts_keys.py", []),
+    ("givendicts_threads", "tests/modules/givendicts/givendicts_threads.py", "tests/modules/givendicts/givendicts_threads.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
@@ -639,6 +642,15 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # a dict that typed code took as a dict[str, Any] takes str keys only (docs/differences.md)
+    "givendicts_keys": (
+        "a dict[str, Any] takes str keys, not int\n"
+        "a dict[str, Any] takes str keys, not int\n"
+        "a dict[str, Any] takes str keys, not int\n"
+        "a dict[str, Any] takes str keys, not int\n"
+        "True False None 1\n",
+        "changed\nchanged\nchanged\nTrue False None 2\n",
+    ),
     # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
     "lentlists_refusals": (
         "append typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
