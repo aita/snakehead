@@ -33,13 +33,13 @@ f 227 238 32 scale
 252 34 return self.x * 2
 f 242 253 32 scale
 258 44 def tagged[V](self, v: V, x: T) -> T:
-268 45 print(len([v, v, v]))
-271 46 return x * 3 + self.n
-f 261 272 44 tagged
-273 44 def tagged[V](self, v: V, x: T) -> T:
-281 45 print(len([v, v, v]))
-285 46 return x * 3 + self.n
-f 275 288 44 tagged
+270 45 print(len([v, v, v]))
+273 46 return x * 3 + self.n
+f 261 274 44 tagged
+275 44 def tagged[V](self, v: V, x: T) -> T:
+285 45 print(len([v, v, v]))
+289 46 return x * 3 + self.n
+f 277 292 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
 24 10 self.x: T = x * 2

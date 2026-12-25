@@ -161,7 +161,8 @@ snakehead::fn<Vec(double)> Vec::scaler() const
     static constexpr snakehead::Function fn_{"scaler", "closure_cells.py", 94};
     SNK_FRAME(snakehead::fn<Vec(double)>);
     SNK_ENTER();
-    return lambda_closure_13{*this};
+    const Vec self = *this;
+    return lambda_closure_13{self};
 }
 
 // L97: def dot(self, other: "Vec") -> float:

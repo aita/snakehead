@@ -178,11 +178,15 @@ SNK_SMALL snakehead::str Money::str_() const
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    const Money self = *this;
     // L60: return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str value_1 = snakehead::format("$", snakehead::floordiv(cents, snakehead::Int(100)),
-                                               ".", snakehead::to_str(cents % 100).zfill(2));
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(depth_.context(), const Money, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, self);
+    snakehead::str value_1 = snakehead::format("$",
+                                               snakehead::floordiv(self.cents, snakehead::Int(100)),
+                                               ".", snakehead::to_str(self.cents % 100).zfill(2));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     return value_1;
@@ -195,10 +199,13 @@ SNK_SMALL snakehead::str Money::repr_() const
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    const Money self = *this;
     // L63: return "Money(" + str(self.cents) + ")"
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str value_1 = snakehead::format("Money(", cents, ")");
-    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_ROOTS(depth_.context(), const Money, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, self);
+    snakehead::str value_1 = snakehead::format("Money(", self.cents, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     return value_1;

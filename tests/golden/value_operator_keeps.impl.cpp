@@ -47,8 +47,9 @@ const snakehead::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__",
 snakehead::Int V::operator+(Node* o) const
 {
     snakehead::Unrooted unrooted_;
+    const V self = *this;
     ::snk::value_operator_keeps::KEPT.append(o);
-    return x + o->n;
+    return self.x + o->n;
 }
 
 // L23: def __sub__(self, o: Node) -> Node:

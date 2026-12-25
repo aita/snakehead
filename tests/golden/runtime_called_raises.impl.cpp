@@ -137,12 +137,13 @@ V V::operator+(const V& o) const
     static constexpr snakehead::Function fn_{"__add__", "runtime_called_raises.py", 44};
     SNK_FRAME(V);
     SNK_ENTER();
+    const V self = *this;
     if (o.x < 0) {
         // L46: raise Bad(f"add {o.x}")
         SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("add ", o.x))),
                   46);
     }
-    return {x + o.x};
+    return {self.x + o.x};
 }
 
 void V::trace_fields(snakehead::Tracer& t) const

@@ -145,7 +145,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* super().__init__(...): the base's init_ on self, where the call is (every class with an
        __init__ is made in two phases) *)
     let arr = Array.of_list xs in
-    let pre, cs = seq fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
+    let copies = Semantic.Levels.callee_level (Method bm) = Heap in   (* (Lexpr.may_store) *)
+    let pre, cs = seq ~copies fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
     let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), Array.to_list by_param) in
