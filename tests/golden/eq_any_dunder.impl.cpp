@@ -107,7 +107,7 @@ void Box::init_(Key* k)
 // (the __eq__ @dataclass generates)
 bool Box::eq_(const Box* snk_h_other) const
 {
-    return this == snk_h_other || snakehead::py_eq(k, snk_h_other->k);
+    return this == snk_h_other || snakehead::objects_eq(k, snk_h_other->k);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const

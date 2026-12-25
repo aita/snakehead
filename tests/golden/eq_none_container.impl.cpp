@@ -67,7 +67,7 @@ void H::init_(K* k)
 // (the __eq__ @dataclass generates)
 bool H::eq_(const H* snk_h_other) const
 {
-    return this == snk_h_other || snakehead::py_eq(k, snk_h_other->k);
+    return this == snk_h_other || snakehead::objects_eq(k, snk_h_other->k);
 }
 
 void H::trace_fields(snakehead::Tracer& t) const

@@ -196,8 +196,8 @@ void Pen::init_(Animal* animal, snakehead::Int number)
 // (the __eq__ @dataclass generates)
 bool Pen::eq_(const Pen* snk_h_other) const
 {
-    return this == snk_h_other || snakehead::py_eq(animal,
-                                                   snk_h_other->animal) && number == snk_h_other->number;
+    return this == snk_h_other || snakehead::objects_eq(animal,
+                                                        snk_h_other->animal) && number == snk_h_other->number;
 }
 
 void Pen::trace_fields(snakehead::Tracer& t) const

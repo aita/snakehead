@@ -202,7 +202,7 @@ void Holder::init_(Base* b)
 // (the __eq__ @dataclass generates)
 bool Holder::eq_(const Holder* snk_h_other) const
 {
-    return this == snk_h_other || snakehead::py_eq(b, snk_h_other->b);
+    return this == snk_h_other || snakehead::objects_eq(b, snk_h_other->b);
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const

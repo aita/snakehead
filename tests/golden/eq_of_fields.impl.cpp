@@ -29,7 +29,8 @@ bool Node::eq_(const Node* snk_h_other) const
     snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || v == snk_h_other->v && snakehead::py_eq(next, snk_h_other->next);
+    return this == snk_h_other || v == snk_h_other->v && snakehead::objects_eq(next,
+                                                                               snk_h_other->next);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -189,7 +190,7 @@ snakehead::str L::has(Node* n)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    bool eq_1 = snakehead::py_eq(n, head);
+    bool eq_1 = snakehead::objects_eq(n, head);
     snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -197,7 +198,7 @@ snakehead::str L::has(Node* n)
     snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    bool ne_1 = !snakehead::py_eq(n, head);
+    bool ne_1 = !snakehead::objects_eq(n, head);
     snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -253,13 +254,13 @@ void go(L* l, P* b, P* ob)
     snakehead::print(
             l->p->eq_(b),
             l->p->eq_(l->p), b->eq_(
-            snakehead::line_arg(l->p)), !snakehead::py_eq(
+            snakehead::line_arg(l->p)), !snakehead::objects_eq(
             snakehead::line_arg(l->p), ob), snakehead::py_eq(ob,
             snakehead::line_arg(l->p)), snakehead::py_eq(
-            snakehead::line_arg(l->op), b), snakehead::py_eq(b,
+            snakehead::line_arg(l->op), b), snakehead::objects_eq(b,
             snakehead::line_arg(l->op)), snakehead::py_eq(
             snakehead::line_arg(l->op), ob), snakehead::py_eq(
-            snakehead::line_arg(l->op), l->p), snakehead::py_eq(
+            snakehead::line_arg(l->op), l->p), snakehead::objects_eq(
             snakehead::line_arg(l->p), l->op));
     snakehead::print(l->q->eq_(l->p), l->p->eq_(l->q), l->q->eq_(l->qq), l->qq->eq_(l->q),
                      l->qq->eq_(b));
@@ -340,7 +341,7 @@ void snk_h_top()
         snakehead::shadow::safe_point();
     }
     // L78: print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-    bool eq_1 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::nn->next);
+    bool eq_1 = snakehead::objects_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::nn->next);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
     bool value_1 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n);
@@ -349,7 +350,7 @@ void snk_h_top()
     bool value_2 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n->next);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    bool eq_2 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::n->next);
+    bool eq_2 = snakehead::objects_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::n->next);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
     bool value_3 = ::snk::eq_of_fields::n->next != nullptr;

@@ -44,7 +44,7 @@ bool A::eq_(const A* snk_h_other) const
     if (!recursion_depth_)
         return false;
     return this == snk_h_other || type == snk_h_other->type && (x == snk_h_other->x && snakehead::py_eq(v,
-                                                                                                        snk_h_other->v) && snakehead::py_eq(a, snk_h_other->a));
+                                                                                                        snk_h_other->v) && snakehead::objects_eq(a, snk_h_other->a));
 }
 
 void A::trace_fields(snakehead::Tracer& t) const
@@ -164,7 +164,7 @@ void snk_h_top()
             E* e_1 = snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,
                                             std::monostate>{std::in_place_index<1>}, nullptr);
             E* e_2 = ::snk::eq_with_none_fields::e;
-            bool eq_1 = snakehead::py_eq(e_1, e_2);
+            bool eq_1 = snakehead::objects_eq(e_1, e_2);
             SNK_CHECK(33);
             E* e_3 = ::snk::eq_with_none_fields::e;
             snakehead::shadow::root<8>(snk_roots_, e_3);
@@ -176,7 +176,7 @@ void snk_h_top()
             E* e_4 = snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,
                                             std::monostate>{std::in_place_index<1>}, nullptr);
             E* e_5 = ::snk::eq_with_none_fields::e;
-            bool ne_1 = !snakehead::py_eq(e_4, e_5);
+            bool ne_1 = !snakehead::objects_eq(e_4, e_5);
             SNK_CHECK(33);
             E* e_6 = ::snk::eq_with_none_fields::e;
             bool value_2 = e_6 == nullptr;

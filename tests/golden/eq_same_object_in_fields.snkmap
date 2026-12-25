@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file eq_same_object_in_fields.cppm eq_same_object_in_fields.py
+22 9 class Never:
+37 18 class N(NamedTuple):
+54 23 class Deep(NamedTuple):
+74 29 class F(NamedTuple):
+86 33 class M(NamedTuple):
+104 39 class D:
+121 45 class G:
+137 50 class T:
+154 56 class Maybe:
+171 61 class Declines:
+187 75 class DD:
+203 80 class ND(NamedTuple):
+220 85 class TD(TypedDict):
+file eq_same_object_in_fields.impl.cpp eq_same_object_in_fields.py
+22 10 def __init__(self, x: int) -> None:
+24 11 self.x = x
+28 13 def __eq__(self, other: object) -> bool:
+33 14 print("asked", self.x, end="; ")
+35 15 return False
+f 29 36 13 __eq__
+g 58
+g 86
+g 108
+g 129
+g 156
+g 181
+g 206
+g 232
+251 64 def __init__(self, x: int) -> None:
+253 65 self.x = x
+257 67 def __eq__(self, other: object) -> bool:
+262 70 print("declines", self.x, end="; ")
+264 71 return False
+f 258 265 67 __eq__
+g 288
+g 315
+364 90 def more() -> None:
+380 91 a = Declines(1)
+383 92 print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
+397 93 n = Never(3)
+399 94 maybe: Declines | None = a if len("ab") == 2 else None
+402 95 print(a == maybe, a != maybe, maybe == a)
+458 96 s: TD = {"v": n, "n": 1}
+460 97 t: TD = {"v": n, "n": 1}
+463 98 print(s == t, [s] == [t])
+474 99 print({"k": n} == {"k": n}, {"k": (n, 1)} == {"k": (n, 1)})
+f 365 497 90 more
+500 102 def main() -> None:
+559 103 more()
+562 104 x = Never(9)
+565 105 print(Maybe(x, 1) == Maybe(x, 1), Maybe(None, 1) == Maybe(None, 1))
+576 106 a = Never(1)
+578 107 b = Never(2)
+581 108 print((a, 1) == (a, 1), (a, 1) != (a, 1), (a, 1) == (b, 1), (a, 1) == (a, 2))
+600 109 print(N(a, 1) == N(a, 1), N(a, 1) != N(a, 1), N(a, 1) == N(b, 1), N(a, 1) == N(a, 2))
+618 110 n = N(a, 1)
+622 111 print(n == n, n in [n], [n] == [N(a, 1)], [N(a, 1)].count(n), (n, 2) == (N(a, 1), 2))
+647 112 d = Deep((a, 1), [a], n)
+652 113 print(d == Deep((a, 1), [a], N(a, 1)), d == Deep((b, 1), [a], n), d == Deep((a, 1), [b], n))
+671 114 print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
+682 115 print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
+696 116 e = D(a, 1)
+699 117 g = G(a)
+703 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
+724 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
+739 120 nan = float("nan")
+743 121 print((nan,) == (float("nan"),), F(nan) == F(float("nan")), F(1.0) == F(1.0))
+f 501 757 102 main
+760 124 main()
+f 761 768 1 <module>

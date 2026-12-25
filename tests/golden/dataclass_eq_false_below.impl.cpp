@@ -189,7 +189,7 @@ void snk_h_top()
                                                                                                                         1,
                                                                                                                         1) : nullptr);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::py_eq(::snk::dataclass_eq_false_below::e, ::snk::dataclass_eq_false_below::o),
+    snakehead::print(snakehead::objects_eq(::snk::dataclass_eq_false_below::e, ::snk::dataclass_eq_false_below::o),
                      snakehead::py_eq(::snk::dataclass_eq_false_below::o, ::snk::dataclass_eq_false_below::e),
                      ::snk::dataclass_eq_false_below::o != nullptr);
     snakehead::shadow::safe_point();

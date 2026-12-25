@@ -86,8 +86,8 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, o);
             P* q = ::snk::eq_with_none::getp(snakehead::small(k));
             snakehead::shadow::root<4>(snk_roots_, q);
-            snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a), o == nullptr,
-                             o != nullptr, o == nullptr, !snakehead::py_eq(a, o),
+            snakehead::print(snakehead::objects_eq(a, o), snakehead::py_eq(o, a), o == nullptr,
+                             o != nullptr, o == nullptr, !snakehead::objects_eq(a, o),
                              snakehead::py_eq(o, o));
             snakehead::shadow::root<1>(snk_roots_, a);
             snakehead::shadow::root<3>(snk_roots_, o);

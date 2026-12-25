@@ -58,7 +58,8 @@ void Data::init_(snakehead::Int n, C* next)
 // (the __eq__ @dataclass generates)
 bool Data::eq_(const Data* snk_h_other) const
 {
-    return this == snk_h_other || n == snk_h_other->n && snakehead::py_eq(next, snk_h_other->next);
+    return this == snk_h_other || n == snk_h_other->n && snakehead::objects_eq(next,
+                                                                               snk_h_other->next);
 }
 
 void Data::trace_fields(snakehead::Tracer& t) const

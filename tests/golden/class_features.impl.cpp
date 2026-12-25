@@ -90,7 +90,7 @@ void Bag::init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str,
 bool Bag::eq_(const Bag* snk_h_other) const
 {
     return this == snk_h_other || snakehead::py_eq(items,
-                                                   snk_h_other->items) && snakehead::py_eq(counts, snk_h_other->counts) && snakehead::py_eq(owner, snk_h_other->owner);
+                                                   snk_h_other->items) && snakehead::py_eq(counts, snk_h_other->counts) && snakehead::objects_eq(owner, snk_h_other->owner);
 }
 
 void Bag::trace_fields(snakehead::Tracer& t) const

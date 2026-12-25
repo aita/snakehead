@@ -398,7 +398,7 @@ bool Group::eq_(const Group* snk_h_other) const
     if (!recursion_depth_)
         return false;
     return this == snk_h_other || snakehead::py_eq(members,
-                                                   snk_h_other->members) && snakehead::py_eq(owner, snk_h_other->owner) && snakehead::py_eq(parent, snk_h_other->parent);
+                                                   snk_h_other->members) && snakehead::py_eq(owner, snk_h_other->owner) && snakehead::objects_eq(parent, snk_h_other->parent);
 }
 
 void Group::trace_fields(snakehead::Tracer& t) const

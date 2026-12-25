@@ -59,8 +59,8 @@ bool snk_u_TreeZpNode::eq_(const snk_u_TreeZpNode* snk_h_other) const
     snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || value == snk_h_other->value && snakehead::py_eq(left,
-                                                                                  snk_h_other->left) && snakehead::py_eq(right, snk_h_other->right);
+    return this == snk_h_other || value == snk_h_other->value && snakehead::objects_eq(left,
+                                                                                       snk_h_other->left) && snakehead::objects_eq(right, snk_h_other->right);
 }
 
 // L20: def total(self) -> int:
