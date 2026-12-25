@@ -1,21 +1,17 @@
 snakehead-sourcemap 1
 file dynamic_namedtuple_eq.cppm dynamic_namedtuple_eq.py
 28 7 class R(NamedTuple):
-58 21 class U(NamedTuple):
-85 43 show(lambda: r[2])
-93 44 show(lambda: mk())
-g 134
-135 44 show(lambda: mk())
-g 137
-138 44 show(lambda: mk())
-g 140
-141 44 show(lambda: mk())
-g 143
-144 44 show(lambda: mk())
-g 176
-177 44 show(lambda: mk())
-g 179
-180 44 show(lambda: mk())
+55 21 class U(NamedTuple):
+79 43 show(lambda: r[2])
+87 44 show(lambda: mk())
+g 127
+128 44 show(lambda: mk())
+g 130
+131 44 show(lambda: mk())
+g 133
+134 44 show(lambda: mk())
+g 165
+166 44 show(lambda: mk())
 file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
 33 11 def __eq__(self, o):
 39 12 return isinstance(o, tuple) and self[0] == o[0]
@@ -26,37 +22,33 @@ f 54 61 14 __ne__
 64 17 def __hash__(self):
 70 18 return hash(self[0])
 f 65 74 17 __hash__
-77 7 class R(NamedTuple):
-f 78 92 7 _make
-101 24 def __eq__(self, o):
-103 25 return True
-107 21 class U(NamedTuple):
-f 108 122 21 _make
-125 28 def show(f):
-129 29 try:
-131 30 print(f())
-l 130 133
-135 32 print(type(e).__name__, e)
-l 134 139
-f 126 140 28 show
-142 43 show(lambda: r[2])
-f 143 149 43 <lambda>
-151 44 show(lambda: mk())
-f 152 158 44 <lambda>
-161 35 def main():
-176 36 mk, mu = [R, U]
-182 37 r, u = mk(1), mu(5)
-188 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
-205 39 x, y = r
-209 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
-232 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
-252 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
-264 43 show(lambda: r[2])
-265 44 show(lambda: mk())
-f 162 266 35 main
-269 0 
-276 7 class R(NamedTuple):
-280 21 class U(NamedTuple):
-283 47 main()
-f 270 284 1 <module>
-288 0 
+83 24 def __eq__(self, o):
+85 25 return True
+89 28 def show(f):
+93 29 try:
+95 30 print(f())
+l 94 97
+99 32 print(type(e).__name__, e)
+l 98 102
+f 90 103 28 show
+105 43 show(lambda: r[2])
+f 106 112 43 <lambda>
+114 44 show(lambda: mk())
+f 115 121 44 <lambda>
+124 35 def main():
+139 36 mk, mu = [R, U]
+145 37 r, u = mk(1), mu(5)
+151 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
+169 39 x, y = r
+173 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
+196 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
+216 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
+228 43 show(lambda: r[2])
+229 44 show(lambda: mk())
+f 125 230 35 main
+233 0 
+240 7 class R(NamedTuple):
+244 21 class U(NamedTuple):
+247 47 main()
+f 234 248 1 <module>
+252 0 

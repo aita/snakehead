@@ -1485,15 +1485,11 @@ str TextCalendar::formatmonth(Int theyear, Int themonth, Int w, Int l)
     static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
     Any s = py::dyn::unbound();  SNK_CHECK(403);
     Any week = py::dyn::unbound();  SNK_CHECK(403);
+    w = py::max_of<Int>(2, w);
+    l = py::max_of<Int>(1, l);
             SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, w, l, s, week, (str) value_1,
                     (str) formatweekheader_1, (str) value_2, (list<Any>) monthdays2calendar_1,
                     (Any) _dyn_week_413_8, (str) formatweek_1, (str) value_3);
-    // L406: w = max(2, w)
-    Any tmp_1 = py::dyn::greater(py::box(Int(2)), py::box(w));  SNK_CHECK(406);
-    w = py::dyn::to_int(tmp_1);  SNK_KEEP(w); SNK_CHECK(406);
-    // L407: l = max(1, l)
-    Any tmp_2 = py::dyn::greater(py::box(Int(1)), py::box(l));  SNK_CHECK(407);
-    l = py::dyn::to_int(tmp_2);  SNK_KEEP(l); SNK_CHECK(407);
     // L408: s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
     str formatmonthname_1 = formatmonthname(theyear, themonth,
             py::own::sub<1>(py::own::mul<2>(Int(7), w + 1), Int(1)), true);  SNK_CHECK(408);
@@ -1525,8 +1521,8 @@ str TextCalendar::formatmonth(Int theyear, Int themonth, Int w, Int l)
         s = py::dyn::iadd(s, py::box(value_3));  SNK_KEEP(s); SNK_DROP(value_3); SNK_CHECK(415);
     }
     // L416: return s
-    str tmp_3 = py::dyn::to_str(s);  SNK_CHECK(416);
-    return tmp_3;
+    str tmp_1 = py::dyn::to_str(s);  SNK_CHECK(416);
+    return tmp_1;
 }
 
 // L418: def formatyear(self, theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
@@ -1563,46 +1559,40 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
     Any j = py::dyn::unbound();  SNK_CHECK(419);
     Any weeks = py::dyn::unbound();  SNK_CHECK(419);
     Any cal = py::dyn::unbound();  SNK_CHECK(419);
+    w = py::max_of<Int>(2, w);
+    l = py::max_of<Int>(1, l);
+    c = py::max_of<Int>(2, c);
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (this, theyear, w, l, c, m, colwidth, header, tmp_1, v, a, tmp_2, i, row,
-                    months, names, headers, height, j, weeks, cal, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (str) tmp_6, (Any) snk_u, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (str) value_1, (str) formatweekheader_1,
-                    (list<Any>) yeardays2calendar_1, (Any) counted431_24,
-                    (py::shadow::ErasedWide) held, (Any) tmp_11, (Any) tmp_12, (Any) snk_u_1,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (str) value_2,
-                    (fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)>) _genexpr_435_20, (Any) tmp_17,
-                    (fn<Any()>) tmp_18, (Any) genexpr_435_20, (Int) tmp_19, (str) formatstring_1,
+                    months, names, headers, height, j, weeks, cal, (str) tmp_3, (Any) snk_u,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) value_1,
+                    (str) formatweekheader_1, (list<Any>) yeardays2calendar_1, (Any) counted431_24,
+                    (py::shadow::ErasedWide) held, (Any) tmp_8, (Any) tmp_9, (Any) snk_u_1,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (str) value_2,
+                    (fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)>) _genexpr_435_20, (Any) tmp_14,
+                    (fn<Any()>) tmp_15, (Any) genexpr_435_20, (Int) tmp_16, (str) formatstring_1,
                     (str) value_3, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_439_22,
-                    (Any) tmp_20, (Any) genexpr_439_22, (Int) tmp_21, (str) formatstring_2,
+                    (Any) tmp_17, (Any) genexpr_439_22, (Int) tmp_18, (str) formatstring_2,
                     (str) value_4, (list<Any>) comp, (Any) cal_2, (Iterator<Any>*) generator_1,
-                    (Int) tmp_23, (Int) _dyn_j_445_12_from_1, (Any) tmp_24, (Int) tmp_25,
-                    (Int) _dyn_j_445_12_to_1), ((py::RangeLoop<true>) _dyn_j_445_12_range_1,
-                    (Int) _dyn_j_445_12_big_1, (Any) _dyn_cal_447_16, (Iterator<Any>*) generator_2,
-                    (Int) tmp_27, (str) formatweek_1, (str) formatstring_3, (str) value_5));
-    // L422: w = max(2, w)
-    Any tmp_3 = py::dyn::greater(py::box(Int(2)), py::box(w));  SNK_KEEP(tmp_3); SNK_CHECK(422);
-    w = py::dyn::to_int(tmp_3);  SNK_KEEP(w); SNK_CHECK(422);
-    // L423: l = max(1, l)
-    Any tmp_4 = py::dyn::greater(py::box(Int(1)), py::box(l));  SNK_KEEP(tmp_4); SNK_CHECK(423);
-    l = py::dyn::to_int(tmp_4);  SNK_KEEP(l); SNK_CHECK(423);
-    // L424: c = max(2, c)
-    Any tmp_5 = py::dyn::greater(py::box(Int(2)), py::box(c));  SNK_KEEP(tmp_5); SNK_CHECK(424);
-    c = py::dyn::to_int(tmp_5);  SNK_KEEP(c); SNK_CHECK(424);
+                    (Int) tmp_20, (Int) _dyn_j_445_12_from_1, (Any) tmp_21, (Int) tmp_22,
+                    (Int) _dyn_j_445_12_to_1, (py::RangeLoop<true>) _dyn_j_445_12_range_1,
+                    (Int) _dyn_j_445_12_big_1, (Any) _dyn_cal_447_16),
+                    ((Iterator<Any>*) generator_2, (Int) tmp_24, (str) formatweek_1,
+                    (str) formatstring_3, (str) value_5));
     colwidth->value = py::stored<Any>(colwidth,
             py::box(py::own::sub<1>(py::own::mul<1>(w + 1, Int(7)), Int(1))));
     v = py::box(list<Any>());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(427);
     // L428: a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
-    str tmp_6 = py::to_str(theyear);  SNK_KEEP(tmp_6); SNK_CHECK(428);
-    Any snk_u = py::box(tmp_6);  SNK_KEEP(snk_u);
-    Any tmp_7 = py::dyn::mul(colwidth->value, py::box(m));  SNK_KEEP(tmp_7); SNK_CHECK(428);
-    Any tmp_8 = py::dyn::add(tmp_7, py::box(py::own::mul<2>(c, m - 1)));
-            SNK_KEEP(tmp_8); SNK_CHECK(428);
-    Any tmp_9 = py::dyn::callmethod(site_center_1, snk_u, {tmp_8});
-            SNK_KEEP(tmp_9); SNK_CHECK(428);
-    Any tmp_10 = py::dyn::callmethod(site_rstrip_1, tmp_9, {});  SNK_KEEP(tmp_10); SNK_CHECK(428);
-    py::dyn::call(a, {tmp_10});  SNK_CHECK(428);
+    str tmp_3 = py::to_str(theyear);  SNK_KEEP(tmp_3); SNK_CHECK(428);
+    Any snk_u = py::box(tmp_3);  SNK_KEEP(snk_u);
+    Any tmp_4 = py::dyn::mul(colwidth->value, py::box(m));  SNK_KEEP(tmp_4); SNK_CHECK(428);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::own::mul<2>(c, m - 1)));
+            SNK_KEEP(tmp_5); SNK_CHECK(428);
+    Any tmp_6 = py::dyn::callmethod(site_center_1, snk_u, {tmp_5});
+            SNK_KEEP(tmp_6); SNK_CHECK(428);
+    Any tmp_7 = py::dyn::callmethod(site_rstrip_1, tmp_6, {});  SNK_KEEP(tmp_7); SNK_CHECK(428);
+    py::dyn::call(a, {tmp_7});  SNK_CHECK(428);
     // L429: a('\n'*l)
     str value_1 = str("\n") * l;  SNK_KEEP(value_1); SNK_CHECK(429);
     py::dyn::call(a, {py::box(value_1)});  SNK_CHECK(429);
@@ -1642,14 +1632,14 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         i = _dyn_i_431_8;  SNK_KEEP(i);
         row = _dyn_row_431_8;  SNK_KEEP(row);
         // L433: months = range(m*i+1, min(m*(i+1)+1, 13))
-        Any tmp_11 = py::dyn::mul(py::box(m), i);  SNK_KEEP(tmp_11); SNK_CHECK(433);
-        Any tmp_12 = py::dyn::add(tmp_11, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK(433);
+        Any tmp_8 = py::dyn::mul(py::box(m), i);  SNK_KEEP(tmp_8); SNK_CHECK(433);
+        Any tmp_9 = py::dyn::add(tmp_8, py::box(Int(1)));  SNK_KEEP(tmp_9); SNK_CHECK(433);
         Any snk_u_1 = py::box(m);  SNK_KEEP(snk_u_1);
-        Any tmp_13 = py::dyn::add(i, py::box(Int(1)));  SNK_KEEP(tmp_13); SNK_CHECK(433);
-        Any tmp_14 = py::dyn::mul(snk_u_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(433);
-        Any tmp_15 = py::dyn::add(tmp_14, py::box(Int(1)));  SNK_KEEP(tmp_15); SNK_CHECK(433);
-        Any tmp_16 = py::dyn::lesser(tmp_15, py::box(Int(13)));  SNK_KEEP(tmp_16); SNK_CHECK(433);
-        months = py::dyn::run(py::dyn::Op(49), "range", {tmp_12, tmp_16});
+        Any tmp_10 = py::dyn::add(i, py::box(Int(1)));  SNK_KEEP(tmp_10); SNK_CHECK(433);
+        Any tmp_11 = py::dyn::mul(snk_u_1, tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(433);
+        Any tmp_12 = py::dyn::add(tmp_11, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK(433);
+        Any tmp_13 = py::dyn::lesser(tmp_12, py::box(Int(13)));  SNK_KEEP(tmp_13); SNK_CHECK(433);
+        months = py::dyn::run(py::dyn::Op(49), "range", {tmp_9, tmp_13});
                 SNK_KEEP(months); SNK_CHECK(433);
         // L434: a('\n'*l)
         str value_2 = str("\n") * l;  SNK_KEEP(value_2); SNK_CHECK(434);
@@ -1658,16 +1648,16 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         //                for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)> _genexpr_435_20 = _genexpr_435_20_closure_0{};
                 SNK_KEEP(_genexpr_435_20);
-        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "iter", {months});
-                SNK_KEEP(tmp_17); SNK_CHECK(435);
-        fn<Any()> tmp_18 = lambda_closure_1{colwidth};  SNK_KEEP(tmp_18);
+        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "iter", {months});
+                SNK_KEEP(tmp_14); SNK_CHECK(435);
+        fn<Any()> tmp_15 = lambda_closure_1{colwidth};  SNK_KEEP(tmp_15);
         Any genexpr_435_20 = py::dyn::from_iterator(
-                _genexpr_435_20(tmp_17, tmp_18, py::box(this), py::box(theyear)));
+                _genexpr_435_20(tmp_14, tmp_15, py::box(this), py::box(theyear)));
                 SNK_KEEP(genexpr_435_20);
         names = genexpr_435_20;  SNK_KEEP(names);
         // L437: a(formatstring(names, colwidth, c).rstrip())
-        Int tmp_19 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_19); SNK_CHECK(437);
-        str formatstring_1 = calendar::formatstring(names, tmp_19, c);
+        Int tmp_16 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_16); SNK_CHECK(437);
+        str formatstring_1 = calendar::formatstring(names, tmp_16, c);
                 SNK_KEEP(formatstring_1); SNK_CHECK(437);
         py::dyn::call(a, {py::box(formatstring_1.rstrip())});  SNK_CHECK(437);
         // L438: a('\n'*l)
@@ -1676,14 +1666,14 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         // L439: headers = (header for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_439_22 = _genexpr_439_22_closure_2{};
                 SNK_KEEP(_genexpr_439_22);
-        Any tmp_20 = py::dyn::run(py::dyn::Op(49), "iter", {months});
-                SNK_KEEP(tmp_20); SNK_CHECK(439);
+        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "iter", {months});
+                SNK_KEEP(tmp_17); SNK_CHECK(439);
         Any genexpr_439_22 = py::dyn::from_iterator(
-                _genexpr_439_22(tmp_20, lambda_closure_3{header}));  SNK_KEEP(genexpr_439_22);
+                _genexpr_439_22(tmp_17, lambda_closure_3{header}));  SNK_KEEP(genexpr_439_22);
         headers = genexpr_439_22;  SNK_KEEP(headers);
         // L440: a(formatstring(headers, colwidth, c).rstrip())
-        Int tmp_21 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_21); SNK_CHECK(440);
-        str formatstring_2 = calendar::formatstring(headers, tmp_21, c);
+        Int tmp_18 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_18); SNK_CHECK(440);
+        str formatstring_2 = calendar::formatstring(headers, tmp_18, c);
                 SNK_KEEP(formatstring_2); SNK_CHECK(440);
         py::dyn::call(a, {py::box(formatstring_2.rstrip())});  SNK_CHECK(440);
         // L441: a('\n'*l)
@@ -1698,15 +1688,15 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         SNK_TRY {
             Any cal_2;  SNK_KEEP(cal_2);
 
-            Iterator<Any>* tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
+            Iterator<Any>* tmp_19 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
                     SNK_CHECK(444);
-            Iterator<Any>* generator_1 = tmp_22;  SNK_KEEP(generator_1);
+            Iterator<Any>* generator_1 = tmp_19;  SNK_KEEP(generator_1);
             while (generator_1->next(cal_2)) {  SNK_KEEP(cal_2);
 
                 part_running = true;
 
-                Int tmp_23 = py::dyn::len(cal_2);  SNK_KEEP(tmp_23); SNK_CHECK(444);
-                comp.append(py::box(tmp_23));  SNK_CHECK(444);
+                Int tmp_20 = py::dyn::len(cal_2);  SNK_KEEP(tmp_20); SNK_CHECK(444);
+                comp.append(py::box(tmp_20));  SNK_CHECK(444);
             }
                     SNK_DROP(generator_1, cal_2); SNK_CHECK(444);
         } SNK_EXCEPT(StopIteration, part_stop) {
@@ -1731,9 +1721,9 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         //           a(formatstring(weeks, colwidth, c).rstrip())
         //           a('\n' * l)
         Int _dyn_j_445_12_from_1 = Int(0);  SNK_KEEP(_dyn_j_445_12_from_1);
-        Any tmp_24 = py::box(py::dyn::index_value(height));  SNK_KEEP(tmp_24); SNK_CHECK(445);
-        Int tmp_25 = py::dyn::to_int(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK(445);
-        Int _dyn_j_445_12_to_1 = tmp_25;  SNK_KEEP(_dyn_j_445_12_to_1);
+        Any tmp_21 = py::box(py::dyn::index_value(height));  SNK_KEEP(tmp_21); SNK_CHECK(445);
+        Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(445);
+        Int _dyn_j_445_12_to_1 = tmp_22;  SNK_KEEP(_dyn_j_445_12_to_1);
         std::int64_t _dyn_j_445_12_a_1 = 0;
         std::int64_t _dyn_j_445_12_b_1 = 0;
         bool _dyn_j_445_12_cut_1 = false;
@@ -1755,24 +1745,24 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 //               weeks.append('')
                 //           else:
                 //               weeks.append(self.formatweek(cal[j], w))
-                Iterator<Any>* tmp_26 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
+                Iterator<Any>* tmp_23 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
                         SNK_CHECK(447);
-                Iterator<Any>* generator_2 = tmp_26;  SNK_KEEP(generator_2);
+                Iterator<Any>* generator_2 = tmp_23;  SNK_KEEP(generator_2);
                 while (generator_2->next(_dyn_cal_447_16)) {  SNK_KEEP(_dyn_cal_447_16);
                     cal = _dyn_cal_447_16;  SNK_KEEP(cal);
                     // L448: if j >= len(cal):
                     //           weeks.append('')
                     //       else:
                     //           weeks.append(self.formatweek(cal[j], w))
-                    Int tmp_27 = py::dyn::len(cal);  SNK_KEEP(tmp_27); SNK_CHECK(448);
-                    bool tmp_28 = py::dyn::ge(j, py::box(tmp_27));  SNK_CHECK(448);
-                    if (tmp_28) {
+                    Int tmp_24 = py::dyn::len(cal);  SNK_KEEP(tmp_24); SNK_CHECK(448);
+                    bool tmp_25 = py::dyn::ge(j, py::box(tmp_24));  SNK_CHECK(448);
+                    if (tmp_25) {
                         py::dyn::callmethod(site_append_2, weeks, {py::box(str(""))});
                                 SNK_CHECK(449);
                     } else {
                         // L451: weeks.append(self.formatweek(cal[j], w))
-                        Any tmp_29 = py::dyn::getitem(cal, j);  SNK_CHECK(451);
-                        str formatweek_1 = formatweek(tmp_29, w);
+                        Any tmp_26 = py::dyn::getitem(cal, j);  SNK_CHECK(451);
+                        str formatweek_1 = formatweek(tmp_26, w);
                                 SNK_KEEP(formatweek_1); SNK_CHECK(451);
                         py::dyn::callmethod(site_append_3, weeks, {py::box(formatweek_1)});
                                 SNK_DROP(formatweek_1); SNK_CHECK(451);
@@ -1780,8 +1770,8 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 }
                         SNK_DROP(_dyn_cal_447_16, generator_2); SNK_CHECK(447);
                 // L452: a(formatstring(weeks, colwidth, c).rstrip())
-                Int tmp_30 = py::dyn::to_int(colwidth->value);  SNK_CHECK(452);
-                str formatstring_3 = calendar::formatstring(weeks, tmp_30, c);
+                Int tmp_27 = py::dyn::to_int(colwidth->value);  SNK_CHECK(452);
+                str formatstring_3 = calendar::formatstring(weeks, tmp_27, c);
                         SNK_KEEP(formatstring_3); SNK_CHECK(452);
                 py::dyn::call(a, {py::box(formatstring_3.rstrip())});
                         SNK_DROP(formatstring_3); SNK_CHECK(452);
@@ -1791,18 +1781,18 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
             }
         }
                 SNK_DROP(_genexpr_435_20, _genexpr_439_22, formatstring_1, formatstring_2);
-                SNK_DROP(genexpr_435_20, genexpr_439_22, comp, snk_u_1, tmp_11, tmp_12, tmp_13);
-                SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_20, tmp_24, value_2);
+                SNK_DROP(genexpr_435_20, genexpr_439_22, comp, snk_u_1, tmp_10, tmp_11, tmp_12);
+                SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_17, tmp_21, tmp_8, tmp_9, value_2);
                 SNK_DROP(value_3, value_4);
     }
             SNK_DROP(a, c, cal, colwidth, formatweekheader_1, header, headers, height);
             SNK_DROP(i, j, l, m, months, names, row, snk_u);
-            SNK_DROP(theyear, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, value_1, w, weeks, yeardays2calendar_1);
+            SNK_DROP(theyear, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+            SNK_DROP(value_1, w, weeks, yeardays2calendar_1);
     // L454: return ''.join(v)
-    str tmp_31 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
+    str tmp_28 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(454);
-    return tmp_31;
+    return tmp_28;
 }
 
 // L456: def pryear(self, theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
@@ -2087,38 +2077,36 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
     Any i = py::dyn::unbound();  SNK_CHECK(551);
     Any months = py::dyn::unbound();  SNK_CHECK(551);
     Any m = py::dyn::unbound();  SNK_CHECK(551);
-            SNK_ROOTS_IN(py::ctx(), this, theyear, width, v, a, i, months, m, (Any) tmp_1,
-                    (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5,
-                    (Any) snk_u_2, (Any) tmp_6, (Any) _dyn_i_562_8, (Any) tmp_7,
-                    (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_1, (Any) tmp_9, (Any) tmp_10,
+            SNK_ROOTS_IN(py::ctx(), this, theyear, width, v, a, i, months, m, (Any) snk_u,
+                    (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u_2, (Any) tmp_5, (Any) _dyn_i_562_8, (Any) tmp_6,
+                    (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_1, (Any) tmp_8, (Any) tmp_9,
                     (Any) _dyn_m_566_12, (Iterator<Any>*) generator_2, (str) formatmonth_1);
     v = py::box(list<Any>());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(555);
-    // L556: width = max(width, 1)
-    Any tmp_1 = py::dyn::greater(py::box(width), py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK(556);
-    width = py::dyn::to_int(tmp_1);  SNK_KEEP(width); SNK_CHECK(556);
+    width = py::max_of<Int>(width, 1);  SNK_KEEP(width);
     // L557: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
     //         self.cssclass_year)
     Any snk_u =
             py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
             SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::getattr(site_cssclass_year_1, py::box(this));
-            SNK_KEEP(tmp_2); SNK_CHECK(558);
-    Any tmp_3 = py::dyn::mod(snk_u,
-            py::line_arg(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(558);
-    py::dyn::call(a, {tmp_3});  SNK_CHECK(558);
+    Any tmp_1 = py::dyn::getattr(site_cssclass_year_1, py::box(this));
+            SNK_KEEP(tmp_1); SNK_CHECK(558);
+    Any tmp_2 = py::dyn::mod(snk_u,
+            py::line_arg(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(558);
+    py::dyn::call(a, {tmp_2});  SNK_CHECK(558);
     py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(559);
     // L560: a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
     //           width, self.cssclass_year_head, theyear))
     Any snk_u_1 = py::box(str("<tr><th colspan=\"%d\" class=\"%s\">%s</th></tr>"));
             SNK_KEEP(snk_u_1);
-    Any tmp_4 = py::box(width);  SNK_KEEP(tmp_4);
-    Any tmp_5 = py::dyn::getattr(site_cssclass_year_head_1, py::box(this));
-            SNK_KEEP(tmp_5); SNK_CHECK(561);
-    Any snk_u_2 = py::box(std::tuple<Any, Any, Any>{tmp_4,
-            tmp_5, py::box(theyear)});  SNK_KEEP(snk_u_2);
-    Any tmp_6 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_KEEP(tmp_6); SNK_CHECK(561);
-    py::dyn::call(a, {tmp_6});  SNK_CHECK(561);
+    Any tmp_3 = py::box(width);  SNK_KEEP(tmp_3);
+    Any tmp_4 = py::dyn::getattr(site_cssclass_year_head_1, py::box(this));
+            SNK_KEEP(tmp_4); SNK_CHECK(561);
+    Any snk_u_2 = py::box(std::tuple<Any, Any, Any>{tmp_3,
+            tmp_4, py::box(theyear)});  SNK_KEEP(snk_u_2);
+    Any tmp_5 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_KEEP(tmp_5); SNK_CHECK(561);
+    py::dyn::call(a, {tmp_5});  SNK_CHECK(561);
     Any _dyn_i_562_8;  SNK_KEEP(_dyn_i_562_8);
     // L562: for i in range(JANUARY, JANUARY+12, width):
     //           # months in this row
@@ -2129,18 +2117,18 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
     //               a(self.formatmonth(theyear, m, withyear=False))
     //               a('</td>')
     //           a('</tr>')
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range",
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "range",
             {py::box(calendar::JANUARY), py::box(calendar::JANUARY + 12), py::box(width)});
+            SNK_KEEP(tmp_6); SNK_CHECK(562);
+    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
             SNK_KEEP(tmp_7); SNK_CHECK(562);
-    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
-            SNK_KEEP(tmp_8); SNK_CHECK(562);
-    Iterator<Any>* generator_1 = tmp_8;  SNK_KEEP(generator_1);
+    Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_i_562_8)) {  SNK_KEEP(_dyn_i_562_8);
         i = _dyn_i_562_8;  SNK_KEEP(i);
         // L564: months = range(i, min(i+width, 13))
-        Any tmp_9 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_9); SNK_CHECK(564);
-        Any tmp_10 = py::dyn::lesser(tmp_9, py::box(Int(13)));  SNK_KEEP(tmp_10); SNK_CHECK(564);
-        months = py::dyn::run(py::dyn::Op(49), "range", {i, tmp_10});
+        Any tmp_8 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_8); SNK_CHECK(564);
+        Any tmp_9 = py::dyn::lesser(tmp_8, py::box(Int(13)));  SNK_KEEP(tmp_9); SNK_CHECK(564);
+        months = py::dyn::run(py::dyn::Op(49), "range", {i, tmp_9});
                 SNK_KEEP(months); SNK_CHECK(564);
         py::dyn::call(a, {py::box(str("<tr>"))});  SNK_CHECK(565);
         Any _dyn_m_566_12;  SNK_KEEP(_dyn_m_566_12);
@@ -2148,15 +2136,15 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
         //           a('<td>')
         //           a(self.formatmonth(theyear, m, withyear=False))
         //           a('</td>')
-        Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {months}));
-                SNK_DROP(tmp_10, tmp_9); SNK_CHECK(566);
-        Iterator<Any>* generator_2 = tmp_11;  SNK_KEEP(generator_2);
+        Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {months}));
+                SNK_DROP(tmp_8, tmp_9); SNK_CHECK(566);
+        Iterator<Any>* generator_2 = tmp_10;  SNK_KEEP(generator_2);
         while (generator_2->next(_dyn_m_566_12)) {  SNK_KEEP(_dyn_m_566_12);
             m = _dyn_m_566_12;  SNK_KEEP(m);
             py::dyn::call(a, {py::box(str("<td>"))});  SNK_CHECK(567);
             // L568: a(self.formatmonth(theyear, m, withyear=False))
-            Int tmp_12 = py::dyn::to_int(m);  SNK_CHECK(568);
-            str formatmonth_1 = formatmonth(theyear, tmp_12, false);
+            Int tmp_11 = py::dyn::to_int(m);  SNK_CHECK(568);
+            str formatmonth_1 = formatmonth(theyear, tmp_11, false);
                     SNK_KEEP(formatmonth_1); SNK_CHECK(568);
             py::dyn::call(a, {py::box(formatmonth_1)});  SNK_DROP(formatmonth_1); SNK_CHECK(568);
             py::dyn::call(a, {py::box(str("</td>"))});  SNK_CHECK(569);
@@ -2165,13 +2153,13 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
         py::dyn::call(a, {py::box(str("</tr>"))});  SNK_CHECK(570);
     }
             SNK_DROP(_dyn_i_562_8, generator_1, i, m, months, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(theyear, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, width); SNK_CHECK(562);
+            SNK_DROP(theyear, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(width);
+            SNK_CHECK(562);
     py::dyn::call(a, {py::box(str("</table>"))});  SNK_DROP(a); SNK_CHECK(571);
     // L572: return ''.join(v)
-    str tmp_13 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
+    str tmp_12 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(572);
-    return tmp_13;
+    return tmp_12;
 }
 
 // L574: def formatyearpage(self, theyear: int, width: int = 3, css: str | None = 'calendar.css',

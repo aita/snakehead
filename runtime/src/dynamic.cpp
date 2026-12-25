@@ -6125,6 +6125,16 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         }
         return Any::of_int(int_val(a));
     }
+    if (is("slice_bound")) {   // a bound of a slice of a typed value: (x, the bound where x is None)
+        if (x[0].kind() == Kind::None)
+            return x[1];
+        const Any a = indexed(x[0]);
+        if (raised())
+            return Any();
+        if (!is_intlike(a))
+            return type_error("slice indices must be integers or None or have an __index__ method"), Any();
+        return Any::of_int(int_val(a));
+    }
     if (is("index_of")) {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Any a = need_intlike(x[0]);
         return a.kind() == Kind::Bool ? Any::of_int(int_val(a)) : a;

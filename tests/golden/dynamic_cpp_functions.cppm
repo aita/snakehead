@@ -132,12 +132,11 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L52: lambda:
+// L48: lambda v:
 struct lambda_closure_3 {
-    py::Cell<Any>* p;
-    Any operator()();
+    Any operator()(Any v);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L52: lambda:
@@ -166,6 +165,14 @@ struct lambda_closure_6 {
 
 // L52: lambda:
 struct lambda_closure_7 {
+    py::Cell<Any>* p;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L52: lambda:
+struct lambda_closure_8 {
     py::Cell<Any>* inc;
     Any operator()();
 
@@ -176,21 +183,21 @@ struct lambda_closure_7 {
 void values();
 
 // L61: lambda w:
-struct lambda_closure_8 {
-    Any operator()(Any w);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L62: lambda w:
 struct lambda_closure_9 {
     Any operator()(Any w);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L66: lambda v:
+// L62: lambda w:
 struct lambda_closure_10 {
+    Any operator()(Any w);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L66: lambda v:
+struct lambda_closure_11 {
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;

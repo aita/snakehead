@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file dyn_int_of_bool.cppm dyn_int_of_bool.py
 file dyn_int_of_bool.impl.cpp dyn_int_of_bool.py
 22 3 def f(a):
-27 4 if isinstance(a, int):
-29 5 return [int(a), +a, round(a), a]
+26 4 if isinstance(a, int):
+28 5 return [int(a), +a, round(a), a]
 37 6 return None
 f 23 38 3 f
 41 9 def g(a):

@@ -636,6 +636,7 @@ let pool_errors : (string, A.loc * string) Hashtbl.t = Hashtbl.create 2
 (* What each module's names are read by (reach), of the load before this one: a load that looks for Anys
    takes it, as a name's hint changes nothing of it *)
 let last_reach : (string, string list) Hashtbl.t option ref = ref None
+let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* (unreached_functions) *)
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -935,7 +936,7 @@ and load_unit ?(again = false) st (u : unit_) =
           Dynamic.own_kinds := if Stdmods.in_dir u.path then [ "Enum" ] else Dynamic.enum_kinds;
           Dynamic.module_ ~path:u.path ~known:(if forced then !Dynamic.known else [])
             ~note:(fun tree -> if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))
-            (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast))
+            (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
         end
         else
           (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
@@ -947,7 +948,7 @@ and load_unit ?(again = false) st (u : unit_) =
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
-          Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
+          Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -3015,6 +3016,21 @@ let inner_overridden st =
                 Syntax.Diag.file := file;
                 error loc "%s here is a class that %s, a subclass, has another of: which one an object has is decided when the program runs, which is not supported yet (write %s.%s, or a method that subclasses override)" b y x b
               | _ -> ()) v.defs) st.order) !through_object
+(* The functions of the dynamic modules that nothing in the program can call (Unreached): of a program seen whole,
+   that runs something when it is started *)
+let unreached_functions ~(project : Project.t) st (root : unit_) reached =
+  let loads = List.exists (fun (u : unit_) ->
+      List.exists (fun (m, name) -> u.pyname = m && List.mem name (reached u)) [ ("importlib", "_import_module"); ("_snakehead_path", "_search_path") ]) st.order in
+  let runs = W.main_guard root.ast.body <> None
+             || W.with_module_body ~foreign:root.foreign root.ast.body (fun () ->
+                 List.exists (fun (s : A.stmt) -> W.main_block s <> None || match s.s with
+                   | A.Expr { desc = A.Call ({ desc = A.Name "$import"; _ }, _, _); _ } | A.Pass -> false
+                   | A.Assign (_, v) -> W.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ -> true | _ -> false) v
+                   | _ -> W.is_module_statement ~first:(s == List.hd root.ast.body) s) root.ast.body) in
+  if loads || not runs || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Ffi.defined <> [] || !Dynamic.late_names then Hashtbl.create 1
+  else Unreached.find (List.map (fun (u : unit_) ->
+      { Unreached.path = u.path; ast = u.ast; inferred = Hashtbl.mem Types.mixed_mods u.cname; reached = reached u }) st.order)
+
 (* What becomes of the lists that dynamic code passes to typed code, written into a checked program (Opt.Lend, which
    sets it) *)
 let lend : (program -> unit) ref = ref ignore
@@ -3031,9 +3047,10 @@ let forget_sources () =
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
-  forget_sources (); last_reach := None; Hashtbl.reset Types.hinted_sites;
+  forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
   let rec go again =
     Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
@@ -3213,6 +3230,15 @@ and load_program_once ~again ~project source : program =
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
       last_reach := (if !Anys.trial then Some names else None);
       reached in
+  if Hashtbl.length Types.mixed_mods > 0 then begin
+    let found = match !last_unreached with
+      | Some found when !Anys.trial -> found
+      | _ -> unreached_functions ~project st root reached in
+    last_unreached := (if !Anys.trial then Some found else None);
+    let without = Unreached.without found in
+    List.iter (fun (u : unit_) -> if Hashtbl.mem Types.mixed_mods u.cname then u.ast <- without u.path u.ast) st.order;
+    Anys.map_trees without
+  end;
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
       Hashtbl.replace Log_calls.places u.cname (u.pyname, u.rel, u.path);
@@ -3263,7 +3289,7 @@ and load_program_once ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     Syntax.Implicit_import.warn_unclosed ();
@@ -3352,9 +3378,12 @@ and load_program_once ~again ~project source : program =
   (* a function whose hints have several forms is written in its first; where the checker
      rejects it inside the function, in the next *)
   let rec attempt () =
-    try check_all ~dropped (List.map tree units)
-    with Syntax.Diag.Error (l, _) as ex ->
-      if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
+    let moved = ref [] in
+    Anys.next_form := Infer.retry_later inferred moved;
+    try check_all ~dropped (List.map tree units) with
+    | Anys.Another_form -> attempt ()
+    | Syntax.Diag.Error (l, _) as ex ->
+      if !moved <> [] || Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
   let checked () =
     let modules = Syntax.Timing.phase "check" attempt in
     type_only_guards (List.combine st.order modules);

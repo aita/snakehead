@@ -11,10 +11,10 @@ file dynamic_cpp_functions.cppm dynamic_cpp_functions.py
 107 15 def both(x):
 122 45 inc = lambda v, by=1: v + by
 129 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
-136 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-179 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-186 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-193 66 nums.sort(key=lambda v: -v, reverse=True)
+143 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+186 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+193 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+200 66 nums.sort(key=lambda v: -v, reverse=True)
 file dynamic_cpp_functions.impl.cpp dynamic_cpp_functions.py
 42 22 n = start
 43 23 while True:
@@ -48,103 +48,104 @@ f 172 182 35 apply_all
 f 185 191 45 <lambda>
 193 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
 f 194 200 48 <lambda>
-202 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-f 203 209 52 <lambda>
-f 212 219 52 <lambda>
-f 222 229 52 <lambda>
-f 232 239 52 <lambda>
-f 242 248 52 <lambda>
-251 42 def values():
-258 43 p = power
-g 282
-283 43 p = power
-289 44 print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
-303 45 inc = lambda v, by=1: v + by
-g 308
+f 203 209 48 <lambda>
+211 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+f 212 218 52 <lambda>
+f 221 228 52 <lambda>
+f 231 238 52 <lambda>
+f 241 248 52 <lambda>
+f 251 257 52 <lambda>
+260 42 def values():
+267 43 p = power
+g 288
+289 43 p = power
+295 44 print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
 309 45 inc = lambda v, by=1: v + by
-313 46 twice = compose(inc, inc)
-315 47 print(inc(1), inc(1, by=5), twice(10), compose(p, inc)(2))
-324 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
-g 334
-335 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
-342 49 for name in sorted(table):
-350 50 print(name, table[name](7))
-357 51 print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc, twice], 3))
-366 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-g 370
-371 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-g 376
-377 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-g 382
-383 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-g 388
-389 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-g 394
-395 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-403 53 try:
-405 54 print(call())
-l 404 407
-409 56 print("TE", e)
-l 408 412
-f 252 415 42 values
-417 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-f 418 425 61 <lambda>
-427 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-f 428 434 62 <lambda>
-436 66 nums.sort(key=lambda v: -v, reverse=True)
-f 437 443 66 <lambda>
-446 59 def keys():
-450 60 words = ["pear", "fig", "banana", "kiwi"]
-458 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-g 464
-465 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-g 472
-473 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-478 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-g 484
-485 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-g 492
-493 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-497 63 nums = [5, -3, 2, -8]
-500 64 nums.sort(key=abs)
-g 506
-507 64 nums.sort(key=abs)
-509 65 print(nums)
-511 66 nums.sort(key=lambda v: -v, reverse=True)
-g 515
-516 66 nums.sort(key=lambda v: -v, reverse=True)
-520 67 print(nums)
-f 447 521 59 keys
-524 70 def generators():
-528 71 c = counter(10)
-538 72 print(next(c), next(c))
-541 73 for i, v in enumerate(c):
-555 74 if i == 2:
-556 75 break
-558 76 print("enum", i, v)
-562 77 print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
-575 78 g = evens(5)
-576 79 a, b, c3 = g
-581 80 print(a, b, c3)
-582 81 try:
-583 82 x, y = evens(8)
-l 583 587
-589 84 print("VE", e)
+g 314
+315 45 inc = lambda v, by=1: v + by
+319 46 twice = compose(inc, inc)
+321 47 print(inc(1), inc(1, by=5), twice(10), compose(p, inc)(2))
+330 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+g 337
+338 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+341 49 for name in sorted(table):
+345 50 print(name, table[name](7))
+353 51 print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc, twice], 3))
+362 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+g 366
+367 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+g 372
+373 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+g 378
+379 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+g 384
+385 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+g 390
+391 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+398 53 try:
+400 54 print(call())
+l 399 402
+404 56 print("TE", e)
+l 403 406
+f 261 409 42 values
+411 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+f 412 419 61 <lambda>
+421 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+f 422 428 62 <lambda>
+430 66 nums.sort(key=lambda v: -v, reverse=True)
+f 431 437 66 <lambda>
+440 59 def keys():
+444 60 words = ["pear", "fig", "banana", "kiwi"]
+452 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+g 458
+459 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+g 466
+467 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+472 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+g 478
+479 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+g 486
+487 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+491 63 nums = [5, -3, 2, -8]
+494 64 nums.sort(key=abs)
+g 500
+501 64 nums.sort(key=abs)
+503 65 print(nums)
+505 66 nums.sort(key=lambda v: -v, reverse=True)
+g 509
+510 66 nums.sort(key=lambda v: -v, reverse=True)
+514 67 print(nums)
+f 441 515 59 keys
+518 70 def generators():
+522 71 c = counter(10)
+533 72 print(next(c), next(c))
+536 73 for i, v in enumerate(c):
+550 74 if i == 2:
+551 75 break
+553 76 print("enum", i, v)
+557 77 print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
+580 78 g = evens(5)
+581 79 a, b, c3 = g
+586 80 print(a, b, c3)
+587 81 try:
+588 82 x, y = evens(8)
 l 588 592
-593 85 it = evens(4)
-595 86 print(next(it), next(it), next(it, "end"))
-601 87 ev = evens(9)
-603 88 print(2 in ev, 3 in ev, next(ev, "none"))
-611 89 seen = []
-612 90 for v in counter(1):
-615 91 if v > 3:
-616 92 break
-618 93 seen.append(v)
-621 94 print(seen)
-f 525 622 70 generators
-625 0 
-629 98 values()
-630 99 keys()
-631 100 generators()
-f 626 632 1 <module>
-636 0 
+594 84 print("VE", e)
+l 593 596
+597 85 it = evens(4)
+599 86 print(next(it), next(it), next(it, "end"))
+605 87 ev = evens(9)
+607 88 print(2 in ev, 3 in ev, next(ev, "none"))
+615 89 seen = []
+616 90 for v in counter(1):
+619 91 if v > 3:
+620 92 break
+622 93 seen.append(v)
+625 94 print(seen)
+f 519 626 70 generators
+629 0 
+633 98 values()
+634 99 keys()
+635 100 generators()
+f 630 636 1 <module>
+640 0 

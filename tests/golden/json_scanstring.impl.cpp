@@ -20,29 +20,24 @@ import json.decoder;
 namespace snk::json_scanstring {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list,
-        py::str;
+using py::Any, py::Exception, py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "json_scanstring.py";
 
 // L8: def at(s, n):
-void at(str s, Any n)
+void at(str s, Int n)
 {
-    SNK_DEF("at", 8, void);
-    SNK_ROOTS(s, n, (Any) r, (str) print_arg1, (str) print_text0, (str) print_text2);
+    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) snk_u, (str) tmp_1);
 
     SNK_TRY {
-        Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), n});
+        Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
                 SNK_KEEP(r); SNK_CHECK_GC(10);
         py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L13: print(n, type(e).__name__, e)
-        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        str print_text0 = py::format(n);  SNK_KEEP(print_text0); SNK_GC();
-        py::print_with(" ", " ", print_text0, print_arg1);
-                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(13);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(13);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(13);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        py::print(n, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(13);
     } SNK_END_TRY
 }
 
@@ -51,59 +46,48 @@ void main()
 {
     SNK_DEF("main", 16, void);
 
-    Any n = py::dyn::unbound();  SNK_CHECK(17);
-    Any _dyn_n_17_4;
-            SNK_ROOTS(n, _dyn_n_17_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
-                    (::snk::json::decoder::JSONDecoder*) self_1, (std::pair<Any, Int>) raw_decode_1,
-                    (str) print_arg1);
+    Int n;
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
     //          at('ab"cd"', n)
     //          at('é"日本"', n)
     //          at("", n)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(-9)), py::box(Int(9))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-    Any tmp_3 =
-            py::dyn::box_copy(
-            list<Int>{
-            (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }())});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-    Any tmp_4 = py::dyn::add(tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(17);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(17);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1); SNK_DROP(tmp_5);
-    while (generator_1->next(_dyn_n_17_4)) {  SNK_KEEP(_dyn_n_17_4); SNK_GC_POLL(17);
-        n = _dyn_n_17_4;  SNK_KEEP(n);
-        json_scanstring::at("ab\"cd\"", n);  SNK_CHECK(18);
-        json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);
-        json_scanstring::at("", n);  SNK_CHECK(20);
+    list<Int> comp;
+            SNK_ROOTS(n, comp, (py::shadow::ErasedWide) held, (Int) n_item_1,
+                    (::snk::json::decoder::JSONDecoder*) jsondecoder_1,
+                    (std::pair<Any, Int>) raw_decode_1, (str) snk_u);
+    for (std::int64_t elt = -9; elt < 9; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
     }
-            SNK_DROP(_dyn_n_17_4, generator_1); SNK_CHECK(17);
-    for (std::int64_t _dyn_n_21_4 = -3; _dyn_n_21_4 < 9; ) {  SNK_GC_POLL(21);
-        const std::int64_t _dyn_n_21_4_end_1 = py::range_block_end(_dyn_n_21_4, 9, 1);
-        for (; _dyn_n_21_4 < _dyn_n_21_4_end_1; _dyn_n_21_4++) {  SNK_GC();
-            n = py::box(Int(_dyn_n_21_4));  SNK_KEEP(n);
+    {
+        auto&& held = comp + list<Int>{
+                (
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {588251136u, 790460597u, 86u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+            n = n_item_1;  SNK_KEEP(n); SNK_POLL(17);
+            json_scanstring::at("ab\"cd\"", n);  SNK_CHECK(18);
+            json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);
+            json_scanstring::at("", n);  SNK_CHECK(20);
+        }
+    }
+    for (std::int64_t n_i_1 = -3; n_i_1 < 9; ) {  SNK_GC_POLL(21);
+        const std::int64_t n_i_1_end_1 = py::range_block_end(n_i_1, 9, 1);
+        for (; n_i_1 < n_i_1_end_1; n_i_1++) {  SNK_GC();
+            n = n_i_1;  SNK_KEEP(n);
             SNK_TRY {
                 // L23: print(n, JSONDecoder().raw_decode(' 1 "é"', n))
                 ::snk::json::decoder::JSONDecoder* jsondecoder_1 =
                         py::init_rooted(py::make<::snk::json::decoder::JSONDecoder>(), Any(), Any(),
-                        Any(), Any(), true, Any());  SNK_CHECK(23);
-                ::snk::json::decoder::JSONDecoder* self_1 = jsondecoder_1;  SNK_KEEP(self_1);
-                Int tmp_6 = py::dyn::to_int(n);  SNK_CHECK(23);
-                std::pair<Any, Int> raw_decode_1 = self_1->raw_decode(" 1 \"é\"", tmp_6);
-                        SNK_KEEP(raw_decode_1); SNK_DROP(self_1); SNK_CHECK(23);
+                        Any(), Any(), true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(23);
+                std::pair<Any, Int> raw_decode_1 = jsondecoder_1->raw_decode(" 1 \"é\"", n);
+                        SNK_KEEP(raw_decode_1); SNK_DROP(jsondecoder_1); SNK_CHECK(23);
                 py::print(n, py::box(raw_decode_1));  SNK_DROP(raw_decode_1); SNK_CHECK(23);
             } SNK_EXCEPT_OF(ValueError, (::snk::json::decoder::JSONDecodeError, ValueError), e) {
                 // L25: print(n, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
-                str print_text0 = py::format(n);
-                py::print_with(" ", " ", print_text0, print_arg1);
-                        SNK_DROP(print_arg1); SNK_CHECK(25);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(25);
-                py::print(print_text2);  SNK_CHECK(25);
+                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(25);
+                py::print(n, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(25);
             } SNK_END_TRY
         }
     }

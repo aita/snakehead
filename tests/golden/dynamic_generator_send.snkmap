@@ -10,33 +10,33 @@ file dynamic_generator_send.impl.cpp dynamic_generator_send.py
 c 28 94 6 echo
 121 14 def main():
 129 15 g = echo()
-136 16 try:
-137 17 g.send(1)
-l 137 138
-140 19 print(e)
-l 139 142
-144 20 print(next(g))
-147 21 print(g.send("s"))
-150 22 try:
-151 23 g.send([3])
-l 151 153
-154 25 print("stop", e.value)
-l 154 155
-156 26 try:
-157 27 next(g)
-l 157 158
-159 29 print("stop", e.value)
-l 159 160
-162 30 for v in echo():
-165 31 print(v)
-168 32 h = echo()
-170 33 print(h.send(None), next(h))
-173 34 try:
-174 35 next(h)
-l 174 175
-176 37 print("stop", e.value)
-l 176 177
-179 38 print(sum(1 for _ in echo()))
-f 122 191 14 main
-194 41 main()
-f 195 199 1 <module>
+135 16 try:
+136 17 g.send(1)
+l 136 137
+139 19 print(e)
+l 138 141
+143 20 print(next(g))
+146 21 print(g.send("s"))
+149 22 try:
+150 23 g.send([3])
+l 150 152
+153 25 print("stop", e.value)
+l 153 154
+155 26 try:
+156 27 next(g)
+l 156 157
+158 29 print("stop", e.value)
+l 158 159
+161 30 for v in echo():
+164 31 print(v)
+167 32 h = echo()
+169 33 print(h.send(None), next(h))
+172 34 try:
+173 35 next(h)
+l 173 174
+175 37 print("stop", e.value)
+l 175 176
+178 38 print(sum(1 for _ in echo()))
+f 122 187 14 main
+190 41 main()
+f 191 195 1 <module>

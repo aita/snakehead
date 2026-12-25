@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "comprehensions.py"
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::comprehensions::main, argc, argv, &snk_module_, 87);
+    return snakehead::run_main(snk::comprehensions::main, argc, argv, &snk_module_, 88);
 }

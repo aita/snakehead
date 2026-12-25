@@ -3,12 +3,12 @@ file dynamic_top_lambdas.cppm dynamic_top_lambdas.py
 28 7 class C:
 40 12 class D:
 62 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 110
-111 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 125
-126 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 128
-129 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 96
+97 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 111
+112 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 114
+115 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
 file dynamic_top_lambdas.impl.cpp dynamic_top_lambdas.py
 24 8 def go(self, n: Any) -> Any:
 28 9 return ("C", n)
@@ -25,14 +25,12 @@ f 52 60 20 call
 62 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
 f 63 71 24 <lambda>
 f 74 81 24 <lambda>
-f 84 92 24 <lambda>
-f 95 102 24 <lambda>
-105 0 
-114 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 117
-118 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 122
-123 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-136 25 print(t())
-f 106 140 1 <module>
-144 0 
+84 0 
+93 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 96
+97 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 101
+102 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+115 25 print(t())
+f 85 119 1 <module>
+123 0 

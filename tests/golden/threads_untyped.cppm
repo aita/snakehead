@@ -60,8 +60,8 @@ inline ::snk::threading::Lock* lock{};
 inline list<Any> done = list<Any>::of_object(nullptr);
 inline list<Any> shared = list<Any>::of_object(nullptr);
 inline Any table{};
-inline list<Any> ts = list<Any>::of_object(nullptr);
-inline Any t{};
+inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
+inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 
 // L25: def pick(table, key, other=None):

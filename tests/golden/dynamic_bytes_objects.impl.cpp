@@ -20,8 +20,6 @@ namespace snk::dynamic_bytes_objects {
 namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::bytearray, py::fn, py::list, py::str;
 
-constexpr const char* snk_file_ = "dynamic_bytes_objects.py";
-
 // L6: def __radd__(self, o):
 SNK_SMALL std::pair<str, Any> R::snk_u_ZuZuradd_Zu(Any o)
 {
@@ -108,15 +106,6 @@ SNK_SMALL Any iadd(Any x, R* y)
     return x;
 }
 
-// L52: def imul(x, y):
-SNK_SMALL Any imul(Any x, Any y)
-{
-    SNK_DEF("imul", 52, Any);  SNK_ROOTS(x, y);
-
-    x = py::dyn::arith(py::dyn::Op(52), x, y);  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
-    return x;
-}
-
 Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 60, Any);  SNK_ROOTS((Any) tmp_1);
@@ -150,7 +139,7 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS((Any) imul_1);
 
     // L63: imul(x, R())
-    Any imul_1 = dynamic_bytes_objects::imul(x->value, py::box(py::make<R>()));
+    Any imul_1 = dynamic_bytes_objects::imul<R*>(x->value, py::make<R>());
             SNK_KEEP(imul_1); SNK_CHECK_GC(63);
     return imul_1;
 }
@@ -189,7 +178,7 @@ Any lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) imul_1);
 
     // L67: imul(x, Ix(2))
-    Any imul_1 = dynamic_bytes_objects::imul(x->value, py::box(py::init(py::make<Ix>(), 2)));
+    Any imul_1 = dynamic_bytes_objects::imul<Ix*>(x->value, py::init(py::make<Ix>(), 2));
             SNK_KEEP(imul_1); SNK_CHECK_GC(67);
     return imul_1;
 }
