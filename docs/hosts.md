@@ -1274,7 +1274,7 @@ print(lib.tiny_add(1, 2))
     program that imports a module with callbacks is analysed as one that a call of any C function,
     of its other generated modules too (they may be given the pointer), may re-enter (`Effects`). A fatal error there goes on outward after the C function returned
     (`called_back`).
-  - *The collector* takes no step while C's frames are on the stack, since they may hold
+  - *The collector* takes no step on a thread while C's frames are on its stack, since they may hold
     references it does not see: a program that spends its life inside one C call (a C library's
     event loop) frees nothing until it returns.
   - A callback comes on the thread that called C; one from another thread of C's is not

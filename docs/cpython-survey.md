@@ -262,7 +262,7 @@ owner's to change. "Methods" are the ones of this survey it would let go on.
 | **28**, `None` and an `__eq__` that takes `object` | in a container the `__eq__` is not called; `x == None` is rejected where the `__eq__` is not known to decline None | **Medium.** `other` is a pointer to the class today. Making it a pointer that may be null lets containers and `x == None` pass None, but `isinstance(other, C)` is folded to true in such a method, so it has to become a test. Making it an `Any`, as `__ne__`'s already is (item 30), also covers ints and strs, and costs a box and a test for each comparison | No method here: in dynamic code, where `other` has no hint, it is right already (since these fixes, inside containers too) |
 | **A bool where an `int` or `int \| None` is expected** (a compile-time error, not in 8.1) | rejected: "a compiled int cannot hold a bool" | **Small** to accept as item 14 accepts an int for a float: converted, with a `cpython-diff` warning, and an entry of its own in 8.1 since it prints `1`. **Large** to keep the bool: a third form of the int word, tested by every operation. For `int \| None` alone the VM's word could keep it; the C++ type could not | No method here. Programs mypy accepts (`f(flag)` for `def f(n: int \| None)`) compile. In dynamic code an untyped value into an `int \| None` parameter is refused whatever it holds, which is a missing conversion |
 
-Two things seen on the way: 8.1 has two entries numbered 30, and item 13's nan is not warned about in
+Seen on the way: item 13's nan is not warned about in
 dynamic code.
 
 ## By file

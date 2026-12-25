@@ -208,7 +208,7 @@ scheduler (`tests/hosts/tasks`).
 
 `from concurrent.futures import ThreadPoolExecutor` or `import concurrent.futures` (`stdlib/concurrent/futures/`, CPython's
 package with types): calls run by a pool of `threading`'s threads on the program's own heap, so a call may read and
-change what the program has, as any thread does. Not under a host, on WebAssembly, with `--gc mini` or in the register VM,
+change what the program has, as any thread does. Not on WebAssembly, with `--gc mini` or in the register VM,
 as `threading`.
 
 - **What there is**: `ThreadPoolExecutor(max_workers=None, thread_name_prefix="")` with `submit`, `map`, `shutdown(wait=,
@@ -233,7 +233,8 @@ as `threading`.
   `RuntimeError` where the set changes meanwhile. `wait()`'s result has `done` and `not_done`, is unpacked and indexed,
   and is no tuple (a generic NamedTuple is not supported yet).
 - **The end of the program.** As in CPython, a pool that nobody shut down finishes the calls it has, then its idle threads
-  end (`snakehead::threading::at_end`, run before the program waits for its threads). A pool that the program lets go of
+  end (`snakehead::threading::at_end`, run before the program waits for its threads). Under a host nothing waits for
+  them: the program shuts its pools down and joins its threads before the host ends. A pool that the program lets go of
   keeps its idle threads until then; CPython lets them end when it collects the executor.
 - Smaller differences: the `repr` of a finished Future has no result type (`state=finished`), and an exception
   in a callback is written to stderr directly, where CPython logs it to `concurrent.futures`' logger.
