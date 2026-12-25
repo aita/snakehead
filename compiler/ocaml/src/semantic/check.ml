@@ -7736,7 +7736,15 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     let pos, named = overload_args fs args kws in
     method_overload_call fs loc c m (Option.get (method_overloads c m)) pos named (fun xs order ->
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
-  | Some m when dynamic_now () && Decl.by_name m -> method_by_name fs loc (to_any loc b) attr args kws
+  | Some m when dynamic_now () && (Decl.by_name m || List.memq m !Decl.valued) -> method_by_name fs loc (to_any loc b) attr args kws
+  (* typed code's call of one: so too, and the result is what the method's says *)
+  | Some m when not (dynamic_now ()) && Decl.by_name m ->
+    if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
+    let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
+    let given = List.map (given_to_dynamic fs) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
+    for_dynamic (fun () ->
+        let x = dyn ("callmethod:" ^ attr ^ (if kws = [] then "" else "/" ^ String.concat "," names)) TAny loc (to_any loc b :: given) in
+        match member_ty c m.msig.ret with TAny | TNone -> x | t -> dyn_to loc ~target:t x)
   | Some m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__"; "__call__" ])
        && not (match fctx.meth with Some t -> trampoline_of_name t.mname || Total_ordering.makes t | None -> false) then   (* (the compiler's own call) *)
