@@ -75,8 +75,11 @@ let rec flat (x : expr) = match (x.e, x.ty) with
   | _, (TList t | TOptional (TList t)) -> not (holds_list t)
   | _ -> false
 
-(* What a list may come from: a local, by its id; the conversion of an Any of dynamic code *)
-type source = Var of int | Made of expr
+(* What a list may come from: a local, by its id, as the function was given it; a local as it is bound in the
+   function; the conversion of an Any of dynamic code *)
+type source = Var of int | Bound of int | Made of expr
+
+module Ids = Set.Make (Int)
 
 (* The sources of the list (or of one in it) that the value of [e] may be *)
 let rec roots (e : expr) : source list =
@@ -102,23 +105,38 @@ let callee_nodes = function
     match init_source c with `Own m when m.mcls.chost = None && not (is_dinit m) -> Some ([ M m ], 1) | _ -> None)
   | _ -> None
 
+(* whether nothing after these statements runs *)
+let rec leaves (ss : stmt list) = match List.rev ss with
+  | { s = Return _ | Raise _ | Break | Continue; _ } :: _ -> true
+  | { s = If (_, a, b); _ } :: _ -> leaves a && leaves b
+  | _ -> false
+
 let summary n = Hashtbl.find_opt by_key (Callgraph.key_of n)
 
 (* The uses of the locals and of the conversions in a body, and whether it is seen *)
 type body_uses = { of_var : var -> use; of_made : expr -> use; other_code : bool; any_lists : bool }
-let of_body (body : stmt list) =
+let rec of_body (body : stmt list) =
   let uses = Hashtbl.create 16 and made : (expr * use) list ref = ref [] and edges = ref [] and seen = ref false and anys = ref false in
+  (* the locals that are bound again wherever the walk is: what they hold is not what the function was given *)
+  let again_bound = ref Ids.empty in
+  let bind (v : var) = again_bound := Ids.add v.vid !again_bound in
+  let now = function
+    | Var v when Ids.mem v !again_bound -> [ Bound v ]
+    | Var v -> [ Var v; Bound v ]
+    | s -> [ s ] in
+  let sources e = List.concat_map now (roots e) in
   let used = function
-    | Var v -> Option.value (Hashtbl.find_opt uses v) ~default:nothing
+    | (Var _ | Bound _) as s -> Option.value (Hashtbl.find_opt uses s) ~default:nothing
     | Made x -> Option.value (List.assq_opt x !made) ~default:nothing in
   let set s u = match s with
-    | Var v -> Hashtbl.replace uses v u
+    | Var _ | Bound _ -> Hashtbl.replace uses s u
     | Made x -> made := (x, u) :: List.filter (fun (y, _) -> y != x) !made in
-  let use u e = List.iter (fun s -> set s (both u (used s))) (roots e) in
+  let add u s = set s (both u (used s)) in
+  let use u e = List.iter (add u) (sources e) in
   let kept = { kept = true; changed = false } and changed = { kept = false; changed = true } and all = { kept = true; changed = true } in
-  let edge e (v : var) = if holds_list v.vty then List.iter (fun r -> edges := (r, v.vid) :: !edges) (roots e) in
+  let edge e (v : var) = if holds_list v.vty then List.iter (fun r -> edges := (r, Bound v.vid) :: !edges) (sources e) in
   (* a conversion that a local or a loop holds while other statements run *)
-  let held e = List.iter (function Made _ as s -> set s (both kept (used s)) | Var _ -> ()) (roots e) in
+  let held e = List.iter (function Made _ as s -> add kept s | Var _ | Bound _ -> ()) (roots e) in
   let nodes callee args =
     match callee_nodes callee with
     | Some (ns, first) ->
@@ -132,6 +150,16 @@ let of_body (body : stmt list) =
       match callee with
       | Ctor (c, _) when c.chost = None -> List.iter (use kept) args   (* (a dataclass's, an exception's: in its fields) *)
       | _ -> seen := true; List.iter (use all) args) in
+  (* a function that captures the lists of locals does with them what its body does; [stays]: whether the function
+     value may be there after the expression *)
+  let captured ~stays (f : func) =
+    if f.captures <> [] then begin
+      let u = of_body f.body in
+      if u.any_lists then anys := true;
+      List.iter (fun (v : var) -> List.iter (add (both (u.of_var v) (if stays then kept else nothing))) (now (Var v.vid))) f.captures
+    end in
+  (* the function values that a built-in calls and does not keep: the key of sorted() *)
+  let called_here = ref [] in
   let rec ex (e : expr) =
     if holds_any e.ty then anys := true;
     (match e.e with
@@ -148,7 +176,11 @@ let of_body (body : stmt list) =
         | ArgsPassed ->
           (* the runtime's own (the default, where nothing else is said): one without effects only reads, but
              may run the methods of the items, or a function it is given *)
-          let runs = List.exists (fun (a : expr) -> match a.ty with TFunc _ -> true | t -> has_objects t) args in
+          let runs = List.exists (fun (a : expr) -> match (a.e, a.ty) with
+              | Closure f, _ when not (lazy_view e.ty) -> called_here := a :: !called_here; (of_body f.body).other_code
+              | FuncRef f, _ -> (match summary (F f) with Some s -> s.seen | None -> true)
+              | _, TFunc _ -> true
+              | _, t -> has_objects t) args in
           if runs then seen := true;
           List.iteri (fun i (a : expr) ->
               if not (info.level = Pure || reads || lazy_view a.ty || i = 0 && info.writes_receiver) then use all a) args);
@@ -156,12 +188,14 @@ let of_body (body : stmt list) =
      | Call (callee, args, _) -> nodes callee args
      | CallValue (_, args, _) -> seen := true; List.iter (use all) args
      | Operator (_, _, m, a, b) -> nodes (Method m) [ a; b ]
-     | Closure f -> List.iter (fun (v : var) -> Hashtbl.replace uses v.vid all) f.captures
+     | Closure f -> captured ~stays:(not (List.memq e !called_here)) f
      | BoundMethod (x, _) -> use all x
      | Pack items -> List.iter (fun (x, _) -> use kept x) items
-     | Comp (ss, _) -> List.iter st ss
+     | Comp (ss, _) -> block ss
      | _ -> ());
     List.iter ex (children e)
+  (* (what is bound in a block that may not run is not so after it) *)
+  and block ss = let before = !again_bound in List.iter st ss; again_bound := before
   and st (s : stmt) =
     (match s.s with
      | Assign (v, x) when v.boxed || v.vglobal <> None -> use all x
@@ -169,7 +203,7 @@ let of_body (body : stmt list) =
      | SetIndex (d, k, x) -> use changed d; use kept k; use kept x
      | AugIndex (d, _, _, x) -> use changed d; use kept x
      | AugLocal (v, _, x) ->
-       if holds_list v.vty then Hashtbl.replace uses v.vid (both changed (Option.value (Hashtbl.find_opt uses v.vid) ~default:nothing));
+       if holds_list v.vty then List.iter (add changed) (now (Var v.vid));
        use kept x
      | AugField (_, _, _, _, x) | SetField (_, _, _, x) | Return (Some x) | Raise (Some x, _) -> use kept x
      | Yield (x, _) | YieldFrom (x, _) | Await (x, _) -> seen := true; use all x
@@ -183,19 +217,29 @@ let of_body (body : stmt list) =
            | None -> seen := true; List.iter (use all) xs)
      | ExprStmt _ | If _ | While _ | ForRange _ | Try _ | Return None | Raise (None, _) | Break | Continue | Pass | SuperInit -> ());
     List.iter ex (stmt_exprs s);
-    List.iter (List.iter st) (stmt_blocks s) in
+    (match s.s with
+     | Assign (v, _) -> bind v
+     | Unpack (vs, _) -> List.iter bind vs
+     | If (_, a, b) ->
+       let before = !again_bound in
+       let after ss = again_bound := before; List.iter st ss; if leaves ss then None else Some !again_bound in
+       let a = after a in
+       let b = after b in
+       again_bound := (match (a, b) with Some a, Some b -> Ids.inter a b | Some x, None | None, Some x -> x | None, None -> before)
+     | _ ->
+       let before = !again_bound in
+       (match s.s with ForList (v, _, _) | ForIter (v, _, _) -> bind v | _ -> ());
+       List.iter block (stmt_blocks s);
+       again_bound := before) in
   List.iter st body;
   (* what is done with a local is done with what flows into it *)
   let again = ref true in
   while !again do
     again := false;
     List.iter (fun (src, dst) ->
-        match Hashtbl.find_opt uses dst with
-        | Some u ->
-          let old = used src in
-          let now = both old u in
-          if now <> old then (set src now; again := true)
-        | None -> ()) !edges
+        let old = used src in
+        let now = both old (used dst) in
+        if now <> old then (set src now; again := true)) !edges
   done;
   { of_var = (fun v -> used (Var v.vid)); of_made = (fun x -> used (Made x)); other_code = !seen; any_lists = !anys }
 
@@ -208,11 +252,19 @@ let of_func (f : func) =
 let lent ~seen (u : use) = if u.changed then LRefuse else if u.kept || seen then LKeep else LRead
 
 (* ... for each parameter, where the call does not know the function (a method's without its self) *)
+(* Of the program as it was checked, by the parameter's variable: a rewrite of the optimizer (a key's call written
+   out) does the same with the list, and says less of it. Lifetime: one program, from [fix] on *)
+let fixed : (int, lent) Hashtbl.t = Hashtbl.create 32
+let known (ps : param list) = List.map (fun (p : param) -> Hashtbl.find_opt fixed p.pvar.vid) ps
 let func_lents (f : func) =
   if f.extern <> None then List.map (fun _ -> LRefuse) f.fsig.params
+  else let ls = known f.fsig.params in
+  if List.for_all Option.is_some ls then List.map Option.get ls
   else let u = of_func f in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
 let meth_lents (m : meth) =
   if m.mcls.chost <> None then List.map (fun _ -> LRefuse) m.msig.params
+  else let ls = known m.msig.params in
+  if List.for_all Option.is_some ls then List.map Option.get ls
   else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
 (* What a back end writes of a function for the calls that dynamic code makes: LKeep where no typed list is passed *)
 let rec typed_list (t : ty) = match t with
@@ -227,6 +279,17 @@ let written (lents : unit -> lent list) (ps : param list) =
   if Hashtbl.length read > 0 then List.map (fun (p : param) -> Option.value (Hashtbl.find_opt read p.pvar.vid) ~default:LKeep) ps
   else if Hashtbl.length Types.dynamic_mods = 0 || not (List.exists (fun (p : param) -> typed_list p.pvar.vty) ps) then List.map (fun _ -> LKeep) ps
   else List.map2 (fun l (p : param) -> if typed_list p.pvar.vty then l else LKeep) (lents ()) ps
+
+let fix (p : program) =
+  Hashtbl.reset fixed;
+  let set (ps : param list) lents = List.map2 (fun (q : param) l -> (q.pvar.vid, l)) ps lents in
+  (* (an instance's parameters may be the function's own variables: the one that says the most then) *)
+  let rank = function LRead -> 0 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 in
+  List.concat_map (fun (f : func) -> enter_mod f.fmod; set f.fsig.params (func_lents f)) (program_funcs p)
+  @ List.concat_map (fun (m : meth) -> enter_mod m.mcls.cmod; set m.msig.params (meth_lents m)) (program_meths p)
+  |> List.iter (fun (v, l) -> match Hashtbl.find_opt fixed v with
+      | Some was when rank was >= rank l -> ()
+      | _ -> Hashtbl.replace fixed v l)
 
 let ctor_lents (c : cls) (params : param list) =
   match init_source c with

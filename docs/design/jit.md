@@ -184,7 +184,10 @@ where the VM has no other way to be fast (the C++ path is slower there), and it 
 on the user's machine and almost no warm-up. For typed code a desktop has the C++ path, twice as fast
 again; the JIT matters there only for code that arrives at run time.
 
-Before it could be on by default:
+**Decided (2026-12-25): on by default in 0.4.** SPEC.md 10 has the order: nothing slower (1 and 2 below), then threads and
+freed code (3), then arm64 and macOS (section 8). 4 and 5 are open.
+
+Before it can be on by default:
 
 1. Generators and exceptions in compiled code, or a rule that stops compiling functions that keep
    leaving theirs, so that nothing gets slower.

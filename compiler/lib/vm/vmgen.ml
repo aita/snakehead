@@ -681,6 +681,11 @@ let rec param_type loc (t : ty) =
   | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
   | _ -> type_index loc t
 
+(* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
+let shares_lists (t : ty) =
+  let rec has f t = f t || match t with TTuple ts -> List.exists (has f) ts | TTupleOf t | TOptional t | TList t -> has f t | _ -> false in
+  has (function TList TAny -> false | TList _ -> true | _ -> false) t && not (has (function TDict _ -> true | _ -> false) t)
+
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
    conservatively) for one the table cannot hold *)
 let tuple_type loc t = try type_index loc t with Unsupported _ -> 0xffffffff
@@ -2427,6 +2432,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | _ ->
     match base_ty x.ty with
     | _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    (* (a tuple's lists by reference: BOX's third form) *)
+    | TTuple _ | TTupleOf _ when shares_lists x.ty && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
     | TList (TTuple _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)

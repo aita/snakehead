@@ -705,8 +705,10 @@ void NestedDict::append_nest_to_list(snakehead::Any key)
         snakehead::shadow::root<7>(snk_roots_, tmp_5);
         SNK_CHECK(268);
         snakehead::dyn::setitem(cont, last_key,
-                                snakehead::box(snakehead::list<snakehead::Any>{tmp_5}));
+                                snakehead::dyn::hand(snakehead::box(snakehead::list<snakehead::Any>{tmp_5}), 1));
+        snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(268);
+        snakehead::dyn::handed_over(snakehead::Any());
     }
 }
 

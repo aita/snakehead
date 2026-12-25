@@ -264,6 +264,9 @@ SNAKEHEAD_INLINE Context& ctx() { return context; }
 // `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
 // the comparison clears before it calls the method and reads after it (Asking).
 inline constinit thread_local bool declined = false;
+// How many lists the operation of dynamic code under way was given that nothing else holds (dynamic.hpp, hand):
+// a raise forgets them.
+inline constinit thread_local std::uint32_t handed_now = 0;
 SNAKEHEAD_INLINE bool decline()
 {
     declined = true;

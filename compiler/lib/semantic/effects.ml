@@ -462,7 +462,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::round_float_digits" -> [ overflow ]
   | "expandtabs" -> [ overflow ]   (* a tabsize past a C int *)
   | "snakehead::percent_chr" -> [ overflow ]
-  | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
+  | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::dyn::own_list" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
   | "snakehead::len_result" -> [ value_error ]   (* a negative __len__ *)
