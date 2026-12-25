@@ -2619,14 +2619,14 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
 // d[key] = v at its place there; v may be an object made since the dict was
 void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
 {
-    (void)detail::only_shaded(v);
+    (void)stored(&t, v);
     if (p.at >= 0) [[likely]] {
         Any& slot = t.entries.in_place(static_cast<std::size_t>(p.at)).value;
         detail::dropping(slot);
         slot = v;
         return;
     }
-    (void)detail::only_shaded(key);
+    (void)stored(&t, key);
     (void)t.put(-1, static_cast<std::uint64_t>(p.hash), AnyKey{key}, v);
 }
 

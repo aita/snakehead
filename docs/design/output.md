@@ -147,7 +147,7 @@ The core's functions are never inlined: put into each message's place by the lin
 2. Reports, fatal errors and the pauses' table (`SNAKEHEAD_PAUSE_REPORT`) on it; the host trace, and what `report.cpp` reads of a source map and a symboliser, by descriptor (`runtime/src/files.hpp`). *Built.*
 3. No `snprintf`. *Built.*
 4. A test that `runtime/src`, `runtime/include` and the generated C++ have no `<cstdio>`, `<iostream>`, `<sstream>`, `<fstream>`, `printf` or `FILE` outside a list of exceptions, which is meant to be empty but for the header for hosts.
-   *Built*: `tests/no_stdio_test.py`. On the list still: the mini collector's reports.
+   *Built*: `tests/no_stdio_test.py`. On the list still: the mini collector's reports and the last words of `operator new` over its `malloc`.
 
 **Measured before and after each**: 1,000,000 short lines to a file and to a pipe, the start of a program, and the size of one that prints a line: dynamic, static, and for a board. A step that is slower says so and why.
 
