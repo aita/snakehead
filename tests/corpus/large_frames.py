@@ -49,8 +49,8 @@ def deep(k: int, left: int) -> int:
     t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
     t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
     if left == 0:
-        return t
-    return deep(k, left - 1) + t % 3
+        return int(t)   # (mypy: int ** int is Any)
+    return deep(k, left - 1) + int(t) % 3
 
 
 class Walker:
