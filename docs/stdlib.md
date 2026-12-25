@@ -571,6 +571,14 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       and `Popen[bytes]` name (`Types.maker`, `given_class`).
     - Tests: `tests/cases/std_subprocess.py`, `std_subprocess_types.py`, `std_subprocess_failed.py`, `threads_children.py`; `tests/io/interrupted_child.py`,
       `reaped_child.py`, `many_children.py`.
+  - `mmap` ([design/span.md](design/span.md), section 4): the class with all its methods but `resize()`, `ACCESS_*`, `PROT_*`,
+    `MAP_SHARED`, `MAP_PRIVATE`, `MAP_ANONYMOUS`, `MAP_POPULATE`, `MADV_*`, `PAGESIZE` and `ALLOCATIONGRANULARITY`. A constant that a system
+    has not is 0 (`MADV_HUGEPAGE`: -1) instead of missing. No slice with a step, no `tagname=` or `trackfd=`.
+    - `m[i]`, `m[a:b]` and the methods copy, one locked call of the system layer each. `memoryview(m)` reads and writes the memory itself.
+    - `close()` raises `BufferError` while a view is in use, as CPython's. Views that were all released (`release()`, `with`) are counted;
+      for others it makes a whole collection, to know whether the program still has them.
+    - Written for Windows too, and not tried there yet.
+    - Tests: `tests/cases/std_mmap.py`, `mmap_views_dropped.py`, `threads_mmap.py`.
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
     a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
@@ -586,7 +594,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
   one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
   `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`,
-  `ntpath`, `glob`, `shutil`, `tempfile` or `pathlib`, or at the call of `open()`. `fnmatch` is there without
+  `ntpath`, `glob`, `shutil`, `tempfile`, `pathlib` or `mmap`, or at the call of `open()`. `fnmatch` is there without
   files, and so is `posixpath`, with the functions that read the string alone, and `gzip`, `bz2`, `lzma` and
   `compression.zstd`, with what is of bytes alone (`stdlib/nofiles/`).
 - **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own

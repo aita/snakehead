@@ -3,7 +3,7 @@
 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 compiler writes v[i], v[a:b] and their assignments as calls of _item, _part, _put and _put_part.
 
-A view of a bytes or a bytearray, of one dimension and of ints: of bytes, or after cast() of a format of ints. A view of a bytearray follows it, as PyPy's does: what it shows
+A view of a bytes, a bytearray or an mmap (a Memory), of one dimension and of ints: of bytes, or after cast() of a format of ints. A view of a bytearray follows it, as PyPy's does: what it shows
 is the bytearray's bytes as they are now, and fewer of them where the bytearray became shorter. CPython raises
 BufferError when a bytearray is resized while a view of it lives (docs/design/span.md, section 3).
 
@@ -16,7 +16,7 @@ from typing import final
 from snakehead.pragma import cpp
 from snakehead.types import i64
 
-__all__ = ["memoryview"]
+__all__ = ["Export", "Memory", "copied", "memoryview", "put"]
 
 _RELEASED = "operation forbidden on released memoryview object"
 _READ_ONLY = "cannot modify read-only memory"
@@ -27,24 +27,30 @@ _NOT_FOUND = "memoryview.index(x): x not found"
 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
 
 
-# One byte of the part [start, stop) of `fixed` or, where `follows`, of `data`; -1 where the index is outside
+# Where a view's bytes are: in _fixed; in _data, which it follows; or at the addresses _start to _stop, of a Memory
+_FIXED = i64(0)
+_FOLLOWS = i64(1)
+_MAPPED = i64(2)
+
+
+# One byte of the part [start, stop); -1 where the index is outside
 @cpp("snakehead::views::item", raises=False, allocates=None)
-def _byte(fixed: bytes, data: bytearray, follows: bool, start: i64, stop: i64, index: int, /) -> int: ...
+def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
 
 
 # Stores a byte of 0 to 255; False where the index is outside
 @cpp("snakehead::views::store", raises=False, allocates=None)
-def _store(data: bytearray, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
+def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
 
 
 # An item of a cast view, and one stored (of a value that fits). The kind is an item's size, below zero of a signed one.
 # -1 is also given where the index is outside.
 @cpp("snakehead::views::word", raises=False, allocates=None)
-def _word(fixed: bytes, data: bytearray, follows: bool, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
 
 
 @cpp("snakehead::views::store_word", raises=False, allocates=None)
-def _store_word(data: bytearray, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
+def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
 
 
 @cpp("snakehead::structs::native_long", raises=False, pure=True, allocates=None)
@@ -71,14 +77,54 @@ def _size(code: str) -> int:
 _INTS = "BbHhIiLlQqNn"
 
 
+class Export:
+    """What the views made of one memoryview(memory) hold: where the bytes are, for as long as they hold it"""
+
+    def __init__(self, memory: Memory, start: i64, stop: i64, readonly: bool) -> None:
+        self.memory = memory
+        self.start = start
+        self.stop = stop
+        self.readonly = readonly
+
+    def _count(self, more: int) -> None:
+        """A view was made from another (1), or released (-1)"""
+
+
+class Memory:
+    """An object whose bytes are outside the heap, at one place while an Export of it lives (mmap.mmap)"""
+
+    def _exported(self) -> Export:
+        raise TypeError("memoryview: a bytes-like object is required")
+
+    def __repr__(self) -> str:
+        return "<memory>"
+
+
+def copied(at: i64, n: int) -> bytes:
+    return _copied(at, i64(n))
+
+
+@cpp("snakehead::views::copied", raises=False, allocates="allocates a bytes")
+def _copied(at: i64, n: i64, /) -> bytes: ...
+
+
+@cpp("snakehead::views::put", raises=False, allocates=None)
+def _put(at: i64, data: bytes, /) -> None: ...
+
+
+def put(at: i64, data: bytes) -> None:
+    _put(at, data)
+
+
 @final
 class memoryview:
-    __slots__ = ("_fixed", "_data", "_follows", "_start", "_stop", "_kind", "_format", "_readonly", "_released", "_hash")
+    __slots__ = ("_fixed", "_data", "_where", "_export", "_start", "_stop", "_kind", "_format", "_readonly", "_released", "_hash")
 
-    def __init__(self, object: bytes | bytearray | memoryview) -> None:
+    def __init__(self, object: bytes | bytearray | memoryview | Memory) -> None:
         self._fixed = b""
         self._data = _NOTHING
-        self._follows = False
+        self._where = _FIXED
+        self._export: Export | None = None
         self._start = i64(0)
         self._stop = i64(0)
         self._kind = i64(1)
@@ -91,9 +137,16 @@ class memoryview:
             self._stop = i64(len(object))
         elif isinstance(object, bytearray):
             self._data = object
-            self._follows = True
+            self._where = _FOLLOWS
             self._stop = _WHOLE
             self._readonly = False
+        elif isinstance(object, Memory):
+            export = object._exported()
+            self._where = _MAPPED
+            self._export = export
+            self._start = export.start
+            self._stop = export.stop
+            self._readonly = export.readonly
         else:
             object._check()
             self._take(object, object._start, object._stop)
@@ -101,7 +154,11 @@ class memoryview:
     def _take(self, v: memoryview, start: i64, stop: i64) -> None:
         self._fixed = v._fixed
         self._data = v._data
-        self._follows = v._follows
+        self._where = v._where
+        export = v._export
+        if export is not None:
+            self._export = export
+            export._count(1)
         self._start = start
         self._stop = stop
         self._kind = v._kind
@@ -114,7 +171,7 @@ class memoryview:
 
     def _length(self) -> int:
         """The items there are now."""
-        n = (min(self._stop, i64(len(self._data))) if self._follows else self._stop) - self._start
+        n = (min(self._stop, i64(len(self._data))) if self._where == _FOLLOWS else self._stop) - self._start
         if n <= 0:
             return 0
         return int(n) if self._kind == 1 else int(n) // self._width()
@@ -133,11 +190,11 @@ class memoryview:
 
     def _item(self, i: int) -> int:
         if self._kind == 1:
-            x = _byte(self._fixed, self._data, self._follows, self._start, self._stop, i)
+            x = _byte(self._fixed, self._data, self._where, self._start, self._stop, i)
             if x < 0:
                 self._outside(i)
             return x
-        x = _word(self._fixed, self._data, self._follows, self._start, self._stop, self._kind, i)
+        x = _word(self._fixed, self._data, self._where, self._start, self._stop, self._kind, i)
         if x == -1:
             n = self._length()
             if i >= n or i < -n:
@@ -175,8 +232,8 @@ class memoryview:
             if i >= self._length() or i < -self._length():
                 self._outside(i)
             raise ValueError(f"memoryview: invalid value for format '{self._code()}'")
-        if not (_store(self._data, self._start, self._stop, i, value) if kind == 1 else
-                _store_word(self._data, self._start, self._stop, kind, i, value)):
+        if not (_store(self._data, self._where, self._start, self._stop, i, value) if kind == 1 else
+                _store_word(self._data, self._where, self._start, self._stop, kind, i, value)):
             self._outside(i)
 
     def _put_part(self, a: int | None, b: int | None, value: bytes | bytearray | memoryview) -> None:
@@ -185,6 +242,8 @@ class memoryview:
             raise TypeError(_READ_ONLY)
         part = self._part(a, b)
         n = part._length() * self._width()
+        first = part._start
+        part.release()
         code = "B"
         if isinstance(value, memoryview):
             new = value.tobytes()
@@ -195,7 +254,10 @@ class memoryview:
             new = value
         if len(new) != n or code != self._code():
             raise ValueError("memoryview assignment: lvalue and rvalue have different structures")
-        start = int(part._start)
+        if self._where == _MAPPED:
+            put(first, new)
+            return
+        start = int(first)
         self._data[start:start + n] = new
 
     # (v[k] of a slice object k)
@@ -242,9 +304,11 @@ class memoryview:
         self._check()
         if order is not None and order not in ("C", "F", "A"):
             raise ValueError("order must be 'C', 'F' or 'A'")
-        if self._follows:
+        if self._where == _FOLLOWS:
             start = int(self._start)
             return bytes(self._data[start:start + self._length() * self._width()])
+        if self._where == _MAPPED:
+            return _copied(self._start, self._stop - self._start)
         return self._fixed[int(self._start):int(self._stop)]
 
     def _bytes(self) -> bytes:
@@ -255,7 +319,7 @@ class memoryview:
         if self._kind == 1:
             return list(data)
         stop = i64(len(data))
-        return [_word(data, _NOTHING, False, i64(0), stop, self._kind, i) for i in range(len(data) // self._width())]
+        return [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) // self._width())]
 
     def _code(self) -> str:
         return self._format[-1]
@@ -355,7 +419,7 @@ class memoryview:
                 raise ValueError("cannot hash writable memoryview object")
             if self._width() != 1:
                 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
-            if self._follows:
+            if self._where == _FOLLOWS:
                 raise TypeError("unhashable type: 'bytearray'")
             h = hash(self.tobytes())
             self._hash = h
@@ -369,8 +433,10 @@ class memoryview:
 
     def _window(self, at: int, size: int) -> bytes:
         """What holds the bytes [at, at + size) of the view: from _window_from(at) in it"""
-        if not self._follows:
+        if self._where == _FIXED:
             return self._fixed
+        if self._where == _MAPPED:
+            return _copied(self._start + i64(at), i64(size))
         first = int(self._start) + at
         data = bytes(self._data[first:first + size])
         if len(data) != size:
@@ -378,16 +444,21 @@ class memoryview:
         return data
 
     def _window_from(self, at: int) -> int:
-        return 0 if self._follows else int(self._start) + at
+        return int(self._start) + at if self._where == _FIXED else 0
 
     def _place(self, at: int) -> int:
         """Where the byte is in what _writable() gives"""
-        return int(self._start) + at
+        return int(self._start) + at if self._where == _FOLLOWS else 0
 
-    def _writable(self) -> bytearray:
+    def _packed(self, at: int, data: bytearray) -> None:
+        """What pack_into(), of the offset at, wrote into what _writable() gave"""
+        if self._where == _MAPPED:
+            put(self._start + i64(at if at >= 0 else at + self._byte_count()), bytes(data))
+
+    def _writable(self, size: int) -> bytearray:
         if self._readonly:
             raise TypeError("argument must be read-write bytes-like object, not memoryview")
-        return self._data
+        return self._data if self._where == _FOLLOWS else bytearray(size)
 
     def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
         """f.readinto(self)"""
@@ -395,6 +466,9 @@ class memoryview:
             raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
         data = bytearray(self._length() * self._width())
         n = readinto(data)
+        if self._where == _MAPPED:
+            put(self._start, bytes(data[:n]))
+            return n
         start = int(self._start)
         if start + n > len(self._data):
             raise ValueError("the buffer became shorter while it was read into")
@@ -406,7 +480,11 @@ class memoryview:
     def release(self) -> None:
         self._released = True
         self._readonly = True
-        self._follows = False
+        self._where = _FIXED
+        export = self._export
+        if export is not None:
+            self._export = None
+            export._count(-1)
         self._fixed = b""
         self._data = _NOTHING
         self._start = i64(0)
@@ -423,9 +501,12 @@ class memoryview:
     # -- what it is
 
     @property
-    def obj(self) -> bytes | bytearray:
+    def obj(self) -> bytes | bytearray | Memory:
         self._check()
-        return self._data if self._follows else self._fixed
+        export = self._export
+        if export is not None:
+            return export.memory
+        return self._data if self._where == _FOLLOWS else self._fixed
 
     @property
     def nbytes(self) -> int:

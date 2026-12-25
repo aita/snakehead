@@ -2820,7 +2820,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc n when String.starts_with ~prefix:"snakehead::unicode_error_" n -> native_call ("ue." ^ String.sub n 25 (String.length n - 25))
     | CFunc n when String.starts_with ~prefix:"snakehead::os_error_" n -> native_call ("ose." ^ String.sub n 20 (String.length n - 20))
     (* the operations of cdata that stdlib/ uses with its own C functions *)
-    | CFunc n when String.starts_with ~prefix:("snakehead::ffi::Destructor{&" ^ system_wrapper) n -> native_call "sys:$gc_file"
+    | CFunc n when String.starts_with ~prefix:("snakehead::ffi::Destructor{&" ^ system_wrapper) n ->
+      (* (the wrapper's name: the function's and a _) *)
+      let k = String.length ("snakehead::ffi::Destructor{&" ^ system_wrapper) in
+      native_call ("sys:$gc_" ^ String.sub n k (String.index_from n k '}' - 1 - k))
     | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
     (* (the VM runs one thread) *)
     | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0

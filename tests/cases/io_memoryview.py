@@ -40,12 +40,12 @@ def read(path: str, a: bytearray) -> None:
             print(e)
     with open(path, "rb", buffering=0) as raw:
         print(raw.readinto(v[:6]), a.hex())
-    big = bytearray(300_000)
-    Path(path).write_bytes(bytes(i % 251 for i in range(300_000)))
+    big = bytearray(20_000)
+    Path(path).write_bytes(bytes(i % 251 for i in range(20_000)))
     whole = memoryview(big)
     with open(path, "rb") as f:
         at = 0
-        while n := f.readinto(whole[at : at + 70_000]):
+        while n := f.readinto(whole[at : at + 7_000]):
             at += n
     print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
 

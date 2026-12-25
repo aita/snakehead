@@ -539,9 +539,11 @@ ue.end
 ue.reason
 ue.start
 undeclined = snakehead::undeclined
+view.copied = snakehead::views::copied
 view.dict
 view.item = snakehead::views::item
 view.new
+view.put = snakehead::views::put
 view.store = snakehead::views::store
 view.store_word = snakehead::views::store_word
 view.word = snakehead::views::word

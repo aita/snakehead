@@ -5,4 +5,4 @@ def join(path: PathLike | str, paths: tuple[PathLike | str, ...]) -> str: may al
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def split(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 613ceaa7f846b5aafcaacada058171b1
+cpp-interface 3a30eee614394bb13ee1ff90726f565c

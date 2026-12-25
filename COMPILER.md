@@ -109,7 +109,7 @@ note and the sections above disagree about what is built, the sections above are
 | The tables of dict and set in the core (proposed) | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | Programs where speed is the point: spans, unchecked code, parallel loops, SIMD, GPU kernels (proposed) | [docs/design/performance.md](docs/design/performance.md) |
-| `Span` and the writable `memoryview`, and `mmap`: files and arrays in place (`memoryview` of bytes is built, the rest proposed) | [docs/design/span.md](docs/design/span.md) |
+| `Span` and the writable `memoryview`, and `mmap`: files and arrays in place (`memoryview` and `mmap` are built, `Span` is proposed) | [docs/design/span.md](docs/design/span.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | The module `re`: its sources, its engine, its types | [docs/design/re.md](docs/design/re.md) |
 | `utf8_view`: a str read as its UTF-8 bytes; measured with `json` and `re` (nothing built; recommended: not now) | [docs/design/utf8-view.md](docs/design/utf8-view.md) |

@@ -23,6 +23,8 @@ from cffi import FFI
 ffibuilder = FFI()
 ffibuilder.cdef("""
     typedef struct sys_file sys_file;
+    typedef struct sys_map sys_map;
+    typedef struct sys_export sys_export;
 
     const char *sys_data(void);
     int64_t sys_strerror(int64_t code);
@@ -109,6 +111,24 @@ ffibuilder.cdef("""
     int64_t file_flush(sys_file *f);
     int64_t file_close(sys_file *f, int64_t drain);
     int64_t file_doom(sys_file *f, const char *path, int64_t kind);
+
+    int64_t map_constant(int64_t which);
+    sys_map *map_new(int64_t fd, int64_t length, int64_t shared, int64_t prot, int64_t offset);
+    int64_t map_failed(sys_map *m);
+    int64_t map_length(sys_map *m);
+    int64_t map_pin(sys_map *m);
+    void map_unpin(sys_map *m);
+    int64_t map_exports(sys_map *m);
+    int64_t map_close(sys_map *m);
+    void map_free(sys_map *m);
+    int64_t map_find(sys_map *m, const char *part, int64_t n, int64_t start, int64_t stop, int64_t last);
+    int64_t map_move(sys_map *m, int64_t to, int64_t from, int64_t n);
+    int64_t map_flush(sys_map *m, int64_t start, int64_t n);
+    int64_t map_advise(sys_map *m, int64_t advice, int64_t start, int64_t n);
+    int64_t map_size(sys_map *m);
+    sys_export *export_new(sys_map *m);
+    void export_free(sys_export *e);
+    void export_count(sys_export *e, int64_t more);
 """)
 ffibuilder.set_source("snakehead_system", r"""
 #define _CRT_RAND_S
@@ -135,6 +155,7 @@ ffibuilder.set_source("snakehead_system", r"""
 #include <poll.h>
 #include <pthread.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
 #include <sys/statvfs.h>
 #if defined(__linux__)
 #include <sys/syscall.h>
@@ -2656,6 +2677,357 @@ static int64_t random_put(sys_file *f, const char *data, int64_t start, int64_t 
     if (r > 0 && f->at >= 0)
         f->at += r;
     return r;
+}
+
+/* -- files in memory (mmap) ------------------------------------------------------------
+
+   A sys_map is one mapping; a sys_export is held by the views made of it (the collector frees it when no
+   view is left). While one or the other is there, so is the record; the memory goes with map_close(), or with the
+   map object: no view is left then, for each view holds it. An operation of the map object pins the memory. */
+
+typedef struct sys_map sys_map;
+typedef struct sys_export sys_export;
+struct sys_map {
+    char *at;            /* (NULL: closed, or never mapped) */
+    char *base;          /* the same, until the memory is given back */
+    int64_t length, offset;
+    int64_t failed;      /* 1: longer than the file; 2: from past its end; 3: an empty file; below zero, an error */
+    int64_t pins, exports, holders;
+    int fd;              /* (a descriptor of its own, or -1) */
+#if defined(_WIN32)
+    HANDLE mapping;
+#endif
+};
+
+struct sys_export {
+    sys_map *map;
+    int64_t views;       /* not released yet; below 1, the map counts this record no more */
+};
+
+/* The numbers of this system: MAP_SHARED, MAP_PRIVATE, MAP_ANONYMOUS, MAP_POPULATE, MADV_HUGEPAGE, a page, the
+   granularity. 0 (of advice, -1) where it has none */
+static int64_t map_constant(int64_t which)
+{
+#if defined(_WIN32)
+    SYSTEM_INFO info;
+    GetSystemInfo(&info);
+    switch (which) {
+    case 0: return 1;
+    case 1: return 2;
+    case 4: return -1;
+    case 5: return (int64_t)info.dwPageSize;
+    case 6: return (int64_t)info.dwAllocationGranularity;
+    default: return 0;
+    }
+#else
+    switch (which) {
+    case 0: return MAP_SHARED;
+    case 1: return MAP_PRIVATE;
+    case 2: return MAP_ANONYMOUS;
+#if defined(MAP_POPULATE)
+    case 3: return MAP_POPULATE;
+#endif
+#if defined(MADV_HUGEPAGE)
+    case 4: return MADV_HUGEPAGE;
+#else
+    case 4: return -1;
+#endif
+    case 5: case 6: return (int64_t)sysconf(_SC_PAGESIZE);
+    default: return 0;
+    }
+#endif
+}
+
+/* length 0: all of the file from offset on. shared: 1 a file's own bytes, 2 private ones; or a system's own flags, plus
+   256 */
+static sys_map *map_new(int64_t fd, int64_t length, int64_t shared, int64_t prot, int64_t offset)
+{
+    static sys_map no_memory;   /* (never freed: map_free() finds a holder more) */
+    sys_map *m = (sys_map *)calloc(1, sizeof *m);
+    if (m == NULL) {
+        sys_enter();
+        no_memory.failed = -sys_code(ENOMEM);
+        no_memory.fd = -1;
+        no_memory.holders += no_memory.holders == 0 ? 2 : 1;
+        sys_leave();
+        return &no_memory;
+    }
+    m->holders = 1;
+    m->fd = -1;
+    m->length = length;
+    m->offset = offset;
+#if defined(_WIN32)
+    {
+        HANDLE file = INVALID_HANDLE_VALUE;
+        LARGE_INTEGER size;
+        DWORD protect = shared == 2 ? PAGE_WRITECOPY : (prot & 2) ? PAGE_READWRITE : PAGE_READONLY;
+        DWORD view = shared == 2 ? FILE_MAP_COPY : (prot & 2) ? FILE_MAP_WRITE : FILE_MAP_READ;
+        int64_t end;
+        if (fd >= 0) {
+            file = (HANDLE)_get_osfhandle((int)fd);
+            if (file == INVALID_HANDLE_VALUE) {
+                m->failed = -sys_code(EBADF);
+                return m;
+            }
+            if (GetFileSizeEx(file, &size)) {
+                if (length == 0) {
+                    if (size.QuadPart == 0)
+                        m->failed = 3;
+                    else if (offset >= size.QuadPart)
+                        m->failed = 2;
+                    m->length = size.QuadPart - offset;
+                } else if (offset > size.QuadPart || size.QuadPart - offset < length) {
+                    if (protect == PAGE_READONLY)   /* (else the file grows, as CPython's) */
+                        m->failed = 1;
+                }
+            }
+            m->fd = _dup((int)fd);
+        } else if (length == 0) {
+            m->failed = -sys_code(EINVAL);
+        }
+        if (m->failed != 0)
+            return m;
+        end = m->offset + m->length;
+        m->mapping = CreateFileMappingW(file, NULL, protect, (DWORD)((uint64_t)end >> 32), (DWORD)end, NULL);
+        if (m->mapping != NULL)
+            m->base = (char *)MapViewOfFile(m->mapping, view, (DWORD)((uint64_t)offset >> 32), (DWORD)offset, (SIZE_T)m->length);
+        if (m->base == NULL)
+            m->failed = -65536 - (int64_t)GetLastError();
+        m->at = m->base;
+    }
+#else
+    {
+        struct stat st;
+        int flags = shared == 1 ? MAP_SHARED : shared == 2 ? MAP_PRIVATE : (int)(shared - 256);
+        void *p;
+        if (fd >= 0) {
+            if (fstat((int)fd, &st) == 0 && S_ISREG(st.st_mode)) {
+                if (length == 0) {
+                    if (st.st_size == 0)
+                        m->failed = 3;
+                    else if (offset >= (int64_t)st.st_size)
+                        m->failed = 2;
+                    m->length = (int64_t)st.st_size - offset;
+                } else if (offset > (int64_t)st.st_size || (int64_t)st.st_size - offset < length) {
+                    m->failed = 1;
+                }
+                if (m->failed != 0)
+                    return m;
+            }
+            m->fd = fcntl((int)fd, F_DUPFD_CLOEXEC, 0);
+            if (m->fd < 0) {
+                m->failed = sys_error();
+                return m;
+            }
+        } else {
+            flags |= MAP_ANONYMOUS;
+        }
+        p = mmap(NULL, (size_t)m->length, (int)prot, flags, m->fd, (off_t)offset);
+        if (p == MAP_FAILED)
+            m->failed = sys_error();
+        else
+            m->at = m->base = (char *)p;
+    }
+#endif
+    return m;
+}
+
+static int64_t map_failed(sys_map *m) { return m->failed; }
+static int64_t map_length(sys_map *m) { return m->length; }
+
+/* Where the memory is, held there until map_unpin(); 0: closed */
+static int64_t map_pin(sys_map *m)
+{
+    int64_t at;
+    sys_enter();
+    at = (int64_t)(intptr_t)m->at;
+    if (at != 0)
+        m->pins++;
+    sys_leave();
+    return at;
+}
+
+static void map_unpin(sys_map *m)
+{
+    sys_enter();
+    m->pins--;
+    sys_leave();
+}
+
+static int64_t map_exports(sys_map *m)
+{
+    int64_t n;
+    sys_enter();
+    n = m->exports;
+    sys_leave();
+    return n;
+}
+
+static void map_drop(sys_map *m)   /* (its memory: no lock is held, no one else has it) */
+{
+#if defined(_WIN32)
+    if (m->base != NULL)
+        UnmapViewOfFile(m->base);
+    if (m->mapping != NULL)
+        CloseHandle(m->mapping);
+    m->mapping = NULL;
+    if (m->fd >= 0)
+        _close(m->fd);
+#else
+    if (m->base != NULL)
+        munmap(m->base, (size_t)m->length);
+    if (m->fd >= 0)
+        close(m->fd);
+#endif
+    m->base = NULL;
+    m->fd = -1;
+}
+
+/* 1 when it is closed (or was); 0 where views are left; -1 where another thread is in an operation of it */
+static int64_t map_close(sys_map *m)
+{
+    int64_t r = 1;
+    sys_enter();
+    if (m->at == NULL) {
+        sys_leave();
+        return 1;
+    }
+    if (m->pins > 0)
+        r = -1;
+    else if (m->exports > 0)
+        r = 0;
+    else
+        m->at = NULL;
+    sys_leave();
+    if (r == 1)
+        map_drop(m);
+    return r;
+}
+
+static void map_let_go(sys_map *m)
+{
+    int last;
+    sys_enter();
+    last = --m->holders == 0;
+    sys_leave();
+    if (last) {
+        map_drop(m);
+        free(m);
+    }
+}
+
+static void map_free(sys_map *m)
+{
+    if (m != NULL)
+        map_let_go(m);
+}
+
+/* NULL: closed, or no memory is left */
+static sys_export *export_new(sys_map *m)
+{
+    sys_export *e = (sys_export *)malloc(sizeof *e);
+    if (e == NULL)
+        return NULL;
+    sys_enter();
+    if (m->at == NULL) {
+        sys_leave();
+        free(e);
+        return NULL;
+    }
+    m->exports++;
+    m->holders++;
+    sys_leave();
+    e->map = m;
+    e->views = 1;
+    return e;
+}
+
+static void export_free(sys_export *e)
+{
+    if (e == NULL)
+        return;
+    sys_enter();
+    if (e->views > 0)
+        e->map->exports--;
+    sys_leave();
+    map_let_go(e->map);
+    free(e);
+}
+
+/* A view of it made from another (1), or released (-1): with the last, close() has nothing to collect for */
+static void export_count(sys_export *e, int64_t more)
+{
+    sys_enter();
+    e->views += more;
+    if (more < 0 && e->views == 0)
+        e->map->exports--;
+    sys_leave();
+}
+
+/* (What follows is of a pinned map, the places tested.) Where the n bytes are in [start, stop), the first or the last; -1 */
+static int64_t map_find(sys_map *m, const char *part, int64_t n, int64_t start, int64_t stop, int64_t last)
+{
+    int64_t i;
+    if (stop - start < n)
+        return -1;
+    if (n == 0)
+        return last ? stop : start;
+    if (last) {
+        for (i = stop - n; i >= start; i--)
+            if (m->at[i] == part[0] && memcmp(m->at + i, part, (size_t)n) == 0)
+                return i;
+        return -1;
+    }
+    for (i = start; i <= stop - n; i++) {
+        const char *p = (const char *)memchr(m->at + i, part[0], (size_t)(stop - n - i + 1));
+        if (p == NULL)
+            return -1;
+        i = (int64_t)(p - m->at);
+        if (memcmp(p, part, (size_t)n) == 0)
+            return i;
+    }
+    return -1;
+}
+
+static int64_t map_move(sys_map *m, int64_t to, int64_t from, int64_t n)
+{
+    memmove(m->at + to, m->at + from, (size_t)n);
+    return 0;
+}
+
+static int64_t map_flush(sys_map *m, int64_t start, int64_t n)
+{
+#if defined(_WIN32)
+    return FlushViewOfFile(m->at + start, (SIZE_T)n) ? 0 : -65536 - (int64_t)GetLastError();
+#else
+    return msync(m->at + start, (size_t)n, MS_SYNC) == 0 ? 0 : sys_error();
+#endif
+}
+
+static int64_t map_advise(sys_map *m, int64_t advice, int64_t start, int64_t n)
+{
+#if defined(_WIN32) || defined(__EMSCRIPTEN__)
+    (void)m; (void)advice; (void)start; (void)n;
+    return -sys_code(EINVAL);
+#else
+    return madvise(m->at + start, (size_t)n, (int)advice) == 0 ? 0 : sys_error();
+#endif
+}
+
+/* The file's size now */
+static int64_t map_size(sys_map *m)
+{
+#if defined(_WIN32)
+    LARGE_INTEGER size;
+    if (m->fd < 0)
+        return -sys_code(EBADF);
+    return GetFileSizeEx((HANDLE)_get_osfhandle(m->fd), &size) ? size.QuadPart : -65536 - (int64_t)GetLastError();
+#else
+    struct stat st;
+    if (m->fd < 0)
+        return -sys_code(EBADF);
+    return fstat(m->fd, &st) == 0 ? (int64_t)st.st_size : sys_error();
+#endif
 }
 """)
 

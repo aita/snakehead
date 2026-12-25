@@ -2,8 +2,8 @@ snakehead-interface 1
 module threads_memoryview (threads_memoryview.py)
 imports snakehead_memoryview threading
 def fill(v: memoryview, k: int) -> None: may raise ValueError, ZeroDivisionError, TypeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-def total(v: memoryview, out: list[int], at: int) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, IndexError, ZeroDivisionError, RecursionError; may allocate; escapes v
-def main() -> None: may raise ValueError, MemoryError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, TypeError, RuntimeError, OverflowError; may allocate
-def $init() -> None: may raise ValueError, MemoryError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, TypeError, RuntimeError, OverflowError; may allocate
-def $start() -> None: may raise ValueError, MemoryError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, TypeError, RuntimeError, OverflowError; may allocate
+def total(v: memoryview, out: list[int], at: int) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, IndexError, ZeroDivisionError, TypeError, RecursionError; may allocate; escapes v
+def main() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError; may allocate
+def $init() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError; may allocate
+def $start() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError; may allocate
 cpp-interface ba19323ef0e644985beb0145e6e4a881

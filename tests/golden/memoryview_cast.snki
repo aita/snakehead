@@ -7,9 +7,9 @@ def put(v: memoryview, x: bytes | memoryview) -> int: may raise ValueError, Type
 def kinds(v: memoryview) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError; may allocate
 def parts(v: memoryview) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt; may allocate
 def errors(v: memoryview) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt; may allocate; escapes v
-def stores(a: bytearray) -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt; may allocate; escapes a
-def equal() -> None: may raise ValueError, MemoryError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, MemoryError; may allocate
-def $init() -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, MemoryError; may allocate
-def $start() -> None: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, MemoryError; may allocate
+def stores(a: bytearray) -> None: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt; may allocate; escapes a
+def equal() -> None: may raise ValueError, MemoryError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, RecursionError, KeyboardInterrupt; may allocate
+def main() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, MemoryError; may allocate
+def $init() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, MemoryError; may allocate
+def $start() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, KeyboardInterrupt, RecursionError, MemoryError; may allocate
 cpp-interface 5a512d72f95c3d25dc90692c8eea81cc

@@ -161,9 +161,10 @@ void main()
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::snakehead_memoryview::memoryview* whole = snakehead::init(snakehead::make<::snk::snakehead_memoryview::memoryview>(),
-                                                                     std::variant<snakehead::bytearray,
+                                                                     std::variant<::snk::snakehead_memoryview::Memory*,
+                                                                     snakehead::bytearray,
                                                                      snakehead::bytes,
-                                                                     ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, data});
+                                                                     ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, data});
     snakehead::shadow::root<1>(snk_roots_, whole);
     SNK_CHECK(21);
     snakehead::list<::snk::snakehead_memoryview::memoryview*> snk_h_comp_22_12;

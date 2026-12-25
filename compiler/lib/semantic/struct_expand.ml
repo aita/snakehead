@@ -329,7 +329,7 @@ let expand h loc name (l : layout) (args : expr list) =
      | Some (b, o, first) ->
        (* (a view: the place is tested against its length, and the bytes are its bytearray's, from where it starts) *)
        let view = b in
-       let b, open_ = if is_view b.ty then let b, s = hold "data" (of_view "_writable" (again b) []) in (b, [ s ]) else (b, []) in
+       let b, open_ = if is_view b.ty then let b, s = hold "data" (of_view "_writable" (again b) [ int loc l.total ]) in (b, [ s ]) else (b, []) in
        let at, start = start hold loc o (fun () -> size_of loc (again view)) l.total (fun () ->
            h.call "_into_start" [ size_of loc (again view); again o; int loc l.total ]) in
        let at, start = if view == b then (at, start) else
@@ -346,6 +346,7 @@ let expand h loc name (l : layout) (args : expr list) =
            match List.concat_map Option.get fit with
            | [] -> fast
            | c -> [ mk_stmt (If ((match c with [ c ] -> c | _ -> mk (And c) TBool loc), fast, slow)) loc ] in
+       let body = if view == b then body else body @ [ mk_stmt (ExprStmt (of_view "_packed" (again view) [ again o; again b ])) loc ] in
        (* (a statement's: no value is read) *)
        { (whole h loc (first @ sets @ start @ body) (flag loc true)) with ty = TNone })
   | _ -> error loc "struct.%s() is not supported yet" name

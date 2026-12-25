@@ -436,7 +436,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
   `tests/cases/bytes_unions.py`.
 
-**memoryview** of a `bytes`, a `bytearray` or a `memoryview`, of one dimension and of ints (`stdlib/snakehead_memoryview.py`;
+**memoryview** of a `bytes`, a `bytearray`, an `mmap` or a `memoryview`, of one dimension and of ints (`stdlib/snakehead_memoryview.py`;
 [design/span.md](design/span.md), section 3).
 - Items, stores, slices and their assignment without a copy of the rest, `len`, iteration, `in`, `==` and `!=` also with a `bytes` or a `bytearray`,
   `hash` of a read-only one, `tobytes`, `tolist`, `hex` with a separator, `index`, `count`, `toreadonly`, `release`, `with`, and the attributes.

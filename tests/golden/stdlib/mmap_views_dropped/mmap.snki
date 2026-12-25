@@ -1,0 +1,55 @@
+snakehead-interface 1
+module mmap (../../stdlib/mmap.py)
+imports snakehead_slice gc snakehead_files snakehead_memoryview
+const ACCESS_DEFAULT: int = 0
+const ACCESS_READ: int = 1
+const ACCESS_WRITE: int = 2
+const ACCESS_COPY: int = 3
+const PROT_READ: int = 1
+const PROT_WRITE: int = 2
+class _Views(snakehead_memoryview.Export): heap
+  field _held: cdata_struct_Ssys_export_P_Msnakehead_system
+  def __init__(memory: mmap, start: int, stop: int, readonly: bool) -> None: may raise Exception; may allocate; escapes memory, start, stop, readonly
+  def _count(more: int) -> None: may raise Exception; noalloc; escapes more
+class mmap(snakehead_memoryview.Memory): heap
+  field _map: cdata_struct_Ssys_map_P_Msnakehead_system
+  field _access: int
+  field _offset: int
+  field _pos: int
+  field _length: int
+  def __init__(fileno: int, length: int, flags: int | None, prot: int | None, access: int, offset: int) -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fileno, length, prot, access, offset
+  def _pin() -> int: may raise Exception, ValueError; may allocate
+  def _open() -> None: may raise Exception, ValueError; may allocate
+  def _writable() -> None: may raise TypeError; noalloc
+  def _copy(at: int, n: int) -> bytes: may raise Exception, ValueError; may allocate; escapes n
+  def _store(at: int, data: bytes) -> None: may raise Exception, ValueError; may allocate
+  def _exported() -> Export: may raise Exception, ValueError; may allocate; escapes self
+  def _place(i: int) -> int: may raise Exception, ValueError, IndexError; may allocate; escapes i
+  def _bounds(key: slice) -> tuple[int, int]: may raise Exception, ValueError, TypeError, NotImplementedError; may allocate
+  def __len__() -> int: may raise Exception, ValueError; may allocate
+  def __getitem__(key: int | slice) -> bytes | int: may raise IndexError, ValueError, Exception, TypeError, NotImplementedError; may allocate; escapes key
+  def __setitem__(key: int | slice, value: bytes | int) -> None: may raise ValueError, TypeError, IndexError, Exception, NotImplementedError; may allocate; escapes key, value
+  def __iter__() -> Iterator[bytes]: may allocate; escapes self
+  def _find(sub: bytes, start: int, stop: int, last: int) -> int: may raise Exception, ValueError; may allocate; escapes start, stop, last
+  def find(sub: bytes, start: int | None, stop: int | None) -> int: may raise Exception, ValueError; may allocate; escapes start, stop
+  def rfind(sub: bytes, start: int | None, stop: int | None) -> int: may raise Exception, ValueError; may allocate; escapes start, stop
+  def tell() -> int: may raise Exception, ValueError; may allocate
+  def seek(pos: int, whence: int) -> int: may raise Exception, ValueError; may allocate; escapes pos
+  def seekable() -> bool: noalloc
+  def read(n: int | None) -> bytes: may raise ValueError, Exception; may allocate; escapes n
+  def read_byte() -> int: may raise ValueError, IndexError, Exception; may allocate
+  def readline() -> bytes: may raise ValueError, Exception; may allocate
+  def write(data: bytes) -> int: may raise ValueError, TypeError, Exception; may allocate
+  def write_byte(byte: int) -> None: may raise ValueError, OverflowError, TypeError, Exception; may allocate; escapes byte
+  def move(dest: int, src: int, count: int) -> None: may raise ValueError, TypeError, Exception; may allocate; escapes dest, src, count
+  def size() -> int: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def flush(offset: int, size: int | None) -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes offset, size
+  def madvise(option: int, start: int, length: int | None) -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes option, start, length
+  def closed() -> bool: may raise Exception; may allocate
+  def close() -> None: may raise Exception, ValueError, KeyboardInterrupt, BufferError; may allocate
+  def __enter__() -> mmap: may raise Exception, ValueError; may allocate; escapes self
+  def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: may raise Exception, ValueError, KeyboardInterrupt, BufferError; may allocate
+  def __repr__() -> str: may raise Exception, IndexError; may allocate
+def mmap___iter__(self: mmap) -> Iterator[bytes]: generator; may raise ValueError, Exception; may allocate; escapes self
+def $init() -> None: may raise Exception; may allocate
+cpp-interface 5f6577b575539c21af92ed8fdda7aee9

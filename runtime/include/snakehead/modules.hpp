@@ -599,17 +599,30 @@ SNAKEHEAD_INLINE std::int64_t place(std::int64_t start, std::int64_t stop, Int i
     const std::int64_t i = index.value() < 0 ? index.value() + n : index.value();
     return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? start + i : -1;
 }
-SNAKEHEAD_INLINE Int item(const bytes& fixed, const bytearray& data, bool follows, structs::At start, structs::At stop, Int index)
+// Where a view's bytes are: in `fixed`, in `data`, or at addresses outside the heap (a mapped file), which start and stop
+// are then
+enum : std::int64_t { in_fixed = 0, in_data = 1, at_address = 2 };
+SNAKEHEAD_INLINE unsigned char* address(std::int64_t at) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(at)); }
+
+SNAKEHEAD_INLINE Int item(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, Int index)
 {
-    if (!follows) {
+    if (where.value() != in_data) {
         const std::int64_t at = place(start.value(), stop.value(), index);
-        return at < 0 ? Int(-1) : fixed.unchecked(at);
+        if (at < 0)
+            return Int(-1);
+        return where.value() == in_fixed ? fixed.unchecked(at) : Int(static_cast<std::int64_t>(*address(at)));
     }
     const std::int64_t at = place(start.value(), std::min(stop.value(), data.size().value()), index);
     return at < 0 ? Int(-1) : Int(data.at_or_none(at));
 }
-SNAKEHEAD_INLINE bool store(const bytearray& data, structs::At start, structs::At stop, Int index, Int value)
+SNAKEHEAD_INLINE bool store(const bytearray& data, structs::At where, structs::At start, structs::At stop, Int index, Int value)
 {
+    if (where.value() == at_address) {
+        const std::int64_t at = place(start.value(), stop.value(), index);
+        if (at >= 0)
+            *address(at) = static_cast<unsigned char>(value.value());
+        return at >= 0;
+    }
     const std::int64_t at = place(start.value(), std::min(stop.value(), data.size().value()), index);
     return at >= 0 && data.set_if_there(at, static_cast<std::uint8_t>(value.value()));
 }
@@ -632,18 +645,20 @@ SNAKEHEAD_INLINE auto of_kind(std::int64_t kind, F use)
 }
 
 // -1 also where the index is outside: the caller looks whether it is
-SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, bool follows, structs::At start, structs::At stop, structs::At kind, Int index)
+SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index)
 {
     return of_kind(kind.value(), [&](auto w) -> Int {
         constexpr std::int64_t size = sizeof w;
-        const std::int64_t end = follows ? std::min(stop.value(), data.size().value()) : stop.value();
+        const std::int64_t end = where.value() == in_data ? std::min(stop.value(), data.size().value()) : stop.value();
         const std::int64_t i = place(0, (end - start.value()) / size, index);
         if (i < 0)
             return Int(-1);
         const std::int64_t at = start.value() + i * size;
         unsigned char raw[size];
-        if (!follows)
+        if (where.value() == in_fixed)
             std::memcpy(raw, ByteView(fixed).data + at, size);
+        else if (where.value() == at_address)
+            std::memcpy(raw, address(at), size);
         else if (!data.template load_if_there<size>(at, raw)) [[unlikely]]
             return Int(-1);
         std::memcpy(&w, raw, size);
@@ -655,18 +670,35 @@ SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, bool follow
 }
 
 // A value that fits the kind
-SNAKEHEAD_INLINE bool store_word(const bytearray& data, structs::At start, structs::At stop, structs::At kind, Int index, Int value)
+SNAKEHEAD_INLINE bool store_word(const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index, Int value)
 {
     return of_kind(kind.value(), [&](auto w) -> bool {
         constexpr std::int64_t size = sizeof w;
-        const std::int64_t i = place(0, (std::min(stop.value(), data.size().value()) - start.value()) / size, index);
+        const std::int64_t end = where.value() == at_address ? stop.value() : std::min(stop.value(), data.size().value());
+        const std::int64_t i = place(0, (end - start.value()) / size, index);
         if (i < 0)
             return false;
         w = static_cast<decltype(w)>(value.low_bits());
         unsigned char raw[size];
         std::memcpy(raw, &w, size);
+        if (where.value() == at_address) {
+            std::memcpy(address(start.value() + i * size), raw, size);
+            return true;
+        }
         return data.template store_if_there<size>(start.value() + i * size, raw);
     });
+}
+
+// The n bytes at an address, and a bytes put there
+SNAKEHEAD_INLINE bytes copied(structs::At at, structs::At n)
+{
+    return bytes(std::string_view(reinterpret_cast<const char*>(address(at.value())), static_cast<std::size_t>(n.value())));
+}
+SNAKEHEAD_INLINE void put(structs::At at, const bytes& from)
+{
+    const ByteView b(from);
+    if (b.size != 0)
+        std::memcpy(address(at.value()), b.data, b.size);
 }
 
 }  // namespace snakehead::views

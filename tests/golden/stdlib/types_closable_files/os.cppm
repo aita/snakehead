@@ -43,6 +43,24 @@ constexpr snakehead::ffi::CType ffi_type_struct_Ssys_file_P_Msnakehead_system_{"
                                                                                sizeof(void*),
                                                                                &ffi_type_struct_Ssys_file_Msnakehead_system_,
                                                                                -1, nullptr};
+constexpr snakehead::ffi::CType ffi_type_struct_Ssys_map_Msnakehead_system_{"struct sys_map",
+                                                                            snakehead::ffi::CKind::record,
+                                                                            0, nullptr, -1,
+                                                                            nullptr};
+constexpr snakehead::ffi::CType ffi_type_struct_Ssys_map_P_Msnakehead_system_{"struct sys_map *",
+                                                                              snakehead::ffi::CKind::pointer,
+                                                                              sizeof(void*),
+                                                                              &ffi_type_struct_Ssys_map_Msnakehead_system_,
+                                                                              -1, nullptr};
+constexpr snakehead::ffi::CType ffi_type_struct_Ssys_export_Msnakehead_system_{"struct sys_export",
+                                                                               snakehead::ffi::CKind::record,
+                                                                               0, nullptr, -1,
+                                                                               nullptr};
+constexpr snakehead::ffi::CType ffi_type_struct_Ssys_export_P_Msnakehead_system_{"struct sys_export *",
+                                                                                 snakehead::ffi::CKind::pointer,
+                                                                                 sizeof(void*),
+                                                                                 &ffi_type_struct_Ssys_export_Msnakehead_system_,
+                                                                                 -1, nullptr};
 
 // snakehead.ffi: the C functions of snakehead_system (snakehead_system_build.py), linked (the C translation unit of the module defines each pointer)
 
@@ -374,6 +392,73 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
                                                                           const snakehead::ffi::CData* a1,
                                                                           snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.map_constant (linked): map_constant(int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_constant_(snakehead::Int a0) noexcept;
+
+// snakehead_system.lib.map_new (linked): map_new(int64_t, int64_t, int64_t, int64_t, int64_t) -> sys_map *
+snakehead::ffi::CData* ffi_fn_snakehead_system_map_new_(snakehead::Int a0, snakehead::Int a1,
+                                                        snakehead::Int a2, snakehead::Int a3,
+                                                        snakehead::Int a4) noexcept;
+
+// snakehead_system.lib.map_failed (linked): map_failed(sys_map *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_failed_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_length (linked): map_length(sys_map *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_length_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_pin (linked): map_pin(sys_map *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_pin_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_unpin (linked): map_unpin(sys_map *) -> void
+void ffi_fn_snakehead_system_map_unpin_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_exports (linked): map_exports(sys_map *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_exports_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_close (linked): map_close(sys_map *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_close_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_free (linked): map_free(sys_map *) -> void
+void ffi_fn_snakehead_system_map_free_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.map_find (linked): map_find(sys_map *, const char *, int64_t, int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_find_(const snakehead::ffi::CData* a0,
+                                                                         const snakehead::ffi::CData* a1,
+                                                                         snakehead::Int a2,
+                                                                         snakehead::Int a3,
+                                                                         snakehead::Int a4,
+                                                                         snakehead::Int a5) noexcept;
+
+// snakehead_system.lib.map_move (linked): map_move(sys_map *, int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_move_(const snakehead::ffi::CData* a0,
+                                                                         snakehead::Int a1,
+                                                                         snakehead::Int a2,
+                                                                         snakehead::Int a3) noexcept;
+
+// snakehead_system.lib.map_flush (linked): map_flush(sys_map *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_flush_(const snakehead::ffi::CData* a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.map_advise (linked): map_advise(sys_map *, int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_advise_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept;
+
+// snakehead_system.lib.map_size (linked): map_size(sys_map *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_size_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.export_new (linked): export_new(sys_map *) -> sys_export *
+snakehead::ffi::CData* ffi_fn_snakehead_system_export_new_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.export_free (linked): export_free(sys_export *) -> void
+void ffi_fn_snakehead_system_export_free_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> void
+void ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
+                                           snakehead::Int a1) noexcept;
 
 }  // namespace snk::os
 

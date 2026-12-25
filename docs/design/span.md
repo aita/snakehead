@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**For Snakehead 0.4. Step 1, `memoryview` of a `bytes` and a `bytearray`, is built** (section 3); the rest is proposed.
+**For Snakehead 0.4. `memoryview` of a `bytes`, a `bytearray` and an `mmap` is built** (sections 3 and 4); the rest is proposed.
 It joins three plans: the writable `memoryview` with slices and `cast`, `Span[T]` of [records.md](records.md) (section 9), and `mmap`. [memoryview.md](memoryview.md) is the read-only view of a `bytes`; this
 note widens it and takes back its section 1's "A bytearray: not now".
 
@@ -91,14 +91,14 @@ ends; an index past that is `IndexError`. Nothing written is lost, and developme
 
 ## 4. mmap
 
-The module of CPython, on Linux, macOS and Windows: `mmap(fileno, length, access=, offset=, flags=, prot=)`, `-1` for anonymous memory, `len`, index, slice, `find`,
-`read` and `seek`, `flush`, `madvise`, `close`, `with`. Written over `snakehead.ffi` in `stdlib/`, as `os` is.
+**Built** ([stdlib.md](../stdlib.md)), `stdlib/mmap.py` over the C functions of the system layer. A view of a mapping holds the address of its bytes, and an
+`Export`, which all views made from one `memoryview(m)` share and the system layer counts.
 
-- **`close()` with views alive**: `BufferError`, as CPython's, exactly: where views were made of the mapping, `close()` stops all threads, collects, and
-  looks whether one is still reached. PyPy closes, and its views are empty then; here another thread may be reading at that moment, with no lock,
-  and unmapped memory would end the program. A mapping is closed seldom, so the collection's price is accepted.
+- **`close()` with views alive**: `BufferError`, as CPython's, exactly. Released views are counted. If others are left, `close()` collects, with all
+  threads stopped, and the collector's finalizer takes the exports that no view reaches. PyPy closes, and its views are empty then; here another thread
+  may be reading at that moment, with no lock, and unmapped memory would end the program.
+- **Speed**: 100 MB are mapped in 0.02 ms, where `read()` takes 29 ms. An item of a view costs what one of a `bytes` does (section 3).
 - **A file that becomes shorter** ends the program with SIGBUS on access, as it does CPython's.
-- **Addresses** outside the heap: the collector traces the mapping's object and never looks inside.
 
 ## 5. Checks, loops and threads
 
@@ -126,7 +126,7 @@ The module of CPython, on Linux, macOS and Windows: `mmap(fileno, length, access
 |---|---|---|
 | 1 | `memoryview` of `bytes` and `bytearray`, format `"B"`: read, write, slice, copy; the VM too | **built** |
 | 2 | `cast` to ints, `struct` and files over views (files copy the bytes once): **built**. Then `array.array` | patching words in place is as fast as reading them (1.3 ns now, for the lock) |
-| 3 | `mmap` | `readelf -s` in Snakehead reads a 100 MB file without copying it |
+| 3 | `mmap` | **built**; `readelf -s` in Snakehead that reads a 100 MB file without copying it is to be written |
 | 4 | `Span[T]` of numbers, the support package's `Span` over `memoryview` | mypy `--strict`, the same results under CPython |
 | 5 | `Span` of records | with the records |
 
