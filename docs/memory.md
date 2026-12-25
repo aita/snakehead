@@ -169,7 +169,8 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's literals are made once and lie outside the heap, as an int constant past the small ints does. The collector counts it
+  character and a program's literals are made once and lie outside the heap (with the mini collector a literal is
+  made in the heap each time), as an int constant past the small ints does. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are

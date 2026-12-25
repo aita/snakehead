@@ -2044,7 +2044,12 @@ const ClassTable* namedtuple_table(const Any& a)
 }
 
 // The answers made so far, by the class and the name: chains that only grow, at their heads
-constexpr std::size_t answer_chains = 1024;   // (a power of two)
+// (a power of two; a board's program has few classes, and its RAM is small)
+#if defined(SNAKEHEAD_MCU)
+constexpr std::size_t answer_chains = 128;
+#else
+constexpr std::size_t answer_chains = 1024;
+#endif
 std::atomic<Answer*> answers[answer_chains];
 
 // Whether setting an attribute of an object of the class is an error, by the class alone
