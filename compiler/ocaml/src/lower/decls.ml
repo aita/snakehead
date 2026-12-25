@@ -2035,6 +2035,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                  "line and signature; a statement carries its Python line only where the C++";
                  "does not read like the Python." ]
                @ (match m.doc with Some d -> "" :: doc_comment (Some d) | None -> []) in
+  (* (std::as_const, which the check's calls are written with: Shadow) *)
+  if Lazy.force Shadow.checked then Hashtbl.replace includes "utility" ();
   let incs = List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) includes []) in
   let host_headers = List.filter_map (function HostHeader h -> Some (Filename.basename h) | HostModule _ -> None) m.host_imports in
   let host_modules = List.filter_map (function HostModule n -> Some n | HostHeader _ -> None) m.host_imports in

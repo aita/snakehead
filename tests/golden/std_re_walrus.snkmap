@@ -1033,516 +1033,516 @@ file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 402 800 at = i + 6
 403 801 prefix = code[at:at + prefix_len]
 405 802 text = "".join([chr(x) for x in prefix])
-414 803 self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"] ({text!r})")
-421 804 at += prefix_len
-423 805 self.more(f"  overlap {code[at:at + prefix_len]}")
-426 806 at += prefix_len
-429 807 if flags & SRE_INFO_CHARSET != 0:
-430 808 self.level += 1
-431 809 self.more("in")
-432 810 self.dis(at, i + skip)
-433 811 self.level -= 1
-435 812 i += skip
-438 814 raise ValueError(name)
-444 816 self.level -= 1
-452 34 def unicode_tolower(c: int, /) -> int: ...
-458 38 def unicode_iscased(c: int, /) -> bool: ...
-468 41 def _tolower(mode: int, c: int) -> int:
-470 42 if mode == UNICODE_CASE:
-471 43 return unicode_tolower(c)
-473 44 return c + 32 if 65 <= c <= 90 else c
-477 47 def _iscased(mode: int, c: int) -> bool:
-479 48 if mode == UNICODE_CASE:
-480 49 return unicode_iscased(c)
-482 50 return 65 <= c <= 90 or 97 <= c <= 122
-486 53 def _case_mode(flags: int) -> int:
-488 55 if flags & SRE_FLAG_IGNORECASE == 0 or flags & SRE_FLAG_LOCALE != 0:
-490 56 return CASED
-492 57 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
-497 60 def _is_charset_all(charset: list[Item]) -> bool:
-499 61 return len(charset) == 1 and charset[0].op == NEGATE
-503 64 def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
-505 65 if add_flags & TYPE_FLAGS != 0:
-506 66 flags &= ~TYPE_FLAGS
-508 67 return (flags | add_flags) & ~del_flags
-512 70 def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
-516 71 if flags & SRE_FLAG_IGNORECASE == 0:
-517 72 code.append(op)
-518 73 code.append(av)
-519 74 elif flags & SRE_FLAG_LOCALE != 0:
-520 75 code.append(op_locale_ignore(op))
-521 76 code.append(av)
-522 77 elif not _iscased(mode, av):
-523 78 code.append(op)
-524 79 code.append(av)
-526 81 lo = _tolower(mode, av)
-527 82 if mode == ASCII_CASE:
-528 83 code.append(op_ignore(op))
-529 84 code.append(lo)
-530 85 elif lo not in EXTRA_CASES:
-531 86 code.append(op_unicode_ignore(op))
-532 87 code.append(lo)
-534 89 code.append(IN_UNI_IGNORE)
-535 90 skip = len(code)
-536 91 code.append(0)
-537 92 if op == NOT_LITERAL:
-538 93 code.append(NEGATE)
-540 94 code.append(LITERAL)
-541 95 code.append(lo)
-545 96 for k in EXTRA_CASES[lo]:
-548 97 code.append(LITERAL)
-549 98 code.append(k)
-551 99 code.append(FAILURE)
-552 100 code[skip] = len(code) - skip
-558 103 def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None:
-562 104 charset, hascased = _optimize_charset(items, mode)
-564 105 if not charset:
-565 106 code.append(FAILURE)
-566 107 elif _is_charset_all(charset):
-567 108 code.append(ANY_ALL)
-569 110 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
-571 111 code.append(IN_LOC_IGNORE)
-572 112 elif not hascased:
-573 113 code.append(IN)
-574 114 elif mode == ASCII_CASE:
-575 115 code.append(IN_IGNORE)
-577 117 code.append(IN_UNI_IGNORE)
-579 118 skip = len(code)
-580 119 code.append(0)
-581 120 _compile_charset(charset, flags, code)
-582 121 code[skip] = len(code) - skip
-587 124 def _compile(code: list[int], pattern: SubPattern, flags: int) -> None:
-591 126 mode = _case_mode(flags)
-599 127 for item in pattern.data:
-602 128 op = item.op
-603 129 if op == LITERAL or op == NOT_LITERAL:
-605 130 _compile_literal(code, op, item.arg, flags, mode)
-606 131 elif op == IN:
-608 132 _compile_in(code, item.get_items(), flags, mode)
-610 133 elif op == ANY:
-611 134 code.append(ANY_ALL if flags & SRE_FLAG_DOTALL != 0 else ANY)
-616 135 elif op == MIN_REPEAT or op == MAX_REPEAT or op == POSSESSIVE_REPEAT:
-619 136 sub = item.get_sub()
-620 137 simple = _simple(sub)
-621 138 if op == POSSESSIVE_REPEAT:
-622 139 code.append(POSSESSIVE_REPEAT_ONE if simple else POSSESSIVE_REPEAT)
-624 140 elif not simple:
-625 141 code.append(REPEAT)
-627 143 code.append(MIN_REPEAT_ONE if op == MIN_REPEAT else REPEAT_ONE)
-631 144 skip = len(code)
-632 145 code.append(0)
-633 146 code.append(item.lo)
-634 147 code.append(item.hi)
-635 148 _compile(code, sub, flags)
-636 149 if simple:
-637 150 code.append(SUCCESS)
-638 151 code[skip] = len(code) - skip
-640 153 code[skip] = len(code) - skip
-641 154 if op == POSSESSIVE_REPEAT:
-642 155 code.append(SUCCESS)
-644 157 code.append(MIN_UNTIL if op == MIN_REPEAT else MAX_UNTIL)
-649 158 elif op == SUBPATTERN:
-650 159 group = item.arg
-651 160 if group != 0:
-652 161 code.append(MARK)
-653 162 code.append((group - 1) * 2)
-656 163 _compile(code, item.get_sub(), _combine_flags(flags, item.lo, item.hi))
-661 164 if group != 0:
-662 165 code.append(MARK)
-663 166 code.append((group - 1) * 2 + 1)
-665 167 elif op == ATOMIC_GROUP:
-666 173 code.append(ATOMIC_GROUP)
-667 174 skip = len(code)
-668 175 code.append(0)
-670 176 _compile(code, item.get_sub(), flags)
-672 177 code.append(SUCCESS)
-673 178 code[skip] = len(code) - skip
-674 179 elif op == SUCCESS or op == FAILURE:
-676 180 code.append(op)
-677 181 elif op == ASSERT or op == ASSERT_NOT:
-679 182 code.append(op)
-680 183 skip = len(code)
-681 184 code.append(0)
-682 185 sub = item.get_sub()
-683 186 if item.arg >= 0:
-684 187 code.append(0)   # look ahead
-686 189 lo, hi = sub.getwidth()
-688 190 if lo > MAXCODE:
-690 191 raise PatternError("looks too much behind")
-698 192 if lo != hi:
-700 193 raise PatternError("look-behind requires fixed-width pattern")
-708 194 code.append(lo)   # look behind
-710 195 _compile(code, sub, flags)
-711 196 code.append(SUCCESS)
-712 197 code[skip] = len(code) - skip
-713 198 elif op == AT:
-714 199 code.append(op)
-715 200 at = item.arg
-716 201 if flags & SRE_FLAG_MULTILINE != 0:
-717 202 at = at_multiline(at)
-719 203 if flags & SRE_FLAG_LOCALE != 0:
-720 204 at = at_locale(at)
-721 205 elif flags & SRE_FLAG_UNICODE != 0:
-722 206 at = at_unicode(at)
-724 207 code.append(at)
-725 208 elif op == BRANCH:
-726 209 code.append(op)
-727 210 tails: list[int] = []
-736 211 for branch in item.get_branches():
-740 212 skip = len(code)
-741 213 code.append(0)
-742 214 _compile(code, branch, flags)
-743 215 code.append(JUMP)
-744 216 tails.append(len(code))
-745 217 code.append(0)
-746 218 code[skip] = len(code) - skip
-749 219 code.append(FAILURE)   # end of branch
-750 220 for tail in tails:
-751 221 code[tail] = len(code) - tail
-754 222 elif op == CATEGORY:
-755 223 code.append(op)
-756 224 code.append(_category_code(item.arg, flags))
-757 225 elif op == GROUPREF:
-758 226 if flags & SRE_FLAG_IGNORECASE == 0:
-759 227 code.append(op)
-760 228 elif flags & SRE_FLAG_LOCALE != 0:
-761 229 code.append(GROUPREF_LOC_IGNORE)
-762 230 elif mode == ASCII_CASE:
-763 231 code.append(GROUPREF_IGNORE)
-765 233 code.append(GROUPREF_UNI_IGNORE)
-767 234 code.append(item.arg - 1)
-768 235 elif op == GROUPREF_EXISTS:
-769 236 code.append(op)
-770 237 code.append(item.arg - 1)
-771 238 skipyes = len(code)
-772 239 code.append(0)
-774 240 _compile(code, item.get_sub(), flags)
-776 241 item_no = item.other
-777 242 if item_no is not None and len(item_no.data) > 0:
-778 243 code.append(JUMP)
-779 244 skipno = len(code)
-780 245 code.append(0)
-781 246 code[skipyes] = len(code) - skipyes + 1
-783 247 _compile(code, item_no, flags)
-784 248 code[skipno] = len(code) - skipno
-787 250 code[skipyes] = len(code) - skipyes + 1
-794 252 raise PatternError(f"internal: unsupported operand type {opnames()[op]}")
-811 255 def _category_code(ch: int, flags: int) -> int:
-813 256 if flags & SRE_FLAG_LOCALE != 0:
-814 257 return ch_locale(ch)
-816 258 if flags & SRE_FLAG_UNICODE != 0:
-817 259 return ch_unicode(ch)
-819 260 return ch
-823 263 def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
-829 265 for item in charset:
-830 266 op = item.op
-831 267 code.append(op)
-832 268 if op == NEGATE:
-833 270 elif op == LITERAL:
-834 271 code.append(item.arg)
-835 272 elif op == RANGE or op == RANGE_UNI_IGNORE:
-837 273 code.append(item.lo)
-838 274 code.append(item.hi)
-839 275 elif op == CHARSET or op == BIGCHARSET:
-842 276 code.extend(item.get_data())
-844 277 elif op == CATEGORY:
-845 278 code.append(_category_code(item.arg, flags))
-848 280 raise PatternError(f"internal: unsupported set operator {opnames()[op]}")
-858 281 code.append(FAILURE)
-862 284 def _put(charmap: bytearray, c: int, mode: int) -> None:
-866 287 charmap[c] = 1
-867 288 if mode == UNICODE_CASE and c in EXTRA_CASES:
-870 289 for k in EXTRA_CASES[c]:
-873 290 charmap[k] = 1
-879 293 def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool:
-883 295 size = len(charmap)
-887 296 if mode == CASED:
-888 297 for i in range(lo, min(hi + 1, size)):
-893 298 charmap[i] = 1
-895 299 return hi < size
-897 300 for i in range(lo, hi + 1):
-901 301 c = _tolower(mode, i)
-902 302 if c >= size:
-903 303 return False
-905 304 charmap[c] = 1
-906 305 if mode == UNICODE_CASE and c in EXTRA_CASES:
-911 306 for k in EXTRA_CASES[c]:
-914 307 if k >= size:
-915 308 return False
-917 309 charmap[k] = 1
-921 310 return True
-925 313 def _range_iscased(mode: int, lo: int, hi: int) -> bool:
-927 314 for i in range(lo, hi + 1):
-933 315 if _iscased(mode, i):
-934 316 return True
-938 317 return False
-942 320 def _in_map(charmap: bytearray, c: int, mode: int) -> bool:
-946 322 size = len(charmap)
-947 323 if c >= size:
-948 324 return False
-950 325 if mode == UNICODE_CASE and c in EXTRA_CASES:
-954 326 for k in EXTRA_CASES[c]:
-957 327 if k >= size:
-958 328 return False
-962 329 return True
-966 332 def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]:
-971 334 out: list[Item] = []
-972 335 tail: list[Item] = []
-978 336 charmap = bytearray(256)
-979 337 hascased = False
-980 338 for item in charset:
-981 339 op = item.op
-982 340 while True:
-984 341 if op == LITERAL:
-985 342 av = item.arg
-986 343 if mode != CASED:   # IGNORECASE and not LOCALE
-987 344 av = _tolower(mode, av)
-989 345 fits = _in_map(charmap, av, mode)
-990 346 if fits:
-991 347 _put(charmap, av, mode)
-992 348 if mode != CASED and not hascased and _iscased(mode, av):
-993 349 hascased = True
-995 350 elif av != item.arg:
-996 351 item = Item(LITERAL, av)
-1002 352 elif op == RANGE:
-1003 353 fits = _put_range(charmap, item.lo, item.hi, mode)
-1004 354 if fits and mode != CASED and not hascased:
-1005 355 hascased = _range_iscased(mode, item.lo, item.hi)
-1007 356 elif op == NEGATE:
-1008 357 fits = True
-1009 358 out.append(item)
-1011 360 fits = True
-1012 361 if op == CATEGORY:
-1013 362 for t in tail:
-1014 363 if t.op == CATEGORY and t.arg == ch_negate(item.arg):
-1016 365 return ([] if out else [Item(NEGATE)]), False
-1027 366 tail.append(item)
-1029 367 if fits:
-1030 368 break
-1032 369 if len(charmap) == 256:
-1034 371 charmap += bytes(0xff00)
-1036 372 continue
-1038 376 if mode != CASED:   # IGNORECASE and not LOCALE
-1039 386 if op == RANGE:
-1040 387 if mode == UNICODE_CASE:
-1041 388 item = Item(RANGE_UNI_IGNORE, 0, item.lo, item.hi)
-1048 389 hascased = True
-1049 390 elif not hascased and _iscased(mode, item.arg):
-1050 391 hascased = True
-1053 392 tail.append(item)
-1054 393 break
-1059 396 runs: list[tuple[int, int]] = []
-1060 397 q = 0
-1061 398 few = True
-1063 399 while True:
-1064 400 p = charmap.find(1, q)
-1065 401 if p < 0:
-1066 402 break
-1068 403 if len(runs) >= 2:
-1069 404 few = False
-1070 405 break
-1072 406 q = charmap.find(0, p)
-1073 407 if q < 0:
-1074 408 runs.append((p, len(charmap)))
-1075 409 break
-1077 410 runs.append((p, q))
-1079 411 if few:
-1080 413 for p, q in runs:
-1085 414 if q - p == 1:
-1086 415 out.append(Item(LITERAL, p))
-1092 417 out.append(Item(RANGE, 0, p, q - 1))
-1099 418 out.extend(tail)
-1100 420 if hascased or len(out) < len(charset):
-1101 421 return out, hascased
-1103 423 return charset, hascased
-1107 426 if len(charmap) == 256:
-1109 427 out.append(Item(CHARSET, data=_mk_bitmap(charmap)))
-1114 428 out.extend(tail)
-1115 429 return out, hascased
-1118 451 whole = bytes(charmap)
-1119 452 comps: dict[bytes, int] = {}
-1120 453 mapping: list[int] = []
-1121 454 chunks = bytearray()
-1123 455 for i in range(0, 65536, 256):
-1124 456 chunk = whole[i:i + 256]
-1125 457 block = comps.get(chunk, -1)
-1126 458 if block < 0:
-1127 459 block = len(comps)
-1128 460 comps[chunk] = block
-1129 461 chunks += chunk
-1132 462 mapping.append(block)
-1135 463 data = [len(comps)]
-1136 465 for i in range(0, 256, 4):
-1139 466 data.append(mapping[i] | mapping[i + 1] << 8 | mapping[i + 2] << 16 | mapping[i + 3] << 24)
-1152 467 data.extend(_mk_bitmap(chunks))
-1154 468 out.append(Item(BIGCHARSET, data=data))
-1158 469 out.extend(tail)
-1159 470 return out, hascased
-1163 473 def _mk_bitmap(bits: bytearray) -> list[int]:
-1167 474 data: list[int] = []
-1174 475 for i in range(0, len(bits), 32):
-1184 476 word = 0
-1185 477 for j in range(32):
-1188 478 if bits[i + j] != 0:
-1191 479 word |= 1 << j
-1194 480 data.append(word)
-1198 476 word = 0
-1199 477 for j in range(32):
-1202 478 if bits[i + j] != 0:
-1205 479 word |= 1 << j
-1208 480 data.append(word)
-1211 481 return data
-1215 484 def _simple(p: SubPattern) -> bool:
-1219 486 if len(p.data) != 1:
-1220 487 return False
-1222 488 item = p.data[0]
-1223 489 op = item.op
-1224 490 if op == SUBPATTERN:
-1226 491 return item.arg == 0 and _simple(item.get_sub())
-1234 492 return op == LITERAL or op == NOT_LITERAL or op == ANY or op == IN
-1245 495 def _generate_overlap_table(prefix: list[int]) -> list[int]:
-1250 504 table = [0] * len(prefix)
-1261 505 for i in range(1, len(prefix)):
-1271 506 idx = table[i - 1]
-1272 507 while prefix[i] != prefix[idx]:
-1286 508 if idx == 0:
-1287 509 table[i] = 0
-1288 510 break
-1292 511 idx = table[idx - 1]
-1296 507 while prefix[i] != prefix[idx]:
-1297 513 table[i] = idx + 1
-1302 506 idx = table[i - 1]
-1303 507 while prefix[i] != prefix[idx]:
-1317 508 if idx == 0:
-1318 509 table[i] = 0
-1319 510 break
-1323 511 idx = table[idx - 1]
-1327 507 while prefix[i] != prefix[idx]:
-1328 513 table[i] = idx + 1
-1332 514 return table
-1336 527 def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
-1342 529 r = _Prefix()
-1343 530 mode = _ignore_mode(flags)
-1344 531 for item in pattern.data:
-1348 532 if item.op == LITERAL:
-1349 533 if mode != CASED and _iscased(mode, item.arg):
-1350 534 break
-1353 535 r.prefix.append(item.arg)
-1354 536 elif item.op == SUBPATTERN:
-1355 537 flags1 = _combine_flags(flags, item.lo, item.hi)
-1356 538 if flags1 & SRE_FLAG_IGNORECASE != 0 and flags1 & SRE_FLAG_LOCALE != 0:
-1358 539 break
-1362 540 r1 = _get_literal_prefix(item.get_sub(), flags1)
-1365 541 if r.skip < 0:
-1366 542 if item.arg != 0:
-1367 543 r.skip = len(r.prefix)
-1368 544 elif r1.skip >= 0:
-1369 545 r.skip = len(r.prefix) + r1.skip
-1372 546 r.prefix.extend(r1.prefix)
-1373 547 if not r1.got_all:
-1374 548 break
-1379 550 break
-1384 531 for item in pattern.data:
-1385 552 r.got_all = True
-1387 553 return r
-1391 556 def _ignore_mode(flags: int) -> int:
-1393 558 if flags & SRE_FLAG_IGNORECASE == 0:
-1394 559 return CASED
-1396 560 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
-1401 563 def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-1410 564 while True:
-1411 565 if not pattern.data:
-1412 566 return None
-1414 567 first = pattern.data[0]
-1415 568 if first.op != SUBPATTERN:
-1416 569 break
-1418 570 flags = _combine_flags(flags, first.lo, first.hi)
-1419 571 pattern = first.get_sub()
-1420 572 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
-1422 573 return None
-1427 575 mode = _ignore_mode(flags)
-1428 576 if first.op == LITERAL:
-1429 577 if mode != CASED and _iscased(mode, first.arg):
-1430 578 return None
-1432 579 return [first]
-1436 580 elif first.op == BRANCH:
-1437 581 charset: list[Item] = []
-1446 582 for p in first.get_branches():
-1449 583 if not p.data:
-1450 584 return None
-1452 585 item = p.data[0]
-1453 586 if item.op == LITERAL and not (mode != CASED and _iscased(mode, item.arg)):
-1455 587 charset.append(item)
-1457 589 return None
-1460 590 return charset
-1461 591 elif first.op == IN:
-1462 592 members = first.get_items()
-1464 593 if mode != CASED:
-1465 594 for item in members:
-1467 595 if item.op == LITERAL:
-1468 596 if _iscased(mode, item.arg):
-1469 597 return None
-1471 598 elif item.op == RANGE:
-1472 599 if item.hi > 0xffff:
-1473 600 return None
-1475 601 if _range_iscased(mode, item.lo, item.hi):
-1476 602 return None
-1481 603 return members
-1484 604 return None
-1488 607 def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
-1497 611 lo, hi = pattern.getwidth()
-1499 612 if hi > MAXCODE:
-1500 613 hi = MAXCODE
-1502 614 if lo == 0:
-1503 615 code.extend([INFO, 4, 0, lo, hi])
-1504 616 return
-1506 618 found = _Prefix()
-1507 619 charset: list[Item] = []   # not used
-1508 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
-1510 622 found = _get_literal_prefix(pattern, flags)
-1511 624 if not found.prefix:
-1512 625 first = _get_charset_prefix(pattern, flags)
-1515 626 if first is not None and len(first) > 0:
-1517 627 charset, hascased = _optimize_charset(first, CASED)
-1521 628 assert not hascased
-1524 629 if _is_charset_all(charset):
-1525 630 charset = []
-1532 631 prefix = found.prefix
-1533 633 code.append(INFO)
-1534 634 skip = len(code)
-1535 635 code.append(0)
-1536 637 mask = 0
-1537 638 if prefix:
-1538 639 mask = SRE_INFO_PREFIX
-1539 640 if found.skip < 0 and found.got_all:
-1540 641 mask = mask | SRE_INFO_LITERAL
-1542 642 elif charset:
-1543 643 mask = mask | SRE_INFO_CHARSET
-1545 644 code.append(mask)
-1546 646 code.append(min(lo, MAXCODE))
-1547 647 code.append(hi)
-1548 649 if prefix:
-1549 650 code.append(len(prefix))   # length
-1550 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
-1551 652 code.extend(prefix)
-1553 654 code.extend(_generate_overlap_table(prefix))
-1556 655 elif charset:
-1557 656 _compile_charset(charset, flags, code)
-1559 657 code[skip] = len(code) - skip
-1568 660 def make_code(p: SubPattern, flags: int) -> list[int]:
-1572 662 flags = p.state.flags | flags
-1573 663 code: list[int] = []
-1575 666 _compile_info(code, p, flags)
-1577 669 _compile(code, p, flags)
-1579 671 code.append(SUCCESS)
-1581 673 return code
-1589 676 def _hex_code(code: list[int]) -> str:
-1592 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-1601 819 def _count(n: int) -> str:
-1606 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
-1621 823 def dis(code: list[int]) -> None:
-1626 824 _Dis(code).dis(0, len(code))
-1630 23 from ._casefix import EXTRA_CASES
+413 803 self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"] ({text!r})")
+420 804 at += prefix_len
+422 805 self.more(f"  overlap {code[at:at + prefix_len]}")
+425 806 at += prefix_len
+428 807 if flags & SRE_INFO_CHARSET != 0:
+429 808 self.level += 1
+430 809 self.more("in")
+431 810 self.dis(at, i + skip)
+432 811 self.level -= 1
+434 812 i += skip
+437 814 raise ValueError(name)
+443 816 self.level -= 1
+451 34 def unicode_tolower(c: int, /) -> int: ...
+457 38 def unicode_iscased(c: int, /) -> bool: ...
+467 41 def _tolower(mode: int, c: int) -> int:
+469 42 if mode == UNICODE_CASE:
+470 43 return unicode_tolower(c)
+472 44 return c + 32 if 65 <= c <= 90 else c
+476 47 def _iscased(mode: int, c: int) -> bool:
+478 48 if mode == UNICODE_CASE:
+479 49 return unicode_iscased(c)
+481 50 return 65 <= c <= 90 or 97 <= c <= 122
+485 53 def _case_mode(flags: int) -> int:
+487 55 if flags & SRE_FLAG_IGNORECASE == 0 or flags & SRE_FLAG_LOCALE != 0:
+489 56 return CASED
+491 57 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
+496 60 def _is_charset_all(charset: list[Item]) -> bool:
+498 61 return len(charset) == 1 and charset[0].op == NEGATE
+502 64 def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
+504 65 if add_flags & TYPE_FLAGS != 0:
+505 66 flags &= ~TYPE_FLAGS
+507 67 return (flags | add_flags) & ~del_flags
+511 70 def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
+515 71 if flags & SRE_FLAG_IGNORECASE == 0:
+516 72 code.append(op)
+517 73 code.append(av)
+518 74 elif flags & SRE_FLAG_LOCALE != 0:
+519 75 code.append(op_locale_ignore(op))
+520 76 code.append(av)
+521 77 elif not _iscased(mode, av):
+522 78 code.append(op)
+523 79 code.append(av)
+525 81 lo = _tolower(mode, av)
+526 82 if mode == ASCII_CASE:
+527 83 code.append(op_ignore(op))
+528 84 code.append(lo)
+529 85 elif lo not in EXTRA_CASES:
+530 86 code.append(op_unicode_ignore(op))
+531 87 code.append(lo)
+533 89 code.append(IN_UNI_IGNORE)
+534 90 skip = len(code)
+535 91 code.append(0)
+536 92 if op == NOT_LITERAL:
+537 93 code.append(NEGATE)
+539 94 code.append(LITERAL)
+540 95 code.append(lo)
+544 96 for k in EXTRA_CASES[lo]:
+547 97 code.append(LITERAL)
+548 98 code.append(k)
+550 99 code.append(FAILURE)
+551 100 code[skip] = len(code) - skip
+557 103 def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None:
+561 104 charset, hascased = _optimize_charset(items, mode)
+563 105 if not charset:
+564 106 code.append(FAILURE)
+565 107 elif _is_charset_all(charset):
+566 108 code.append(ANY_ALL)
+568 110 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
+570 111 code.append(IN_LOC_IGNORE)
+571 112 elif not hascased:
+572 113 code.append(IN)
+573 114 elif mode == ASCII_CASE:
+574 115 code.append(IN_IGNORE)
+576 117 code.append(IN_UNI_IGNORE)
+578 118 skip = len(code)
+579 119 code.append(0)
+580 120 _compile_charset(charset, flags, code)
+581 121 code[skip] = len(code) - skip
+586 124 def _compile(code: list[int], pattern: SubPattern, flags: int) -> None:
+590 126 mode = _case_mode(flags)
+598 127 for item in pattern.data:
+601 128 op = item.op
+602 129 if op == LITERAL or op == NOT_LITERAL:
+604 130 _compile_literal(code, op, item.arg, flags, mode)
+605 131 elif op == IN:
+607 132 _compile_in(code, item.get_items(), flags, mode)
+609 133 elif op == ANY:
+610 134 code.append(ANY_ALL if flags & SRE_FLAG_DOTALL != 0 else ANY)
+615 135 elif op == MIN_REPEAT or op == MAX_REPEAT or op == POSSESSIVE_REPEAT:
+618 136 sub = item.get_sub()
+619 137 simple = _simple(sub)
+620 138 if op == POSSESSIVE_REPEAT:
+621 139 code.append(POSSESSIVE_REPEAT_ONE if simple else POSSESSIVE_REPEAT)
+623 140 elif not simple:
+624 141 code.append(REPEAT)
+626 143 code.append(MIN_REPEAT_ONE if op == MIN_REPEAT else REPEAT_ONE)
+630 144 skip = len(code)
+631 145 code.append(0)
+632 146 code.append(item.lo)
+633 147 code.append(item.hi)
+634 148 _compile(code, sub, flags)
+635 149 if simple:
+636 150 code.append(SUCCESS)
+637 151 code[skip] = len(code) - skip
+639 153 code[skip] = len(code) - skip
+640 154 if op == POSSESSIVE_REPEAT:
+641 155 code.append(SUCCESS)
+643 157 code.append(MIN_UNTIL if op == MIN_REPEAT else MAX_UNTIL)
+648 158 elif op == SUBPATTERN:
+649 159 group = item.arg
+650 160 if group != 0:
+651 161 code.append(MARK)
+652 162 code.append((group - 1) * 2)
+655 163 _compile(code, item.get_sub(), _combine_flags(flags, item.lo, item.hi))
+660 164 if group != 0:
+661 165 code.append(MARK)
+662 166 code.append((group - 1) * 2 + 1)
+664 167 elif op == ATOMIC_GROUP:
+665 173 code.append(ATOMIC_GROUP)
+666 174 skip = len(code)
+667 175 code.append(0)
+669 176 _compile(code, item.get_sub(), flags)
+671 177 code.append(SUCCESS)
+672 178 code[skip] = len(code) - skip
+673 179 elif op == SUCCESS or op == FAILURE:
+675 180 code.append(op)
+676 181 elif op == ASSERT or op == ASSERT_NOT:
+678 182 code.append(op)
+679 183 skip = len(code)
+680 184 code.append(0)
+681 185 sub = item.get_sub()
+682 186 if item.arg >= 0:
+683 187 code.append(0)   # look ahead
+685 189 lo, hi = sub.getwidth()
+687 190 if lo > MAXCODE:
+689 191 raise PatternError("looks too much behind")
+697 192 if lo != hi:
+699 193 raise PatternError("look-behind requires fixed-width pattern")
+707 194 code.append(lo)   # look behind
+709 195 _compile(code, sub, flags)
+710 196 code.append(SUCCESS)
+711 197 code[skip] = len(code) - skip
+712 198 elif op == AT:
+713 199 code.append(op)
+714 200 at = item.arg
+715 201 if flags & SRE_FLAG_MULTILINE != 0:
+716 202 at = at_multiline(at)
+718 203 if flags & SRE_FLAG_LOCALE != 0:
+719 204 at = at_locale(at)
+720 205 elif flags & SRE_FLAG_UNICODE != 0:
+721 206 at = at_unicode(at)
+723 207 code.append(at)
+724 208 elif op == BRANCH:
+725 209 code.append(op)
+726 210 tails: list[int] = []
+735 211 for branch in item.get_branches():
+739 212 skip = len(code)
+740 213 code.append(0)
+741 214 _compile(code, branch, flags)
+742 215 code.append(JUMP)
+743 216 tails.append(len(code))
+744 217 code.append(0)
+745 218 code[skip] = len(code) - skip
+748 219 code.append(FAILURE)   # end of branch
+749 220 for tail in tails:
+750 221 code[tail] = len(code) - tail
+753 222 elif op == CATEGORY:
+754 223 code.append(op)
+755 224 code.append(_category_code(item.arg, flags))
+756 225 elif op == GROUPREF:
+757 226 if flags & SRE_FLAG_IGNORECASE == 0:
+758 227 code.append(op)
+759 228 elif flags & SRE_FLAG_LOCALE != 0:
+760 229 code.append(GROUPREF_LOC_IGNORE)
+761 230 elif mode == ASCII_CASE:
+762 231 code.append(GROUPREF_IGNORE)
+764 233 code.append(GROUPREF_UNI_IGNORE)
+766 234 code.append(item.arg - 1)
+767 235 elif op == GROUPREF_EXISTS:
+768 236 code.append(op)
+769 237 code.append(item.arg - 1)
+770 238 skipyes = len(code)
+771 239 code.append(0)
+773 240 _compile(code, item.get_sub(), flags)
+775 241 item_no = item.other
+776 242 if item_no is not None and len(item_no.data) > 0:
+777 243 code.append(JUMP)
+778 244 skipno = len(code)
+779 245 code.append(0)
+780 246 code[skipyes] = len(code) - skipyes + 1
+782 247 _compile(code, item_no, flags)
+783 248 code[skipno] = len(code) - skipno
+786 250 code[skipyes] = len(code) - skipyes + 1
+793 252 raise PatternError(f"internal: unsupported operand type {opnames()[op]}")
+810 255 def _category_code(ch: int, flags: int) -> int:
+812 256 if flags & SRE_FLAG_LOCALE != 0:
+813 257 return ch_locale(ch)
+815 258 if flags & SRE_FLAG_UNICODE != 0:
+816 259 return ch_unicode(ch)
+818 260 return ch
+822 263 def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
+828 265 for item in charset:
+829 266 op = item.op
+830 267 code.append(op)
+831 268 if op == NEGATE:
+832 270 elif op == LITERAL:
+833 271 code.append(item.arg)
+834 272 elif op == RANGE or op == RANGE_UNI_IGNORE:
+836 273 code.append(item.lo)
+837 274 code.append(item.hi)
+838 275 elif op == CHARSET or op == BIGCHARSET:
+841 276 code.extend(item.get_data())
+843 277 elif op == CATEGORY:
+844 278 code.append(_category_code(item.arg, flags))
+847 280 raise PatternError(f"internal: unsupported set operator {opnames()[op]}")
+857 281 code.append(FAILURE)
+861 284 def _put(charmap: bytearray, c: int, mode: int) -> None:
+865 287 charmap[c] = 1
+866 288 if mode == UNICODE_CASE and c in EXTRA_CASES:
+869 289 for k in EXTRA_CASES[c]:
+872 290 charmap[k] = 1
+878 293 def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool:
+882 295 size = len(charmap)
+886 296 if mode == CASED:
+887 297 for i in range(lo, min(hi + 1, size)):
+892 298 charmap[i] = 1
+894 299 return hi < size
+896 300 for i in range(lo, hi + 1):
+900 301 c = _tolower(mode, i)
+901 302 if c >= size:
+902 303 return False
+904 304 charmap[c] = 1
+905 305 if mode == UNICODE_CASE and c in EXTRA_CASES:
+910 306 for k in EXTRA_CASES[c]:
+913 307 if k >= size:
+914 308 return False
+916 309 charmap[k] = 1
+920 310 return True
+924 313 def _range_iscased(mode: int, lo: int, hi: int) -> bool:
+926 314 for i in range(lo, hi + 1):
+932 315 if _iscased(mode, i):
+933 316 return True
+937 317 return False
+941 320 def _in_map(charmap: bytearray, c: int, mode: int) -> bool:
+945 322 size = len(charmap)
+946 323 if c >= size:
+947 324 return False
+949 325 if mode == UNICODE_CASE and c in EXTRA_CASES:
+953 326 for k in EXTRA_CASES[c]:
+956 327 if k >= size:
+957 328 return False
+961 329 return True
+965 332 def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]:
+970 334 out: list[Item] = []
+971 335 tail: list[Item] = []
+977 336 charmap = bytearray(256)
+978 337 hascased = False
+979 338 for item in charset:
+980 339 op = item.op
+981 340 while True:
+983 341 if op == LITERAL:
+984 342 av = item.arg
+985 343 if mode != CASED:   # IGNORECASE and not LOCALE
+986 344 av = _tolower(mode, av)
+988 345 fits = _in_map(charmap, av, mode)
+989 346 if fits:
+990 347 _put(charmap, av, mode)
+991 348 if mode != CASED and not hascased and _iscased(mode, av):
+992 349 hascased = True
+994 350 elif av != item.arg:
+995 351 item = Item(LITERAL, av)
+1001 352 elif op == RANGE:
+1002 353 fits = _put_range(charmap, item.lo, item.hi, mode)
+1003 354 if fits and mode != CASED and not hascased:
+1004 355 hascased = _range_iscased(mode, item.lo, item.hi)
+1006 356 elif op == NEGATE:
+1007 357 fits = True
+1008 358 out.append(item)
+1010 360 fits = True
+1011 361 if op == CATEGORY:
+1012 362 for t in tail:
+1013 363 if t.op == CATEGORY and t.arg == ch_negate(item.arg):
+1015 365 return ([] if out else [Item(NEGATE)]), False
+1026 366 tail.append(item)
+1028 367 if fits:
+1029 368 break
+1031 369 if len(charmap) == 256:
+1033 371 charmap += bytes(0xff00)
+1035 372 continue
+1037 376 if mode != CASED:   # IGNORECASE and not LOCALE
+1038 386 if op == RANGE:
+1039 387 if mode == UNICODE_CASE:
+1040 388 item = Item(RANGE_UNI_IGNORE, 0, item.lo, item.hi)
+1047 389 hascased = True
+1048 390 elif not hascased and _iscased(mode, item.arg):
+1049 391 hascased = True
+1052 392 tail.append(item)
+1053 393 break
+1058 396 runs: list[tuple[int, int]] = []
+1059 397 q = 0
+1060 398 few = True
+1062 399 while True:
+1063 400 p = charmap.find(1, q)
+1064 401 if p < 0:
+1065 402 break
+1067 403 if len(runs) >= 2:
+1068 404 few = False
+1069 405 break
+1071 406 q = charmap.find(0, p)
+1072 407 if q < 0:
+1073 408 runs.append((p, len(charmap)))
+1074 409 break
+1076 410 runs.append((p, q))
+1078 411 if few:
+1079 413 for p, q in runs:
+1084 414 if q - p == 1:
+1085 415 out.append(Item(LITERAL, p))
+1091 417 out.append(Item(RANGE, 0, p, q - 1))
+1098 418 out.extend(tail)
+1099 420 if hascased or len(out) < len(charset):
+1100 421 return out, hascased
+1102 423 return charset, hascased
+1106 426 if len(charmap) == 256:
+1108 427 out.append(Item(CHARSET, data=_mk_bitmap(charmap)))
+1113 428 out.extend(tail)
+1114 429 return out, hascased
+1117 451 whole = bytes(charmap)
+1118 452 comps: dict[bytes, int] = {}
+1119 453 mapping: list[int] = []
+1120 454 chunks = bytearray()
+1122 455 for i in range(0, 65536, 256):
+1123 456 chunk = whole[i:i + 256]
+1124 457 block = comps.get(chunk, -1)
+1125 458 if block < 0:
+1126 459 block = len(comps)
+1127 460 comps[chunk] = block
+1128 461 chunks += chunk
+1131 462 mapping.append(block)
+1134 463 data = [len(comps)]
+1135 465 for i in range(0, 256, 4):
+1138 466 data.append(mapping[i] | mapping[i + 1] << 8 | mapping[i + 2] << 16 | mapping[i + 3] << 24)
+1151 467 data.extend(_mk_bitmap(chunks))
+1153 468 out.append(Item(BIGCHARSET, data=data))
+1157 469 out.extend(tail)
+1158 470 return out, hascased
+1162 473 def _mk_bitmap(bits: bytearray) -> list[int]:
+1166 474 data: list[int] = []
+1173 475 for i in range(0, len(bits), 32):
+1183 476 word = 0
+1184 477 for j in range(32):
+1187 478 if bits[i + j] != 0:
+1190 479 word |= 1 << j
+1193 480 data.append(word)
+1197 476 word = 0
+1198 477 for j in range(32):
+1201 478 if bits[i + j] != 0:
+1204 479 word |= 1 << j
+1207 480 data.append(word)
+1210 481 return data
+1214 484 def _simple(p: SubPattern) -> bool:
+1218 486 if len(p.data) != 1:
+1219 487 return False
+1221 488 item = p.data[0]
+1222 489 op = item.op
+1223 490 if op == SUBPATTERN:
+1225 491 return item.arg == 0 and _simple(item.get_sub())
+1233 492 return op == LITERAL or op == NOT_LITERAL or op == ANY or op == IN
+1244 495 def _generate_overlap_table(prefix: list[int]) -> list[int]:
+1249 504 table = [0] * len(prefix)
+1260 505 for i in range(1, len(prefix)):
+1270 506 idx = table[i - 1]
+1271 507 while prefix[i] != prefix[idx]:
+1285 508 if idx == 0:
+1286 509 table[i] = 0
+1287 510 break
+1291 511 idx = table[idx - 1]
+1295 507 while prefix[i] != prefix[idx]:
+1296 513 table[i] = idx + 1
+1301 506 idx = table[i - 1]
+1302 507 while prefix[i] != prefix[idx]:
+1316 508 if idx == 0:
+1317 509 table[i] = 0
+1318 510 break
+1322 511 idx = table[idx - 1]
+1326 507 while prefix[i] != prefix[idx]:
+1327 513 table[i] = idx + 1
+1331 514 return table
+1335 527 def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
+1341 529 r = _Prefix()
+1342 530 mode = _ignore_mode(flags)
+1343 531 for item in pattern.data:
+1347 532 if item.op == LITERAL:
+1348 533 if mode != CASED and _iscased(mode, item.arg):
+1349 534 break
+1352 535 r.prefix.append(item.arg)
+1353 536 elif item.op == SUBPATTERN:
+1354 537 flags1 = _combine_flags(flags, item.lo, item.hi)
+1355 538 if flags1 & SRE_FLAG_IGNORECASE != 0 and flags1 & SRE_FLAG_LOCALE != 0:
+1357 539 break
+1361 540 r1 = _get_literal_prefix(item.get_sub(), flags1)
+1364 541 if r.skip < 0:
+1365 542 if item.arg != 0:
+1366 543 r.skip = len(r.prefix)
+1367 544 elif r1.skip >= 0:
+1368 545 r.skip = len(r.prefix) + r1.skip
+1371 546 r.prefix.extend(r1.prefix)
+1372 547 if not r1.got_all:
+1373 548 break
+1378 550 break
+1383 531 for item in pattern.data:
+1384 552 r.got_all = True
+1386 553 return r
+1390 556 def _ignore_mode(flags: int) -> int:
+1392 558 if flags & SRE_FLAG_IGNORECASE == 0:
+1393 559 return CASED
+1395 560 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
+1400 563 def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
+1409 564 while True:
+1410 565 if not pattern.data:
+1411 566 return None
+1413 567 first = pattern.data[0]
+1414 568 if first.op != SUBPATTERN:
+1415 569 break
+1417 570 flags = _combine_flags(flags, first.lo, first.hi)
+1418 571 pattern = first.get_sub()
+1419 572 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
+1421 573 return None
+1426 575 mode = _ignore_mode(flags)
+1427 576 if first.op == LITERAL:
+1428 577 if mode != CASED and _iscased(mode, first.arg):
+1429 578 return None
+1431 579 return [first]
+1435 580 elif first.op == BRANCH:
+1436 581 charset: list[Item] = []
+1445 582 for p in first.get_branches():
+1448 583 if not p.data:
+1449 584 return None
+1451 585 item = p.data[0]
+1452 586 if item.op == LITERAL and not (mode != CASED and _iscased(mode, item.arg)):
+1454 587 charset.append(item)
+1456 589 return None
+1459 590 return charset
+1460 591 elif first.op == IN:
+1461 592 members = first.get_items()
+1463 593 if mode != CASED:
+1464 594 for item in members:
+1466 595 if item.op == LITERAL:
+1467 596 if _iscased(mode, item.arg):
+1468 597 return None
+1470 598 elif item.op == RANGE:
+1471 599 if item.hi > 0xffff:
+1472 600 return None
+1474 601 if _range_iscased(mode, item.lo, item.hi):
+1475 602 return None
+1480 603 return members
+1483 604 return None
+1487 607 def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
+1496 611 lo, hi = pattern.getwidth()
+1498 612 if hi > MAXCODE:
+1499 613 hi = MAXCODE
+1501 614 if lo == 0:
+1502 615 code.extend([INFO, 4, 0, lo, hi])
+1503 616 return
+1505 618 found = _Prefix()
+1506 619 charset: list[Item] = []   # not used
+1507 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
+1509 622 found = _get_literal_prefix(pattern, flags)
+1510 624 if not found.prefix:
+1511 625 first = _get_charset_prefix(pattern, flags)
+1514 626 if first is not None and len(first) > 0:
+1516 627 charset, hascased = _optimize_charset(first, CASED)
+1520 628 assert not hascased
+1523 629 if _is_charset_all(charset):
+1524 630 charset = []
+1531 631 prefix = found.prefix
+1532 633 code.append(INFO)
+1533 634 skip = len(code)
+1534 635 code.append(0)
+1535 637 mask = 0
+1536 638 if prefix:
+1537 639 mask = SRE_INFO_PREFIX
+1538 640 if found.skip < 0 and found.got_all:
+1539 641 mask = mask | SRE_INFO_LITERAL
+1541 642 elif charset:
+1542 643 mask = mask | SRE_INFO_CHARSET
+1544 644 code.append(mask)
+1545 646 code.append(min(lo, MAXCODE))
+1546 647 code.append(hi)
+1547 649 if prefix:
+1548 650 code.append(len(prefix))   # length
+1549 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
+1550 652 code.extend(prefix)
+1552 654 code.extend(_generate_overlap_table(prefix))
+1555 655 elif charset:
+1556 656 _compile_charset(charset, flags, code)
+1558 657 code[skip] = len(code) - skip
+1567 660 def make_code(p: SubPattern, flags: int) -> list[int]:
+1571 662 flags = p.state.flags | flags
+1572 663 code: list[int] = []
+1574 666 _compile_info(code, p, flags)
+1576 669 _compile(code, p, flags)
+1578 671 code.append(SUCCESS)
+1580 673 return code
+1588 676 def _hex_code(code: list[int]) -> str:
+1591 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
+1600 819 def _count(n: int) -> str:
+1605 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
+1620 823 def dis(code: list[int]) -> None:
+1625 824 _Dis(code).dis(0, len(code))
+1629 23 from ._casefix import EXTRA_CASES
 file re._engine.cppm ../../stdlib/re/_engine.py
 121 172 class _Node:
 148 332 class _Linker:
@@ -2878,276 +2878,276 @@ file re.cppm ../../stdlib/re/__init__.py
 837 300 return tuple(out)
 845 302 def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
 850 307 out: dict[str, AnyStr | Any] = {}
-853 308 for name, i in self.re._names.items():
-857 309 part = self._part(i)
-858 310 out[name] = default if part is None else part
-861 308 for name, i in self.re._names.items():
-862 311 return out
-867 313 def start(self, group: int | str = 0, /) -> int:
-872 315 return _place(self.string, self._from(self._index(group)))
-880 317 def end(self, group: int | str = 0, /) -> int:
-884 319 i = self._index(group)
-886 320 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
-900 322 def span(self, group: int | str = 0, /) -> tuple[int, int]:
-904 324 i = self._index(group)
-905 325 a = self._from(i)
-906 326 if a < 0:
-907 327 return -1, -1
-910 328 return _place(self.string, a), _place(self.string, self._to(i))
-919 330 def expand(self, template: AnyStr) -> AnyStr:
-924 332 return self._expand(self.re._template(template))
-930 334 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
-935 335 out: list[AnyStr] = [t.literals[0]]
-943 336 for k in range(len(t.groups)):
-956 337 part = self._part(t.groups[k])
-958 338 if part is not None:
-959 339 out.append(part)
-963 340 out.append(t.literals[k + 1])
-969 337 part = self._part(t.groups[k])
-970 338 if part is not None:
-971 339 out.append(part)
-975 340 out.append(t.literals[k + 1])
-981 341 return _joined(self.string, out)
-985 344 def regs(self) -> tuple[tuple[int, int], ...]:
-990 345 return tuple([self.span(i) for i in range(self.re.groups + 1)])
-1023 348 def lastgroup(self) -> str | None:
-1025 350 last = self.lastindex
-1026 351 if last is not None:
-1027 352 for name, i in self.re._names.items():
-1028 353 if i == last:
-1029 354 return name
-1033 355 return None
-1037 357 def __repr__(self) -> str:
-1042 358 a, b = self.span()
-1048 359 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
-1059 365 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
-1064 366 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
-1065 367 self.flags: int = flags   # The regex matching flags.
-1066 368 self.groups: int = groups   # The number of capturing groups in the pattern.
-1067 369 self._names: dict[str, int] = names
-1068 370 self._code: list[int] = code
-1069 371 self._istext: bool = _is_text(pattern)
-1071 372 self._program: Program = Program(code, groups, self._istext)
-1075 373 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
-1077 374 self._nothing: list[i64] = []   # the list of marks of a match that needs none
-1078 375 self._states: list[State] = []   # what matches run in, kept for the next ones
-1083 378 def groupindex(self) -> dict[str, int]:
-1087 380 return dict(self._names)
-1091 382 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-1099 384 if len(self._states) > 0:
-1101 385 try:
-1102 386 st = self._states.pop()
-l 1102 1103
-1105 388 return _state_of(self._program, None, string, pos, endpos)
-l 1104 1110
-1111 385 try:
-1114 389 return _state_of(self._program, st, string, pos, endpos)
-1121 390 return _state_of(self._program, None, string, pos, endpos)
-1127 392 def _left(self, st: State) -> None:
-1131 394 st.text = None
-1132 395 if len(self._states) < 4:
-1133 396 self._states.append(st)
-1146 402 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1152 404 st = self._state(string, pos, endpos)
-1154 405 found = self._found(string, pos, endpos, st) if st.match() else None
-1164 406 self._left(st)
-1165 407 return found
-1171 409 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1178 411 st = self._state(string, pos, endpos)
-1179 412 st.match_all = True
-1181 413 found = self._found(string, pos, endpos, st) if st.match() else None
-1191 414 self._left(st)
-1192 415 return found
-1200 417 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1206 421 st = self._state(string, pos, endpos)
-1208 422 found = self._found(string, pos, endpos, st) if st.search() else None
-1218 423 self._left(st)
-1219 424 return found
-1227 426 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-1242 450 def _counted(self, right: bool) -> None:
-1246 452 if not right:
-1249 453 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
-1258 455 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
-1263 457 self._counted(self.groups <= 1)
-1265 458 st = self._state(string, pos, endpos)
-1266 459 out: list[AnyStr] = []
-1273 460 while st.search():
-1277 461 if self.groups == 0:
-1278 462 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-1282 464 out.append(_marked(string, st, 0))
-1285 465 st.advance()
-1288 466 self._left(st)
-1289 467 return out
-1294 469 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
-1299 471 self._counted(self.groups > 1)
-1303 472 st = self._state(string, pos, endpos)
-1304 473 out: list[tuple[AnyStr, ...]] = []
-1311 474 while st.search():
-1315 475 parts: list[AnyStr] = []
-1318 476 for i in range(self.groups):
-1331 477 parts.append(_marked(string, st, i))
-1341 478 out.append(tuple(parts))
-1342 479 st.advance()
-1345 480 self._left(st)
-1346 481 return out
-1351 483 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
-1358 485 st = self._state(string, 0, _FAR)
-1359 486 out: list[AnyStr | Any] = []
-1360 487 last = st.begin
-1361 488 n = 0
-1373 489 while (maxsplit == 0 or n < maxsplit) and st.search():
-1381 490 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1389 492 for i in range(self.groups):
-1406 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1419 494 out.append(_marked(string, st, i))
-1422 496 out.append(None)
-1432 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1445 494 out.append(_marked(string, st, i))
-1448 496 out.append(None)
-1452 497 n += 1
-1453 498 last = st.ptr
-1454 499 st.advance()
-1457 500 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1460 501 self._left(st)
-1461 502 return out
-1465 504 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
-1469 506 self._counted(self.groups == 0)
-1472 507 st = self._state(string, 0, _FAR)
-1473 508 out: list[AnyStr] = []
-1474 509 last = st.begin
-1475 510 n = 0
-1481 511 while (maxsplit == 0 or n < maxsplit) and st.search():
-1489 512 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1491 513 n += 1
-1492 514 last = st.ptr
-1493 515 st.advance()
-1496 516 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1498 517 self._left(st)
-1499 518 return out
-1506 520 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
-1512 522 return self.subn(repl, string, count)[0]
-1529 559 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
-1535 560 known = self._templates.get(repl)
-1536 561 if known is not None:
-1537 562 return known
-1539 563 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
-1543 564 t = _Template([_encoded(repl, x) for x in literals], groups)
-1551 565 if len(self._templates) >= _MAXTEMPLATES:
-1552 566 self._templates.clear()
-1554 567 self._templates[repl] = t
-1555 568 return t
-1567 578 def __repr__(self) -> str:
-1572 580 flags = self.flags
-1573 581 if self._istext and flags & (4 | 32 | 256) == 32:
-1574 582 flags &= ~32
-1578 583 text = repr(self.pattern)[:200]
-1582 584 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1602 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1604 591 return True
-1607 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1609 593 return False
-1615 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1620 597 n = len(string)
-1622 599 text = text_of_str(string)
-1623 600 begin = str_start()
-1624 601 start = begin
-1625 602 end = begin + str_size(string)
-1626 603 if pos > 0:
-1627 604 start = begin + offset_of_index(string, i64(min(pos, n)))
-1632 605 if endpos < n:
-1633 606 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1638 612 if st is None:
-1640 613 return State(program, text, begin, start, end)
-1644 614 st.again(text, begin, start, end)
-1645 615 return st
-1648 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1653 597 n = len(string)
-1655 608 text = text_of_bytes(string)
-1656 609 begin = bytes_start()
-1657 610 start = begin + i64(max(0, min(pos, n)))
-1660 611 end = begin + i64(max(0, min(endpos, n)))
-1663 612 if st is None:
-1665 613 return State(program, text, begin, start, end)
-1669 614 st.again(text, begin, start, end)
-1670 615 return st
-1675 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1677 621 return part_of(string, a, b)
-1680 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1684 623 return string[int(a):int(b)]
-1689 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1695 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1702 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1709 630 return string[:0]
-1712 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1718 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1725 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1732 630 return string[:0]
-1737 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1739 635 if at < 0:
-1740 636 return -1
-1742 638 return int(index_of_offset(string, at))
-1745 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1747 635 if at < 0:
-1748 636 return -1
-1750 640 return int(at)
-1755 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1757 644 if len(parts) == 1:
-1758 645 return parts[0]
-1761 646 return like[:0].join(parts)
-1764 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1766 644 if len(parts) == 1:
-1767 645 return parts[0]
-1770 646 return like[:0].join(parts)
-1775 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1777 651 return s
-1780 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1784 653 return s.decode("latin-1")
-1789 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1791 658 return s
-1794 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1799 660 return s.encode("latin-1")
-1811 666 def match[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
-1817 669 return compile(pattern, flags).match(string)
-1828 678 def search[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
-1834 681 return compile(pattern, flags).search(string)
-1844 739 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
-1849 741 if isinstance(pattern, Pattern):
-1850 742 if flags != 0:
-1852 743 raise ValueError("cannot process flags argument with a compiled pattern")
-1855 744 return pattern
-1858 745 return _compile(pattern, flags)
-1868 780 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
-1872 781 for key in cache:
-1873 782 return key
-1876 783 raise KeyError("an empty cache")
-1881 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-1885 789 known = _strs.get((pattern, flags))
-1886 790 if known is not None:
-1887 791 return known
-1889 792 p = _make(pattern, pattern, flags)
-1890 793 if flags & SRE_FLAG_DEBUG == 0:
-1891 794 if len(_strs) >= _MAXCACHE:
-1893 796 del _strs[_oldest(_strs)]
-1896 797 _strs[(pattern, flags)] = p
-1898 798 return p
-1901 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-1906 800 text = pattern.decode("latin-1")
-1907 801 found = _bytes.get((text, flags))
-1908 802 if found is not None:
-1909 803 return found
-1911 804 q = _make(pattern, text, flags)
-1913 805 if flags & SRE_FLAG_DEBUG == 0:
-1914 806 if len(_bytes) >= _MAXCACHE:
-1916 807 del _bytes[_oldest(_bytes)]
-1920 808 _bytes[(text, flags)] = q
-1922 809 return q
-1926 812 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
-1931 813 p = parse(text, _is_text(pattern), flags)
-1933 814 code = make_code(p, flags)
-1934 815 if flags & SRE_FLAG_DEBUG != 0:
-1935 816 print()
-1936 817 dis(code)
-1940 818 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
+854 308 for name, i in self.re._names.items():
+858 309 part = self._part(i)
+859 310 out[name] = default if part is None else part
+862 308 for name, i in self.re._names.items():
+863 311 return out
+868 313 def start(self, group: int | str = 0, /) -> int:
+873 315 return _place(self.string, self._from(self._index(group)))
+881 317 def end(self, group: int | str = 0, /) -> int:
+885 319 i = self._index(group)
+887 320 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
+901 322 def span(self, group: int | str = 0, /) -> tuple[int, int]:
+905 324 i = self._index(group)
+906 325 a = self._from(i)
+907 326 if a < 0:
+908 327 return -1, -1
+911 328 return _place(self.string, a), _place(self.string, self._to(i))
+920 330 def expand(self, template: AnyStr) -> AnyStr:
+925 332 return self._expand(self.re._template(template))
+931 334 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
+936 335 out: list[AnyStr] = [t.literals[0]]
+944 336 for k in range(len(t.groups)):
+957 337 part = self._part(t.groups[k])
+959 338 if part is not None:
+960 339 out.append(part)
+964 340 out.append(t.literals[k + 1])
+970 337 part = self._part(t.groups[k])
+971 338 if part is not None:
+972 339 out.append(part)
+976 340 out.append(t.literals[k + 1])
+982 341 return _joined(self.string, out)
+986 344 def regs(self) -> tuple[tuple[int, int], ...]:
+991 345 return tuple([self.span(i) for i in range(self.re.groups + 1)])
+1021 348 def lastgroup(self) -> str | None:
+1023 350 last = self.lastindex
+1024 351 if last is not None:
+1026 352 for name, i in self.re._names.items():
+1027 353 if i == last:
+1028 354 return name
+1032 355 return None
+1036 357 def __repr__(self) -> str:
+1041 358 a, b = self.span()
+1047 359 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+1058 365 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
+1063 366 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
+1064 367 self.flags: int = flags   # The regex matching flags.
+1065 368 self.groups: int = groups   # The number of capturing groups in the pattern.
+1066 369 self._names: dict[str, int] = names
+1067 370 self._code: list[int] = code
+1068 371 self._istext: bool = _is_text(pattern)
+1070 372 self._program: Program = Program(code, groups, self._istext)
+1074 373 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
+1076 374 self._nothing: list[i64] = []   # the list of marks of a match that needs none
+1077 375 self._states: list[State] = []   # what matches run in, kept for the next ones
+1082 378 def groupindex(self) -> dict[str, int]:
+1086 380 return dict(self._names)
+1090 382 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+1098 384 if len(self._states) > 0:
+1100 385 try:
+1101 386 st = self._states.pop()
+l 1101 1102
+1104 388 return _state_of(self._program, None, string, pos, endpos)
+l 1103 1109
+1110 385 try:
+1113 389 return _state_of(self._program, st, string, pos, endpos)
+1120 390 return _state_of(self._program, None, string, pos, endpos)
+1126 392 def _left(self, st: State) -> None:
+1130 394 st.text = None
+1131 395 if len(self._states) < 4:
+1132 396 self._states.append(st)
+1145 402 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1151 404 st = self._state(string, pos, endpos)
+1153 405 found = self._found(string, pos, endpos, st) if st.match() else None
+1163 406 self._left(st)
+1164 407 return found
+1170 409 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1177 411 st = self._state(string, pos, endpos)
+1178 412 st.match_all = True
+1180 413 found = self._found(string, pos, endpos, st) if st.match() else None
+1190 414 self._left(st)
+1191 415 return found
+1199 417 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1205 421 st = self._state(string, pos, endpos)
+1207 422 found = self._found(string, pos, endpos, st) if st.search() else None
+1217 423 self._left(st)
+1218 424 return found
+1226 426 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+1241 450 def _counted(self, right: bool) -> None:
+1245 452 if not right:
+1248 453 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+1257 455 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
+1262 457 self._counted(self.groups <= 1)
+1264 458 st = self._state(string, pos, endpos)
+1265 459 out: list[AnyStr] = []
+1272 460 while st.search():
+1276 461 if self.groups == 0:
+1277 462 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+1281 464 out.append(_marked(string, st, 0))
+1284 465 st.advance()
+1287 466 self._left(st)
+1288 467 return out
+1293 469 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
+1298 471 self._counted(self.groups > 1)
+1302 472 st = self._state(string, pos, endpos)
+1303 473 out: list[tuple[AnyStr, ...]] = []
+1310 474 while st.search():
+1314 475 parts: list[AnyStr] = []
+1317 476 for i in range(self.groups):
+1330 477 parts.append(_marked(string, st, i))
+1340 478 out.append(tuple(parts))
+1341 479 st.advance()
+1344 480 self._left(st)
+1345 481 return out
+1350 483 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+1357 485 st = self._state(string, 0, _FAR)
+1358 486 out: list[AnyStr | Any] = []
+1359 487 last = st.begin
+1360 488 n = 0
+1372 489 while (maxsplit == 0 or n < maxsplit) and st.search():
+1380 490 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1388 492 for i in range(self.groups):
+1405 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1418 494 out.append(_marked(string, st, i))
+1421 496 out.append(None)
+1431 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1444 494 out.append(_marked(string, st, i))
+1447 496 out.append(None)
+1451 497 n += 1
+1452 498 last = st.ptr
+1453 499 st.advance()
+1456 500 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1459 501 self._left(st)
+1460 502 return out
+1464 504 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+1468 506 self._counted(self.groups == 0)
+1471 507 st = self._state(string, 0, _FAR)
+1472 508 out: list[AnyStr] = []
+1473 509 last = st.begin
+1474 510 n = 0
+1480 511 while (maxsplit == 0 or n < maxsplit) and st.search():
+1488 512 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1490 513 n += 1
+1491 514 last = st.ptr
+1492 515 st.advance()
+1495 516 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1497 517 self._left(st)
+1498 518 return out
+1505 520 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+1511 522 return self.subn(repl, string, count)[0]
+1528 559 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+1534 560 known = self._templates.get(repl)
+1535 561 if known is not None:
+1536 562 return known
+1538 563 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
+1542 564 t = _Template([_encoded(repl, x) for x in literals], groups)
+1549 565 if len(self._templates) >= _MAXTEMPLATES:
+1550 566 self._templates.clear()
+1552 567 self._templates[repl] = t
+1553 568 return t
+1565 578 def __repr__(self) -> str:
+1570 580 flags = self.flags
+1571 581 if self._istext and flags & (4 | 32 | 256) == 32:
+1572 582 flags &= ~32
+1576 583 text = repr(self.pattern)[:200]
+1580 584 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1600 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1602 591 return True
+1605 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1607 593 return False
+1613 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1618 597 n = len(string)
+1620 599 text = text_of_str(string)
+1621 600 begin = str_start()
+1622 601 start = begin
+1623 602 end = begin + str_size(string)
+1624 603 if pos > 0:
+1625 604 start = begin + offset_of_index(string, i64(min(pos, n)))
+1630 605 if endpos < n:
+1631 606 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1636 612 if st is None:
+1638 613 return State(program, text, begin, start, end)
+1642 614 st.again(text, begin, start, end)
+1643 615 return st
+1646 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1651 597 n = len(string)
+1653 608 text = text_of_bytes(string)
+1654 609 begin = bytes_start()
+1655 610 start = begin + i64(max(0, min(pos, n)))
+1658 611 end = begin + i64(max(0, min(endpos, n)))
+1661 612 if st is None:
+1663 613 return State(program, text, begin, start, end)
+1667 614 st.again(text, begin, start, end)
+1668 615 return st
+1673 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1675 621 return part_of(string, a, b)
+1678 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1682 623 return string[int(a):int(b)]
+1687 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1693 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1700 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1707 630 return string[:0]
+1710 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1716 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1723 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1730 630 return string[:0]
+1735 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1737 635 if at < 0:
+1738 636 return -1
+1740 638 return int(index_of_offset(string, at))
+1743 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1745 635 if at < 0:
+1746 636 return -1
+1748 640 return int(at)
+1753 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1755 644 if len(parts) == 1:
+1756 645 return parts[0]
+1759 646 return like[:0].join(parts)
+1762 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1764 644 if len(parts) == 1:
+1765 645 return parts[0]
+1768 646 return like[:0].join(parts)
+1773 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1775 651 return s
+1778 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1782 653 return s.decode("latin-1")
+1787 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1789 658 return s
+1792 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1797 660 return s.encode("latin-1")
+1809 666 def match[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
+1815 669 return compile(pattern, flags).match(string)
+1826 678 def search[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
+1832 681 return compile(pattern, flags).search(string)
+1842 739 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
+1847 741 if isinstance(pattern, Pattern):
+1848 742 if flags != 0:
+1850 743 raise ValueError("cannot process flags argument with a compiled pattern")
+1853 744 return pattern
+1856 745 return _compile(pattern, flags)
+1866 780 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
+1870 781 for key in cache:
+1871 782 return key
+1874 783 raise KeyError("an empty cache")
+1879 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+1883 789 known = _strs.get((pattern, flags))
+1884 790 if known is not None:
+1885 791 return known
+1887 792 p = _make(pattern, pattern, flags)
+1888 793 if flags & SRE_FLAG_DEBUG == 0:
+1889 794 if len(_strs) >= _MAXCACHE:
+1891 796 del _strs[_oldest(_strs)]
+1894 797 _strs[(pattern, flags)] = p
+1896 798 return p
+1899 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+1904 800 text = pattern.decode("latin-1")
+1905 801 found = _bytes.get((text, flags))
+1906 802 if found is not None:
+1907 803 return found
+1909 804 q = _make(pattern, text, flags)
+1911 805 if flags & SRE_FLAG_DEBUG == 0:
+1912 806 if len(_bytes) >= _MAXCACHE:
+1914 807 del _bytes[_oldest(_bytes)]
+1918 808 _bytes[(text, flags)] = q
+1920 809 return q
+1924 812 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
+1929 813 p = parse(text, _is_text(pattern), flags)
+1931 814 code = make_code(p, flags)
+1932 815 if flags & SRE_FLAG_DEBUG != 0:
+1933 816 print()
+1934 817 dis(code)
+1938 818 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 file re.impl.cpp ../../stdlib/re/__init__.py
 146 398 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 151 399 n = len(string)
@@ -3251,17 +3251,17 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 537 576 return hash(self.pattern) ^ self.flags
 545 191 def _flags_text(flags: int) -> str:
 547 192 names: list[str] = []
-548 193 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
-564 195 if flags & value != 0:
-565 196 names.append(name)
-566 197 flags &= ~value
-572 198 if flags != 0:
-573 199 names.append(hex(flags))
-576 200 return "|".join(names)
-584 127 from ._compiler import dis, make_code
-587 776 _strs: dict[tuple[str, int], Pattern[str]] = {}
-589 777 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-595 127 from ._compiler import dis, make_code
+550 193 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
+566 195 if flags & value != 0:
+567 196 names.append(name)
+568 197 flags &= ~value
+574 198 if flags != 0:
+575 199 names.append(hex(flags))
+578 200 return "|".join(names)
+586 127 from ._compiler import dis, make_code
+589 776 _strs: dict[tuple[str, int], Pattern[str]] = {}
+591 777 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+597 127 from ._compiler import dis, make_code
 file std_re_walrus.cppm std_re_walrus.py
 0 31 main()
 file std_re_walrus.impl.cpp std_re_walrus.py

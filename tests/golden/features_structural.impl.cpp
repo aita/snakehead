@@ -210,7 +210,6 @@ void main()
     // L91: print([describe(s) for s in shapes])
     list<str> comp;  SNK_KEEP(comp);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(91);
-        // L91: [describe(s) for s in shapes])
         str describe_3 = features_structural::describe<Shape*>(s);  SNK_CHECK(91);
         comp.append(describe_3);
     }

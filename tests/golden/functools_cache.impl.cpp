@@ -608,7 +608,6 @@ void snk_h_top()
     Int result_1 = functools_cache::g(Int(10));  SNK_KEEP(result_1); SNK_CHECK(67);
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L67: map(fib, [5, 6])), fib.cache_info())
     Iterator<Int>* tmp_2 = py::map_iter(functools_cache::snk_h_value_fib,
             py::iter_list(list<Int>{5, 6}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
     Iterator<Int>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
@@ -622,7 +621,6 @@ void snk_h_top()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(68);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L68: [fib(i) for i in range(5)], fib(1), fib.cache_info())
             Int cached_fib_2 = functools_cache::snk_h_cached_fib(2, py::small(i));  SNK_CHECK(68);
             comp_2.append(cached_fib_2);
         }

@@ -25,20 +25,20 @@ f 50 56 35 __init__
 109 51 if not isinstance(p, A):
 110 52 for k in p.kids:
 113 53 print(k.line, end=" ")
-119 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 74 139 43 many
-142 57 def pick(n: int) -> A | B:
-146 58 print("pick", n)
-147 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 143 150 57 pick
-153 62 def deep(d: D) -> str:
-158 63 return f"{d.next.line}" if d.next is not None else "end"
-f 154 176 62 deep
-179 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-219 67 pl = Plain(9)
-222 68 pl.kids += [A(4, "x"), Plain(8)]
-229 69 many(A(7, ""), D("dd", None), pl)
-237 70 many(None, A(1, ""), Plain(3))
-244 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 180 259 1 <module>
-263 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+118 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 74 137 43 many
+140 57 def pick(n: int) -> A | B:
+144 58 print("pick", n)
+145 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 141 148 57 pick
+151 62 def deep(d: D) -> str:
+156 63 return f"{d.next.line}" if d.next is not None else "end"
+f 152 174 62 deep
+177 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+217 67 pl = Plain(9)
+220 68 pl.kids += [A(4, "x"), Plain(8)]
+227 69 many(A(7, ""), D("dd", None), pl)
+235 70 many(None, A(1, ""), Plain(3))
+242 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 178 257 1 <module>
+261 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

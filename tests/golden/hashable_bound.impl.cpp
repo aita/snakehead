@@ -124,8 +124,6 @@ void snk_h_top()
     list<str> unique_2 = hashable_bound::unique<str>(list<str>{"a", "b", "a"});
             SNK_KEEP(unique_2); SNK_CHECK(103);
     list<Int> comp;  SNK_KEEP(comp);
-
-    // L104: [v.n for v in unique([V(1), V(2), V(1)])],
     snk_h_type_V* v_1 = py::init_rooted(py::make<snk_h_type_V>(), 1);
             SNK_KEEP(v_1); SNK_CHECK_GC(104);
     snk_h_type_V* v_2 = py::init_rooted(py::make<snk_h_type_V>(), 2);
@@ -143,6 +141,7 @@ void snk_h_top()
             hashable_bound::unique<std::pair<Int, str>>(
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{1, "a"}});
             SNK_KEEP(unique_4); SNK_CHECK(105);
+
     py::print(
             py::line_arg(unique_1),
             py::line_arg(unique_2), comp,
@@ -159,7 +158,6 @@ void snk_h_top()
     dict<str, Int> ranks_1 = hashable_bound::ranks<str>(list<str>{"b", "a"});
             SNK_KEEP(ranks_1); SNK_CHECK(109);
     dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
-    // L110: {v.n: r for v, r in ranks([V(5), V(3)]).items()},
     snk_h_type_V* v_4 = py::init_rooted(py::make<snk_h_type_V>(), 5);
             SNK_KEEP(v_4); SNK_CHECK_GC(110);
     snk_h_type_V* v_5 = py::init_rooted(py::make<snk_h_type_V>(), 3);

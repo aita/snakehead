@@ -54,7 +54,6 @@ void snk_h_top()
     // L8: while (item := data.pop()) != 3:
     //         print(item)
     while (true) {  SNK_GC();
-        // L8: item := data.pop()) != 3:
         Int tmp_1 = assignment_expr_top::data.pop();  SNK_CHECK(8);
         assignment_expr_top::item = py::stored_global<Int>(tmp_1);  SNK_CHECK(8);
         Int bound_value8 = assignment_expr_top::item;
@@ -69,7 +68,6 @@ void snk_h_top()
     for (std::int64_t v = 0; v < 4; ) {  SNK_GC_POLL(12);
         const std::int64_t v_end_1 = py::range_block_end(v, 4, 1);
         for (; v < v_end_1; v++) {  SNK_GC();
-            // L12: [total := total + v for v in range(4)], total)
             assignment_expr_top::total = py::stored_global<Int>(assignment_expr_top::total +
                     py::small(v));
             Int bound_value12 = assignment_expr_top::total;

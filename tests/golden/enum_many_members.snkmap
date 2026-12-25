@@ -43,5 +43,5 @@ f 292 321 110 objs
 457 140 for x in reversed([e for e in E]):
 469 141 print(int(x), end=",")
 475 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
-f 345 513 1 <module>
-517 130 for e in E:
+f 345 512 1 <module>
+516 130 for e in E:

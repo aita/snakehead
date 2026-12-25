@@ -85,7 +85,6 @@ void show()
     // L12: print(list(cm), list(cm.keys()), list(cm.values()), list(cm.items()))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L12: cm), list(cm.keys()), list(cm.values()), list(cm.items()))
     Iterator<str>* _iter_1 = cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -98,7 +97,6 @@ void show()
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(12);
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
-    // L12: cm.keys()), list(cm.values()), list(cm.items()))
     Iterator<str>* _iter_2 = cm->keys()->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<str>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {
@@ -111,7 +109,6 @@ void show()
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(12);
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L12: cm.values()), list(cm.items()))
     Iterator<Int>* _iter_3 = cm->values()->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<Int>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {
@@ -124,7 +121,6 @@ void show()
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(12);
     list<std::pair<str, Int>> comp_4;  SNK_KEEP(comp_4);
     std::pair<str, Int> elt_4;  SNK_KEEP(elt_4);
-    // L12: cm.items()))
     Iterator<std::pair<str, Int>>* _iter_4 = cm->items()->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<std::pair<str, Int>>* generator_4 = _iter_4;  SNK_KEEP(generator_4);
     SNK_TRY {
@@ -194,7 +190,6 @@ void show()
     Int _getitem_4 = cm->snk_u_ZuZugetitem_Zu("d");  SNK_KEEP(_getitem_4); SNK_CHECK(22);
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_5;  SNK_KEEP(elt_5);
-    // L22: cm))
     Iterator<str>* _iter_7 = cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(22);
     Iterator<str>* generator_7 = _iter_7;  SNK_KEEP(generator_7);
     SNK_TRY {
@@ -321,7 +316,6 @@ void show()
     // L57: print(empty, bool(empty), len(empty), list(empty))
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
-    // L57: empty))
     Iterator<Int>* _iter_8 = empty->snk_u_ZuZuiter_Zu();  SNK_CHECK(57);
     Iterator<Int>* generator_8 = _iter_8;  SNK_KEEP(generator_8);
     SNK_TRY {

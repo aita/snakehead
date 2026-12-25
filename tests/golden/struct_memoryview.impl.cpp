@@ -145,10 +145,9 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
-    // L31: struct.unpack_from("<I", v, at)[0])
+    // L31: struct.unpack_from("<I", v, at)[0]
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer = v;
     Int part_struct_at;
-    // L31: struct.unpack_from("<I", v, at)[0])
     bool and_1 = 0 <= at->value;
     if (and_1) {
         Int _byte_count_1 = part_struct_buffer->_byte_count();  SNK_CHECK(31);
@@ -157,7 +156,6 @@ Any lambda_closure_0::operator()()
     if (and_1) {
         part_struct_at = at->value;
     } else {
-        // L31: struct.unpack_from("<I", v, at)[0])
         Int _byte_count_2 = part_struct_buffer->_byte_count();  SNK_CHECK(31);
         Int _start_1 = ::snk::struct_::_start(_byte_count_2, at->value, 4);  SNK_CHECK(31);
         part_struct_at =
@@ -178,11 +176,10 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 32, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) part_struct_buffer, (Int) part_struct_at);
 
-    // L32: struct.unpack("<I", v[:5])[0])
+    // L32: struct.unpack("<I", v[:5])[0]
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer =
             v->_part(Optional<Int>{py::nothing}, Optional<Int>{py::some, 5});
             SNK_KEEP(part_struct_buffer); SNK_CHECK_GC(32);
-    // L32: struct.unpack("<I", v[:5])[0])
     Int _byte_count_1 = part_struct_buffer->_byte_count();  SNK_CHECK(32);
     Int part_struct_at = ::snk::struct_::_exact(_byte_count_1, 4);
             SNK_KEEP(part_struct_at); SNK_CHECK(32);
@@ -204,8 +201,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     //         struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer = v;
     std::int64_t part_struct_at;
-    // L27: struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]),
-    //         struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
     bool and_1 = 0 <= 2;
     if (and_1) {
         Int _byte_count_1 = part_struct_buffer->_byte_count();  SNK_CHECK(27);
@@ -214,8 +209,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_1) {
         part_struct_at = 2;
     } else {
-        // L27: struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]),
-        //         struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
         Int _byte_count_2 = part_struct_buffer->_byte_count();  SNK_CHECK(27);
         Int _start_1 = ::snk::struct_::_start(_byte_count_2, 2, 6);  SNK_CHECK(27);
         part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -245,8 +238,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             SNK_KEEP(part_struct_window); SNK_CHECK_GC(27);
     Int part_struct_from = part_struct_buffer->_window_from(py::small(part_struct_at));
             SNK_DROP(part_struct_buffer);
-    // L27: struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]),
-    //         struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
     Int tmp_1 = py::structs::read_uint(part_struct_window, part_struct_from, 4, true);
     Int tmp_2 = py::structs::read_uint(part_struct_window, part_struct_from + 4, 2, true);
             SNK_DROP(part_struct_window);
@@ -256,8 +247,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             v->_part(Optional<Int>{py::some, 4}, Optional<Int>{py::nothing});
             SNK_KEEP(part_struct_buffer_2); SNK_CHECK(27);
     std::int64_t part_struct_at_2;
-    // L27: struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v,
-    //         3))
     bool and_2 = 0 <= 0;
     if (and_2) {
         Int _byte_count_3 = part_struct_buffer_2->_byte_count();  SNK_CHECK(27);
@@ -266,8 +255,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_2) {
         part_struct_at_2 = 0;
     } else {
-        // L27: struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4),
-        //         PAIR.unpack_from(v, 3))
         Int _byte_count_4 = part_struct_buffer_2->_byte_count();  SNK_CHECK(27);
         Int _start_2 = ::snk::struct_::_start(_byte_count_4, 0, 4);  SNK_CHECK(27);
         part_struct_at_2 = static_cast<std::int64_t>(_start_2.low_bits() & 281474976710655ULL);
@@ -283,7 +270,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             SNK_KEEP(part_struct_buffer_3);
     std::int64_t part_struct_offset = -4;
     std::int64_t part_struct_at_3;
-    // L27: struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
     bool and_3 = 0 <= part_struct_offset;
     if (and_3) {
         Int _byte_count_5 = part_struct_buffer_3->_byte_count();  SNK_CHECK(27);
@@ -292,7 +278,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_3) {
         part_struct_at_3 = part_struct_offset;
     } else {
-        // L27: struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
         Int _byte_count_6 = part_struct_buffer_3->_byte_count();  SNK_CHECK(27);
         Int _start_3 = ::snk::struct_::_start(_byte_count_6, py::small(part_struct_offset), 4);
                 SNK_CHECK(27);
@@ -308,7 +293,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_4 = v;
             SNK_KEEP(part_struct_buffer_4);
     std::int64_t part_struct_at_4;
-    // L27: PAIR.unpack_from(v, 3))
     bool and_4 = 0 <= 3;
     if (and_4) {
         Int _byte_count_7 = part_struct_buffer_4->_byte_count();  SNK_CHECK(27);
@@ -317,7 +301,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_4) {
         part_struct_at_4 = 3;
     } else {
-        // L27: PAIR.unpack_from(v, 3))
         Int _byte_count_8 = part_struct_buffer_4->_byte_count();  SNK_CHECK(27);
         Int _start_4 = ::snk::struct_::_start(_byte_count_8, 3, 6);  SNK_CHECK(27);
         part_struct_at_4 = static_cast<std::int64_t>(_start_4.low_bits() & 281474976710655ULL);
@@ -326,7 +309,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             SNK_CHECK(27);
     Int part_struct_from_4 = part_struct_buffer_4->_window_from(py::small(part_struct_at_4));
             SNK_DROP(part_struct_buffer_4);
-    // L27: PAIR.unpack_from(v, 3))
     Int tmp_3 = py::structs::read_uint(part_struct_window_4, part_struct_from_4, 4, true);
     Int tmp_4 = py::structs::read_uint(part_struct_window_4, part_struct_from_4 + 4, 2, true);
     std::pair<Int, Int> part_struct_struct_4 = std::pair<Int, Int>{tmp_3, tmp_4};
@@ -338,8 +320,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_5 =
             v->_part(Optional<Int>{py::nothing}, Optional<Int>{py::some, 4});
             SNK_KEEP(part_struct_buffer_5); SNK_CHECK(28);
-    // L28: struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"),
-    //         4), struct.unpack_from(">hdB", v, 5)[0])
     Int _byte_count_9 = part_struct_buffer_5->_byte_count();  SNK_CHECK(28);
     Int part_struct_at_5 = ::snk::struct_::_exact(_byte_count_9, 4);
             SNK_KEEP(part_struct_at_5); SNK_CHECK(28);
@@ -352,16 +332,12 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_6 =
             v->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 7});
             SNK_KEEP(part_struct_buffer_6); SNK_CHECK(28);
-    // L28: PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4),
-    //         struct.unpack_from(">hdB", v, 5)[0])
     Int _byte_count_10 = part_struct_buffer_6->_byte_count();  SNK_CHECK(28);
     Int part_struct_at_6 = ::snk::struct_::_exact(_byte_count_10, 6);
             SNK_KEEP(part_struct_at_6); SNK_CHECK(28);
     bytes part_struct_window_6 = part_struct_buffer_6->_window(part_struct_at_6, 6);  SNK_CHECK(28);
     Int part_struct_from_6 = part_struct_buffer_6->_window_from(part_struct_at_6);
             SNK_DROP(part_struct_buffer_6);
-    // L28: PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4),
-    //         struct.unpack_from(">hdB", v, 5)[0])
     Int tmp_5 = py::structs::read_uint(part_struct_window_6, part_struct_from_6, 4, true);
     Int tmp_6 = py::structs::read_uint(part_struct_window_6, part_struct_from_6 + 4, 2, true);
     std::pair<Int, Int> part_struct_struct_6 = std::pair<Int, Int>{tmp_5, tmp_6};
@@ -369,7 +345,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_7 = v->cast("I");
             SNK_KEEP(part_struct_buffer_7); SNK_CHECK(28);
     std::int64_t part_struct_at_7;
-    // L28: struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
     bool and_5 = 0 <= 4;
     if (and_5) {
         Int _byte_count_11 = part_struct_buffer_7->_byte_count();  SNK_CHECK(28);
@@ -378,7 +353,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_5) {
         part_struct_at_7 = 4;
     } else {
-        // L28: struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
         Int _byte_count_12 = part_struct_buffer_7->_byte_count();  SNK_CHECK(28);
         Int _start_5 = ::snk::struct_::_start(_byte_count_12, 4, 4);  SNK_CHECK(28);
         part_struct_at_7 = static_cast<std::int64_t>(_start_5.low_bits() & 281474976710655ULL);
@@ -393,7 +367,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_8 = v;
             SNK_KEEP(part_struct_buffer_8);
     std::int64_t part_struct_at_8;
-    // L28: struct.unpack_from(">hdB", v, 5)[0])
     bool and_6 = 0 <= 5;
     if (and_6) {
         Int _byte_count_13 = part_struct_buffer_8->_byte_count();  SNK_CHECK(28);
@@ -402,7 +375,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_6) {
         part_struct_at_8 = 5;
     } else {
-        // L28: struct.unpack_from(">hdB", v, 5)[0])
         Int _byte_count_14 = part_struct_buffer_8->_byte_count();  SNK_CHECK(28);
         Int _start_6 = ::snk::struct_::_start(_byte_count_14, 5, 11);  SNK_CHECK(28);
         part_struct_at_8 = static_cast<std::int64_t>(_start_6.low_bits() & 281474976710655ULL);
@@ -421,7 +393,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             v->_part(Optional<Int>{py::some, 2}, Optional<Int>{py::nothing});
             SNK_KEEP(part_struct_buffer_9); SNK_CHECK(29);
     std::int64_t part_struct_at_9;
-    // L29: struct.unpack_from("4s3p?", v[2:], 1))
     bool and_7 = 0 <= 1;
     if (and_7) {
         Int _byte_count_15 = part_struct_buffer_9->_byte_count();  SNK_CHECK(29);
@@ -430,7 +401,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     if (and_7) {
         part_struct_at_9 = 1;
     } else {
-        // L29: struct.unpack_from("4s3p?", v[2:], 1))
         Int _byte_count_16 = part_struct_buffer_9->_byte_count();  SNK_CHECK(29);
         Int _start_7 = ::snk::struct_::_start(_byte_count_16, 1, 8);  SNK_CHECK(29);
         part_struct_at_9 = static_cast<std::int64_t>(_start_7.low_bits() & 281474976710655ULL);
@@ -439,7 +409,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             SNK_KEEP(part_struct_window_9); SNK_CHECK(29);
     Int part_struct_from_9 = part_struct_buffer_9->_window_from(py::small(part_struct_at_9));
             SNK_KEEP(part_struct_from_9); SNK_DROP(part_struct_buffer_9);
-    // L29: struct.unpack_from("4s3p?", v[2:], 1))
     bytes tmp_7 = py::structs::read_bytes(part_struct_window_9, part_struct_from_9, 4);
             SNK_KEEP(tmp_7); SNK_GC();
     bytes tmp_8 = py::structs::read_pascal(part_struct_window_9, part_struct_from_9 + 4, 3);
@@ -480,7 +449,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             ::snk::snakehead_memoryview::memoryview* part_struct_buffer_10 = v;
                     SNK_KEEP(part_struct_buffer_10);
             Int part_struct_at_10;  SNK_KEEP(part_struct_at_10);
-            // L35: struct.unpack_from("<HH", v, i)
             bool and_8 = 0 <= i_big_1;
             if (and_8) {
                 Int _byte_count_17 = part_struct_buffer_10->_byte_count();  SNK_CHECK(35);
@@ -489,7 +457,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
             if (and_8) {
                 part_struct_at_10 = i_big_1;  SNK_KEEP(part_struct_at_10);
             } else {
-                // L35: struct.unpack_from("<HH", v, i)
                 Int _byte_count_18 = part_struct_buffer_10->_byte_count();  SNK_CHECK(35);
                 Int _start_8 = ::snk::struct_::_start(_byte_count_18, i_big_1, 4);  SNK_CHECK(35);
                 part_struct_at_10 = py::small(
@@ -500,7 +467,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                     SNK_CHECK(35);
             Int part_struct_from_10 = part_struct_buffer_10->_window_from(part_struct_at_10);
                     SNK_DROP(part_struct_buffer_10);
-            // L35: struct.unpack_from("<HH", v, i)
             Int tmp_10 = py::structs::read_uint(part_struct_window_10, part_struct_from_10, 2,
                     true);
             Int tmp_11 = py::structs::read_uint(part_struct_window_10, part_struct_from_10 + 2, 2,
@@ -519,7 +485,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                 ::snk::snakehead_memoryview::memoryview* part_struct_buffer_10 = v;
                         SNK_KEEP(part_struct_buffer_10);
                 Int part_struct_at_10;  SNK_KEEP(part_struct_at_10);
-                // L35: struct.unpack_from("<HH", v, i)
                 bool and_9 = 0 <= i;
                 if (and_9) {
                     Int _byte_count_19 = part_struct_buffer_10->_byte_count();  SNK_CHECK(35);
@@ -528,7 +493,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                 if (and_9) {
                     part_struct_at_10 = i;  SNK_KEEP(part_struct_at_10);
                 } else {
-                    // L35: struct.unpack_from("<HH", v, i)
                     Int _byte_count_20 = part_struct_buffer_10->_byte_count();  SNK_CHECK(35);
                     Int _start_9 = ::snk::struct_::_start(_byte_count_20, i, 4);  SNK_CHECK(35);
                     part_struct_at_10 = py::small(
@@ -539,7 +503,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                         SNK_CHECK(35);
                 Int part_struct_from_10 = part_struct_buffer_10->_window_from(part_struct_at_10);
                         SNK_DROP(part_struct_buffer_10);
-                // L35: struct.unpack_from("<HH", v, i)
                 Int tmp_12 = py::structs::read_uint(part_struct_window_10, part_struct_from_10, 2,
                         true);
                 Int tmp_13 = py::structs::read_uint(part_struct_window_10, part_struct_from_10 + 2,
@@ -559,7 +522,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);  SNK_ROOTS((Int) put_1);
 
-    // L50: put(v, at, 1))
+    // L50: put(v, at, 1)
     Int put_1 = struct_memoryview::put(v, at->value, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(50);
     return py::box(put_1);
 }
@@ -568,7 +531,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Int) put_two_1);
 
-    // L51: put_two(v, 9, 300))
+    // L51: put_two(v, 9, 300)
     Int put_two_1 = struct_memoryview::put_two(v, 9, 300);  SNK_KEEP(put_two_1); SNK_CHECK_GC(51);
     return py::box(put_two_1);
 }
@@ -577,7 +540,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) _part_1);
 
-    // L53: put(v[8:], 0, 2**32))
+    // L53: put(v[8:], 0, 2**32)
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 8}, Optional<Int>{py::nothing});
             SNK_KEEP(_part_1); SNK_CHECK_GC(53);
@@ -591,7 +554,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 54, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) toreadonly_1);
 
-    // L54: put(v.toreadonly(), 0, 1))
+    // L54: put(v.toreadonly(), 0, 1)
     ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
             SNK_KEEP(toreadonly_1); SNK_CHECK_GC(54);
     Int put_1 = struct_memoryview::put(toreadonly_1, 0, 1);  SNK_DROP(toreadonly_1); SNK_CHECK(54);
@@ -603,7 +566,7 @@ Any lambda_closure_6::operator()()
     SNK_DEF("<lambda>", 55, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) memoryview_1);
 
-    // L55: put(memoryview(b"abcdef"), 0, 1))
+    // L55: put(memoryview(b"abcdef"), 0, 1)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
@@ -617,10 +580,9 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 58, Any);
 
-    // L58: struct.unpack_from("<I", v)[0])
+    // L58: struct.unpack_from("<I", v)[0]
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer = v;
     std::int64_t part_struct_at;
-    // L58: struct.unpack_from("<I", v)[0])
     bool and_1 = 0 <= 0;
     if (and_1) {
         Int _byte_count_1 = part_struct_buffer->_byte_count();  SNK_CHECK(58);
@@ -629,7 +591,6 @@ Any lambda_closure_7::operator()()
     if (and_1) {
         part_struct_at = 0;
     } else {
-        // L58: struct.unpack_from("<I", v)[0])
         Int _byte_count_2 = part_struct_buffer->_byte_count();  SNK_CHECK(58);
         Int _start_1 = ::snk::struct_::_start(_byte_count_2, 0, 4);  SNK_CHECK(58);
         part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -648,7 +609,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Int) put_1);
 
-    // L59: put(v, 0, 1))
+    // L59: put(v, 0, 1)
     Int put_1 = struct_memoryview::put(v, 0, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(59);
     return py::box(put_1);
 }

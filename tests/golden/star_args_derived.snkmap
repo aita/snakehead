@@ -23,28 +23,28 @@ f 46 53 18 says
 f 57 61 44 __init__
 64 26 def chorus(*animals: Animal, end: str = ".") -> str:
 69 27 return ", ".join([a.says() for a in animals]) + end
-f 65 77 26 chorus
-80 30 def kept(*animals: Animal) -> tuple[Animal, ...]:
-82 31 return animals
-86 34 def another(cats: list[Cat], name: str) -> Cat:
-91 35 cats.append(Cat(name, 1))
-93 36 return cats[-1]
-f 87 94 34 another
-97 39 def passed_on(*cats: Cat) -> str:
-102 40 return chorus(*cats, end="!")
-f 98 105 39 passed_on
-108 48 def main() -> None:
-119 49 cats = [Cat("Tom", 9), Kitten("Kit", 8)]
-123 50 print(chorus(*cats))
-127 51 print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
-133 52 held = kept(*cats)
-136 53 cats.append(Cat("Sue", 5))
-139 54 print(len(held), len(cats), held[0] is cats[0])
-146 55 print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
-152 56 print(passed_on(*cats))
-156 57 pair = (Cat("Ann", 1), Kitten("Bob", 2))
-160 58 print(chorus(*pair), len(Zoo(*cats).animals))
-165 59 for a in held:
-166 60 if isinstance(a, Cat):
-167 61 print(a.lives)
-f 109 170 48 main
+f 65 76 26 chorus
+79 30 def kept(*animals: Animal) -> tuple[Animal, ...]:
+81 31 return animals
+85 34 def another(cats: list[Cat], name: str) -> Cat:
+90 35 cats.append(Cat(name, 1))
+92 36 return cats[-1]
+f 86 93 34 another
+96 39 def passed_on(*cats: Cat) -> str:
+101 40 return chorus(*cats, end="!")
+f 97 104 39 passed_on
+107 48 def main() -> None:
+118 49 cats = [Cat("Tom", 9), Kitten("Kit", 8)]
+122 50 print(chorus(*cats))
+126 51 print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
+132 52 held = kept(*cats)
+135 53 cats.append(Cat("Sue", 5))
+138 54 print(len(held), len(cats), held[0] is cats[0])
+145 55 print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
+151 56 print(passed_on(*cats))
+155 57 pair = (Cat("Ann", 1), Kitten("Bob", 2))
+159 58 print(chorus(*pair), len(Zoo(*cats).animals))
+164 59 for a in held:
+165 60 if isinstance(a, Cat):
+166 61 print(a.lives)
+f 108 169 48 main

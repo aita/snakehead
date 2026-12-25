@@ -146,21 +146,21 @@ f 175 251 50 reads
 268 59 out = [0] * 4
 269 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
 286 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
-301 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
-316 63 for t in threads:
-318 64 t.start()
-320 65 for t in threads:
-322 66 t.join()
-327 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
-345 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
-f 255 353 57 main
-356 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-362 6 WORDS = ["a", "b", "c", "a", "b", "a"]
-364 7 TOTALS: dict[str, int] = {}
-366 8 TEXTS: dict[int, str] = {}
-368 9 LOCK = Lock()
-372 47 OWN: dict[int, int] = {}
-f 357 374 1 <module>
-378 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-394 57 def main() -> None:
-399 72 main()
+300 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
+314 63 for t in threads:
+316 64 t.start()
+318 65 for t in threads:
+320 66 t.join()
+325 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
+342 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
+f 255 350 57 main
+353 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+359 6 WORDS = ["a", "b", "c", "a", "b", "a"]
+361 7 TOTALS: dict[str, int] = {}
+363 8 TEXTS: dict[int, str] = {}
+365 9 LOCK = Lock()
+369 47 OWN: dict[int, int] = {}
+f 354 371 1 <module>
+375 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+391 57 def main() -> None:
+396 72 main()

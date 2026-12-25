@@ -129,7 +129,7 @@ Int lambda_closure_0::operator()(Item* x)
 {
     SNK_DEF("<lambda>", 69, Int);  SNK_ROOTS(x, (Int) key_1);
 
-    // L69: x.key())])
+    // L69: x.key()
     Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(69);
     return key_1;
 }
@@ -138,7 +138,7 @@ Int lambda_closure_1::operator()(Item* x)
 {
     SNK_DEF("<lambda>", 71, Int);  SNK_ROOTS(x, (Int) key_1);
 
-    // L71: x.key()).n)
+    // L71: x.key()
     Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(71);
     return key_1;
 }
@@ -147,7 +147,7 @@ Int lambda_closure_2::operator()(Item* x)
 {
     SNK_DEF("<lambda>", 73, Int);  SNK_ROOTS(x, (Int) key_1);
 
-    // L73: x.key(), xs)])
+    // L73: x.key()
     Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(73);
     return key_1;
 }
@@ -156,7 +156,7 @@ bool lambda_closure_3::operator()(Item* x)
 {
     SNK_DEF("<lambda>", 75, bool);  SNK_ROOTS(x, (Int) key_1);
 
-    // L75: x.key() < 0, xs)])
+    // L75: x.key() < 0
     Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(75);
     return key_1 < 0;
 }
@@ -165,7 +165,7 @@ Int lambda_closure_4::operator()(Item* x)
 {
     SNK_DEF("<lambda>", 79, Int);  SNK_ROOTS(x, (Int) key_1);
 
-    // L79: x.key())
+    // L79: x.key()
     Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(79);
     return key_1;
 }
@@ -226,7 +226,6 @@ str attempt(Int k)
     if (k == 6) {
         // L69: return str([x.n for x in sorted(xs, key=lambda x: x.key())])
         list<Int> comp;  SNK_KEEP(comp);
-        // L69: [x.n for x in sorted(xs, key=lambda x: x.key())])
         list<Item*> tmp_5 = py::sorted_by(xs, lambda_closure_0{}, false);
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(69);
         for (Item* x : tmp_5) {  SNK_KEEP(x); SNK_GC_POLL(69);
@@ -246,7 +245,6 @@ str attempt(Int k)
         // L73: return str([y for y in map(lambda x: x.key(), xs)])
         list<Int> comp_2;  SNK_KEEP(comp_2);
         Int y;  SNK_KEEP(y);
-        // L73: [y for y in map(lambda x: x.key(), xs)])
         fn<Int(Item*)> snk_u = lambda_closure_2{};  SNK_KEEP(snk_u);
         Iterator<Int>* tmp_9 = py::map_iter(snk_u, py::iter_list(xs));
                 SNK_KEEP(tmp_9); SNK_DROP(snk_u); SNK_CHECK_GC(73);
@@ -262,7 +260,6 @@ str attempt(Int k)
         // L75: return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
         list<Int> comp_3;  SNK_KEEP(comp_3);
         Item* x_2 = nullptr;
-        // L75: [x.n for x in filter(lambda x: x.key() < 0, xs)])
         fn<bool(Item*)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
         Iterator<Item*>* tmp_11 = py::filter_iter(snk_u_1, py::iter_list(xs));
                 SNK_KEEP(tmp_11); SNK_DROP(snk_u_1); SNK_CHECK_GC(75);
@@ -278,7 +275,6 @@ str attempt(Int k)
         // L77: return ",".join([str(x) for x in xs])
         list<str> comp_4;  SNK_KEEP(comp_4);
         for (Item* x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(77);
-            // L77: [str(x) for x in xs])
             str _str_1 = x_3->str_();  SNK_CHECK(77);
             comp_4.append(_str_1);
         }
@@ -292,7 +288,6 @@ str attempt(Int k)
         // L82: return str({x.key(): x.n for x in xs})
         dict<Int, Int> comp_5;  SNK_KEEP(comp_5);
         for (Item* x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(82);
-            // L82: {x.key(): x.n for x in xs})
             Int key_1 = x_4->key();  SNK_CHECK(82);
             comp_5.set(key_1, x_4->n);
         }
@@ -303,7 +298,6 @@ str attempt(Int k)
         // L84: return str(any(x.key() == -3 for x in xs))
         bool comp_6 = false;
         for (Item* x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(84);
-            // L84: any(x.key() == -3 for x in xs))
             Int key_2 = x_5->key();  SNK_CHECK(84);
             if (key_2 == -3) {
                 comp_6 = true;
@@ -328,7 +322,6 @@ str attempt(Int k)
         // L90: return str(sum([x.key() for x in xs]))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         for (Item* x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(90);
-            // L90: x.key() for x in xs]))
             Int key_3 = x_6->key();  SNK_CHECK(90);
             sum_of_comp += key_3;  SNK_KEEP(sum_of_comp);
         }
@@ -344,22 +337,18 @@ str attempt(Int k)
             auto held = std::pair<Int, Item*>{count92_45, counted92_45};  SNK_KEEP(held);
             auto& [i, x_7] = held;
             count92_45 += 1;
-            // L92: [(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in
-            //         zip(xs, xs)])
             Int key_4 = x_7->key();  SNK_CHECK(92);
             comp_7.append(std::pair<Int, Int>{i, key_4});
         }
         str tmp_18 = str(repr_text(comp_7));  SNK_KEEP(tmp_18); SNK_DROP(comp_7); SNK_CHECK_GC(92);
         list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
         std::pair<Item*, Item*> item92_87;  SNK_KEEP(item92_87);
-        // L92: [(a.key(), b.n) for a, b in zip(xs, xs)])
         Iterator<std::pair<Item*, Item*>>* generator_3 =
                 py::zip_iter(py::iter_list(xs), py::iter_list(xs));
                 SNK_KEEP(generator_3); SNK_GC();
         while (generator_3->next(item92_87)) {  SNK_KEEP(item92_87); SNK_GC_POLL(92);
             auto held_2 = item92_87;  SNK_KEEP(held_2);
             auto& [a, b] = held_2;
-            // L92: [(a.key(), b.n) for a, b in zip(xs, xs)])
             Int key_5 = a->key();  SNK_CHECK(92);
             comp_8.append(std::pair<Int, Int>{key_5, b->n});
         }
@@ -371,7 +360,6 @@ str attempt(Int k)
         // L94: ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
         list<Int> comp_9;  SNK_KEEP(comp_9);
         for (Item* x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(94);
-            // L94: [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
             Int key_6 = x_8->key();  SNK_CHECK(94);
             if (key_6 != 0) {
                 comp_9.append(x_8->n);
@@ -379,10 +367,8 @@ str attempt(Int k)
         }
         list<Int> comp_10;  SNK_KEEP(comp_10);
         Item* x_9 = nullptr;
-        // L94: [x.n for x in reversed(xs) if x.key()]
         Iterator<Item*>* generator_4 = py::reversed_list(xs);  SNK_KEEP(generator_4); SNK_GC();
         while (generator_4->next(x_9)) {  SNK_KEEP(x_9); SNK_GC_POLL(94);
-            // L94: [x.n for x in reversed(xs) if x.key()]
             Int key_7 = x_9->key();  SNK_CHECK(94);
             if (key_7 != 0) {
                 comp_10.append(x_9->n);

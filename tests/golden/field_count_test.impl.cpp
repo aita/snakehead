@@ -420,7 +420,6 @@ void main()
     for (std::int64_t ZuZu118_10 = 0; ZuZu118_10 < 8; ) {  SNK_GC_POLL(118);
         const std::int64_t ZuZu118_10_end_1 = py::range_block_end(ZuZu118_10, 8, 1);
         for (; ZuZu118_10 < ZuZu118_10_end_1; ZuZu118_10++) {  SNK_GC();
-            // L118: [c.tick() for _ in range(8)], c.rung)
             bool tick_1 = c->tick();
             comp.append(tick_1);
         }
@@ -429,7 +428,6 @@ void main()
     // L119: print(list(drip(Timer(4))))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    // L119: drip(Timer(4))))
     Timer* timer_9 = py::init_rooted(py::make<Timer>(), 4);  SNK_KEEP(timer_9); SNK_CHECK_GC(119);
     field_count_test::drip* drip_1 = py::make<field_count_test::drip>(timer_9);
             SNK_KEEP(drip_1); SNK_DROP(timer_9);

@@ -426,47 +426,47 @@ file threads_struct.impl.cpp threads_struct.py
 39 12 for _ in range(ROUNDS):
 59 13 try:
 61 14 a, b, c, d = REC.unpack_from(buf, 56)
-l 60 84
-85 16 continue
-l 85 86
-87 13 try:
-89 17 if not (a == b == c == d == 0x0707):
-90 18 with lock:
-91 19 bad.append(a)
-l 90 92
-105 13 try:
-107 14 a, b, c, d = REC.unpack_from(buf, 56)
-l 106 134
-135 16 continue
-l 135 136
-137 13 try:
-139 17 if not (a == b == c == d == 0x0707):
-140 18 with lock:
-141 19 bad.append(a)
-l 140 142
-f 28 147 11 reader
-150 22 def resizer(buf: bytearray) -> None:
-157 23 for _ in range(ROUNDS):
-170 24 del buf[8:]
-171 25 buf.extend(b"\x07" * 56)
-178 24 del buf[8:]
-179 25 buf.extend(b"\x07" * 56)
-f 151 183 22 resizer
-186 28 def main() -> None:
-196 29 buf = bytearray(b"\x07" * 64)
-197 30 bad: list[int] = []
-198 31 lock = threading.Lock()
-199 32 ts = [threading.Thread(target=reader, args=(buf, bad, lock)) for _ in range(3)]
-216 33 ts.append(threading.Thread(target=resizer, args=(buf,)))
-224 34 for t in ts:
-226 35 t.start()
-228 36 for t in ts:
-230 37 t.join()
-234 38 print(len(buf), bad, REC.unpack_from(buf))
-f 187 254 28 main
-257 4 import struct
-265 7 REC = struct.Struct("<4H")
-271 8 ROUNDS = 3000
-273 41 main()
-f 258 274 1 <module>
-278 4 import struct
+l 60 82
+83 16 continue
+l 83 84
+85 13 try:
+87 17 if not (a == b == c == d == 0x0707):
+88 18 with lock:
+89 19 bad.append(a)
+l 88 90
+103 13 try:
+105 14 a, b, c, d = REC.unpack_from(buf, 56)
+l 104 130
+131 16 continue
+l 131 132
+133 13 try:
+135 17 if not (a == b == c == d == 0x0707):
+136 18 with lock:
+137 19 bad.append(a)
+l 136 138
+f 28 143 11 reader
+146 22 def resizer(buf: bytearray) -> None:
+153 23 for _ in range(ROUNDS):
+166 24 del buf[8:]
+167 25 buf.extend(b"\x07" * 56)
+174 24 del buf[8:]
+175 25 buf.extend(b"\x07" * 56)
+f 147 179 22 resizer
+182 28 def main() -> None:
+192 29 buf = bytearray(b"\x07" * 64)
+193 30 bad: list[int] = []
+194 31 lock = threading.Lock()
+195 32 ts = [threading.Thread(target=reader, args=(buf, bad, lock)) for _ in range(3)]
+212 33 ts.append(threading.Thread(target=resizer, args=(buf,)))
+220 34 for t in ts:
+222 35 t.start()
+224 36 for t in ts:
+226 37 t.join()
+230 38 print(len(buf), bad, REC.unpack_from(buf))
+f 183 248 28 main
+251 4 import struct
+259 7 REC = struct.Struct("<4H")
+265 8 ROUNDS = 3000
+267 41 main()
+f 252 268 1 <module>
+272 4 import struct

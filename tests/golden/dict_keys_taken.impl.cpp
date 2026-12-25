@@ -23,7 +23,7 @@ Int lambda_closure_0::operator()(str k)
 {
     SNK_DEF("<lambda>", 6, Int);
 
-    // L6: d[k]))
+    // L6: d[k]
     Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 6);
     return item_1;

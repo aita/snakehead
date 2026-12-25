@@ -391,7 +391,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 198, void);
 
-    // L198: say(BY_LAMBDA[0].text)),
+    // L198: say(BY_LAMBDA[0].text)
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_LAMBDA).item(0, item_1), 198);  SNK_ROOTS(item_1);
     threads_vars::say(py::load(item_1->text));  SNK_DROP(item_1); SNK_CHECK_GC(198);

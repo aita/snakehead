@@ -572,7 +572,7 @@ void snk_h_top()
         for (Any _dyn_o_61_0_item_1 : held) {  SNK_KEEP(_dyn_o_61_0_item_1); SNK_GC();
             dynoverride::_dyn_o_61_0 = _dyn_o_61_0_item_1;  SNK_POLL(61);
             dynoverride::snk_h_set_Zudyn_o_61_0 = true;
-            // L61: o in [a, b]:
+            // L61: o
             Any _dyn_o_61_0_1 = dynoverride::_dyn_o_61_0;  SNK_KEEP(_dyn_o_61_0_1);
             dynoverride::o = py::stored_global<Any>(_dyn_o_61_0_1);
             // L62: print(o.count(3), o.count(3, more=1))

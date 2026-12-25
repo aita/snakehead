@@ -287,7 +287,6 @@ void main()
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(61);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L61: [Thread(target=own, args=(k, 400)) for k in range(4)]
             fn<void()> _call2_1 = ::snk::threading::_call2<Int, Int>(threads_opt::own, py::small(k),
                     400);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_2 =
@@ -302,7 +301,6 @@ void main()
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(62);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
-            // L62: [Thread(target=reads, args=(c, out, k)) for k in range(4)]
             fn<void()> _call3_1 = ::snk::threading::_call3<Counter*, list<Int>, Int>(
                     threads_opt::reads, c, out_, py::small(k_2));  SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_3 =
@@ -334,7 +332,6 @@ void main()
     {
         auto held = list<str>{"a", "b", "c"};  SNK_KEEP(held);
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(67);
-            // L67: [c.weights[len(w), w] for w in ("a", "b", "c")])
             double item_1{};
             SNK_REQUIRE(py::load(c->weights).item(std::pair<Int, str>{py::len(w), w}, item_1), 67);
             comp_4.append(item_1, py::Asked{comp_own_1});

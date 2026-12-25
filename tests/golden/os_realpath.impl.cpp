@@ -75,6 +75,7 @@ void main()
                 SNK_KEEP(f);
         f->write("x");  SNK_CHECK(24);
     } SNK_END_WITH  SNK_PASS();
+    // L25: for target, link in LINKS:
     {
         auto&& held = os_realpath::LINKS;  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

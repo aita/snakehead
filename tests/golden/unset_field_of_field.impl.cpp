@@ -109,7 +109,6 @@ std::tuple<Int, Int, bool, bool> Holder::get()
     Late* attribute_of_0 = this->a;
     Int attribute_value_0;
     if (py::field_is_set(attribute_of_0, &Late::fields_set_, 0)) {
-        // L36: self.a.d, hasattr(self.a, "x"), hasattr(self.a, "d"))
         SNK_REQUIRE(py::field_set_ok(attribute_of_0, &Late::fields_set_, 0, "d"), 36);
         attribute_value_0 = py::get_field(attribute_of_0, &Late::d, &Late::fields_set_, 0, "d");
     } else {
@@ -131,7 +130,6 @@ str Holder::change()
     Late* attribute_of_0 = this->a;
     Int attribute_value_0;
     if (py::field_is_set(attribute_of_0, &Late::fields_set_, 0)) {
-        // L41: self.a.d + 2
         SNK_REQUIRE(py::field_set_ok(attribute_of_0, &Late::fields_set_, 0, "d"), 41);
         attribute_value_0 = py::get_field(attribute_of_0, &Late::d, &Late::fields_set_, 0, "d");
     } else {
@@ -152,12 +150,10 @@ str Holder::change()
         py::set_field(py::not_none(this->b), &Late::y, &Late::fields_set_, 2) =
                 py::stored<str>(py::not_none(this->b), "t");
         // L45: self.b.d = self.b.d + 1
-        // L45: self.b.d + 1
         SNK_REQUIRE(py::not_none_attr_ok(this->b, "d"), 45);
         Late* attribute_of_2 = py::not_none(this->b);
         Int attribute_value_2;  SNK_KEEP(attribute_value_2);
         if (py::field_is_set(attribute_of_2, &Late::fields_set_, 0)) {
-            // L45: self.b.d + 1
             SNK_REQUIRE(py::field_set_ok(attribute_of_2, &Late::fields_set_, 0, "d"), 45);
             attribute_value_2 = py::get_field(attribute_of_2, &Late::d, &Late::fields_set_, 0, "d");
                     SNK_KEEP(attribute_value_2);
@@ -176,12 +172,10 @@ str Holder::change()
         Late* value_1 = py::not_none(this->b);
         SNK_REQUIRE(py::field_set_ok(value_1, &Late::fields_set_, 2, "y"), 46);
         str tmp_5 = py::get_field(value_1, &Late::y, &Late::fields_set_, 2, "y");
-        // L46: self.b.d)
         SNK_REQUIRE(py::not_none_attr_ok(this->b, "d"), 46);
         Late* attribute_of_4 = py::not_none(this->b);
         Int attribute_value_4;  SNK_KEEP(attribute_value_4);
         if (py::field_is_set(attribute_of_4, &Late::fields_set_, 0)) {
-            // L46: self.b.d)
             SNK_REQUIRE(py::field_set_ok(attribute_of_4, &Late::fields_set_, 0, "d"), 46);
             attribute_value_4 = py::get_field(attribute_of_4, &Late::d, &Late::fields_set_, 0, "d");
                     SNK_KEEP(attribute_value_4);

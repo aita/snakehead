@@ -440,55 +440,55 @@ l 1272 1273
 2143 930 return result
 2148 932 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
 2154 934 result: Counter[K] = Counter()
-2156 935 for elem, count in self._d.items():
-2161 936 newcount = min(count, other[elem])
-2163 937 if newcount > 0:
-2164 938 result[elem] = newcount
-2168 935 for elem, count in self._d.items():
-2169 939 return result
-2174 941 def __pos__(self) -> "Counter[K]":
-2180 943 result: Counter[K] = Counter()
-2182 944 for elem, count in self._d.items():
-2186 945 if count > 0:
-2187 946 result[elem] = count
-2191 944 for elem, count in self._d.items():
-2192 947 return result
-2198 949 def __neg__(self) -> "Counter[K]":
-2204 953 result: Counter[K] = Counter()
-2206 954 for elem, count in self._d.items():
-2210 955 if count < 0:
-2211 956 result[elem] = 0 - count
-2215 954 for elem, count in self._d.items():
-2216 957 return result
-2221 959 def _keep_positive(self) -> "Counter[K]":
-2227 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-2240 962 del self._d[elem]
-2242 963 return self
-2247 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-2253 967 for elem, count in other._d.items():
-2257 968 self[elem] += count
-2262 967 for elem, count in other._d.items():
-2264 969 return self._keep_positive()
-2270 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-2276 973 for elem, count in other._d.items():
-2280 974 self[elem] -= count
-2285 973 for elem, count in other._d.items():
-2287 975 return self._keep_positive()
-2293 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-2299 979 for elem, other_count in other._d.items():
-2305 980 if other_count > self[elem]:
-2307 981 self[elem] = other_count
-2311 979 for elem, other_count in other._d.items():
-2313 982 return self._keep_positive()
-2319 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-2325 986 for elem, count in self._d.items():
-2331 987 if other[elem] < count:
-2335 988 self[elem] = other[elem]
-2342 989 return self._keep_positive()
-2346 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-2357 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
-2363 60 for _ in range(n):
-2376 61 b.append(a.pop())
+2157 935 for elem, count in self._d.items():
+2162 936 newcount = min(count, other[elem])
+2164 937 if newcount > 0:
+2165 938 result[elem] = newcount
+2169 935 for elem, count in self._d.items():
+2170 939 return result
+2175 941 def __pos__(self) -> "Counter[K]":
+2181 943 result: Counter[K] = Counter()
+2184 944 for elem, count in self._d.items():
+2188 945 if count > 0:
+2189 946 result[elem] = count
+2193 944 for elem, count in self._d.items():
+2194 947 return result
+2200 949 def __neg__(self) -> "Counter[K]":
+2206 953 result: Counter[K] = Counter()
+2209 954 for elem, count in self._d.items():
+2213 955 if count < 0:
+2214 956 result[elem] = 0 - count
+2218 954 for elem, count in self._d.items():
+2219 957 return result
+2224 959 def _keep_positive(self) -> "Counter[K]":
+2230 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
+2243 962 del self._d[elem]
+2245 963 return self
+2250 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+2257 967 for elem, count in other._d.items():
+2261 968 self[elem] += count
+2266 967 for elem, count in other._d.items():
+2268 969 return self._keep_positive()
+2274 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+2281 973 for elem, count in other._d.items():
+2285 974 self[elem] -= count
+2290 973 for elem, count in other._d.items():
+2292 975 return self._keep_positive()
+2298 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+2305 979 for elem, other_count in other._d.items():
+2311 980 if other_count > self[elem]:
+2313 981 self[elem] = other_count
+2317 979 for elem, other_count in other._d.items():
+2319 982 return self._keep_positive()
+2325 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+2332 986 for elem, count in self._d.items():
+2338 987 if other[elem] < count:
+2342 988 self[elem] = other[elem]
+2349 989 return self._keep_positive()
+2353 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+2364 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
+2370 60 for _ in range(n):
+2383 61 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file special_methods_truth.cppm special_methods_truth.py
 30 6 class A:
@@ -519,29 +519,29 @@ f 78 82 30 opt
 95 34 def main() -> None:
 121 35 xs: list[A] = [A(1), B(2), A(0)]
 124 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-140 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
-148 38 x = xs[0]
-151 39 if x and len(x) > 0:
-157 40 print("and")
-162 41 while x:
-167 42 x.n -= 1
-171 43 print(opt(None), opt(deque()), opt(deque([1])))
-182 44 d: deque[int] = deque(maxlen=2)
-185 45 for i in range(5):
-188 46 d.append(i)
-189 47 assert len(d) <= 2
-195 48 print(d)
-197 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-201 50 grid[0, 1] += 2
-205 51 grid[0, 1] -= 1
-210 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
-215 53 f: defaultdict[str, float] = defaultdict(float)
-219 54 f["a"] += 1.5
-223 55 print(f)
-226 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
-238 57 print(c.most_common(1)[0][0], c)
-f 96 244 34 main
-247 3 from collections import deque, Counter, defaultdict
-251 60 main()
-f 248 252 1 <module>
-256 3 from collections import deque, Counter, defaultdict
+138 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
+146 38 x = xs[0]
+149 39 if x and len(x) > 0:
+155 40 print("and")
+160 41 while x:
+165 42 x.n -= 1
+169 43 print(opt(None), opt(deque()), opt(deque([1])))
+180 44 d: deque[int] = deque(maxlen=2)
+183 45 for i in range(5):
+186 46 d.append(i)
+187 47 assert len(d) <= 2
+193 48 print(d)
+195 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+199 50 grid[0, 1] += 2
+203 51 grid[0, 1] -= 1
+208 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
+213 53 f: defaultdict[str, float] = defaultdict(float)
+217 54 f["a"] += 1.5
+221 55 print(f)
+224 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
+236 57 print(c.most_common(1)[0][0], c)
+f 96 242 34 main
+245 3 from collections import deque, Counter, defaultdict
+249 60 main()
+f 246 250 1 <module>
+254 3 from collections import deque, Counter, defaultdict

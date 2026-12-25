@@ -327,7 +327,7 @@ Int lambda_closure_0::operator()(Int n)
 {
     SNK_DEF_RECURSIVE("<lambda>", 64, Int);  SNK_ROOTS((Int) via_1);
 
-    // L64: via(n), 0)
+    // L64: via(n)
     Int via_1 = recursion_caught::via(n);  SNK_KEEP(via_1); SNK_CHECK_GC(64);
     return via_1;
 }

@@ -424,7 +424,6 @@ void main()
     {
         auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(151);
-            // L151: [half(x) for x in (1.0, 2.0, 3.0)])
             double half_1 = decorators_paramspec_state::half(x);  SNK_CHECK(151);
             comp.append(half_1);
         }

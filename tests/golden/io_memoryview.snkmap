@@ -290,181 +290,181 @@ l 626 627
 776 422 first = len(text) % size if bytes_per_sep > 0 else 0
 778 423 groups = [text[:first]] if first else []
 781 424 groups += [text[i:i + size] for i in range(first, len(text), size)]
-803 425 return sep.join(groups)
-807 427 def index(self, value: int, start: int = 0, stop: int | None = None) -> int:
-813 428 if self._kind != 1:
-814 429 items = self.tolist()
-815 430 n = len(items)
-816 431 first = max(start + n, 0) if start < 0 else start
-817 432 last = n if stop is None else min(stop + n if stop < 0 else stop, n)
-819 433 for i in range(first, last):
-826 434 if items[i] == value:
-827 435 return i
-833 436 raise ValueError(_NOT_FOUND)
-835 437 data = self.tobytes()
-838 438 at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255 else -1
-847 439 if at < 0:
-849 440 raise ValueError(_NOT_FOUND)
-851 441 return at
-855 443 def count(self, value: int) -> int:
-860 444 if self._kind != 1:
-862 445 return self.tolist().count(value)
-865 446 data = self.tobytes()
-867 447 return data.count(value) if 0 <= value <= 255 else 0
-878 449 def toreadonly(self) -> memoryview:
-882 450 out = self._part(None, None)
-884 451 out._readonly = True
-885 452 return out
-889 454 def __eq__(self, other: object) -> bool:
-894 456 if self._released or other._released:
-896 457 return self is other
-903 458 return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
-920 465 def _same_bytes(self, other: bytes | bytearray) -> bool:
-924 466 if self._released:
-925 467 return False
-929 468 if self._kind != 1:
-931 469 return self.tolist() == memoryview(other).tolist()
-941 470 return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
-956 472 def _same_as_left(self, other: bytes | bytearray) -> bool:
-960 474 if isinstance(other, bytearray) and not self._released:
-962 475 return self.tobytes() == other
-967 476 return self._same_bytes(other)
-972 478 def __hash__(self) -> int:
-977 479 h = self._hash
-978 480 if h is None:
-979 481 self._check()
-980 482 if not self._readonly:
-982 483 raise ValueError("cannot hash writable memoryview object")
-985 484 if self._width() != 1:
-988 485 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
-992 486 if self._where == _FOLLOWS:
-994 487 raise TypeError("unhashable type: 'bytearray'")
-998 488 h = hash(self.tobytes())
-1001 489 self._hash = h
-1003 490 return h
-1007 494 def _byte_count(self) -> int:
-1011 495 self._check()
-1013 496 return self._length() * self._width()
-1019 498 def _window(self, at: int, size: int) -> bytes:
-1023 500 if self._where == _FIXED:
-1024 501 return self._fixed
-1027 502 if self._where == _MAPPED:
-1029 503 return self._mapped(at, size)
-1032 504 first = int(self._start) + at
-1033 505 data = bytes(self._data[first:first + size])
-1034 506 if len(data) != size:
-1036 507 raise IndexError("the buffer became shorter while it was unpacked")
-1039 508 return data
-1043 510 def _window_from(self, at: int) -> int:
-1045 511 return int(self._start) + at if self._where == _FIXED else 0
-1050 513 def _place(self, at: int) -> int:
-1052 515 return int(self._start) + at if self._where == _FOLLOWS else 0
-1057 517 def _packed(self, at: int, data: bytearray) -> None:
-1061 519 if self._where == _MAPPED:
-1064 520 self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
-1079 522 def _writable(self, size: int) -> bytearray:
-1083 523 if self._readonly:
-1085 524 raise TypeError("argument must be read-write bytes-like object, not memoryview")
-1090 525 return self._data if self._where == _FOLLOWS else bytearray(size)
-1102 527 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
-1106 529 if self._readonly:
-1109 530 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
-1115 531 data = bytearray(self._length() * self._width())
-1118 532 n = readinto(data)
-1120 533 self._fill_from(self._start, data, n)
-1121 534 return n
-1126 536 def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
-1130 538 export = self._export
-1131 539 if export is not None:
-1132 540 export._hold()
-1134 541 there = _fill_from(self._data, self._where, start, data, i64(n))
-1136 542 if export is not None:
-1137 543 export._let_go()
-1139 544 if not there:
-1141 545 raise ValueError("the buffer became shorter while it was written")
-1147 549 def release(self) -> None:
-1149 550 self._released = True
-1150 551 self._readonly = True
-1151 552 self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
-1152 553 export = self._export
-1153 554 if export is not None and _last_use(self._live):
-1154 555 export._count(-1)   # (after _stop: close() may come from here on)
-1159 557 def __enter__(self) -> memoryview:
-1163 558 self._check()
-1164 559 return self
-1168 561 def __exit__(self, *args: object) -> None:
-1170 562 self.release()
-1175 567 def obj(self) -> bytes | bytearray | Memory:
-1179 568 self._check()
-1180 569 if self._export is not None:
-1182 570 return self._shared().memory
-1185 571 return self._data if self._where == _FOLLOWS else self._fixed
-1191 574 def nbytes(self) -> int:
-1196 575 return len(self) * self._width()
-1201 578 def readonly(self) -> bool:
-1205 579 self._check()
-1206 580 return self._readonly
-1210 583 def format(self) -> str:
-1214 584 self._check()
-1215 585 return self._format
-1219 588 def itemsize(self) -> int:
-1223 589 self._check()
-1224 590 return self._width()
-1228 593 def ndim(self) -> int:
-1232 594 self._check()
-1233 595 return 1
-1237 598 def shape(self) -> tuple[int, ...]:
-1242 599 return (len(self),)
-1247 602 def strides(self) -> tuple[int, ...]:
-1251 603 self._check()
-1252 604 return (self._width(),)
-1256 607 def suboffsets(self) -> tuple[int, ...]:
-1260 608 self._check()
-1261 609 return ()
-1265 612 def c_contiguous(self) -> bool:
-1269 613 self._check()
-1270 614 return True
-1274 617 def f_contiguous(self) -> bool:
-1278 618 self._check()
-1279 619 return True
-1283 622 def contiguous(self) -> bool:
-1287 623 self._check()
-1288 624 return True
-1297 44 def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
-1305 49 def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
-1313 55 def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1321 60 def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1334 64 def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
-1341 68 def _native_long() -> int: ...
-1347 72 def _native_pointer() -> int: ...
-1354 75 def _size(code: str) -> int:
-1356 77 if code in "Bb":
-1357 78 return 1
-1359 79 if code in "Hh":
-1360 80 return 2
-1362 81 if code in "Ii":
-1363 82 return 4
-1365 83 if code in "Ll":
-1366 84 return _native_long()
-1368 85 return 8 if code in "Qq" else _native_pointer()
-1372 126 def _copied(at: i64, n: i64, /) -> bytes: ...
-1378 130 def _put(at: i64, data: bytes, /) -> None: ...
-1384 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
-1390 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
-1397 149 def _last_use(live: bytearray, /) -> bool: ...
-1407 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
-1409 27 _RELEASED = "operation forbidden on released memoryview object"
-1411 28 _READ_ONLY = "cannot modify read-only memory"
-1412 29 _INDEX = "index out of bounds on dimension 1"
-1413 30 _LARGE = "cannot fit 'int' into an index-sized integer"
-1415 31 _NOT_FOUND = "memoryview.index(x): x not found"
-1417 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
-1420 37 _FIXED = i64(0)
-1421 38 _FOLLOWS = i64(1)
-1422 39 _MAPPED = i64(2)
-1424 88 _INTS = "BbHhIiLlQqNn"
-1426 627 _NOTHING = bytearray()
-1431 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+802 425 return sep.join(groups)
+806 427 def index(self, value: int, start: int = 0, stop: int | None = None) -> int:
+812 428 if self._kind != 1:
+813 429 items = self.tolist()
+814 430 n = len(items)
+815 431 first = max(start + n, 0) if start < 0 else start
+816 432 last = n if stop is None else min(stop + n if stop < 0 else stop, n)
+818 433 for i in range(first, last):
+825 434 if items[i] == value:
+826 435 return i
+832 436 raise ValueError(_NOT_FOUND)
+834 437 data = self.tobytes()
+837 438 at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255 else -1
+846 439 if at < 0:
+848 440 raise ValueError(_NOT_FOUND)
+850 441 return at
+854 443 def count(self, value: int) -> int:
+859 444 if self._kind != 1:
+861 445 return self.tolist().count(value)
+864 446 data = self.tobytes()
+866 447 return data.count(value) if 0 <= value <= 255 else 0
+877 449 def toreadonly(self) -> memoryview:
+881 450 out = self._part(None, None)
+883 451 out._readonly = True
+884 452 return out
+888 454 def __eq__(self, other: object) -> bool:
+893 456 if self._released or other._released:
+895 457 return self is other
+902 458 return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
+919 465 def _same_bytes(self, other: bytes | bytearray) -> bool:
+923 466 if self._released:
+924 467 return False
+928 468 if self._kind != 1:
+930 469 return self.tolist() == memoryview(other).tolist()
+940 470 return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
+955 472 def _same_as_left(self, other: bytes | bytearray) -> bool:
+959 474 if isinstance(other, bytearray) and not self._released:
+961 475 return self.tobytes() == other
+966 476 return self._same_bytes(other)
+971 478 def __hash__(self) -> int:
+976 479 h = self._hash
+977 480 if h is None:
+978 481 self._check()
+979 482 if not self._readonly:
+981 483 raise ValueError("cannot hash writable memoryview object")
+984 484 if self._width() != 1:
+987 485 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
+991 486 if self._where == _FOLLOWS:
+993 487 raise TypeError("unhashable type: 'bytearray'")
+997 488 h = hash(self.tobytes())
+1000 489 self._hash = h
+1002 490 return h
+1006 494 def _byte_count(self) -> int:
+1010 495 self._check()
+1012 496 return self._length() * self._width()
+1018 498 def _window(self, at: int, size: int) -> bytes:
+1022 500 if self._where == _FIXED:
+1023 501 return self._fixed
+1026 502 if self._where == _MAPPED:
+1028 503 return self._mapped(at, size)
+1031 504 first = int(self._start) + at
+1032 505 data = bytes(self._data[first:first + size])
+1033 506 if len(data) != size:
+1035 507 raise IndexError("the buffer became shorter while it was unpacked")
+1038 508 return data
+1042 510 def _window_from(self, at: int) -> int:
+1044 511 return int(self._start) + at if self._where == _FIXED else 0
+1049 513 def _place(self, at: int) -> int:
+1051 515 return int(self._start) + at if self._where == _FOLLOWS else 0
+1056 517 def _packed(self, at: int, data: bytearray) -> None:
+1060 519 if self._where == _MAPPED:
+1063 520 self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
+1078 522 def _writable(self, size: int) -> bytearray:
+1082 523 if self._readonly:
+1084 524 raise TypeError("argument must be read-write bytes-like object, not memoryview")
+1089 525 return self._data if self._where == _FOLLOWS else bytearray(size)
+1101 527 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
+1105 529 if self._readonly:
+1108 530 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
+1114 531 data = bytearray(self._length() * self._width())
+1117 532 n = readinto(data)
+1119 533 self._fill_from(self._start, data, n)
+1120 534 return n
+1125 536 def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
+1129 538 export = self._export
+1130 539 if export is not None:
+1131 540 export._hold()
+1133 541 there = _fill_from(self._data, self._where, start, data, i64(n))
+1135 542 if export is not None:
+1136 543 export._let_go()
+1138 544 if not there:
+1140 545 raise ValueError("the buffer became shorter while it was written")
+1146 549 def release(self) -> None:
+1148 550 self._released = True
+1149 551 self._readonly = True
+1150 552 self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
+1151 553 export = self._export
+1152 554 if export is not None and _last_use(self._live):
+1153 555 export._count(-1)   # (after _stop: close() may come from here on)
+1158 557 def __enter__(self) -> memoryview:
+1162 558 self._check()
+1163 559 return self
+1167 561 def __exit__(self, *args: object) -> None:
+1169 562 self.release()
+1174 567 def obj(self) -> bytes | bytearray | Memory:
+1178 568 self._check()
+1179 569 if self._export is not None:
+1181 570 return self._shared().memory
+1184 571 return self._data if self._where == _FOLLOWS else self._fixed
+1190 574 def nbytes(self) -> int:
+1195 575 return len(self) * self._width()
+1200 578 def readonly(self) -> bool:
+1204 579 self._check()
+1205 580 return self._readonly
+1209 583 def format(self) -> str:
+1213 584 self._check()
+1214 585 return self._format
+1218 588 def itemsize(self) -> int:
+1222 589 self._check()
+1223 590 return self._width()
+1227 593 def ndim(self) -> int:
+1231 594 self._check()
+1232 595 return 1
+1236 598 def shape(self) -> tuple[int, ...]:
+1241 599 return (len(self),)
+1246 602 def strides(self) -> tuple[int, ...]:
+1250 603 self._check()
+1251 604 return (self._width(),)
+1255 607 def suboffsets(self) -> tuple[int, ...]:
+1259 608 self._check()
+1260 609 return ()
+1264 612 def c_contiguous(self) -> bool:
+1268 613 self._check()
+1269 614 return True
+1273 617 def f_contiguous(self) -> bool:
+1277 618 self._check()
+1278 619 return True
+1282 622 def contiguous(self) -> bool:
+1286 623 self._check()
+1287 624 return True
+1296 44 def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
+1304 49 def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
+1312 55 def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1320 60 def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1333 64 def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
+1340 68 def _native_long() -> int: ...
+1346 72 def _native_pointer() -> int: ...
+1353 75 def _size(code: str) -> int:
+1355 77 if code in "Bb":
+1356 78 return 1
+1358 79 if code in "Hh":
+1359 80 return 2
+1361 81 if code in "Ii":
+1362 82 return 4
+1364 83 if code in "Ll":
+1365 84 return _native_long()
+1367 85 return 8 if code in "Qq" else _native_pointer()
+1371 126 def _copied(at: i64, n: i64, /) -> bytes: ...
+1377 130 def _put(at: i64, data: bytes, /) -> None: ...
+1383 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
+1389 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
+1396 149 def _last_use(live: bytearray, /) -> bool: ...
+1406 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1408 27 _RELEASED = "operation forbidden on released memoryview object"
+1410 28 _READ_ONLY = "cannot modify read-only memory"
+1411 29 _INDEX = "index out of bounds on dimension 1"
+1412 30 _LARGE = "cannot fit 'int' into an index-sized integer"
+1414 31 _NOT_FOUND = "memoryview.index(x): x not found"
+1416 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
+1419 37 _FIXED = i64(0)
+1420 38 _FOLLOWS = i64(1)
+1421 39 _MAPPED = i64(2)
+1423 88 _INTS = "BbHhIiLlQqNn"
+1425 627 _NOTHING = bytearray()
+1430 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1582 34 def fspath(path: StrPath) -> str:
@@ -2136,77 +2136,77 @@ l 6468 6469
 6626 1798 return seen
 6630 1801 def _shown_line_ends(seen: int) -> str | None:
 6634 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6646 1803 if not found:
-6647 1804 return None
-6649 1805 if len(found) > 1:
-6652 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6658 1808 return found[0]
-6662 1811 def _check_newline(newline: str | None) -> None:
-6666 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6669 1813 raise ValueError(f"illegal newline value: {newline}")
-6676 2479 def _write_output(which: int, data: bytes, /) -> int:
-6682 2485 def _flush_output(which: int, /) -> int: ...
-6689 2489 def _output_lines(which: int, on: bool, /) -> None:
-6695 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-6701 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6703 2597 if "+" in mode:
-6704 2598 try:
-6706 2599 return BufferedRandom(raw, size)
-l 6705 6710
-6712 2601 raw.close()   # (a pipe: not seekable)
-6714 2602 raise
-l 6711 6715
-6716 2598 try:
-6720 2603 if "r" in mode:
-6722 2604 return BufferedReader(raw, size)
-6727 2605 return BufferedWriter(raw, size)
-6740 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-6748 2624 for i, c in enumerate(mode):
-6759 2625 if c not in "rwxabt+" or c in mode[:i]:
-6761 2626 raise ValueError(f"invalid mode: {mode!r}")
-6766 2627 binary = "b" in mode
-6767 2628 if binary and "t" in mode:
-6769 2629 raise ValueError("can't have text and binary mode at once")
-6774 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-6785 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-6788 2632 if binary and encoding is not None:
-6790 2633 raise ValueError("binary mode doesn't take an encoding argument")
-6793 2634 if binary and errors is not None:
-6795 2635 raise ValueError("binary mode doesn't take an errors argument")
-6798 2636 if binary and newline is not None:
-6800 2637 raise ValueError("binary mode doesn't take a newline argument")
-6803 2638 if buffering == 0 and not binary:
-6805 2639 raise ValueError("can't have unbuffered text I/O")
-6808 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-6810 2641 if buffering == 0:
-6811 2642 return raw
-6814 2643 if not binary:
-6816 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6827 2645 try:
-6830 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6828 6836
-6837 2648 raw.close()
-6839 2649 raise
-l 6837 6840
-6841 2650 f.mode = mode
-6842 2651 return f
-6846 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6848 2653 if "+" in mode:
-6850 2654 return BufferedRandom(raw, size)
-6855 2655 if "r" in mode:
-6857 2656 return BufferedReader(raw, size)
-6863 2657 return BufferedWriter(raw, size)
-6873 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6882 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6912 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6922 2710 if closefd and isinstance(file, str):
-6924 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6931 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6938 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6940 2528 _stdin: TextIOWrapper | None = None
-6941 2529 _stdout: TextIOWrapper | None = None
-6942 2530 _stderr: TextIOWrapper | None = None
-6947 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6647 1803 if not found:
+6648 1804 return None
+6650 1805 if len(found) > 1:
+6653 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6659 1808 return found[0]
+6663 1811 def _check_newline(newline: str | None) -> None:
+6667 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6670 1813 raise ValueError(f"illegal newline value: {newline}")
+6677 2479 def _write_output(which: int, data: bytes, /) -> int:
+6683 2485 def _flush_output(which: int, /) -> int: ...
+6690 2489 def _output_lines(which: int, on: bool, /) -> None:
+6696 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+6702 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6704 2597 if "+" in mode:
+6705 2598 try:
+6707 2599 return BufferedRandom(raw, size)
+l 6706 6711
+6713 2601 raw.close()   # (a pipe: not seekable)
+6715 2602 raise
+l 6712 6716
+6717 2598 try:
+6721 2603 if "r" in mode:
+6723 2604 return BufferedReader(raw, size)
+6728 2605 return BufferedWriter(raw, size)
+6741 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+6749 2624 for i, c in enumerate(mode):
+6760 2625 if c not in "rwxabt+" or c in mode[:i]:
+6762 2626 raise ValueError(f"invalid mode: {mode!r}")
+6767 2627 binary = "b" in mode
+6768 2628 if binary and "t" in mode:
+6770 2629 raise ValueError("can't have text and binary mode at once")
+6775 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+6786 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+6789 2632 if binary and encoding is not None:
+6791 2633 raise ValueError("binary mode doesn't take an encoding argument")
+6794 2634 if binary and errors is not None:
+6796 2635 raise ValueError("binary mode doesn't take an errors argument")
+6799 2636 if binary and newline is not None:
+6801 2637 raise ValueError("binary mode doesn't take a newline argument")
+6804 2638 if buffering == 0 and not binary:
+6806 2639 raise ValueError("can't have unbuffered text I/O")
+6809 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+6811 2641 if buffering == 0:
+6812 2642 return raw
+6815 2643 if not binary:
+6817 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6828 2645 try:
+6831 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6829 6837
+6838 2648 raw.close()
+6840 2649 raise
+l 6838 6841
+6842 2650 f.mode = mode
+6843 2651 return f
+6847 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6849 2653 if "+" in mode:
+6851 2654 return BufferedRandom(raw, size)
+6856 2655 if "r" in mode:
+6858 2656 return BufferedReader(raw, size)
+6864 2657 return BufferedWriter(raw, size)
+6874 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6883 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+6913 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6923 2710 if closefd and isinstance(file, str):
+6925 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6932 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6939 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6941 2528 _stdin: TextIOWrapper | None = None
+6942 2529 _stdout: TextIOWrapper | None = None
+6943 2530 _stderr: TextIOWrapper | None = None
+6948 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file binascii.cppm ../../stdlib/binascii.py
 file binascii.impl.cpp ../../stdlib/binascii.py
 35 34 def _values(alphabet: bytes) -> list[int]:
@@ -2559,58 +2559,58 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1938 214 del self[key]
 1939 215 return value
 1943 217 def update(self, other: dict[str, str]) -> None:
-1949 218 for key, value in other.items():
-1953 219 self[key] = value
-1956 218 for key, value in other.items():
-1961 32 def getcwd() -> str:
-1965 34 n = lib.sys_getcwd()
-1967 35 if n < 0:
-1969 36 raise os_error(n)
-1973 37 return decode_name(taken(n))
-1983 77 def _seconds(ns: int) -> float:
-1988 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1994 81 def _stat(path: str, follow: int) -> stat_result:
-1998 82 name = encode_path(path)
-1999 83 r = lib.sys_stat(name, follow)
-2002 84 while r == EINTR:
-2003 85 check_signals()
-2004 86 r = lib.sys_stat(name, follow)
-2009 87 if r < 0:
-2011 88 raise path_error(r, path)
-2015 89 return stat_result()
-2033 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2038 103 if isinstance(path, int):
-2039 104 r = lib.sys_fstat(path)
-2042 105 if r < 0:
-2044 106 raise os_error(r)
-2048 107 return stat_result()
-2052 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2062 111 def isjunction(path: StrPath) -> bool:
-2067 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-2082 116 def lstat(path: StrPath) -> stat_result:
-2087 122 return _stat(fspath(path), 0)
-2094 125 def readlink(path: StrPath) -> str:
-2098 127 name = fspath(path)
-2101 128 n = lib.sys_readlink(encode_path(name))
-2107 129 if n < 0:
-2109 130 raise path_error(n, name)
-2114 131 return decode_name(taken(n))
-2124 222 def put(name: str, value: str) -> None:
-2129 223 if not name or "=" in name:
-2131 224 raise ValueError("illegal environment variable name")
-2135 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2143 226 if r < 0:
-2145 227 raise os_error(r)
-2151 230 def remove(name: str) -> None:
-2157 231 none = b""
-2159 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2165 233 if r < 0:
-2167 234 raise os_error(r)
-2177 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2182 19 on_windows: bool = lib.sys_is_windows() != 0
-2186 29 ALLOW_MISSING = AllowMissing()
-2189 237 environ = Environ()
-2195 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1950 218 for key, value in other.items():
+1954 219 self[key] = value
+1957 218 for key, value in other.items():
+1962 32 def getcwd() -> str:
+1966 34 n = lib.sys_getcwd()
+1968 35 if n < 0:
+1970 36 raise os_error(n)
+1974 37 return decode_name(taken(n))
+1984 77 def _seconds(ns: int) -> float:
+1989 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1995 81 def _stat(path: str, follow: int) -> stat_result:
+1999 82 name = encode_path(path)
+2000 83 r = lib.sys_stat(name, follow)
+2003 84 while r == EINTR:
+2004 85 check_signals()
+2005 86 r = lib.sys_stat(name, follow)
+2010 87 if r < 0:
+2012 88 raise path_error(r, path)
+2016 89 return stat_result()
+2034 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2039 103 if isinstance(path, int):
+2040 104 r = lib.sys_fstat(path)
+2043 105 if r < 0:
+2045 106 raise os_error(r)
+2049 107 return stat_result()
+2053 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2063 111 def isjunction(path: StrPath) -> bool:
+2068 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+2083 116 def lstat(path: StrPath) -> stat_result:
+2088 122 return _stat(fspath(path), 0)
+2095 125 def readlink(path: StrPath) -> str:
+2099 127 name = fspath(path)
+2102 128 n = lib.sys_readlink(encode_path(name))
+2108 129 if n < 0:
+2110 130 raise path_error(n, name)
+2115 131 return decode_name(taken(n))
+2125 222 def put(name: str, value: str) -> None:
+2130 223 if not name or "=" in name:
+2132 224 raise ValueError("illegal environment variable name")
+2136 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2144 226 if r < 0:
+2146 227 raise os_error(r)
+2152 230 def remove(name: str) -> None:
+2158 231 none = b""
+2160 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2166 233 if r < 0:
+2168 234 raise os_error(r)
+2178 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2183 19 on_windows: bool = lib.sys_is_windows() != 0
+2187 29 ALLOW_MISSING = AllowMissing()
+2190 237 environ = Environ()
+2196 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1587 37 def normcase(s: StrPath) -> str:
@@ -3153,109 +3153,109 @@ l 1980 1981
 2002 267 p = "." if path is None else fspath(path)
 2015 268 kinds, names = _entries(p)
 2018 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2054 369 def unlink(path: StrPath) -> None:
-2058 371 p = fspath(path)
-2061 372 r = lib.sys_unlink(encode_path(p))
-2067 373 if r < 0:
-2069 374 raise path_error(r, p)
-2076 382 def rename(src: StrPath, dst: StrPath) -> None:
-2081 384 a = fspath(src)
-2082 385 b = fspath(dst)
-2086 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2092 387 if r < 0:
-2094 388 raise two_path_error(r, a, b)
-2102 391 def replace(src: StrPath, dst: StrPath) -> None:
-2107 393 a = fspath(src)
-2108 394 b = fspath(dst)
-2112 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
-2118 396 if r < 0:
-2120 397 raise two_path_error(r, a, b)
-2128 422 def link(src: StrPath, dst: StrPath) -> None:
-2133 424 a = fspath(src)
-2134 425 b = fspath(dst)
-2138 426 r = lib.sys_link(encode_path(a), encode_path(b))
-2144 427 if r < 0:
-2146 428 raise two_path_error(r, a, b)
-2159 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-2164 439 a = fspath(src)
-2165 440 b = fspath(dst)
-2168 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-2193 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-2200 443 if r < 0:
-2202 444 raise two_path_error(r, a, b)
-2210 447 def chmod(path: StrPath, mode: int) -> None:
-2214 449 p = fspath(path)
-2217 450 r = lib.sys_chmod(encode_path(p), mode)
-2223 451 if r < 0:
-2225 452 raise path_error(r, p)
-2241 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2246 471 p = fspath(path)
-2250 472 if times is not None and ns is not None:
-2252 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2256 474 if ns is not None:
-2258 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2264 476 elif times is not None:
-2267 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2279 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2287 480 if r < 0:
-2289 481 raise path_error(r, p)
-2299 484 def _nanoseconds(seconds: float) -> int:
-2303 485 whole = int(seconds // 1.0)
-2305 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2317 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
-2321 503 p = fspath(path)
-2323 504 encoded = encode_path(p)
-2324 505 r = lib.sys_open_as(encoded, flags, mode)
-2327 506 while r == EINTR:
-2328 507 check_signals()
-2329 508 r = lib.sys_open_as(encoded, flags, mode)
-2334 509 if r < 0:
-2336 510 raise path_error(r, p)
-2339 511 return r
-2344 514 def close(fd: int) -> None:
-2348 516 r = lib.sys_close(fd)
-2350 517 if r < 0:
-2352 518 raise os_error(r)
-2359 533 def write(fd: int, data: bytes, /) -> int:
-2365 535 n = lib.sys_write_fd(fd, data, len(data))
-2369 536 while n == EINTR:
-2370 537 check_signals()
-2372 538 n = lib.sys_write_fd(fd, data, len(data))
-2378 539 if n < 0:
-2380 540 raise os_error(n)
-2383 541 if n < len(data):
-2384 542 check_signals()   # (interrupted after some of them)
-2386 543 return n
-2393 632 def getenv(key: str, default: str | None = None) -> str | None:
-2395 636 return environ.get(key, default)
-2400 664 def urandom(size: int, /) -> bytes:
-2404 666 if size < 0:
-2406 667 raise ValueError("negative argument not allowed")
-2409 668 n = lib.sys_random(size)
-2411 669 if n < 0:
-2413 670 raise os_error(n)
-2417 671 return taken(n)
-2426 705 def fsencode(filename: StrPath) -> bytes:
-2430 711 p = fspath(filename)
-2433 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
-2445 19 from io import open as fdopen
-2450 20 from os import path as path
-2451 32 from snakehead_osbase import environ as environ
-2453 53 name = "nt" if on_windows else "posix"
-2455 54 linesep = "\r\n" if on_windows else "\n"
-2459 66 O_RDONLY = lib.sys_open_flag(0)
-2463 67 O_WRONLY = lib.sys_open_flag(1)
-2467 68 O_RDWR = lib.sys_open_flag(2)
-2471 69 O_APPEND = lib.sys_open_flag(3)
-2475 70 O_CREAT = lib.sys_open_flag(4)
-2479 71 O_EXCL = lib.sys_open_flag(5)
-2483 72 O_TRUNC = lib.sys_open_flag(6)
-2488 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2492 74 O_CLOEXEC = lib.sys_open_flag(8)
-2496 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2500 76 O_DIRECTORY = lib.sys_open_flag(10)
-2504 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2511 19 from io import open as fdopen
+2051 369 def unlink(path: StrPath) -> None:
+2055 371 p = fspath(path)
+2058 372 r = lib.sys_unlink(encode_path(p))
+2064 373 if r < 0:
+2066 374 raise path_error(r, p)
+2073 382 def rename(src: StrPath, dst: StrPath) -> None:
+2078 384 a = fspath(src)
+2079 385 b = fspath(dst)
+2083 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2089 387 if r < 0:
+2091 388 raise two_path_error(r, a, b)
+2099 391 def replace(src: StrPath, dst: StrPath) -> None:
+2104 393 a = fspath(src)
+2105 394 b = fspath(dst)
+2109 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+2115 396 if r < 0:
+2117 397 raise two_path_error(r, a, b)
+2125 422 def link(src: StrPath, dst: StrPath) -> None:
+2130 424 a = fspath(src)
+2131 425 b = fspath(dst)
+2135 426 r = lib.sys_link(encode_path(a), encode_path(b))
+2141 427 if r < 0:
+2143 428 raise two_path_error(r, a, b)
+2156 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+2161 439 a = fspath(src)
+2162 440 b = fspath(dst)
+2165 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+2190 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+2197 443 if r < 0:
+2199 444 raise two_path_error(r, a, b)
+2207 447 def chmod(path: StrPath, mode: int) -> None:
+2211 449 p = fspath(path)
+2214 450 r = lib.sys_chmod(encode_path(p), mode)
+2220 451 if r < 0:
+2222 452 raise path_error(r, p)
+2238 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2243 471 p = fspath(path)
+2247 472 if times is not None and ns is not None:
+2249 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2253 474 if ns is not None:
+2255 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2261 476 elif times is not None:
+2264 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2276 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2284 480 if r < 0:
+2286 481 raise path_error(r, p)
+2296 484 def _nanoseconds(seconds: float) -> int:
+2300 485 whole = int(seconds // 1.0)
+2302 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2314 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+2318 503 p = fspath(path)
+2320 504 encoded = encode_path(p)
+2321 505 r = lib.sys_open_as(encoded, flags, mode)
+2324 506 while r == EINTR:
+2325 507 check_signals()
+2326 508 r = lib.sys_open_as(encoded, flags, mode)
+2331 509 if r < 0:
+2333 510 raise path_error(r, p)
+2336 511 return r
+2341 514 def close(fd: int) -> None:
+2345 516 r = lib.sys_close(fd)
+2347 517 if r < 0:
+2349 518 raise os_error(r)
+2356 533 def write(fd: int, data: bytes, /) -> int:
+2362 535 n = lib.sys_write_fd(fd, data, len(data))
+2366 536 while n == EINTR:
+2367 537 check_signals()
+2369 538 n = lib.sys_write_fd(fd, data, len(data))
+2375 539 if n < 0:
+2377 540 raise os_error(n)
+2380 541 if n < len(data):
+2381 542 check_signals()   # (interrupted after some of them)
+2383 543 return n
+2390 632 def getenv(key: str, default: str | None = None) -> str | None:
+2392 636 return environ.get(key, default)
+2397 664 def urandom(size: int, /) -> bytes:
+2401 666 if size < 0:
+2403 667 raise ValueError("negative argument not allowed")
+2406 668 n = lib.sys_random(size)
+2408 669 if n < 0:
+2410 670 raise os_error(n)
+2414 671 return taken(n)
+2423 705 def fsencode(filename: StrPath) -> bytes:
+2427 711 p = fspath(filename)
+2430 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
+2442 19 from io import open as fdopen
+2447 20 from os import path as path
+2448 32 from snakehead_osbase import environ as environ
+2450 53 name = "nt" if on_windows else "posix"
+2452 54 linesep = "\r\n" if on_windows else "\n"
+2456 66 O_RDONLY = lib.sys_open_flag(0)
+2460 67 O_WRONLY = lib.sys_open_flag(1)
+2464 68 O_RDWR = lib.sys_open_flag(2)
+2468 69 O_APPEND = lib.sys_open_flag(3)
+2472 70 O_CREAT = lib.sys_open_flag(4)
+2476 71 O_EXCL = lib.sys_open_flag(5)
+2480 72 O_TRUNC = lib.sys_open_flag(6)
+2485 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2489 74 O_CLOEXEC = lib.sys_open_flag(8)
+2493 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2497 76 O_DIRECTORY = lib.sys_open_flag(10)
+2501 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2508 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
@@ -3394,14 +3394,14 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 364 182 return i == len(names)
 369 185 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
 377 187 return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
-393 14 ANY = 0       # ?
-396 15 STAR = 1      # *
-397 16 LITERAL = 2   # a character
-398 17 SET = 3       # [seq]
-399 18 NOT = 4       # [!seq]
-400 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-402 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-407 14 ANY = 0       # ?
+391 14 ANY = 0       # ?
+394 15 STAR = 1      # *
+395 16 LITERAL = 2   # a character
+396 17 SET = 3       # [seq]
+397 18 NOT = 4       # [!seq]
+398 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+400 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+405 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 33 2 """Filename matching with shell patterns.
@@ -3551,104 +3551,104 @@ file tempfile.impl.cpp ../../stdlib/tempfile.py
 1695 47 def _random_name() -> str:
 1699 48 characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
 1701 49 return "".join([characters[b % 37] for b in os.urandom(8)])
-1717 52 def _candidate_tempdir_list() -> list[str]:
-1721 55 dirlist: list[str] = []
-1724 57 for envname in ("TMPDIR", "TEMP", "TMP"):
-1727 58 dirname = os.getenv(envname)
-1729 59 if dirname is not None and dirname:
-1730 60 dirlist.append(dirname)
-1735 62 if os.name == "nt":
-1739 63 dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
-1748 66 dirlist.extend(["/tmp", "/var/tmp", "/usr/tmp"])
-1750 68 try:
-1752 69 dirlist.append(os.getcwd())
-l 1751 1754
-1755 71 dirlist.append(os.curdir)
-l 1755 1756
-1757 72 return dirlist
-1762 75 def _usable(directory: str) -> bool:
-1769 77 for _ in range(TMP_MAX):
-1772 78 filename = os.path.join(directory, _random_name())
-1780 79 try:
-1782 80 fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
-l 1781 1788
-1789 82 continue
-l 1789 1790
-1791 84 return False   # no point trying more names in this directory
-l 1791 1793
-1794 79 try:
-1798 85 written = True
-1799 86 try:
-1800 87 os.write(fd, b"blat")
+1715 52 def _candidate_tempdir_list() -> list[str]:
+1719 55 dirlist: list[str] = []
+1722 57 for envname in ("TMPDIR", "TEMP", "TMP"):
+1725 58 dirname = os.getenv(envname)
+1727 59 if dirname is not None and dirname:
+1728 60 dirlist.append(dirname)
+1733 62 if os.name == "nt":
+1737 63 dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
+1746 66 dirlist.extend(["/tmp", "/var/tmp", "/usr/tmp"])
+1748 68 try:
+1750 69 dirlist.append(os.getcwd())
+l 1749 1752
+1753 71 dirlist.append(os.curdir)
+l 1753 1754
+1755 72 return dirlist
+1760 75 def _usable(directory: str) -> bool:
+1767 77 for _ in range(TMP_MAX):
+1770 78 filename = os.path.join(directory, _random_name())
+1778 79 try:
+1780 80 fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
+l 1779 1786
+1787 82 continue
+l 1787 1788
+1789 84 return False   # no point trying more names in this directory
+l 1789 1791
+1792 79 try:
+1796 85 written = True
+1797 86 try:
+1798 87 os.write(fd, b"blat")
+l 1798 1799
+1800 89 written = False
 l 1800 1801
-1802 89 written = False
-l 1802 1803
-1804 90 os.close(fd)
-1805 91 os.unlink(filename)
-1807 92 return written
-1809 93 return False
-1818 96 def gettempdir() -> str:
-1822 99 known = tempdir
-1825 100 if known is not None:
-1826 101 return known
-1829 102 dirlist = _candidate_tempdir_list()
-1830 103 for name in dirlist:
-1832 104 directory = name if name == os.curdir else os.path.abspath(name)
-1845 105 if _usable(directory):
-1847 106 tempdir = directory
-1849 107 return directory
-1854 108 raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
-1863 116 def _place(dir: StrPath | None) -> str:
-1868 117 return gettempdir() if dir is None else os.fspath(dir)
-1896 166 def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
-1903 178 pre = "tmp" if prefix is None else prefix
-1904 179 suf = "" if suffix is None else suffix
-1905 180 directory = _place(dir)
-1906 181 for seq in range(TMP_MAX):
-1909 182 file = os.path.join(directory, pre + _random_name() + suf)
-1916 183 try:
-1917 184 os.mkdir(file, 0o700)
-l 1917 1919
-1920 186 continue    # try again
-l 1920 1921
-1924 195 if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
-1929 196 continue
-1934 197 raise
-l 1922 1935
-1936 183 try:
-1939 198 return os.path.abspath(file)
-1946 199 raise FileExistsError(17, "No usable temporary directory name found")
-1954 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-1958 480 if isinstance(exc, FileNotFoundError):
-1959 481 return
-1961 482 if not isinstance(exc, PermissionError) or repeated:
-1962 483 if ignore_errors:
-1963 484 return
-1966 485 raise exc
-1969 486 try:
-1970 487 if path != name:
-1972 488 _resetperms(os.path.dirname(path))
-1977 489 _resetperms(path)
-1982 490 if os.path.isdir(path) and not os.path.islink(path):
-1993 491 _clear(path, ignore_errors, True)
-1995 493 os.unlink(path)
-l 1970 1998
-l 1999 1999
-2000 497 if not ignore_errors:
-2002 498 raise
-l 2000 2004
-2009 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2013 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2015 499 _remove_tree(name, onexc=onexc)
-2020 502 def _resetperms(path: str) -> None:
-2026 503 if not os.path.islink(path):
-2030 504 os.chmod(path, 0o700)
-2040 19 import os
-2046 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2047 25 from shutil import rmtree as _remove_tree
-2050 39 _BINARY = lib.sys_open_flag(11)
-2054 44 tempdir: str | None = None
-2059 19 import os
+1802 90 os.close(fd)
+1803 91 os.unlink(filename)
+1805 92 return written
+1807 93 return False
+1816 96 def gettempdir() -> str:
+1820 99 known = tempdir
+1823 100 if known is not None:
+1824 101 return known
+1827 102 dirlist = _candidate_tempdir_list()
+1828 103 for name in dirlist:
+1830 104 directory = name if name == os.curdir else os.path.abspath(name)
+1843 105 if _usable(directory):
+1845 106 tempdir = directory
+1847 107 return directory
+1852 108 raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
+1861 116 def _place(dir: StrPath | None) -> str:
+1866 117 return gettempdir() if dir is None else os.fspath(dir)
+1894 166 def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
+1901 178 pre = "tmp" if prefix is None else prefix
+1902 179 suf = "" if suffix is None else suffix
+1903 180 directory = _place(dir)
+1904 181 for seq in range(TMP_MAX):
+1907 182 file = os.path.join(directory, pre + _random_name() + suf)
+1914 183 try:
+1915 184 os.mkdir(file, 0o700)
+l 1915 1917
+1918 186 continue    # try again
+l 1918 1919
+1922 195 if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
+1927 196 continue
+1932 197 raise
+l 1920 1933
+1934 183 try:
+1937 198 return os.path.abspath(file)
+1944 199 raise FileExistsError(17, "No usable temporary directory name found")
+1952 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+1956 480 if isinstance(exc, FileNotFoundError):
+1957 481 return
+1959 482 if not isinstance(exc, PermissionError) or repeated:
+1960 483 if ignore_errors:
+1961 484 return
+1964 485 raise exc
+1967 486 try:
+1968 487 if path != name:
+1970 488 _resetperms(os.path.dirname(path))
+1975 489 _resetperms(path)
+1980 490 if os.path.isdir(path) and not os.path.islink(path):
+1991 491 _clear(path, ignore_errors, True)
+1993 493 os.unlink(path)
+l 1968 1996
+l 1997 1997
+1998 497 if not ignore_errors:
+2000 498 raise
+l 1998 2002
+2007 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+2011 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2013 499 _remove_tree(name, onexc=onexc)
+2018 502 def _resetperms(path: str) -> None:
+2024 503 if not os.path.islink(path):
+2028 504 os.chmod(path, 0o700)
+2038 19 import os
+2044 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2045 25 from shutil import rmtree as _remove_tree
+2048 39 _BINARY = lib.sys_open_flag(11)
+2052 44 tempdir: str | None = None
+2057 19 import os
 file zlib.cppm ../../stdlib/zlib.py
 51 131 class error(Exception):
 file zlib.impl.cpp ../../stdlib/zlib.py
@@ -3762,13 +3762,13 @@ file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 468 95 def _entries(path: str) -> list[os.DirEntry[str]]:
 476 96 try:
 478 97 return list(os.scandir(path))
-l 477 493
-494 99 return []
-l 494 495
-496 96 try:
-504 12 import os
-510 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
-515 12 import os
+l 477 492
+493 99 return []
+l 493 494
+495 96 try:
+503 12 import os
+509 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
+514 12 import os
 file pathlib.cppm ../../stdlib/pathlib.py
 77 67 class PurePath:
 295 416 class PurePosixPath(PurePath):
@@ -4323,47 +4323,47 @@ l 340 351
 378 46 with open(path, "rb") as f:
 391 47 at = 0
 395 48 while n := f.readinto(whole[at : at + 7_000]):
-407 49 at += n
-l 388 409
-411 50 print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
-f 212 417 28 read
-420 53 def in_memory(a: bytearray) -> None:
-429 54 v = memoryview(a)
-434 55 b = io.BytesIO()
-437 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
-445 57 b.seek(1)
-447 58 print(b.readinto(v[4:]), a.hex())
-455 59 v.release()
-456 60 for k in range(2):
-459 61 try:
-461 62 print(b.write(v) if k == 0 else b.readinto(v))
-l 460 473
-475 64 print(type(e).__name__, e)
-l 474 478
-f 421 481 53 in_memory
-484 67 def others(a: bytearray) -> None:
-493 68 v = memoryview(a)
-499 69 h = hashlib.sha256(v[2:])
-504 70 h.update(a)
-506 71 print(h.hexdigest() == hashlib.sha256(bytes(a[2:]) + bytes(a)).hexdigest())
-517 72 print(binascii.hexlify(v[:4]), binascii.crc32(v) == zlib.crc32(a), zlib.decompress(memoryview(zlib.compress(v))) == a)
-f 485 538 67 others
-541 75 def main() -> None:
-555 76 with tempfile.TemporaryDirectory() as d:
-563 77 path = os.path.join(d, "x")
-569 78 written(path, bytearray(range(1, 13)))
-577 79 read(path, bytearray(12))
-l 561 579
-581 80 in_memory(bytearray(range(8)))
-589 81 others(bytearray(range(50, 80)))
-f 542 596 75 main
-599 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""
-605 2 import binascii
-606 3 import hashlib
-607 5 import os
-608 6 import tempfile
-609 7 import zlib
-610 8 from pathlib import Path
-612 84 main()
-f 600 613 1 <module>
-617 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""
+406 49 at += n
+l 388 408
+410 50 print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
+f 212 416 28 read
+419 53 def in_memory(a: bytearray) -> None:
+428 54 v = memoryview(a)
+433 55 b = io.BytesIO()
+436 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
+444 57 b.seek(1)
+446 58 print(b.readinto(v[4:]), a.hex())
+454 59 v.release()
+455 60 for k in range(2):
+458 61 try:
+460 62 print(b.write(v) if k == 0 else b.readinto(v))
+l 459 472
+474 64 print(type(e).__name__, e)
+l 473 477
+f 420 480 53 in_memory
+483 67 def others(a: bytearray) -> None:
+492 68 v = memoryview(a)
+498 69 h = hashlib.sha256(v[2:])
+503 70 h.update(a)
+505 71 print(h.hexdigest() == hashlib.sha256(bytes(a[2:]) + bytes(a)).hexdigest())
+516 72 print(binascii.hexlify(v[:4]), binascii.crc32(v) == zlib.crc32(a), zlib.decompress(memoryview(zlib.compress(v))) == a)
+f 484 537 67 others
+540 75 def main() -> None:
+554 76 with tempfile.TemporaryDirectory() as d:
+562 77 path = os.path.join(d, "x")
+568 78 written(path, bytearray(range(1, 13)))
+576 79 read(path, bytearray(12))
+l 560 578
+580 80 in_memory(bytearray(range(8)))
+588 81 others(bytearray(range(50, 80)))
+f 541 595 75 main
+598 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""
+604 2 import binascii
+605 3 import hashlib
+606 5 import os
+607 6 import tempfile
+608 7 import zlib
+609 8 from pathlib import Path
+611 84 main()
+f 599 612 1 <module>
+616 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""

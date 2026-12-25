@@ -44,8 +44,8 @@ f 32 37 10 noisy
 242 49 print("{} and {}".format(n, "x"), "{1}{0}{1}".format("a", "b"), "{x}-{y}".format(x=1, y=2.5), "{{literal}} {}".format(n))
 246 50 print("{:>8}|{:<6.2f}|{:^7}|{!r}|{:,}".format("r", 3.14159, "mid", "q", 1234567), "{0:{1}}|{0:>{1}}".format(n, 6))
 255 51 print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1, 2]))
-267 52 print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-287 53 print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
-293 54 code = "q" if len(sys.argv) > 0 else "d"
-295 55 print(f"{n:{code}}")
-f 41 298 15 main
+266 52 print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
+282 53 print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
+287 54 code = "q" if len(sys.argv) > 0 else "d"
+289 55 print(f"{n:{code}}")
+f 41 292 15 main

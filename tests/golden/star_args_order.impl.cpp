@@ -239,7 +239,6 @@ void main()
     {
         auto&& held = str("ef").chars();  SNK_KEEP(held); SNK_GC();
         for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(80);
-            // L80: [grow(names, k) for k in "ef"]))
             str grow_5 = star_args_order::grow(names, k_2);
             comp.append(grow_5);
         }

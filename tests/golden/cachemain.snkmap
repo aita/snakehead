@@ -45,9 +45,9 @@ file cachemain.impl.cpp cachemain.py
 53 9 print(square.cache_info(), cachelib.square.cache_info() == sq.cache_info())
 56 10 cachelib.square.cache_clear()
 58 11 print(square.cache_info(), [f(4) for f in [through, through]])
-70 12 info = square.cache_info()
-72 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
-74 14 shape = cachelib.Shape(4)
-76 15 print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
-f 26 86 1 <module>
-90 3 import cachelib
+69 12 info = square.cache_info()
+71 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
+73 14 shape = cachelib.Shape(4)
+75 15 print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
+f 26 85 1 <module>
+89 3 import cachelib

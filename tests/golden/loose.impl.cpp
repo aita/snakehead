@@ -233,12 +233,10 @@ void reads(Any o)
     Any tmp_30 = py::dyn::run(py::dyn::Op(49), "tuple", {xs});  SNK_KEEP(tmp_30); SNK_CHECK_GC(30);
     list<Any> comp;  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
-    // L30: [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
     Iterator<Any>* tmp_31 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {xs}));
             SNK_KEEP(tmp_31); SNK_CHECK_GC(30);
     Iterator<Any>* generator_2 = tmp_31;  SNK_KEEP(generator_2);
     while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(30);
-        // L30: [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
         Any tmp_32 = py::dyn::add(x_2, py::box(Int(1)));  SNK_CHECK(30);
         comp.append(tmp_32);  SNK_CHECK(30);
     }

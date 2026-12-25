@@ -345,7 +345,6 @@ void main()
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L160: [branches(Node(0, 0.0), k) for k in range(5)])
             Int branches_1 = threads_kept_values::branches(py::init(node_obj_1.make(), 0, 0.0),
                     py::small(k));  SNK_CHECK(160);
             comp.append(branches_1);

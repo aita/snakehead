@@ -46,7 +46,6 @@ void A::show(tuple_of<Int> xs, str sep)
     // L14: print("A", sep.join([str(x) for x in xs]))
     list<str> comp;  SNK_ROOTS(xs, sep, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(14);
-        // L14: [str(x) for x in xs]))
         str tmp_1 = py::to_str(x);  SNK_CHECK(14);
         comp.append(tmp_1);
     }
@@ -81,7 +80,6 @@ void B::show(tuple_of<Int> xs, str sep)
     // L29: print("B", sep.join([str(x) for x in xs]))
     list<str> comp;  SNK_ROOTS(xs, sep, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(29);
-        // L29: [str(x) for x in xs]))
         str tmp_1 = py::to_str(x);  SNK_CHECK(29);
         comp.append(tmp_1);
     }
@@ -160,7 +158,6 @@ Int Pair::step()
     py::NoneType part_union_result_2 = nullptr;
     // L117: return self.left.m(self.left.m(2))
     std::variant<A*, B*> part_union_3 = this->left;  SNK_KEEP(part_union_3);
-    // L117: self.left.m(self.left.m(2))
     Int value_1;  SNK_KEEP(value_1);
     if (part_union_3.index() == 0) {
         std::variant<A*, B*> part_union_4 = this->left;  SNK_KEEP(part_union_4);
@@ -449,7 +446,6 @@ void snk_h_top()
     // L99: print(make(False).m(noisy(3)))
     std::variant<A*, B*> part_union_2 = union_methods::make(false);
             SNK_KEEP(part_union_2); SNK_CHECK(99);
-    // L99: make(False).m(noisy(3)))
     Int value_1;  SNK_KEEP(value_1);
     if (part_union_2.index() == 0) {
         Int noisy_5 = union_methods::noisy(3);  SNK_KEEP(noisy_5); SNK_CHECK(99);

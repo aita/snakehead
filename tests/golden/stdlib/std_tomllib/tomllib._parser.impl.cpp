@@ -1178,8 +1178,6 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     fn<Iterator<Any>*(Any, Any, fn<Any()>)> _genexpr_379_30 = _genexpr_379_30_closure_0{};
             SNK_KEEP(_genexpr_379_30);
 
-
-    // L379: (header + key[:i] for i in range(1, len(key)))
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u);
     Int tmp_4 = py::dyn::len(key->value);  SNK_KEEP(tmp_4); SNK_CHECK(379);
     Any snk_u_1 = py::box(tmp_4);  SNK_KEEP(snk_u_1);
@@ -1188,6 +1186,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(379);
     Any genexpr_379_30 = py::dyn::from_iterator(
             _genexpr_379_30(tmp_6, header, lambda_closure_1{key}));  SNK_KEEP(genexpr_379_30);
+
     relative_path_cont_keys = genexpr_379_30;  SNK_KEEP(relative_path_cont_keys);
     Any _dyn_cont_key_380_4;  SNK_KEEP(_dyn_cont_key_380_4);
     // L380: for cont_key in relative_path_cont_keys:
@@ -2520,12 +2519,10 @@ void snk_h_top()
 
     SNK_TRY {
         for (std::int64_t i = 0; i < 32; i++) {
-            // L33: (chr(i) for i in range(32)) | frozenset(chr(127))
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "chr", {py::box(Int(i))});  SNK_CHECK(33);
             comp.append(tmp_2);  SNK_CHECK(33);
         }
     } SNK_EXCEPT(StopIteration, part_stop) {
-        // L33: (chr(i) for i in range(32)) | frozenset(chr(127))
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 33);
@@ -2588,12 +2585,12 @@ void snk_h_top()
             py::dict<str, str>{{"\\b", "\010"}, {"\\t", "\t"}, {"\\n", "\n"}, {"\\f", "\014"},
             {"\\r", "\r"}, {"\\\"", "\""}, {"\\\\", "\\"}});
 
-    // L96: float) -> dict[str, Any]:
+    // L96: float
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
             SNK_KEEP(tmp_18); SNK_CHECK(96);
     _parser::snk_h_default_loadZd_parse_float = py::stored_global<Any>(tmp_18);  SNK_CHECK(96);
 
-    // L108: float) -> dict[str, Any]:  # noqa: C901
+    // L108: float
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
             SNK_DROP(comp, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_17, tmp_18, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);

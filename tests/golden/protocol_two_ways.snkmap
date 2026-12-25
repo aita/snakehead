@@ -4,18 +4,18 @@ file protocol_two_ways.cppm protocol_two_ways.py
 44 15 class Rope:
 111 31 def measure(xs: list[Sized2], extra: Sized2) -> int:
 116 32 return sum(x.size() for x in xs) + extra.size()
-f 112 124 31 measure
-127 35 def units(xs: list[Sized2], extra: Sized2) -> str:
-131 36 for x in xs:
-132 37 x.unit += "s"
-135 38 return " ".join([x.unit for x in xs] + [extra.unit])
-f 128 141 35 units
-144 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
-150 42 return (xs[0].size(), xs[0].unit)
-f 146 154 41 first
-157 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
-162 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-f 158 169 45 larger
+f 112 123 31 measure
+126 35 def units(xs: list[Sized2], extra: Sized2) -> str:
+130 36 for x in xs:
+131 37 x.unit += "s"
+134 38 return " ".join([x.unit for x in xs] + [extra.unit])
+f 127 140 35 units
+143 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
+149 42 return (xs[0].size(), xs[0].unit)
+f 145 153 41 first
+156 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
+161 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
+f 157 168 45 larger
 file protocol_two_ways.impl.cpp protocol_two_ways.py
 19 7 def __init__(self, items: list[int]) -> None:
 21 8 self.items = items

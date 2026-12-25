@@ -135,8 +135,6 @@ void functions()
     //         re.finditer("x*", "axb")])
     list<str> comp;  SNK_KEEP(comp);
     ::snk::re::Match<str>* m = nullptr;
-    // L17: [m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in
-    //         re.finditer("x*", "axb")])
     Iterator<::snk::re::Match<str>*>* finditer_1 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\w+"}, "It's a test", 0);
@@ -152,14 +150,12 @@ void functions()
     } SNK_END_GUARD  SNK_CHECK(17);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     ::snk::re::Match<str>* m_2 = nullptr;
-    // L17: [m.start() for m in re.finditer("x*", "axb")])
     Iterator<::snk::re::Match<str>*>* finditer_2 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "x*"}, "axb", 0);  SNK_KEEP(finditer_2); SNK_CHECK(17);
     Iterator<::snk::re::Match<str>*>* generator_2 = finditer_2;  SNK_KEEP(generator_2);
     SNK_TRY {
         while (generator_2->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(17);
-            // L17: [m.start() for m in re.finditer("x*", "axb")])
             Int start_1 = m_2->start(std::variant<Int, str>{std::in_place_index<0>, 0});
                     SNK_CHECK(17);
             comp_2.append(start_1);
@@ -273,7 +269,7 @@ str lambda_closure_1::operator()(::snk::re::Match<str>* m)
 {
     SNK_DEF("<lambda>", 43, str);
 
-    // L43: str(m.end() * n), "a1b22c333"))
+    // L43: str(m.end() * n)
     Int end_1 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(43);
             SNK_ROOTS(end_1, (str) tmp_1);
     str tmp_1 = py::to_str(end_1 * n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
@@ -334,14 +330,12 @@ void wide()
                     (::snk::re::Pattern<str>*) compile_2, (str) shown_8,
                     (::snk::re::Pattern<str>*) compile_3, (str) long_, (str) shown_10);
     ::snk::re::Match<str>* m = nullptr;
-    // L49: [m.span() for m in re.finditer(r"\w+", text)])
     Iterator<::snk::re::Match<str>*>* finditer_1 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\w+"}, text, 0);  SNK_KEEP(finditer_1); SNK_CHECK_GC(49);
     Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(49);
-            // L49: [m.span() for m in re.finditer(r"\w+", text)])
             std::pair<Int, Int> span_1 = m->span(std::variant<Int, str>{std::in_place_index<0>, 0});
                     SNK_CHECK(49);
             comp.append(span_1);
@@ -355,8 +349,6 @@ void wide()
     //         shown(re.search("(?<=日本)語", text)))
     list<str> comp_2;  SNK_KEEP(comp_2);
     ::snk::re::Match<str>* m_2 = nullptr;
-    // L50: [m.group() for m in re.finditer(r"é|語|😀", text)],
-    //         shown(re.search("(?<=日本)語", text)))
     Iterator<::snk::re::Match<str>*>* finditer_2 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "é|語|😀"}, text, 0);  SNK_KEEP(finditer_2); SNK_CHECK(50);
@@ -449,7 +441,7 @@ bytes lambda_closure_2::operator()(::snk::re::Match<bytes>* m)
 {
     SNK_DEF("<lambda>", 65, bytes);  SNK_ROOTS(m, (bytes) value_1);
 
-    // L65: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
+    // L65: m.string[:1] * 2
     bytes value_1 = m->string.slice(0, 1) * 2;  SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(65);
     return value_1;
 }
@@ -481,7 +473,6 @@ void of_bytes()
     //         \xff=3")])
     list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
     ::snk::re::Match<bytes>* m_2 = nullptr;
-    // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
     Iterator<::snk::re::Match<bytes>*>* finditer_1 =
             p->finditer(py::bytes_literal<"a=1 b= \377=3">(), 0, std::int64_t{4611686018427387903});
             SNK_KEEP(finditer_1); SNK_GC();
@@ -489,7 +480,6 @@ void of_bytes()
             SNK_KEEP(generator_1); SNK_DROP(finditer_1);
     SNK_TRY {
         while (generator_1->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
-            // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
             tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
                     SNK_CHECK(61);
             comp.append(groups_1);

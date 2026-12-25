@@ -215,16 +215,16 @@ f 457 486 93 own
 489 105 def main() -> None:
 493 106 out: list[int] = []
 496 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
-523 108 for t in ts:
-525 109 t.start()
-527 110 for t in ts:
-529 111 t.join()
-533 112 print(out, own(), s.cm.n, s.cm.inside)
-f 490 537 105 main
-540 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-547 41 gx: list[Item] = items(0)
-550 42 s = State()
-f 541 552 1 <module>
-556 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-572 105 def main() -> None:
-577 116 main()
+521 108 for t in ts:
+523 109 t.start()
+525 110 for t in ts:
+527 111 t.join()
+531 112 print(out, own(), s.cm.n, s.cm.inside)
+f 490 535 105 main
+538 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+545 41 gx: list[Item] = items(0)
+548 42 s = State()
+f 539 550 1 <module>
+554 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+570 105 def main() -> None:
+575 116 main()

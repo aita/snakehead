@@ -280,7 +280,6 @@ Int grids(Int w, Int h)
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(104);
             list<Node*> comp_2;  SNK_KEEP(comp_2);
-            // L104: [Node(x * y, None) for x in range(w)] for y in range(h)]
             Int x_from_2 = Int(0);  SNK_KEEP(x_from_2);
             Int x_to_2 = w;  SNK_KEEP(x_to_2);
             std::int64_t x_a_2 = 0;
@@ -305,7 +304,6 @@ Int grids(Int w, Int h)
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC();
                 list<Node*> comp_2;  SNK_KEEP(comp_2);
-                // L104: [Node(x * y, None) for x in range(w)] for y in range(h)]
                 Int x_from_1_2 = Int(0);  SNK_KEEP(x_from_1_2);
                 Int x_to_1_2 = w;  SNK_KEEP(x_to_1_2);
                 std::int64_t x_a_1_2 = 0;
@@ -505,7 +503,6 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 12, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             for (Counter* c : counters) {  SNK_KEEP(c); SNK_GC_POLL(139);
-                // L139: [through_base(c, k) for k in range(12) for c in counters])
                 Int through_base_1 = shadow_quiet::through_base(c, py::small(k));  SNK_CHECK(139);
                 comp.append(through_base_1);
             }
@@ -526,7 +523,6 @@ void main()
         // L142: print(sum(check(n, 30) for n in nodes))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         for (Node* n : nodes) {  SNK_KEEP(n); SNK_GC_POLL(142);
-            // L142: check(n, 30) for n in nodes))
             Int check_1 = shadow_quiet::check(n, 30);  SNK_CHECK(142);
             sum_of_comp += check_1;  SNK_KEEP(sum_of_comp);
         }
@@ -547,7 +543,6 @@ void main()
     // L147: print([(k.tag, total(k)) for k in kept])
     list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
     for (Node* k_2 : kept) {  SNK_KEEP(k_2); SNK_GC_POLL(147);
-        // L147: [(k.tag, total(k)) for k in kept])
         Int tmp_1 = k_2->tag;  SNK_KEEP(tmp_1);
         Int total_1 = shadow_quiet::total(k_2);  SNK_CHECK(147);
         comp_3.append(std::pair<Int, Int>{tmp_1, total_1});
@@ -570,7 +565,6 @@ void main()
     // L150: print([(b.label, sum(n.tag for n in b.items)) for b in bags])
     list<std::pair<str, Int>> comp_5;  SNK_KEEP(comp_5);
     for (Bag* b : bags) {  SNK_KEEP(b); SNK_GC_POLL(150);
-        // L150: [(b.label, sum(n.tag for n in b.items)) for b in bags])
         str tmp_2 = b->label;  SNK_KEEP(tmp_2);
         Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
         for (Node* n_2 : b->items) {  SNK_KEEP(n_2); SNK_POLL(150);
@@ -587,7 +581,6 @@ void main()
         auto held = std::pair<Int, Counter*>{count151_40, counted151_40};  SNK_KEEP(held);
         auto& [k_4, c_2] = held;
         count151_40 += 1;
-        // L151: [big_locals(c, k) for k, c in enumerate(counters)])
         Int big_locals_1 = shadow_quiet::big_locals(c_2, k_4);  SNK_CHECK(151);
         comp_6.append(big_locals_1);
     }
@@ -595,7 +588,6 @@ void main()
     // L152: print([replaced(c, 30) for c in counters])
     list<Int> comp_7;  SNK_KEEP(comp_7);
     for (Counter* c_3 : counters) {  SNK_KEEP(c_3); SNK_GC_POLL(152);
-        // L152: [replaced(c, 30) for c in counters])
         Int replaced_1 = shadow_quiet::replaced(c_3, 30);  SNK_CHECK(152);
         comp_7.append(replaced_1);
     }

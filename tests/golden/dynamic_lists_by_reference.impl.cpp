@@ -198,7 +198,6 @@ Any back_closure_3::operator()(Any l)
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16);
-    // L89: [v for v in reversed(l)],
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed", {l});  SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
     Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(89);

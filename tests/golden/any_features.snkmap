@@ -123,4 +123,4 @@ f 206 212 109 note
 391 153 if isinstance(x, int):
 392 154 again.append(x)
 397 155 print([kind_of(x) for x in again])
-f 216 405 84 main
+f 216 404 84 main

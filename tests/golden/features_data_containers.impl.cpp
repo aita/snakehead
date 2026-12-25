@@ -374,7 +374,6 @@ void iterators()
     // L101: print(list(zip([1, 2, 3], ["a", "b"])))
     list<std::pair<Int, str>> comp_3;  SNK_KEEP(comp_3);
     std::pair<Int, str> elt_3;  SNK_KEEP(elt_3);
-    // L101: zip([1, 2, 3], ["a", "b"])))
     Iterator<std::pair<Int, str>>* generator_1 =
             py::zip_iter(py::iter_list(list<Int>{1, 2, 3}), py::iter_list(list<str>{"a", "b"}));
             SNK_KEEP(generator_1); SNK_GC();
@@ -386,7 +385,6 @@ void iterators()
     // L102: print(list(map(lambda x: x + 1, [1, 2, 3])))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
-    // L102: map(lambda x: x + 1, [1, 2, 3])))
     fn<Int(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* generator_2 = py::map_iter(snk_u, py::iter_list(list<Int>{1, 2, 3}));
             SNK_KEEP(generator_2); SNK_DROP(snk_u); SNK_GC();
@@ -398,7 +396,6 @@ void iterators()
     // L103: print(list(filter(lambda x: x > 1, [1, 2, 3])))
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
-    // L103: filter(lambda x: x > 1, [1, 2, 3])))
     fn<bool(Int)> snk_u_1 = lambda_closure_1{};  SNK_KEEP(snk_u_1);
     Iterator<Int>* generator_3 = py::filter_iter(snk_u_1, py::iter_list(list<Int>{1, 2, 3}));
             SNK_KEEP(generator_3); SNK_DROP(snk_u_1); SNK_GC();
@@ -417,7 +414,6 @@ void iterators()
     }
     list<Int> comp_7;  SNK_KEEP(comp_7);
     Int elt_7;  SNK_KEEP(elt_7);
-    // L104: reversed([1, 2, 3])))
     Iterator<Int>* generator_4 = py::reversed_list(list<Int>{1, 2, 3});
             SNK_KEEP(generator_4); SNK_GC();
     while (generator_4->next(elt_7)) {  SNK_KEEP(elt_7); SNK_GC_POLL(104);
@@ -428,7 +424,6 @@ void iterators()
     // L105: print(dict(zip(["a", "b"], [1, 2])))
     dict<str, Int> comp_8;  SNK_KEEP(comp_8);
     std::pair<str, Int> item105_15;  SNK_KEEP(item105_15);
-    // L105: dict(zip(["a", "b"], [1, 2])))
     Iterator<std::pair<str, Int>>* generator_5 =
             py::zip_iter(py::iter_list(list<str>{"a", "b"}), py::iter_list(list<Int>{1, 2}));
             SNK_KEEP(generator_5); SNK_GC();
@@ -451,7 +446,6 @@ void iterators()
     // L109: print(list(g))
     list<Int> comp_9;  SNK_KEEP(comp_9);
     Int elt_8;  SNK_KEEP(elt_8);
-    // L109: g))
     Iterator<Int>* generator_6 = g;  SNK_KEEP(generator_6);
     while (generator_6->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(109);
         comp_9.append(elt_8);

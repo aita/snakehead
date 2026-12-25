@@ -37,11 +37,11 @@ f 89 102 41 lowest
 165 59 print((12345 << 13) & mask)
 166 60 rng = Rng(2463534242)
 168 61 print([rng.next() for _ in range(8)], rng.state)
-178 62 rng = Rng(BIG)   # a state past 32 bits: its high bits stay, the shifts' do not
-180 63 print([rng.next() for _ in range(4)])
-192 64 for a in [0, 1, 7, 8, 12345, BIG, BIG - 1]:
-196 65 for b in [1, 2, 7, 8, 12345, BIG]:
-202 66 print(a, b, mods(a, b))
-208 67 for b in [7, -7, BIG, -1, LOW]:
-214 68 print(b, lowest(LOW, b), lowest(b, LOW))
-f 106 220 46 main
+177 62 rng = Rng(BIG)   # a state past 32 bits: its high bits stay, the shifts' do not
+179 63 print([rng.next() for _ in range(4)])
+190 64 for a in [0, 1, 7, 8, 12345, BIG, BIG - 1]:
+194 65 for b in [1, 2, 7, 8, 12345, BIG]:
+200 66 print(a, b, mods(a, b))
+206 67 for b in [7, -7, BIG, -1, LOW]:
+212 68 print(b, lowest(LOW, b), lowest(b, LOW))
+f 106 218 46 main

@@ -147,7 +147,6 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         }
                     }
                     if (!seen_of_comp) {
-                        // L32: max([x for x in xs if x > 100]))
                         Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(32);
                         max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
                     }
@@ -168,7 +167,6 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         }
                     }
                     if (!seen_of_comp_2) {
-                        // L34: max(max(xs) for _ in range(1)))
                         Int tmp_8 = py::list_max(list<Int>());  SNK_CHECK(34);
                         max_of_comp_2 = tmp_8;  SNK_KEEP(max_of_comp_2);
                     }

@@ -156,6 +156,7 @@ void main()
     list<Int> pairs = comp_2;  SNK_KEEP(pairs); SNK_DROP(comp_2);
     dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};  SNK_KEEP(ages);
     list<str> comp_3;  SNK_KEEP(comp_3);
+    // L42: [k + "=" + str(v) for k, v in ages.items()]
     {
         auto&& held = ages.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -207,6 +208,7 @@ void main()
     }
     set<str> initials = comp_8;  SNK_KEEP(initials); SNK_DROP(comp_8);
     dict<str, list<Int>> comp_9;  SNK_KEEP(comp_9);
+    // L48: {k: [v * i for i in range(3)] for k, v in ages.items()}
     {
         auto&& held_4 = ages.items();  SNK_KEEP(held_4); SNK_GC();
         for (auto held_5 : held_4) {  SNK_KEEP(held_5); SNK_GC();

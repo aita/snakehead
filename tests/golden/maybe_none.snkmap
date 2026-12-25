@@ -147,52 +147,52 @@ f 235 289 75 uses
 498 166 print([1, 2, 3][n])
 504 167 elif k == 30:
 506 168 print(sum(range(n)))
-536 169 elif k == 31:
-538 170 print(1 << n, n & 1, n // 1)
-551 171 elif k == 32:
-553 172 print(max(n, 3))
-556 173 elif k == 33:
-558 174 print("-".join(words(x)))
-563 175 elif k == 34:
-565 176 print({"text1": 5}[t])
-l 308 571
-573 178 print(k, type(e).__name__, e)
-l 572 576
-f 293 579 99 errors
-583 181 def passed(x: int) -> None:
-588 183 try:
-590 184 print(length(text(x)))
-l 589 594
-595 186 print("TypeError")
-l 595 596
-597 187 try:
-599 188 s: str = text(x)
-603 189 print(s.upper())
-l 598 604
-605 191 print("raised")
-l 605 606
-607 192 try:
-609 193 print(pick(x).upper())
-l 608 611
-612 195 print("raised")
-l 612 613
-f 584 614 181 passed
-617 198 def main() -> None:
-626 199 uses(1)
-627 200 uses(-1)
-628 201 errors(1)
-629 202 errors(-1)
-630 203 generic(1)
-631 204 passed(1)
-632 205 generic(-1)
-633 206 passed(-1)
-634 207 xs = [text(i) for i in range(-1, 2)]
-645 208 print(xs, [x for x in xs if x is not None])
-653 209 print(list(names(3)))
-662 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
+535 169 elif k == 31:
+537 170 print(1 << n, n & 1, n // 1)
+550 171 elif k == 32:
+552 172 print(max(n, 3))
+555 173 elif k == 33:
+557 174 print("-".join(words(x)))
+562 175 elif k == 34:
+564 176 print({"text1": 5}[t])
+l 308 570
+572 178 print(k, type(e).__name__, e)
+l 571 575
+f 293 578 99 errors
+582 181 def passed(x: int) -> None:
+587 183 try:
+589 184 print(length(text(x)))
+l 588 593
+594 186 print("TypeError")
+l 594 595
+596 187 try:
+598 188 s: str = text(x)
+602 189 print(s.upper())
+l 597 603
+604 191 print("raised")
+l 604 605
+606 192 try:
+608 193 print(pick(x).upper())
+l 607 610
+611 195 print("raised")
+l 611 612
+f 583 613 181 passed
+616 198 def main() -> None:
+625 199 uses(1)
+626 200 uses(-1)
+627 201 errors(1)
+628 202 errors(-1)
+629 203 generic(1)
+630 204 passed(1)
+631 205 generic(-1)
+632 206 passed(-1)
+633 207 xs = [text(i) for i in range(-1, 2)]
+644 208 print(xs, [x for x in xs if x is not None])
+652 209 print(list(names(3)))
+661 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
 665 211 for k, v in d.items():
 669 212 print(k, v)
 673 213 print(d["a"].upper(), d.get("b"))
 680 214 ys: list[str | None] = [text(0), text(-1)]
 683 215 print(ys)
-f 618 684 198 main
+f 617 684 198 main

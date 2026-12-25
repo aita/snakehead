@@ -58,23 +58,23 @@ f 166 172 60 <lambda>
 379 58 print(
 381 60 tuple(map(str, [1, 2])),
 382 58 print(
-384 60 tuple(map(str, [1, 2])),
-392 58 print(
-394 61 tuple(reversed([1, 2])),
-395 58 print(
-397 61 tuple(reversed([1, 2])),
-403 58 print(
+383 60 tuple(map(str, [1, 2])),
+391 58 print(
+393 61 tuple(reversed([1, 2])),
+394 58 print(
+395 61 tuple(reversed([1, 2])),
+401 58 print(
+403 62 tuple(zip([1], ["a"])),
+404 58 print(
 405 62 tuple(zip([1], ["a"])),
-406 58 print(
-408 62 tuple(zip([1], ["a"])),
-415 58 print(
-420 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
-442 65 print([list(range(i)) for i in range(3)])
-458 66 n = 4
-460 67 xs = list(range(n))
-468 68 n = 7
-469 69 xs.append(n)
-471 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
-f 176 480 35 main
-483 73 main()
-f 484 488 1 <module>
+412 58 print(
+417 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
+439 65 print([list(range(i)) for i in range(3)])
+454 66 n = 4
+456 67 xs = list(range(n))
+464 68 n = 7
+465 69 xs.append(n)
+467 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
+f 176 476 35 main
+479 73 main()
+f 480 484 1 <module>

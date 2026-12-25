@@ -56,36 +56,30 @@ void main()
             for (std::int64_t a16 = 0; a16 < 1; ) {  SNK_POLL(9);
                 const std::int64_t a16_end_1 = py::range_block_end(a16, 1, 1);
                 for (; a16 < a16_end_1; a16++) {
-                    // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                     std::int64_t len_of_comp_2 = 0;
                     for (std::int64_t a15 = 0; a15 < 1; ) {  SNK_POLL(9);
                         const std::int64_t a15_end_1 = py::range_block_end(a15, 1, 1);
                         for (; a15 < a15_end_1; a15++) {
-                            // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                             std::int64_t len_of_comp_3 = 0;
                             for (std::int64_t a14 = 0; a14 < 1; ) {  SNK_POLL(9);
                                 const std::int64_t a14_end_1 = py::range_block_end(a14, 1, 1);
                                 for (; a14 < a14_end_1; a14++) {
-                                    // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                     std::int64_t len_of_comp_4 = 0;
                                     for (std::int64_t a13 = 0; a13 < 1; ) {  SNK_POLL(9);
                                         const std::int64_t a13_end_1 =
                                                 py::range_block_end(a13, 1, 1);
                                         for (; a13 < a13_end_1; a13++) {
-                                            // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                             std::int64_t len_of_comp_5 = 0;
                                             for (std::int64_t a12 = 0; a12 < 1; ) {  SNK_POLL(9);
                                                 const std::int64_t a12_end_1 =
                                                         py::range_block_end(a12, 1, 1);
                                                 for (; a12 < a12_end_1; a12++) {
-                                                    // L9: len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                     std::int64_t len_of_comp_6 = 0;
                                                     for (std::int64_t a11 = 0; a11 < 1; ) {
                                                                 SNK_POLL(9);
                                                         const std::int64_t a11_end_1 =
                                                                 py::range_block_end(a11, 1, 1);
                                                         for (; a11 < a11_end_1; a11++) {
-                                                            // L9: len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                             std::int64_t len_of_comp_7 = 0;
                                                             for (std::int64_t a10 = 0; a10 < 1; ) {
                                                                         SNK_POLL(9);
@@ -93,7 +87,6 @@ void main()
                                                                         py::range_block_end(a10, 1,
                                                                         1);
                                                                 for (; a10 < a10_end_1; a10++) {
-                                                                    // L9: len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                     std::int64_t len_of_comp_8 = 0;
                                                                     for (std::int64_t a9 = 0;
                                                                             a9 < 1; ) {
@@ -101,7 +94,6 @@ void main()
                                                                         const std::int64_t a9_end_1 =
                                                                                 py::range_block_end(a9, 1, 1);
                                                                         for (; a9 < a9_end_1; a9++) {
-                                                                            // L9: len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                             std::int64_t len_of_comp_9 =
                                                                                     0;
                                                                             for (std::int64_t a8 = 0;
@@ -110,7 +102,6 @@ void main()
                                                                                 const std::int64_t a8_end_1 =
                                                                                         py::range_block_end(a8, 1, 1);
                                                                                 for (; a8 < a8_end_1; a8++) {
-                                                                                    // L9: len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                                     std::int64_t len_of_comp_10 =
                                                                                             0;
                                                                                     for (std::int64_t a7 = 0;
@@ -119,7 +110,6 @@ void main()
                                                                                         const std::int64_t a7_end_1 =
                                                                                                 py::range_block_end(a7, 1, 1);
                                                                                         for (; a7 < a7_end_1; a7++) {
-                                                                                            // L9: len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                                             std::int64_t len_of_comp_11 =
                                                                                                     0;
                                                                                             for (std::int64_t a6 = 0;
@@ -128,7 +118,6 @@ void main()
                                                                                                 const std::int64_t a6_end_1 =
                                                                                                         py::range_block_end(a6, 1, 1);
                                                                                                 for (; a6 < a6_end_1; a6++) {
-                                                                                                    // L9: len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                                                     std::int64_t len_of_comp_12 =
                                                                                                             0;
                                                                                                     for (std::int64_t a5 = 0;
@@ -137,7 +126,6 @@ void main()
                                                                                                         const std::int64_t a5_end_1 =
                                                                                                                 py::range_block_end(a5, 1, 1);
                                                                                                         for (; a5 < a5_end_1; a5++) {
-                                                                                                            // L9: len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                                                             std::int64_t len_of_comp_13 =
                                                                                                                     0;
                                                                                                             for (std::int64_t a4 = 0;
@@ -146,7 +134,6 @@ void main()
                                                                                                                 const std::int64_t a4_end_1 =
                                                                                                                         py::range_block_end(a4, 1, 1);
                                                                                                                 for (; a4 < a4_end_1; a4++) {
-                                                                                                                    // L9: len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
                                                                                                                     std::int64_t len_of_comp_14 =
                                                                                                                             0;
                                                                                                                     for (std::int64_t a3 = 0;
@@ -155,31 +142,6 @@ void main()
                                                                                                                         const std::int64_t a3_end_1 =
                                                                                                                                 py::range_block_end(a3, 1, 1);
                                                                                                                         for (; a3 < a3_end_1; a3++) {
-                                                                                                                            // L9: len([len([len([len([1])
-                                                                                                                            //         for a0 in
-                                                                                                                            //         range(1)]) for a1
-                                                                                                                            //         in range(1)]) for
-                                                                                                                            //         a2 in range(1)])
-                                                                                                                            //         for a3 in
-                                                                                                                            //         range(1)]) for a4
-                                                                                                                            //         in range(1)]) for
-                                                                                                                            //         a5 in range(1)])
-                                                                                                                            //         for a6 in
-                                                                                                                            //         range(1)]) for a7
-                                                                                                                            //         in range(1)]) for
-                                                                                                                            //         a8 in range(1)])
-                                                                                                                            //         for a9 in
-                                                                                                                            //         range(1)]) for a10
-                                                                                                                            //         in range(1)]) for
-                                                                                                                            //         a11 in range(1)])
-                                                                                                                            //         for a12 in
-                                                                                                                            //         range(1)]) for a13
-                                                                                                                            //         in range(1)]) for
-                                                                                                                            //         a14 in range(1)])
-                                                                                                                            //         for a15 in
-                                                                                                                            //         range(1)]) for a16
-                                                                                                                            //         in range(1)]) for
-                                                                                                                            //         a17 in range(1)]
                                                                                                                             std::int64_t len_of_comp_15 =
                                                                                                                                     0;
                                                                                                                             for (std::int64_t a2 = 0;
@@ -188,31 +150,6 @@ void main()
                                                                                                                                 const std::int64_t a2_end_1 =
                                                                                                                                         py::range_block_end(a2, 1, 1);
                                                                                                                                 for (; a2 < a2_end_1; a2++) {
-                                                                                                                                    // L9: len([len([len([1]) for
-                                                                                                                                    //         a0 in range(1)])
-                                                                                                                                    //         for a1 in
-                                                                                                                                    //         range(1)]) for a2
-                                                                                                                                    //         in range(1)]) for
-                                                                                                                                    //         a3 in range(1)])
-                                                                                                                                    //         for a4 in
-                                                                                                                                    //         range(1)]) for a5
-                                                                                                                                    //         in range(1)]) for
-                                                                                                                                    //         a6 in range(1)])
-                                                                                                                                    //         for a7 in
-                                                                                                                                    //         range(1)]) for a8
-                                                                                                                                    //         in range(1)]) for
-                                                                                                                                    //         a9 in range(1)])
-                                                                                                                                    //         for a10 in
-                                                                                                                                    //         range(1)]) for a11
-                                                                                                                                    //         in range(1)]) for
-                                                                                                                                    //         a12 in range(1)])
-                                                                                                                                    //         for a13 in
-                                                                                                                                    //         range(1)]) for a14
-                                                                                                                                    //         in range(1)]) for
-                                                                                                                                    //         a15 in range(1)])
-                                                                                                                                    //         for a16 in
-                                                                                                                                    //         range(1)]) for a17
-                                                                                                                                    //         in range(1)]
                                                                                                                                     std::int64_t len_of_comp_16 =
                                                                                                                                             0;
                                                                                                                                     for (std::int64_t a1 = 0;
@@ -221,30 +158,6 @@ void main()
                                                                                                                                         const std::int64_t a1_end_1 =
                                                                                                                                                 py::range_block_end(a1, 1, 1);
                                                                                                                                         for (; a1 < a1_end_1; a1++) {
-                                                                                                                                            // L9: len([len([1]) for a0 in
-                                                                                                                                            //         range(1)]) for a1
-                                                                                                                                            //         in range(1)]) for
-                                                                                                                                            //         a2 in range(1)])
-                                                                                                                                            //         for a3 in
-                                                                                                                                            //         range(1)]) for a4
-                                                                                                                                            //         in range(1)]) for
-                                                                                                                                            //         a5 in range(1)])
-                                                                                                                                            //         for a6 in
-                                                                                                                                            //         range(1)]) for a7
-                                                                                                                                            //         in range(1)]) for
-                                                                                                                                            //         a8 in range(1)])
-                                                                                                                                            //         for a9 in
-                                                                                                                                            //         range(1)]) for a10
-                                                                                                                                            //         in range(1)]) for
-                                                                                                                                            //         a11 in range(1)])
-                                                                                                                                            //         for a12 in
-                                                                                                                                            //         range(1)]) for a13
-                                                                                                                                            //         in range(1)]) for
-                                                                                                                                            //         a14 in range(1)])
-                                                                                                                                            //         for a15 in
-                                                                                                                                            //         range(1)]) for a16
-                                                                                                                                            //         in range(1)]) for
-                                                                                                                                            //         a17 in range(1)]
                                                                                                                                             std::int64_t len_of_comp_17 =
                                                                                                                                                     0;
                                                                                                                                             for (std::int64_t a0 = 0;
@@ -343,114 +256,34 @@ void main()
     for (std::int64_t g17 = 0; g17 < 1; ) {  SNK_POLL(12);
         const std::int64_t g17_end_1 = py::range_block_end(g17, 1, 1);
         for (; g17 < g17_end_1; g17++) {
-            // L12: g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 +
-            //         sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 +
-            //         sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in
-            //         range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1)) for g6
-            //         in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in range(1)) for
-            //         g10 in range(1)) for g11 in range(1)) for g12 in range(1)) for g13 in
-            //         range(1)) for g14 in range(1)) for g15 in range(1)) for g16 in range(1)) for
-            //         g17 in range(1))
             std::int64_t sum_of_comp_2 = 0;
             for (std::int64_t g16 = 0; g16 < 1; ) {  SNK_POLL(12);
                 const std::int64_t g16_end_1 = py::range_block_end(g16, 1, 1);
                 for (; g16 < g16_end_1; g16++) {
-                    // L12: g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9
-                    //         + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 +
-                    //         sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1)) for g2 in
-                    //         range(1)) for g3 in range(1)) for g4 in range(1)) for g5 in range(1))
-                    //         for g6 in range(1)) for g7 in range(1)) for g8 in range(1)) for g9 in
-                    //         range(1)) for g10 in range(1)) for g11 in range(1)) for g12 in
-                    //         range(1)) for g13 in range(1)) for g14 in range(1)) for g15 in
-                    //         range(1)) for g16 in range(1)) for g17 in range(1))
                     std::int64_t sum_of_comp_3 = 0;
                     for (std::int64_t g15 = 0; g15 < 1; ) {  SNK_POLL(12);
                         const std::int64_t g15_end_1 = py::range_block_end(g15, 1, 1);
                         for (; g15 < g15_end_1; g15++) {
-                            // L12: g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 +
-                            //         sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2
-                            //         + sum(g1 + sum(g0 + 1 for g0 in range(1)) for g1 in range(1))
-                            //         for g2 in range(1)) for g3 in range(1)) for g4 in range(1))
-                            //         for g5 in range(1)) for g6 in range(1)) for g7 in range(1))
-                            //         for g8 in range(1)) for g9 in range(1)) for g10 in range(1))
-                            //         for g11 in range(1)) for g12 in range(1)) for g13 in
-                            //         range(1)) for g14 in range(1)) for g15 in range(1)) for g16
-                            //         in range(1)) for g17 in range(1))
                             std::int64_t sum_of_comp_4 = 0;
                             for (std::int64_t g14 = 0; g14 < 1; ) {  SNK_POLL(12);
                                 const std::int64_t g14_end_1 = py::range_block_end(g14, 1, 1);
                                 for (; g14 < g14_end_1; g14++) {
-                                    // L12: g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 +
-                                    //         sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 +
-                                    //         sum(g2 + sum(g1 + sum(g0 + 1 for g0 in range(1)) for
-                                    //         g1 in range(1)) for g2 in range(1)) for g3 in
-                                    //         range(1)) for g4 in range(1)) for g5 in range(1)) for
-                                    //         g6 in range(1)) for g7 in range(1)) for g8 in
-                                    //         range(1)) for g9 in range(1)) for g10 in range(1))
-                                    //         for g11 in range(1)) for g12 in range(1)) for g13 in
-                                    //         range(1)) for g14 in range(1)) for g15 in range(1))
-                                    //         for g16 in range(1)) for g17 in range(1))
                                     std::int64_t sum_of_comp_5 = 0;
                                     for (std::int64_t g13 = 0; g13 < 1; ) {  SNK_POLL(12);
                                         const std::int64_t g13_end_1 =
                                                 py::range_block_end(g13, 1, 1);
                                         for (; g13 < g13_end_1; g13++) {
-                                            // L12: g13 + sum(g12 + sum(g11 + sum(g10 + sum(g9 +
-                                            //         sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 +
-                                            //         sum(g3 + sum(g2 + sum(g1 + sum(g0 + 1 for g0
-                                            //         in range(1)) for g1 in range(1)) for g2 in
-                                            //         range(1)) for g3 in range(1)) for g4 in
-                                            //         range(1)) for g5 in range(1)) for g6 in
-                                            //         range(1)) for g7 in range(1)) for g8 in
-                                            //         range(1)) for g9 in range(1)) for g10 in
-                                            //         range(1)) for g11 in range(1)) for g12 in
-                                            //         range(1)) for g13 in range(1)) for g14 in
-                                            //         range(1)) for g15 in range(1)) for g16 in
-                                            //         range(1)) for g17 in range(1))
                                             std::int64_t sum_of_comp_6 = 0;
                                             for (std::int64_t g12 = 0; g12 < 1; ) {  SNK_POLL(12);
                                                 const std::int64_t g12_end_1 =
                                                         py::range_block_end(g12, 1, 1);
                                                 for (; g12 < g12_end_1; g12++) {
-                                                    // L12: g12 + sum(g11 + sum(g10 + sum(g9 +
-                                                    //         sum(g8 + sum(g7 + sum(g6 + sum(g5 +
-                                                    //         sum(g4 + sum(g3 + sum(g2 + sum(g1 +
-                                                    //         sum(g0 + 1 for g0 in range(1)) for g1
-                                                    //         in range(1)) for g2 in range(1)) for
-                                                    //         g3 in range(1)) for g4 in range(1))
-                                                    //         for g5 in range(1)) for g6 in
-                                                    //         range(1)) for g7 in range(1)) for g8
-                                                    //         in range(1)) for g9 in range(1)) for
-                                                    //         g10 in range(1)) for g11 in range(1))
-                                                    //         for g12 in range(1)) for g13 in
-                                                    //         range(1)) for g14 in range(1)) for
-                                                    //         g15 in range(1)) for g16 in range(1))
-                                                    //         for g17 in range(1))
                                                     std::int64_t sum_of_comp_7 = 0;
                                                     for (std::int64_t g11 = 0; g11 < 1; ) {
                                                                 SNK_POLL(12);
                                                         const std::int64_t g11_end_1 =
                                                                 py::range_block_end(g11, 1, 1);
                                                         for (; g11 < g11_end_1; g11++) {
-                                                            // L12: g11 + sum(g10 + sum(g9 + sum(g8
-                                                            //         + sum(g7 + sum(g6 + sum(g5 +
-                                                            //         sum(g4 + sum(g3 + sum(g2 +
-                                                            //         sum(g1 + sum(g0 + 1 for g0 in
-                                                            //         range(1)) for g1 in range(1))
-                                                            //         for g2 in range(1)) for g3 in
-                                                            //         range(1)) for g4 in range(1))
-                                                            //         for g5 in range(1)) for g6 in
-                                                            //         range(1)) for g7 in range(1))
-                                                            //         for g8 in range(1)) for g9 in
-                                                            //         range(1)) for g10 in
-                                                            //         range(1)) for g11 in
-                                                            //         range(1)) for g12 in
-                                                            //         range(1)) for g13 in
-                                                            //         range(1)) for g14 in
-                                                            //         range(1)) for g15 in
-                                                            //         range(1)) for g16 in
-                                                            //         range(1)) for g17 in
-                                                            //         range(1))
                                                             std::int64_t sum_of_comp_8 = 0;
                                                             for (std::int64_t g10 = 0; g10 < 1; ) {
                                                                         SNK_POLL(12);
@@ -458,29 +291,6 @@ void main()
                                                                         py::range_block_end(g10, 1,
                                                                         1);
                                                                 for (; g10 < g10_end_1; g10++) {
-                                                                    // L12: g10 + sum(g9 + sum(g8 +
-                                                                    //         sum(g7 + sum(g6 +
-                                                                    //         sum(g5 + sum(g4 +
-                                                                    //         sum(g3 + sum(g2 +
-                                                                    //         sum(g1 + sum(g0 + 1
-                                                                    //         for g0 in range(1))
-                                                                    //         for g1 in range(1))
-                                                                    //         for g2 in range(1))
-                                                                    //         for g3 in range(1))
-                                                                    //         for g4 in range(1))
-                                                                    //         for g5 in range(1))
-                                                                    //         for g6 in range(1))
-                                                                    //         for g7 in range(1))
-                                                                    //         for g8 in range(1))
-                                                                    //         for g9 in range(1))
-                                                                    //         for g10 in range(1))
-                                                                    //         for g11 in range(1))
-                                                                    //         for g12 in range(1))
-                                                                    //         for g13 in range(1))
-                                                                    //         for g14 in range(1))
-                                                                    //         for g15 in range(1))
-                                                                    //         for g16 in range(1))
-                                                                    //         for g17 in range(1))
                                                                     std::int64_t sum_of_comp_9 = 0;
                                                                     for (std::int64_t g9 = 0;
                                                                             g9 < 1; ) {
@@ -488,32 +298,6 @@ void main()
                                                                         const std::int64_t g9_end_1 =
                                                                                 py::range_block_end(g9, 1, 1);
                                                                         for (; g9 < g9_end_1; g9++) {
-                                                                            // L12: g9 + sum(g8 + sum(g7 +
-                                                                            //         sum(g6 + sum(g5 +
-                                                                            //         sum(g4 + sum(g3 +
-                                                                            //         sum(g2 + sum(g1 +
-                                                                            //         sum(g0 + 1 for g0
-                                                                            //         in range(1)) for g1
-                                                                            //         in range(1)) for g2
-                                                                            //         in range(1)) for g3
-                                                                            //         in range(1)) for g4
-                                                                            //         in range(1)) for g5
-                                                                            //         in range(1)) for g6
-                                                                            //         in range(1)) for g7
-                                                                            //         in range(1)) for g8
-                                                                            //         in range(1)) for g9
-                                                                            //         in range(1)) for
-                                                                            //         g10 in range(1))
-                                                                            //         for g11 in
-                                                                            //         range(1)) for g12
-                                                                            //         in range(1)) for
-                                                                            //         g13 in range(1))
-                                                                            //         for g14 in
-                                                                            //         range(1)) for g15
-                                                                            //         in range(1)) for
-                                                                            //         g16 in range(1))
-                                                                            //         for g17 in
-                                                                            //         range(1))
                                                                             std::int64_t sum_of_comp_10 =
                                                                                     0;
                                                                             for (std::int64_t g8 = 0;
@@ -522,31 +306,6 @@ void main()
                                                                                 const std::int64_t g8_end_1 =
                                                                                         py::range_block_end(g8, 1, 1);
                                                                                 for (; g8 < g8_end_1; g8++) {
-                                                                                    // L12: g8 + sum(g7 + sum(g6 +
-                                                                                    //         sum(g5 + sum(g4 +
-                                                                                    //         sum(g3 + sum(g2 +
-                                                                                    //         sum(g1 + sum(g0 + 1
-                                                                                    //         for g0 in range(1))
-                                                                                    //         for g1 in range(1))
-                                                                                    //         for g2 in range(1))
-                                                                                    //         for g3 in range(1))
-                                                                                    //         for g4 in range(1))
-                                                                                    //         for g5 in range(1))
-                                                                                    //         for g6 in range(1))
-                                                                                    //         for g7 in range(1))
-                                                                                    //         for g8 in range(1))
-                                                                                    //         for g9 in range(1))
-                                                                                    //         for g10 in
-                                                                                    //         range(1)) for g11
-                                                                                    //         in range(1)) for
-                                                                                    //         g12 in range(1))
-                                                                                    //         for g13 in
-                                                                                    //         range(1)) for g14
-                                                                                    //         in range(1)) for
-                                                                                    //         g15 in range(1))
-                                                                                    //         for g16 in
-                                                                                    //         range(1)) for g17
-                                                                                    //         in range(1))
                                                                                     std::int64_t sum_of_comp_11 =
                                                                                             0;
                                                                                     for (std::int64_t g7 = 0;
@@ -555,31 +314,6 @@ void main()
                                                                                         const std::int64_t g7_end_1 =
                                                                                                 py::range_block_end(g7, 1, 1);
                                                                                         for (; g7 < g7_end_1; g7++) {
-                                                                                            // L12: g7 + sum(g6 + sum(g5 +
-                                                                                            //         sum(g4 + sum(g3 +
-                                                                                            //         sum(g2 + sum(g1 +
-                                                                                            //         sum(g0 + 1 for g0
-                                                                                            //         in range(1)) for g1
-                                                                                            //         in range(1)) for g2
-                                                                                            //         in range(1)) for g3
-                                                                                            //         in range(1)) for g4
-                                                                                            //         in range(1)) for g5
-                                                                                            //         in range(1)) for g6
-                                                                                            //         in range(1)) for g7
-                                                                                            //         in range(1)) for g8
-                                                                                            //         in range(1)) for g9
-                                                                                            //         in range(1)) for
-                                                                                            //         g10 in range(1))
-                                                                                            //         for g11 in
-                                                                                            //         range(1)) for g12
-                                                                                            //         in range(1)) for
-                                                                                            //         g13 in range(1))
-                                                                                            //         for g14 in
-                                                                                            //         range(1)) for g15
-                                                                                            //         in range(1)) for
-                                                                                            //         g16 in range(1))
-                                                                                            //         for g17 in
-                                                                                            //         range(1))
                                                                                             std::int64_t sum_of_comp_12 =
                                                                                                     0;
                                                                                             for (std::int64_t g6 = 0;
@@ -588,30 +322,6 @@ void main()
                                                                                                 const std::int64_t g6_end_1 =
                                                                                                         py::range_block_end(g6, 1, 1);
                                                                                                 for (; g6 < g6_end_1; g6++) {
-                                                                                                    // L12: g6 + sum(g5 + sum(g4 +
-                                                                                                    //         sum(g3 + sum(g2 +
-                                                                                                    //         sum(g1 + sum(g0 + 1
-                                                                                                    //         for g0 in range(1))
-                                                                                                    //         for g1 in range(1))
-                                                                                                    //         for g2 in range(1))
-                                                                                                    //         for g3 in range(1))
-                                                                                                    //         for g4 in range(1))
-                                                                                                    //         for g5 in range(1))
-                                                                                                    //         for g6 in range(1))
-                                                                                                    //         for g7 in range(1))
-                                                                                                    //         for g8 in range(1))
-                                                                                                    //         for g9 in range(1))
-                                                                                                    //         for g10 in
-                                                                                                    //         range(1)) for g11
-                                                                                                    //         in range(1)) for
-                                                                                                    //         g12 in range(1))
-                                                                                                    //         for g13 in
-                                                                                                    //         range(1)) for g14
-                                                                                                    //         in range(1)) for
-                                                                                                    //         g15 in range(1))
-                                                                                                    //         for g16 in
-                                                                                                    //         range(1)) for g17
-                                                                                                    //         in range(1))
                                                                                                     std::int64_t sum_of_comp_13 =
                                                                                                             0;
                                                                                                     for (std::int64_t g5 = 0;
@@ -620,30 +330,6 @@ void main()
                                                                                                         const std::int64_t g5_end_1 =
                                                                                                                 py::range_block_end(g5, 1, 1);
                                                                                                         for (; g5 < g5_end_1; g5++) {
-                                                                                                            // L12: g5 + sum(g4 + sum(g3 +
-                                                                                                            //         sum(g2 + sum(g1 +
-                                                                                                            //         sum(g0 + 1 for g0
-                                                                                                            //         in range(1)) for g1
-                                                                                                            //         in range(1)) for g2
-                                                                                                            //         in range(1)) for g3
-                                                                                                            //         in range(1)) for g4
-                                                                                                            //         in range(1)) for g5
-                                                                                                            //         in range(1)) for g6
-                                                                                                            //         in range(1)) for g7
-                                                                                                            //         in range(1)) for g8
-                                                                                                            //         in range(1)) for g9
-                                                                                                            //         in range(1)) for
-                                                                                                            //         g10 in range(1))
-                                                                                                            //         for g11 in
-                                                                                                            //         range(1)) for g12
-                                                                                                            //         in range(1)) for
-                                                                                                            //         g13 in range(1))
-                                                                                                            //         for g14 in
-                                                                                                            //         range(1)) for g15
-                                                                                                            //         in range(1)) for
-                                                                                                            //         g16 in range(1))
-                                                                                                            //         for g17 in
-                                                                                                            //         range(1))
                                                                                                             std::int64_t sum_of_comp_14 =
                                                                                                                     0;
                                                                                                             for (std::int64_t g4 = 0;
@@ -652,29 +338,6 @@ void main()
                                                                                                                 const std::int64_t g4_end_1 =
                                                                                                                         py::range_block_end(g4, 1, 1);
                                                                                                                 for (; g4 < g4_end_1; g4++) {
-                                                                                                                    // L12: g4 + sum(g3 + sum(g2 +
-                                                                                                                    //         sum(g1 + sum(g0 + 1
-                                                                                                                    //         for g0 in range(1))
-                                                                                                                    //         for g1 in range(1))
-                                                                                                                    //         for g2 in range(1))
-                                                                                                                    //         for g3 in range(1))
-                                                                                                                    //         for g4 in range(1))
-                                                                                                                    //         for g5 in range(1))
-                                                                                                                    //         for g6 in range(1))
-                                                                                                                    //         for g7 in range(1))
-                                                                                                                    //         for g8 in range(1))
-                                                                                                                    //         for g9 in range(1))
-                                                                                                                    //         for g10 in
-                                                                                                                    //         range(1)) for g11
-                                                                                                                    //         in range(1)) for
-                                                                                                                    //         g12 in range(1))
-                                                                                                                    //         for g13 in
-                                                                                                                    //         range(1)) for g14
-                                                                                                                    //         in range(1)) for
-                                                                                                                    //         g15 in range(1))
-                                                                                                                    //         for g16 in
-                                                                                                                    //         range(1)) for g17
-                                                                                                                    //         in range(1))
                                                                                                                     std::int64_t sum_of_comp_15 =
                                                                                                                             0;
                                                                                                                     for (std::int64_t g3 = 0;
@@ -683,29 +346,6 @@ void main()
                                                                                                                         const std::int64_t g3_end_1 =
                                                                                                                                 py::range_block_end(g3, 1, 1);
                                                                                                                         for (; g3 < g3_end_1; g3++) {
-                                                                                                                            // L12: g3 + sum(g2 + sum(g1 +
-                                                                                                                            //         sum(g0 + 1 for g0
-                                                                                                                            //         in range(1)) for g1
-                                                                                                                            //         in range(1)) for g2
-                                                                                                                            //         in range(1)) for g3
-                                                                                                                            //         in range(1)) for g4
-                                                                                                                            //         in range(1)) for g5
-                                                                                                                            //         in range(1)) for g6
-                                                                                                                            //         in range(1)) for g7
-                                                                                                                            //         in range(1)) for g8
-                                                                                                                            //         in range(1)) for g9
-                                                                                                                            //         in range(1)) for
-                                                                                                                            //         g10 in range(1))
-                                                                                                                            //         for g11 in
-                                                                                                                            //         range(1)) for g12
-                                                                                                                            //         in range(1)) for
-                                                                                                                            //         g13 in range(1))
-                                                                                                                            //         for g14 in
-                                                                                                                            //         range(1)) for g15
-                                                                                                                            //         in range(1)) for
-                                                                                                                            //         g16 in range(1))
-                                                                                                                            //         for g17 in
-                                                                                                                            //         range(1))
                                                                                                                             std::int64_t sum_of_comp_16 =
                                                                                                                                     0;
                                                                                                                             for (std::int64_t g2 = 0;
@@ -714,28 +354,6 @@ void main()
                                                                                                                                 const std::int64_t g2_end_1 =
                                                                                                                                         py::range_block_end(g2, 1, 1);
                                                                                                                                 for (; g2 < g2_end_1; g2++) {
-                                                                                                                                    // L12: g2 + sum(g1 + sum(g0 +
-                                                                                                                                    //         1 for g0 in
-                                                                                                                                    //         range(1)) for g1 in
-                                                                                                                                    //         range(1)) for g2 in
-                                                                                                                                    //         range(1)) for g3 in
-                                                                                                                                    //         range(1)) for g4 in
-                                                                                                                                    //         range(1)) for g5 in
-                                                                                                                                    //         range(1)) for g6 in
-                                                                                                                                    //         range(1)) for g7 in
-                                                                                                                                    //         range(1)) for g8 in
-                                                                                                                                    //         range(1)) for g9 in
-                                                                                                                                    //         range(1)) for g10
-                                                                                                                                    //         in range(1)) for
-                                                                                                                                    //         g11 in range(1))
-                                                                                                                                    //         for g12 in
-                                                                                                                                    //         range(1)) for g13
-                                                                                                                                    //         in range(1)) for
-                                                                                                                                    //         g14 in range(1))
-                                                                                                                                    //         for g15 in
-                                                                                                                                    //         range(1)) for g16
-                                                                                                                                    //         in range(1)) for
-                                                                                                                                    //         g17 in range(1))
                                                                                                                                     std::int64_t sum_of_comp_17 =
                                                                                                                                             0;
                                                                                                                                     for (std::int64_t g1 = 0;
@@ -744,28 +362,6 @@ void main()
                                                                                                                                         const std::int64_t g1_end_1 =
                                                                                                                                                 py::range_block_end(g1, 1, 1);
                                                                                                                                         for (; g1 < g1_end_1; g1++) {
-                                                                                                                                            // L12: g1 + sum(g0 + 1 for g0
-                                                                                                                                            //         in range(1)) for g1
-                                                                                                                                            //         in range(1)) for g2
-                                                                                                                                            //         in range(1)) for g3
-                                                                                                                                            //         in range(1)) for g4
-                                                                                                                                            //         in range(1)) for g5
-                                                                                                                                            //         in range(1)) for g6
-                                                                                                                                            //         in range(1)) for g7
-                                                                                                                                            //         in range(1)) for g8
-                                                                                                                                            //         in range(1)) for g9
-                                                                                                                                            //         in range(1)) for
-                                                                                                                                            //         g10 in range(1))
-                                                                                                                                            //         for g11 in
-                                                                                                                                            //         range(1)) for g12
-                                                                                                                                            //         in range(1)) for
-                                                                                                                                            //         g13 in range(1))
-                                                                                                                                            //         for g14 in
-                                                                                                                                            //         range(1)) for g15
-                                                                                                                                            //         in range(1)) for
-                                                                                                                                            //         g16 in range(1))
-                                                                                                                                            //         for g17 in
-                                                                                                                                            //         range(1))
                                                                                                                                             std::int64_t sum_of_comp_18 =
                                                                                                                                                     0;
                                                                                                                                             for (std::int64_t g0 = 0;
@@ -846,95 +442,26 @@ void main()
     //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     //      )
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L15: [c11 for c11 in range(size([1] if size([c10 for c10 in range(size([1] if size([c9 for c9
-    //         in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in
-    //         range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in
-    //         range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
-    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
-    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c11_from_1 = Int(0);  SNK_KEEP(c11_from_1);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L15: [c10 for c10 in range(size([1] if size([c9 for c9 in range(size([1] if size([c8 for c8
-    //         in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in
-    //         range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
-    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
-    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
-    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
-    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
-    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c10_from_1 = Int(0);  SNK_KEEP(c10_from_1);
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    // L15: [c9 for c9 in range(size([1] if size([c8 for c8 in range(size([1] if size([c7 for c7 in
-    //         range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in
-    //         range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
-    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
-    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c9_from_1 = Int(0);  SNK_KEEP(c9_from_1);
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    // L15: [c8 for c8 in range(size([1] if size([c7 for c7 in range(size([1] if size([c6 for c6 in
-    //         range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
-    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
-    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
-    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
-    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
-    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c8_from_1 = Int(0);  SNK_KEEP(c8_from_1);
     list<Int> comp_6;  SNK_KEEP(comp_6);
-    // L15: [c7 for c7 in range(size([1] if size([c6 for c6 in range(size([1] if size([c5 for c5 in
-    //         range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
-    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
-    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c7_from_1 = Int(0);  SNK_KEEP(c7_from_1);
     list<Int> comp_7;  SNK_KEEP(comp_7);
-    // L15: [c6 for c6 in range(size([1] if size([c5 for c5 in range(size([1] if size([c4 for c4 in
-    //         range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
-    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
-    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
-    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
-    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c6_from_1 = Int(0);  SNK_KEEP(c6_from_1);
     list<Int> comp_8;  SNK_KEEP(comp_8);
-    // L15: [c5 for c5 in range(size([1] if size([c4 for c4 in range(size([1] if size([c3 for c3 in
-    //         range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
-    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c5_from_1 = Int(0);  SNK_KEEP(c5_from_1);
     list<Int> comp_9;  SNK_KEEP(comp_9);
-    // L15: [c4 for c4 in range(size([1] if size([c3 for c3 in range(size([1] if size([c2 for c2 in
-    //         range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in range(1)])
-    //         > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1
-    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
-    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c4_from_1 = Int(0);  SNK_KEEP(c4_from_1);
     list<Int> comp_10;  SNK_KEEP(comp_10);
-    // L15: [c3 for c3 in range(size([1] if size([c2 for c2 in range(size([1] if size([c1 for c1 in
-    //         range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c3_from_1 = Int(0);  SNK_KEEP(c3_from_1);
     list<Int> comp_11;  SNK_KEEP(comp_11);
-    // L15: [c2 for c2 in range(size([1] if size([c1 for c1 in range(size([1] if size([c0 for c0 in
-    //         range(1)]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c2_from_1 = Int(0);  SNK_KEEP(c2_from_1);
     list<Int> comp_12;  SNK_KEEP(comp_12);
-    // L15: [c1 for c1 in range(size([1] if size([c0 for c0 in range(1)]) > 1 else [2, 3]))]) > 1
-    //         else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else
-    //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2,
-    //         3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     Int c1_from_1 = Int(0);  SNK_KEEP(c1_from_1);
     list<Int> comp_13;  SNK_KEEP(comp_13);
     for (std::int64_t c0 = 0; c0 < 1; c0++) {  SNK_GC();

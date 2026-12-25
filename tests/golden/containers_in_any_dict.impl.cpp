@@ -158,6 +158,7 @@ void tuples()
     std::get<0>(x).set("j", 3);  SNK_GC();
     std::get<1>(x).append(E::A);  SNK_GC();
     py::print(d, x);  SNK_DROP(x); SNK_CHECK_GC(54);
+    // L55: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

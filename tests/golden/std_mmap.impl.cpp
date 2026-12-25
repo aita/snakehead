@@ -99,7 +99,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((std::variant<bytes, Int>) _getitem_1, (Int) tmp_1);
 
-    // L41: m[i])
+    // L41: m[i]
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, i->value});  SNK_KEEP(_getitem_1); SNK_CHECK_GC(41);
@@ -112,7 +112,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((Int) find_1);
 
-    // L45: m.find(b"a", far))
+    // L45: m.find(b"a", far)
     Int find_1 = m->find(py::bytes_literal<"a">(), Optional<Int>{py::some, far_->value},
             Optional<Int>{py::nothing});  SNK_KEEP(find_1); SNK_CHECK_GC(45);
     return py::box(find_1);
@@ -122,7 +122,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Int) rfind_1);
 
-    // L46: m.rfind(b"a", 0, far))
+    // L46: m.rfind(b"a", 0, far)
     Int rfind_1 = m->rfind(py::bytes_literal<"a">(), Optional<Int>{py::some, 0},
             Optional<Int>{py::some, far_->value});  SNK_KEEP(rfind_1); SNK_CHECK_GC(46);
     return py::box(rfind_1);
@@ -132,7 +132,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
-    // L49: (m.seek(0, 2), m.read_byte())[1])
+    // L49: (m.seek(0, 2), m.read_byte())[1]
     Int seek_1 = m->seek(0, 2);  SNK_CHECK(49);  SNK_ROOTS(seek_1, (Int) read_byte_1);
     Int read_byte_1 = m->read_byte();  SNK_KEEP(read_byte_1); SNK_CHECK_GC(49);
     return py::box(std::get<1>(std::pair<Int, Int>{seek_1, read_byte_1}));
@@ -142,7 +142,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 51, Any);
 
-    // L51: m.seek(at, whence))
+    // L51: m.seek(at, whence)
     Int seek_1 = m->seek(at->value, whence->value);  SNK_CHECK(51);
     return py::box(seek_1);
 }
@@ -295,6 +295,7 @@ void reads(::snk::mmap::mmap* m)
     py::print(seek_1, read_byte_1, tell_3, seek_2, read_byte_2, seek_3, seek_4, read_4, find_9);
             SNK_DROP(read_4); SNK_CHECK_GC(48);
     std_mmap::error("read byte", lambda_closure_3{m});  SNK_CHECK(49);
+    // L50: for at, whence in ((99, 0), (-1, 0), (0, 5), (1, 2)):
     {
         auto&& held_3 = list<std::pair<Int, Int>>{std::pair<Int, Int>{99, 0},
                 std::pair<Int, Int>{-1, 0}, std::pair<Int, Int>{0, 5}, std::pair<Int, Int>{1, 2}};
@@ -332,7 +333,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L59: nothing(lambda: m.write_byte(300)))
+    // L59: nothing(lambda: m.write_byte(300))
     Int nothing_1 = std_mmap::nothing(lambda_closure_5{m});  SNK_KEEP(nothing_1); SNK_CHECK_GC(59);
     return py::box(nothing_1);
 }
@@ -341,7 +342,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 61, Any);
 
-    // L61: m.write(b"abc"))
+    // L61: m.write(b"abc")
     Int write_1 = m->write(py::bytes_literal<"abc">());  SNK_CHECK(61);
     return py::box(write_1);
 }
@@ -350,7 +351,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Int) put_1);
 
-    // L64: put(m, 0, 300))
+    // L64: put(m, 0, 300)
     Int put_1 = std_mmap::put(m, 0, 300);  SNK_KEEP(put_1); SNK_CHECK_GC(64);
     return py::box(put_1);
 }
@@ -359,7 +360,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Int) put_1);
 
-    // L65: put(m, 99, 1))
+    // L65: put(m, 99, 1)
     Int put_1 = std_mmap::put(m, 99, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(65);
     return py::box(put_1);
 }
@@ -368,7 +369,7 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS((Int) put_part_1);
 
-    // L66: put_part(m, 0, 2, b"h"))
+    // L66: put_part(m, 0, 2, b"h")
     Int put_part_1 = std_mmap::put_part(m, 0, 2, py::bytes_literal<"h">());
             SNK_KEEP(put_part_1); SNK_CHECK_GC(66);
     return py::box(put_part_1);
@@ -385,7 +386,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L69: nothing(lambda: m.move(0, 6, 50)))
+    // L69: nothing(lambda: m.move(0, 6, 50))
     Int nothing_1 = std_mmap::nothing(lambda_closure_11{m});  SNK_KEEP(nothing_1); SNK_CHECK_GC(69);
     return py::box(nothing_1);
 }
@@ -454,7 +455,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 76, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L76: mmap.mmap(fd, 100))
+    // L76: mmap.mmap(fd, 100)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 100,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
             SNK_KEEP(mmap_1); SNK_CHECK_GC(76);
@@ -465,7 +466,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 77, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L77: mmap.mmap(fd, -1))
+    // L77: mmap.mmap(fd, -1)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, -1,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
             SNK_KEEP(mmap_1); SNK_CHECK_GC(77);
@@ -476,7 +477,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L78: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY))
+    // L78: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT,
             ::snk::mmap::ALLOCATIONGRANULARITY);  SNK_KEEP(mmap_1); SNK_CHECK_GC(78);
@@ -487,7 +488,7 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 79, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L79: mmap.mmap(fd, 3, offset=1))
+    // L79: mmap.mmap(fd, 3, offset=1)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 3,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 1);
             SNK_KEEP(mmap_1); SNK_CHECK_GC(79);
@@ -498,7 +499,7 @@ Any lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L80: mmap.mmap(-1, 0))
+    // L80: mmap.mmap(-1, 0)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), -1, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
             SNK_KEEP(mmap_1); SNK_CHECK_GC(80);
@@ -509,7 +510,7 @@ Any lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 81, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L81: mmap.mmap(fd, 5, access=9))
+    // L81: mmap.mmap(fd, 5, access=9)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 5,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, 9, 0);
             SNK_KEEP(mmap_1); SNK_CHECK_GC(81);
@@ -520,7 +521,7 @@ Any lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 82, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
 
-    // L82: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE))
+    // L82: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 5,
             Optional<Int>{py::some, ::snk::mmap::MAP_PRIVATE_}, Optional<Int>{py::nothing},
             ::snk::mmap::ACCESS_READ, 0);  SNK_KEEP(mmap_1); SNK_CHECK_GC(82);
@@ -531,7 +532,7 @@ Any lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 84, Any);  SNK_ROOTS((Int) size_1);
 
-    // L84: m.size())
+    // L84: m.size()
     Int size_1 = m->size();  SNK_KEEP(size_1); SNK_CHECK_GC(84);
     return py::box(size_1);
 }
@@ -583,7 +584,7 @@ Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 93, Any);  SNK_ROOTS((Int) put_1);
 
-    // L93: put(r, 0, 1))
+    // L93: put(r, 0, 1)
     Int put_1 = std_mmap::put(r, 0, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(93);
     return py::box(put_1);
 }
@@ -592,7 +593,7 @@ Any lambda_closure_22::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Int) put_part_1);
 
-    // L94: put_part(r, 0, 1, b"a"))
+    // L94: put_part(r, 0, 1, b"a")
     Int put_part_1 = std_mmap::put_part(r, 0, 1, py::bytes_literal<"a">());
             SNK_KEEP(put_part_1); SNK_CHECK_GC(94);
     return py::box(put_part_1);
@@ -602,7 +603,7 @@ Any lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 95, Any);  SNK_ROOTS((Int) put_1);
 
-    // L95: put(p, 0, 1))
+    // L95: put(p, 0, 1)
     Int put_1 = std_mmap::put(p, 0, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(95);
     return py::box(put_1);
 }
@@ -611,7 +612,7 @@ Any lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 96, Any);
 
-    // L96: r.write(b"a"))
+    // L96: r.write(b"a")
     Int write_1 = r->write(py::bytes_literal<"a">());  SNK_CHECK(96);
     return py::box(write_1);
 }
@@ -627,7 +628,7 @@ Any lambda_closure_26::operator()()
 {
     SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L97: nothing(lambda: r.move(0, 1, 1)))
+    // L97: nothing(lambda: r.move(0, 1, 1))
     Int nothing_1 = std_mmap::nothing(lambda_closure_25{r});  SNK_KEEP(nothing_1); SNK_CHECK_GC(97);
     return py::box(nothing_1);
 }
@@ -697,7 +698,7 @@ Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 111, Any);
 
-    // L111: v[15])
+    // L111: v[15]
     Int _item_1 = v->_item(15);  SNK_CHECK(111);
     return py::box(_item_1);
 }
@@ -706,7 +707,7 @@ Any lambda_closure_28::operator()()
 {
     SNK_DEF("<lambda>", 112, Any);  SNK_ROOTS((Int) put_view_1);
 
-    // L112: put_view(v, 0, 1))
+    // L112: put_view(v, 0, 1)
     Int put_view_1 = std_mmap::put_view(v, 0, 1);  SNK_KEEP(put_view_1); SNK_CHECK_GC(112);
     return py::box(put_view_1);
 }
@@ -715,7 +716,7 @@ Any lambda_closure_29::operator()()
 {
     SNK_DEF("<lambda>", 119, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L119: nothing(m.close))
+    // L119: nothing(m.close)
     Int nothing_1 = std_mmap::nothing(py::bind_method(m, &::snk::mmap::mmap::close));
             SNK_KEEP(nothing_1); SNK_CHECK_GC(119);
     return py::box(nothing_1);
@@ -725,7 +726,7 @@ Any lambda_closure_30::operator()()
 {
     SNK_DEF("<lambda>", 123, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L123: nothing(m.close))
+    // L123: nothing(m.close)
     Int nothing_1 = std_mmap::nothing(py::bind_method(m, &::snk::mmap::mmap::close));
             SNK_KEEP(nothing_1); SNK_CHECK_GC(123);
     return py::box(nothing_1);
@@ -735,7 +736,7 @@ Any lambda_closure_31::operator()()
 {
     SNK_DEF("<lambda>", 128, Any);  SNK_ROOTS((std::variant<bytes, Int>) _getitem_1, (Int) tmp_1);
 
-    // L128: m[0])
+    // L128: m[0]
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_KEEP(_getitem_1); SNK_CHECK_GC(128);
@@ -748,7 +749,7 @@ Any lambda_closure_32::operator()()
 {
     SNK_DEF("<lambda>", 129, Any);
 
-    // L129: len(m))
+    // L129: len(m)
     Int _len_1 = m->snk_u_ZuZulen_Zu();  SNK_CHECK(129);
     return py::box(_len_1);
 }
@@ -757,7 +758,7 @@ Any lambda_closure_33::operator()()
 {
     SNK_DEF("<lambda>", 130, Any);  SNK_ROOTS((bytes) read_1);
 
-    // L130: m.read())
+    // L130: m.read()
     bytes read_1 = m->read(Optional<Int>{py::nothing});  SNK_KEEP(read_1); SNK_CHECK_GC(130);
     return py::box(read_1);
 }
@@ -766,7 +767,7 @@ Any lambda_closure_34::operator()()
 {
     SNK_DEF("<lambda>", 131, Any);  SNK_ROOTS((Int) find_1);
 
-    // L131: m.find(b"a"))
+    // L131: m.find(b"a")
     Int find_1 = m->find(py::bytes_literal<"a">(), Optional<Int>{py::nothing},
             Optional<Int>{py::nothing});  SNK_KEEP(find_1); SNK_CHECK_GC(131);
     return py::box(find_1);
@@ -777,7 +778,7 @@ Any lambda_closure_35::operator()()
     SNK_DEF("<lambda>", 132, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) memoryview_1, (Any) tmp_1);
 
-    // L132: memoryview(m))
+    // L132: memoryview(m)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
@@ -791,7 +792,7 @@ Any lambda_closure_36::operator()()
 {
     SNK_DEF("<lambda>", 133, Any);  SNK_ROOTS((Int) size_1);
 
-    // L133: m.size())
+    // L133: m.size()
     Int size_1 = m->size();  SNK_KEEP(size_1); SNK_CHECK_GC(133);
     return py::box(size_1);
 }
@@ -807,7 +808,7 @@ Any lambda_closure_38::operator()()
 {
     SNK_DEF("<lambda>", 134, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L134: nothing(lambda: m.flush()))
+    // L134: nothing(lambda: m.flush())
     Int nothing_1 = std_mmap::nothing(lambda_closure_37{m});
             SNK_KEEP(nothing_1); SNK_CHECK_GC(134);
     return py::box(nothing_1);
@@ -817,7 +818,7 @@ Any lambda_closure_39::operator()()
 {
     SNK_DEF("<lambda>", 135, Any);  SNK_ROOTS((Int) nothing_1);
 
-    // L135: nothing(r.close))
+    // L135: nothing(r.close)
     Int nothing_1 = std_mmap::nothing(py::bind_method(r, &::snk::mmap::mmap::close));
             SNK_KEEP(nothing_1); SNK_CHECK_GC(135);
     return py::box(nothing_1);
@@ -972,8 +973,6 @@ void views(Int fd, ::snk::mmap::mmap* m)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_2 = w;
             SNK_KEEP(part_struct_buffer_2);
     std::int64_t part_struct_at_2;
-    // L118: struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0],
-    //         v.index(97))
     bool and_2 = 0 <= 7;
     if (and_2) {
         Int _byte_count_3 = part_struct_buffer_2->_byte_count();  SNK_CHECK(118);
@@ -982,8 +981,6 @@ void views(Int fd, ::snk::mmap::mmap* m)
     if (and_2) {
         part_struct_at_2 = 7;
     } else {
-        // L118: struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0],
-        //         v.index(97))
         Int _byte_count_4 = part_struct_buffer_2->_byte_count();  SNK_CHECK(118);
         Int _start_1 = ::snk::struct_::_start(_byte_count_4, 7, 5);  SNK_CHECK(118);
         part_struct_at_2 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -992,8 +989,6 @@ void views(Int fd, ::snk::mmap::mmap* m)
             SNK_CHECK(118);
     Int part_struct_from_2 = part_struct_buffer_2->_window_from(py::small(part_struct_at_2));
             SNK_DROP(part_struct_buffer_2);
-    // L118: struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0],
-    //         v.index(97))
     Int tmp_8 = py::structs::read_uint(part_struct_window, part_struct_from_2, 4, true);
     Int tmp_9 = py::structs::read_uint(part_struct_window, part_struct_from_2 + 4, 1, true);
     std::pair<Int, Int> part_struct_struct_2 = std::pair<Int, Int>{tmp_8, tmp_9};
@@ -1070,7 +1065,6 @@ Int total(::snk::mmap::mmap* m)
             SNK_KEEP(elt); SNK_DROP(memoryview_iter_1); SNK_CHECK(144);
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L144: v[2:5])
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 2}, Optional<Int>{py::some, 5});  SNK_CHECK(144);
     ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_2 =

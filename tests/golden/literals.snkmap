@@ -59,11 +59,11 @@ f 89 96 46 dice
 172 90 modes: list[Literal["fast", "slow"]] = ["fast", "slow"]
 173 91 modes.append("fast")
 175 92 print(modes, [speed(k) for k in modes])
-182 93 counts: dict[Mode, int] = {"fast": 0}
-183 94 counts["slow"] = LIMIT
-184 95 print(counts)
-185 96 level: Literal[1, 2, 3] = 2
-186 97 print(level * 10, level == 2)
-187 98 choice = "slow" if level > 1 else "fast"
-188 99 print(choice)
-f 122 189 73 main
+181 93 counts: dict[Mode, int] = {"fast": 0}
+182 94 counts["slow"] = LIMIT
+183 95 print(counts)
+184 96 level: Literal[1, 2, 3] = 2
+185 97 print(level * 10, level == 2)
+186 98 choice = "slow" if level > 1 else "fast"
+187 99 print(choice)
+f 122 188 73 main

@@ -65,7 +65,7 @@ str shown(Any o)
                     return str(repr_text(b));
                 } else {
                     if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                        // L24: []:
+                        // L24: []
                         list<Any> value_1 = py::unset<list<Any>>();  SNK_KEEP(value_1);
                         if (py::any_is_list(o)) {
                             list<Any> tmp_2 = py::unbox_list(o, nullptr);
@@ -95,7 +95,7 @@ str shown(Any o)
                     if (!matched) {
                         Any a;  SNK_KEEP(a);
                         if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                            // L26: [a]:
+                            // L26: [a]
                             list<Any> value_3 = py::unset<list<Any>>();  SNK_KEEP(value_3);
                             if (py::any_is_list(o)) {
                                 list<Any> tmp_4 = py::unbox_list(o, nullptr);
@@ -129,7 +129,7 @@ str shown(Any o)
                                 SNK_GC();
                         if (!matched) {
                             if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                                // L28: [a, *rest]:
+                                // L28: [a, *rest]
                                 list<Any> value_5 = py::unset<list<Any>>();  SNK_KEEP(value_5);
                                 if (py::any_is_list(o)) {
                                     list<Any> tmp_6 = py::unbox_list(o, nullptr);
@@ -168,12 +168,11 @@ str shown(Any o)
                             }
                                     SNK_GC();
                             if (!matched) {
-                                // L30: {"k": [p, q]}:
+                                // L30: {"k": [p, q]}
                                 if (py::any_is_dict(o)) {
                                     dict<str, Any> tmp_8 = py::unbox_dict(o, nullptr);
                                             SNK_KEEP(tmp_8); SNK_CHECK_GC(30);
                                     if (tmp_8.contains("k")) {
-                                        // L30: [p, q]}:
                                         dict<str, Any> tmp_9 = py::unbox_dict(o, nullptr);
                                                 SNK_KEEP(tmp_9); SNK_CHECK_GC(30);
                                         Any item_1{};
@@ -181,7 +180,6 @@ str shown(Any o)
                                         Any part_value = item_1;  SNK_KEEP(part_value);
                                         if (py::any_is_list(part_value) ||
                                                 py::any_is_tuple(part_value)) {
-                                            // L30: [p, q]}:
                                             list<Any> value_7 = py::unset<list<Any>>();
                                                     SNK_KEEP(value_7);
                                             if (py::any_is_list(part_value)) {
@@ -268,7 +266,7 @@ str kind(Any o)
                     (list<Any>) value_15, (list<Any>) tmp_14, (list<Any>) value_16,
                     (list<Any>) tmp_15, (list<Any>) part_sequence_7, (list<Any>) all_);
     if (py::any_is_list(o) || py::any_is_tuple(o)) {
-        // L38: [int(a), str(b)]:
+        // L38: [int(a), str(b)]
         list<Any> value_1 = py::unset<list<Any>>();  SNK_KEEP(value_1);
         if (py::any_is_list(o)) {
             list<Any> tmp_1 = py::unbox_list(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
@@ -309,7 +307,7 @@ str kind(Any o)
             SNK_GC();
     if (!matched) {
         if (py::any_is_list(o) || py::any_is_tuple(o)) {
-            // L40: (int(x), [int(y), *_]):
+            // L40: (int(x), [int(y), *_])
             list<Any> value_4 = py::unset<list<Any>>();  SNK_KEEP(value_4);
             if (py::any_is_list(o)) {
                 list<Any> tmp_4 = py::unbox_list(o, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(40);
@@ -333,7 +331,6 @@ str kind(Any o)
                 if (py::any_is_int(part_item_3)) {
                     Any part_item_4 = part_sequence_2.unchecked(1);  SNK_KEEP(part_item_4);
                     if (py::any_is_list(part_item_4) || py::any_is_tuple(part_item_4)) {
-                        // L40: [int(y), *_]):
                         list<Any> value_6 = py::unset<list<Any>>();  SNK_KEEP(value_6);
                         if (py::any_is_list(part_item_4)) {
                             list<Any> tmp_6 = py::unbox_list(part_item_4, nullptr);
@@ -381,7 +378,7 @@ str kind(Any o)
                 SNK_GC();
         if (!matched) {
             if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                // L42: [*_, None]:
+                // L42: [*_, None]
                 list<Any> value_9 = py::unset<list<Any>>();  SNK_KEEP(value_9);
                 if (py::any_is_list(o)) {
                     list<Any> tmp_8 = py::unbox_list(o, nullptr);
@@ -410,7 +407,7 @@ str kind(Any o)
                     SNK_GC();
             if (!matched) {
                 if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                    // L44: [(str() | bytes()) as s, _, *more] if len(more) < 2:
+                    // L44: [(str() | bytes()) as s, _, *more]
                     list<Any> value_11 = py::unset<list<Any>>();  SNK_KEEP(value_11);
                     if (py::any_is_list(o)) {
                         list<Any> tmp_10 = py::unbox_list(o, nullptr);
@@ -452,7 +449,7 @@ str kind(Any o)
                         SNK_GC();
                 if (!matched) {
                     if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                        // L46: [_, _, _]:
+                        // L46: [_, _, _]
                         list<Any> value_13 = py::unset<list<Any>>();  SNK_KEEP(value_13);
                         if (py::any_is_list(o)) {
                             list<Any> tmp_12 = py::unbox_list(o, nullptr);
@@ -481,7 +478,7 @@ str kind(Any o)
                             SNK_GC();
                     if (!matched) {
                         if (py::any_is_list(o) || py::any_is_tuple(o)) {
-                            // L48: [*all_]:
+                            // L48: [*all_]
                             list<Any> value_15 = py::unset<list<Any>>();  SNK_KEEP(value_15);
                             if (py::any_is_list(o)) {
                                 list<Any> tmp_14 = py::unbox_list(o, nullptr);
@@ -528,7 +525,7 @@ Int walk(Any x)
                     (list<Any>) tmp_4, (list<Any>) part_sequence_2, (Any) first, (list<Any>) rest,
                     (Int) walk_1, (Int) walk_2, (Int) n);
     if (py::any_is_list(x) || py::any_is_tuple(x)) {
-        // L55: []:
+        // L55: []
         list<Any> value_1 = py::unset<list<Any>>();  SNK_KEEP(value_1);
         if (py::any_is_list(x)) {
             list<Any> tmp_1 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
@@ -554,7 +551,7 @@ Int walk(Any x)
             SNK_GC();
     if (!matched) {
         if (py::any_is_list(x) || py::any_is_tuple(x)) {
-            // L57: [first, *rest]:
+            // L57: [first, *rest]
             list<Any> value_3 = py::unset<list<Any>>();  SNK_KEEP(value_3);
             if (py::any_is_list(x)) {
                 list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(57);

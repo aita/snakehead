@@ -62,7 +62,6 @@ list<Int> Box::below()
             SNK_ROOTS(g, comp, x, (Iterator<Int>*) result_1, (Iterator<Int>*) generator_1,
                     (list<Int>) comp_2, (Int) x_2, (Iterator<Int>*) result_2,
                     (Iterator<Int>*) generator_2);
-    // L20: [x for x in g(0)] + [x for x in g(1)]
     Iterator<Int>* result_1 = g(Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(20);
     Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
     SNK_TRY {
@@ -75,7 +74,6 @@ list<Int> Box::below()
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(20);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int x_2;  SNK_KEEP(x_2);
-    // L20: [x for x in g(1)]
     Iterator<Int>* result_2 = g(Int(1));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(20);
     Iterator<Int>* generator_2 = result_2;  SNK_KEEP(generator_2); SNK_DROP(result_2);
     SNK_TRY {

@@ -8,10 +8,10 @@ file get_type_hints.cppm get_type_hints.py
 file get_type_hints.impl.cpp get_type_hints.py
 0 62 main()
 72 52 def main() -> None:
-79 53 for k, v in get_type_hints(Point).items():
-95 54 print(k, v)
-98 55 print(get_type_hints(Derived))
-101 56 print(get_type_hints(Shape)["name"] is str)
-108 57 for f in reflect.fields(Point):
-111 58 print(f.name, f.cls)
-f 73 113 52 main
+80 53 for k, v in get_type_hints(Point).items():
+96 54 print(k, v)
+99 55 print(get_type_hints(Derived))
+102 56 print(get_type_hints(Shape)["name"] is str)
+109 57 for f in reflect.fields(Point):
+112 58 print(f.name, f.cls)
+f 73 114 52 main

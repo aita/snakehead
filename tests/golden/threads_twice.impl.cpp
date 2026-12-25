@@ -652,7 +652,7 @@ void lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 145, void);
 
-    // L145: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
+    // L145: print(sum(each.xs[-1] for held in HELD for each in held.values()))
     Int sum_of_comp = 0;
             SNK_ROOTS(sum_of_comp, (py::shadow::ErasedWide) held, (dict<Key*, Value*>) held_2,
                     (py::shadow::ErasedWide) held_3, (Value*) each);
@@ -662,7 +662,6 @@ void lambda_closure_0::operator()()
             {
                 auto held_3 = held_2.values();  SNK_KEEP(held_3);
                 for (Value* each : held_3) {  SNK_KEEP(each); SNK_POLL(145);
-                    // L145: each.xs[-1] for held in HELD for each in held.values())))]
                     Int item_1{};
                     SNK_REQUIRE(py::load(each->xs).item(-1, item_1), 145);
                     sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -758,7 +757,6 @@ void main()
     {
         auto held = py::load_global(threads_twice::HELD);  SNK_KEEP(held);
         for (dict<Key*, Value*> held_2 : held) {  SNK_KEEP(held_2); SNK_GC_POLL(150);
-            // L150: [len(held) for held in HELD])
             Int tmp_3 = py::len(held_2);  SNK_CHECK(150);
             comp.append(tmp_3, py::Asked{comp_own_1});
         }
@@ -773,8 +771,6 @@ void main()
     for (std::int64_t ZuZu154_9 = 0; ZuZu154_9 < 3; ) {  SNK_GC_POLL(154);
         const std::int64_t ZuZu154_9_end_1 = py::range_block_end(ZuZu154_9, 3, 1);
         for (; ZuZu154_9 < ZuZu154_9_end_1; ZuZu154_9++) {  SNK_GC();
-            // L154: [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] +
-            //         [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
             fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_twice::grow,
                     py::load_global(threads_twice::BOX), 1000);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_2 =
@@ -787,7 +783,6 @@ void main()
     for (std::int64_t ZuZu154_69 = 0; ZuZu154_69 < 3; ) {  SNK_GC_POLL(154);
         const std::int64_t ZuZu154_69_end_1 = py::range_block_end(ZuZu154_69, 3, 1);
         for (; ZuZu154_69 < ZuZu154_69_end_1; ZuZu154_69++) {  SNK_GC();
-            // L154: [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
             fn<void()> _call1_2 = ::snk::threading::_call1<Int>(threads_twice::grow_global, 1000);
                     SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_3 =
@@ -824,7 +819,6 @@ void main()
     list<Key*> keys = comp_4;  SNK_KEEP(keys); SNK_DROP(comp_4);
     // L162: HELD.append({k: Value([]) for k in keys[:1]})
     dict<Key*, Value*> comp_5;  SNK_KEEP(comp_5);
-    // L162: {k: Value([]) for k in keys[:1]})
     list<Key*> tmp_4 = keys.slice(0, 1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(162);
     for (Key* k : tmp_4) {  SNK_KEEP(k); SNK_GC_POLL(162);
         comp_5.set(k, py::init(py::make<Value>(), list<Int>()));  SNK_CHECK(162);

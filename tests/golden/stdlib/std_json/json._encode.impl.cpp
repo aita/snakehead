@@ -274,6 +274,7 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
         }
         items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     }
+    // L189: for k, v in items.items():
     {
         auto&& held_2 = items.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
@@ -380,8 +381,6 @@ str encode_basestring(str s)
     {
         auto&& held = s.chars();  SNK_KEEP(held);
         for (str ch : held) {  SNK_KEEP(ch);
-            // L59: [_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) +
-            //         '"'
             str value_1;  SNK_KEEP(value_1);
             if (ch < " " || ch == "\"" || ch == "\\") {
                 Int tmp_1 = py::ord(ch);  SNK_CHECK(59);

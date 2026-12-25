@@ -127,29 +127,29 @@ f 390 399 108 twice_at_most
 415 149 print(shout("a"), shout(s="b"))
 419 150 print(compute(3), compute(4))
 423 151 print([half(x) for x in (1.0, 2.0, 3.0)])
-434 152 print(name("ab", 2), name(first="c", results=3))
-437 153 nothing(2)
-438 154 a, b = Shape(2), Cube(3)
-442 155 print(a.area(), b.area(), a.area())
-447 157 print(a.label, b.label)
-451 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
-f 403 455 146 main
-457 134 @twice_at_most
-f 458 462 134 <lambda>
-465 5 from functools import wraps
-469 7 order: list[str] = []
-471 74 @count
-472 80 @count
-474 79 @register
-478 85 @once
-481 91 @history(2)
-497 97 @count
-499 96 @history(limit=1, label="names")
-516 102 @count
-518 125 @count
-519 130 @once
-522 134 @twice_at_most
-523 141 @count
-525 161 main()
-f 466 526 1 <module>
-530 5 from functools import wraps
+433 152 print(name("ab", 2), name(first="c", results=3))
+436 153 nothing(2)
+437 154 a, b = Shape(2), Cube(3)
+441 155 print(a.area(), b.area(), a.area())
+446 157 print(a.label, b.label)
+450 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
+f 403 454 146 main
+456 134 @twice_at_most
+f 457 461 134 <lambda>
+464 5 from functools import wraps
+468 7 order: list[str] = []
+470 74 @count
+471 80 @count
+473 79 @register
+477 85 @once
+480 91 @history(2)
+496 97 @count
+498 96 @history(limit=1, label="names")
+515 102 @count
+517 125 @count
+518 130 @once
+521 134 @twice_at_most
+522 141 @count
+524 161 main()
+f 465 525 1 <module>
+529 5 from functools import wraps

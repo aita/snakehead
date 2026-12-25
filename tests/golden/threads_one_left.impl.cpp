@@ -152,7 +152,6 @@ void main()
     {
         auto held_3 = py::load(b->notes);  SNK_KEEP(held_3);
         for (Note* n_2 : held_3) {  SNK_KEEP(n_2); SNK_POLL(73);
-            // L73: all(n.before is not None and n.before.n == -n.n for n in b.notes))
             bool and_1 = py::load(n_2->before) != none;
             if (and_1) {  SNK_GC();
                 Note* value_1 = py::load(n_2->before);

@@ -343,6 +343,7 @@ void main()
         };
         return py::constant_of_rows<set<double>>(snk_rows_);
     }());  SNK_CHECK_GC(111);
+    // L114: for n, name in [
     {
         auto&& held_4 = [] {
             static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {

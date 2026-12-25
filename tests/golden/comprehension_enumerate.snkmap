@@ -13,16 +13,16 @@ f 35 39 12 <lambda>
 75 6 print(ys, p)
 76 7 q = "q"
 78 8 print([str(q) + "!" for q in enumerate(["a"])], q)
-93 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
-126 10 print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
-147 11 print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
-193 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
-f 43 220 3 f
-223 15 def enumerate_lens() -> list[int]:
-227 16 return [1, 2]
-f 224 228 15 enumerate_lens
-231 19 f()
-237 20 one = 1
-239 21 print([one for one in enumerate("z")], one)
-f 232 250 1 <module>
-254 19 f()
+92 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
+125 10 print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
+146 11 print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
+190 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
+f 43 217 3 f
+220 15 def enumerate_lens() -> list[int]:
+224 16 return [1, 2]
+f 221 225 15 enumerate_lens
+228 19 f()
+234 20 one = 1
+236 21 print([one for one in enumerate("z")], one)
+f 229 247 1 <module>
+251 19 f()

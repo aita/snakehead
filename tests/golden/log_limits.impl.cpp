@@ -322,9 +322,9 @@ fn<void(::snk::_snakehead_log::Record*)> lambda_closure_5::operator()(
     SNK_DEF("<lambda>", 60, ::snk::_snakehead_log::Record*);
     SNK_ROOTS(r, (list<Any>) more_60_121_, (dict<str, Any>) tmp_1);
 
-    // L60: r.with_values(more=nested(64))))
+    // L60: r.with_values(more=nested(64))
     list<Any> more_60_121_ = log_limits::nested(64);  SNK_KEEP(more_60_121_); SNK_CHECK_GC(60);
-    // L60: r.with_values(more=nested(64))))
+    // L60: r.with_values(more=nested(64))
     dict<str, Any> tmp_1 = py::log::converted("more", more_60_121_);
             SNK_KEEP(tmp_1); SNK_DROP(more_60_121_); SNK_CHECK_GC(60);
     ::snk::_snakehead_log::Record* part_log_made = r->_with_values(tmp_1);  SNK_CHECK(60);
@@ -404,7 +404,6 @@ void deep()
             SNK_DROP(d); SNK_GC();
     // L58: log.bind(x=nested(70)).info("bound")
     list<Any> x_58_26_ = log_limits::nested(70);  SNK_CHECK(58);
-    // L58: log.bind(x=nested(70)).info("bound")
     dict<str, Any> tmp_1 = py::log::converted("x", x_58_26_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     ::snk::_snakehead_log::Logger* part_log_made =
             ::snk::_snakehead_log::_logger("log_limits", tmp_1);  SNK_DROP(tmp_1);

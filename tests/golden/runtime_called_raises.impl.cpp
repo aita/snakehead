@@ -183,7 +183,7 @@ bool lambda_closure_0::operator()(K* left, K* right)
 {
     SNK_DEF("<lambda>", 136, bool);
 
-    // L136: s.sort()
+    // L136: ks.sort()
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(136);
     return _lt_1;
 }
@@ -192,7 +192,7 @@ bool lambda_closure_1::operator()(K* left, K* right)
 {
     SNK_DEF("<lambda>", 140, bool);
 
-    // L140: in(ks))
+    // L140: min(ks)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(140);
     return _lt_1;
 }

@@ -25,7 +25,7 @@ str lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 11, str);  SNK_ROOTS((str) value_1);
 
-    // L11: f"int {n}")
+    // L11: f"int {n}"
     str value_1 = py::format("int ", n->value);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
     return value_1;
 }

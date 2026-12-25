@@ -55,7 +55,6 @@ Any Box::step(Any k)
     }
     list<Any> tmp_4 = py::load(this->items);  SNK_KEEP(tmp_4);
     Any part_index = py::dyn::mod(k, py::box(Int(4)));  SNK_KEEP(part_index); SNK_CHECK_GC(16);
-    // L16: k % 4] = k if k % 2 else float(k)
     Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(part_index)) {
         Int tmp_5 = py::dyn::to_int(part_index);  SNK_CHECK(16);
@@ -71,11 +70,9 @@ Any Box::step(Any k)
     SNK_REQUIRE(tmp_4.put(part_index_result, value_1), 16);  SNK_CHECK(0);
     // L17: return self.items[(k + 1) % 4]
     list<Any> tmp_8 = py::load(this->items);  SNK_KEEP(tmp_8);
-    // L17: (k + 1) % 4]
     Any tmp_9 = py::dyn::add(k, py::box(Int(1)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(17);
     Any part_index_2 = py::dyn::mod(tmp_9, py::box(Int(4)));
             SNK_KEEP(part_index_2); SNK_CHECK_GC(17);
-    // L17: (k + 1) % 4]
     Int value_3;  SNK_KEEP(value_3);
     if (py::any_is_int(part_index_2)) {
         Int tmp_10 = py::dyn::to_int(part_index_2);  SNK_CHECK(17);

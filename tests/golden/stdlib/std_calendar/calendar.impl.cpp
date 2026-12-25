@@ -1362,7 +1362,6 @@ str TextCalendar::formatweek(Any theweek, Int width)
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
     SNK_TRY {
         Any item367_57;  SNK_KEEP(item367_57);
-        // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
         Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {theweek}));
                 SNK_CHECK(367);
         Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
@@ -1370,7 +1369,6 @@ str TextCalendar::formatweek(Any theweek, Int width)
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item367_57, 2));  SNK_KEEP(held);
             auto& [d, wd] = held;  SNK_CHECK(367);
-            // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
             Int tmp_2 = py::dyn::to_int(d);  SNK_CHECK(367);
             Int tmp_3 = py::dyn::to_int(wd);  SNK_CHECK(367);
             str formatday_1 = formatday(tmp_2, tmp_3, width);  SNK_CHECK(367);
@@ -1379,10 +1377,8 @@ str TextCalendar::formatweek(Any theweek, Int width)
                 SNK_DROP(generator_1, item367_57); SNK_CHECK(367);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
             py::raise(part_stop);  SNK_PASS();
         }
-        // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 367);
@@ -1428,7 +1424,6 @@ str TextCalendar::formatweekheader(Int width)
                 py::make<calendar::Calendar_iterweekdays>(this);  SNK_KEEP(Calendar_iterweekdays_1);
         SNK_TRY {
             while (Calendar_iterweekdays_1->snk_h_next(i)) {  SNK_KEEP(i);
-                // L383: (self.formatweekday(i, width) for i in self.iterweekdays())
                 str formatweekday_1 = formatweekday(i, width);  SNK_CHECK(383);
                 comp.append(formatweekday_1);
             }
@@ -1437,7 +1432,6 @@ str TextCalendar::formatweekheader(Int width)
             py::close_generator(Calendar_iterweekdays_1);
         } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
     } SNK_EXCEPT(StopIteration, part_stop) {
-        // L383: (self.formatweekday(i, width) for i in self.iterweekdays())
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 383);
@@ -1661,8 +1655,6 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         //                for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)> _genexpr_435_20 = _genexpr_435_20_closure_0{};
                 SNK_KEEP(_genexpr_435_20);
-        // L435: (self.formatmonthname(theyear, k, colwidth, False)
-        //        for k in months)
         Any tmp_17 = py::dyn::run(py::dyn::Op(49), "iter", {months});
                 SNK_KEEP(tmp_17); SNK_CHECK(435);
         fn<Any()> tmp_18 = lambda_closure_1{colwidth};  SNK_KEEP(tmp_18);
@@ -1681,7 +1673,6 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         // L439: headers = (header for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_439_22 = _genexpr_439_22_closure_2{};
                 SNK_KEEP(_genexpr_439_22);
-        // L439: (header for k in months)
         Any tmp_20 = py::dyn::run(py::dyn::Op(49), "iter", {months});
                 SNK_KEEP(tmp_20); SNK_CHECK(439);
         Any genexpr_439_22 = py::dyn::from_iterator(
@@ -1704,7 +1695,6 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         SNK_TRY {
             Any cal_2;  SNK_KEEP(cal_2);
 
-            // L444: (len(cal) for cal in row)
             Iterator<Any>* tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
                     SNK_CHECK(444);
             Iterator<Any>* generator_1 = tmp_22;  SNK_KEEP(generator_1);
@@ -1712,18 +1702,15 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
 
                 part_running = true;
 
-                // L444: (len(cal) for cal in row)
                 Int tmp_23 = py::dyn::len(cal_2);  SNK_KEEP(tmp_23); SNK_CHECK(444);
                 comp.append(py::box(tmp_23));  SNK_CHECK(444);
             }
                     SNK_DROP(generator_1, cal_2); SNK_CHECK(444);
         } SNK_EXCEPT(StopIteration, part_stop) {
             if (!part_running) {
-                // L444: (len(cal) for cal in row)
                 py::raise(part_stop);  SNK_PASS();
             }
 
-            // L444: (len(cal) for cal in row)
             SNK_RAISE(
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop), 444);
@@ -1904,7 +1891,6 @@ str HTMLCalendar::formatweek(Any theweek)
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
     SNK_TRY {
         Any item501_46;  SNK_KEEP(item501_46);
-        // L501: (self.formatday(d, wd) for (d, wd) in theweek)
         Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {theweek}));
                 SNK_CHECK(501);
         Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
@@ -1912,7 +1898,6 @@ str HTMLCalendar::formatweek(Any theweek)
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item501_46, 2));  SNK_KEEP(held);
             auto& [d, wd] = held;  SNK_CHECK(501);
-            // L501: (self.formatday(d, wd) for (d, wd) in theweek)
             Int tmp_2 = py::dyn::to_int(d);  SNK_CHECK(501);
             Int tmp_3 = py::dyn::to_int(wd);  SNK_CHECK(501);
             str formatday_1 = formatday(tmp_2, tmp_3);  SNK_CHECK(501);
@@ -1921,10 +1906,8 @@ str HTMLCalendar::formatweek(Any theweek)
                 SNK_DROP(generator_1, item501_46); SNK_CHECK(501);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L501: (self.formatday(d, wd) for (d, wd) in theweek)
             py::raise(part_stop);  SNK_PASS();
         }
-        // L501: (self.formatday(d, wd) for (d, wd) in theweek)
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 501);
@@ -1976,7 +1959,6 @@ str HTMLCalendar::formatweekheader()
                 py::make<calendar::Calendar_iterweekdays>(this);  SNK_KEEP(Calendar_iterweekdays_1);
         SNK_TRY {
             while (Calendar_iterweekdays_1->snk_h_next(i)) {  SNK_KEEP(i);
-                // L515: (self.formatweekday(i) for i in self.iterweekdays())
                 str formatweekday_1 = formatweekday(i);  SNK_CHECK(515);
                 comp.append(formatweekday_1);
             }
@@ -1985,7 +1967,6 @@ str HTMLCalendar::formatweekheader()
             py::close_generator(Calendar_iterweekdays_1);
         } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
     } SNK_EXCEPT(StopIteration, part_stop) {
-        // L515: (self.formatweekday(i) for i in self.iterweekdays())
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 515);
@@ -2674,13 +2655,11 @@ str formatstring(Any cols, Int colwidth, Int spacing)
     bool part_running = false;
     SNK_TRY {
         Any c;  SNK_KEEP(c);
-        // L660: (c.center(colwidth) for c in cols)
         Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {cols}));
                 SNK_CHECK(660);
         Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
         while (generator_1->next(c)) {  SNK_KEEP(c);
             part_running = true;
-            // L660: (c.center(colwidth) for c in cols)
             Any tmp_2 = py::dyn::callmethod(site_center_1, c, {py::box(colwidth)});  SNK_CHECK(660);
             str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(660);
             comp.append(tmp_3);
@@ -2688,10 +2667,8 @@ str formatstring(Any cols, Int colwidth, Int spacing)
                 SNK_DROP(generator_1, c); SNK_CHECK(660);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L660: (c.center(colwidth) for c in cols)
             py::raise(part_stop);  SNK_PASS();
         }
-        // L660: (c.center(colwidth) for c in cols)
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 660);

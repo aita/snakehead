@@ -101,7 +101,6 @@ void snk_h_top()
     {
         auto&& held = protocol_defaults::xs;  SNK_KEEP(held);
         for (Pr* x : held) {  SNK_KEEP(x); SNK_GC_POLL(34);
-            // L34: [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
             Int go_1 = x->go(3, 1);  SNK_CHECK(34);
             comp.append(go_1);
         }

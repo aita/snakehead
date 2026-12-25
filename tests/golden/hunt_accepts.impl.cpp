@@ -100,7 +100,7 @@ Int lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 63, Int);  SNK_ROOTS((Int) result_1);
 
-    // L63: get)
+    // L63: get
     Int result_1 = snk_h_shorter_fn_63_18(get_i_default);  SNK_KEEP(result_1); SNK_CHECK_GC(63);
     return result_1;
 }
@@ -129,7 +129,7 @@ Int lambda_closure_0::operator()()
 {
     SNK_DEF_LEAF("<lambda>", 70, Int);
 
-    // L70: n * 10)
+    // L70: n * 10
     SNK_REQUIRE(py::var_is_set(hunt_accepts::snk_h_set_n, py::FaultKind::NameError,
             "name 'n' is not defined"), 70);
     return hunt_accepts::n * 10;
@@ -174,7 +174,6 @@ void snk_h_top()
     {
         auto&& held = hunt_accepts::shapes;  SNK_KEEP(held);
         for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(73);
-            // L73: [s.area() for s in shapes])
             double area_1 = s->area();
             comp.append(area_1);
         }
@@ -201,10 +200,8 @@ void snk_h_top()
     Int result_1 = hunt_accepts::g();  SNK_KEEP(result_1); SNK_CHECK(82);
     Int result_2 = hunt_accepts::h(Int(1));  SNK_KEEP(result_2); SNK_CHECK(82);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L82: [f() for f in makers()])
     list<fn<Int()>> makers_1 = hunt_accepts::makers();  SNK_KEEP(makers_1); SNK_CHECK(82);
     for (fn<Int()> f : makers_1) {  SNK_KEEP(f); SNK_GC_POLL(82);
-        // L82: [f() for f in makers()])
         Int result_3 = f();  SNK_CHECK(82);
         comp_2.append(result_3);
     }
@@ -215,7 +212,6 @@ void snk_h_top()
     {
         auto&& held_2 = hunt_accepts::late;  SNK_KEEP(held_2);
         for (fn<Int()> f_2 : held_2) {  SNK_KEEP(f_2); SNK_GC_POLL(83);
-            // L83: [f() for f in late])
             Int result_4 = f_2();  SNK_CHECK(83);
             comp_3.append(result_4);
         }

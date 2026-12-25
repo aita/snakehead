@@ -86,7 +86,6 @@ void main()
     {
         auto&& held = list<str>{"a", "b", "c", "d", "e"};  SNK_KEEP(held);
         for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(27);
-            // L27: [show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
             str show_1 = dict_get_union::show(d.get_or_none(k));  SNK_CHECK(27);
             comp.append(show_1);
         }

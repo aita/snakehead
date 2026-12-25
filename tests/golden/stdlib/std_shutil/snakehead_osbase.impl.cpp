@@ -1946,6 +1946,7 @@ void Environ::update(dict<str, str> other)
     SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
+    // L218: for key, value in other.items():
     {
         auto&& held = other.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);

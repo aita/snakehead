@@ -844,6 +844,7 @@ Int mapping()
     }
     dict<str, list<str>> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
     Int n = 0;  SNK_KEEP(n);
+    // L303: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

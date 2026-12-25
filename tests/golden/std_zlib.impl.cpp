@@ -30,7 +30,6 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
 
     // L35: return bytes([rng.randrange(kinds) for _ in range(size)])
     list<Int> comp;
-    // L35: [rng.randrange(kinds) for _ in range(size)])
     Int ZuZu35_17_from_1 = Int(0);
     Int ZuZu35_17_to_1 = size;
     std::int64_t ZuZu35_17_a_1 = 0;
@@ -47,7 +46,6 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
         Int ZuZu35_17_big_1;  SNK_KEEP(ZuZu35_17_big_1);
         for (; ZuZu35_17_range_1.next(ZuZu35_17_big_1); ) {
                     SNK_KEEP(ZuZu35_17_big_1); SNK_KEEP_MOVED(ZuZu35_17_range_1); SNK_GC_POLL(35);
-            // L35: [rng.randrange(kinds) for _ in range(size)])
             Int randrange_1 = rng->randrange(kinds, Optional<Int>{py::nothing}, 1);  SNK_CHECK(35);
             comp.append(randrange_1);
         }
@@ -57,7 +55,6 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
                     SNK_GC_POLL(35);
             const std::int64_t ZuZu35_17_end_1 = py::range_block_end(ZuZu35_17, ZuZu35_17_b_1, 1);
             for (; ZuZu35_17 < ZuZu35_17_end_1; ZuZu35_17++) {  SNK_GC();
-                // L35: [rng.randrange(kinds) for _ in range(size)])
                 Int randrange_2 = rng->randrange(kinds, Optional<Int>{py::nothing}, 1);
                         SNK_CHECK(35);
                 comp.append(randrange_2);
@@ -255,6 +252,7 @@ void damaged()
     ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
             Optional<Int>{py::some, 9});  SNK_KEEP(rng); SNK_CHECK_GC(93);
     Int _;  SNK_KEEP(_);
+    // L94: for stream, wbits in [(STREAM, 15), (RAW, -15), (GZIP, 31), (GZIP, 47)]:
     {
         auto&& held = list<std::pair<bytes, Int>>{std::pair<bytes, Int>{std_zlib::STREAM, 15},
                 std::pair<bytes, Int>{std_zlib::RAW, -15},

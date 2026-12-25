@@ -446,31 +446,31 @@ f 288 292 179 <lambda>
 486 177 print(n, deque([2]) in n)
 492 178 fs = deque([1.5, 2.5])
 498 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-l 505 514
-l 515 516
-l 529 537
-l 538 539
-l 551 554
-l 555 556
-l 569 573
-l 574 575
-580 180 for i, x in enumerate(deque("ab")):
-597 181 print(i, x)
-l 591 600
-l 601 602
-603 182 it = iter(d)
-605 183 print(next(it), next(it))
-608 184 d.pop()
-609 185 try:
-610 186 next(it)
-l 610 611
-613 188 print(e)
-l 612 615
-616 189 for how in range(11):
-619 190 mutate(how)
-622 191 errors()
-f 296 623 121 main
-626 4 from collections import deque
-630 194 main()
-f 627 631 1 <module>
-635 4 from collections import deque
+l 504 513
+l 514 515
+l 527 535
+l 536 537
+l 548 551
+l 552 553
+l 565 569
+l 570 571
+576 180 for i, x in enumerate(deque("ab")):
+593 181 print(i, x)
+l 587 596
+l 597 598
+599 182 it = iter(d)
+601 183 print(next(it), next(it))
+604 184 d.pop()
+605 185 try:
+606 186 next(it)
+l 606 607
+609 188 print(e)
+l 608 611
+612 189 for how in range(11):
+615 190 mutate(how)
+618 191 errors()
+f 296 619 121 main
+622 4 from collections import deque
+626 194 main()
+f 623 627 1 <module>
+631 4 from collections import deque

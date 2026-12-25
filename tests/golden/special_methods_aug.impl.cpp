@@ -195,7 +195,6 @@ str truth()
     a_room = 0;
     // L94: a = "g" if g else "no g"
     Bag* tested94_15 = special_methods_aug::g;
-    // L94: g else "no g"
     bool and_1 = tested94_15 != none;
             SNK_ROOTS(tested94_15, (Int) tmp_1, (str) a, (Bag*) tested97_11, (Int) tmp_2);
     if (and_1) {
@@ -216,7 +215,6 @@ str truth()
     // L97: if not g:
     //          a += " not g"
     Bag* tested97_11 = special_methods_aug::g;  SNK_KEEP(tested97_11);
-    // L97: g:
     bool and_2 = tested97_11 != none;
     if (and_2) {
         Int tmp_2 = py::len_result(tested97_11->snk_u_ZuZulen_Zu());
@@ -419,7 +417,6 @@ void main()
     // L152: if h.opt:
     //           print("some")
     Bag* tested152_7 = h->opt();  SNK_KEEP(tested152_7); SNK_CHECK(152);
-    // L152: h.opt:
     bool and_1 = tested152_7 != none;
     if (and_1) {
         Int tmp_1 = py::len_result(tested152_7->snk_u_ZuZulen_Zu());
@@ -434,7 +431,6 @@ void main()
     h->maybe = py::init(py::make<Bag>(), list<Int>());  SNK_GC();
     // L155: print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
     Bag* tested155_20 = h->opt();  SNK_KEEP(tested155_20); SNK_CHECK(155);
-    // L155: h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
     bool and_2 = tested155_20 != none;
     if (and_2) {
         Int tmp_2 = py::len_result(tested155_20->snk_u_ZuZulen_Zu());
@@ -446,7 +442,6 @@ void main()
     str snk_u = test_answer155_20 ? "some" : "none";  SNK_KEEP(snk_u);
     Bag* tested155_44 = special_methods_aug::get(py::init(py::make<Bag>(), list<Int>{1}));
             SNK_KEEP(tested155_44); SNK_CHECK(155);
-    // L155: get(Bag([1]))), bool(get(None)))
     bool and_3 = tested155_44 != none;
     if (and_3) {
         Int tmp_3 = py::len_result(tested155_44->snk_u_ZuZulen_Zu());
@@ -456,7 +451,6 @@ void main()
             SNK_DROP(tested155_44);
     bool test_answer155_44 = and_3;
     Bag* tested155_65 = special_methods_aug::get(nullptr);  SNK_KEEP(tested155_65); SNK_CHECK(155);
-    // L155: get(None)))
     bool and_4 = tested155_65 != none;
     if (and_4) {
         Int tmp_4 = py::len_result(tested155_65->snk_u_ZuZulen_Zu());
@@ -474,7 +468,6 @@ void main()
                 py::init(py::make<Bag>(), list<Int>{1, 1}.slice(n,
                 py::int_constant<std::int64_t{9223372036854775807}>())));
                 SNK_KEEP(tested157_10); SNK_CHECK(157);
-        // L157: get(Bag([1, 1][n:])):
         bool and_5 = tested157_10 != none;
         if (and_5) {
             Int tmp_5 = py::len_result(tested157_10->snk_u_ZuZulen_Zu());  SNK_CHECK(157);

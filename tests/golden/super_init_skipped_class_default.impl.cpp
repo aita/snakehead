@@ -157,7 +157,7 @@ SNK_SMALL str what(Pair* p)
     SNK_DEF("what", 33, str);
 
     str yy;
-    // L35: Pair(1, yy):
+    // L35: Pair(1, yy)
     bool and_1 = py::field_is_set(p, &Pair::fields_set_, 0);
     if (and_1) {
         SNK_REQUIRE(py::field_set_ok(p, &Pair::fields_set_, 0, "x"), 35);
@@ -167,12 +167,11 @@ SNK_SMALL str what(Pair* p)
         and_1 = py::field_is_readable(p, &Pair::fields_set_, 1, 1);
     }
     if (and_1) {
-        // L35: yy):
         SNK_REQUIRE(py::field_readable_ok(p, &Pair::fields_set_, 1, 1, "y"), 35);
         yy = py::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
         return "one, y=" + yy;
     } else if (py::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
-        // L37: yy):
+        // L37: yy
         SNK_REQUIRE(py::field_readable_ok(p, &Pair::fields_set_, 1, 1, "y"), 37);
         yy = py::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
         return "y=" + yy;

@@ -98,7 +98,6 @@ Any row(Int n)
 
     // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
     list<Any> comp;
-    // L49: [i * i if i % 2 else str(i) for i in range(n)])
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -113,7 +112,6 @@ Any row(Int n)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(49);
-            // L49: [i * i if i % 2 else str(i) for i in range(n)])
             Any value_1;  SNK_KEEP(value_1);
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
                 value_1 = py::box(i_big_1 * i_big_1);  SNK_KEEP(value_1);

@@ -34,7 +34,7 @@ SNK_SMALL Any Q::_make(Any iterable)
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L8: NamedTuple):
+    // L8: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
@@ -82,7 +82,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L29: q._replace(1, a=2))
+    // L29: q._replace(1, a=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "_replace/a",
             {q->value, py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     return tmp_1;
@@ -92,7 +92,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L30: setattr(f, "nope", 1))
+    // L30: setattr(f, "nope", 1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
             {f->value, py::box(str("nope")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     return tmp_1;
@@ -102,7 +102,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L31: setattr(q, "nope", 1))
+    // L31: setattr(q, "nope", 1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
             {q->value, py::box(str("nope")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     return tmp_1;
@@ -129,7 +129,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 45, Any);
 
     static constinit const py::dyn::Site site_fields_1{"_fields"};  SNK_ROOTS((Any) tmp_1);
-    // L45: mk._fields)
+    // L45: mk._fields
     Any tmp_1 = py::dyn::getattr(site_fields_1, mk->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     return tmp_1;
 }
@@ -144,7 +144,7 @@ Any lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 47, Any);
 
     static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
-    // L47: mk._make([1, "c"]))
+    // L47: mk._make([1, "c"])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk->value,
             {py::box(list<Any>{py::box(Int(1)), py::box(str("c"))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
@@ -155,7 +155,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) _make_1);
 
-    // L48: Q._make([1, "c"]))
+    // L48: Q._make([1, "c"])
     Any _make_1 = py::class_object<Q>()->_make(
             py::box(list<Any>{py::box(Int(1)), py::box(str("c"))}));
             SNK_KEEP(_make_1); SNK_CHECK_GC(48);
@@ -167,7 +167,7 @@ Any lambda_closure_9::operator()()
     SNK_DEF("<lambda>", 49, Any);
 
     static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
-    // L49: mk._make([1]))
+    // L49: mk._make([1])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk->value, {py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
     return tmp_1;
@@ -178,7 +178,7 @@ Any lambda_closure_10::operator()()
     SNK_DEF("<lambda>", 50, Any);
 
     static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
-    // L50: mk._make([1, 2, 3]))
+    // L50: mk._make([1, 2, 3])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk->value,
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
@@ -189,7 +189,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) _make_1, (Any) tmp_1);
 
-    // L51: Q._make((5, "z"))._replace(a=6))
+    // L51: Q._make((5, "z"))._replace(a=6)
     Any _make_1 = py::class_object<Q>()->_make(
             py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(str("z"))}));
             SNK_KEEP(_make_1); SNK_CHECK_GC(51);

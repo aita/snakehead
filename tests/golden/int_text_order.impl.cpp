@@ -86,7 +86,6 @@ str f(Int k, Int n, Int z)
     if (k == 5) {
         // L26: return "{}{}".format(n, bad())
         Int arg1 = int_text_order::bad();  SNK_KEEP(arg1); SNK_CHECK_GC(26);
-        // L26: "{}{}".format(n, bad())
         str value_6 = py::format(n, arg1);  SNK_KEEP(value_6); SNK_CHECK_GC(26);
         str formatted = value_6;  SNK_DROP(value_6);
         return formatted;

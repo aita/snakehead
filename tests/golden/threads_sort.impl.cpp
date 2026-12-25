@@ -259,7 +259,6 @@ void own(Shelf* shelf, Int rounds)
             for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(54);
                 const std::int64_t i_end_2 = py::range_block_end(i, 40, 1);
                 for (; i < i_end_2; i++) {  SNK_GC();
-                    // L54: [Item(i) for i in range(40)]
                     Item* item_1 = py::init_rooted(py::make<Item>(), py::small(i));  SNK_CHECK(54);
                     comp.append(item_1);
                 }
@@ -346,7 +345,6 @@ void main()
     for (std::int64_t ZuZu66_10 = 0; ZuZu66_10 < 2; ) {  SNK_GC_POLL(66);
         const std::int64_t ZuZu66_10_end_1 = py::range_block_end(ZuZu66_10, 2, 1);
         for (; ZuZu66_10 < ZuZu66_10_end_1; ZuZu66_10++) {  SNK_GC();
-            // L66: [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
             fn<void()> _call4_1 =
                     ::snk::threading::_call4<list<Item*>, Int, ::snk::threading::Lock*, list<Int>>(
                     threads_sort::reads, py::load(shelf->items), 60, lock, out_);
@@ -374,7 +372,6 @@ void main()
     {
         auto held = py::load(shelf->items);  SNK_KEEP(held);
         for (Item* x : held) {  SNK_KEEP(x); SNK_GC_POLL(71);
-            // L71: all(x.word == f"w{x.n}" for x in shelf.items))
             str tmp_1 = py::load(x->word);  SNK_KEEP(tmp_1);
             str value_1 = py::format("w", py::load(x->n));  SNK_CHECK(71);
             if (!(tmp_1 == value_1)) {
@@ -412,7 +409,6 @@ void main()
     bool comp_5 = true;
     const bool last_own_1 = last.unshared();
     for (Item* x_2 : last.each_asked(last_own_1)) {  SNK_KEEP(x_2); SNK_GC_POLL(80);
-        // L80: all(x.word == f"w{x.n}" for x in last))
         str tmp_2 = py::load(x_2->word);  SNK_KEEP(tmp_2);
         str value_2 = py::format("w", py::load(x_2->n));  SNK_CHECK(80);
         if (!(tmp_2 == value_2)) {

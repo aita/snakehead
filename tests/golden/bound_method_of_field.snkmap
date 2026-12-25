@@ -22,23 +22,23 @@ f 34 43 13 ask
 58 29 def count(self, xs: list[int]) -> int:
 62 30 ask = self.inner.ask
 64 31 return len([x for x in xs if ask(x)])
-f 59 73 29 count
-76 33 def test(self) -> Callable[[int], bool]:
-80 34 return self.inner.ask
-f 77 81 33 test
-84 38 def __init__(self, outer: Outer) -> None:
-86 39 self.outer = outer
-90 42 def main() -> None:
-108 43 for inner in (Inner(2), Quiet(2)):
-113 44 around = Around(Outer(inner))
-116 45 print(around.outer.count([1, 3, 4, 3]))
-118 46 ask = around.outer.inner.ask
-120 48 around.outer.inner = Inner(100)
-123 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-131 50 inners = [Inner(0), Quiet(0)]
-135 51 named = {"a": Inner(1)}
-139 52 of_item, of_value = inners[1].ask, named["a"].ask
-148 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-f 91 162 42 main
-165 56 main()
-f 166 170 1 <module>
+f 59 72 29 count
+75 33 def test(self) -> Callable[[int], bool]:
+79 34 return self.inner.ask
+f 76 80 33 test
+83 38 def __init__(self, outer: Outer) -> None:
+85 39 self.outer = outer
+89 42 def main() -> None:
+107 43 for inner in (Inner(2), Quiet(2)):
+112 44 around = Around(Outer(inner))
+115 45 print(around.outer.count([1, 3, 4, 3]))
+117 46 ask = around.outer.inner.ask
+119 48 around.outer.inner = Inner(100)
+122 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
+130 50 inners = [Inner(0), Quiet(0)]
+134 51 named = {"a": Inner(1)}
+138 52 of_item, of_value = inners[1].ask, named["a"].ask
+147 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
+f 90 160 42 main
+163 56 main()
+f 164 168 1 <module>

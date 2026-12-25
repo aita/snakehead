@@ -84,10 +84,10 @@ f 307 315 81 wrapper
 342 90 nothing()
 343 91 g = inc
 345 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 319 366 86 main
-369 5 import functools
-373 60 @add(10, m=2)
-375 71 @shout("!")
-377 95 main()
-f 370 378 1 <module>
-382 5 import functools
+f 319 364 86 main
+367 5 import functools
+371 60 @add(10, m=2)
+373 71 @shout("!")
+375 95 main()
+f 368 376 1 <module>
+380 5 import functools

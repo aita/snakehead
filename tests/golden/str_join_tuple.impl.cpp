@@ -32,7 +32,6 @@ str listed(str first, tuple_of<str> rest)
     str tmp_2 = str("").join(list<str>{"<", first, ">"});  SNK_KEEP(tmp_2); SNK_GC();
     str tmp_3 = str("-").join(list<str>{first});  SNK_KEEP(tmp_3); SNK_DROP(first); SNK_GC();
     list<str> part_display;  SNK_KEEP(part_display);
-    // L5: (*rest, "z"))
     list<str> comp;  SNK_KEEP(comp);
     for (str elt : rest) {  SNK_KEEP(elt); SNK_GC_POLL(5);
         comp.append(elt);

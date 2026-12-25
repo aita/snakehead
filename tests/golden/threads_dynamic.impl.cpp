@@ -173,8 +173,6 @@ void main()
     {
         auto held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(52);
-            // L52: [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read,
-            //         args=(b, bad)) for _ in range(2)]
             fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_dynamic::write, b, w);
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
@@ -187,7 +185,6 @@ void main()
     for (std::int64_t ZuZu52_63 = 0; ZuZu52_63 < 2; ) {  SNK_GC_POLL(52);
         const std::int64_t ZuZu52_63_end_1 = py::range_block_end(ZuZu52_63, 2, 1);
         for (; ZuZu52_63 < ZuZu52_63_end_1; ZuZu52_63++) {  SNK_GC();
-            // L52: [Thread(target=read, args=(b, bad)) for _ in range(2)]
             fn<void()> _call2_2 = ::snk::threading::_call2<Box*, list<str>>(threads_dynamic::read,
                     b, bad);  SNK_KEEP(_call2_2);
             ::snk::threading::Thread* thread_2 =

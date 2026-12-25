@@ -69,7 +69,7 @@ Int lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 17, Int);
 
-    // L17: base + y)
+    // L17: base + y
     Int tmp_1 = base->value;
     Int tmp_2 = py::free_var(y->value, snk_h_bound_y->value, "y");  SNK_CHECK(17);
     return tmp_1 + tmp_2;
@@ -143,7 +143,7 @@ Int lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 37, Int);
 
-    // L37: k + m + base)
+    // L37: k + m + base
     Int tmp_1 = k->value;
     Int tmp_2 = py::free_var(m->value, snk_h_bound_m->value, "m");  SNK_CHECK(37);
     return py::own::add<1>(tmp_1 + tmp_2, base);
@@ -380,7 +380,7 @@ Int lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 103, Int);
 
-    // L103: k + m)
+    // L103: k + m
     Int tmp_1 = k->value;
     Int tmp_2 = py::free_var(m->value, snk_h_bound_m->value, "m");  SNK_CHECK(103);
     return tmp_1 + tmp_2;

@@ -17,10 +17,10 @@ g 38
 64 23 p = P(3, 4)
 66 25 def change() -> int:
 69 30 return replace(p, x=change())
-f 58 77 22 local
-80 33 def main() -> None:
-89 34 print(replace(origin, x=move()), origin, local())
-f 81 101 33 main
-104 13 origin = P(1, 2)
-130 33 def main() -> None:
-135 38 main()
+f 58 76 22 local
+79 33 def main() -> None:
+88 34 print(replace(origin, x=move()), origin, local())
+f 80 99 33 main
+102 13 origin = P(1, 2)
+128 33 def main() -> None:
+133 38 main()

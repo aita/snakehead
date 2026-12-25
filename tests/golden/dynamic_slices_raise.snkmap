@@ -57,9 +57,9 @@ g 201
 202 53 for f in (s1, s2, s3, s4):
 g 209
 210 53 for f in (s1, s2, s3, s4):
-225 54 for v in (g, Bad, Bad2):
-g 229
-230 54 for v in (g, Bad, Bad2):
-242 55 tries(f, [1, 2, 3, 4], v())
-f 167 252 1 <module>
-256 0 
+224 54 for v in (g, Bad, Bad2):
+g 228
+229 54 for v in (g, Bad, Bad2):
+240 55 tries(f, [1, 2, 3, 4], v())
+f 167 250 1 <module>
+254 0 

@@ -136,7 +136,6 @@ void orders()
     for (std::int64_t ZuZu45_10 = 0; ZuZu45_10 < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_10_end_1 = py::range_block_end(ZuZu45_10, 3, 1);
         for (; ZuZu45_10 < ZuZu45_10_end_1; ZuZu45_10++) {  SNK_GC();
-            // L45: [lifo.get() for _ in range(3)])
             str get_1 = lifo->get(true, Optional<double>{py::nothing});  SNK_CHECK(45);
             comp.append(get_1);
         }
@@ -148,7 +147,6 @@ void orders()
     for (std::int64_t ZuZu46_10 = 0; ZuZu46_10 < 3; ) {  SNK_GC_POLL(46);
         const std::int64_t ZuZu46_10_end_1 = py::range_block_end(ZuZu46_10, 3, 1);
         for (; ZuZu46_10 < ZuZu46_10_end_1; ZuZu46_10++) {  SNK_GC();
-            // L46: [simple.get() for _ in range(3)], simple.empty(), simple.qsize())
             double get_2 = simple->get(true, Optional<double>{py::nothing});  SNK_CHECK(46);
             comp_2.append(get_2);
         }
@@ -272,7 +270,6 @@ void threads()
     for (std::int64_t ZuZu99_31 = 0; ZuZu99_31 < 200; ) {  SNK_GC_POLL(99);
         const std::int64_t ZuZu99_31_end_1 = py::range_block_end(ZuZu99_31, 200, 1);
         for (; ZuZu99_31 < ZuZu99_31_end_1; ZuZu99_31++) {  SNK_GC();
-            // L99: results.get() for _ in range(200)]))
             Int get_1 = py::load_global(std_queue::results)->get(true,
                     Optional<double>{py::nothing});  SNK_CHECK(99);
             sum_of_comp += get_1;  SNK_KEEP(sum_of_comp);

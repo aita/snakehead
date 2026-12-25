@@ -1601,77 +1601,77 @@ l 6202 6203
 6359 1798 return seen
 6363 1801 def _shown_line_ends(seen: int) -> str | None:
 6367 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6379 1803 if not found:
-6380 1804 return None
-6382 1805 if len(found) > 1:
-6385 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6391 1808 return found[0]
-6395 1811 def _check_newline(newline: str | None) -> None:
-6399 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6402 1813 raise ValueError(f"illegal newline value: {newline}")
-6409 2479 def _write_output(which: int, data: bytes, /) -> int:
-6415 2485 def _flush_output(which: int, /) -> int: ...
-6422 2489 def _output_lines(which: int, on: bool, /) -> None:
-6428 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-6434 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6436 2597 if "+" in mode:
-6437 2598 try:
-6439 2599 return BufferedRandom(raw, size)
-l 6438 6443
-6445 2601 raw.close()   # (a pipe: not seekable)
-6447 2602 raise
-l 6444 6448
-6449 2598 try:
-6453 2603 if "r" in mode:
-6455 2604 return BufferedReader(raw, size)
-6460 2605 return BufferedWriter(raw, size)
-6473 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-6481 2624 for i, c in enumerate(mode):
-6492 2625 if c not in "rwxabt+" or c in mode[:i]:
-6494 2626 raise ValueError(f"invalid mode: {mode!r}")
-6499 2627 binary = "b" in mode
-6500 2628 if binary and "t" in mode:
-6502 2629 raise ValueError("can't have text and binary mode at once")
-6507 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-6518 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-6521 2632 if binary and encoding is not None:
-6523 2633 raise ValueError("binary mode doesn't take an encoding argument")
-6526 2634 if binary and errors is not None:
-6528 2635 raise ValueError("binary mode doesn't take an errors argument")
-6531 2636 if binary and newline is not None:
-6533 2637 raise ValueError("binary mode doesn't take a newline argument")
-6536 2638 if buffering == 0 and not binary:
-6538 2639 raise ValueError("can't have unbuffered text I/O")
-6541 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-6543 2641 if buffering == 0:
-6544 2642 return raw
-6547 2643 if not binary:
-6549 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6560 2645 try:
-6563 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6561 6569
-6570 2648 raw.close()
-6572 2649 raise
-l 6570 6573
-6574 2650 f.mode = mode
-6575 2651 return f
-6579 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6581 2653 if "+" in mode:
-6583 2654 return BufferedRandom(raw, size)
-6588 2655 if "r" in mode:
-6590 2656 return BufferedReader(raw, size)
-6596 2657 return BufferedWriter(raw, size)
-6606 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6615 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6645 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6655 2710 if closefd and isinstance(file, str):
-6657 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6664 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6671 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6673 2528 _stdin: TextIOWrapper | None = None
-6674 2529 _stdout: TextIOWrapper | None = None
-6675 2530 _stderr: TextIOWrapper | None = None
-6680 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6380 1803 if not found:
+6381 1804 return None
+6383 1805 if len(found) > 1:
+6386 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6392 1808 return found[0]
+6396 1811 def _check_newline(newline: str | None) -> None:
+6400 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6403 1813 raise ValueError(f"illegal newline value: {newline}")
+6410 2479 def _write_output(which: int, data: bytes, /) -> int:
+6416 2485 def _flush_output(which: int, /) -> int: ...
+6423 2489 def _output_lines(which: int, on: bool, /) -> None:
+6429 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+6435 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6437 2597 if "+" in mode:
+6438 2598 try:
+6440 2599 return BufferedRandom(raw, size)
+l 6439 6444
+6446 2601 raw.close()   # (a pipe: not seekable)
+6448 2602 raise
+l 6445 6449
+6450 2598 try:
+6454 2603 if "r" in mode:
+6456 2604 return BufferedReader(raw, size)
+6461 2605 return BufferedWriter(raw, size)
+6474 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+6482 2624 for i, c in enumerate(mode):
+6493 2625 if c not in "rwxabt+" or c in mode[:i]:
+6495 2626 raise ValueError(f"invalid mode: {mode!r}")
+6500 2627 binary = "b" in mode
+6501 2628 if binary and "t" in mode:
+6503 2629 raise ValueError("can't have text and binary mode at once")
+6508 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+6519 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+6522 2632 if binary and encoding is not None:
+6524 2633 raise ValueError("binary mode doesn't take an encoding argument")
+6527 2634 if binary and errors is not None:
+6529 2635 raise ValueError("binary mode doesn't take an errors argument")
+6532 2636 if binary and newline is not None:
+6534 2637 raise ValueError("binary mode doesn't take a newline argument")
+6537 2638 if buffering == 0 and not binary:
+6539 2639 raise ValueError("can't have unbuffered text I/O")
+6542 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+6544 2641 if buffering == 0:
+6545 2642 return raw
+6548 2643 if not binary:
+6550 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6561 2645 try:
+6564 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6562 6570
+6571 2648 raw.close()
+6573 2649 raise
+l 6571 6574
+6575 2650 f.mode = mode
+6576 2651 return f
+6580 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6582 2653 if "+" in mode:
+6584 2654 return BufferedRandom(raw, size)
+6589 2655 if "r" in mode:
+6591 2656 return BufferedReader(raw, size)
+6597 2657 return BufferedWriter(raw, size)
+6607 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6616 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+6646 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6656 2710 if closefd and isinstance(file, str):
+6658 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6665 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6672 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6674 2528 _stdin: TextIOWrapper | None = None
+6675 2529 _stdout: TextIOWrapper | None = None
+6676 2530 _stderr: TextIOWrapper | None = None
+6681 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1580 21 EPERM = lib.sys_errno(0)
@@ -1849,56 +1849,56 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1938 214 del self[key]
 1939 215 return value
 1943 217 def update(self, other: dict[str, str]) -> None:
-1949 218 for key, value in other.items():
-1953 219 self[key] = value
-1956 218 for key, value in other.items():
-1961 32 def getcwd() -> str:
-1965 34 n = lib.sys_getcwd()
-1967 35 if n < 0:
-1969 36 raise os_error(n)
-1973 37 return decode_name(taken(n))
-1983 77 def _seconds(ns: int) -> float:
-1988 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1994 81 def _stat(path: str, follow: int) -> stat_result:
-1998 82 name = encode_path(path)
-1999 83 r = lib.sys_stat(name, follow)
-2002 84 while r == EINTR:
-2003 85 check_signals()
-2004 86 r = lib.sys_stat(name, follow)
-2009 87 if r < 0:
-2011 88 raise path_error(r, path)
-2015 89 return stat_result()
-2033 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2038 103 if isinstance(path, int):
-2039 104 r = lib.sys_fstat(path)
-2042 105 if r < 0:
-2044 106 raise os_error(r)
-2048 107 return stat_result()
-2052 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2064 116 def lstat(path: StrPath) -> stat_result:
-2069 122 return _stat(fspath(path), 0)
-2076 125 def readlink(path: StrPath) -> str:
-2080 127 name = fspath(path)
-2083 128 n = lib.sys_readlink(encode_path(name))
-2089 129 if n < 0:
-2091 130 raise path_error(n, name)
-2096 131 return decode_name(taken(n))
-2106 222 def put(name: str, value: str) -> None:
-2111 223 if not name or "=" in name:
-2113 224 raise ValueError("illegal environment variable name")
-2117 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2125 226 if r < 0:
-2127 227 raise os_error(r)
-2133 230 def remove(name: str) -> None:
-2139 231 none = b""
-2141 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2147 233 if r < 0:
-2149 234 raise os_error(r)
-2159 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2164 19 on_windows: bool = lib.sys_is_windows() != 0
-2168 29 ALLOW_MISSING = AllowMissing()
-2171 237 environ = Environ()
-2177 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1950 218 for key, value in other.items():
+1954 219 self[key] = value
+1957 218 for key, value in other.items():
+1962 32 def getcwd() -> str:
+1966 34 n = lib.sys_getcwd()
+1968 35 if n < 0:
+1970 36 raise os_error(n)
+1974 37 return decode_name(taken(n))
+1984 77 def _seconds(ns: int) -> float:
+1989 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1995 81 def _stat(path: str, follow: int) -> stat_result:
+1999 82 name = encode_path(path)
+2000 83 r = lib.sys_stat(name, follow)
+2003 84 while r == EINTR:
+2004 85 check_signals()
+2005 86 r = lib.sys_stat(name, follow)
+2010 87 if r < 0:
+2012 88 raise path_error(r, path)
+2016 89 return stat_result()
+2034 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2039 103 if isinstance(path, int):
+2040 104 r = lib.sys_fstat(path)
+2043 105 if r < 0:
+2045 106 raise os_error(r)
+2049 107 return stat_result()
+2053 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2065 116 def lstat(path: StrPath) -> stat_result:
+2070 122 return _stat(fspath(path), 0)
+2077 125 def readlink(path: StrPath) -> str:
+2081 127 name = fspath(path)
+2084 128 n = lib.sys_readlink(encode_path(name))
+2090 129 if n < 0:
+2092 130 raise path_error(n, name)
+2097 131 return decode_name(taken(n))
+2107 222 def put(name: str, value: str) -> None:
+2112 223 if not name or "=" in name:
+2114 224 raise ValueError("illegal environment variable name")
+2118 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2126 226 if r < 0:
+2128 227 raise os_error(r)
+2134 230 def remove(name: str) -> None:
+2140 231 none = b""
+2142 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2148 233 if r < 0:
+2150 234 raise os_error(r)
+2160 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2165 19 on_windows: bool = lib.sys_is_windows() != 0
+2169 29 ALLOW_MISSING = AllowMissing()
+2172 237 environ = Environ()
+2178 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1586 37 def normcase(s: StrPath) -> str:
@@ -2338,30 +2338,30 @@ f 34 38 14 shown
 64 23 with open(ROOT + "/file", "w") as f:
 76 24 f.write("x")
 l 74 77
-78 25 for target, link in LINKS:
-82 26 os.symlink(target, ROOT + "/" + link)
-89 27 os.symlink(os.path.abspath(ROOT + "/dir"), ROOT + "/whole")
-95 28 base = os.path.realpath(ROOT)
-100 29 for p in PATHS + ["whole/deep"]:
-104 30 print(repr(p), shown(os.path.realpath(ROOT + "/" + p), base))
-112 31 try:
-115 32 print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
-l 113 122
-125 34 print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
-l 123 136
-137 35 try:
-140 36 print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
-l 138 148
-151 38 print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
-l 149 162
-166 39 shutil.rmtree(ROOT)
-f 42 168 18 main
-171 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
-178 3 import os
-179 4 import shutil
-181 7 ROOT = "build/os_realpath.tmp"
-182 8 LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"),
-198 10 PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/",
-225 42 main()
-f 172 226 1 <module>
-230 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
+79 25 for target, link in LINKS:
+83 26 os.symlink(target, ROOT + "/" + link)
+90 27 os.symlink(os.path.abspath(ROOT + "/dir"), ROOT + "/whole")
+96 28 base = os.path.realpath(ROOT)
+101 29 for p in PATHS + ["whole/deep"]:
+105 30 print(repr(p), shown(os.path.realpath(ROOT + "/" + p), base))
+113 31 try:
+116 32 print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
+l 114 123
+126 34 print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+l 124 137
+138 35 try:
+141 36 print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
+l 139 149
+152 38 print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+l 150 163
+167 39 shutil.rmtree(ROOT)
+f 42 169 18 main
+172 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""
+179 3 import os
+180 4 import shutil
+182 7 ROOT = "build/os_realpath.tmp"
+183 8 LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"),
+199 10 PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/",
+226 42 main()
+f 173 227 1 <module>
+231 1 """os.path.realpath() with strict= of each kind, on a system with symbolic links."""

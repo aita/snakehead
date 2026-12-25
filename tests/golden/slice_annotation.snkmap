@@ -57,8 +57,8 @@ f 36 49 8 __getitem__
 85 16 for i in range(*pair):
 93 17 print(i, end=" ")
 98 18 print([j for j in range(*(6, 0, -2))])
-f 53 152 12 main
-155 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
-159 21 main()
-f 156 160 1 <module>
-164 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+f 53 149 12 main
+152 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+156 21 main()
+f 153 157 1 <module>
+161 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""

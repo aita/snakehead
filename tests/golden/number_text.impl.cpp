@@ -230,8 +230,6 @@ void rounds()
                     return py::of_rows<list<Int>>(snk_rows_);
                 }();  SNK_KEEP(held_2);
                 for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(72);
-                    // L72: [repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323,
-                    //         324]])
                     double tmp_1 = py::round_float_digits(x, n);  SNK_CHECK(72);
                     comp.append(py::to_str(tmp_1));
                 }

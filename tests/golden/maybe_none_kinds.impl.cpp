@@ -302,7 +302,6 @@ void run(Int k)
     } SNK_END_TRY
     // L96: if boolean(k):
     //          print("true")
-    // L96: boolean(k):
     Optional<bool> boolean_1 = maybe_none_kinds::boolean(k);  SNK_CHECK(96);
     Optional<bool> tested96_7 = boolean_1;  SNK_KEEP(tested96_7);
     bool test_answer96_7 = py::truthy(tested96_7);  SNK_DROP(tested96_7); SNK_GC();
@@ -347,7 +346,6 @@ void run(Int k)
     Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
     list<Optional<str>> comp;  SNK_KEEP(comp);
     Optional<str> y;  SNK_KEEP(y);
-    // L106: [y for y in map(text, [0, 1, k])])
     Iterator<Optional<str>>* tmp_7 =
             py::map_iter(maybe_none_kinds::text, py::iter_list(list<Int>{0, 1, k}));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(106);

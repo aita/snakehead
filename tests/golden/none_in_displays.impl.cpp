@@ -52,6 +52,7 @@ void main()
             (list<std::pair<str, Shape*>>) shapes, (list<std::pair<str, Int>>) comp_2,
             (py::shadow::ErasedWide) held_4);
 
+    // L23: for name, height in [("ann", 1.5), ("bob", None), ("eve", 2.25)]:
     {
         auto&& held = list<std::pair<str, Optional<double>>>{
                 std::pair<str, Optional<double>>{"ann", Optional<double>{py::some, 1.5}},

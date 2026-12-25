@@ -476,7 +476,6 @@ void more()
     // L109: print(ints(len(LOG), len([x for x in s_of(a, b)]), len(LOG)))
     Int a_2 = py::len(runtime_calls_order::LOG);  SNK_KEEP(a_2);
     std::int64_t len_of_comp = 0;
-    // L109: [x for x in s_of(a, b)]), len(LOG)))
     list<Int> s_of_1 = runtime_calls_order::s_of(a, b);  SNK_KEEP(s_of_1); SNK_CHECK(109);
     for (Int x : s_of_1) {  SNK_GC_POLL(109);
         len_of_comp += 1;

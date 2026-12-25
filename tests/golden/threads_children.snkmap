@@ -1422,49 +1422,49 @@ l 5930 5931
 6089 1798 return seen
 6093 1801 def _shown_line_ends(seen: int) -> str | None:
 6097 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6110 1803 if not found:
-6111 1804 return None
-6115 1805 if len(found) > 1:
-6118 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6125 1808 return found[0]
-6131 1811 def _check_newline(newline: str | None) -> None:
-6135 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6138 1813 raise ValueError(f"illegal newline value: {newline}")
-6145 2479 def _write_output(which: int, data: bytes, /) -> int:
-6151 2485 def _flush_output(which: int, /) -> int: ...
-6158 2489 def _output_lines(which: int, on: bool, /) -> None:
-6169 2533 def _sys_stdin() -> TextIOWrapper:
-6173 2536 made = _stdin
-6174 2537 if made is not None:
-6175 2538 return made
-6179 2539 raw = FileIO(0, "r", closefd=False)
-6182 2540 raw._name = "<stdin>"
-6185 2542 f = TextIOWrapper(BufferedReader(raw), newline=None if lib.sys_is_windows() else "\n")
-6194 2543 f.mode = "r"
-6195 2544 _stdin = f
-6196 2545 return f
-6201 2548 def _sys_stdout() -> TextIOWrapper:
-6205 2551 made = _stdout
-6206 2552 if made is not None:
-6207 2553 return made
-6210 2554 f = TextIOWrapper(_Standard(1))
-6214 2555 f.mode = "w"
-6216 2556 f.line_buffering = f.isatty()
-6218 2557 _stdout = f
-6219 2558 return f
-6231 2573 def input(prompt: str = "", /) -> str:
-6237 2583 out = _sys_stdout()
-6238 2584 out.write(prompt)
-6239 2585 out.flush()
-6241 2586 line = _sys_stdin().readline()
-6243 2587 if not line:
-6245 2588 raise EOFError("EOF when reading a line")
-6247 2589 return line[:-1] if line.endswith("\n") else line
-6251 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6253 2528 _stdin: TextIOWrapper | None = None
-6254 2529 _stdout: TextIOWrapper | None = None
-6255 2530 _stderr: TextIOWrapper | None = None
-6260 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6111 1803 if not found:
+6112 1804 return None
+6116 1805 if len(found) > 1:
+6119 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6126 1808 return found[0]
+6132 1811 def _check_newline(newline: str | None) -> None:
+6136 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6139 1813 raise ValueError(f"illegal newline value: {newline}")
+6146 2479 def _write_output(which: int, data: bytes, /) -> int:
+6152 2485 def _flush_output(which: int, /) -> int: ...
+6159 2489 def _output_lines(which: int, on: bool, /) -> None:
+6170 2533 def _sys_stdin() -> TextIOWrapper:
+6174 2536 made = _stdin
+6175 2537 if made is not None:
+6176 2538 return made
+6180 2539 raw = FileIO(0, "r", closefd=False)
+6183 2540 raw._name = "<stdin>"
+6186 2542 f = TextIOWrapper(BufferedReader(raw), newline=None if lib.sys_is_windows() else "\n")
+6195 2543 f.mode = "r"
+6196 2544 _stdin = f
+6197 2545 return f
+6202 2548 def _sys_stdout() -> TextIOWrapper:
+6206 2551 made = _stdout
+6207 2552 if made is not None:
+6208 2553 return made
+6211 2554 f = TextIOWrapper(_Standard(1))
+6215 2555 f.mode = "w"
+6217 2556 f.line_buffering = f.isatty()
+6219 2557 _stdout = f
+6220 2558 return f
+6232 2573 def input(prompt: str = "", /) -> str:
+6238 2583 out = _sys_stdout()
+6239 2584 out.write(prompt)
+6240 2585 out.flush()
+6242 2586 line = _sys_stdin().readline()
+6244 2587 if not line:
+6246 2588 raise EOFError("EOF when reading a line")
+6248 2589 return line[:-1] if line.endswith("\n") else line
+6252 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6254 2528 _stdin: TextIOWrapper | None = None
+6255 2529 _stdout: TextIOWrapper | None = None
+6256 2530 _stderr: TextIOWrapper | None = None
+6261 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1635,25 +1635,25 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1876 214 del self[key]
 1877 215 return value
 1881 217 def update(self, other: dict[str, str]) -> None:
-1887 218 for key, value in other.items():
-1891 219 self[key] = value
-1894 218 for key, value in other.items():
-1902 222 def put(name: str, value: str) -> None:
-1907 223 if not name or "=" in name:
-1909 224 raise ValueError("illegal environment variable name")
-1913 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1921 226 if r < 0:
-1923 227 raise os_error(r)
-1929 230 def remove(name: str) -> None:
-1935 231 none = b""
-1937 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1943 233 if r < 0:
-1945 234 raise os_error(r)
-1955 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1960 19 on_windows: bool = lib.sys_is_windows() != 0
-1964 29 ALLOW_MISSING = AllowMissing()
-1968 237 environ = Environ()
-1975 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1888 218 for key, value in other.items():
+1892 219 self[key] = value
+1895 218 for key, value in other.items():
+1903 222 def put(name: str, value: str) -> None:
+1908 223 if not name or "=" in name:
+1910 224 raise ValueError("illegal environment variable name")
+1914 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1922 226 if r < 0:
+1924 227 raise os_error(r)
+1930 230 def remove(name: str) -> None:
+1936 231 none = b""
+1938 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1944 233 if r < 0:
+1946 234 raise os_error(r)
+1956 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1961 19 on_windows: bool = lib.sys_is_windows() != 0
+1965 29 ALLOW_MISSING = AllowMissing()
+1969 237 environ = Environ()
+1976 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1636 51 def join(path: StrPath, *paths: StrPath) -> str:
@@ -1854,196 +1854,196 @@ file subprocess.cppm ../../stdlib/subprocess.py
 845 478 given: list[bytes] = []
 846 479 if env is not None:
 847 480 how |= _ENV
-848 481 for k, v in env.items():
-852 482 if "=" in k:
-854 483 raise ValueError("illegal environment variable name")
-858 484 given.append(encode_path(k) + b"=" + encode_path(v))
-867 481 for k, v in env.items():
-874 485 if os.path.dirname(name):
-879 486 programs = [encode_path(name)]
-882 488 programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
-900 489 directory = b""
-901 490 where = ""
-902 491 if cwd is not None:
-903 492 how |= _CWD
-904 493 where = fspath(cwd)
-907 494 directory = encode_path(where)
-910 495 if close_fds or pass_fds:
-911 496 how |= _CLOSE
-913 497 if restore_signals:
-914 498 how |= _SIGNALS
-916 499 if start_new_session:
-917 500 how |= _SESSION
-920 501 kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
-940 502 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
+849 481 for k, v in env.items():
+853 482 if "=" in k:
+855 483 raise ValueError("illegal environment variable name")
+859 484 given.append(encode_path(k) + b"=" + encode_path(v))
+868 481 for k, v in env.items():
+875 485 if os.path.dirname(name):
+880 486 programs = [encode_path(name)]
+883 488 programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
+901 489 directory = b""
+902 490 where = ""
+903 491 if cwd is not None:
+904 492 how |= _CWD
+905 493 where = fspath(cwd)
+908 494 directory = encode_path(where)
+911 495 if close_fds or pass_fds:
+912 496 how |= _CLOSE
+914 497 if restore_signals:
+915 498 how |= _SIGNALS
+917 499 if start_new_session:
+918 500 how |= _SESSION
+921 501 kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
+939 502 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
+951 503 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
+952 502 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
 953 503 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
 954 502 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
-955 503 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
-956 502 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
-968 505 if r < 0:
-969 506 step = lib.child_step()
-971 507 if step == 0:
-973 508 raise os_error(r)
-977 509 raise path_error(r, where if step == 1 else name)
-981 510 self.pid = r
-986 512 def _failed(self, pipes: _Pipes) -> None:
-991 514 for f in [self._in, self._out, self._err]:
-995 515 if f is not None:
-996 516 try:
-997 517 f.close()
-l 997 998
-l 999 999
-1003 520 pipes.close()
-1007 522 def __repr__(self) -> str:
-1013 523 shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
-1018 524 if len(shown) > 80:
-1019 525 shown = shown[:76] + "...>"
-1021 526 return shown
-1027 530 def poll(self) -> int | None:
-1031 533 if self.returncode is None:
-1032 534 code = lib.child_poll(self._record)
-1035 535 if code != _RUNS:
-1036 536 self.returncode = code
-1040 537 return self.returncode
-1044 539 def _wait(self, timeout: float | None) -> int:
-1049 540 endtime = 0.0 if timeout is None else _time() + timeout
-1050 541 while True:
-1051 542 code = self.poll()
-1052 543 if code is not None:
-1053 544 return code
-1056 545 ms = -1
-1057 546 if timeout is not None:
-1058 547 left = endtime - _time()
-1059 548 if left <= 0:
-1061 549 raise TimeoutExpired(self.args, timeout)
-1069 550 ms = int(left * 1000) + 1
-1074 551 if lib.child_sleep(self._record, ms) == EINTR:
-1078 552 check_signals()
-1086 554 def _wait_politely(self, timeout: float | None) -> None:
-1090 556 moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs, timeout)
-1092 557 self._sigint_wait_secs = 0.0   # nothing else should wait
-1093 558 try:
-1094 559 self._wait(moment)
-l 1094 1095
-l 1096 1096
-1101 563 def wait(self, timeout: float | None = None) -> int:
-1106 565 endtime = 0.0 if timeout is None else _time() + timeout
-1107 566 try:
-1109 567 return self._wait(timeout)
-l 1108 1111
-1112 569 self._wait_politely(None if timeout is None else endtime - _time())
-1115 570 raise
-l 1112 1116
-1117 566 try:
-1122 572 def send_signal(self, sig: int) -> None:
-1130 574 if self.poll() is None:
-1133 575 r = lib.child_signal(self._record, sig)
-1136 576 if r < 0:
-1138 577 raise os_error(r)
-1146 579 def terminate(self) -> None:
-1150 582 self.send_signal(15)
-1155 584 def kill(self) -> None:
-1159 587 self.send_signal(9)
-1164 589 def _leave(self, interrupted: bool) -> None:
-1170 591 if self._out is not None:
-1172 592 self._out.close()
-1176 593 if self._err is not None:
-1178 594 self._err.close()
-1182 595 try:   # Flushing a BufferedWriter may raise an error
-1183 596 if self._in is not None:
-1185 597 self._in.close()
-l 1183 1189
-1190 599 if interrupted:
-1191 601 if self._sigint_wait_secs > 0:
-1192 602 self._wait_politely(None)
-1195 605 self.wait()
-l 1190 1197
-1202 609 def _simple(self, input_given: bool, timeout: float | None) -> bool:
-1206 611 if self._communication_started and input_given:
-1208 612 raise ValueError("Cannot send input after starting communication")
-1211 613 pipes = (self._in is not None) + (self._out is not None) + (self._err is not None)
-1213 614 return timeout is None and not self._communication_started and pipes <= 1
-1217 616 def _close_in(self) -> None:
-1221 617 try:
-1222 618 if self._in is not None:
-1224 619 self._in.close()
-l 1222 1228
-l 1229 1229
-1234 623 def _exchange(self, data: bytes, timeout: float | None) -> None:
-1238 625 endtime = 0.0 if timeout is None else _time() + timeout
-1239 626 try:
-1240 627 self._all_at_once(data, timeout, endtime)
-l 1240 1241
-1242 629 self._wait_politely(None if timeout is None else endtime - _time())
-1245 630 raise
-l 1242 1246
-1247 632 self._communication_started = True
-l 1247 1248
-1249 633 try:
-1250 634 self.wait(None if timeout is None else endtime - _time())
-l 1250 1252
-1254 636 raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
-l 1253 1260
-1264 638 def _all_at_once(self, data: bytes, timeout: float | None, endtime: float) -> None:
-1271 639 if not self._communication_started:
-1279 640 if self._in is not None and not self._in.closed:
-1284 641 try:
-1286 642 self._in.flush()
-l 1285 1289
-l 1290 1290
-1291 645 if not data:
-1292 646 self._close_in()
-1296 647 self._input = data
-1299 648 while True:
-1300 649 into = -1
-1301 650 out = -1
-1302 651 err = -1
-1305 652 if self._in is not None and not self._in.closed and self._input:
-1311 653 into = self._in.fileno()
-1318 654 if self._out is not None and not self._out.closed:
-1324 655 out = self._out.fileno()
-1331 656 if self._err is not None and not self._err.closed:
-1337 657 err = self._err.fileno()
-1342 658 if into == -1 and out == -1 and err == -1:
-1343 659 return
-1345 660 ms = -1
-1346 661 if timeout is not None:
-1347 662 left = endtime - _time()
-1348 663 if left <= 0:
-1350 664 raise self._expired(timeout)
-1354 665 ms = int(left * 1000) + 1
-1357 666 ready = lib.child_ready(into, out, err, ms)
-1360 667 if ready == EINTR:
-1361 668 check_signals()
-1362 669 continue
-1364 670 if ready < 0:
-1366 671 raise os_error(ready)
-1369 672 if timeout is not None and _time() > endtime:
-1371 673 raise self._expired(timeout)
-1374 674 if ready & 1:
-1375 675 try:
-1378 676 self._input_offset += os.write(into, self._input[self._input_offset : self._input_offset + 4096])
-1383 677 if self._input_offset >= len(self._input):
-1384 678 self._close_in()
-l 1376 1386
-1387 680 self._close_in()
-l 1387 1388
-1391 681 if ready & 2:
-1392 682 part = _part(out)
-1393 683 if part:
-1394 684 self._outs.append(part)
-1395 685 elif self._out is not None:
-1397 686 self._out.close()
-1402 687 if ready & 4:
-1403 688 part = _part(err)
-1404 689 if part:
-1405 690 self._errs.append(part)
-1406 691 elif self._err is not None:
-1408 692 self._err.close()
-1418 694 def _expired(self, timeout: float) -> TimeoutExpired:
-1424 695 return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None, b"".join(self._errs) if self._errs else None)
-1463 713 class _snk_class_Popen_bytes(Popen[bytes]):
-1523 816 class _snk_class_Popen_str(Popen[str]):
+966 505 if r < 0:
+967 506 step = lib.child_step()
+969 507 if step == 0:
+971 508 raise os_error(r)
+975 509 raise path_error(r, where if step == 1 else name)
+979 510 self.pid = r
+984 512 def _failed(self, pipes: _Pipes) -> None:
+989 514 for f in [self._in, self._out, self._err]:
+993 515 if f is not None:
+994 516 try:
+995 517 f.close()
+l 995 996
+l 997 997
+1001 520 pipes.close()
+1005 522 def __repr__(self) -> str:
+1011 523 shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
+1016 524 if len(shown) > 80:
+1017 525 shown = shown[:76] + "...>"
+1019 526 return shown
+1025 530 def poll(self) -> int | None:
+1029 533 if self.returncode is None:
+1030 534 code = lib.child_poll(self._record)
+1033 535 if code != _RUNS:
+1034 536 self.returncode = code
+1038 537 return self.returncode
+1042 539 def _wait(self, timeout: float | None) -> int:
+1047 540 endtime = 0.0 if timeout is None else _time() + timeout
+1048 541 while True:
+1049 542 code = self.poll()
+1050 543 if code is not None:
+1051 544 return code
+1054 545 ms = -1
+1055 546 if timeout is not None:
+1056 547 left = endtime - _time()
+1057 548 if left <= 0:
+1059 549 raise TimeoutExpired(self.args, timeout)
+1067 550 ms = int(left * 1000) + 1
+1072 551 if lib.child_sleep(self._record, ms) == EINTR:
+1076 552 check_signals()
+1084 554 def _wait_politely(self, timeout: float | None) -> None:
+1088 556 moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs, timeout)
+1090 557 self._sigint_wait_secs = 0.0   # nothing else should wait
+1091 558 try:
+1092 559 self._wait(moment)
+l 1092 1093
+l 1094 1094
+1099 563 def wait(self, timeout: float | None = None) -> int:
+1104 565 endtime = 0.0 if timeout is None else _time() + timeout
+1105 566 try:
+1107 567 return self._wait(timeout)
+l 1106 1109
+1110 569 self._wait_politely(None if timeout is None else endtime - _time())
+1113 570 raise
+l 1110 1114
+1115 566 try:
+1120 572 def send_signal(self, sig: int) -> None:
+1128 574 if self.poll() is None:
+1131 575 r = lib.child_signal(self._record, sig)
+1134 576 if r < 0:
+1136 577 raise os_error(r)
+1144 579 def terminate(self) -> None:
+1148 582 self.send_signal(15)
+1153 584 def kill(self) -> None:
+1157 587 self.send_signal(9)
+1162 589 def _leave(self, interrupted: bool) -> None:
+1168 591 if self._out is not None:
+1170 592 self._out.close()
+1174 593 if self._err is not None:
+1176 594 self._err.close()
+1180 595 try:   # Flushing a BufferedWriter may raise an error
+1181 596 if self._in is not None:
+1183 597 self._in.close()
+l 1181 1187
+1188 599 if interrupted:
+1189 601 if self._sigint_wait_secs > 0:
+1190 602 self._wait_politely(None)
+1193 605 self.wait()
+l 1188 1195
+1200 609 def _simple(self, input_given: bool, timeout: float | None) -> bool:
+1204 611 if self._communication_started and input_given:
+1206 612 raise ValueError("Cannot send input after starting communication")
+1209 613 pipes = (self._in is not None) + (self._out is not None) + (self._err is not None)
+1211 614 return timeout is None and not self._communication_started and pipes <= 1
+1215 616 def _close_in(self) -> None:
+1219 617 try:
+1220 618 if self._in is not None:
+1222 619 self._in.close()
+l 1220 1226
+l 1227 1227
+1232 623 def _exchange(self, data: bytes, timeout: float | None) -> None:
+1236 625 endtime = 0.0 if timeout is None else _time() + timeout
+1237 626 try:
+1238 627 self._all_at_once(data, timeout, endtime)
+l 1238 1239
+1240 629 self._wait_politely(None if timeout is None else endtime - _time())
+1243 630 raise
+l 1240 1244
+1245 632 self._communication_started = True
+l 1245 1246
+1247 633 try:
+1248 634 self.wait(None if timeout is None else endtime - _time())
+l 1248 1250
+1252 636 raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
+l 1251 1258
+1262 638 def _all_at_once(self, data: bytes, timeout: float | None, endtime: float) -> None:
+1269 639 if not self._communication_started:
+1277 640 if self._in is not None and not self._in.closed:
+1282 641 try:
+1284 642 self._in.flush()
+l 1283 1287
+l 1288 1288
+1289 645 if not data:
+1290 646 self._close_in()
+1294 647 self._input = data
+1297 648 while True:
+1298 649 into = -1
+1299 650 out = -1
+1300 651 err = -1
+1303 652 if self._in is not None and not self._in.closed and self._input:
+1309 653 into = self._in.fileno()
+1316 654 if self._out is not None and not self._out.closed:
+1322 655 out = self._out.fileno()
+1329 656 if self._err is not None and not self._err.closed:
+1335 657 err = self._err.fileno()
+1340 658 if into == -1 and out == -1 and err == -1:
+1341 659 return
+1343 660 ms = -1
+1344 661 if timeout is not None:
+1345 662 left = endtime - _time()
+1346 663 if left <= 0:
+1348 664 raise self._expired(timeout)
+1352 665 ms = int(left * 1000) + 1
+1355 666 ready = lib.child_ready(into, out, err, ms)
+1358 667 if ready == EINTR:
+1359 668 check_signals()
+1360 669 continue
+1362 670 if ready < 0:
+1364 671 raise os_error(ready)
+1367 672 if timeout is not None and _time() > endtime:
+1369 673 raise self._expired(timeout)
+1372 674 if ready & 1:
+1373 675 try:
+1376 676 self._input_offset += os.write(into, self._input[self._input_offset : self._input_offset + 4096])
+1381 677 if self._input_offset >= len(self._input):
+1382 678 self._close_in()
+l 1374 1384
+1385 680 self._close_in()
+l 1385 1386
+1389 681 if ready & 2:
+1390 682 part = _part(out)
+1391 683 if part:
+1392 684 self._outs.append(part)
+1393 685 elif self._out is not None:
+1395 686 self._out.close()
+1400 687 if ready & 4:
+1401 688 part = _part(err)
+1402 689 if part:
+1403 690 self._errs.append(part)
+1404 691 elif self._err is not None:
+1406 692 self._err.close()
+1416 694 def _expired(self, timeout: float) -> TimeoutExpired:
+1422 695 return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None, b"".join(self._errs) if self._errs else None)
+1461 713 class _snk_class_Popen_bytes(Popen[bytes]):
+1521 816 class _snk_class_Popen_str(Popen[str]):
 file subprocess.impl.cpp ../../stdlib/subprocess.py
 1671 125 def __init__(self, cmd: _Command, timeout: float, output: _Output = None, stderr: _Output = None) -> None:
 1680 126 super().__init__(_argument(cmd), int(timeout) if timeout == int(timeout) else timeout)

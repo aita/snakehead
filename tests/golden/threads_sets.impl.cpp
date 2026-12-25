@@ -445,7 +445,6 @@ void main()
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(74);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L74: [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
             fn<void()> _call4_1 = ::snk::threading::_call4<Shared*, Int, Int, list<Int>>(
                     threads_sets::adds, s, py::small(k), 300, lost);  SNK_KEEP(_call4_1);
             ::snk::threading::Thread* thread_1 =

@@ -742,7 +742,7 @@ bool faulting::body_2(py::Awaitable*& out)
 
     switch (tstate_2) {
     case 0:
-        // L101: await sleep(1), await twice("f"))
+        // L101: await sleep(1)
         sleep_2 = py::host_call_allocating(mockcore::sleep, 1);
         if (py::raised()) {
             py::tb_here(&fn_, 101);
@@ -766,7 +766,7 @@ bool faulting::body_2(py::Awaitable*& out)
             return false;
         }
         awaited_1 = awaiting_2->result();
-        // L101: await twice("f"))
+        // L101: await twice("f")
         awaited_3 = py::make<tasks::twice<str>>("f");
     case 2:;
         if (py::delegate(awaited_3, out)) {
@@ -2202,7 +2202,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L211: await nap(1) + await nap(1)
+        // L211: await nap(1)
         awaited_15 = py::make<tasks::nap>(1);
     case 1:;
         if (py::delegate(awaited_15, out)) {  SNK_KEEP(out);
@@ -2245,7 +2245,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
         operand_1 = sc->log;
-        // L213: await fetch('xyz')} at {frame()}")
+        // L213: await fetch('xyz')
         fetch_1 = py::host_call_allocating(mockcore::fetch, "xyz");  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 213);  SNK_GC();
@@ -2329,7 +2329,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L216: await load_all(["q"])) == 1:
+        // L216: await load_all(["q"])
         awaited_17 = py::make<tasks::load_all>(list<str>{"q"});
     case 5:;
         if (py::delegate(awaited_17, out)) {  SNK_KEEP(out);
@@ -2359,7 +2359,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             }
         }
         while (true) {  SNK_GC(); SNK_LEAVE_POLL();
-            // L218: await sleep(1) < 12:
+            // L218: await sleep(1)
             sleep_2 = py::host_call_allocating(mockcore::sleep, 1);  SNK_LEAVE_CHECK(218);
             awaiting_3 = sleep_2;
             if (!awaiting_3->ready()) {
@@ -2436,7 +2436,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
                 SNK_GC();
-        // L227: await twice("ab"), await twice(3), frame())
+        // L227: await twice("ab")
         awaited_19 = py::make<tasks::twice<str>>("ab");
     case 9:;
         if (py::delegate(awaited_19, out)) {  SNK_KEEP(out);
@@ -2450,7 +2450,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
         awaited_7 = awaited_19->returned;
-        // L227: await twice(3), frame())
+        // L227: await twice(3)
         awaited_20 = py::make<tasks::twice<Int>>(3);
     case 10:;
         if (py::delegate(awaited_20, out)) {  SNK_KEEP(out);
@@ -2477,7 +2477,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L228: await scaled(2), await scaled(1.5), frame())
+        // L228: await scaled(2)
         awaited_21 = py::make<tasks::scaled<Int>>(2);
     case 11:;
         if (py::delegate(awaited_21, out)) {  SNK_KEEP(out);
@@ -2491,7 +2491,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
         awaited_9 = awaited_21->returned;
-        // L228: await scaled(1.5), frame())
+        // L228: await scaled(1.5)
         awaited_22 = py::make<tasks::scaled<double>>(1.5);
     case 12:;
         if (py::delegate(awaited_22, out)) {  SNK_KEEP(out);
@@ -2518,7 +2518,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L229: await tagged(2, "t"), await tagged(1.5, [0]), frame())
+        // L229: await tagged(2, "t")
         awaited_23 = py::make<tasks::tagged<Int, str>>(2, "t");
     case 13:;
         if (py::delegate(awaited_23, out)) {  SNK_KEEP(out);
@@ -2532,7 +2532,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
         awaited_11 = awaited_23->returned;
-        // L229: await tagged(1.5, [0]), frame())
+        // L229: await tagged(1.5, [0])
         awaited_24 = py::make<tasks::tagged<double, list<Int>>>(1.5, list<Int>{0});
     case 14:;
         if (py::delegate(awaited_24, out)) {  SNK_KEEP(out);
@@ -2567,7 +2567,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
         cc = counter_1;
-        // L231: await cc.double(3), await cc.double(2.5), cc.ticks, frame())
+        // L231: await cc.double(3)
         awaited_25 = cc->double_<Int>(3);  SNK_GC();
     case 15:;
         if (py::delegate(awaited_25, out)) {  SNK_KEEP(out);
@@ -2581,7 +2581,7 @@ bool scorer::snk_h_step(py::Awaitable*& out)
             return py::raised_out(this);
         }
         awaited_13 = awaited_25->returned;
-        // L231: await cc.double(2.5), cc.ticks, frame())
+        // L231: await cc.double(2.5)
         awaited_26 = cc->double_<double>(2.5);  SNK_GC();
     case 16:;
         if (py::delegate(awaited_26, out)) {  SNK_KEEP(out);

@@ -74,8 +74,8 @@ f 167 173 65 <lambda>
 259 64 print(a.shown(10))
 262 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
 269 66 print([sub(x, 6) for x in xs])
-279 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
-290 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-f 189 299 51 main
-302 71 main()
-f 303 307 1 <module>
+278 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
+289 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
+f 189 298 51 main
+301 71 main()
+f 302 306 1 <module>

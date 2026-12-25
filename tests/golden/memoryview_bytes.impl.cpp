@@ -126,7 +126,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
-    // L31: v[i])
+    // L31: v[i]
     Int _item_1 = v->_item(i->value);  SNK_CHECK(31);
     return py::box(_item_1);
 }
@@ -135,7 +135,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 35, Any);
 
-    // L35: w[4])
+    // L35: w[4]
     Int _item_1 = w->_item(4);  SNK_CHECK(35);
     return py::box(_item_1);
 }
@@ -144,7 +144,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 38, Any);  SNK_ROOTS((Int) index_1);
 
-    // L38: v.index(5))
+    // L38: v.index(5)
     Int index_1 = v->index(5, 0, Optional<Int>{py::nothing});  SNK_KEEP(index_1); SNK_CHECK_GC(38);
     return py::box(index_1);
 }
@@ -153,7 +153,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 39, Any);  SNK_ROOTS((Int) index_1);
 
-    // L39: v.index(300))
+    // L39: v.index(300)
     Int index_1 = v->index(300, 0, Optional<Int>{py::nothing});
             SNK_KEEP(index_1); SNK_CHECK_GC(39);
     return py::box(index_1);
@@ -163,7 +163,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Int) index_1);
 
-    // L40: v.index(99, 3))
+    // L40: v.index(99, 3)
     Int index_1 = v->index(99, 3, Optional<Int>{py::nothing});  SNK_KEEP(index_1); SNK_CHECK_GC(40);
     return py::box(index_1);
 }
@@ -172,7 +172,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((bytes) tobytes_1);
 
-    // L42: v.tobytes("X"))
+    // L42: v.tobytes("X")
     bytes tobytes_1 = v->tobytes(Optional<str>{py::some, "X"});
             SNK_KEEP(tobytes_1); SNK_CHECK_GC(42);
     return py::box(tobytes_1);
@@ -182,7 +182,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((str) hex_1);
 
-    // L44: v.hex("::"))
+    // L44: v.hex("::")
     str hex_1 = v->hex(Optional<str>{py::some, "::"}, 1);  SNK_KEEP(hex_1); SNK_CHECK_GC(44);
     return py::box(hex_1);
 }
@@ -191,7 +191,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((str) hex_1);
 
-    // L45: v.hex("\u00e9"))
+    // L45: v.hex("\u00e9")
     str hex_1 = v->hex(Optional<str>{py::some, "é"}, 1);  SNK_KEEP(hex_1); SNK_CHECK_GC(45);
     return py::box(hex_1);
 }
@@ -422,7 +422,6 @@ void reads()
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held_2);
         for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(43);
-            // L43: [v[:5].hex("-", n) for n in (-3, -2, -1, 0, 2, 3, 4, 5, 9)], v[:0].hex(":"))
             ::snk::snakehead_memoryview::memoryview* _part_11 =
                     v->_part(Optional<Int>{py::nothing}, Optional<Int>{py::some, 5});
                     SNK_KEEP(_part_11); SNK_CHECK(43);
@@ -458,7 +457,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Int) _hash_1);
 
-    // L57: hash(x))
+    // L57: hash(x)
     Int _hash_1 = x->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(57);
     return py::box(py::hash_result(_hash_1));
 }
@@ -468,7 +467,7 @@ Any lambda_closure_9::operator()()
     SNK_DEF("<lambda>", 58, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) toreadonly_1, (Int) _hash_1);
 
-    // L58: hash(x.toreadonly()))
+    // L58: hash(x.toreadonly())
     ::snk::snakehead_memoryview::memoryview* toreadonly_1 = x->toreadonly();
             SNK_KEEP(toreadonly_1); SNK_CHECK_GC(58);
     Int _hash_1 = toreadonly_1->hash_();  SNK_KEEP(_hash_1); SNK_DROP(toreadonly_1); SNK_CHECK(58);
@@ -641,7 +640,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((Int) result_1);
 
-    // L97: put(m, i, n))
+    // L97: put(m, i, n)
     Int result_1 = put(m->value, i->value, n->value);  SNK_KEEP(result_1); SNK_CHECK_GC(97);
     return py::box(result_1);
 }
@@ -650,7 +649,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((Int) result_1);
 
-    // L99: put_part(m, i, j, p))
+    // L99: put_part(m, i, j, p)
     Int result_1 = put_part(m->value, i->value, j->value, p->value);
             SNK_KEEP(result_1); SNK_CHECK_GC(99);
     return py::box(result_1);
@@ -1059,7 +1058,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 138, Any);
 
-    // L138: v[0])
+    // L138: v[0]
     Int _item_1 = v->_item(0);  SNK_CHECK(138);
     return py::box(_item_1);
 }
@@ -1068,7 +1067,7 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 139, Any);
 
-    // L139: len(v))
+    // L139: len(v)
     Int _len_1 = v->snk_u_ZuZulen_Zu();  SNK_CHECK(139);
     return py::box(_len_1);
 }
@@ -1077,7 +1076,7 @@ Any lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 140, Any);  SNK_ROOTS((bytes) tobytes_1);
 
-    // L140: v.tobytes())
+    // L140: v.tobytes()
     bytes tobytes_1 = v->tobytes(Optional<str>{py::some, "C"});
             SNK_KEEP(tobytes_1); SNK_CHECK_GC(140);
     return py::box(tobytes_1);
@@ -1087,7 +1086,7 @@ Any lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 141, Any);  SNK_ROOTS((list<Int>) tolist_1);
 
-    // L141: len(v.tolist()))
+    // L141: len(v.tolist())
     list<Int> tolist_1 = v->tolist();  SNK_KEEP(tolist_1); SNK_CHECK_GC(141);
     return py::box(py::len(tolist_1));
 }
@@ -1096,7 +1095,7 @@ Any lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 142, Any);  SNK_ROOTS((str) hex_1);
 
-    // L142: v.hex())
+    // L142: v.hex()
     str hex_1 = v->hex(Optional<str>{py::nothing}, 1);  SNK_KEEP(hex_1); SNK_CHECK_GC(142);
     return py::box(hex_1);
 }
@@ -1105,7 +1104,7 @@ Any lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Int) _hash_1);
 
-    // L143: hash(v))
+    // L143: hash(v)
     Int _hash_1 = v->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(143);
     return py::box(py::hash_result(_hash_1));
 }
@@ -1114,7 +1113,7 @@ Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 144, Any);
 
-    // L144: v.nbytes)
+    // L144: v.nbytes
     Int nbytes_1 = v->nbytes();  SNK_CHECK(144);
     return py::box(nbytes_1);
 }
@@ -1123,7 +1122,7 @@ Any lambda_closure_22::operator()()
 {
     SNK_DEF("<lambda>", 145, Any);
 
-    // L145: v.format)
+    // L145: v.format
     str format_1 = v->format();  SNK_CHECK(145);
     return py::box(format_1);
 }
@@ -1132,7 +1131,7 @@ Any lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 146, Any);
 
-    // L146: v.readonly)
+    // L146: v.readonly
     bool readonly_1 = v->readonly();  SNK_CHECK(146);
     return py::box(readonly_1);
 }
@@ -1141,7 +1140,7 @@ Any lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 147, Any);
 
-    // L147: v.obj)
+    // L147: v.obj
     std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes> obj_1 = v->obj();
             SNK_CHECK(147);
     return std::visit([](const auto& v) { return py::box(v); }, obj_1);
@@ -1151,7 +1150,7 @@ Any lambda_closure_25::operator()()
 {
     SNK_DEF("<lambda>", 148, Any);  SNK_ROOTS((tuple_of<Int>) shape_1);
 
-    // L148: v.shape)
+    // L148: v.shape
     tuple_of<Int> shape_1 = v->shape();  SNK_KEEP(shape_1); SNK_CHECK_GC(148);
     return py::box(shape_1);
 }
@@ -1161,7 +1160,7 @@ Any lambda_closure_26::operator()()
     SNK_DEF("<lambda>", 149, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) _part_1, (Any) tmp_1);
 
-    // L149: v[0:1])
+    // L149: v[0:1]
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 0}, Optional<Int>{py::some, 1});
             SNK_KEEP(_part_1); SNK_CHECK_GC(149);
@@ -1174,7 +1173,7 @@ Any lambda_closure_27::operator()()
     SNK_DEF("<lambda>", 150, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) toreadonly_1, (Any) tmp_1);
 
-    // L150: v.toreadonly())
+    // L150: v.toreadonly()
     ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
             SNK_KEEP(toreadonly_1); SNK_CHECK_GC(150);
     Any tmp_1 = py::box(toreadonly_1);  SNK_KEEP(tmp_1); SNK_DROP(toreadonly_1); SNK_CHECK_GC(150);
@@ -1186,7 +1185,7 @@ Any lambda_closure_28::operator()()
     SNK_DEF("<lambda>", 151, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) memoryview_1, (Any) tmp_1);
 
-    // L151: memoryview(v))
+    // L151: memoryview(v)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
@@ -1200,7 +1199,7 @@ Any lambda_closure_29::operator()()
 {
     SNK_DEF("<lambda>", 152, Any);  SNK_ROOTS((bytes) _bytes_1);
 
-    // L152: bytes(v))
+    // L152: bytes(v)
     bytes _bytes_1 = v->_bytes();  SNK_KEEP(_bytes_1); SNK_CHECK_GC(152);
     return py::box(bytes::of_view(_bytes_1));
 }
@@ -1209,7 +1208,7 @@ Any lambda_closure_30::operator()()
 {
     SNK_DEF("<lambda>", 153, Any);
 
-    // L153: len(list(v)))
+    // L153: len(list(v))
     Int len_of_comp = 0;
     Int elt;
     ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_1 =
@@ -1226,7 +1225,7 @@ Any lambda_closure_31::operator()()
 {
     SNK_DEF("<lambda>", 154, Any);  SNK_ROOTS((Int) index_1);
 
-    // L154: v.index(1))
+    // L154: v.index(1)
     Int index_1 = v->index(1, 0, Optional<Int>{py::nothing});  SNK_KEEP(index_1); SNK_CHECK_GC(154);
     return py::box(index_1);
 }
@@ -1235,7 +1234,7 @@ Any lambda_closure_32::operator()()
 {
     SNK_DEF("<lambda>", 155, Any);  SNK_ROOTS((Int) count_1);
 
-    // L155: v.count(1))
+    // L155: v.count(1)
     Int count_1 = v->count(1);  SNK_KEEP(count_1); SNK_CHECK_GC(155);
     return py::box(count_1);
 }
@@ -1244,7 +1243,7 @@ Any lambda_closure_33::operator()()
 {
     SNK_DEF("<lambda>", 156, Any);
 
-    // L156: bool(v))
+    // L156: bool(v)
     Int _len_1 = v->snk_u_ZuZulen_Zu();  SNK_CHECK(156);
     return py::box(_len_1 != 0);
 }
@@ -1271,7 +1270,7 @@ Any lambda_closure_36::operator()()
 {
     SNK_DEF("<lambda>", 167, Any);  SNK_ROOTS((Int) result_1);
 
-    // L167: put())
+    // L167: put()
 
     Int result_1 = put();  SNK_KEEP(result_1); SNK_CHECK_GC(167);
     return py::box(result_1);
@@ -1281,7 +1280,7 @@ Any lambda_closure_37::operator()()
 {
     SNK_DEF("<lambda>", 168, Any);  SNK_ROOTS((Int) result_1);
 
-    // L168: enter())
+    // L168: enter()
     Int result_1 = enter();  SNK_KEEP(result_1); SNK_CHECK_GC(168);
     return py::box(result_1);
 }

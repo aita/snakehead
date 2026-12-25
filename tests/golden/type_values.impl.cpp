@@ -80,7 +80,6 @@ Shape* Factory::make(Int n)
     } else if (tcall_type == &Shape::descriptor) {
         tcall_value = py::init(py::make<Shape>(), tcall_arg0);  SNK_KEEP(tcall_value);
     } else {
-        // L34: self.kind(n)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -121,7 +120,6 @@ Shape* make(const py::Descriptor* t, Int n)
     } else if (tcall_type == &Shape::descriptor) {
         tcall_value = py::init(py::make<Shape>(), tcall_arg0);  SNK_KEEP(tcall_value);
     } else {
-        // L43: t(n)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -156,7 +154,6 @@ void main()
             tcall_value = py::init(py::make<Shape>(), py::small(tcall_arg0));
                     SNK_KEEP(tcall_value);
         } else {
-            // L49: k(3)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(
                     str(

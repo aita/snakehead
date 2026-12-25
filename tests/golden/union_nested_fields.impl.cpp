@@ -82,7 +82,6 @@ Int line(P* p)
     SNK_DEF("line", 55, Int);
 
     // L56: return p.node.r.line
-    // L56: p.node.r.line
     std::variant<X*, Y*> part_union = p->node;
     std::variant<A*, B*> part_union_result = part_union.index() == 0
             ? (*std::get_if<0>(&part_union))->r : (*std::get_if<1>(&part_union))->r;
@@ -99,7 +98,6 @@ bool among(P* p)
     SNK_DEF("among", 59, bool);
 
     // L60: return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
-    // L60: p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
     std::variant<X*, Y*> part_union = p->node;
     std::variant<A*, B*> part_union_result = part_union.index() == 0
             ? (*std::get_if<0>(&part_union))->r : (*std::get_if<1>(&part_union))->r;
@@ -109,7 +107,6 @@ bool among(P* p)
             : (*std::get_if<1>(&part_union2))->line;  SNK_GC_WITH(p, part_union2_result);
     bool or_1 = part_union2_result == 1;
     if (!or_1) {
-        // L60: p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
         std::variant<X*, Y*> part_union3 = p->node;
         std::variant<A*, B*> part_union3_result = part_union3.index() == 0
                 ? (*std::get_if<0>(&part_union3))->r : (*std::get_if<1>(&part_union3))->r;
@@ -122,7 +119,6 @@ bool among(P* p)
     bool or_2 = or_1;
     if (!or_2) {
         bool chain_1 = false;
-        // L60: p.node.r.line < 9
         std::variant<X*, Y*> part_union_2 = p->node;
         std::variant<A*, B*> part_union_result_2 = part_union_2.index() == 0
                 ? (*std::get_if<0>(&part_union_2))->r : (*std::get_if<1>(&part_union_2))->r;
@@ -211,7 +207,6 @@ void main()
             SNK_KEEP(line_2); SNK_CHECK_GC(77);
     py::print(line_1, line_2);  SNK_CHECK_GC(77);
     // L78: print(make(1).r.line, make(-1).r.line + make(2).r.line)
-    // L78: make(1).r.line, make(-1).r.line + make(2).r.line)
     std::variant<X*, Y*> part_union = union_nested_fields::make(1);
             SNK_KEEP(part_union); SNK_CHECK(78);
     std::variant<A*, B*> part_union_result = part_union.index() == 0
@@ -222,7 +217,6 @@ void main()
     Int part_union2_result = part_union2.index() == 0 ? (*std::get_if<0>(&part_union2))->line
             : (*std::get_if<1>(&part_union2))->line;
             SNK_KEEP(part_union2_result); SNK_DROP(part_union2); SNK_GC();
-    // L78: make(-1).r.line + make(2).r.line)
     std::variant<X*, Y*> part_union_2 = union_nested_fields::make(-1);
             SNK_KEEP(part_union_2); SNK_CHECK(78);
     std::variant<A*, B*> part_union_result_2 = part_union_2.index() == 0
@@ -233,7 +227,6 @@ void main()
     Int part_union2_result_2 = part_union2_2.index() == 0 ? (*std::get_if<0>(&part_union2_2))->line
             : (*std::get_if<1>(&part_union2_2))->line;
             SNK_KEEP(part_union2_result_2); SNK_DROP(part_union2_2); SNK_GC();
-    // L78: make(2).r.line)
     std::variant<X*, Y*> part_union_3 = union_nested_fields::make(2);
             SNK_KEEP(part_union_3); SNK_CHECK(78);
     std::variant<A*, B*> part_union_result_3 = part_union_3.index() == 0

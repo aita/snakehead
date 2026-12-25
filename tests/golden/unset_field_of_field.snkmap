@@ -1060,22 +1060,22 @@ l 4924 4925
 5081 1798 return seen
 5085 1801 def _shown_line_ends(seen: int) -> str | None:
 5089 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5101 1803 if not found:
-5102 1804 return None
-5104 1805 if len(found) > 1:
-5107 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5113 1808 return found[0]
-5117 1811 def _check_newline(newline: str | None) -> None:
-5121 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5124 1813 raise ValueError(f"illegal newline value: {newline}")
-5131 2479 def _write_output(which: int, data: bytes, /) -> int:
-5137 2485 def _flush_output(which: int, /) -> int: ...
-5144 2489 def _output_lines(which: int, on: bool, /) -> None:
-5154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5156 2528 _stdin: TextIOWrapper | None = None
-5157 2529 _stdout: TextIOWrapper | None = None
-5158 2530 _stderr: TextIOWrapper | None = None
-5163 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5102 1803 if not found:
+5103 1804 return None
+5105 1805 if len(found) > 1:
+5108 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5114 1808 return found[0]
+5118 1811 def _check_newline(newline: str | None) -> None:
+5122 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5125 1813 raise ValueError(f"illegal newline value: {newline}")
+5132 2479 def _write_output(which: int, data: bytes, /) -> int:
+5138 2485 def _flush_output(which: int, /) -> int: ...
+5145 2489 def _output_lines(which: int, on: bool, /) -> None:
+5155 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5157 2528 _stdin: TextIOWrapper | None = None
+5158 2529 _stdout: TextIOWrapper | None = None
+5159 2530 _stderr: TextIOWrapper | None = None
+5164 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file unset_field_of_field.cppm unset_field_of_field.py
 28 7 class A:
 43 16 class Late(A):
@@ -1118,23 +1118,23 @@ f 84 92 67 state
 98 33 self.b = b
 102 35 def get(self) -> tuple[int, int, bool, bool]:
 107 36 return (self.a.x, self.a.d, hasattr(self.a, "x"), hasattr(self.a, "d"))
-f 103 119 35 get
-122 38 def change(self) -> str:
-126 39 self.a.x = 9
-128 40 self.a.x += 1
-131 41 self.a.d = self.a.d + 2
-143 42 self.a.y = self.a.y + "u"
-149 43 if self.b is not None:
-151 44 self.b.y = "t"
-156 45 self.b.d = self.b.d + 1
-173 46 return self.a.y + self.b.y + str(self.b.d)
-197 47 return self.a.y
-f 123 199 38 change
-202 4 import io
-217 17 d: int = 7
-220 73 h = Holder(Late(4), Late(1))
-225 74 print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
-238 75 print(Holder(Late(1), None).change())
-243 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
-f 203 252 1 <module>
-256 4 import io
+f 103 118 35 get
+121 38 def change(self) -> str:
+125 39 self.a.x = 9
+127 40 self.a.x += 1
+130 41 self.a.d = self.a.d + 2
+141 42 self.a.y = self.a.y + "u"
+147 43 if self.b is not None:
+149 44 self.b.y = "t"
+153 45 self.b.d = self.b.d + 1
+169 46 return self.a.y + self.b.y + str(self.b.d)
+191 47 return self.a.y
+f 122 193 38 change
+196 4 import io
+211 17 d: int = 7
+214 73 h = Holder(Late(4), Late(1))
+219 74 print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
+232 75 print(Holder(Late(1), None).change())
+237 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
+f 197 246 1 <module>
+250 4 import io

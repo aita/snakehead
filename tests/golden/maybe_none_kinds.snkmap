@@ -82,33 +82,33 @@ l 289 292
 l 294 298
 300 95 print(e)
 l 299 302
-306 96 if boolean(k):
-310 97 print("true")
-313 98 t = text(k)
-316 100 def inner() -> str:
-319 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
-333 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
-345 105 g: Callable[[int], str | Any] = lambda q: text(q)
-347 106 print(g(k), [y for y in map(text, [0, 1, k])])
-363 107 while t:
-371 108 t = None
-373 109 print(t)
-374 110 xs: list[str | Any] = []
-375 111 xs.append(t)
-376 112 xs.append("z")
-377 113 xs[0] = "y"
-379 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
-386 115 tup = (t, 1)
-388 116 print(tup, tup[0] is None)
-390 117 s = {text(k), "u"}
-392 118 print(len(s))
-393 119 q = [text(i) for i in (0, 1)]
-403 120 for item in q:
-404 121 if item is None:
-405 122 continue
-407 123 print(item.upper())
-f 195 409 72 run
-412 126 def main() -> None:
-416 127 run(1)
-417 128 run(0)
-f 413 418 126 main
+305 96 if boolean(k):
+309 97 print("true")
+312 98 t = text(k)
+315 100 def inner() -> str:
+318 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
+332 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
+344 105 g: Callable[[int], str | Any] = lambda q: text(q)
+346 106 print(g(k), [y for y in map(text, [0, 1, k])])
+361 107 while t:
+369 108 t = None
+371 109 print(t)
+372 110 xs: list[str | Any] = []
+373 111 xs.append(t)
+374 112 xs.append("z")
+375 113 xs[0] = "y"
+377 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
+384 115 tup = (t, 1)
+386 116 print(tup, tup[0] is None)
+388 117 s = {text(k), "u"}
+390 118 print(len(s))
+391 119 q = [text(i) for i in (0, 1)]
+401 120 for item in q:
+402 121 if item is None:
+403 122 continue
+405 123 print(item.upper())
+f 195 407 72 run
+410 126 def main() -> None:
+414 127 run(1)
+415 128 run(0)
+f 411 416 126 main

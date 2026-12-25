@@ -244,7 +244,6 @@ void loops(str path)
     // L44: print([line.strip() for line in open(path)], free() - before)
     list<str> comp;  SNK_KEEP(comp);
     str line_2;  SNK_KEEP(line_2);
-    // L44: [line.strip() for line in open(path)], free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_4 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -271,7 +270,6 @@ void loops(str path)
     // L45: print(list(open(path)), sorted(open(path)), free() - before)
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt;  SNK_KEEP(elt);
-    // L45: open(path)), sorted(open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_5 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -295,7 +293,6 @@ void loops(str path)
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_5, elt); SNK_PASS();
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_2;  SNK_KEEP(elt_2);
-    // L45: open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_6 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -323,7 +320,6 @@ void loops(str path)
     // L46: print(sum([len(line) for line in open(path, "rb")]), free() - before)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     bytes line_3;  SNK_KEEP(line_3);
-    // L46: [len(line) for line in open(path, "rb")]), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_7 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -404,8 +400,6 @@ void loops(str path)
     //         open(path)), free() - before)
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
     str line_4;  SNK_KEEP(line_4);
-    // L49: {line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in
-    //         open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_12 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -421,8 +415,6 @@ void loops(str path)
     SNK_TRY {
         while (TextIOBase_snk_then_close_iterate_7->snk_h_next(line_4)) {
                     SNK_KEEP(line_4); SNK_GC_POLL(49);
-            // L49: {line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in
-            //         open(path)), free() - before)
             str item_1{};
             SNK_REQUIRE(line_4.item(0, item_1), 49);
             comp_4.set(item_1, py::len(line_4));
@@ -433,7 +425,6 @@ void loops(str path)
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_7, line_4); SNK_PASS();
     bool comp_5 = false;
     str line_5;  SNK_KEEP(line_5);
-    // L49: any(line == "two\n" for line in open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_13 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{

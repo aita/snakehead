@@ -194,6 +194,7 @@ void main()
             } SNK_END_TRY
         }
     }
+    // L92: for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{300, 0},
                 std::pair<Int, Int>{300, 9}, std::pair<Int, Int>{3, 9},

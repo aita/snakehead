@@ -447,7 +447,7 @@ Int lambda_closure_0::operator()(str key)
 {
     SNK_DEF("<lambda>", 84, Int);
 
-    // L84: int, "7 8".split())
+    // L84: int
     Int tmp_1 = py::parse_int(key);  SNK_CHECK(84);
     return tmp_1;
 }
@@ -554,13 +554,11 @@ void main()
         for (list<Int> item77_21 : held_2) {  SNK_KEEP(item77_21); SNK_GC_POLL(77);
             list<Int> unpacked77_21 = item77_21;  SNK_KEEP(unpacked77_21);
             if (py::len(unpacked77_21) < 2) {
-                // L77: [i * j for i, j in [[1, 2], [3, 4]]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("not enough values to unpack (expected 2, got ",
                         py::len(unpacked77_21), ")"))), 77);
             }
             if (py::len(unpacked77_21) > 2) {
-                // L77: [i * j for i, j in [[1, 2], [3, 4]]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("too many values to unpack (expected 2, got ",
                         py::len(unpacked77_21), ")"))), 77);

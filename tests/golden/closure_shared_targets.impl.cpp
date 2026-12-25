@@ -117,6 +117,7 @@ fn<str()> loop_pairs(list<std::pair<str, Int>> pairs)
     py::Cell<str>* name = py::make<py::Cell<str>>();
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     fn<str()> last = lambda_closure_2{};
+    // L24: for name, n in pairs:
     for (auto held : pairs) {  SNK_GC_WITH(pairs, name, n, last, held);
         auto& [name_value, n_value] = held;  SNK_POLL(24);
         name->value = py::stored<str>(name, name_value);
@@ -330,11 +331,9 @@ void main()
                     (str) result_3, (fn<Int()>) c, (Int) result_4, (Int) result_5,
                     (fn<Int()>) rebound_parameter_1, (Int) result_6, (fn<Int()>) unpacked_1,
                     (Int) result_7, (fn<str()>) with_targets_1, (str) result_8);
-    // L114: [f() for f in loop_lambdas()])
     list<fn<Int()>> loop_lambdas_1 = closure_shared_targets::loop_lambdas();
             SNK_KEEP(loop_lambdas_1); SNK_CHECK_GC(114);
     for (fn<Int()> f : loop_lambdas_1) {  SNK_KEEP(f); SNK_GC_POLL(114);
-        // L114: [f() for f in loop_lambdas()])
         Int result_1 = f();  SNK_CHECK(114);
         comp.append(result_1);
     }
@@ -342,12 +341,10 @@ void main()
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L115: [f() for f in loop_over_list(["x", "y", "z"])])
     list<fn<str()>> loop_over_list_1 =
             closure_shared_targets::loop_over_list(list<str>{"x", "y", "z"});
             SNK_KEEP(loop_over_list_1); SNK_CHECK(115);
     for (fn<str()> f_2 : loop_over_list_1) {  SNK_KEEP(f_2); SNK_GC_POLL(115);
-        // L115: [f() for f in loop_over_list(["x", "y", "z"])])
         str result_2 = f_2();  SNK_CHECK(115);
         comp_2.append(result_2);
     }

@@ -504,7 +504,6 @@ void errors(Int x)
                 } else if (k == 30) {
                     // L168: print(sum(range(n)))
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-                    // L168: range(n)))
                     Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
                     SNK_REQUIRE(py::not_none_or(n,
                             "'NoneType' object cannot be interpreted as an integer"), 168);
@@ -662,6 +661,7 @@ void main()
     Optional<str> text_2 = maybe_none::text(1);  SNK_CHECK(210);
     dict<str, Optional<str>> d = dict<str, Optional<str>>{{"a", text_2},
             {"b", Optional<str>{py::nothing}}};  SNK_KEEP(d);
+    // L211: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

@@ -100,8 +100,6 @@ void main()
             // L10: [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63,
             //         64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
             list<Int> comp_2;  SNK_KEEP(comp_2);
-            // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64,
-            //         65, 111, 112, 127, 128, 129, 1000, 5000)]
             Int ZuZu10_19_from_1 = Int(0);  SNK_KEEP(ZuZu10_19_from_1);
             Int ZuZu10_19_to_1 = size_2;  SNK_KEEP(ZuZu10_19_to_1);
             std::int64_t ZuZu10_19_a_1 = 0;
@@ -117,8 +115,6 @@ void main()
                 for (; ZuZu10_19_range_1.next(ZuZu10_19_big_1); ) {
                             SNK_KEEP(ZuZu10_19_big_1); SNK_KEEP_MOVED(ZuZu10_19_range_1);
                             SNK_GC_POLL(10);
-                    // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56,
-                    //         63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
                     Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);
                             SNK_CHECK(10);
                     comp_2.append(randrange_1);
@@ -129,8 +125,6 @@ void main()
                     const std::int64_t ZuZu10_19_end_1 =
                             py::range_block_end(ZuZu10_19, ZuZu10_19_b_1, 1);
                     for (; ZuZu10_19 < ZuZu10_19_end_1; ZuZu10_19++) {  SNK_GC();
-                        // L10: [rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55,
-                        //         56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
                         Int randrange_2 = rng->randrange(256, Optional<Int>{py::nothing}, 1);
                                 SNK_CHECK(10);
                         comp_2.append(randrange_2);
@@ -280,7 +274,6 @@ void main()
     list<str> snk_u_14 = ::snk::hashlib::algorithms_guaranteed.sorted();
             SNK_KEEP(snk_u_14); SNK_GC();
     bool comp_3 = true;
-    // L26: all([n in hashlib.algorithms_available for n in names]))
     list<bool> comp_4;  SNK_KEEP(comp_4);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(26);
         comp_4.append(::snk::hashlib::algorithms_available.contains(n));

@@ -135,7 +135,7 @@ str lambda_closure_0::operator()(Int i)
 {
     SNK_DEF("<lambda>", 53, str);  SNK_ROOTS(i, (str) tmp_1);
 
-    // L53: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
+    // L53: str(i + k)
     str tmp_1 = py::to_str(i + k);  SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK_GC(53);
     return tmp_1;
 }
@@ -144,7 +144,7 @@ str lambda_closure_1::operator()(Int shorter_arg0)
 {
     SNK_DEF("<lambda>", 53, str);  SNK_ROOTS((str) tmp_1);
 
-    // L53: str, 8))
+    // L53: str
     str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     return tmp_1;
 }
@@ -153,7 +153,7 @@ str lambda_closure_2::operator()(Int shorter_arg0)
 {
     SNK_DEF("<lambda>", 58, str);  SNK_ROOTS((str) tmp_1);
 
-    // L58: str), opt(lambda n: "l"))
+    // L58: str
     str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     return tmp_1;
 }
@@ -167,7 +167,7 @@ str lambda_closure_4::operator()(Int n)
 {
     SNK_DEF("<lambda>", 65, str);  SNK_ROOTS(n, (str) tmp_1);
 
-    // L65: str(n * k), hexa]
+    // L65: str(n * k)
     str tmp_1 = py::to_str(n * k);  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
     return tmp_1;
 }
@@ -268,7 +268,6 @@ void main()
     // L66: print([sub(x, 6) for x in xs])
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<fn<str(Int)>, str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(66);
-        // L66: [sub(x, 6) for x in xs])
         str sub_8 = callable_unions::sub(x, 6);  SNK_CHECK(66);
         comp.append(sub_8);
     }

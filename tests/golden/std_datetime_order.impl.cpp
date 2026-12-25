@@ -66,7 +66,7 @@ bool lambda_closure_5::operator()(::snk::datetime::datetime* left, ::snk::dateti
 {
     SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(left);
 
-    // L12: orted(ts), max(ts))
+    // L12: sorted(ts)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(12);
     return _lt_1;
 }
@@ -75,7 +75,7 @@ bool lambda_closure_6::operator()(::snk::datetime::datetime* left, ::snk::dateti
 {
     SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(left);
 
-    // L12: ax(ts))
+    // L12: max(ts)
     bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(12);
     return _gt_1;
 }
@@ -85,7 +85,7 @@ bool lambda_closure_7::operator()(::snk::datetime::snk_h_type_time* left,
 {
     SNK_DEF("<lambda>", 14, bool);
 
-    // L14: orted(ms), min(ms))
+    // L14: sorted(ms)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(14);
     return _lt_1;
 }
@@ -95,7 +95,7 @@ bool lambda_closure_8::operator()(::snk::datetime::snk_h_type_time* left,
 {
     SNK_DEF("<lambda>", 14, bool);
 
-    // L14: in(ms))
+    // L14: min(ms)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(14);
     return _lt_1;
 }

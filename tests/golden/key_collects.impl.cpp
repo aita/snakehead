@@ -125,7 +125,6 @@ str names(list<Item*> xs)
     // L30: return " ".join([x.name + str(x.rank) for x in xs])
     list<str> comp;  SNK_ROOTS(xs, comp, (Item*) x);
     for (Item* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(30);
-        // L30: [x.name + str(x.rank) for x in xs])
         str value_1 = py::format(x->name, x->rank);  SNK_CHECK(30);
         comp.append(value_1);
     }
@@ -331,7 +330,7 @@ Int lambda_closure_4::operator()(Int v)
 {
     SNK_DEF("<lambda>", 82, Int);  SNK_ROOTS(v, (Int) junk_1);
 
-    // L82: (v % 7) * (1 << 65) + junk(2)))
+    // L82: (v % 7) * (1 << 65) + junk(2)
     Int junk_1 = key_collects::junk(2);  SNK_KEEP(junk_1); SNK_CHECK_GC(82);
     return py::own::add<1>(py::own::mul<1>(v % 7,
             (
@@ -343,7 +342,7 @@ str lambda_closure_5::operator()(str s)
 {
     SNK_DEF("<lambda>", 84, str);  SNK_ROOTS(s, (str) value_1, (str) value_2);
 
-    // L84: s * 3 + str(junk(2))))
+    // L84: s * 3 + str(junk(2))
     str value_1 = s * 3;  SNK_KEEP(value_1); SNK_DROP(s); SNK_CHECK_GC(84);
     Int junk_1 = key_collects::junk(2);  SNK_CHECK(84);
     str value_2 = py::format(value_1, junk_1);
@@ -355,7 +354,7 @@ str lambda_closure_6::operator()(str s)
 {
     SNK_DEF("<lambda>", 85, str);  SNK_ROOTS(s, (Int) junk_1, (str) value_1);
 
-    // L85: s + str(junk(2))))
+    // L85: s + str(junk(2))
     Int junk_1 = key_collects::junk(2);  SNK_KEEP(junk_1); SNK_CHECK_GC(85);
     str value_1 = py::format(s, junk_1);  SNK_KEEP(value_1); SNK_DROP(s); SNK_CHECK_GC(85);
     return value_1;
@@ -365,7 +364,7 @@ str lambda_closure_7::operator()(Int i)
 {
     SNK_DEF("<lambda>", 98, str);  SNK_ROOTS((Int) tmp_1, (str) value_1);
 
-    // L98: str(i) + str(junk(1)))]))
+    // L98: str(i) + str(junk(1))
     Int tmp_1 = py::int_text(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
     Int junk_1 = key_collects::junk(1);  SNK_CHECK(98);
     str value_1 = py::format(tmp_1, junk_1);  SNK_KEEP(value_1); SNK_CHECK_GC(98);
@@ -376,13 +375,11 @@ str lambda_closure_8::operator()(list<Int> v)
 {
     SNK_DEF("<lambda>", 98, str);
 
-    // L98: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
+    // L98: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))])
     list<str> comp;  SNK_ROOTS(comp, (list<Int>) tmp_1, (Int) i);
-    // L98: [str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
     list<Int> tmp_1 = py::sorted_by(v, lambda_closure_7{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
     for (Int i : tmp_1) {  SNK_KEEP(i); SNK_GC_POLL(98);
-        // L98: [str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
         str tmp_2 = py::to_str(i);  SNK_CHECK(98);
         comp.append(tmp_2);
     }

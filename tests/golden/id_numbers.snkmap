@@ -15,9 +15,9 @@ file id_numbers.impl.cpp id_numbers.py
 58 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
 61 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
 68 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
-88 21 for _ in range(1000):
-91 22 xs.append(Node(0))
-95 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
-f 33 107 10 main
-110 26 main()
-f 111 115 1 <module>
+87 21 for _ in range(1000):
+90 22 xs.append(Node(0))
+94 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
+f 33 106 10 main
+109 26 main()
+f 110 114 1 <module>

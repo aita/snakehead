@@ -1164,22 +1164,22 @@ l 4865 4866
 5022 1798 return seen
 5026 1801 def _shown_line_ends(seen: int) -> str | None:
 5030 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5042 1803 if not found:
-5043 1804 return None
-5045 1805 if len(found) > 1:
-5048 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5054 1808 return found[0]
-5058 1811 def _check_newline(newline: str | None) -> None:
-5062 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5065 1813 raise ValueError(f"illegal newline value: {newline}")
-5072 2479 def _write_output(which: int, data: bytes, /) -> int:
-5078 2485 def _flush_output(which: int, /) -> int: ...
-5085 2489 def _output_lines(which: int, on: bool, /) -> None:
-5095 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5097 2528 _stdin: TextIOWrapper | None = None
-5098 2529 _stdout: TextIOWrapper | None = None
-5099 2530 _stderr: TextIOWrapper | None = None
-5104 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5043 1803 if not found:
+5044 1804 return None
+5046 1805 if len(found) > 1:
+5049 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5055 1808 return found[0]
+5059 1811 def _check_newline(newline: str | None) -> None:
+5063 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5066 1813 raise ValueError(f"illegal newline value: {newline}")
+5073 2479 def _write_output(which: int, data: bytes, /) -> int:
+5079 2485 def _flush_output(which: int, /) -> int: ...
+5086 2489 def _output_lines(which: int, on: bool, /) -> None:
+5096 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5098 2528 _stdin: TextIOWrapper | None = None
+5099 2529 _stdout: TextIOWrapper | None = None
+5100 2530 _stderr: TextIOWrapper | None = None
+5105 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 464 22 class AllowMissing:
 476 40 class stat_result:
@@ -1283,43 +1283,43 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1938 214 del self[key]
 1939 215 return value
 1943 217 def update(self, other: dict[str, str]) -> None:
-1949 218 for key, value in other.items():
-1953 219 self[key] = value
-1956 218 for key, value in other.items():
-1964 77 def _seconds(ns: int) -> float:
-1969 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1975 81 def _stat(path: str, follow: int) -> stat_result:
-1979 82 name = encode_path(path)
-1980 83 r = lib.sys_stat(name, follow)
-1983 84 while r == EINTR:
-1984 85 check_signals()
-1985 86 r = lib.sys_stat(name, follow)
-1990 87 if r < 0:
-1992 88 raise path_error(r, path)
-1996 89 return stat_result()
-2014 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2019 103 if isinstance(path, int):
-2020 104 r = lib.sys_fstat(path)
-2023 105 if r < 0:
-2025 106 raise os_error(r)
-2029 107 return stat_result()
-2033 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2045 222 def put(name: str, value: str) -> None:
-2050 223 if not name or "=" in name:
-2052 224 raise ValueError("illegal environment variable name")
-2056 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2064 226 if r < 0:
-2066 227 raise os_error(r)
-2072 230 def remove(name: str) -> None:
-2078 231 none = b""
-2080 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2086 233 if r < 0:
-2088 234 raise os_error(r)
-2098 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2103 19 on_windows: bool = lib.sys_is_windows() != 0
-2107 29 ALLOW_MISSING = AllowMissing()
-2110 237 environ = Environ()
-2116 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1950 218 for key, value in other.items():
+1954 219 self[key] = value
+1957 218 for key, value in other.items():
+1965 77 def _seconds(ns: int) -> float:
+1970 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1976 81 def _stat(path: str, follow: int) -> stat_result:
+1980 82 name = encode_path(path)
+1981 83 r = lib.sys_stat(name, follow)
+1984 84 while r == EINTR:
+1985 85 check_signals()
+1986 86 r = lib.sys_stat(name, follow)
+1991 87 if r < 0:
+1993 88 raise path_error(r, path)
+1997 89 return stat_result()
+2015 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2020 103 if isinstance(path, int):
+2021 104 r = lib.sys_fstat(path)
+2024 105 if r < 0:
+2026 106 raise os_error(r)
+2030 107 return stat_result()
+2034 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2046 222 def put(name: str, value: str) -> None:
+2051 223 if not name or "=" in name:
+2053 224 raise ValueError("illegal environment variable name")
+2057 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2065 226 if r < 0:
+2067 227 raise os_error(r)
+2073 230 def remove(name: str) -> None:
+2079 231 none = b""
+2081 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2087 233 if r < 0:
+2089 234 raise os_error(r)
+2099 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2104 19 on_windows: bool = lib.sys_is_windows() != 0
+2108 29 ALLOW_MISSING = AllowMissing()
+2111 237 environ = Environ()
+2117 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1583 51 def join(path: StrPath, *paths: StrPath) -> str:

@@ -58,7 +58,6 @@ void main()
                 tcall_value = py::init(py::make<A>(), py::box(Int(tcall_arg0)), py::box(Int(2)));
                         SNK_KEEP(tcall_value);
             } else {
-                // L16: [c][0](1)
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
                         str(

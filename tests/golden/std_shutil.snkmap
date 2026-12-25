@@ -1816,77 +1816,77 @@ l 6758 6759
 6915 1798 return seen
 6919 1801 def _shown_line_ends(seen: int) -> str | None:
 6923 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6935 1803 if not found:
-6936 1804 return None
-6938 1805 if len(found) > 1:
-6941 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6947 1808 return found[0]
-6951 1811 def _check_newline(newline: str | None) -> None:
-6955 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6958 1813 raise ValueError(f"illegal newline value: {newline}")
-6965 2479 def _write_output(which: int, data: bytes, /) -> int:
-6971 2485 def _flush_output(which: int, /) -> int: ...
-6978 2489 def _output_lines(which: int, on: bool, /) -> None:
-6984 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-6990 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6992 2597 if "+" in mode:
-6993 2598 try:
-6995 2599 return BufferedRandom(raw, size)
-l 6994 6999
-7001 2601 raw.close()   # (a pipe: not seekable)
-7003 2602 raise
-l 7000 7004
-7005 2598 try:
-7009 2603 if "r" in mode:
-7011 2604 return BufferedReader(raw, size)
-7016 2605 return BufferedWriter(raw, size)
-7029 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-7037 2624 for i, c in enumerate(mode):
-7048 2625 if c not in "rwxabt+" or c in mode[:i]:
-7050 2626 raise ValueError(f"invalid mode: {mode!r}")
-7055 2627 binary = "b" in mode
-7056 2628 if binary and "t" in mode:
-7058 2629 raise ValueError("can't have text and binary mode at once")
-7063 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-7074 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-7077 2632 if binary and encoding is not None:
-7079 2633 raise ValueError("binary mode doesn't take an encoding argument")
-7082 2634 if binary and errors is not None:
-7084 2635 raise ValueError("binary mode doesn't take an errors argument")
-7087 2636 if binary and newline is not None:
-7089 2637 raise ValueError("binary mode doesn't take a newline argument")
-7092 2638 if buffering == 0 and not binary:
-7094 2639 raise ValueError("can't have unbuffered text I/O")
-7097 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-7099 2641 if buffering == 0:
-7100 2642 return raw
-7103 2643 if not binary:
-7105 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-7116 2645 try:
-7119 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 7117 7125
-7126 2648 raw.close()
-7128 2649 raise
-l 7126 7129
-7130 2650 f.mode = mode
-7131 2651 return f
-7135 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7137 2653 if "+" in mode:
-7139 2654 return BufferedRandom(raw, size)
-7144 2655 if "r" in mode:
-7146 2656 return BufferedReader(raw, size)
-7152 2657 return BufferedWriter(raw, size)
-7162 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7171 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-7201 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7211 2710 if closefd and isinstance(file, str):
-7213 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7220 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7227 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7229 2528 _stdin: TextIOWrapper | None = None
-7230 2529 _stdout: TextIOWrapper | None = None
-7231 2530 _stderr: TextIOWrapper | None = None
-7236 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6936 1803 if not found:
+6937 1804 return None
+6939 1805 if len(found) > 1:
+6942 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6948 1808 return found[0]
+6952 1811 def _check_newline(newline: str | None) -> None:
+6956 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6959 1813 raise ValueError(f"illegal newline value: {newline}")
+6966 2479 def _write_output(which: int, data: bytes, /) -> int:
+6972 2485 def _flush_output(which: int, /) -> int: ...
+6979 2489 def _output_lines(which: int, on: bool, /) -> None:
+6985 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+6991 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6993 2597 if "+" in mode:
+6994 2598 try:
+6996 2599 return BufferedRandom(raw, size)
+l 6995 7000
+7002 2601 raw.close()   # (a pipe: not seekable)
+7004 2602 raise
+l 7001 7005
+7006 2598 try:
+7010 2603 if "r" in mode:
+7012 2604 return BufferedReader(raw, size)
+7017 2605 return BufferedWriter(raw, size)
+7030 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+7038 2624 for i, c in enumerate(mode):
+7049 2625 if c not in "rwxabt+" or c in mode[:i]:
+7051 2626 raise ValueError(f"invalid mode: {mode!r}")
+7056 2627 binary = "b" in mode
+7057 2628 if binary and "t" in mode:
+7059 2629 raise ValueError("can't have text and binary mode at once")
+7064 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+7075 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+7078 2632 if binary and encoding is not None:
+7080 2633 raise ValueError("binary mode doesn't take an encoding argument")
+7083 2634 if binary and errors is not None:
+7085 2635 raise ValueError("binary mode doesn't take an errors argument")
+7088 2636 if binary and newline is not None:
+7090 2637 raise ValueError("binary mode doesn't take a newline argument")
+7093 2638 if buffering == 0 and not binary:
+7095 2639 raise ValueError("can't have unbuffered text I/O")
+7098 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+7100 2641 if buffering == 0:
+7101 2642 return raw
+7104 2643 if not binary:
+7106 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+7117 2645 try:
+7120 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 7118 7126
+7127 2648 raw.close()
+7129 2649 raise
+l 7127 7130
+7131 2650 f.mode = mode
+7132 2651 return f
+7136 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7138 2653 if "+" in mode:
+7140 2654 return BufferedRandom(raw, size)
+7145 2655 if "r" in mode:
+7147 2656 return BufferedReader(raw, size)
+7153 2657 return BufferedWriter(raw, size)
+7163 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7172 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+7202 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7212 2710 if closefd and isinstance(file, str):
+7214 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7221 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7228 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7230 2528 _stdin: TextIOWrapper | None = None
+7231 2529 _stdout: TextIOWrapper | None = None
+7232 2530 _stderr: TextIOWrapper | None = None
+7237 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1580 21 EPERM = lib.sys_errno(0)
@@ -2064,58 +2064,58 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1938 214 del self[key]
 1939 215 return value
 1943 217 def update(self, other: dict[str, str]) -> None:
-1949 218 for key, value in other.items():
-1953 219 self[key] = value
-1956 218 for key, value in other.items():
-1961 32 def getcwd() -> str:
-1965 34 n = lib.sys_getcwd()
-1967 35 if n < 0:
-1969 36 raise os_error(n)
-1973 37 return decode_name(taken(n))
-1983 77 def _seconds(ns: int) -> float:
-1988 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1994 81 def _stat(path: str, follow: int) -> stat_result:
-1998 82 name = encode_path(path)
-1999 83 r = lib.sys_stat(name, follow)
-2002 84 while r == EINTR:
-2003 85 check_signals()
-2004 86 r = lib.sys_stat(name, follow)
-2009 87 if r < 0:
-2011 88 raise path_error(r, path)
-2015 89 return stat_result()
-2033 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2038 103 if isinstance(path, int):
-2039 104 r = lib.sys_fstat(path)
-2042 105 if r < 0:
-2044 106 raise os_error(r)
-2048 107 return stat_result()
-2052 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2061 111 def isjunction(path: StrPath) -> bool:
-2066 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-2079 116 def lstat(path: StrPath) -> stat_result:
-2084 122 return _stat(fspath(path), 0)
-2091 125 def readlink(path: StrPath) -> str:
-2095 127 name = fspath(path)
-2098 128 n = lib.sys_readlink(encode_path(name))
-2104 129 if n < 0:
-2106 130 raise path_error(n, name)
-2111 131 return decode_name(taken(n))
-2121 222 def put(name: str, value: str) -> None:
-2126 223 if not name or "=" in name:
-2128 224 raise ValueError("illegal environment variable name")
-2132 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2140 226 if r < 0:
-2142 227 raise os_error(r)
-2148 230 def remove(name: str) -> None:
-2154 231 none = b""
-2156 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2162 233 if r < 0:
-2164 234 raise os_error(r)
-2174 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2179 19 on_windows: bool = lib.sys_is_windows() != 0
-2183 29 ALLOW_MISSING = AllowMissing()
-2186 237 environ = Environ()
-2192 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1950 218 for key, value in other.items():
+1954 219 self[key] = value
+1957 218 for key, value in other.items():
+1962 32 def getcwd() -> str:
+1966 34 n = lib.sys_getcwd()
+1968 35 if n < 0:
+1970 36 raise os_error(n)
+1974 37 return decode_name(taken(n))
+1984 77 def _seconds(ns: int) -> float:
+1989 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1995 81 def _stat(path: str, follow: int) -> stat_result:
+1999 82 name = encode_path(path)
+2000 83 r = lib.sys_stat(name, follow)
+2003 84 while r == EINTR:
+2004 85 check_signals()
+2005 86 r = lib.sys_stat(name, follow)
+2010 87 if r < 0:
+2012 88 raise path_error(r, path)
+2016 89 return stat_result()
+2034 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2039 103 if isinstance(path, int):
+2040 104 r = lib.sys_fstat(path)
+2043 105 if r < 0:
+2045 106 raise os_error(r)
+2049 107 return stat_result()
+2053 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2062 111 def isjunction(path: StrPath) -> bool:
+2067 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+2080 116 def lstat(path: StrPath) -> stat_result:
+2085 122 return _stat(fspath(path), 0)
+2092 125 def readlink(path: StrPath) -> str:
+2096 127 name = fspath(path)
+2099 128 n = lib.sys_readlink(encode_path(name))
+2105 129 if n < 0:
+2107 130 raise path_error(n, name)
+2112 131 return decode_name(taken(n))
+2122 222 def put(name: str, value: str) -> None:
+2127 223 if not name or "=" in name:
+2129 224 raise ValueError("illegal environment variable name")
+2133 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2141 226 if r < 0:
+2143 227 raise os_error(r)
+2149 230 def remove(name: str) -> None:
+2155 231 none = b""
+2157 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2163 233 if r < 0:
+2165 234 raise os_error(r)
+2175 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2180 19 on_windows: bool = lib.sys_is_windows() != 0
+2184 29 ALLOW_MISSING = AllowMissing()
+2187 237 environ = Environ()
+2193 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1586 37 def normcase(s: StrPath) -> str:
@@ -2552,68 +2552,68 @@ l 2263 2264
 2287 267 p = "." if path is None else fspath(path)
 2291 268 kinds, names = _entries(p)
 2294 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2330 369 def unlink(path: StrPath) -> None:
-2334 371 p = fspath(path)
-2337 372 r = lib.sys_unlink(encode_path(p))
-2343 373 if r < 0:
-2345 374 raise path_error(r, p)
-2352 382 def rename(src: StrPath, dst: StrPath) -> None:
-2357 384 a = fspath(src)
-2358 385 b = fspath(dst)
-2362 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2368 387 if r < 0:
-2370 388 raise two_path_error(r, a, b)
-2383 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-2388 439 a = fspath(src)
-2389 440 b = fspath(dst)
-2392 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-2415 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-2422 443 if r < 0:
-2424 444 raise two_path_error(r, a, b)
-2432 447 def chmod(path: StrPath, mode: int) -> None:
-2436 449 p = fspath(path)
-2439 450 r = lib.sys_chmod(encode_path(p), mode)
-2445 451 if r < 0:
-2447 452 raise path_error(r, p)
-2454 455 def access(path: StrPath, mode: int) -> bool:
-2459 457 return lib.sys_access(encode_path(fspath(path)), mode) != 0
-2478 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2483 471 p = fspath(path)
-2487 472 if times is not None and ns is not None:
-2489 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2493 474 if ns is not None:
-2495 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2501 476 elif times is not None:
-2504 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2516 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2524 480 if r < 0:
-2526 481 raise path_error(r, p)
-2536 484 def _nanoseconds(seconds: float) -> int:
-2540 485 whole = int(seconds // 1.0)
-2542 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2554 697 def get_terminal_size(fd: int = 1, /) -> terminal_size:
-2558 699 r = lib.sys_terminal(fd)
-2560 700 if r < 0:
-2562 701 raise os_error(r)
-2565 702 return terminal_size((r >> 32, r & 0xFFFFFFFF))
-2571 19 from io import open as fdopen
-2576 20 from os import path as path
-2577 32 from snakehead_osbase import environ as environ
-2579 53 name = "nt" if on_windows else "posix"
-2581 54 linesep = "\r\n" if on_windows else "\n"
-2585 66 O_RDONLY = lib.sys_open_flag(0)
-2589 67 O_WRONLY = lib.sys_open_flag(1)
-2593 68 O_RDWR = lib.sys_open_flag(2)
-2597 69 O_APPEND = lib.sys_open_flag(3)
-2601 70 O_CREAT = lib.sys_open_flag(4)
-2605 71 O_EXCL = lib.sys_open_flag(5)
-2609 72 O_TRUNC = lib.sys_open_flag(6)
-2614 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2618 74 O_CLOEXEC = lib.sys_open_flag(8)
-2622 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2626 76 O_DIRECTORY = lib.sys_open_flag(10)
-2630 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2637 19 from io import open as fdopen
+2327 369 def unlink(path: StrPath) -> None:
+2331 371 p = fspath(path)
+2334 372 r = lib.sys_unlink(encode_path(p))
+2340 373 if r < 0:
+2342 374 raise path_error(r, p)
+2349 382 def rename(src: StrPath, dst: StrPath) -> None:
+2354 384 a = fspath(src)
+2355 385 b = fspath(dst)
+2359 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2365 387 if r < 0:
+2367 388 raise two_path_error(r, a, b)
+2380 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+2385 439 a = fspath(src)
+2386 440 b = fspath(dst)
+2389 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+2412 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+2419 443 if r < 0:
+2421 444 raise two_path_error(r, a, b)
+2429 447 def chmod(path: StrPath, mode: int) -> None:
+2433 449 p = fspath(path)
+2436 450 r = lib.sys_chmod(encode_path(p), mode)
+2442 451 if r < 0:
+2444 452 raise path_error(r, p)
+2451 455 def access(path: StrPath, mode: int) -> bool:
+2456 457 return lib.sys_access(encode_path(fspath(path)), mode) != 0
+2475 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2480 471 p = fspath(path)
+2484 472 if times is not None and ns is not None:
+2486 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2490 474 if ns is not None:
+2492 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2498 476 elif times is not None:
+2501 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2513 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2521 480 if r < 0:
+2523 481 raise path_error(r, p)
+2533 484 def _nanoseconds(seconds: float) -> int:
+2537 485 whole = int(seconds // 1.0)
+2539 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2551 697 def get_terminal_size(fd: int = 1, /) -> terminal_size:
+2555 699 r = lib.sys_terminal(fd)
+2557 700 if r < 0:
+2559 701 raise os_error(r)
+2562 702 return terminal_size((r >> 32, r & 0xFFFFFFFF))
+2568 19 from io import open as fdopen
+2573 20 from os import path as path
+2574 32 from snakehead_osbase import environ as environ
+2576 53 name = "nt" if on_windows else "posix"
+2578 54 linesep = "\r\n" if on_windows else "\n"
+2582 66 O_RDONLY = lib.sys_open_flag(0)
+2586 67 O_WRONLY = lib.sys_open_flag(1)
+2590 68 O_RDWR = lib.sys_open_flag(2)
+2594 69 O_APPEND = lib.sys_open_flag(3)
+2598 70 O_CREAT = lib.sys_open_flag(4)
+2602 71 O_EXCL = lib.sys_open_flag(5)
+2606 72 O_TRUNC = lib.sys_open_flag(6)
+2611 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2615 74 O_CLOEXEC = lib.sys_open_flag(8)
+2619 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2623 76 O_DIRECTORY = lib.sys_open_flag(10)
+2627 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2634 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
@@ -2868,181 +2868,181 @@ l 1760 1816
 2085 248 return result
 2095 251 def _copytree(errors: list[tuple[str, str, str]], src: str, dst: str, symlinks: bool,
 2102 254 entries = list(os.scandir(src))
-2123 255 ignored_names: set[str] = set()
-2124 256 if ignore is not None:
-2126 257 ignored_names = ignore(src, [x.name for x in entries])
-2134 258 os.makedirs(dst, exist_ok=dirs_exist_ok)
-2136 259 for srcentry in entries:
-2138 260 if srcentry.name in ignored_names:
-2139 261 continue
-2141 262 srcname = os.path.join(src, srcentry.name)
-2146 263 dstname = os.path.join(dst, srcentry.name)
-2151 264 try:
-2159 265 if srcentry.is_symlink() and symlinks:
-2162 269 os.symlink(os.readlink(srcname), dstname)
-2169 270 copystat(srcname, dstname, False)
-2173 271 continue
-2179 273 if srcentry.is_symlink() and ignore_dangling_symlinks and not os.path.exists(os.readlink(srcname)):
-2188 274 continue
-2198 275 if srcentry.is_dir():
-2200 276 _copytree(errors, srcname, dstname, symlinks, ignore, copy_function, ignore_dangling_symlinks, dirs_exist_ok)
-2203 279 copy_function(srcname, dstname)
-l 2152 2205
-2208 281 errors.append((srcname, dstname, str(why)))
-l 2206 2210
-2211 264 try:
-2215 282 try:
-2216 283 copystat(src, dst)
-l 2216 2220
-2221 286 if sys.platform != "win32":
-2223 287 errors.append((src, dst, str(why)))
-l 2221 2226
-2227 288 return dst
-2231 291 def _unlink(path: str) -> None:
-2235 292 os.unlink(path)
-2240 295 def _rmdir(path: str) -> None:
-2244 296 os.rmdir(path)
-2249 299 def _list(path: str) -> None:
-2253 300 os.listdir(path)
-2271 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
-2281 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
-2287 315 if n < 0:
-2289 316 raise os_error(n)
-2292 317 if n == 0 or ignore_errors:
-2293 318 return
-2323 319 for note in taken(n).split(b"\0"):
-2328 320 if not note:
-2329 321 continue
-2331 322 what = chr(note[0])
-2332 323 space = note.find(b" ")
-2333 324 failed = decode_name(note[space + 1:])
-2338 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-2342 326 if what == "i":
-2343 327 e = OSError("Cannot call rmtree on a symbolic link")
-2346 328 if onexc is None:
-2347 329 if what == "u" and sys.platform != "win32":
-2350 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-2360 332 raise e
-2362 333 if what == "u" and sys.platform != "win32":
-2364 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-2370 336 if what == "r":
-2371 338 try:
-2372 339 os.rmdir(failed)
-2374 340 continue
-l 2372 2375
-2377 342 continue
-l 2376 2378
-2380 344 e = again
-l 2379 2381
-2382 338 try:
-2385 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-2420 348 def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
-2426 378 a = os.fspath(src)
-2427 379 b = os.fspath(dst)
-2428 380 real_dst = b
-2443 381 if os.path.isdir(b):
-2452 382 if _samefile(a, b) and not os.path.islink(a):
-2458 385 os.rename(a, b)
-2462 386 return b
-2465 388 altsep = os.path.altsep
-2466 389 seps = os.path.sep if altsep is None else os.path.sep + altsep
-2468 390 real_dst = os.path.join(b, os.path.basename(a.rstrip(seps)))
-2476 391 if os.path.exists(real_dst):
-2481 392 raise Error(f"Destination path '{real_dst}' already exists")
-2485 393 try:
-2486 394 os.rename(a, real_dst)
-l 2486 2490
-2505 396 if os.path.islink(a):
-2510 397 os.symlink(os.readlink(a), real_dst)
-2517 398 os.unlink(a)
-2531 399 elif os.path.isdir(a):
-2537 400 if _destinsrc(a, b):
-2540 401 raise Error(f"Cannot move a directory '{a}' into itself '{b}'.")
-2544 402 copytree(a, real_dst, copy_function=copy_function, symlinks=True)
-2548 403 rmtree(a)
-2551 405 if copy_function is None:
-2552 406 copy2(a, real_dst)
-2557 408 copy_function(a, real_dst)
-2559 409 os.unlink(a)
-l 2491 2563
-2564 410 return real_dst
-2572 413 def _destinsrc(src: str, dst: str) -> bool:
-2578 414 a = os.path.realpath(src)
-2583 415 b = os.path.realpath(dst)
-2588 416 if not a.endswith(os.path.sep):
-2589 417 a += os.path.sep
-2591 418 if not b.endswith(os.path.sep):
-2592 419 b += os.path.sep
-2594 420 return b.startswith(a)
-2606 435 def disk_usage(path: StrPath) -> usage:
-2610 441 p = os.fspath(path)
-2612 442 encoded = encode_path(p)
-2613 443 total = lib.sys_disk(encoded, 0)
-2616 444 if total < 0:
-2618 445 raise path_error(total, p)
-2623 446 return usage(total, lib.sys_disk(encoded, 1), lib.sys_disk(encoded, 2))
-2637 449 def _size_of(name: str) -> int:
-2640 450 try:
-2643 451 return int(os.environ[name])
-l 2641 2647
-2648 453 return 0
-l 2648 2649
-2650 450 try:
-2675 456 def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
-2681 476 columns = _size_of("COLUMNS")
-2682 477 lines = _size_of("LINES")
-2683 479 if columns <= 0 or lines <= 0:
-2684 480 found_columns = 0
-2685 481 found_lines = 0
-2686 482 try:
-2687 483 size = os.get_terminal_size(1)
-2688 484 found_columns = size.columns
-2689 485 found_lines = size.lines
-l 2687 2690
-l 2691 2691
-2692 489 if columns <= 0:
-2693 490 columns = found_columns if found_columns else fallback[0]
-2696 491 if lines <= 0:
-2697 492 lines = found_lines if found_lines else fallback[1]
-2700 493 return os.terminal_size((columns, lines))
-2708 499 def _access_check(fn: str, mode: int) -> bool:
-2713 500 return os.path.exists(fn) and os.access(fn, mode) and not os.path.isdir(fn)
-2745 503 def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
-2755 516 dirname, name = os.path.split(os.fspath(cmd))
-2759 517 places: list[str] = []
-2760 518 if dirname:
-2761 519 places.append(dirname)
-2765 523 where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in os.environ else os.defpath
-2782 526 if not where:
-2783 527 return None
-2785 528 places = where.split(os.pathsep)
-2787 529 if sys.platform == "win32":
-2788 530 places.insert(0, os.curdir)
-2791 531 files = [name]
-2792 532 if sys.platform == "win32":
-2794 534 source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
-2803 535 if not source:
-2804 536 source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
-2806 537 pathext = [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
-2817 538 files = [name + ext for ext in pathext]
-2822 543 normcmd = name.upper()
-2825 544 if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
-2844 545 files.insert(0, name)
-2847 546 seen: set[str] = set()
-2848 547 for place in places:
-2849 548 normdir = os.path.normcase(place)
-2852 549 if normdir not in seen:
-2853 550 seen.add(normdir)
-2854 551 for thefile in files:
-2855 552 found = os.path.join(place, thefile)
-2863 553 if _access_check(found, mode):
-2865 554 return found
-2872 555 return None
-2876 2 """Utility functions for copying and archiving files and directory trees.
-2883 12 import fnmatch
-2884 13 import os
-2886 23 _BUFSIZE = 256 * 1024
-2891 2 """Utility functions for copying and archiving files and directory trees.
+2122 255 ignored_names: set[str] = set()
+2123 256 if ignore is not None:
+2125 257 ignored_names = ignore(src, [x.name for x in entries])
+2133 258 os.makedirs(dst, exist_ok=dirs_exist_ok)
+2135 259 for srcentry in entries:
+2137 260 if srcentry.name in ignored_names:
+2138 261 continue
+2140 262 srcname = os.path.join(src, srcentry.name)
+2145 263 dstname = os.path.join(dst, srcentry.name)
+2150 264 try:
+2158 265 if srcentry.is_symlink() and symlinks:
+2161 269 os.symlink(os.readlink(srcname), dstname)
+2168 270 copystat(srcname, dstname, False)
+2172 271 continue
+2178 273 if srcentry.is_symlink() and ignore_dangling_symlinks and not os.path.exists(os.readlink(srcname)):
+2187 274 continue
+2197 275 if srcentry.is_dir():
+2199 276 _copytree(errors, srcname, dstname, symlinks, ignore, copy_function, ignore_dangling_symlinks, dirs_exist_ok)
+2202 279 copy_function(srcname, dstname)
+l 2151 2204
+2207 281 errors.append((srcname, dstname, str(why)))
+l 2205 2209
+2210 264 try:
+2214 282 try:
+2215 283 copystat(src, dst)
+l 2215 2219
+2220 286 if sys.platform != "win32":
+2222 287 errors.append((src, dst, str(why)))
+l 2220 2225
+2226 288 return dst
+2230 291 def _unlink(path: str) -> None:
+2234 292 os.unlink(path)
+2239 295 def _rmdir(path: str) -> None:
+2243 296 os.rmdir(path)
+2248 299 def _list(path: str) -> None:
+2252 300 os.listdir(path)
+2270 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
+2280 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
+2286 315 if n < 0:
+2288 316 raise os_error(n)
+2291 317 if n == 0 or ignore_errors:
+2292 318 return
+2322 319 for note in taken(n).split(b"\0"):
+2327 320 if not note:
+2328 321 continue
+2330 322 what = chr(note[0])
+2331 323 space = note.find(b" ")
+2332 324 failed = decode_name(note[space + 1:])
+2337 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+2341 326 if what == "i":
+2342 327 e = OSError("Cannot call rmtree on a symbolic link")
+2345 328 if onexc is None:
+2346 329 if what == "u" and sys.platform != "win32":
+2349 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+2359 332 raise e
+2361 333 if what == "u" and sys.platform != "win32":
+2363 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+2369 336 if what == "r":
+2370 338 try:
+2371 339 os.rmdir(failed)
+2373 340 continue
+l 2371 2374
+2376 342 continue
+l 2375 2377
+2379 344 e = again
+l 2378 2380
+2381 338 try:
+2384 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+2419 348 def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
+2425 378 a = os.fspath(src)
+2426 379 b = os.fspath(dst)
+2427 380 real_dst = b
+2442 381 if os.path.isdir(b):
+2451 382 if _samefile(a, b) and not os.path.islink(a):
+2457 385 os.rename(a, b)
+2461 386 return b
+2464 388 altsep = os.path.altsep
+2465 389 seps = os.path.sep if altsep is None else os.path.sep + altsep
+2467 390 real_dst = os.path.join(b, os.path.basename(a.rstrip(seps)))
+2475 391 if os.path.exists(real_dst):
+2480 392 raise Error(f"Destination path '{real_dst}' already exists")
+2484 393 try:
+2485 394 os.rename(a, real_dst)
+l 2485 2489
+2504 396 if os.path.islink(a):
+2509 397 os.symlink(os.readlink(a), real_dst)
+2516 398 os.unlink(a)
+2530 399 elif os.path.isdir(a):
+2536 400 if _destinsrc(a, b):
+2539 401 raise Error(f"Cannot move a directory '{a}' into itself '{b}'.")
+2543 402 copytree(a, real_dst, copy_function=copy_function, symlinks=True)
+2547 403 rmtree(a)
+2550 405 if copy_function is None:
+2551 406 copy2(a, real_dst)
+2556 408 copy_function(a, real_dst)
+2558 409 os.unlink(a)
+l 2490 2562
+2563 410 return real_dst
+2571 413 def _destinsrc(src: str, dst: str) -> bool:
+2577 414 a = os.path.realpath(src)
+2582 415 b = os.path.realpath(dst)
+2587 416 if not a.endswith(os.path.sep):
+2588 417 a += os.path.sep
+2590 418 if not b.endswith(os.path.sep):
+2591 419 b += os.path.sep
+2593 420 return b.startswith(a)
+2605 435 def disk_usage(path: StrPath) -> usage:
+2609 441 p = os.fspath(path)
+2611 442 encoded = encode_path(p)
+2612 443 total = lib.sys_disk(encoded, 0)
+2615 444 if total < 0:
+2617 445 raise path_error(total, p)
+2622 446 return usage(total, lib.sys_disk(encoded, 1), lib.sys_disk(encoded, 2))
+2636 449 def _size_of(name: str) -> int:
+2639 450 try:
+2642 451 return int(os.environ[name])
+l 2640 2646
+2647 453 return 0
+l 2647 2648
+2649 450 try:
+2674 456 def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
+2680 476 columns = _size_of("COLUMNS")
+2681 477 lines = _size_of("LINES")
+2682 479 if columns <= 0 or lines <= 0:
+2683 480 found_columns = 0
+2684 481 found_lines = 0
+2685 482 try:
+2686 483 size = os.get_terminal_size(1)
+2687 484 found_columns = size.columns
+2688 485 found_lines = size.lines
+l 2686 2689
+l 2690 2690
+2691 489 if columns <= 0:
+2692 490 columns = found_columns if found_columns else fallback[0]
+2695 491 if lines <= 0:
+2696 492 lines = found_lines if found_lines else fallback[1]
+2699 493 return os.terminal_size((columns, lines))
+2707 499 def _access_check(fn: str, mode: int) -> bool:
+2712 500 return os.path.exists(fn) and os.access(fn, mode) and not os.path.isdir(fn)
+2744 503 def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
+2754 516 dirname, name = os.path.split(os.fspath(cmd))
+2758 517 places: list[str] = []
+2759 518 if dirname:
+2760 519 places.append(dirname)
+2764 523 where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in os.environ else os.defpath
+2781 526 if not where:
+2782 527 return None
+2784 528 places = where.split(os.pathsep)
+2786 529 if sys.platform == "win32":
+2787 530 places.insert(0, os.curdir)
+2790 531 files = [name]
+2791 532 if sys.platform == "win32":
+2793 534 source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
+2802 535 if not source:
+2803 536 source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
+2805 537 pathext = [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
+2816 538 files = [name + ext for ext in pathext]
+2821 543 normcmd = name.upper()
+2824 544 if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
+2842 545 files.insert(0, name)
+2845 546 seen: set[str] = set()
+2846 547 for place in places:
+2847 548 normdir = os.path.normcase(place)
+2850 549 if normdir not in seen:
+2851 550 seen.add(normdir)
+2852 551 for thefile in files:
+2853 552 found = os.path.join(place, thefile)
+2861 553 if _access_check(found, mode):
+2863 554 return found
+2870 555 return None
+2874 2 """Utility functions for copying and archiving files and directory trees.
+2881 12 import fnmatch
+2882 13 import os
+2884 23 _BUFSIZE = 256 * 1024
+2889 2 """Utility functions for copying and archiving files and directory trees.
 file std_shutil.cppm std_shutil.py
 76 66 attempt("same", lambda: shutil.copyfile(a, a))
 84 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))

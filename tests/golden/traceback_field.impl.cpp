@@ -193,7 +193,6 @@ void main()
     }
     set<str> comp_2;  SNK_KEEP(comp_2);
     for (Report* r_3 : reports) {  SNK_KEEP(r_3); SNK_GC_POLL(52);
-        // L52: {" ".join(names(r.tb)) for r in reports}))
         list<str> names_1 = traceback_field::names(r_3->tb);  SNK_KEEP(names_1); SNK_CHECK(52);
         comp_2.add(str(" ").join(names_1));  SNK_DROP(names_1);
     }

@@ -77,18 +77,18 @@ f 136 172 69 failing
 l 185 189
 191 91 print(k, type(e).__name__, e)
 l 190 194
-197 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
-203 93 b = bytearray(b"ab")
-204 94 try:
-205 95 b[w] = v   # (the byte before the index)
-206 96 print(b)
-l 205 207
-209 98 print(type(e).__name__, e)
-l 208 212
-215 99 p = P(3)
-216 100 p.o = p
-217 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
-220 102 print("done")
-f 176 221 86 main
-224 105 main()
-f 225 229 1 <module>
+198 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
+204 93 b = bytearray(b"ab")
+205 94 try:
+206 95 b[w] = v   # (the byte before the index)
+207 96 print(b)
+l 206 208
+210 98 print(type(e).__name__, e)
+l 209 213
+216 99 p = P(3)
+217 100 p.o = p
+218 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
+221 102 print("done")
+f 176 222 86 main
+225 105 main()
+f 226 230 1 <module>

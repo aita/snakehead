@@ -811,66 +811,66 @@ f 27 102 7 alone
 127 43 lifo.put(word)
 129 44 simple.put(i / 2)
 135 45 print([lifo.get() for _ in range(3)])
-147 46 print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
-157 47 try:
-158 48 simple.get_nowait()
+146 46 print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
+155 47 try:
+156 48 simple.get_nowait()
+l 156 157
+158 50 print("empty")
 l 158 159
-160 50 print("empty")
-l 160 161
-162 51 for block in [False, True]:
-165 52 try:
-166 53 simple.get(block, -1.0)
+160 51 for block in [False, True]:
+163 52 try:
+164 53 simple.get(block, -1.0)
+l 164 165
+166 55 print("empty")
 l 166 167
-168 55 print("empty")
-l 168 169
-171 57 print(e)
-l 170 173
-f 106 176 39 orders
-179 60 def shut() -> None:
-185 61 q: Queue[int] = Queue()
-187 62 q.put(1)
-188 63 q.shutdown()
-189 64 try:
-190 65 q.put(2)
+169 57 print(e)
+l 168 171
+f 106 174 39 orders
+177 60 def shut() -> None:
+183 61 q: Queue[int] = Queue()
+185 62 q.put(1)
+186 63 q.shutdown()
+187 64 try:
+188 65 q.put(2)
+l 188 189
+190 67 print("shut")
 l 190 191
-192 67 print("shut")
-l 192 193
-195 68 print(q.get())
-197 69 try:
-198 70 q.get()
+193 68 print(q.get())
+195 69 try:
+196 70 q.get()
+l 196 197
+198 72 print("shut")
 l 198 199
-200 72 print("shut")
-l 200 201
-f 180 202 60 shut
-205 79 def worker() -> None:
-210 80 while True:
-212 81 try:
-214 82 item = work.get()
-l 213 217
-218 84 return
-l 218 219
-220 81 try:
-222 85 results.put(item * item)
-224 86 work.task_done()
-f 206 226 79 worker
-229 89 def threads() -> None:
-233 90 workers = [Thread(target=worker) for _ in range(4)]
-251 91 for t in workers:
-253 92 t.start()
-255 93 for i in range(200):
-258 94 work.put(i)
-262 95 work.join()
-263 96 work.shutdown()
-264 97 for t in workers:
-266 98 t.join()
-270 99 print(results.qsize(), sum([results.get() for _ in range(200)]))
-f 230 282 89 threads
-285 2 import queue
-294 75 work: Queue[int] = Queue(3)
-299 76 results: Queue[int] = Queue()
-304 102 alone()
-305 103 orders()
-306 104 shut()
-307 105 threads()
-f 286 308 1 <module>
-312 2 import queue
+f 178 200 60 shut
+203 79 def worker() -> None:
+208 80 while True:
+210 81 try:
+212 82 item = work.get()
+l 211 215
+216 84 return
+l 216 217
+218 81 try:
+220 85 results.put(item * item)
+222 86 work.task_done()
+f 204 224 79 worker
+227 89 def threads() -> None:
+231 90 workers = [Thread(target=worker) for _ in range(4)]
+249 91 for t in workers:
+251 92 t.start()
+253 93 for i in range(200):
+256 94 work.put(i)
+260 95 work.join()
+261 96 work.shutdown()
+262 97 for t in workers:
+264 98 t.join()
+268 99 print(results.qsize(), sum([results.get() for _ in range(200)]))
+f 228 279 89 threads
+282 2 import queue
+291 75 work: Queue[int] = Queue(3)
+296 76 results: Queue[int] = Queue()
+301 102 alone()
+302 103 orders()
+303 104 shut()
+304 105 threads()
+f 283 305 1 <module>
+309 2 import queue

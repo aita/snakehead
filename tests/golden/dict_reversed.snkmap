@@ -73,34 +73,34 @@ l 53 59
 l 60 61
 62 9 d.pop("b")
 64 10 print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
-l 70 74
-l 75 76
-l 83 87
-l 88 89
-93 11 e: dict[int, list[int]] = {}
-95 12 print(list(reversed(e)))
-l 101 105
-l 106 107
-109 13 for n in range(3):
-113 14 e[n] = [n]
-118 15 it = reversed(e)
-121 16 print(next(it))
-123 17 try:
-126 18 for n in reversed(e):
-132 19 e[n + 10] = []
-l 129 136
-l 137 138
-l 124 139
-141 21 print(err)
-l 140 143
-145 22 print(dict(zip(reversed(d), [1, 2])))
-l 152 158
-l 159 160
-163 23 c: defaultdict[str, int] = defaultdict(int)
-169 24 c["x"] += 1
-173 25 c["y"] += 1
-178 26 print(list(reversed(c)))
-l 183 187
-l 188 189
-f 33 191 1 <module>
-195 4 from collections import defaultdict
+l 69 73
+l 74 75
+l 81 85
+l 86 87
+91 11 e: dict[int, list[int]] = {}
+93 12 print(list(reversed(e)))
+l 98 102
+l 103 104
+106 13 for n in range(3):
+110 14 e[n] = [n]
+115 15 it = reversed(e)
+118 16 print(next(it))
+120 17 try:
+123 18 for n in reversed(e):
+129 19 e[n + 10] = []
+l 126 133
+l 134 135
+l 121 136
+138 21 print(err)
+l 137 140
+142 22 print(dict(zip(reversed(d), [1, 2])))
+l 148 154
+l 155 156
+159 23 c: defaultdict[str, int] = defaultdict(int)
+165 24 c["x"] += 1
+169 25 c["y"] += 1
+174 26 print(list(reversed(c)))
+l 178 182
+l 183 184
+f 33 186 1 <module>
+190 4 from collections import defaultdict

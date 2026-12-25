@@ -151,15 +151,15 @@ f 404 409 172 swap2
 470 165 print(next(g), next(g))
 473 166 r.clear()
 475 167 print(list(g))
-485 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
-491 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
-501 170 print(n10(1), n10("abc"), n10([1, 2]))
-512 172 def swap2() -> int:
-514 176 try:
-516 177 print(n4(h, swap2))
-l 515 518
-519 179 print(type(e).__name__)
-l 519 520
-f 413 521 147 main
-524 182 main()
-f 525 529 1 <module>
+484 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
+490 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
+500 170 print(n10(1), n10("abc"), n10([1, 2]))
+511 172 def swap2() -> int:
+513 176 try:
+515 177 print(n4(h, swap2))
+l 514 517
+518 179 print(type(e).__name__)
+l 518 519
+f 413 520 147 main
+523 182 main()
+f 524 528 1 <module>

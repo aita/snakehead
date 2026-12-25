@@ -166,7 +166,7 @@ str lambda_closure_0::operator()(Int key)
 {
     SNK_DEF("<lambda>", 60, str);  SNK_ROOTS((str) tmp_1);
 
-    // L60: str, [1, 2])),
+    // L60: str
     str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     return tmp_1;
 }
@@ -380,7 +380,6 @@ void main()
             SNK_KEEP(snk_u_12); SNK_DROP(comp_14); SNK_GC();
     list<str> comp_15;  SNK_KEEP(comp_15);
     str elt_16;  SNK_KEEP(elt_16);
-    // L60: map(str, [1, 2])),
     fn<str(Int)> snk_u_13 = lambda_closure_0{};  SNK_KEEP(snk_u_13);
     Iterator<str>* tmp_5 = py::map_iter(snk_u_13, py::iter_list(list<Int>{1, 2}));
             SNK_KEEP(tmp_5); SNK_DROP(snk_u_13); SNK_CHECK_GC(60);
@@ -393,7 +392,6 @@ void main()
             SNK_KEEP(snk_u_14); SNK_DROP(comp_15); SNK_GC();
     list<Int> comp_16;  SNK_KEEP(comp_16);
     Int elt_17;  SNK_KEEP(elt_17);
-    // L61: reversed([1, 2])),
     Iterator<Int>* generator_2 = py::reversed_list(list<Int>{1, 2});
             SNK_KEEP(generator_2); SNK_GC();
     while (generator_2->next(elt_17)) {  SNK_KEEP(elt_17); SNK_GC_POLL(61);
@@ -404,7 +402,6 @@ void main()
             SNK_KEEP(snk_u_15); SNK_DROP(comp_16); SNK_GC();
     list<std::pair<Int, str>> comp_17;  SNK_KEEP(comp_17);
     std::pair<Int, str> elt_18;  SNK_KEEP(elt_18);
-    // L62: zip([1], ["a"])),
     Iterator<std::pair<Int, str>>* generator_3 =
             py::zip_iter(py::iter_list(list<Int>{1}), py::iter_list(list<str>{"a"}));
             SNK_KEEP(generator_3); SNK_GC();
@@ -443,7 +440,6 @@ void main()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(65);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L65: [list(range(i)) for i in range(3)])
             list<Int> comp_21;  SNK_KEEP(comp_21);
             for (std::int64_t elt_21 = 0; elt_21 < i; ) {  SNK_GC_POLL(65);
                 const std::int64_t elt_end_1 = py::range_block_end(elt_21, i, 1);

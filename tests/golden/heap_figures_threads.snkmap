@@ -132,31 +132,31 @@ f 33 37 13 __init__
 92 30 collect_for(100)
 96 31 h = heap_info()
 99 32 OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <= h.longest_pause_us)
-f 41 115 22 work
-118 35 def late(n: int) -> str:
-124 37 kept = Node(n)
-127 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
-f 119 132 35 late
-134 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-f 135 141 45 <lambda>
-144 42 def main() -> None:
-149 43 LONG.extend([i for i in range(20000)])
-164 44 texts: list[str] = []
-167 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-197 46 for t in ts:
-199 47 t.start()
-201 48 time.sleep(0.02)
-202 49 for t in ts:
-204 50 t.join()
-207 51 h = heap_info()
-210 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
-230 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
-f 145 232 42 main
-235 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-241 17 LONG: list[int] = []
-243 18 SHARED: list[Node] = []
-245 19 OK: list[bool] = []
-f 236 247 1 <module>
-251 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-267 42 def main() -> None:
-272 57 main()
+f 41 113 22 work
+116 35 def late(n: int) -> str:
+122 37 kept = Node(n)
+125 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
+f 117 130 35 late
+132 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+f 133 139 45 <lambda>
+142 42 def main() -> None:
+147 43 LONG.extend([i for i in range(20000)])
+162 44 texts: list[str] = []
+165 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+192 46 for t in ts:
+194 47 t.start()
+196 48 time.sleep(0.02)
+197 49 for t in ts:
+199 50 t.join()
+202 51 h = heap_info()
+205 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
+224 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
+f 143 226 42 main
+229 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+235 17 LONG: list[int] = []
+237 18 SHARED: list[Node] = []
+239 19 OK: list[bool] = []
+f 230 241 1 <module>
+245 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+261 42 def main() -> None:
+266 57 main()

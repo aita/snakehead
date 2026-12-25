@@ -116,33 +116,33 @@ f 473 477 95 <lambda>
 558 70 calls = 0
 560 71 ys = sorted(fresh(n))
 566 72 print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
-588 73 loud = [Loud(2), Loud(1), Loud(3)]
-592 74 print(sorted(loud), min(loud), max(loud))
-603 75 print(V(1) > V(0), V(1) < V(0))
-608 76 ps = [Picky(3), Picky(1), Picky(2)]
-612 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-627 78 try:
-629 79 print(len(sorted(ps + [Picky(13)])))
-l 628 635
-637 81 print("ValueError", e)
-l 636 639
-640 82 try:
-642 83 print(max([Picky(13), Picky(1)]).n)
-l 641 647
-649 85 print("ValueError", e)
-l 648 651
-652 86 try:
-654 87 print(min(fresh(0)))
-l 653 659
-661 89 print(e)
-l 660 663
-666 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-678 91 cards = [Card(2, "b"), Card(2, "a"), Card(1, "z")]
-683 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-700 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-704 95 max(Point(1, 2.0), Point(3, 0.0)),
-707 93 print(
-708 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-709 95 max(Point(1, 2.0), Point(3, 0.0)),
-f 481 710 1 <module>
-714 7 calls = 0
+586 73 loud = [Loud(2), Loud(1), Loud(3)]
+590 74 print(sorted(loud), min(loud), max(loud))
+601 75 print(V(1) > V(0), V(1) < V(0))
+606 76 ps = [Picky(3), Picky(1), Picky(2)]
+610 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
+624 78 try:
+626 79 print(len(sorted(ps + [Picky(13)])))
+l 625 632
+634 81 print("ValueError", e)
+l 633 636
+637 82 try:
+639 83 print(max([Picky(13), Picky(1)]).n)
+l 638 644
+646 85 print("ValueError", e)
+l 645 648
+649 86 try:
+651 87 print(min(fresh(0)))
+l 650 656
+658 89 print(e)
+l 657 660
+663 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
+675 91 cards = [Card(2, "b"), Card(2, "a"), Card(1, "z")]
+680 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
+697 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+701 95 max(Point(1, 2.0), Point(3, 0.0)),
+704 93 print(
+705 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+706 95 max(Point(1, 2.0), Point(3, 0.0)),
+f 481 707 1 <module>
+711 7 calls = 0

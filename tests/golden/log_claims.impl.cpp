@@ -324,7 +324,6 @@ void main()
     // L52: print([f.result() for f in futures])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (py::Future<Int>* f : futures) {  SNK_KEEP(f); SNK_GC_POLL(52);
-        // L52: [f.result() for f in futures])
         Int tmp_2 = f->result();  SNK_CHECK(52);
         comp_2.append(tmp_2);
     }

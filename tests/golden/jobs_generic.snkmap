@@ -28,7 +28,7 @@ f 29 35 28 label
 68 37 print(one(ex.submit(label, 4)))
 73 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
 86 39 print([x.get() for x in hs])
-l 48 94
-95 33 with IPE(2) as ex:
-l 95 96
-f 39 97 32 main
+l 48 93
+94 33 with IPE(2) as ex:
+l 94 95
+f 39 96 32 main

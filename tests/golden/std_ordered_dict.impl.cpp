@@ -81,7 +81,6 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
                     (str) elt_2, (Iterator<str>*) generator_2,
                     (::snk::collections::odict_keys<str, Int>*) print_arg0,
                     (::snk::collections::odict_values<str, Int>*) print_arg1_2);
-    // L7: o), list(reversed(o)))
     Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_GC();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
@@ -96,7 +95,6 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
     // L7: print(o, len(o), list(o), list(reversed(o)))
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
-    // L7: reversed(o)))
     Iterator<str>* _reversed_1 = o->snk_u_ZuZureversed_Zu();
     Iterator<str>* generator_2 = _reversed_1;  SNK_KEEP(generator_2);
     SNK_TRY {
@@ -300,7 +298,6 @@ void main()
     bool _contains_3 = o->values()->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(77);
     list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
     std::pair<str, Int> elt;  SNK_KEEP(elt);
-    // L77: o.items()), bool(o), bool(c))
     Iterator<std::pair<str, Int>>* _iter_3 = o->items()->snk_u_ZuZuiter_Zu();
     Iterator<std::pair<str, Int>>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {

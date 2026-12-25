@@ -15,9 +15,9 @@ file protocol_name_hidden.impl.cpp protocol_name_hidden.py
 36 23 self.Shape = 4
 40 26 def tot(xs: list[Shape]) -> int:
 45 27 return sum(x.area() for x in xs)
-f 41 52 26 tot
-55 30 def loc(Shape: int) -> int:
-60 31 return tot([Sq(Shape)])
-f 56 64 30 loc
-67 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
-f 68 86 1 <module>
+f 41 51 26 tot
+54 30 def loc(Shape: int) -> int:
+59 31 return tot([Sq(Shape)])
+f 55 63 30 loc
+66 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
+f 67 85 1 <module>

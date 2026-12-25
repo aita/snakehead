@@ -149,7 +149,6 @@ void apart(Int k, list<Int> out_)
     // L29: out.append(len(cap.records) if all([r.thread == threading.get_ident() for r in
     //         cap.records]) else -1)
     bool comp = true;
-    // L29: all([r.thread == threading.get_ident() for r in cap.records]) else -1)
     list<bool> comp_2;  SNK_KEEP(comp_2);
     const bool comp_own_1 = comp_2.unshared();
     {
@@ -271,8 +270,6 @@ void main()
     Int snk_u = py::len(py::load(lines->lines));  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len(kept);  SNK_KEEP(snk_u_1);
     bool comp_2 = true;
-    // L48: all([s.startswith('{"time":') and s.endswith("}\n") and s.count("\n") == 1 for s in
-    //         lines.lines]))
     list<bool> comp_3;  SNK_KEEP(comp_3);
     const bool comp_own_1 = comp_3.unshared();
     {
@@ -309,8 +306,6 @@ void main()
             Int snk_u_2 = py::len(order);  SNK_KEEP(snk_u_2);
             bool comp_5 = true;
             const bool order_own_1 = order.unshared();
-            // L52: all([f'"i":{i},"xs":[{k},{i}]' in s for i, s in enumerate(order)]),
-            //         all(['"thread":' in s for s in order]))
             list<bool> comp_6;  SNK_KEEP(comp_6);
             std::int64_t count52_77 = 0;
             const bool comp_own_1_3 = comp_6.unshared();
@@ -319,8 +314,6 @@ void main()
                 auto held_3 = std::pair<Int, str>{count52_77, counted52_77};  SNK_KEEP(held_3);
                 auto& [i, s_3] = held_3;
                 count52_77 += 1;
-                // L52: [f'"i":{i},"xs":[{k},{i}]' in s for i, s in enumerate(order)]),
-                //         all(['"thread":' in s for s in order]))
                 str value_1 = py::format("\"i\":", i, ",\"xs\":[", k, ",", i, "]");
                         SNK_KEEP(value_1); SNK_CHECK(52);
                 comp_6.append(s_3.contains(value_1), py::Asked{comp_own_1_3});  SNK_DROP(value_1);
@@ -334,7 +327,6 @@ void main()
                     SNK_DROP(comp_6);
             bool comp_7 = true;
             const bool order_own_2 = order.unshared();
-            // L52: all(['"thread":' in s for s in order]))
             list<bool> comp_8;  SNK_KEEP(comp_8);
             const bool comp_own_1_4 = comp_8.unshared();
             for (str s_4 : order.each_asked(order_own_2)) {  SNK_KEEP(s_4); SNK_GC_POLL(52);

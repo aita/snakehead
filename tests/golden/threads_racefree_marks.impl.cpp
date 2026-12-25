@@ -450,7 +450,6 @@ void main()
             Int snk_u = py::len(
                     py::line_arg(py::load(s->items)));  SNK_KEEP(snk_u);
             bool comp_3 = true;
-            // L163: all([x.whole() == 0 for x in s.items]),
             list<bool> comp_4;  SNK_KEEP(comp_4);
             const bool comp_own_1_2 = comp_4.unshared();
             {
@@ -467,7 +466,6 @@ void main()
             }
                     SNK_DROP(comp_4);
             bool comp_5 = true;
-            // L164: all([x.whole() == 0 for x in s.names.values()]),
             list<bool> comp_6;  SNK_KEEP(comp_6);
             {
                 auto held_3 = py::load(s->names).values();  SNK_KEEP(held_3);

@@ -28,13 +28,13 @@ f 81 92 28 count
 157 50 boxes: list[Sized | None] = [None for _ in range(2)]
 165 51 boxes[0] = Box()
 167 52 print([0 if b is None else b.size() for b in boxes])
-182 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
-190 55 calls[1] = twice
-191 56 for f in calls:
-192 57 print(-1 if f is None else f(4))
-196 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
-209 60 print(mixed)
-211 61 print(count([None for _ in range(4)]))
-f 102 217 36 main
-220 64 main()
-f 221 225 1 <module>
+181 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
+189 55 calls[1] = twice
+190 56 for f in calls:
+191 57 print(-1 if f is None else f(4))
+195 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
+208 60 print(mixed)
+210 61 print(count([None for _ in range(4)]))
+f 102 216 36 main
+219 64 main()
+f 220 224 1 <module>

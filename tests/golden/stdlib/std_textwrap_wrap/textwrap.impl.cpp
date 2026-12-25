@@ -154,7 +154,6 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
             //           end = hyphen + 1
             if (hyphen > 0) {
                 bool comp = false;
-                // L208: any([c != "-" for c in chunk[:hyphen]]):
                 list<bool> comp_2;  SNK_KEEP(comp_2);
                 {
                     auto&& held = chunk.slice(0, hyphen).chars();  SNK_KEEP(held);

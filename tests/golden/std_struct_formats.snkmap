@@ -346,49 +346,49 @@ file std_struct_formats.impl.cpp std_struct_formats.py
 f 29 45 12 anys
 48 20 def main() -> None:
 53 21 data = struct.pack("<4sii", b"PWAD", 3, -12)
-84 22 print(data, len(data))
-86 23 magic, count, at = struct.unpack("<4sii", data)
-99 24 print(magic, count + 1, at)
-101 25 print(HEADER.unpack_from(data, 0), HEADER.size, HEADER.format)
-118 26 m, n, o = HEADER.unpack(data)
-131 27 print(m == b"PWAD", n, o)
-132 28 buf = bytearray(20)
-134 29 HEADER.pack_into(buf, 4, b"ab", 1, 2)
-166 30 print(buf)
-168 31 struct.pack_into("<h", buf, 0, -2)
-184 32 print(buf, struct.unpack_from("<h", buf))
-201 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
-255 34 print(a + b)
-l 252 258
-l 259 260
-263 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
-286 36 (x,) = struct.unpack("?", b"\x02")
-296 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
-308 38 try:
-310 39 struct.unpack("<I", b"abc")
-l 309 317
-319 41 print("error", e)
-l 318 321
-322 42 try:
-324 43 pack("<B", 256)
-l 323 331
-333 45 print("error", e)
-l 332 335
-337 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
-f 49 353 20 main
-356 52 def at_top() -> None:
-363 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
-f 357 386 52 at_top
-389 4 import struct
-405 8 HEADER = struct.Struct("<4sii")
-411 9 FMT = "<" + "HB"
-413 49 main()
-415 57 at_top()
-417 58 PAIR = Struct(FMT)
-424 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
-451 60 for h, b in PAIR.iter_unpack(b"abcdef"):
-510 61 print(h, b)
-l 502 515
-l 516 517
-f 390 518 1 <module>
-522 4 import struct
+82 22 print(data, len(data))
+84 23 magic, count, at = struct.unpack("<4sii", data)
+96 24 print(magic, count + 1, at)
+98 25 print(HEADER.unpack_from(data, 0), HEADER.size, HEADER.format)
+113 26 m, n, o = HEADER.unpack(data)
+125 27 print(m == b"PWAD", n, o)
+126 28 buf = bytearray(20)
+128 29 HEADER.pack_into(buf, 4, b"ab", 1, 2)
+160 30 print(buf)
+162 31 struct.pack_into("<h", buf, 0, -2)
+178 32 print(buf, struct.unpack_from("<h", buf))
+194 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
+245 34 print(a + b)
+l 242 248
+l 249 250
+252 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
+272 36 (x,) = struct.unpack("?", b"\x02")
+281 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
+293 38 try:
+295 39 struct.unpack("<I", b"abc")
+l 294 302
+304 41 print("error", e)
+l 303 306
+307 42 try:
+309 43 pack("<B", 256)
+l 308 316
+318 45 print("error", e)
+l 317 320
+322 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
+f 49 337 20 main
+340 52 def at_top() -> None:
+347 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
+f 341 368 52 at_top
+371 4 import struct
+387 8 HEADER = struct.Struct("<4sii")
+393 9 FMT = "<" + "HB"
+395 49 main()
+397 57 at_top()
+399 58 PAIR = Struct(FMT)
+406 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
+430 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+486 61 print(h, b)
+l 478 491
+l 492 493
+f 372 494 1 <module>
+498 4 import struct

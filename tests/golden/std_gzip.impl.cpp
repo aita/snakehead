@@ -104,7 +104,6 @@ void main()
         for (Int size : held) {  SNK_KEEP(size); SNK_GC_POLL(29);
             // L30: data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
             list<Int> comp;  SNK_KEEP(comp);
-            // L30: [rng.randrange(1 + size % 250) for _ in range(size)])
             Int ZuZu30_21_from_1 = Int(0);  SNK_KEEP(ZuZu30_21_from_1);
             Int ZuZu30_21_to_1 = size;  SNK_KEEP(ZuZu30_21_to_1);
             std::int64_t ZuZu30_21_a_1 = 0;
@@ -120,7 +119,6 @@ void main()
                 for (; ZuZu30_21_range_1.next(ZuZu30_21_big_1); ) {
                             SNK_KEEP(ZuZu30_21_big_1); SNK_KEEP_MOVED(ZuZu30_21_range_1);
                             SNK_GC_POLL(30);
-                    // L30: [rng.randrange(1 + size % 250) for _ in range(size)])
                     Int randrange_1 = rng->randrange(py::small(1 + (size % 250).value()),
                             Optional<Int>{py::nothing}, 1);  SNK_CHECK(30);
                     comp.append(randrange_1);
@@ -131,7 +129,6 @@ void main()
                     const std::int64_t ZuZu30_21_end_1 =
                             py::range_block_end(ZuZu30_21, ZuZu30_21_b_1, 1);
                     for (; ZuZu30_21 < ZuZu30_21_end_1; ZuZu30_21++) {  SNK_GC();
-                        // L30: [rng.randrange(1 + size % 250) for _ in range(size)])
                         Int randrange_2 = rng->randrange(py::small(1 + (size % 250).value()),
                                 Optional<Int>{py::nothing}, 1);  SNK_CHECK(30);
                         comp.append(randrange_2);
@@ -207,7 +204,6 @@ void main()
                 auto&& held_3 = list<Int>{4, 8, 16, 2};  SNK_KEEP(held_3);
                 for (Int bit : held_3) {  SNK_KEEP(bit); SNK_GC_POLL(41);
                     if ((py::small(flag) & bit) != 0) {
-                        // L41: [fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
                         bytes item_1{};
                         SNK_REQUIRE(fields.item(bit, item_1), 41);
                         comp_2.append(item_1);

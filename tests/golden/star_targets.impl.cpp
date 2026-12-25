@@ -205,7 +205,6 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     // L38: *o, q = gen(5)
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L38: gen(5)
     Iterator<Int>* generator_1 = unpacked38_4;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(38);
         comp.append(elt);
@@ -275,7 +274,6 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
         for (list<Int> item48_17 : held_3) {  SNK_KEEP(item48_17); SNK_GC_POLL(48);
             list<Int> unpacked48_17 = item48_17;  SNK_KEEP(unpacked48_17);
             if (py::len(unpacked48_17) < 1) {
-                // L48: [j for _, *j in [[1, 2, 3], [4]]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("not enough values to unpack (expected at least 1, got ",
                         py::len(unpacked48_17), ")"))), 48);
@@ -410,7 +408,6 @@ void main()
     // L83: a, *b = gen(0)
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L83: gen(0)
     Iterator<Int>* generator_1 = unpacked83_4;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);
         comp.append(elt);

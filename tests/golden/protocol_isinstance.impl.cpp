@@ -244,14 +244,12 @@ void main()
             SNK_DROP(many_1, pattern_1, pattern_2, pattern_3); SNK_CHECK_GC(99);
     // L100: print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
     list<str> comp;  SNK_KEEP(comp);
-    // L100: [Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
     Square* square_1 = py::init_rooted(py::make<Square>(), 5);
             SNK_KEEP(square_1); SNK_CHECK_GC(100);
     Tile* tile_4 = py::init_rooted(py::make<Tile>(), 6);  SNK_KEEP(tile_4); SNK_CHECK_GC(100);
     {
         auto&& held_2 = list<Square*>{square_1, tile_4};  SNK_KEEP(held_2);
         for (Square* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(100);
-            // L100: [Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
             str kind_1 = py::init(box_obj.make(), py::make<HasArea_of<Square*>>(x),
                     nullptr)->kind();  SNK_CHECK(100);
             comp.append(kind_1);

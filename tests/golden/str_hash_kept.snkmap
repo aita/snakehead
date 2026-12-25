@@ -1314,31 +1314,31 @@ l 4865 4866
 5022 1798 return seen
 5026 1801 def _shown_line_ends(seen: int) -> str | None:
 5030 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5042 1803 if not found:
-5043 1804 return None
-5045 1805 if len(found) > 1:
-5048 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5054 1808 return found[0]
-5058 1811 def _check_newline(newline: str | None) -> None:
-5062 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5065 1813 raise ValueError(f"illegal newline value: {newline}")
-5072 2479 def _write_output(which: int, data: bytes, /) -> int:
-5078 2485 def _flush_output(which: int, /) -> int: ...
-5085 2489 def _output_lines(which: int, on: bool, /) -> None:
-5096 2548 def _sys_stdout() -> TextIOWrapper:
-5100 2551 made = _stdout
-5101 2552 if made is not None:
-5102 2553 return made
-5105 2554 f = TextIOWrapper(_Standard(1))
-5109 2555 f.mode = "w"
-5111 2556 f.line_buffering = f.isatty()
-5113 2557 _stdout = f
-5114 2558 return f
-5118 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5120 2528 _stdin: TextIOWrapper | None = None
-5121 2529 _stdout: TextIOWrapper | None = None
-5122 2530 _stderr: TextIOWrapper | None = None
-5127 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5043 1803 if not found:
+5044 1804 return None
+5046 1805 if len(found) > 1:
+5049 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5055 1808 return found[0]
+5059 1811 def _check_newline(newline: str | None) -> None:
+5063 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5066 1813 raise ValueError(f"illegal newline value: {newline}")
+5073 2479 def _write_output(which: int, data: bytes, /) -> int:
+5079 2485 def _flush_output(which: int, /) -> int: ...
+5086 2489 def _output_lines(which: int, on: bool, /) -> None:
+5097 2548 def _sys_stdout() -> TextIOWrapper:
+5101 2551 made = _stdout
+5102 2552 if made is not None:
+5103 2553 return made
+5106 2554 f = TextIOWrapper(_Standard(1))
+5110 2555 f.mode = "w"
+5112 2556 f.line_buffering = f.isatty()
+5114 2557 _stdout = f
+5115 2558 return f
+5119 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5121 2528 _stdin: TextIOWrapper | None = None
+5122 2529 _stdout: TextIOWrapper | None = None
+5123 2530 _stderr: TextIOWrapper | None = None
+5128 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file str_hash_kept.cppm str_hash_kept.py
 27 15 class Same:
 g 73

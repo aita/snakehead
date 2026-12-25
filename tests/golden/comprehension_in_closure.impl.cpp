@@ -196,6 +196,7 @@ Int k(list<list<Int>> d)
             SNK_DROP(d);
 
     Int x = sum_of_comp;  SNK_KEEP(x);
+    // L40: for v, e in [(1, 2)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}};  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -347,7 +348,6 @@ Int g_closure_8::operator()()
     for (std::int64_t e_4 = 0; e_4 < 2; ) {  SNK_GC_POLL(66);
         const std::int64_t e_end_1 = py::range_block_end(e_4, 2, 1);
         for (; e_4 < e_end_1; e_4++) {  SNK_GC();
-            // L66: {v: e for e in range(2) for v in d[e]})
             list<Int> item_1 = py::unfilled<list<Int>>();
             SNK_REQUIRE(d.item(e_4, item_1), 66);  SNK_KEEP(item_1);
             for (Int v_5 : item_1) {  SNK_KEEP(v_5); SNK_GC_POLL(66);

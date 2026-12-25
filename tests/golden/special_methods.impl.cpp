@@ -183,7 +183,6 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
     // L39: return Bag([x for x in self.xs if x in other])
     list<Int> comp;
     for (Int x : this->xs) {  SNK_POLL(39);
-        // L39: [x for x in self.xs if x in other])
         bool _contains_1 = other->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(39);
         if (_contains_1) {  SNK_GC_WITH(this, other, comp, x);
             comp.append(x);
@@ -269,7 +268,7 @@ str lambda_closure_0::operator()(Int key)
 {
     SNK_DEF("<lambda>", 101, str);  SNK_ROOTS((str) tmp_1);
 
-    // L101: str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+    // L101: str
     str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
     return tmp_1;
 }
@@ -374,7 +373,6 @@ void main()
             SNK_KEEP(elt_3); SNK_DROP(Bag_iter_4); SNK_CHECK(100);
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_4;  SNK_KEEP(elt_4);
-    // L100: reversed(b)), [x * 2 for x in b])
     Iterator<Int>* _reversed_1 = b->snk_u_ZuZureversed_Zu();  SNK_CHECK(100);
     Iterator<Int>* generator_1 = _reversed_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -398,7 +396,6 @@ void main()
     // L101: print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_5;  SNK_KEEP(elt_5);
-    // L101: map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
     fn<str(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* _iter_1 = b->snk_u_ZuZuiter_Zu();  SNK_CHECK(101);
     Iterator<str>* tmp_2 = py::map_iter(snk_u, _iter_1);
@@ -414,7 +411,6 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_5); SNK_CHECK(101);
     list<std::pair<Int, Int>> comp_6;  SNK_KEEP(comp_6);
     std::pair<Int, Int> elt_6;  SNK_KEEP(elt_6);
-    // L101: zip(b, b)), any(x > 3 for x in b), max(b))
     Iterator<Int>* _iter_2 = b->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_2); SNK_CHECK(101);
     Iterator<Int>* _iter_3 = b->snk_u_ZuZuiter_Zu();  SNK_CHECK(101);
     Iterator<std::pair<Int, Int>>* generator_3 = py::zip_iter(_iter_2, _iter_3);
@@ -493,7 +489,6 @@ void main()
     bool snk_u_1 = py::same_object(c, d);  SNK_DROP(d);
     list<Int> comp_10;  SNK_KEEP(comp_10);
     Int elt_10;  SNK_KEEP(elt_10);
-    // L107: c & Bag([9, 1])), b < c, c < b)
     Bag* _and_1 = c->snk_u_ZuZuand_Zu(py::init(bag_obj_2.make(), list<Int>{9, 1}));
             SNK_KEEP(_and_1); SNK_CHECK_GC(107);
     special_methods::Bag_ZuZuiter_Zu* Bag_iter_11 =

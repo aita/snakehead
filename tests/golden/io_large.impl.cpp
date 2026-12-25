@@ -141,7 +141,6 @@ void snk_h_top()
     bytes tmp_7 = bytes::of_count(300000);  SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
     Int snk_u_4 = py::len(tmp_7);  SNK_KEEP(snk_u_4); SNK_DROP(tmp_7);
     bool comp = false;
-    // L19: any(bytes(300000)))
     bytes tmp_8 = bytes::of_count(300000);  SNK_KEEP(tmp_8); SNK_CHECK_GC(19);
     for (Int elt : tmp_8) {  SNK_KEEP(elt); SNK_GC_POLL(19);
         if (elt != 0) {

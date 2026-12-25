@@ -173,6 +173,8 @@ void trigonometry()
     double dist_2 = ::snk::math::dist(py::iter_list(list<double>{1.0, 1.0, 1.0}),
             py::iter_list(list<double>{2.0, 3.0, 3.0}));  SNK_CHECK_GC(30);
     py::print(snk_u_2, snk_u_3, dist_1, dist_2);  SNK_GC();
+    // L32: for x, y, z in [(1.0, 1.0, 1.0), (0.1, 0.2, 0.3), (-7.3, 1e-9, 2e5), (1e308, 1e308,
+    //         0.0), (5e-324, 5e-324, 0.0)]:
     {
         auto&& held = list<std::tuple<double, double, double>>{
                 std::tuple<double, double, double>{1.0, 1.0, 1.0},
@@ -431,8 +433,6 @@ void integers()
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(73);
-            // L73: [isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]],
-            //         isqrt(2**62), isqrt(9223372036854775807))
             Int isqrt_1 = ::snk::math::isqrt(n);  SNK_CHECK(73);
             comp.append(isqrt_1);
         }
@@ -545,7 +545,6 @@ void values()
     double result_1 = f(25.0);  SNK_DROP(f); SNK_CHECK_GC(98);
     list<double> comp;  SNK_KEEP(comp);
     double elt;
-    // L98: map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     Iterator<double>* tmp_1 = py::map_iter(::snk::math::fabs,
             py::iter_list(list<double>{1.5, -2.5}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
     Iterator<double>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);

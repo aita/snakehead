@@ -169,7 +169,6 @@ void main()
     for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 8; ) {  SNK_GC_POLL(61);
         const std::int64_t ZuZu61_10_end_1 = py::range_block_end(ZuZu61_10, 8, 1);
         for (; ZuZu61_10 < ZuZu61_10_end_1; ZuZu61_10++) {  SNK_GC();
-            // L61: [rng.next() for _ in range(8)], rng.state)
             Int next_1 = rng->next();
             comp.append(next_1);
         }
@@ -181,7 +180,6 @@ void main()
     for (std::int64_t ZuZu63_10 = 0; ZuZu63_10 < 4; ) {  SNK_GC_POLL(63);
         const std::int64_t ZuZu63_10_end_1 = py::range_block_end(ZuZu63_10, 4, 1);
         for (; ZuZu63_10 < ZuZu63_10_end_1; ZuZu63_10++) {  SNK_GC();
-            // L63: [rng.next() for _ in range(4)])
             Int next_2 = rng->next();
             comp_2.append(next_2);
         }

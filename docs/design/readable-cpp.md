@@ -149,6 +149,9 @@ passed by its address, and `range_bounds`, `replace`, `ipow` and `delegate`. Eve
   (dynamic_genexp_reads) with GCC: 3,957 instructions, which are 118 fewer when both are linked by the system's linker and not lld. The 25 loads of
   `bench/host_frames` run the number they ran, churn's 0.4% being the directory it is built in: the compiler of step 4 gives the old number in another.
 - **The yardstick:** windows 44.2%, lines over 100 columns 832.
+- **The ratchet counts shares**, so that a new test program does not fail it: of 100,000 lines 22.8 are over 100 columns (35.0 before the next item).
+- **Comments, after step 4.** A comprehension's element is quoted without what follows it on its line, and not at all under a comment that has its
+  text. A loop over unpacked tuples whose values are held beside the names stands under its line's comment. Only comments change.
 
 ## The steps
 

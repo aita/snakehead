@@ -48,7 +48,7 @@ f 127 147 52 show
 l 162 163
 164 65 s = g(30)
 166 66 print(how, s, [show(a) for a in e.args])
-l 164 176
-f 151 181 59 main
-184 69 main()
-f 185 189 1 <module>
+l 164 175
+f 151 180 59 main
+183 69 main()
+f 184 188 1 <module>

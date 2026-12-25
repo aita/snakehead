@@ -80,7 +80,6 @@ Int first_over(list<Int> xs, Int n)
     // L22: return next(x for x in xs if seen(x) > n)
     list<Int> comp;
     for (Int x : xs) {  SNK_POLL(22);
-        // L22: next(x for x in xs if seen(x) > n)
         Int seen_1 = next_genexp::seen(x);  SNK_CHECK(22);
         if (seen_1 > n) {  SNK_GC_WITH(xs, n, comp, x);
             comp.append(x);
@@ -88,7 +87,6 @@ Int first_over(list<Int> xs, Int n)
         }
     }
     if (!(py::len(comp) > 0)) {
-        // L22: next(x for x in xs if seen(x) > n)
         SNK_RAISE(py::exception_with<StopIteration>(), 22);
     }
     Int part_next = comp.unchecked(0);
@@ -108,7 +106,6 @@ Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, Int n)
         auto& [i, ys] = held;
         count26_37 += 1;
         for (Int x : ys) {  SNK_POLL(26);
-            // L26: next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
             Int seen_1 = next_genexp::seen(x);  SNK_CHECK(26);
             if (seen_1 == n) {  SNK_GC_WITH(xs, n, comp, held, x);
                 comp.append(std::pair<Int, Int>{i, x});
@@ -171,7 +168,6 @@ void main()
                     (list<Int>) comp_7, (py::shadow::ErasedWide) held, (list<Int>) xs,
                     (list<Int>) comp_8, (Int) x_3);
     for (Int x : part_iterable) {  SNK_KEEP(x); SNK_GC_POLL(48);
-        // L48: next((x for x in ns if bump(x)), total),
         bool bump_1 = next_genexp::bump(x);
         if (bump_1) {
             comp.append(x);
@@ -287,14 +283,12 @@ void main()
     {
         auto&& held = list<list<Int>>{list<Int>{1}, list<Int>{2, 3}};  SNK_KEEP(held);
         for (list<Int> xs : held) {  SNK_KEEP(xs); SNK_GC_POLL(67);
-            // L67: [next(x for x in xs) for xs in [[1], [2, 3]]])
             list<Int> comp_8;  SNK_KEEP(comp_8);
             for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(67);
                 comp_8.append(x_3);
                 break;
             }
             if (!(py::len(comp_8) > 0)) {
-                // L67: next(x for x in xs) for xs in [[1], [2, 3]]])
                 SNK_RAISE(py::exception_with<StopIteration>(), 67);
             }
             Int part_next_7 = comp_8.unchecked(0);  SNK_DROP(comp_8);

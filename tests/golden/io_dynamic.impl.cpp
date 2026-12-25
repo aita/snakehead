@@ -140,7 +140,6 @@ void snk_h_top()
     {
         auto&& held = list<str>{"", "rw", "rr", "tb", "rbt", "b", "+"};  SNK_KEEP(held);
         for (str m : held) {  SNK_KEEP(m); SNK_GC_POLL(26);
-            // L26: [attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
             str attempt_1 = io_dynamic::attempt(io_dynamic::place, m);
                     SNK_KEEP(attempt_1); SNK_CHECK(26);
             comp.append(py::box(attempt_1));  SNK_DROP(attempt_1); SNK_CHECK(26);

@@ -59,13 +59,13 @@ f 143 200 56 texts
 203 70 def rounds() -> None:
 209 71 for x in [2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0, 5e-324, 1.7976931348623157e308, 1e16 + 2.0]:
 214 72 print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
-241 73 print(round(-x, 1), round(x, -1))
-f 204 246 70 rounds
-249 76 edges()
-254 77 powers()
-255 78 some()
-256 79 long_ones()
-257 80 texts()
-258 81 rounds()
-f 250 259 1 <module>
-263 76 edges()
+239 73 print(round(-x, 1), round(x, -1))
+f 204 244 70 rounds
+247 76 edges()
+252 77 powers()
+253 78 some()
+254 79 long_ones()
+255 80 texts()
+256 81 rounds()
+f 248 257 1 <module>
+261 76 edges()

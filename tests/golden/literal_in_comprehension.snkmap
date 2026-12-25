@@ -7,27 +7,27 @@ f 30 40 14 reds
 43 18 def repeated(c: Literal["a", "b", "c"], n: int) -> str:
 54 19 if c == "a":
 56 20 return "".join([c for _ in range(n)])
-88 21 if c == "b":
-89 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
-120 23 both.append("c")
-121 24 some: set[Literal["b", "c"]] = {c for _ in range(n)}
-152 25 some.add("c")
-153 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
-184 27 by["c"] = "a"
-186 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
-195 29 return c
-f 44 196 18 repeated
-199 32 def main() -> None:
-203 33 cs = [Color.RED, Color.BLUE, Color.RED]
-210 34 print(reds(cs))
-213 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-227 36 print([c for c in cs if c == Color.BLUE])
-234 37 only = {c for c in cs if c is Color.RED}
-241 38 print(len(only), Color.RED in only)
-243 39 print({c: c for c in cs if c is Color.BLUE})
-251 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-265 41 print(len(list(c for c in cs if c is Color.RED)))
-274 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
-f 200 281 32 main
-284 45 main()
-f 285 289 1 <module>
+87 21 if c == "b":
+88 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
+119 23 both.append("c")
+120 24 some: set[Literal["b", "c"]] = {c for _ in range(n)}
+151 25 some.add("c")
+152 26 by: dict[Literal["b", "c"], Literal["a", "b"]] = {c: c for _ in range(n)}
+183 27 by["c"] = "a"
+185 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
+194 29 return c
+f 44 195 18 repeated
+198 32 def main() -> None:
+202 33 cs = [Color.RED, Color.BLUE, Color.RED]
+209 34 print(reds(cs))
+212 35 print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
+226 36 print([c for c in cs if c == Color.BLUE])
+233 37 only = {c for c in cs if c is Color.RED}
+240 38 print(len(only), Color.RED in only)
+242 39 print({c: c for c in cs if c is Color.BLUE})
+250 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
+264 41 print(len(list(c for c in cs if c is Color.RED)))
+273 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
+f 199 280 32 main
+283 45 main()
+f 284 288 1 <module>

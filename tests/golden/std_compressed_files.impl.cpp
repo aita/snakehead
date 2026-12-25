@@ -65,8 +65,7 @@ str lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((Int) write_1, (str) tmp_1);
 
-    // L43: str(f.write(b"x"))) != "", shown(lambda: str(f.seek(0, 5))), shown(lambda:
-    //         str(f.read(-2))))
+    // L43: str(f.write(b"x"))
     Int write_1 = f->write(py::bytes_literal<"x">());  SNK_KEEP(write_1); SNK_CHECK_GC(43);
     str tmp_1 = py::to_str(write_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     return tmp_1;
@@ -76,7 +75,7 @@ str lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
 
-    // L43: str(f.seek(0, 5))), shown(lambda: str(f.read(-2))))
+    // L43: str(f.seek(0, 5))
     Int seek_1 = f->seek(0, 5);  SNK_KEEP(seek_1); SNK_CHECK_GC(43);
     str tmp_1 = py::to_str(seek_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     return tmp_1;
@@ -86,7 +85,7 @@ str lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((bytes) read_1);
 
-    // L43: str(f.read(-2))))
+    // L43: str(f.read(-2))
     bytes read_1 = f->read(Optional<Int>{py::some, -2});  SNK_KEEP(read_1); SNK_CHECK_GC(43);
     return str(repr_text(read_1));
 }
@@ -95,7 +94,7 @@ str lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 46, str);  SNK_ROOTS((bytes) read_1);
 
-    // L46: str(f.read(1))), shown(lambda: str(f.tell())))
+    // L46: str(f.read(1))
     bytes read_1 = f->read(Optional<Int>{py::some, 1});  SNK_KEEP(read_1); SNK_CHECK_GC(46);
     return str(repr_text(read_1));
 }
@@ -104,7 +103,7 @@ str lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 46, str);  SNK_ROOTS((Int) tell_1, (str) tmp_1);
 
-    // L46: str(f.tell())))
+    // L46: str(f.tell())
     Int tell_1 = f->tell();  SNK_KEEP(tell_1); SNK_CHECK_GC(46);
     str tmp_1 = py::to_str(tell_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     return tmp_1;
@@ -233,8 +232,7 @@ str lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
 
-    // L50: str(len(again(whole)))), shown(lambda: str(len(again(whole + whole)))), shown(lambda:
-    //         str(again(b""))))
+    // L50: str(len(again(whole)))
     bytes result_1 = again(whole);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
     return py::to_str(py::len(result_1));
 }
@@ -243,7 +241,7 @@ str lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
 
-    // L50: str(len(again(whole + whole)))), shown(lambda: str(again(b""))))
+    // L50: str(len(again(whole + whole)))
     bytes result_1 = again(whole + whole);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
     return py::to_str(py::len(result_1));
 }
@@ -252,7 +250,7 @@ str lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
 
-    // L50: str(again(b""))))
+    // L50: str(again(b""))
     bytes result_1 = again(py::bytes_literal<"">());  SNK_KEEP(result_1); SNK_CHECK_GC(50);
     return str(repr_text(result_1));
 }
@@ -261,7 +259,7 @@ str lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 52, str);  SNK_ROOTS((bytes) result_1);
 
-    // L52: str(again(part))))
+    // L52: str(again(part))
     bytes result_1 = again(part->value);  SNK_KEEP(result_1); SNK_CHECK_GC(52);
     return str(repr_text(result_1));
 }
@@ -270,7 +268,7 @@ str lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 53, str);  SNK_ROOTS((bytes) result_1);
 
-    // L53: str(again(b"no such file at all, and longer"))).split(":")[0])
+    // L53: str(again(b"no such file at all, and longer"))
     bytes result_1 = again(py::bytes_literal<"no such file at all, and longer">());
             SNK_KEEP(result_1); SNK_CHECK_GC(53);
     return str(repr_text(result_1));
@@ -320,7 +318,7 @@ bytes lambda_closure_10::operator()(bytes data)
     SNK_ROOTS(data, (std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::gzip::GzipFile*) tmp_1);
 
-    // L63: gzip.open(io.BytesIO(data)).read())
+    // L63: gzip.open(io.BytesIO(data)).read()
     std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::gzip::open(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
@@ -340,7 +338,7 @@ bytes lambda_closure_11::operator()(bytes data)
     SNK_ROOTS(data, (std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::bz2::BZ2File*) tmp_1);
 
-    // L64: bz2.open(io.BytesIO(data)).read())
+    // L64: bz2.open(io.BytesIO(data)).read()
     std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::bz2::open(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
@@ -360,7 +358,7 @@ bytes lambda_closure_12::operator()(bytes data)
     SNK_ROOTS(data, (std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::lzma::LZMAFile*) tmp_1);
 
-    // L65: lzma.open(io.BytesIO(data)).read())
+    // L65: lzma.open(io.BytesIO(data)).read()
     std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::lzma::open(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
@@ -383,7 +381,7 @@ bytes lambda_closure_13::operator()(bytes data)
             (std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>) open_1,
             (::snk::compression::zstd::ZstdFile*) tmp_1);
 
-    // L66: zstd.open(io.BytesIO(data)).read())
+    // L66: zstd.open(io.BytesIO(data)).read()
     std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*> open_1 =
             ::snk::compression::zstd::open(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
@@ -407,7 +405,7 @@ str lambda_closure_14::operator()()
             (std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>) open_1,
             (::snk::compression::zstd::ZstdFile*) tmp_1, (bytes) _snk_then_close_read_1);
 
-    // L69: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and more")).read())))
+    // L69: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and more")).read())
     bytes compress_1 = ::snk::_zstd::compress(small, Optional<Int>{py::nothing},
             Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(compress_1); SNK_CHECK_GC(69);
     std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> file =
@@ -434,7 +432,7 @@ str lambda_closure_15::operator()()
     SNK_ROOTS((std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::gzip::GzipFile*) tmp_1, (bytes) _snk_then_close_read_1);
 
-    // L71: str(gzip.open(io.BytesIO(packed + b"and more")).read())))
+    // L71: str(gzip.open(io.BytesIO(packed + b"and more")).read())
     std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::gzip::open(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
@@ -455,7 +453,7 @@ str lambda_closure_16::operator()()
     SNK_ROOTS((std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::gzip::GzipFile*) tmp_1, (bytes) _snk_then_close_read_1);
 
-    // L75: str(gzip.open(io.BytesIO(bytes(wrong))).read())))
+    // L75: str(gzip.open(io.BytesIO(bytes(wrong))).read())
     std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::gzip::open(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
@@ -474,7 +472,7 @@ str lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
 
-    // L83: str(g.seek(3))), shown(lambda: str(g.seek(0, 2))), shown(lambda: str(g.read())))
+    // L83: str(g.seek(3))
     Int seek_1 = g->value->seek(3, 0);  SNK_KEEP(seek_1); SNK_CHECK_GC(83);
     str tmp_1 = py::to_str(seek_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
     return tmp_1;
@@ -484,7 +482,7 @@ str lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
 
-    // L83: str(g.seek(0, 2))), shown(lambda: str(g.read())))
+    // L83: str(g.seek(0, 2))
     Int seek_1 = g->value->seek(0, 2);  SNK_KEEP(seek_1); SNK_CHECK_GC(83);
     str tmp_1 = py::to_str(seek_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
     return tmp_1;
@@ -494,7 +492,7 @@ str lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((bytes) read_1);
 
-    // L83: str(g.read())))
+    // L83: str(g.read())
     bytes read_1 = g->value->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_1); SNK_CHECK_GC(83);
     return str(repr_text(read_1));
 }
@@ -503,7 +501,7 @@ str lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 86, str);  SNK_ROOTS((Int) write_1, (str) tmp_1);
 
-    // L86: str(back.write(b"x"))))
+    // L86: str(back.write(b"x"))
     Int write_1 = back->write(py::bytes_literal<"x">());  SNK_KEEP(write_1); SNK_CHECK_GC(86);
     str tmp_1 = py::to_str(write_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
     return tmp_1;
@@ -515,7 +513,7 @@ str lambda_closure_21::operator()()
     SNK_ROOTS((py::stack<::snk::gzip::GzipFile>) gzipfile_obj, (::snk::gzip::GzipFile*) gzipfile_1);
 
     py::stack<::snk::gzip::GzipFile> gzipfile_obj;  SNK_KEEP(gzipfile_obj);
-    // L88: repr(gzip.GzipFile("x", "rt"))), shown(lambda: repr(gzip.GzipFile("x", "zb"))))
+    // L88: repr(gzip.GzipFile("x", "rt"))
     ::snk::gzip::GzipFile* gzipfile_1 =
             py::init_rooted(gzipfile_obj.make(),
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
@@ -530,7 +528,7 @@ str lambda_closure_22::operator()()
     SNK_ROOTS((py::stack<::snk::gzip::GzipFile>) gzipfile_obj, (::snk::gzip::GzipFile*) gzipfile_1);
 
     py::stack<::snk::gzip::GzipFile> gzipfile_obj;  SNK_KEEP(gzipfile_obj);
-    // L88: repr(gzip.GzipFile("x", "zb"))))
+    // L88: repr(gzip.GzipFile("x", "zb"))
     ::snk::gzip::GzipFile* gzipfile_1 =
             py::init_rooted(gzipfile_obj.make(),
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
@@ -1532,7 +1530,6 @@ void snk_h_top()
         const std::int64_t i_end_1 = py::range_block_end(i, 6000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
 
-            // L13: [f"line {i}: {'x' * (i % 90)}\n".encode() for i in range(6000)])
             std::int64_t tmp_1 = i;
             str value_1 = str("x") * py::mod64(i, 90);  SNK_CHECK(13);
             str value_2 = py::format("line ", tmp_1, ": ", value_1, "\n");  SNK_CHECK(13);

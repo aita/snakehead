@@ -137,15 +137,15 @@ f 115 125 138 total
 236 172 print(ItemBox(Item(3)).weight())
 242 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
 256 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
-269 175 try:
-271 176 raise IntFault(41)
-l 270 274
-276 178 print(e, e.value + 1)
-l 275 279
-f 129 280 149 main
-283 8 tags = ["box"]
-288 54 tags = ["int", "box"]
-f 284 289 1 <module>
-293 8 tags = ["box"]
-312 149 def main() -> None:
-317 182 main()
+268 175 try:
+270 176 raise IntFault(41)
+l 269 273
+275 178 print(e, e.value + 1)
+l 274 278
+f 129 279 149 main
+282 8 tags = ["box"]
+287 54 tags = ["int", "box"]
+f 283 288 1 <module>
+292 8 tags = ["box"]
+311 149 def main() -> None:
+316 182 main()

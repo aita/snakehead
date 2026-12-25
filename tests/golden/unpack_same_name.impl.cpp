@@ -155,6 +155,7 @@ void loops()
         }
     }
     py::print(sum_of_comp);  SNK_CHECK_GC(45);
+    // L46: for w, w in {"a": "b", "c": "d"}.items():
     {
         auto&& held_10 = dict<str, str>{{"a", "b"}, {"c", "d"}}.items();
                 SNK_KEEP(held_10); SNK_GC();

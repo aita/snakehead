@@ -1448,7 +1448,6 @@ void main()
     for (std::int64_t k = 0; k < 7; ) {  SNK_GC_POLL(241);
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L241: [abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
             Int deepest_1 = recursion_leaf::deepest(py::small(k), p, 0);  SNK_CHECK(241);
             comp.append(py::abs_int(deepest_1 - base) <= 5);
         }

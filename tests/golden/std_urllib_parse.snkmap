@@ -7,24 +7,24 @@ file urllib.parse.cppm ../../stdlib/urllib/parse.py
 111 320 class ParseResult(NamedTuple):
 237 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
 242 194 out: list[str] = []
-246 195 for k, v in query.items():
-252 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-263 197 return "&".join(out)
-266 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-271 194 out: list[str] = []
-275 195 for k, v in query.items():
-281 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-293 197 return "&".join(out)
-296 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-301 194 out: list[str] = []
-305 195 for k, v in query.items():
-311 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-322 197 return "&".join(out)
-325 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-330 194 out: list[str] = []
-334 195 for k, v in query.items():
-340 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-351 197 return "&".join(out)
+247 195 for k, v in query.items():
+253 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+264 197 return "&".join(out)
+267 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+272 194 out: list[str] = []
+277 195 for k, v in query.items():
+283 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+295 197 return "&".join(out)
+298 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+303 194 out: list[str] = []
+308 195 for k, v in query.items():
+314 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+325 197 return "&".join(out)
+328 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+333 194 out: list[str] = []
+338 195 for k, v in query.items():
+344 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+355 197 return "&".join(out)
 file urllib.parse.impl.cpp ../../stdlib/urllib/parse.py
 g 47
 53 289 def geturl(self) -> str:
@@ -399,28 +399,28 @@ g 140
 1306 606 segments = base_parts + segments
 1307 609 if len(segments) > 2:
 1309 610 segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
-1326 611 resolved: list[str] = []
-1327 612 for seg in segments:
-1328 613 if seg == "..":
-1329 614 if resolved:
-1330 615 resolved.pop()
-1332 616 elif seg != ".":
-1333 617 resolved.append(seg)
-1340 618 if segments[-1] == "." or segments[-1] == "..":
-1343 621 resolved.append("")
-1345 622 joined = "/".join(resolved)
-1346 623 return _join_parts(scheme, netloc, joined if joined else "/", query, fragment)
-1355 626 def urldefrag(url: str) -> DefragResult:
-1359 633 frag: str | None = ""
-1360 634 defrag = url
-1366 635 if "#" in url:
-1368 636 s, n, p, q, frag = _split(url, None, True)
-1376 637 defrag = _join_parts(s, n, p, q, None)
-1380 638 return DefragResult(defrag, "" if frag is None else frag)
-1384 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
-1394 26 _uses_netloc: Final = ("", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https",
-1403 29 _uses_params: Final = ("", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
-1414 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+1325 611 resolved: list[str] = []
+1326 612 for seg in segments:
+1327 613 if seg == "..":
+1328 614 if resolved:
+1329 615 resolved.pop()
+1331 616 elif seg != ".":
+1332 617 resolved.append(seg)
+1339 618 if segments[-1] == "." or segments[-1] == "..":
+1342 621 resolved.append("")
+1344 622 joined = "/".join(resolved)
+1345 623 return _join_parts(scheme, netloc, joined if joined else "/", query, fragment)
+1354 626 def urldefrag(url: str) -> DefragResult:
+1358 633 frag: str | None = ""
+1359 634 defrag = url
+1365 635 if "#" in url:
+1367 636 s, n, p, q, frag = _split(url, None, True)
+1375 637 defrag = _join_parts(s, n, p, q, None)
+1379 638 return DefragResult(defrag, "" if frag is None else frag)
+1383 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+1393 26 _uses_netloc: Final = ("", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https",
+1402 29 _uses_params: Final = ("", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
+1413 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
 file std_urllib_parse.cppm std_urllib_parse.py
 file std_urllib_parse.impl.cpp std_urllib_parse.py
 29 2 from urllib import parse

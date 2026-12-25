@@ -207,7 +207,7 @@ l 1540 1544
 l 1545 1546
 1549 218 fb = fib()
 1551 219 print([next(fb) for _ in range(10)])
-1559 220 it: Iterator[int] = squares()
-1562 221 for v in it:
-1564 222 print("squares", v)
-f 1354 1567 144 main
+1558 220 it: Iterator[int] = squares()
+1561 221 for v in it:
+1563 222 print("squares", v)
+f 1354 1566 144 main

@@ -1051,6 +1051,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     list<bytes> given;  SNK_KEEP(given);
     if (env != none) {
         how = how | Int(ENV_);  SNK_KEEP(how);
+        // L481: for k, v in env.items():
         {
             auto&& held = (*env).items();  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1124,12 +1125,10 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     }
     // L501: kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L501: (str(fd) for fd in sorted(set(pass_fds))).encode()
     set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(501);
     {
         auto&& held_3 = tmp_2.sorted();  SNK_KEEP(held_3);
         for (Int fd : held_3) {  SNK_KEEP(fd);
-            // L501: (str(fd) for fd in sorted(set(pass_fds))).encode()
             str tmp_3 = py::to_str(fd);  SNK_CHECK(501);
             comp_2.append(tmp_3);
         }
@@ -1144,7 +1143,6 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     py::ffi::CData* a0 = this->_record;  SNK_KEEP(a0);
     list<bytes> comp_3;  SNK_KEEP(comp_3);
     for (str a : argv) {  SNK_KEEP(a);
-        // L502: [encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
         bytes encode_path_5 = ::snk::snakehead_files::encode_path(a);  SNK_CHECK(502);
         comp_3.append(encode_path_5);
     }

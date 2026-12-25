@@ -138,7 +138,6 @@ void main()
     for (std::int64_t ZuZu31_18 = 0; ZuZu31_18 < 6000; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_18_end_1 = py::range_block_end(ZuZu31_18, 6000, 1);
         for (; ZuZu31_18 < ZuZu31_18_end_1; ZuZu31_18++) {  SNK_GC();
-            // L31: [rng.randrange(256) for _ in range(6000)])
             Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);  SNK_CHECK(31);
             comp.append(randrange_1);
         }
@@ -154,6 +153,8 @@ void main()
         auto&& held = list<bytes>{py::bytes_literal<"">(), py::bytes_literal<"a">(), text, noise,
                 py::bytes_literal<"\000">() * 100000};  SNK_KEEP(held); SNK_GC();
         for (bytes data : held) {  SNK_KEEP(data); SNK_GC_POLL(32);
+            // L33: for format, check in ((lzma.FORMAT_XZ, -1), (lzma.FORMAT_XZ, lzma.CHECK_NONE),
+            //         (lzma.FORMAT_XZ, lzma.CHECK_CRC32),
             {
                 auto&& held_2 = list<std::pair<Int, Int>>{
                         std::pair<Int, Int>{::snk::_lzma::FORMAT_XZ, -1},
@@ -170,8 +171,6 @@ void main()
                     //         len(data), 7001)]) + c.flush()
                     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
                     list<bytes> comp_2;  SNK_KEEP(comp_2);
-                    // L36: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) +
-                    //         c.flush()
                     Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
                     Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
                     std::int64_t at_a_1 = 0;
@@ -187,8 +186,6 @@ void main()
                         for (; at_range_1_2.next(at_big_1); ) {
                                     SNK_KEEP(at_big_1); SNK_KEEP_MOVED(at_range_1_2);
                                     SNK_GC_POLL(36);
-                            // L36: [c.compress(data[at:at + 7001]) for at in range(0, len(data),
-                            //         7001)]) + c.flush()
                             bytes compress_1 = c->compress(
                                     data.slice(at_big_1, at_big_1.value() + 7001));  SNK_CHECK(36);
                             comp_2.append(compress_1);
@@ -197,8 +194,6 @@ void main()
                         for (std::int64_t at_2 = at_a_1; at_2 < at_b_1; ) {  SNK_GC_POLL(36);
                             const std::int64_t at_end_1 = py::range_block_end(at_2, at_b_1, 7001);
                             for (; at_2 < at_end_1; at_2 += 7001) {  SNK_GC();
-                                // L36: [c.compress(data[at:at + 7001]) for at in range(0,
-                                //         len(data), 7001)]) + c.flush()
                                 bytes compress_2 = c->compress(data.slice(at_2, at_2 + 7001));
                                         SNK_CHECK(36);
                                 comp_2.append(compress_2);
@@ -437,7 +432,6 @@ void main()
     for (std::int64_t check_2 = 0; check_2 < 17; ) {  SNK_GC_POLL(80);
         const std::int64_t check_end_1 = py::range_block_end(check_2, 17, 1);
         for (; check_2 < check_end_1; check_2++) {  SNK_GC();
-            // L80: [check for check in range(17) if lzma.is_check_supported(check)])
             bool is_check_supported_1 = ::snk::_lzma::is_check_supported(py::small(check_2));
                     SNK_CHECK(80);
             if (is_check_supported_1) {

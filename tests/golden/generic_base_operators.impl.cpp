@@ -30,7 +30,6 @@ Int Ints::total()
     // L39: more = self.default if self.default is not None else 0
     Optional<Int> attribute_value_0;
     if (py::field_is_set(this, &Ints::fields_set_, 0)) {
-        // L39: self.default is not None else 0
         SNK_REQUIRE(py::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
         attribute_value_0 = py::get_field(this, &Ints::default_, &Ints::fields_set_, 0, "default");
     } else {
@@ -43,7 +42,6 @@ Int Ints::total()
     if (attribute_value_0 != none) {
         Optional<Int> attribute_value_1;  SNK_KEEP(attribute_value_1);
         if (py::field_is_set(this, &Ints::fields_set_, 0)) {
-            // L39: self.default if self.default is not None else 0
             SNK_REQUIRE(py::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
             attribute_value_1 = py::get_field(this, &Ints::default_, &Ints::fields_set_, 0,
                     "default");  SNK_KEEP(attribute_value_1);
@@ -61,7 +59,6 @@ Int Ints::total()
     // L40: return sum([x for x in self]) + more
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int x;  SNK_KEEP(x);
-    // L40: [x for x in self]) + more
     Iterator<Int>* _iter_1 = snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_CHECK_GC(40);
     Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
@@ -115,7 +112,6 @@ void snk_h_top()
     bool snk_u = generic_base_operators::a->snk_u_ZuZucontains_Zu(py::box(Int(3)));  SNK_GC();
     list<Int> comp;  SNK_KEEP(comp);
     Int x;  SNK_KEEP(x);
-    // L50: [x for x in a],
     Iterator<Int>* _iter_1 = generic_base_operators::a->snk_u_ZuZuiter_Zu();  SNK_CHECK(50);
     Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {

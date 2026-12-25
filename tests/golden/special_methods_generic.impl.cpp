@@ -146,7 +146,6 @@ void main()
     //         [d.n for d in ds])
     list<Int> comp;  SNK_KEEP(comp);
     D* d = nullptr;
-    // L84: [d.n for d in ds])
     Iterator<D*>* _iter_1 = ds->snk_u_ZuZuiter_Zu();  SNK_CHECK(84);
     Iterator<D*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -182,7 +181,6 @@ void main()
     // L88: print(ns, sum(ns), list(ns))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
-    // L88: ns), list(ns))
     Iterator<Int>* _iter_2 = ns->snk_u_ZuZuiter_Zu();  SNK_CHECK(88);
     Iterator<Int>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {
@@ -197,7 +195,6 @@ void main()
     // L88: print(ns, sum(ns), list(ns))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L88: ns))
     Iterator<Int>* _iter_3 = ns->snk_u_ZuZuiter_Zu();  SNK_CHECK(88);
     Iterator<Int>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {

@@ -120,6 +120,7 @@ void main()
             dict<Int, std::pair<Node*, Pair>>{
             {1, std::pair<Node*, Pair>{py::init(py::make<Node>(), 9),
             Pair{unpack_wide_values::NINE, unpack_wide_values::FOUR}}}};  SNK_KEEP(q);
+    // L67: for r, (s, t) in q.items():
     {
         auto&& held_8 = q.items();  SNK_KEEP(held_8); SNK_GC();
         for (std::pair<Int, std::pair<Node*, Pair>> held_9 : held_8) {  SNK_KEEP(held_9); SNK_GC();

@@ -22,34 +22,34 @@ f 57 62 35 put
 65 23 def main() -> None:
 83 24 h = H()
 85 25 print(sum((x for x in h.xs), h.swap()))
-96 26 print(max((x for x in range(N)), default=set_n(6)))
-141 27 h = H()
-143 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
-159 29 h = H()
-161 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
-177 31 h = H()
-180 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-198 33 ys = [1, 2]
-200 35 def put() -> int:
-203 40 print(sum((y for y in ys), put()))
-f 66 222 23 main
-225 45 def grow(d: dict[int, int]) -> int:
-229 46 d[9] = 9
-230 47 return 0
-f 226 231 45 grow
-234 5 N = 3
-243 43 main()
-245 50 d = {1: 1, 2: 2}
-246 51 try:
-248 52 print(sum((k for k in d.keys()), grow(d)))
-l 247 262
-264 54 print(e)
-l 263 266
-267 55 d = {1: 1, 2: 2}
-268 56 try:
-270 57 print(sum((k for k in d), grow(d)))
-l 269 284
-286 59 print(e)
-l 285 288
-f 235 289 1 <module>
-293 5 N = 3
+95 26 print(max((x for x in range(N)), default=set_n(6)))
+138 27 h = H()
+140 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
+153 29 h = H()
+155 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
+168 31 h = H()
+170 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+185 33 ys = [1, 2]
+187 35 def put() -> int:
+190 40 print(sum((y for y in ys), put()))
+f 66 207 23 main
+210 45 def grow(d: dict[int, int]) -> int:
+214 46 d[9] = 9
+215 47 return 0
+f 211 216 45 grow
+219 5 N = 3
+228 43 main()
+230 50 d = {1: 1, 2: 2}
+231 51 try:
+233 52 print(sum((k for k in d.keys()), grow(d)))
+l 232 245
+247 54 print(e)
+l 246 249
+250 55 d = {1: 1, 2: 2}
+251 56 try:
+253 57 print(sum((k for k in d), grow(d)))
+l 252 265
+267 59 print(e)
+l 266 269
+f 220 270 1 <module>
+274 5 N = 3

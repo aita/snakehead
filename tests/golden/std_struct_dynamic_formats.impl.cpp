@@ -46,8 +46,7 @@ Any lambda_closure_0::operator()(Any f)
     SNK_DEF("<lambda>", 15, Any);
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_1);
 
-    // L15: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f,
-    //         bytearray(b"12345678"), 1),
+    // L15: struct.unpack(f, b"1234")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
@@ -65,7 +64,7 @@ Any lambda_closure_1::operator()(Any f)
     SNK_DEF("<lambda>", 15, Any);
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1);
 
-    // L15: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+    // L15: struct.pack(f, 5)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
@@ -82,7 +81,7 @@ Any lambda_closure_2::operator()(Any f)
     SNK_DEF("<lambda>", 15, Any);
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_from_1);
 
-    // L15: struct.unpack_from(f, bytearray(b"12345678"), 1),
+    // L15: struct.unpack_from(f, bytearray(b"12345678"), 1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
@@ -102,8 +101,7 @@ Any lambda_closure_3::operator()(Any f)
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2,
             (Iterator<tuple_of<Any>>*) iter_unpack_1, (Any) tmp_3);
 
-    // L16: list(struct.iter_unpack(f, b"12345678")), into, lambda f:
-    //         struct.Struct(f).unpack(b"abcd")):
+    // L16: list(struct.iter_unpack(f, b"12345678"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
@@ -127,7 +125,7 @@ Any lambda_closure_4::operator()(Any f)
             (tuple_of<Any>) unpack_1);
 
     py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
-    // L16: struct.Struct(f).unpack(b"abcd")):
+    // L16: struct.Struct(f).unpack(b"abcd")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(16);

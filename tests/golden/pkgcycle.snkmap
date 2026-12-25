@@ -8,22 +8,22 @@ file pc.b.impl.cpp pc/b.py
 f 25 49 7 load
 52 12 def read() -> int:
 57 13 return a.LIMIT
-f 53 67 12 read
-70 2 from pc import a
-76 4 print("b: start")
-78 16 try:
-80 17 print(load())
-l 79 82
-83 19 print("b: ImportError caught")
-l 83 84
-85 20 try:
-87 21 print(read())
-l 86 89
-90 23 print("b: AttributeError caught")
-l 90 91
-92 24 print("b: end")
-f 71 93 1 <module>
-97 2 from pc import a
+f 53 66 12 read
+69 2 from pc import a
+75 4 print("b: start")
+77 16 try:
+79 17 print(load())
+l 78 81
+82 19 print("b: ImportError caught")
+l 82 83
+84 20 try:
+86 21 print(read())
+l 85 88
+89 23 print("b: AttributeError caught")
+l 89 90
+91 24 print("b: end")
+f 70 92 1 <module>
+96 2 from pc import a
 file pc.a.impl.cpp pc/a.py
 23 2 from pc import b
 30 4 LIMIT: int = 7

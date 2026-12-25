@@ -5694,6 +5694,7 @@ Optional<str> _shown_line_ends(Int seen)
     SNK_LIB_FRAME(Optional<str>);
 
     list<str> comp;
+    // L1802: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
     {
         auto held = list<std::pair<Int, str>>{std::pair<Int, str>{CR_, "\r"},
                 std::pair<Int, str>{LF_, "\n"}, std::pair<Int, str>{CRLF_, "\r\n"}};

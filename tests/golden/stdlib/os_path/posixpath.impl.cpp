@@ -563,7 +563,6 @@ str commonpath(Iterator<str>* paths)
     // L297: names = list(paths)
     list<str> comp;
     str elt;
-    // L297: paths)
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names, (str) path,
                     (str) path_item_1, (list<str>) comp_2, (list<str>) common,
@@ -606,7 +605,6 @@ str commonpath(Iterator<str>* paths)
             // L306: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
             list<str> comp_3;  SNK_KEEP(comp_3);
-            // L306: [c for c in path.split("/") if c and c != "."])]
             list<str> tmp_2 = path.split("/");  SNK_CHECK(306);
             for (str c_2 : tmp_2) {
                 if (py::len(c_2) != 0 && c_2 != ".") {
@@ -705,7 +703,6 @@ str commonprefix(Iterator<str>* m)
     // L406: names = list(m)
     list<str> comp;
     str elt;
-    // L406: m)
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), m, comp, elt, generator_1, (list<str>) names, (str) s1,
                     (str) s2, (py::shadow::ErasedWide) held, (str) counted411_16,

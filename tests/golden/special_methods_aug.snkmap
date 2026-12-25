@@ -379,55 +379,55 @@ l 967 968
 1838 930 return result
 1843 932 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
 1849 934 result: Counter[K] = Counter()
-1851 935 for elem, count in self._d.items():
-1856 936 newcount = min(count, other[elem])
-1858 937 if newcount > 0:
-1859 938 result[elem] = newcount
-1863 935 for elem, count in self._d.items():
-1864 939 return result
-1869 941 def __pos__(self) -> "Counter[K]":
-1875 943 result: Counter[K] = Counter()
-1877 944 for elem, count in self._d.items():
-1881 945 if count > 0:
-1882 946 result[elem] = count
-1886 944 for elem, count in self._d.items():
-1887 947 return result
-1893 949 def __neg__(self) -> "Counter[K]":
-1899 953 result: Counter[K] = Counter()
-1901 954 for elem, count in self._d.items():
-1905 955 if count < 0:
-1906 956 result[elem] = 0 - count
-1910 954 for elem, count in self._d.items():
-1911 957 return result
-1916 959 def _keep_positive(self) -> "Counter[K]":
-1922 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-1935 962 del self._d[elem]
-1937 963 return self
-1942 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-1948 967 for elem, count in other._d.items():
-1952 968 self[elem] += count
-1957 967 for elem, count in other._d.items():
-1959 969 return self._keep_positive()
-1965 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-1971 973 for elem, count in other._d.items():
-1975 974 self[elem] -= count
-1980 973 for elem, count in other._d.items():
-1982 975 return self._keep_positive()
-1988 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-1994 979 for elem, other_count in other._d.items():
-2000 980 if other_count > self[elem]:
-2002 981 self[elem] = other_count
-2006 979 for elem, other_count in other._d.items():
-2008 982 return self._keep_positive()
-2014 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-2020 986 for elem, count in self._d.items():
-2026 987 if other[elem] < count:
-2030 988 self[elem] = other[elem]
-2037 989 return self._keep_positive()
-2041 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-2052 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
-2058 60 for _ in range(n):
-2071 61 b.append(a.pop())
+1852 935 for elem, count in self._d.items():
+1857 936 newcount = min(count, other[elem])
+1859 937 if newcount > 0:
+1860 938 result[elem] = newcount
+1864 935 for elem, count in self._d.items():
+1865 939 return result
+1870 941 def __pos__(self) -> "Counter[K]":
+1876 943 result: Counter[K] = Counter()
+1879 944 for elem, count in self._d.items():
+1883 945 if count > 0:
+1884 946 result[elem] = count
+1888 944 for elem, count in self._d.items():
+1889 947 return result
+1895 949 def __neg__(self) -> "Counter[K]":
+1901 953 result: Counter[K] = Counter()
+1904 954 for elem, count in self._d.items():
+1908 955 if count < 0:
+1909 956 result[elem] = 0 - count
+1913 954 for elem, count in self._d.items():
+1914 957 return result
+1919 959 def _keep_positive(self) -> "Counter[K]":
+1925 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
+1938 962 del self._d[elem]
+1940 963 return self
+1945 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+1952 967 for elem, count in other._d.items():
+1956 968 self[elem] += count
+1961 967 for elem, count in other._d.items():
+1963 969 return self._keep_positive()
+1969 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+1976 973 for elem, count in other._d.items():
+1980 974 self[elem] -= count
+1985 973 for elem, count in other._d.items():
+1987 975 return self._keep_positive()
+1993 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+2000 979 for elem, other_count in other._d.items():
+2006 980 if other_count > self[elem]:
+2008 981 self[elem] = other_count
+2012 979 for elem, other_count in other._d.items():
+2014 982 return self._keep_positive()
+2020 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+2027 986 for elem, count in self._d.items():
+2033 987 if other[elem] < count:
+2037 988 self[elem] = other[elem]
+2044 989 return self._keep_positive()
+2048 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+2059 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
+2065 60 for _ in range(n):
+2078 61 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file special_methods_aug.cppm special_methods_aug.py
 31 8 class V:
@@ -496,74 +496,74 @@ f 175 180 82 replace
 186 90 q = None
 190 93 def truth() -> str:
 195 94 a = "g" if g else "no g"
-211 95 if q:
-214 96 a += " q"
-218 97 if not g:
-229 98 a += " not g"
-231 99 return a
-f 191 232 93 truth
-235 102 def get(b: Bag | None) -> Bag | None:
-239 103 print("get")
-240 104 return b
-f 236 241 102 get
-244 107 def once() -> None:
-254 109 h = Holder()
-255 110 old = h.c
-256 111 h.c["a"] += swap(h)
-264 112 print(old, h.c)
-268 113 b = Bag([0, 0, 0])
-269 114 b[i] += bump()
-275 115 print(b.xs, i)
-276 116 h.p["z"] += 1
-281 117 print(h.c)
-283 118 bag = h.bag
-284 119 h.bag += replace(h)
-290 120 print(bag.xs, h.bag.xs, bag is h.bag)
-f 245 292 107 once
-295 123 def plain() -> None:
-318 124 a = V(1)
-319 125 b = a
-320 126 a += V(2)
-322 127 print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
-332 128 o = Outer()
-333 129 o.h.v += V(4)
-338 130 o.h.bag += [2]
-343 131 print(o.h.v.n, o.h.bag.xs)
-344 132 vs = [V(1), V(2)]
-345 133 vs[-1] += V(10)
-349 134 ds = {"a": V(1)}
-351 135 ds["a"] += V(5)
-358 136 print([v.n for v in vs], ds["a"].n)
-366 137 d = deque([1])
-369 138 m = [d]
-370 139 m[0] += deque([3])
-380 140 k = {"x": d}
-383 141 k["x"] += [4]
-390 142 print(d, m[0] is d, k["x"] is d)
-f 296 397 123 plain
-400 145 def main() -> None:
-409 146 once()
-410 147 plain()
-412 148 print(truth())
-414 149 drop()
-416 150 print(truth())
-418 151 h = Holder()
-421 152 if h.opt:
-432 153 print("some")
-434 154 h.maybe = Bag([])
-436 155 print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
-469 156 n = 0
-472 157 while get(Bag([1, 1][n:])):
-487 158 n += 1
-489 159 print(n)
-490 160 if h.maybe is not None:
-492 161 h.maybe += [5]
-498 162 print(len(h.maybe))
-f 401 503 145 main
-506 5 from collections import Counter, deque
-510 66 i = 0
-511 67 g: Bag | None = Bag([1])
-514 68 q: deque[int] | None = deque([1])
-520 165 main()
-f 507 521 1 <module>
-525 5 from collections import Counter, deque
+210 95 if q:
+213 96 a += " q"
+217 97 if not g:
+227 98 a += " not g"
+229 99 return a
+f 191 230 93 truth
+233 102 def get(b: Bag | None) -> Bag | None:
+237 103 print("get")
+238 104 return b
+f 234 239 102 get
+242 107 def once() -> None:
+252 109 h = Holder()
+253 110 old = h.c
+254 111 h.c["a"] += swap(h)
+262 112 print(old, h.c)
+266 113 b = Bag([0, 0, 0])
+267 114 b[i] += bump()
+273 115 print(b.xs, i)
+274 116 h.p["z"] += 1
+279 117 print(h.c)
+281 118 bag = h.bag
+282 119 h.bag += replace(h)
+288 120 print(bag.xs, h.bag.xs, bag is h.bag)
+f 243 290 107 once
+293 123 def plain() -> None:
+316 124 a = V(1)
+317 125 b = a
+318 126 a += V(2)
+320 127 print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
+330 128 o = Outer()
+331 129 o.h.v += V(4)
+336 130 o.h.bag += [2]
+341 131 print(o.h.v.n, o.h.bag.xs)
+342 132 vs = [V(1), V(2)]
+343 133 vs[-1] += V(10)
+347 134 ds = {"a": V(1)}
+349 135 ds["a"] += V(5)
+356 136 print([v.n for v in vs], ds["a"].n)
+364 137 d = deque([1])
+367 138 m = [d]
+368 139 m[0] += deque([3])
+378 140 k = {"x": d}
+381 141 k["x"] += [4]
+388 142 print(d, m[0] is d, k["x"] is d)
+f 294 395 123 plain
+398 145 def main() -> None:
+407 146 once()
+408 147 plain()
+410 148 print(truth())
+412 149 drop()
+414 150 print(truth())
+416 151 h = Holder()
+419 152 if h.opt:
+429 153 print("some")
+431 154 h.maybe = Bag([])
+433 155 print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
+463 156 n = 0
+466 157 while get(Bag([1, 1][n:])):
+480 158 n += 1
+482 159 print(n)
+483 160 if h.maybe is not None:
+485 161 h.maybe += [5]
+491 162 print(len(h.maybe))
+f 399 496 145 main
+499 5 from collections import Counter, deque
+503 66 i = 0
+504 67 g: Bag | None = Bag([1])
+507 68 q: deque[int] | None = deque([1])
+513 165 main()
+f 500 514 1 <module>
+518 5 from collections import Counter, deque

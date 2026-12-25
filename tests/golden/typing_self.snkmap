@@ -125,18 +125,18 @@ f 487 491 93 lines
 593 149 a = Shape("a").under(Shape("b").under(Shape("c")))
 598 150 print([n.name for n in a.chain()], len(a.twins()))
 611 151 with File() as f:
-619 152 print(f.write("hello"))
-l 612 621
-622 153 print(f.log)
-628 154 with File() as g, Resource() as h:
-643 155 g.write("x")
-644 156 h.log.append("y")
-l 640 645
-l 629 646
-648 157 print(g.log, h.log, [x for x in g.lines()])
-l 655 659
-l 660 661
-663 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
-664 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
-670 160 print(t.total(), t.copy())
-f 502 674 138 main
+618 152 print(f.write("hello"))
+l 612 620
+621 153 print(f.log)
+627 154 with File() as g, Resource() as h:
+641 155 g.write("x")
+642 156 h.log.append("y")
+l 638 643
+l 628 644
+646 157 print(g.log, h.log, [x for x in g.lines()])
+l 653 657
+l 658 659
+661 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
+662 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
+668 160 print(t.total(), t.copy())
+f 502 672 138 main

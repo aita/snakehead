@@ -159,7 +159,6 @@ void main()
     }
     // L26: print([x + y for x, y in [pair("1=2"), pair("3=4")]])
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
     tuple_of<str> pair_1 = unpack_list::pair("1=2");  SNK_KEEP(pair_1); SNK_CHECK(26);
     tuple_of<str> pair_2 = unpack_list::pair("3=4");  SNK_KEEP(pair_2); SNK_CHECK(26);
     {
@@ -167,13 +166,11 @@ void main()
         for (tuple_of<str> item26_21 : held_2) {  SNK_KEEP(item26_21); SNK_GC_POLL(26);
             tuple_of<str> unpacked26_21 = item26_21;  SNK_KEEP(unpacked26_21);
             if (py::len(unpacked26_21) < 2) {
-                // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("not enough values to unpack (expected 2, got ",
                         py::len(unpacked26_21), ")"))), 26);
             }
             if (py::len(unpacked26_21) > 2) {
-                // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("too many values to unpack (expected 2, got ",
                         py::len(unpacked26_21), ")"))), 26);
@@ -186,12 +183,10 @@ void main()
     py::print(comp_2);  SNK_CHECK_GC(26);
     // L27: print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
     dict<str, str> comp_3;  SNK_KEEP(comp_3);
-    // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
     list<list<str>> comp_4;  SNK_KEEP(comp_4);
     {
         auto&& held_3 = list<str>{"p:1", "q:2"};  SNK_KEEP(held_3);
         for (str line : held_3) {  SNK_KEEP(line); SNK_GC_POLL(27);
-            // L27: [line.split(":") for line in ["p:1", "q:2"]]})
             list<str> tmp_1 = line.split(":");  SNK_CHECK(27);
             comp_4.append(tmp_1);
         }
@@ -199,13 +194,11 @@ void main()
     for (list<str> item27_27 : comp_4) {  SNK_KEEP(item27_27); SNK_GC_POLL(27);
         list<str> unpacked27_27 = item27_27;  SNK_KEEP(unpacked27_27);
         if (py::len(unpacked27_27) < 2) {
-            // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("not enough values to unpack (expected 2, got ",
                     py::len(unpacked27_27), ")"))), 27);
         }
         if (py::len(unpacked27_27) > 2) {
-            // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("too many values to unpack (expected 2, got ",
                     py::len(unpacked27_27), ")"))), 27);
@@ -296,13 +289,11 @@ void main()
             for (list<Int> item42_25 : held_6) {  SNK_KEEP(item42_25); SNK_GC_POLL(42);
                 list<Int> unpacked42_25 = item42_25;  SNK_KEEP(unpacked42_25);
                 if (py::len(unpacked42_25) < 2) {
-                    // L42: [m + n for m, n in [[1, 2], [3]]])
                     SNK_RAISE(py::exception_with<ValueError>(
                             py::box(py::format("not enough values to unpack (expected 2, got ",
                             py::len(unpacked42_25), ")"))), 42);
                 }
                 if (py::len(unpacked42_25) > 2) {
-                    // L42: [m + n for m, n in [[1, 2], [3]]])
                     SNK_RAISE(py::exception_with<ValueError>(
                             py::box(py::format("too many values to unpack (expected 2, got ",
                             py::len(unpacked42_25), ")"))), 42);

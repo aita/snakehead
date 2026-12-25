@@ -1313,30 +1313,30 @@ l 4978 4979
 5137 1798 return seen
 5141 1801 def _shown_line_ends(seen: int) -> str | None:
 5145 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5158 1803 if not found:
-5159 1804 return None
-5163 1805 if len(found) > 1:
-5166 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5173 1808 return found[0]
-5179 1811 def _check_newline(newline: str | None) -> None:
-5183 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5186 1813 raise ValueError(f"illegal newline value: {newline}")
-5193 2479 def _write_output(which: int, data: bytes, /) -> int:
-5199 2485 def _flush_output(which: int, /) -> int: ...
-5206 2489 def _output_lines(which: int, on: bool, /) -> None:
-5217 2561 def _sys_stderr() -> TextIOWrapper:
-5221 2564 made = _stderr
-5222 2565 if made is not None:
-5223 2566 return made
-5226 2567 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-5230 2568 f.mode = "w"
-5231 2569 _stderr = f
-5232 2570 return f
-5236 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5238 2528 _stdin: TextIOWrapper | None = None
-5239 2529 _stdout: TextIOWrapper | None = None
-5240 2530 _stderr: TextIOWrapper | None = None
-5245 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5159 1803 if not found:
+5160 1804 return None
+5164 1805 if len(found) > 1:
+5167 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5174 1808 return found[0]
+5180 1811 def _check_newline(newline: str | None) -> None:
+5184 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5187 1813 raise ValueError(f"illegal newline value: {newline}")
+5194 2479 def _write_output(which: int, data: bytes, /) -> int:
+5200 2485 def _flush_output(which: int, /) -> int: ...
+5207 2489 def _output_lines(which: int, on: bool, /) -> None:
+5218 2561 def _sys_stderr() -> TextIOWrapper:
+5222 2564 made = _stderr
+5223 2565 if made is not None:
+5224 2566 return made
+5227 2567 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+5231 2568 f.mode = "w"
+5232 2569 _stderr = f
+5233 2570 return f
+5237 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5239 2528 _stdin: TextIOWrapper | None = None
+5240 2529 _stdout: TextIOWrapper | None = None
+5241 2530 _stderr: TextIOWrapper | None = None
+5246 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file traceback.cppm ../../stdlib/traceback.py
 97 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
@@ -2083,34 +2083,34 @@ l 299 301
 331 147 self._shutdown = True
 332 148 if cancel_futures:
 334 149 dropped = list(self._work)
-l 340 344
-l 345 346
-348 150 self._work.clear()
-350 151 self._changed.notify_all()
-l 330 351
-353 146 with self._changed:
-354 152 for work in dropped:
-355 153 work.cancel()
-357 154 _pools.closed(self)
-358 155 if wait:
-359 156 for thread in self._threads:
-362 157 thread.join()
-369 159 def __enter__(self) -> Self:
-371 160 return self
-375 162 def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
-380 163 self.shutdown(wait=True)
-389 35 def _usable_cores() -> int: ...
-395 40 def _at_end(run: Callable[[], None]) -> None: ...
-406 215 def call() -> Any:
-410 216 fn()
-411 217 return None
-415 214 def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
-417 215 def call() -> Any:
-418 218 return call
-422 3 """Implements ThreadPoolExecutor.
-426 26 from ._base import Future
-428 201 _pools = _Pools()
-434 3 """Implements ThreadPoolExecutor.
+l 339 343
+l 344 345
+347 150 self._work.clear()
+349 151 self._changed.notify_all()
+l 330 350
+352 146 with self._changed:
+353 152 for work in dropped:
+354 153 work.cancel()
+356 154 _pools.closed(self)
+357 155 if wait:
+358 156 for thread in self._threads:
+361 157 thread.join()
+368 159 def __enter__(self) -> Self:
+370 160 return self
+374 162 def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
+379 163 self.shutdown(wait=True)
+388 35 def _usable_cores() -> int: ...
+394 40 def _at_end(run: Callable[[], None]) -> None: ...
+405 215 def call() -> Any:
+409 216 fn()
+410 217 return None
+414 214 def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
+416 215 def call() -> Any:
+417 218 return call
+421 3 """Implements ThreadPoolExecutor.
+425 26 from ._base import Future
+427 201 _pools = _Pools()
+433 3 """Implements ThreadPoolExecutor.
 file concurrent.futures.cppm ../../stdlib/concurrent/futures/__init__.py
 file concurrent.futures.impl.cpp ../../stdlib/concurrent/futures/__init__.py
 28 8 from ._base import (ALL_COMPLETED, FIRST_COMPLETED, FIRST_EXCEPTION, BrokenExecutor, CancelledError, Future,
@@ -2170,27 +2170,27 @@ l 168 171
 204 49 print(len(d) >= 1, len(d) + len(r))
 206 50 try:
 208 51 wait([ex.submit(time.sleep, 0.05)], return_when="X")
-l 207 222
-224 53 print(e)
-l 223 226
-227 54 g: Future[int] = Future()
-230 55 g.set_result(3)
-231 56 try:
-232 57 g.set_result(4)
-l 232 233
-235 59 print(str(e)[:20])
-l 234 237
-238 60 print(log)
-239 61 try:
-240 62 ThreadPoolExecutor(0)
-l 240 242
-244 64 print(e)
-l 243 246
-247 65 print("end")
-f 71 248 20 main
-251 5 import threading
-256 7 from concurrent.futures import (ALL_COMPLETED, FIRST_EXCEPTION, CancelledError, Future, InvalidStateError, ThreadPoolExecutor, TimeoutError,
-f 252 257 1 <module>
-261 5 import threading
-272 20 def main() -> None:
-277 68 main()
+l 207 221
+223 53 print(e)
+l 222 225
+226 54 g: Future[int] = Future()
+229 55 g.set_result(3)
+230 56 try:
+231 57 g.set_result(4)
+l 231 232
+234 59 print(str(e)[:20])
+l 233 236
+237 60 print(log)
+238 61 try:
+239 62 ThreadPoolExecutor(0)
+l 239 241
+243 64 print(e)
+l 242 245
+246 65 print("end")
+f 71 247 20 main
+250 5 import threading
+255 7 from concurrent.futures import (ALL_COMPLETED, FIRST_EXCEPTION, CancelledError, Future, InvalidStateError, ThreadPoolExecutor, TimeoutError,
+f 251 256 1 <module>
+260 5 import threading
+271 20 def main() -> None:
+276 68 main()

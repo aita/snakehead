@@ -440,7 +440,6 @@ void snk_h_top()
     {
         auto&& held = list<Int>{-2, 1, 2};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(64);
-            // L64: [x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
             bool even_1 = decorators_wrappers::even(x);  SNK_CHECK(64);
             if (even_1) {
                 comp.append(x);
@@ -449,7 +448,6 @@ void snk_h_top()
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    // L64: filter(even, [1, 2, 4])))
     Iterator<Int>* tmp_1 = py::filter_iter(decorators_wrappers::even,
             py::iter_list(list<Int>{1, 2, 4}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
     Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);

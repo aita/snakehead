@@ -178,14 +178,12 @@ void main()
         // L80: print([a == b for b in all_], [a != b for b in all_])
         list<bool> comp;  SNK_KEEP(comp);
         for (Animal* b : all_) {  SNK_KEEP(b); SNK_GC_POLL(80);
-            // L80: [a == b for b in all_], [a != b for b in all_])
             bool eq_1 = py::asked<false>(a, b,
                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(80);
             comp.append(eq_1);
         }
         list<bool> comp_2;  SNK_KEEP(comp_2);
         for (Animal* b_2 : all_) {  SNK_KEEP(b_2); SNK_GC_POLL(80);
-            // L80: [a != b for b in all_])
             bool ne_1 = py::asked<true>(a, b_2,
                     [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK(80);
             comp_2.append(ne_1);

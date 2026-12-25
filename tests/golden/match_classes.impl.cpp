@@ -143,7 +143,7 @@ str describe(Any x)
     if (x.is_none()) {
         return "nothing";
     } else {
-        // L66: True:
+        // L66: True
         bool and_1 = py::any_is_bool(x);  SNK_GC();
         if (and_1) {
             bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(66);
@@ -189,13 +189,13 @@ str describe(Any x)
                                 SNK_KEEP(d); SNK_CHECK_GC(80);
                         return py::format("dict of ", py::len(d));
                     } else if (py::any_is_object<Circle>(x)) {
-                        // L82: r):
+                        // L82: r
                         Circle* tmp_2 = py::unbox_object<Circle>(x, nullptr);
                                 SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
                         double r = tmp_2->r;  SNK_DROP(tmp_2);
                         return py::format("circle ", r);
                     } else if (py::any_is_object<Shape>(x)) {
-                        // L84: nm):
+                        // L84: nm
                         Shape* tmp_3 = py::unbox_object<Shape>(x, nullptr);
                                 SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
                         str nm = tmp_3->name;  SNK_DROP(tmp_3);

@@ -503,8 +503,6 @@ void subclass_branches()
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(168);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-",
-            //         maybe_shade(0) is None)
             str name_2 = hunted::shade_of(py::small(k))->name();
             comp.append(name_2);
         }

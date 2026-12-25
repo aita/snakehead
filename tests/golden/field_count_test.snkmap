@@ -110,8 +110,8 @@ f 275 314 74 count_only
 408 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
 417 117 c = Clock()
 419 118 print([c.tick() for _ in range(8)], c.rung)
-430 119 print(list(drip(Timer(4))))
-f 318 441 105 main
-444 20 EDGE = 1 << 62
-471 105 def main() -> None:
-476 123 main()
+429 119 print(list(drip(Timer(4))))
+f 318 439 105 main
+442 20 EDGE = 1 << 62
+469 105 def main() -> None:
+474 123 main()

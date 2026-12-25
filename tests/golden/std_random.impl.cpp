@@ -82,7 +82,6 @@ void shared(Int seed)
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
         for (Int k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(19);
-            // L19: [random.getrandbits(k) for k in [0, 1, 7, 31, 32, 33, 64, 65, 200]])
             Int getrandbits_1 = ::snk::random::getrandbits(k_2);  SNK_CHECK(19);
             comp_2.append(getrandbits_1);
         }
@@ -94,8 +93,6 @@ void shared(Int seed)
     for (std::int64_t ZuZu20_10 = 0; ZuZu20_10 < 12; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_10_end_1 = py::range_block_end(ZuZu20_10, 12, 1);
         for (; ZuZu20_10 < ZuZu20_10_end_1; ZuZu20_10++) {  SNK_GC();
-            // L20: [randint(1, 6) for _ in range(12)], [random.randint(-10**30, 10**30) for _ in
-            //         range(3)])
             Int randint_1 = ::snk::random::randint(1, 6);  SNK_CHECK(20);
             comp_3.append(randint_1);
         }
@@ -104,7 +101,6 @@ void shared(Int seed)
     for (std::int64_t ZuZu20_46 = 0; ZuZu20_46 < 3; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_46_end_1 = py::range_block_end(ZuZu20_46, 3, 1);
         for (; ZuZu20_46 < ZuZu20_46_end_1; ZuZu20_46++) {  SNK_GC();
-            // L20: [random.randint(-10**30, 10**30) for _ in range(3)])
             Int randint_2 = ::snk::random::randint(
                     (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
@@ -125,8 +121,6 @@ void shared(Int seed)
     for (std::int64_t ZuZu21_10 = 0; ZuZu21_10 < 8; ) {  SNK_GC_POLL(21);
         const std::int64_t ZuZu21_10_end_1 = py::range_block_end(ZuZu21_10, 8, 1);
         for (; ZuZu21_10 < ZuZu21_10_end_1; ZuZu21_10++) {  SNK_GC();
-            // L21: [random.randrange(10) for _ in range(8)], [random.randrange(5, 50, 7) for _ in
-            //         range(6)],
             Int randrange_1 = ::snk::random::randrange(10, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(21);
             comp_5.append(randrange_1);
@@ -136,7 +130,6 @@ void shared(Int seed)
     for (std::int64_t ZuZu21_52 = 0; ZuZu21_52 < 6; ) {  SNK_GC_POLL(21);
         const std::int64_t ZuZu21_52_end_1 = py::range_block_end(ZuZu21_52, 6, 1);
         for (; ZuZu21_52 < ZuZu21_52_end_1; ZuZu21_52++) {  SNK_GC();
-            // L21: [random.randrange(5, 50, 7) for _ in range(6)],
             Int randrange_2 = ::snk::random::randrange(5, Optional<Int>{py::some, 50}, 7);
                     SNK_CHECK(21);
             comp_6.append(randrange_2);
@@ -146,7 +139,6 @@ void shared(Int seed)
     for (std::int64_t ZuZu22_10 = 0; ZuZu22_10 < 6; ) {  SNK_GC_POLL(22);
         const std::int64_t ZuZu22_10_end_1 = py::range_block_end(ZuZu22_10, 6, 1);
         for (; ZuZu22_10 < ZuZu22_10_end_1; ZuZu22_10++) {  SNK_GC();
-            // L22: [random.randrange(20, -20, -3) for _ in range(6)], random.randrange(10**25))
             Int randrange_3 = ::snk::random::randrange(20, Optional<Int>{py::some, -20}, -3);
                     SNK_CHECK(22);
             comp_7.append(randrange_3);
@@ -256,8 +248,6 @@ void shared(Int seed)
     for (std::int64_t ZuZu35_17 = 0; ZuZu35_17 < 5; ) {  SNK_GC_POLL(35);
         const std::int64_t ZuZu35_17_end_1 = py::range_block_end(ZuZu35_17, 5, 1);
         for (; ZuZu35_17 < ZuZu35_17_end_1; ZuZu35_17++) {  SNK_GC();
-            // L35: [random.gauss() for _ in range(5)] + [random.gauss(10, 2.5),
-            //         random.normalvariate(),
             double gauss_1 = ::snk::random::gauss(0.0, 1.0);  SNK_CHECK(35);
             comp_12.append(gauss_1);
         }
@@ -290,8 +280,6 @@ void shared(Int seed)
     {
         auto&& held_2 = list<double>{0.3, 1.0, 2.7, 9.0};  SNK_KEEP(held_2);
         for (double a : held_2) {  SNK_GC_POLL(39);
-            // L39: [random.gammavariate(a, 2) for a in [0.3, 1.0, 2.7, 9.0]] +
-            //         [random.betavariate(2, 3),
             double gammavariate_1 = ::snk::random::gammavariate(a, 2.0);  SNK_CHECK(39);
             comp_13.append(gammavariate_1);
         }
@@ -328,10 +316,6 @@ void binomial(Int seed)
             for (std::int64_t ZuZu45_10 = 0; ZuZu45_10 < 4; ) {  SNK_GC_POLL(45);
                 const std::int64_t ZuZu45_10_end_1 = py::range_block_end(ZuZu45_10, 4, 1);
                 for (; ZuZu45_10 < ZuZu45_10_end_1; ZuZu45_10++) {  SNK_GC();
-                    // L45: [random.binomialvariate(n, p) for n, p in [(1, 0.5), (10, 0.3), (10,
-                    //         0.9), (1000, 0.4), (100, 0.0),
-                    //                                                 (100, 1.0), (10**6, 0.5)] for
-                    //         _ in range(4)])
                     Int binomialvariate_1 = ::snk::random::binomialvariate(n, p);  SNK_CHECK(45);
                     comp.append(binomialvariate_1);
                 }
@@ -379,8 +363,6 @@ void own(Int seed)
     for (std::int64_t ZuZu57_17 = 0; ZuZu57_17 < 3; ) {  SNK_GC_POLL(57);
         const std::int64_t ZuZu57_17_end_1 = py::range_block_end(ZuZu57_17, 3, 1);
         for (; ZuZu57_17 < ZuZu57_17_end_1; ZuZu57_17++) {  SNK_GC();
-            // L57: [r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100), r.randint(0,
-            //         99),
             double random_1 = r->random();  SNK_CHECK(57);
             comp.append(random_1);
         }

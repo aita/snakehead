@@ -128,12 +128,10 @@ void ask(Any x, Any values)
                     (Any) snk_u, (list<Any>) comp_2, (Any) v_2, (Iterator<Any>*) tmp_3,
                     (Iterator<Any>*) generator_2, (Any) snk_u_1, (list<Any>) comp_3, (Any) v_3,
                     (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_3, (Any) snk_u_2);
-    // L37: [x == v for v in values], [v == x for v in values], [x != v for v in values])
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {values}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(37);
-        // L37: [x == v for v in values], [v == x for v in values], [x != v for v in values])
         bool tmp_2 = py::dyn::eq(x, v);  SNK_CHECK(37);
         comp.append(py::box(tmp_2));  SNK_CHECK(37);
     }
@@ -141,12 +139,10 @@ void ask(Any x, Any values)
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any v_2;  SNK_KEEP(v_2);
-    // L37: [v == x for v in values], [x != v for v in values])
     Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {values}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
     Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2);
     while (generator_2->next(v_2)) {  SNK_KEEP(v_2); SNK_GC_POLL(37);
-        // L37: [v == x for v in values], [x != v for v in values])
         bool tmp_4 = py::dyn::eq(v_2, x);  SNK_CHECK(37);
         comp_2.append(py::box(tmp_4));  SNK_CHECK(37);
     }
@@ -154,13 +150,11 @@ void ask(Any x, Any values)
     Any snk_u_1 = py::box(comp_2);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Any> comp_3;  SNK_KEEP(comp_3);
     Any v_3;  SNK_KEEP(v_3);
-    // L37: [x != v for v in values])
     Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {values}));
             SNK_KEEP(tmp_5); SNK_DROP(generator_1, generator_2, comp, comp_2, v, v_2, tmp_1, tmp_3);
             SNK_DROP(values); SNK_CHECK_GC(37);
     Iterator<Any>* generator_3 = tmp_5;  SNK_KEEP(generator_3); SNK_DROP(tmp_5);
     while (generator_3->next(v_3)) {  SNK_KEEP(v_3); SNK_GC_POLL(37);
-        // L37: [x != v for v in values])
         bool tmp_6 = py::dyn::ne(x, v_3);  SNK_CHECK(37);
         comp_3.append(py::box(tmp_6));  SNK_CHECK(37);
     }

@@ -256,7 +256,6 @@ void main()
     // L100: print(xs, [flip(x) for x in xs])
     list<std::variant<bytes, str>> comp;  SNK_KEEP(comp);
     for (std::variant<bytes, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(100);
-        // L100: [flip(x) for x in xs])
         std::variant<bytes, str> flip_3 = bytes_unions::flip(x_2);  SNK_CHECK(100);
         comp.append(flip_3);
     }

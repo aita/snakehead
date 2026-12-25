@@ -54,7 +54,6 @@ Int total(::snk::mmap::mmap* m)
             SNK_KEEP(elt); SNK_DROP(memoryview_iter_1); SNK_CHECK(7);
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L7: v[2:5]) + sum(v.cast("I")[1:])
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 2}, Optional<Int>{py::some, 5});  SNK_CHECK(7);
     ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_2 =
@@ -67,7 +66,6 @@ Int total(::snk::mmap::mmap* m)
     Int tmp_1 = sum_of_comp + sum_of_comp_2;  SNK_KEEP(tmp_1);
     Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L7: v.cast("I")[1:])
     ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast("I");  SNK_KEEP(cast_1); SNK_CHECK(7);
     ::snk::snakehead_memoryview::memoryview* _part_2 =
             cast_1->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});
